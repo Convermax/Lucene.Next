@@ -59,29 +59,39 @@ public class ByteArrayDataOutput : Org.Apache.Lucene.Store.DataOutput
 
     public override void WriteByte(byte b)
     {
+        if (!(pos < limit))
+            throw new InvalidOperationException();
         bytes[pos++] = b;
     }
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {
+        if (!(pos + length <= limit))
+            throw new InvalidOperationException();
         Array.Copy(b, offset, bytes, pos, length);
         pos += length;
     }
 
     public override void WriteShort(short i)
     {
+        if (!(pos + sizeof(short) <= limit))
+            throw new InvalidOperationException();
         BitUtil.VH_LE_SHORT.Set(bytes, pos, i);
         pos += sizeof(short);
     }
 
     public override void WriteInt(int i)
     {
+        if (!(pos + sizeof(int) <= limit))
+            throw new InvalidOperationException();
         BitUtil.VH_LE_INT.Set(bytes, pos, i);
         pos += sizeof(int);
     }
 
     public override void WriteLong(long i)
     {
+        if (!(pos + sizeof(long)  <= limit))
+            throw new InvalidOperationException();
         BitUtil.VH_LE_LONG.Set(bytes, pos, i);
         pos += sizeof(long) ;
     }

@@ -141,6 +141,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
             else
             {
+                // we've already seen this format, so just grab its suffix
+                if (!(suffixes.ContainsKey(formatName)))
+                    throw new InvalidOperationException();
                 suffix = writerAndSuffix.suffix;
             }
 

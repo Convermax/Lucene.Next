@@ -97,6 +97,8 @@ public class SegmentWriteState
         this.directory = directory;
         this.segmentInfo = segmentInfo;
         this.fieldInfos = fieldInfos;
+        if (!(AssertSegmentSuffix(segmentSuffix)))
+            throw new InvalidOperationException();
         this.segmentSuffix = segmentSuffix;
         this.context = context;
     }
@@ -120,6 +122,8 @@ public class SegmentWriteState
     // this mechanism, maybe add 'generation' explicitly to ctor create the 'actual suffix' here?
     private bool AssertSegmentSuffix(string segmentSuffix)
     {
+        if (!(segmentSuffix != null))
+            throw new InvalidOperationException();
         if (!segmentSuffix.IsEmpty())
         {
             int numParts = segmentSuffix.Split("_").Length;

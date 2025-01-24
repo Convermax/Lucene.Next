@@ -293,6 +293,8 @@ public class CompiledAutomaton : Accountable
             }
         }
 
+        if (!(maxIndex != -1))
+            throw new InvalidOperationException();
         automaton.GetTransition(state, maxIndex, transition);
         // Append floorLabel
         int floorLabel;
@@ -318,6 +320,9 @@ public class CompiledAutomaton : Accountable
             numTransitions = automaton.GetNumTransitions(state);
             if (numTransitions == 0)
             {
+                // System.out.println("state=" + state + " 0 trans");
+                if (!(runAutomaton.IsAccept(state)))
+                    throw new InvalidOperationException();
                 term.SetLength(idx);
                 // if (DEBUG) System.out.println("  return " + term.utf8ToString());
                 return term.Get();
@@ -436,6 +441,8 @@ public class CompiledAutomaton : Accountable
                     int numTransitions = automaton.GetNumTransitions(state);
                     if (numTransitions == 0)
                     {
+                        if (!(runAutomaton.IsAccept(state)))
+                            throw new InvalidOperationException();
                         output.SetLength(idx);
                         // if (DEBUG) System.out.println("  return " + output.utf8ToString());
                         return output.Get();
@@ -493,6 +500,9 @@ public class CompiledAutomaton : Accountable
     /// </summary>
     public virtual ByteRunnable GetByteRunnable()
     {
+        // they can be both null but not both non-null
+        if (!(nfaRunAutomaton == null || runAutomaton == null))
+            throw new InvalidOperationException();
         if (nfaRunAutomaton == null)
         {
             return runAutomaton;
@@ -507,6 +517,9 @@ public class CompiledAutomaton : Accountable
     /// </summary>
     public virtual TransitionAccessor GetTransitionAccessor()
     {
+        // they can be both null but not both non-null
+        if (!(nfaRunAutomaton == null || automaton == null))
+            throw new InvalidOperationException();
         if (nfaRunAutomaton == null)
         {
             return automaton;

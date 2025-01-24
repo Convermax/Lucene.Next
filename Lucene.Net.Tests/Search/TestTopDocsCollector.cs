@@ -288,6 +288,8 @@ public class TestTopDocsCollector : LuceneTestCase
         internal float minCompetitiveScore = null;
         public override void SetMinCompetitiveScore(float score)
         {
+            if (!(minCompetitiveScore == null || score >= minCompetitiveScore))
+                throw new InvalidOperationException();
             this.minCompetitiveScore = score;
         }
 

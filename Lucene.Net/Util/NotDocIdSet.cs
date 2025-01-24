@@ -99,6 +99,8 @@ public sealed class NotDocIdSet : DocIdSet
                     return doc = NO_MORE_DOCS;
                 }
 
+                if (!(doc <= nextSkippedDoc))
+                    throw new InvalidOperationException();
                 if (doc != nextSkippedDoc)
                 {
                     return doc;

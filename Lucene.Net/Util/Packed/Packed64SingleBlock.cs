@@ -53,6 +53,8 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     internal readonly long[] blocks;
     internal Packed64SingleBlock(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
     {
+        if (!(IsSupported(bitsPerValue)))
+            throw new InvalidOperationException();
         int valuesPerBlock = 64 / bitsPerValue;
         blocks = new long[RequiredCapacity(valueCount, valuesPerBlock)];
     }
@@ -69,7 +71,13 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
     public virtual int Get(int index, long[] arr, int off, int len)
     {
+        if (!(len > 0))
+            throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+        if (!(index >= 0 && index < valueCount))
+            throw new InvalidOperationException();
         len = Math.Min(len, valueCount - index);
+        if (!(off + len <= arr.Length))
+            throw new InvalidOperationException();
         int originalIndex = index;
         // go to the next block boundary
         int valuesPerBlock = 64 / bitsPerValue;
@@ -88,7 +96,14 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             }
         }
 
+        // bulk get
+        if (!(index % valuesPerBlock == 0))
+            throw new InvalidOperationException();
         PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        if (!(decoder.LongBlockCount() == 1))
+            throw new InvalidOperationException();
+        if (!(decoder.LongValueCount() == valuesPerBlock))
+            throw new InvalidOperationException();
         int blockIndex = index / valuesPerBlock;
         int nblocks = (index + len) / valuesPerBlock - blockIndex;
         decoder.Decode(blocks, blockIndex, arr, off, nblocks);
@@ -102,13 +117,22 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         }
         else
         {
+            // get
+            if (!(index == originalIndex))
+                throw new InvalidOperationException();
             return base.Get(index, arr, off, len);
         }
     }
 
     public override int Set(int index, long[] arr, int off, int len)
     {
+        if (!(len > 0))
+            throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+        if (!(index >= 0 && index < valueCount))
+            throw new InvalidOperationException();
         len = Math.Min(len, valueCount - index);
+        if (!(off + len <= arr.Length))
+            throw new InvalidOperationException();
         int originalIndex = index;
         // go to the next block boundary
         int valuesPerBlock = 64 / bitsPerValue;
@@ -127,7 +151,14 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             }
         }
 
+        // bulk set
+        if (!(index % valuesPerBlock == 0))
+            throw new InvalidOperationException();
         BulkOperation op = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        if (!(op.LongBlockCount() == 1))
+            throw new InvalidOperationException();
+        if (!(op.LongValueCount() == valuesPerBlock))
+            throw new InvalidOperationException();
         int blockIndex = index / valuesPerBlock;
         int nblocks = (index + len) / valuesPerBlock - blockIndex;
         op.Encode(arr, off, blocks, blockIndex, nblocks);
@@ -141,12 +172,21 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         }
         else
         {
+            // set
+            if (!(index == originalIndex))
+                throw new InvalidOperationException();
             return base.Set(index, arr, off, len);
         }
     }
 
     public override void Fill(int fromIndex, int toIndex, long val)
     {
+        if (!(fromIndex >= 0))
+            throw new InvalidOperationException();
+        if (!(fromIndex <= toIndex))
+            throw new InvalidOperationException();
+        if (!(PackedInts.UnsignedBitsRequired(val) <= bitsPerValue))
+            throw new InvalidOperationException();
         int valuesPerBlock = 64 / bitsPerValue;
         if (toIndex - fromIndex <= valuesPerBlock << 1)
         {
@@ -163,11 +203,16 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             {
                 Set(fromIndex++, val);
             }
+
+            if (!(fromIndex % valuesPerBlock == 0))
+                throw new InvalidOperationException();
         }
 
         // bulk set of the inner blocks
         int fromBlock = fromIndex / valuesPerBlock;
         int toBlock = toIndex / valuesPerBlock;
+        if (!(fromBlock * valuesPerBlock == fromIndex))
+            throw new InvalidOperationException();
         long blockValue = 0;
         for (int i = 0; i < valuesPerBlock; ++i)
         {

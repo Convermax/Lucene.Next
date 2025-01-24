@@ -29,6 +29,8 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddInOrder(0, 1);
         neighbors.AddInOrder(1, 0.8F);
         InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
+        if (!(ex.GetMessage().StartsWith("Nodes are added in the incorrect order!")))
+            throw new InvalidOperationException(ex.GetMessage());
         neighbors.InsertSorted(3, 0.9F);
         AssertScoresEqual(new float[] { 1, 0.9F, 0.8F }, neighbors);
         AssertNodesEqual(new int[] { 0, 3, 1 }, neighbors);
@@ -67,6 +69,8 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddInOrder(0, 0.1F);
         neighbors.AddInOrder(1, 0.3F);
         InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
+        if (!(ex.GetMessage().StartsWith("Nodes are added in the incorrect order!")))
+            throw new InvalidOperationException(ex.GetMessage());
         neighbors.InsertSorted(3, 0.3F);
         AssertScoresEqual(new float[] { 0.1F, 0.3F, 0.3F }, neighbors);
         AssertNodesEqual(new int[] { 0, 1, 3 }, neighbors);

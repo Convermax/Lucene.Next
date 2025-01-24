@@ -49,6 +49,10 @@ internal sealed class BufferedUpdatesStream : Accountable
              * since deletes are applied to the wrong segments.
              */
             packet.SetDelGen(nextGen++);
+            if (!(packet.Any()))
+                throw new InvalidOperationException();
+            if (!(CheckDeleteStats()))
+                throw new InvalidOperationException();
             updates.Add(packet);
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
@@ -56,6 +60,8 @@ internal sealed class BufferedUpdatesStream : Accountable
                 infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet (%s), packetCount=%d, bytesUsed=%.3f MB", packet, updates.Count, bytesUsed.Get() / 1024 / 1024));
             }
 
+            if (!(CheckDeleteStats()))
+                throw new InvalidOperationException();
             return packet.DelGen();
         }
     }
@@ -107,6 +113,8 @@ internal sealed class BufferedUpdatesStream : Accountable
     /// </summary>
     internal void WaitApplyAll(Org.Apache.Lucene.Index.IndexWriter writer)
     {
+        if (!(Thread.HoldsLock(writer) == false))
+            throw new InvalidOperationException();
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)
         {
@@ -138,6 +146,9 @@ internal sealed class BufferedUpdatesStream : Accountable
     {
         lock (this)
         {
+            // practice?
+            if (!(packet.applied.GetCount() == 1))
+                throw new InvalidOperationException("packet=" + packet);
             packet.applied.CountDown();
             updates.Remove(packet);
             bytesUsed.AddAndGet(-packet.bytesUsed);
@@ -281,6 +292,8 @@ internal sealed class BufferedUpdatesStream : Accountable
             bytesUsed2 += packet.bytesUsed;
         }
 
+        if (!(bytesUsed2 == bytesUsed.Get()))
+            throw new InvalidOperationException("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
         return true;
     }
 

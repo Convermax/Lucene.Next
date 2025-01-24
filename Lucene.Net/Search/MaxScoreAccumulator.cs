@@ -56,6 +56,8 @@ internal sealed class MaxScoreAccumulator
 
     internal void Accumulate(int docId, float score)
     {
+        if (!(docId >= 0 && score >= 0))
+            throw new InvalidOperationException();
         long encode = (((long)(Float.FloatToIntBits(score))) << 32) | docId;
         acc.Accumulate(encode);
     }

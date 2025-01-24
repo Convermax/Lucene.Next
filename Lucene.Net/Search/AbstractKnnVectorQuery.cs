@@ -198,6 +198,8 @@ internal abstract class AbstractKnnVectorQuery : Query
                 break;
             }
 
+            if (!(vectorIterator.DocID() == doc))
+                throw new InvalidOperationException();
             float score = vectorScorer.Score();
             if (score > topDoc.score)
             {
@@ -242,6 +244,8 @@ internal abstract class AbstractKnnVectorQuery : Query
     private Query CreateRewrittenQuery(IndexReader reader, TopDocs topK)
     {
         int len = topK.scoreDocs.Length;
+        if (!(len > 0))
+            throw new InvalidOperationException();
         float maxScore = topK.scoreDocs[0].score;
         DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
         int[] docs = new int[len];

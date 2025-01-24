@@ -330,6 +330,8 @@ public class RandomPostingsTester
                 return -1;
             }
 
+            if (!(posUpto < freq))
+                throw new InvalidOperationException();
             if (posUpto == 0 && random.NextBoolean())
             {
             }

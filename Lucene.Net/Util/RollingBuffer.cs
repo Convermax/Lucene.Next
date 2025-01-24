@@ -116,6 +116,8 @@ public abstract class RollingBuffer<T>
             count++;
         }
 
+        if (!(InBounds(pos)))
+            throw new InvalidOperationException("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
         int index = GetIndex(pos);
         // assert buffer[index].pos == pos;
         return buffer[index];
@@ -141,6 +143,10 @@ public abstract class RollingBuffer<T>
     public virtual void FreeBefore(int pos)
     {
         int toFree = count - (nextPos - pos);
+        if (!(toFree >= 0))
+            throw new InvalidOperationException();
+        if (!(toFree <= count))
+            throw new InvalidOperationException("toFree=" + toFree + " count=" + count);
         int index = nextWrite - count;
         if (index < 0)
         {

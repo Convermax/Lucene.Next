@@ -39,6 +39,8 @@ public sealed class IntArrayDocIdSet : DocIdSet
             throw new ArgumentException();
         }
 
+        if (!(AssertArraySorted(docs, len)))
+            throw new InvalidOperationException("IntArrayDocIdSet need docs to be sorted" + DummyArrays.ToString(ArrayUtil.CopyOfSubArray(docs, 0, len)));
         this.docs = docs;
         this.length = len;
     }

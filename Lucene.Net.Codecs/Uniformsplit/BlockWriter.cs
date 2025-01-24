@@ -41,6 +41,14 @@ public class BlockWriter
     protected BytesRef scratchBytesRef;
     protected BlockWriter(Org.Apache.Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
+        if (!(blockOutput != null))
+            throw new InvalidOperationException();
+        if (!(targetNumBlockLines > 0))
+            throw new InvalidOperationException();
+        if (!(deltaNumLines >= 0))
+            throw new InvalidOperationException();
+        if (!(deltaNumLines < targetNumBlockLines))
+            throw new InvalidOperationException();
         this.blockOutput = blockOutput;
         this.targetNumBlockLines = targetNumBlockLines;
         this.deltaNumLines = deltaNumLines;
@@ -87,6 +95,10 @@ public class BlockWriter
     /// <param name = "dictionaryBuilder">to which the block keys are added.</param>
     protected virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
     {
+        if (!(term != null))
+            throw new InvalidOperationException();
+        if (!(blockTermState != null))
+            throw new InvalidOperationException();
         int mdpLength = TermBytes.ComputeMdpLength(lastTerm, term);
         blockLines.Add(new BlockLine(new TermBytes(mdpLength, term), blockTermState));
         lastTerm = term;
@@ -120,6 +132,8 @@ public class BlockWriter
     /// </summary>
     protected virtual void SplitAndWriteBlock(IndexDictionary.Builder dictionaryBuilder)
     {
+        if (!(!blockLines.IsEmpty()))
+            throw new InvalidOperationException();
         int numLines = blockLines.Count;
         if (numLines <= targetNumBlockLines - deltaNumLines)
         {
@@ -129,6 +143,8 @@ public class BlockWriter
         }
 
         int deltaStart = numLines - deltaNumLines * 2;
+        if (!(deltaStart >= 1))
+            throw new InvalidOperationException("blockLines size: " + numLines);
         int minMdpLength = int.MaxValue;
         int minMdpEndIndex = 0;
         for (int i = deltaStart; i < numLines; i++)
@@ -200,6 +216,8 @@ public class BlockWriter
     /// </summary>
     protected virtual void UpdateFieldMetadata(long blockStartFP)
     {
+        if (!(fieldMetadata != null))
+            throw new InvalidOperationException();
         if (fieldMetadata.GetFirstBlockStartFP() == -1)
         {
             fieldMetadata.SetFirstBlockStartFP(blockStartFP);
@@ -215,6 +233,8 @@ public class BlockWriter
 
     protected virtual void WriteBlockLine(bool isIncrementalEncodingSeed, BlockLine line, BlockLine previousLine)
     {
+        if (!(fieldMetadata != null))
+            throw new InvalidOperationException();
         blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, Math.ToIntExact(termStatesWriteBuffer.Count), isIncrementalEncodingSeed);
         blockLineWriter.WriteLineTermState(termStatesWriteBuffer, line, fieldMetadata.GetFieldInfo(), termStateSerializer);
     }
@@ -226,7 +246,15 @@ public class BlockWriter
     /// </summary>
     protected virtual void AddBlockKey(IList<BlockLine> blockLines, IndexDictionary.Builder dictionaryBuilder)
     {
+        if (!(!blockLines.IsEmpty()))
+            throw new InvalidOperationException();
+        if (!(dictionaryBuilder != null))
+            throw new InvalidOperationException();
         TermBytes firstTerm = blockLines[0].GetTermBytes();
+        if (!(firstTerm.GetTerm().offset == 0))
+            throw new InvalidOperationException();
+        if (!(scratchBytesRef.offset == 0))
+            throw new InvalidOperationException();
         scratchBytesRef.bytes = firstTerm.GetTerm().bytes;
         scratchBytesRef.length = firstTerm.GetMdpLength();
         dictionaryBuilder.Add(scratchBytesRef, blockOutput.GetFilePointer());

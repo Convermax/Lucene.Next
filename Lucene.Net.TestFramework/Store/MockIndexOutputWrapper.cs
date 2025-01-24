@@ -109,6 +109,8 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         {
             using (IDisposable @out = this.@out)
             {
+                if (!(@out != null))
+                    throw new InvalidOperationException();
                 dir.MaybeThrowDeterministicException();
             }
         }

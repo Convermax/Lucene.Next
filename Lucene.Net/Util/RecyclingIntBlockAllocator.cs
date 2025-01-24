@@ -95,6 +95,8 @@ public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlock
         }
 
         bytesUsed.AddAndGet(-(end - stop) * ((long)(blockSize) * sizeof(int)));
+        if (!(bytesUsed.Get() >= 0))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -128,6 +130,8 @@ public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlock
     /// <returns>the number of actually removed buffers</returns>
     public int FreeBlocks(int num)
     {
+        if (!(num >= 0))
+            throw new InvalidOperationException("free blocks must be >= 0 but was: " + num);
         int stop;
         int count;
         if (num > freeBlocks)
@@ -147,6 +151,8 @@ public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlock
         }
 
         bytesUsed.AddAndGet(-count * (long)(blockSize) * sizeof(int));
+        if (!(bytesUsed.Get() >= 0))
+            throw new InvalidOperationException();
         return count;
     }
 }

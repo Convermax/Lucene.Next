@@ -203,6 +203,9 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
             else
             {
+                // we've already seen this format, so just grab its suffix
+                if (!(suffixes.ContainsKey(formatName)))
+                    throw new InvalidOperationException();
                 suffix = consumer.suffix;
             }
 
@@ -255,6 +258,8 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             foreach (KeyValuePair<string, DocValuesProducer> ent in other.fields.EntrySet())
             {
                 DocValuesProducer producer = oldToNew[ent.GetValue()];
+                if (!(producer != null))
+                    throw new InvalidOperationException();
                 fields.Put(ent.GetKey(), producer);
             }
         }

@@ -169,12 +169,18 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
 
                 flushControl.AbortPendingFlushes();
                 flushControl.WaitForFlush();
+                if (!(perThreadPool.Count() == 0))
+                    throw new InvalidOperationException("There are still active DWPT in the pool: " + perThreadPool.Count());
                 success = true;
             }
             finally
             {
                 if (success)
                 {
+                    if (!(flushControl.GetFlushingBytes() == 0))
+                        throw new InvalidOperationException("flushingBytes has unexpected value 0 != " + flushControl.GetFlushingBytes());
+                    if (!(flushControl.NetBytes() == 0))
+                        throw new InvalidOperationException("netBytes has unexpected value 0 != " + flushControl.NetBytes());
                 }
 
                 if (infoStream.IsEnabled("DW"))
@@ -255,6 +261,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 writers.AddAll(perThreadPool.FilterAndLock(((x) => true)));
                 foreach (DocumentsWriterPerThread perThread in writers)
                 {
+                    if (!(perThread.IsHeldByCurrentThread()))
+                        throw new InvalidOperationException();
                     AbortDocumentsWriterPerThread(perThread);
                 }
 
@@ -297,6 +305,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     /// </summary>
     private void AbortDocumentsWriterPerThread(DocumentsWriterPerThread perThread)
     {
+        if (!(perThread.IsHeldByCurrentThread()))
+            throw new InvalidOperationException();
         try
         {
             SubtractFlushedNumDocs(perThread.GetNumDocsInRAM());
@@ -419,6 +429,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     perThreadPool.MarksAsFreeAndUnlock(dwpt);
                 }
             }
+
+            if (!(dwpt.IsHeldByCurrentThread() == false))
+                throw new InvalidOperationException("we didn't release the dwpt even on abort");
         }
 
         if (PostUpdate(flushingDWPT, hasEvents))
@@ -443,12 +456,18 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
 
     private void DoFlush(DocumentsWriterPerThread flushingDWPT)
     {
+        if (!(flushingDWPT != null))
+            throw new InvalidOperationException("Flushing DWPT must not be null");
         do
         {
+            if (!(flushingDWPT.HasFlushed() == false))
+                throw new InvalidOperationException();
             bool success = false;
             DocumentsWriterFlushQueue.FlushTicket ticket = null;
             try
             {
+                if (!(currentFullFlushDelQueue == null || flushingDWPT.deleteQueue == currentFullFlushDelQueue))
+                    throw new InvalidOperationException("expected: " + currentFullFlushDelQueue + " but was: " + flushingDWPT.deleteQueue + " " + flushControl.IsFullFlush());
                 /*
                  * Since with DWPT the flush process is concurrent and several DWPT
                  * could flush at the same time we must maintain the order of the
@@ -465,6 +484,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                  */
                 try
                 {
+                    if (!(AssertTicketQueueModification(flushingDWPT.deleteQueue)))
+                        throw new InvalidOperationException();
                     DocumentsWriterPerThread dwpt = flushingDWPT;
                     // Each flush is assigned a ticket in the order they acquire the ticketQueue lock
                     ticket = ticketQueue.AddTicket((() => new DocumentsWriterFlushQueue.FlushTicket(dwpt.PrepareFlush(), true)));
@@ -537,6 +558,14 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         lock (this)
         {
             DocumentsWriterDeleteQueue newQueue = deleteQueue.AdvanceQueue(maxNumPendingOps);
+            if (!(deleteQueue.IsAdvanced()))
+                throw new InvalidOperationException();
+            if (!(newQueue.IsAdvanced() == false))
+                throw new InvalidOperationException();
+            if (!(deleteQueue.GetLastSequenceNumber() <= newQueue.GetLastSequenceNumber()))
+                throw new InvalidOperationException();
+            if (!(deleteQueue.GetMaxSeqNo() <= newQueue.GetLastSequenceNumber()))
+                throw new InvalidOperationException("maxSeqNo: " + deleteQueue.GetMaxSeqNo() + " vs. " + newQueue.GetLastSequenceNumber());
             long oldMaxSeqNo = deleteQueue.GetMaxSeqNo();
             deleteQueue = newQueue;
             return oldMaxSeqNo;
@@ -585,6 +614,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         {
             oldValue = numDocsInRAM.Get();
         }
+
+        if (!(numDocsInRAM.Get() >= 0))
+            throw new InvalidOperationException();
     }
 
     // for asserts
@@ -594,6 +626,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     {
         lock (this)
         {
+            if (!(currentFullFlushDelQueue == null || currentFullFlushDelQueue.IsOpen() == false))
+                throw new InvalidOperationException("Can not replace a full flush queue if the queue is not closed");
             currentFullFlushDelQueue = session;
             return true;
         }
@@ -603,6 +637,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     {
         // assign it then we don't need to sync on DW
         DocumentsWriterDeleteQueue currentFullFlushDelQueue = this.currentFullFlushDelQueue;
+        if (!(currentFullFlushDelQueue == null || currentFullFlushDelQueue == deleteQueue))
+            throw new InvalidOperationException("only modifications from the current flushing queue are permitted while doing a full flush");
         return true;
     }
 
@@ -626,8 +662,14 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             flushingDeleteQueue = deleteQueue;
             // swaps this.deleteQueue synced on FlushControl
             seqNo = flushControl.MarkForFullFlush();
+            if (!(SetFlushingDeleteQueue(flushingDeleteQueue)))
+                throw new InvalidOperationException();
         }
 
+        if (!(currentFullFlushDelQueue != null))
+            throw new InvalidOperationException();
+        if (!(currentFullFlushDelQueue != deleteQueue))
+            throw new InvalidOperationException();
         bool anythingFlushed = false;
         try
         {
@@ -642,11 +684,19 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     infoStream.Message("DW", Thread.CurrentThread().GetName() + ": flush naked frozen global deletes");
                 }
 
+                if (!(AssertTicketQueueModification(flushingDeleteQueue)))
+                    throw new InvalidOperationException();
                 ticketQueue.AddTicket((() => MaybeFreezeGlobalBuffer(flushingDeleteQueue)));
             }
+
+            // concurrently if we have very small ram buffers this happens quite frequently
+            if (!(!flushingDeleteQueue.AnyChanges()))
+                throw new InvalidOperationException();
         }
         finally
         {
+            if (!(flushingDeleteQueue == currentFullFlushDelQueue))
+                throw new InvalidOperationException();
             flushingDeleteQueue.Dispose();
         }
 
@@ -681,6 +731,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 infoStream.Message("DW", Thread.CurrentThread().GetName() + " finishFullFlush success=" + success);
             }
 
+            if (!(SetFlushingDeleteQueue(null)))
+                throw new InvalidOperationException();
             if (success)
             {
                 // Release the flush lock

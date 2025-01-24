@@ -289,6 +289,8 @@ public sealed class MinimizationOperations
         internal StateListNode first, last;
         internal StateListNode Add(int q)
         {
+            if (!(this != EMPTY))
+                throw new InvalidOperationException();
             return new StateListNode(q, this);
         }
     }

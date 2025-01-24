@@ -25,6 +25,8 @@ public class MutableValueStr : MutableValue
     public BytesRefBuilder value = new BytesRefBuilder();
     public override object ToObject()
     {
+        if (!(exists || 0 == value.Length()))
+            throw new InvalidOperationException();
         return exists ? value.Get().Utf8ToString() : null;
     }
 
@@ -45,12 +47,16 @@ public class MutableValueStr : MutableValue
 
     public override bool EqualsSameType(object other)
     {
+        if (!(exists || 0 == value.Length()))
+            throw new InvalidOperationException();
         MutableValueStr b = (MutableValueStr)(other);
         return value.Get().Equals(b.value.Get()) && exists == b.exists;
     }
 
     public override int CompareSameType(object other)
     {
+        if (!(exists || 0 == value.Length()))
+            throw new InvalidOperationException();
         MutableValueStr b = (MutableValueStr)(other);
         int c = value.Get().CompareTo(b.value.Get());
         if (c != 0)
@@ -62,6 +68,8 @@ public class MutableValueStr : MutableValue
 
     public override int GetHashCode()
     {
+        if (!(exists || 0 == value.Length()))
+            throw new InvalidOperationException();
         return value.Get().GetHashCode();
     }
 }

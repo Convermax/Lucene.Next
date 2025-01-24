@@ -129,6 +129,10 @@ public abstract class LeafReader : IndexReader
     /// <remarks>@seeTermsEnum#postings(PostingsEnum)</remarks>
     public PostingsEnum Postings(Term term, int flags)
     {
+        if (!(term.Field() != null))
+            throw new InvalidOperationException();
+        if (!(term.Bytes() != null))
+            throw new InvalidOperationException();
         Terms terms = Terms.GetTerms(this, term.Field());
         Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))

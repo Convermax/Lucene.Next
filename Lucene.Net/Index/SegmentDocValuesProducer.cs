@@ -62,6 +62,8 @@ internal class SegmentDocValuesProducer : DocValuesProducer
                 }
                 else
                 {
+                    if (!(!dvGens.Contains(docValuesGen)))
+                        throw new InvalidOperationException();
                     // otherwise, producer sees only the one fieldinfo it wrote
                     DocValuesProducer dvp = segDocValues.GetDocValuesProducer(docValuesGen, si, dir, new FieldInfos(new FieldInfo[] { fi }));
                     dvGens.Add(docValuesGen);
@@ -88,36 +90,48 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     public override NumericDocValues GetNumeric(FieldInfo field)
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
+        if (!(dvProducer != null))
+            throw new InvalidOperationException();
         return dvProducer.GetNumeric(field);
     }
 
     public override BinaryDocValues GetBinary(FieldInfo field)
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
+        if (!(dvProducer != null))
+            throw new InvalidOperationException();
         return dvProducer.GetBinary(field);
     }
 
     public override SortedDocValues GetSorted(FieldInfo field)
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
+        if (!(dvProducer != null))
+            throw new InvalidOperationException();
         return dvProducer.GetSorted(field);
     }
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
+        if (!(dvProducer != null))
+            throw new InvalidOperationException();
         return dvProducer.GetSortedNumeric(field);
     }
 
     public override SortedSetDocValues GetSortedSet(FieldInfo field)
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
+        if (!(dvProducer != null))
+            throw new InvalidOperationException();
         return dvProducer.GetSortedSet(field);
     }
 
     public override DocValuesSkipper GetSkipper(FieldInfo field)
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
+        if (!(dvProducer != null))
+            throw new InvalidOperationException();
         return dvProducer.GetSkipper(field);
     }
 

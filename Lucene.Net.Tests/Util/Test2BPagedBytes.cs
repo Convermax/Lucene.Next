@@ -47,6 +47,8 @@ public class Test2BPagedBytes : LuceneTestCase
             r2.NextBytes(bytes);
             dataOutput.WriteBytes(bytes, bytes.Length);
             long fp = dataOutput.GetFilePointer();
+            if (!(fp == lastFP + numBytes))
+                throw new InvalidOperationException();
             lastFP = fp;
             netBytes += numBytes;
         }

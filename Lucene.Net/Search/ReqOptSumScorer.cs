@@ -40,6 +40,10 @@ internal class ReqOptSumScorer : Scorer
     /// <param name = "scoreMode">How the produced scorers will be consumed.</param>
     public ReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode)
     {
+        if (!(reqScorer != null))
+            throw new InvalidOperationException();
+        if (!(optScorer != null))
+            throw new InvalidOperationException();
         this.reqScorer = reqScorer;
         this.optScorer = optScorer;
         TwoPhaseIterator reqTwoPhase = reqScorer.TwoPhaseIterator();

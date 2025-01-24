@@ -127,6 +127,8 @@ public class TestConjunctions : LuceneTestCase
             HashSet<string> terms = new HashSet();
             foreach (BooleanClause clause in clauseList)
             {
+                if (!((clause.Query() is TermQuery)))
+                    throw new InvalidOperationException();
                 Term term = ((TermQuery)(clause.Query())).GetTerm();
                 AssertEquals("field", term.Field());
                 terms.Add(term.Text());

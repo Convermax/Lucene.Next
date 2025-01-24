@@ -125,11 +125,15 @@ public class TokenStreamToAutomaton
                 posInc = 1;
             }
 
+            if (!(pos > -1 || posInc > 0))
+                throw new InvalidOperationException();
             if (posInc > 0)
             {
                 // New node:
                 pos += posInc;
                 posData = positions[pos];
+                if (!(posData.leaving == -1))
+                    throw new InvalidOperationException();
                 if (posData.arriving == -1)
                 {
                     // No token ever arrived to this position

@@ -194,6 +194,8 @@ public class BytesRefBuilder
     /// </summary>
     public virtual BytesRef Get()
     {
+        if (!(@ref.offset == 0))
+            throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
 

@@ -75,6 +75,8 @@ public class PrefixCodedTerms : Accountable
         /// </summary>
         public virtual void Add(string field, BytesRef bytes)
         {
+            if (!(lastTerm.Equals(new Term("")) || new Term(field, bytes).CompareTo(lastTerm) > 0))
+                throw new InvalidOperationException();
             try
             {
                 int prefix;

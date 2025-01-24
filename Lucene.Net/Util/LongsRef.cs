@@ -62,6 +62,8 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
         this.longs = longs;
         this.offset = offset;
         this.length = length;
+        if (!(IsValid()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>

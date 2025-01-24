@@ -140,6 +140,9 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     static Lucene94FieldInfosFormat()
     {
+        // still used for writing, we remember to fix this encoding:
+        if (!(DocValuesType.Values().length == 6))
+            throw new InvalidOperationException();
     }
 
     private static byte DocValuesByte(DocValuesType type)
@@ -265,6 +268,9 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     static Lucene94FieldInfosFormat()
     {
+        // still used for writing, we remember to fix this encoding:
+        if (!(IndexOptions.Values().length == 5))
+            throw new InvalidOperationException();
     }
 
     private static byte IndexOptionsByte(IndexOptions indexOptions)

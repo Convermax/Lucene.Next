@@ -155,6 +155,8 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
 
         private void Merge(int from, int to, int mid)
         {
+            if (!(to > mid && mid > from))
+                throw new InvalidOperationException();
             if (this.pclass.Compare(mid - 1, mid) <= 0)
             {
                 // already sorted.
@@ -172,6 +174,8 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
                     Save(left++, index++);
                     if (left == mid)
                     {
+                        if (!(index == right))
+                            throw new InvalidOperationException();
                         BulkSave(right, index, to - right);
                         break;
                     }
@@ -181,6 +185,8 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
                     Save(right++, index++);
                     if (right == to)
                     {
+                        if (!(to - index == mid - left))
+                            throw new InvalidOperationException();
                         BulkSave(left, index, mid - left);
                         break;
                     }

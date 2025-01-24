@@ -93,6 +93,8 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
         }
 
         bytesUsed.AddAndGet(-(end - stop) * (long)(blockSize));
+        if (!(bytesUsed.Get() >= 0))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -126,6 +128,8 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     /// <returns>the number of actually removed buffers</returns>
     public int FreeBlocks(int num)
     {
+        if (!(num >= 0))
+            throw new InvalidOperationException("free blocks must be >= 0 but was: " + num);
         int stop;
         int count;
         if (num > freeBlocks)
@@ -145,6 +149,8 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
         }
 
         bytesUsed.AddAndGet(-count * (long)(blockSize));
+        if (!(bytesUsed.Get() >= 0))
+            throw new InvalidOperationException();
         return count;
     }
 }

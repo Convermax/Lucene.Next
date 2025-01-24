@@ -28,6 +28,8 @@ public class TestLongHeap : LuceneTestCase
         for (int i = 2; i <= heap.Count(); i++)
         {
             int parent = i >>> 1;
+            if (!(heapArray[parent] <= heapArray[i]))
+                throw new InvalidOperationException();
         }
     }
 

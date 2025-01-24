@@ -82,6 +82,8 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
             int hitDocID = hits.scoreDocs[i].doc;
             Org.Apache.Lucene.Document.Document hitDoc = storedFields.Document(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
+            if (!(ireader.Leaves().Count == 1))
+                throw new InvalidOperationException();
             NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv1");
             AssertEquals(hitDocID, dv.Advance(hitDocID));
             AssertEquals(5, dv.LongValue());

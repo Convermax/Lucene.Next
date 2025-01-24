@@ -73,6 +73,9 @@ public class SimpleMergedSegmentWarmer : Org.Apache.Lucene.Index.IndexWriter.Ind
                         break;
                     case NONE:
                     default:
+                        // unknown dv type
+                        if (!(false))
+                            throw new InvalidOperationException();
                         break;
                 }
 

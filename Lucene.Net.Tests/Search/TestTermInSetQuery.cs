@@ -43,6 +43,8 @@ public class TestTermInSetQuery : LuceneTestCase
             randomTerms.Add(new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true)));
         }
 
+        if (!(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD))
+            throw new InvalidOperationException();
         BytesRef[] otherTerms = new BytesRef[randomTerms.Count];
         int idx = 0;
         foreach (BytesRef term in randomTerms)

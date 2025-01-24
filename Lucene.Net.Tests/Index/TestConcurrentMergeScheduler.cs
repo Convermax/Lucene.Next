@@ -141,6 +141,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         public // override here to ensure even tiny merges get the parallel executor
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
+            if (!(intraMergeExecutor != null))
+                throw new InvalidOperationException("intraMergeExecutor is not initialized");
             return intraMergeExecutor;
         }
     }
@@ -281,6 +283,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         public // override here to ensure even tiny merges get the parallel executor
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
+            if (!(intraMergeExecutor != null))
+                throw new InvalidOperationException("scaledExecutor is not initialized");
             return intraMergeExecutor;
         }
     }

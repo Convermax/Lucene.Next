@@ -159,6 +159,8 @@ public class AutomatonTestUtil
             }
         }
 
+        if (!(code >= min && code <= max && (code < UnicodeUtil.UNI_SUR_HIGH_START || code > UnicodeUtil.UNI_SUR_LOW_END)))
+            throw new InvalidOperationException("code=" + code + " min=" + min + " max=" + max);
         return code;
     }
 
@@ -549,6 +551,8 @@ public class AutomatonTestUtil
     public static void AssertNoDetachedStates(Org.Apache.Lucene.Util.Automaton.Automaton a)
     {
         Org.Apache.Lucene.Util.Automaton.Automaton a2 = Operations.RemoveDeadStates(a);
+        if (!(a.GetNumStates() == a2.GetNumStates()))
+            throw new InvalidOperationException("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
     }
 
     /// <summary>
@@ -567,6 +571,8 @@ public class AutomatonTestUtil
                 a.GetNextTransition(t);
                 if (t.min <= lastMax)
                 {
+                    if (!(a.IsDeterministic() == false))
+                        throw new InvalidOperationException();
                     return false;
                 }
 
@@ -574,6 +580,8 @@ public class AutomatonTestUtil
             }
         }
 
+        if (!(a.IsDeterministic() == true))
+            throw new InvalidOperationException();
         return true;
     }
 
@@ -609,6 +617,10 @@ public class AutomatonTestUtil
             throw new ArgumentException("a2 must be deterministic");
         }
 
+        if (!(Operations.HasDeadStatesFromInitial(a1) == false))
+            throw new InvalidOperationException();
+        if (!(Operations.HasDeadStatesFromInitial(a2) == false))
+            throw new InvalidOperationException();
         if (a1.GetNumStates() == 0)
         {
             // Empty language is alwyas a subset of any other language

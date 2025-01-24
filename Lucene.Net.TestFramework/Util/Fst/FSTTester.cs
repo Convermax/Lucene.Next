@@ -70,6 +70,8 @@ public class FSTTester<T>
         for (int i = 0; i < ir.length; i++)
         {
             int x = ir.ints[ir.offset + i];
+            if (!(x >= 0 && x <= 255))
+                throw new InvalidOperationException();
             br.bytes[i] = (byte)(x);
         }
 
@@ -179,6 +181,8 @@ public class FSTTester<T>
     // of the term prefix that matches
     private T Run(FST<T> fst, IntsRef term, int[] prefixLength)
     {
+        if (!(prefixLength == null || prefixLength.Length == 1))
+            throw new InvalidOperationException();
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc());
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
@@ -599,6 +603,8 @@ public class FSTTester<T>
                         if (!termsMap.ContainsKey(term) && term.CompareTo(pairs[upto].input) > 0)
                         {
                             int pos = Collections.BinarySearch(pairs, new InputOutput(term, null));
+                            if (!(pos < 0))
+                                throw new InvalidOperationException();
                             upto = -(pos + 1);
                             if (random.NextBoolean())
                             {

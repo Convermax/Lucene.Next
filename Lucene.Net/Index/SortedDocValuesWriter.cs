@@ -102,6 +102,8 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         {
             int valueCount = hash.Count();
             UpdateBytesUsed();
+            if (!(finalOrdMap == null && finalOrds == null))
+                throw new InvalidOperationException();
             finalSortedValues = hash.Sort();
             finalOrds = pending.Build();
             finalOrdMap = new int[valueCount];
@@ -245,6 +247,10 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 
         public override BytesRef LookupOrd(int ord)
         {
+            if (!(ord >= 0 && ord < sortedValues.Length))
+                throw new InvalidOperationException();
+            if (!(sortedValues[ord] >= 0 && sortedValues[ord] < sortedValues.Length))
+                throw new InvalidOperationException();
             hash.Get(sortedValues[ord], scratch);
             return scratch;
         }
@@ -264,6 +270,8 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         {
             this.@in = @in;
             this.ords = ords;
+            if (!(ords != null))
+                throw new InvalidOperationException();
         }
 
         public override int DocID()

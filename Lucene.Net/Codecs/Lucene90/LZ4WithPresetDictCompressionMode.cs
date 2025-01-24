@@ -80,6 +80,8 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
+            if (!(offset + length <= originalLength))
+                throw new InvalidOperationException();
             if (length == 0)
             {
                 bytes.length = 0;
@@ -139,6 +141,8 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
             bytes.offset = offsetInBytesRef;
             bytes.length = length;
+            if (!(bytes.IsValid()))
+                throw new InvalidOperationException();
         }
 
         public override Decompressor Clone()

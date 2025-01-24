@@ -196,6 +196,8 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             {
                 // query with the values present in the doc values:
                 Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
+                if (!(termsEnum != null))
+                    throw new InvalidOperationException();
                 if (termsEnum.Next() == null)
                 {
                     // no matching terms
@@ -207,10 +209,14 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 // because we require long index (ord):
                 LongBitSet termSet = new LongBitSet(values.GetValueCount());
                 long minOrd = termsEnum.Ord();
+                if (!(minOrd >= 0))
+                    throw new InvalidOperationException();
                 long maxOrd = -1;
                 do
                 {
                     long ord = termsEnum.Ord();
+                    if (!(ord >= 0 && ord > maxOrd))
+                        throw new InvalidOperationException();
                     maxOrd = ord;
                     termSet.Set(ord);
                 }

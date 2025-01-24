@@ -510,6 +510,9 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     int n = Random().NextInt(100) + 1;
                     TopDocs results = searcher.Search(query, n);
                     int expected = Math.Min(Math.Min(n, k), reader.NumDocs());
+                    // test that
+                    if (!(reader.HasDeletions() == false))
+                        throw new InvalidOperationException();
                     AssertEquals(expected, results.scoreDocs.Length);
                     AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
                     // verify the results are in descending score order

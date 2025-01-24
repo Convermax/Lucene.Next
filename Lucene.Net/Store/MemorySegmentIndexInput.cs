@@ -41,6 +41,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
     internal int consecutivePrefetchHitCount;
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined)
     {
+        if (!(Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())))
+            throw new InvalidOperationException();
         if (segments.Length == 1)
         {
             return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined);
@@ -897,6 +899,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             {
                 throw new InvalidOperationException(ioe);
             }
+
+            if (!(curSegment != null && curSegmentIndex >= 0))
+                throw new InvalidOperationException();
         }
 
         internal override Exception HandlePositionalIOOBE(Exception unused, string action, long pos)
@@ -906,6 +911,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
 
         public override void Seek(long pos)
         {
+            if (!(pos >= 0))
+                throw new InvalidOperationException("negative position");
             base.Seek(pos + offset);
         }
 

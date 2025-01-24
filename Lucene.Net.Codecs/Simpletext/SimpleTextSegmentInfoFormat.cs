@@ -52,6 +52,8 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
         using (Org.Apache.Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(segFileName))
         {
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_VERSION)))
+                throw new InvalidOperationException();
             Org.Apache.Lucene.Util.Version version;
             try
             {
@@ -63,6 +65,8 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_MIN_VERSION)))
+                throw new InvalidOperationException();
             Org.Apache.Lucene.Util.Version minVersion;
             try
             {
@@ -82,46 +86,70 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_DOCCOUNT)))
+                throw new InvalidOperationException();
             int docCount = int.Parse(ReadString(SI_DOCCOUNT.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_USECOMPOUND)))
+                throw new InvalidOperationException();
             bool isCompoundFile = bool.Parse(ReadString(SI_USECOMPOUND.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_HAS_BLOCKS)))
+                throw new InvalidOperationException();
             bool hasBlocks = bool.Parse(ReadString(SI_HAS_BLOCKS.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_DIAG)))
+                throw new InvalidOperationException();
             int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch));
             Dictionary<string, string> diagnostics = CollectionUtil.NewHashMap(numDiag);
             for (int i = 0; i < numDiag; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_DIAG_KEY)))
+                    throw new InvalidOperationException();
                 string key = ReadString(SI_DIAG_KEY.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_DIAG_VALUE)))
+                    throw new InvalidOperationException();
                 string value = ReadString(SI_DIAG_VALUE.length, scratch);
                 diagnostics.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_ATT)))
+                throw new InvalidOperationException();
             int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch));
             Dictionary<string, string> attributes = CollectionUtil.NewHashMap(numAtt);
             for (int i = 0; i < numAtt; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_ATT_KEY)))
+                    throw new InvalidOperationException();
                 string key = ReadString(SI_ATT_KEY.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_ATT_VALUE)))
+                    throw new InvalidOperationException();
                 string value = ReadString(SI_ATT_VALUE.length, scratch);
                 attributes.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_FILES)))
+                throw new InvalidOperationException();
             int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch));
             HashSet<string> files = CollectionUtil.NewHashSet(numFiles);
             for (int i = 0; i < numFiles; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_FILE)))
+                    throw new InvalidOperationException();
                 string fileName = ReadString(SI_FILE.length, scratch);
                 files.Add(fileName);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_ID)))
+                throw new InvalidOperationException();
             byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
             if (!Arrays.Equals(segmentID, id))
             {
@@ -129,17 +157,27 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT)))
+                throw new InvalidOperationException();
             int numSortFields = int.Parse(ReadString(SI_SORT.length, scratch));
             SortField[] sortField = new SortField[numSortFields];
             for (int i = 0; i < numSortFields; ++i)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_NAME)))
+                    throw new InvalidOperationException();
                 string provider = ReadString(SI_SORT_NAME.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_TYPE)))
+                    throw new InvalidOperationException();
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_BYTES)))
+                    throw new InvalidOperationException();
                 BytesRef serializedSort = SimpleTextUtil.FromBytesRefString(ReadString(SI_SORT_BYTES.length, scratch));
                 ByteArrayDataInput bytes = new ByteArrayDataInput(serializedSort.bytes, serializedSort.offset, serializedSort.length);
                 sortField[i] = SortFieldProvider.ForName(provider).ReadSortField(bytes);
+                if (!(bytes.Eof()))
+                    throw new InvalidOperationException();
             }
 
             Sort indexSort;

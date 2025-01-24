@@ -27,6 +27,8 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
 {
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
+        if (!(vectorValues is ByteVectorValues))
+            throw new InvalidOperationException();
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
             return new BitRandomVectorScorerSupplier(byteVectorValues);
@@ -42,6 +44,8 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
+        if (!(vectorValues is ByteVectorValues))
+            throw new InvalidOperationException();
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
             return new BitRandomVectorScorer(byteVectorValues, target);

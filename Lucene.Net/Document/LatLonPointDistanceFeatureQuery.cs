@@ -290,12 +290,16 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         /// </summary>
         private double ComputeMaxDistance(float minScore, double previousMaxDistance)
         {
+            if (!(Score(0) >= minScore))
+                throw new InvalidOperationException();
             if (Score(previousMaxDistance) >= minScore)
             {
                 // minScore did not decrease enough to require an update to the max distance
                 return previousMaxDistance;
             }
 
+            if (!(Score(previousMaxDistance) < minScore))
+                throw new InvalidOperationException();
             double min = 0, max = previousMaxDistance;
             // invariant: score(min) >= minScore && score(max) < minScore
             while (max - min > 1)
@@ -312,6 +316,10 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 }
             }
 
+            if (!(Score(min) >= minScore))
+                throw new InvalidOperationException();
+            if (!(min == Double.MaxValue || Score(min + 1) < minScore))
+                throw new InvalidOperationException();
             return min;
         }
 

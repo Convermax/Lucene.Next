@@ -231,6 +231,8 @@ public class QueryBuilder
     /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
+        if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
+            throw new InvalidOperationException();
         // query based on the analysis chain.
         try
         {
@@ -273,6 +275,8 @@ public class QueryBuilder
     /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
     protected virtual Query CreateFieldQuery(TokenStream source, BooleanClause.Occur @operator, string field, bool quoted, int phraseSlop)
     {
+        if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
+            throw new InvalidOperationException();
         // Build an appropriate query based on the analysis chain.
         try
         {
@@ -564,6 +568,8 @@ public class QueryBuilder
                     BoostAttribute b = s.AddAttribute(typeof(BoostAttribute));
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
                 })).ToArray<TermAndBoost[]>();
+                if (!(terms.Length > 0))
+                    throw new InvalidOperationException();
                 if (terms.Length == 1)
                 {
                     positionalQuery = NewTermQuery(new Term(field, terms[0].term), terms[0].boost);

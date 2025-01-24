@@ -241,6 +241,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     private void Rehash()
     {
+        if (!(keys.Length == values.Length))
+            throw new InvalidOperationException();
         int newSize = 2 * keys.Length;
         char[][] oldkeys = keys;
         V[] oldvalues = values;
@@ -552,8 +554,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotImplementedException();
         }
-
-        private readonly CharArrayMap pclass;
     }
 
     private sealed class MapEntry : KeyValuePair<object, V>

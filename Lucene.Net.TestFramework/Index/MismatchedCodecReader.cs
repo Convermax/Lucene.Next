@@ -120,6 +120,8 @@ public class MismatchedCodecReader : FilterCodecReader
         private FieldInfo RemapFieldInfo(FieldInfo field)
         {
             FieldInfo fi = shuffled.FieldInfo(field.name);
+            if (!(fi != null && fi.number == field.number))
+                throw new InvalidOperationException();
             return orig.FieldInfo(field.name);
         }
 
@@ -190,6 +192,8 @@ public class MismatchedCodecReader : FilterCodecReader
         private FieldInfo RemapFieldInfo(FieldInfo field)
         {
             FieldInfo fi = shuffled.FieldInfo(field.name);
+            if (!(fi != null && fi.number == field.number))
+                throw new InvalidOperationException();
             return orig.FieldInfo(field.name);
         }
 

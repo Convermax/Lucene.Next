@@ -36,6 +36,8 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
         this.packedIntsVersion = packedIntsVersion;
         bulkOperation = BulkOperation.Of(format, bitsPerValue);
         iterations = bulkOperation.ComputeIterations(valueCount, mem);
+        if (!(valueCount == 0 || iterations > 0))
+            throw new InvalidOperationException();
         nextBlocks = new byte[iterations * bulkOperation.ByteBlockCount()];
         nextValues = new LongsRef(new long[iterations * bulkOperation.ByteValueCount()], 0, 0);
         nextValues.offset = nextValues.longs.Length;
@@ -44,6 +46,12 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
 
     public override LongsRef Next(int count)
     {
+        if (!(nextValues.length >= 0))
+            throw new InvalidOperationException();
+        if (!(count > 0))
+            throw new InvalidOperationException();
+        if (!(nextValues.offset + nextValues.length <= nextValues.longs.Length))
+            throw new InvalidOperationException();
         nextValues.offset += nextValues.length;
         int remaining = valueCount - position - 1;
         if (remaining <= 0)

@@ -670,6 +670,8 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override long ComputeNorm(FieldInvertState state)
         {
+            if (!(state.GetLength() > 0))
+                throw new InvalidOperationException();
             while (true)
             {
                 long norm = norms[index++];

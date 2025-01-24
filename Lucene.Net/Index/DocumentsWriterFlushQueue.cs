@@ -59,17 +59,23 @@ internal sealed class DocumentsWriterFlushQueue
     private void IncTickets()
     {
         int numTickets = ticketCount.IncrementAndGet();
+        if (!(numTickets > 0))
+            throw new InvalidOperationException();
     }
 
     private void DecTickets()
     {
         int numTickets = ticketCount.DecrementAndGet();
+        if (!(numTickets >= 0))
+            throw new InvalidOperationException();
     }
 
     internal void AddSegment(FlushTicket ticket, Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
     {
         lock (this)
         {
+            if (!(ticket.hasSegment))
+                throw new InvalidOperationException();
             // is passed to the flush ticket
             ticket.SetSegment(segment);
         }
@@ -79,6 +85,8 @@ internal sealed class DocumentsWriterFlushQueue
     {
         lock (this)
         {
+            if (!(ticket.hasSegment))
+                throw new InvalidOperationException();
             // to free the queue we mark tickets as failed just to clean up the queue.
             ticket.SetFailed();
         }
@@ -86,11 +94,15 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal bool HasTickets()
     {
+        if (!(ticketCount.Get() >= 0))
+            throw new InvalidOperationException("ticketCount should be >= 0 but was: " + ticketCount.Get());
         return ticketCount.Get() != 0;
     }
 
     private void InnerPurge(IOConsumer<FlushTicket> consumer)
     {
+        if (!(purgeLock.IsHeldByCurrentThread()))
+            throw new InvalidOperationException();
         while (true)
         {
             FlushTicket head;
@@ -121,6 +133,9 @@ internal sealed class DocumentsWriterFlushQueue
                         // finally remove the published ticket from the queue
                         FlushTicket poll = queue.Poll();
                         DecTickets();
+                        // we hold the purgeLock so no other thread should have polled:
+                        if (!(poll == head))
+                            throw new InvalidOperationException();
                     }
                 }
             }
@@ -133,6 +148,8 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void ForcePurge(IOConsumer<FlushTicket> consumer)
     {
+        if (!(!Thread.HoldsLock(this)))
+            throw new InvalidOperationException();
         purgeLock.Lock();
         try
         {
@@ -146,6 +163,8 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void TryPurge(IOConsumer<FlushTicket> consumer)
     {
+        if (!(!Thread.HoldsLock(this)))
+            throw new InvalidOperationException();
         if (purgeLock.TryLock())
         {
             try
@@ -186,17 +205,23 @@ internal sealed class DocumentsWriterFlushQueue
         {
             lock (this)
             {
+                if (!(published == false))
+                    throw new InvalidOperationException("ticket was already published - can not publish twice");
                 published = true;
             }
         }
 
         private void SetSegment(Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
         {
+            if (!(!failed))
+                throw new InvalidOperationException();
             this.segment = segment;
         }
 
         private void SetFailed()
         {
+            if (!(segment == null))
+                throw new InvalidOperationException();
             failed = true;
         }
 

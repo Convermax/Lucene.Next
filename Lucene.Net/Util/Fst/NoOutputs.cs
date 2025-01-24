@@ -49,21 +49,37 @@ public sealed class NoOutputs : Outputs<object>
 
     public override object Common(object output1, object output2)
     {
+        if (!(output1 == NO_OUTPUT))
+            throw new InvalidOperationException();
+        if (!(output2 == NO_OUTPUT))
+            throw new InvalidOperationException();
         return NO_OUTPUT;
     }
 
     public override object Subtract(object output, object inc)
     {
+        if (!(output == NO_OUTPUT))
+            throw new InvalidOperationException();
+        if (!(inc == NO_OUTPUT))
+            throw new InvalidOperationException();
         return NO_OUTPUT;
     }
 
     public override object Add(object prefix, object output)
     {
+        if (!(prefix == NO_OUTPUT))
+            throw new InvalidOperationException("got " + prefix);
+        if (!(output == NO_OUTPUT))
+            throw new InvalidOperationException();
         return NO_OUTPUT;
     }
 
     public override object Merge(object first, object second)
     {
+        if (!(first == NO_OUTPUT))
+            throw new InvalidOperationException();
+        if (!(second == NO_OUTPUT))
+            throw new InvalidOperationException();
         return NO_OUTPUT;
     }
 

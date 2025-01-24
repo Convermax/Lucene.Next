@@ -98,6 +98,8 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public virtual double Put(int key, double value)
     {
+        if (!(assigned < mask + 1))
+            throw new InvalidOperationException();
         int mask = this.mask;
         if (((key) == 0))
         {
@@ -185,6 +187,8 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// <returns>Returns the current value associated with <code>key</code> (after changes).</returns>
     public virtual double PutOrAdd(int key, double putValue, double incrementValue)
     {
+        if (!(assigned < mask + 1))
+            throw new InvalidOperationException();
         int keyIndex = IndexOf(key);
         if (IndexExists(keyIndex))
         {
@@ -353,16 +357,26 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public virtual bool IndexExists(int index)
     {
+        if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         return index >= 0;
     }
 
     public virtual double IndexGet(int index)
     {
+        if (!(index >= 0))
+            throw new InvalidOperationException("The index must point at an existing key.");
+        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         return values[index];
     }
 
     public virtual double IndexReplace(int index, double newValue)
     {
+        if (!(index >= 0))
+            throw new InvalidOperationException("The index must point at an existing key.");
+        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         double previousValue = values[index];
         values[index] = newValue;
         return previousValue;
@@ -370,14 +384,20 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public virtual void IndexInsert(int index, int key, double value)
     {
+        if (!(index < 0))
+            throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
+            if (!(index == mask + 1))
+                throw new InvalidOperationException();
             values[index] = value;
             hasEmptyKey = true;
         }
         else
         {
+            if (!(((keys[index]) == 0)))
+                throw new InvalidOperationException();
             if (assigned == resizeAt)
             {
                 AllocateThenInsertThenRehash(index, key, value);
@@ -394,9 +414,15 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public virtual double IndexRemove(int index)
     {
+        if (!(index >= 0))
+            throw new InvalidOperationException("The index must point at an existing key.");
+        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         double previousValue = values[index];
         if (index > mask)
         {
+            if (!(index == mask + 1))
+                throw new InvalidOperationException();
             hasEmptyKey = false;
             values[index] = 0;
         }
@@ -556,12 +582,12 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -661,12 +687,12 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -760,12 +786,12 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -840,6 +866,9 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// </summary>
     protected virtual int HashKey(int key)
     {
+        // Handled as a special case (empty slot marker).
+        if (!(!((key) == 0)))
+            throw new InvalidOperationException();
         return BitMixer.MixPhi(key);
     }
 
@@ -858,6 +887,8 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// </summary>
     protected virtual void Rehash(int[] fromKeys, double[] fromValues)
     {
+        if (!(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
+            throw new InvalidOperationException();
         // Rehash all stored key/value pairs into the new buffers.
         int[] keys = this.keys;
         double[] values = this.values;
@@ -889,6 +920,8 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// </summary>
     protected virtual void AllocateBuffers(int arraySize)
     {
+        if (!(Integer.BitCount(arraySize) == 1))
+            throw new InvalidOperationException();
         // Ensure no change is done if we hit an OOM.
         int[] prevKeys = this.keys;
         double[] prevValues = this.values;
@@ -919,10 +952,14 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, double pendingValue)
     {
+        if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+            throw new InvalidOperationException();
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
         double[] prevValues = this.values;
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
+        if (!(this.keys.Length > prevKeys.Length))
+            throw new InvalidOperationException();
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;
         prevValues[slot] = pendingValue;

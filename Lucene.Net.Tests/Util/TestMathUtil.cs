@@ -70,6 +70,8 @@ public class TestMathUtil : LuceneTestCase
     internal static long Gcd(long l1, long l2)
     {
         BigInteger gcd = BigInteger.ValueOf(l1).Gcd(BigInteger.ValueOf(l2));
+        if (!(gcd.BitCount() <= 64))
+            throw new InvalidOperationException();
         return gcd.LongValue();
     }
 

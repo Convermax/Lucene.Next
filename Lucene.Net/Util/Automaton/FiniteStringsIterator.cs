@@ -136,6 +136,8 @@ public class FiniteStringsIterator
             {
                 // No more transitions leaving this state, pop/return back to previous state:
                 int state = node.state;
+                if (!(pathStates[state]))
+                    throw new InvalidOperationException();
                 pathStates.Clear(state);
                 depth--;
                 @string.SetLength(depth);
@@ -193,6 +195,8 @@ public class FiniteStringsIterator
         private readonly Transition t = new Transition();
         public virtual void ResetState(Org.Apache.Lucene.Util.Automaton.Automaton a, int state)
         {
+            if (!(a.GetNumTransitions(state) != 0))
+                throw new InvalidOperationException();
             this.state = state;
             transition = 0;
             a.GetTransition(state, 0, t);

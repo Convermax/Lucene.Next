@@ -74,6 +74,8 @@ public sealed class BlockPackedReaderIterator
     public void Reset(Org.Apache.Lucene.Store.DataInput @in, long valueCount)
     {
         this.@in = @in;
+        if (!(valueCount >= 0))
+            throw new InvalidOperationException();
         this.valueCount = valueCount;
         off = blockSize;
         ord = 0;
@@ -84,6 +86,8 @@ public sealed class BlockPackedReaderIterator
     /// </summary>
     public void Skip(long count)
     {
+        if (!(count >= 0))
+            throw new InvalidOperationException();
         if (ord + count > valueCount || ord + count < 0)
         {
             throw new System.IO.EndOfStreamException();
@@ -99,6 +103,9 @@ public sealed class BlockPackedReaderIterator
             return;
         }
 
+        // 2. skip as many blocks as necessary
+        if (!(off == blockSize))
+            throw new InvalidOperationException();
         while (count >= blockSize)
         {
             int token = @in.ReadByte() & 0xFF;
@@ -124,6 +131,9 @@ public sealed class BlockPackedReaderIterator
             return;
         }
 
+        // 3. skip last values
+        if (!(count < blockSize))
+            throw new InvalidOperationException();
         Refill();
         ord += count;
         off += count;
@@ -178,6 +188,8 @@ public sealed class BlockPackedReaderIterator
     /// </summary>
     public LongsRef Next(int count)
     {
+        if (!(count > 0))
+            throw new InvalidOperationException();
         if (ord == valueCount)
         {
             throw new System.IO.EndOfStreamException();
@@ -208,6 +220,8 @@ public sealed class BlockPackedReaderIterator
         }
 
         long minValue = minEquals0 ? 0 : ZigZagDecode(1 + ReadVLong(@in));
+        if (!(minEquals0 || minValue != 0))
+            throw new InvalidOperationException();
         if (bitsPerValue == 0)
         {
             DummyArrays.Fill(values, minValue);

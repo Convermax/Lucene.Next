@@ -166,6 +166,8 @@ public class Stats
 
         endBlockCount++;
         long otherBytes = frame.fpEnd - frame.fp - frame.totalSuffixBytes - frame.statsReader.Length();
+        if (!(otherBytes > 0))
+            throw new InvalidOperationException("otherBytes=" + otherBytes + " frame.fp=" + frame.fp + " frame.fpEnd=" + frame.fpEnd);
         totalBlockOtherBytes += otherBytes;
     }
 
@@ -176,6 +178,12 @@ public class Stats
 
     internal virtual void Finish()
     {
+        if (!(startBlockCount == endBlockCount))
+            throw new InvalidOperationException("startBlockCount=" + startBlockCount + " endBlockCount=" + endBlockCount);
+        if (!(totalBlockCount == floorSubBlockCount + nonFloorBlockCount))
+            throw new InvalidOperationException("floorSubBlockCount=" + floorSubBlockCount + " nonFloorBlockCount=" + nonFloorBlockCount + " totalBlockCount=" + totalBlockCount);
+        if (!(totalBlockCount == mixedBlockCount + termsOnlyBlockCount + subBlocksOnlyBlockCount))
+            throw new InvalidOperationException("totalBlockCount=" + totalBlockCount + " mixedBlockCount=" + mixedBlockCount + " subBlocksOnlyBlockCount=" + subBlocksOnlyBlockCount + " termsOnlyBlockCount=" + termsOnlyBlockCount);
     }
 
     public override string ToString()
@@ -230,6 +238,9 @@ public class Stats
                     @out.Println("      " + String.Format(Locale.ROOT, "%2d", prefix) + ": " + blockCount);
                 }
             }
+
+            if (!(totalBlockCount == total))
+                throw new InvalidOperationException();
         }
 
         return bos.ToString(UTF_8);

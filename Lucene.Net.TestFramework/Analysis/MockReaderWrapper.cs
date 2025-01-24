@@ -39,6 +39,9 @@ public class MockReaderWrapper : System.IO.TextReader
     public virtual void ThrowExcAfterChar(int charUpto)
     {
         excAtChar = charUpto;
+        // You should only call this on init!:
+        if (!(readSoFar == 0))
+            throw new InvalidOperationException();
     }
 
     public virtual void ThrowExcNext()
@@ -73,7 +76,11 @@ public class MockReaderWrapper : System.IO.TextReader
         if (excAtChar != -1)
         {
             int left = excAtChar - readSoFar;
+            if (!(left != 0))
+                throw new InvalidOperationException();
             read = @in.Read(cbuf, off, Math.Min(realLen, left));
+            if (!(read != -1))
+                throw new InvalidOperationException();
             readSoFar += read;
         }
         else

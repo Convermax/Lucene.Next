@@ -70,6 +70,8 @@ public class GrowableWriter : PackedInts.Mutable
         }
 
         int bitsRequired = PackedInts.UnsignedBitsRequired(value);
+        if (!(bitsRequired > current.GetBitsPerValue()))
+            throw new InvalidOperationException();
         int valueCount = Size();
         PackedInts.Mutable next = PackedInts.GetMutable(valueCount, bitsRequired, acceptableOverheadRatio);
         PackedInts.Copy(current, 0, next, 0, valueCount, PackedInts.DEFAULT_BUFFER_SIZE);

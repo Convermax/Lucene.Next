@@ -94,6 +94,8 @@ public abstract class CachingCollector : FilterCollector
                 throw new InvalidOperationException("cannot replay: cache was cleared because too much RAM was required");
             }
 
+            if (!(docs.Count == contexts.Count))
+                throw new InvalidOperationException();
             for (int i = 0; i < contexts.Count; ++i)
             {
                 LeafReaderContext context = contexts[i];
@@ -129,6 +131,8 @@ public abstract class CachingCollector : FilterCollector
         {
             int[] docs = this.docs[i];
             float[] scores = this.scores[i];
+            if (!(docs.Length == scores.Length))
+                throw new InvalidOperationException();
             CachedScorable scorer = new CachedScorable();
             collector.SetScorer(scorer);
             for (int j = 0; j < docs.Length; ++j)

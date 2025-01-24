@@ -142,6 +142,8 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 }
                 else
                 {
+                    if (!(mid >= 0))
+                        throw new InvalidOperationException();
                     ord = mid * this.pclass.indexInterval;
                     return fieldIndex.termsStart + fieldIndex.termsDictOffsets[mid];
                 }
@@ -149,6 +151,8 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
             if (hi < 0)
             {
+                if (!(hi == -1))
+                    throw new InvalidOperationException();
                 hi = 0;
             }
 
@@ -182,6 +186,9 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         public override long Seek(long ord)
         {
             long idx = ord / this.pclass.indexInterval;
+            // caller must ensure ord is in bounds
+            if (!(idx < fieldIndex.numIndexTerms))
+                throw new InvalidOperationException();
             long offset = fieldIndex.termOffsets[idx];
             int length = (int)((fieldIndex.termOffsets[1 + idx] - offset));
             this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
@@ -214,6 +221,8 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             IndexInput clone = @in.Clone();
             clone.Seek(indexStart);
             this.numIndexTerms = numIndexTerms;
+            if (!(this.numIndexTerms > 0))
+                throw new InvalidOperationException("numIndexTerms=" + numIndexTerms);
             using (clone)
             {
                 long numTermBytes = packedIndexStart - indexStart;

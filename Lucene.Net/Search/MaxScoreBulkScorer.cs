@@ -152,7 +152,15 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
     private void ScoreInnerWindowAsConjunction(LeafCollector collector, Bits acceptDocs, int max)
     {
+        if (!(firstEssentialScorer == allScorers.Length - 1))
+            throw new InvalidOperationException();
+        if (!(firstRequiredScorer <= allScorers.Length - 2))
+            throw new InvalidOperationException();
         DisiWrapper lead1 = allScorers[allScorers.Length - 1];
+        if (!(essentialQueue.Count() == 1))
+            throw new InvalidOperationException();
+        if (!(lead1 == essentialQueue.Top()))
+            throw new InvalidOperationException();
         DisiWrapper lead2 = allScorers[allScorers.Length - 2];
         if (lead1.doc < lead2.doc)
         {

@@ -339,6 +339,9 @@ public sealed class Automata
         if (max != null && StringHelper.StartsWith(max, min) && SuffixIsZeros(max, min.length))
         {
             int maxLength = max.length;
+            // the == case was handled above
+            if (!(maxLength > min.length))
+                throw new InvalidOperationException();
             //  bar -> bar\0+
             if (maxInclusive == false)
             {
@@ -433,6 +436,9 @@ public sealed class Automata
                 }
                 else
                 {
+                    // This is the first point where min & max diverge:
+                    if (!(maxLabel > minLabel))
+                        throw new InvalidOperationException();
                     a.AddTransition(lastState, nextState, minLabel);
                     if (maxLabel > minLabel + 1)
                     {
@@ -522,6 +528,8 @@ public sealed class Automata
         }
 
         a.FinishState();
+        if (!(a.IsDeterministic()))
+            throw new InvalidOperationException(a.ToDot());
         return a;
     }
 
@@ -607,6 +615,10 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
+        if (!(a.IsDeterministic()))
+            throw new InvalidOperationException();
+        if (!(Operations.HasDeadStates(a) == false))
+            throw new InvalidOperationException();
         return a;
     }
 
@@ -627,6 +639,10 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
+        if (!(a.IsDeterministic()))
+            throw new InvalidOperationException();
+        if (!(Operations.HasDeadStates(a) == false))
+            throw new InvalidOperationException();
         return a;
     }
 

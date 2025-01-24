@@ -242,6 +242,8 @@ public sealed class FileDeleter
         // before we remove any files they reference, in case we crash right now:
         foreach (string fileName in toDelete)
         {
+            if (!(Exists(fileName) == false))
+                throw new InvalidOperationException();
             if (fileName.StartsWith(IndexFileNames.SEGMENTS))
             {
                 Delete(fileName);
@@ -251,6 +253,8 @@ public sealed class FileDeleter
         // leave a corrupt commit in the index even in the presense of virus checkers:
         foreach (string fileName in toDelete)
         {
+            if (!(Exists(fileName) == false))
+                throw new InvalidOperationException();
             if (fileName.StartsWith(IndexFileNames.SEGMENTS) == false)
             {
                 Delete(fileName);
@@ -308,6 +312,8 @@ public sealed class FileDeleter
             }
             else
             {
+                if (!(count > 0))
+                    throw new InvalidOperationException(Thread.CurrentThread().GetName() + ": RefCount is 0 pre-increment for file \"" + fileName + "\"");
             }
 
             return ++count;
@@ -315,6 +321,8 @@ public sealed class FileDeleter
 
         public int DecRef()
         {
+            if (!(count > 0))
+                throw new InvalidOperationException(Thread.CurrentThread().GetName() + ": RefCount is 0 pre-decrement for file \"" + fileName + "\"");
             return --count;
         }
     }

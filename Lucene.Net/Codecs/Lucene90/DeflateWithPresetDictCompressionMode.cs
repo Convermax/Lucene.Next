@@ -93,6 +93,8 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
+            if (!(offset + length <= originalLength))
+                throw new InvalidOperationException();
             if (length == 0)
             {
                 bytes.length = 0;
@@ -136,6 +138,8 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
                 bytes.offset = offsetInBytesRef;
                 bytes.length = length;
+                if (!(bytes.IsValid()))
+                    throw new InvalidOperationException();
             }
             finally
             {
@@ -182,6 +186,8 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             {
                 int count = compressor.Deflate(compressed, totalCount, compressed.Length - totalCount);
                 totalCount += count;
+                if (!(totalCount <= compressed.Length))
+                    throw new InvalidOperationException();
                 if (compressor.Finished())
                 {
                     break;

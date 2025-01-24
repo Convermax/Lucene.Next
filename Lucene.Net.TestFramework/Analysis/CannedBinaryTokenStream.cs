@@ -58,6 +58,8 @@ public sealed class CannedBinaryTokenStream : TokenStream
     public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
     {
         this.tokens = tokens;
+        if (!(termAtt == GetAttribute(typeof(TermToBytesRefAttribute))))
+            throw new InvalidOperationException();
     }
 
     public override bool IncrementToken()

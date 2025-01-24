@@ -32,18 +32,51 @@ public class AssertingSimilarity : Similarity
 
     public override long ComputeNorm(FieldInvertState state)
     {
+        if (!(state != null))
+            throw new InvalidOperationException();
+        if (!(state.GetLength() > 0))
+            throw new InvalidOperationException();
+        if (!(state.GetPosition() >= 0))
+            throw new InvalidOperationException();
+        if (!(state.GetOffset() >= 0))
+            throw new InvalidOperationException();
+        // TODO: seems to be 0 for omitTFAP?
+        if (!(state.GetMaxTermFrequency() >= 0))
+            throw new InvalidOperationException();
+        if (!(state.GetMaxTermFrequency() <= state.GetLength()))
+            throw new InvalidOperationException();
+        if (!(state.GetNumOverlap() >= 0))
+            throw new InvalidOperationException();
+        if (!(state.GetNumOverlap() < state.GetLength()))
+            throw new InvalidOperationException();
+        if (!(state.GetUniqueTermCount() > 0))
+            throw new InvalidOperationException();
+        if (!(state.GetUniqueTermCount() <= state.GetLength()))
+            throw new InvalidOperationException();
         long norm = @delegate.ComputeNorm(state);
+        if (!(norm != 0))
+            throw new InvalidOperationException();
         return norm;
     }
 
     public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
+        if (!(boost >= 0))
+            throw new InvalidOperationException();
+        if (!(collectionStats != null))
+            throw new InvalidOperationException();
+        if (!(termStats.Length > 0))
+            throw new InvalidOperationException();
         foreach (TermStatistics term in termStats)
         {
+            if (!(term != null))
+                throw new InvalidOperationException();
         }
 
         // TODO: check that TermStats is in bounds with respect to collection? e.g. docFreq <= maxDoc
         Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, collectionStats, termStats);
+        if (!(scorer != null))
+            throw new InvalidOperationException();
         return new AssertingSimScorer(scorer, boost);
     }
 
@@ -59,15 +92,38 @@ public class AssertingSimilarity : Similarity
 
         public override float Score(float freq, long norm)
         {
+            // freq in bounds
+            if (!(Float.IsFinite(freq)))
+                throw new InvalidOperationException();
+            if (!(freq > 0))
+                throw new InvalidOperationException();
             // result in bounds
             float score = @delegate.Score(freq, norm);
+            if (!(Float.IsFinite(score)))
+                throw new InvalidOperationException();
+            if (!(score <= @delegate.Score(freq, 1)))
+                throw new InvalidOperationException();
+            if (!(score >= 0))
+                throw new InvalidOperationException();
             return score;
         }
 
         public override Explanation Explain(Explanation freq, long norm)
         {
+            // freq in bounds
+            if (!(freq != null))
+                throw new InvalidOperationException();
+            if (!(Float.IsFinite(freq.GetValue().FloatValue())))
+                throw new InvalidOperationException();
             // result in bounds
             Explanation explanation = @delegate.Explain(freq, norm);
+            if (!(explanation != null))
+                throw new InvalidOperationException();
+            if (!(Float.IsFinite(explanation.GetValue().FloatValue())))
+                throw new InvalidOperationException();
+            // result matches score exactly
+            if (!(explanation.GetValue().FloatValue() == @delegate.Score(freq.GetValue().FloatValue(), norm)))
+                throw new InvalidOperationException();
             return explanation;
         }
     }

@@ -203,6 +203,10 @@ public sealed class BlendedTermQuery : Query
     private readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
     private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
     {
+        if (!(terms.Length == boosts.Length))
+            throw new InvalidOperationException();
+        if (!(terms.Length == contexts.Length))
+            throw new InvalidOperationException();
         this.terms = terms;
         this.boosts = boosts;
         this.contexts = contexts;

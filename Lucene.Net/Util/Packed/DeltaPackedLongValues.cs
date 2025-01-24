@@ -27,6 +27,8 @@ internal class DeltaPackedLongValues : PackedLongValues
     internal readonly long[] mins;
     internal DeltaPackedLongValues(int pageShift, int pageMask, System.IO.TextReader[] values, long[] mins, long size, long ramBytesUsed) : base(pageShift, pageMask, values, size, ramBytesUsed)
     {
+        if (!(values.Length == mins.Length))
+            throw new InvalidOperationException();
         this.mins = mins;
     }
 

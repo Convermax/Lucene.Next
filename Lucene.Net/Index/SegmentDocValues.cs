@@ -75,6 +75,8 @@ internal sealed class SegmentDocValues
             if (dvp == null)
             {
                 dvp = NewDocValuesProducer(si, dir, gen, infos);
+                if (!(dvp != null))
+                    throw new InvalidOperationException();
                 genDVProducers.Put(gen, dvp);
             }
             else
@@ -96,6 +98,8 @@ internal sealed class SegmentDocValues
             IOUtils.ApplyToAll(dvProducersGens.Stream().MapToObj(@long.ValueOf()).ToList(), ((gen) =>
             {
                 RefCount<DocValuesProducer> dvp = genDVProducers[gen];
+                if (!(dvp != null))
+                    throw new InvalidOperationException("gen=" + gen);
                 dvp.DecRef();
             }));
         }

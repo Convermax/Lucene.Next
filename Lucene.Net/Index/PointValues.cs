@@ -323,6 +323,8 @@ public abstract class PointValues
     {
         Org.Apache.Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
         Intersect(visitor, pointTree);
+        if (!(pointTree.MoveToParent() == false))
+            throw new InvalidOperationException();
     }
 
     private void Intersect(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, Org.Apache.Lucene.Index.PointValues.PointTree pointTree)
@@ -371,6 +373,8 @@ public abstract class PointValues
         {
             Org.Apache.Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
             long count = EstimatePointCount(visitor, pointTree, long.MaxValue);
+            if (!(pointTree.MoveToParent() == false))
+                throw new InvalidOperationException();
             return count;
         }
         catch (System.IO.IOException ioe)

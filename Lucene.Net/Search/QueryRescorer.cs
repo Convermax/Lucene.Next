@@ -86,6 +86,9 @@ public abstract class QueryRescorer : Rescorer
                 }
                 else
                 {
+                    // Query did not match this doc:
+                    if (!(actualDoc > targetDoc))
+                        throw new InvalidOperationException();
                     hit.score = Combine(hit.score, false, 0F);
                 }
             }

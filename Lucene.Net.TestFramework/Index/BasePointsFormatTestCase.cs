@@ -559,6 +559,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 BigInteger min = NumericUtils.SortableBytesToBigInt(minPacked, dim * numBytesPerDim, numBytesPerDim);
                 BigInteger max = NumericUtils.SortableBytesToBigInt(maxPacked, dim * numBytesPerDim, numBytesPerDim);
+                if (!(max.CompareTo(min) >= 0))
+                    throw new InvalidOperationException();
                 if (max.CompareTo(queryMin[dim]) < 0 || min.CompareTo(queryMax[dim]) > 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;

@@ -57,6 +57,8 @@ public class MergeRateLimiter : RateLimiter
             this.mbPerSec = mbPerSec;
             // NOTE: Double.POSITIVE_INFINITY casts to long.MaxValue
             this.minPauseCheckBytes = Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000) * mbPerSec * 1024 * 1024)));
+            if (!(minPauseCheckBytes >= 0))
+                throw new InvalidOperationException();
         }
 
         mergeProgress.Wakeup();

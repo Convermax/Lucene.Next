@@ -92,6 +92,8 @@ public sealed class OnHeapFSTStore : FSTReader
         }
         else
         {
+            if (!(bytesArray != null))
+                throw new InvalidOperationException();
             @out.WriteBytes(bytesArray, 0, bytesArray.Length);
         }
     }

@@ -255,6 +255,8 @@ public sealed class ForDeltaUtil
                 or |= l;
             }
 
+            if (!(or != 0))
+                throw new InvalidOperationException();
             int bitsPerValue = PackedInts.BitsRequired(or);
             @out.WriteByte((byte)(bitsPerValue));
             int primitiveSize;

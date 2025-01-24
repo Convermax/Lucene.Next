@@ -307,6 +307,8 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
     {
         protected override string ToString(byte[] value)
         {
+            if (!(value.Length == BYTES))
+                throw new InvalidOperationException();
             return Decode(value).GetHostAddress();
         }
     }
@@ -323,6 +325,8 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
             else
             {
                 encoded.bytes = sortedValues[upto];
+                if (!(encoded.bytes.length == encoded.length))
+                    throw new InvalidOperationException();
                 upto++;
                 return encoded;
             }

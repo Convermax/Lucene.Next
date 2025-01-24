@@ -81,6 +81,8 @@ internal sealed class IntersectTermsEnumFrame
 
     internal void LoadNextFloorBlock()
     {
+        if (!(numFollowFloorBlocks > 0))
+            throw new InvalidOperationException("nextFloorLabel=" + nextFloorLabel);
         do
         {
             fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
@@ -144,6 +146,9 @@ internal sealed class IntersectTermsEnumFrame
                 // first block in case it has empty suffix:
                 if (ite.runAutomaton.IsAccept(state) == false && transitionCount != 0)
                 {
+                    // Maybe skip floor blocks:
+                    if (!(transitionIndex == 0))
+                        throw new InvalidOperationException("transitionIndex=" + transitionIndex);
                     while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.min)
                     {
                         fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
@@ -164,6 +169,8 @@ internal sealed class IntersectTermsEnumFrame
         ite.@in.Seek(fp);
         int code = ite.@in.ReadVInt();
         entCount = code >>> 1;
+        if (!(entCount > 0))
+            throw new InvalidOperationException();
         isLastInFloor = (code & 1) != 0;
         // term suffixes:
         long codeL = ite.@in.ReadVLong();
@@ -249,6 +256,8 @@ internal sealed class IntersectTermsEnumFrame
 
     public void NextLeaf()
     {
+        if (!(nextEnt != -1 && nextEnt < entCount))
+            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         suffix = suffixLengthsReader.ReadVInt();
         startBytePos = suffixesReader.GetPosition();
@@ -257,6 +266,8 @@ internal sealed class IntersectTermsEnumFrame
 
     public bool NextNonLeaf()
     {
+        if (!(nextEnt != -1 && nextEnt < entCount))
+            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixLengthsReader.ReadVInt();
         suffix = code >>> 1;
@@ -286,6 +297,8 @@ internal sealed class IntersectTermsEnumFrame
         // lazily catch up on metadata decode:
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
+        if (!(limit > 0))
+            throw new InvalidOperationException();
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {

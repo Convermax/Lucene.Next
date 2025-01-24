@@ -119,6 +119,8 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         {
             fieldCount++;
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldName);
+            if (!(lastFieldName == null || fieldName.CompareTo(lastFieldName) > 0))
+                throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
             Terms terms = vectors.Terms(fieldName);
             if (terms == null)
@@ -130,6 +132,8 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             bool hasPositions = terms.HasPositions();
             bool hasOffsets = terms.HasOffsets();
             bool hasPayloads = terms.HasPayloads();
+            if (!(!hasPayloads || hasPositions))
+                throw new InvalidOperationException();
             int numTerms = (int)(terms.Count);
             if (numTerms == -1)
             {
@@ -153,13 +157,21 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
                 if (hasPositions || hasOffsets)
                 {
                     docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS | PostingsEnum.PAYLOADS);
+                    if (!(docsAndPositionsEnum != null))
+                        throw new InvalidOperationException();
                     int docID = docsAndPositionsEnum.NextDoc();
+                    if (!(docID != DocIdSetIterator.NO_MORE_DOCS))
+                        throw new InvalidOperationException();
+                    if (!(docsAndPositionsEnum.Freq() == freq))
+                        throw new InvalidOperationException();
                     for (int posUpto = 0; posUpto < freq; posUpto++)
                     {
                         int pos = docsAndPositionsEnum.NextPosition();
                         int startOffset = docsAndPositionsEnum.StartOffset();
                         int endOffset = docsAndPositionsEnum.EndOffset();
                         BytesRef payload = docsAndPositionsEnum.GetPayload();
+                        if (!(!hasPositions || pos >= 0))
+                            throw new InvalidOperationException();
                         writer.AddPosition(pos, startOffset, endOffset, payload);
                     }
                 }
@@ -167,9 +179,13 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
                 writer.FinishTerm();
             }
 
+            if (!(termCount == numTerms))
+                throw new InvalidOperationException();
             writer.FinishField();
         }
 
+        if (!(fieldCount == numFields))
+            throw new InvalidOperationException();
         writer.FinishDocument();
     }
 }

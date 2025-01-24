@@ -45,6 +45,8 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
             throw new NoSuchElementException();
         }
 
+        if (!(nextIsSet))
+            throw new InvalidOperationException();
         try
         {
             return next;

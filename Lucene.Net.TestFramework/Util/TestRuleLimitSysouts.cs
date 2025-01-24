@@ -165,38 +165,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate.Check(before, after);
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool CanSeek
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
-        {
-            throw new NotImplementedException();
-        }
-
         public override long Position
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override bool CanWrite
         {
             get
             {
@@ -212,9 +181,17 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override long Position
+        public override bool CanWrite
         {
-            set
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override bool CanSeek
+        {
+            get
             {
                 throw new NotImplementedException();
             }
@@ -226,6 +203,29 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             {
                 throw new NotImplementedException();
             }
+        }
+
+        public override long Seek(long offset, System.IO.SeekOrigin origin)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override long Position
+        {
+            set
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override void SetLength(long value)
+        {
+            throw new NotImplementedException();
         }
     }
 

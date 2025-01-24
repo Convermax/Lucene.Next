@@ -102,6 +102,8 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             max = Math.Max(max, v);
         }
 
+        if (!(numDocsWithValue <= maxDoc))
+            throw new InvalidOperationException();
         meta.WriteInt(field.number);
         if (numDocsWithValue == 0)
         {

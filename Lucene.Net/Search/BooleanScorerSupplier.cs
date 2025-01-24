@@ -137,6 +137,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
+            if (!(scoreMode.NeedsScores()))
+                throw new InvalidOperationException();
             return new ReqOptSumScorer(Excl(Req(subs[Occur.FILTER], subs[Occur.MUST], leadCost, false), subs[Occur.MUST_NOT], leadCost), Opt(subs[Occur.SHOULD], minShouldMatch, scoreMode, leadCost, false), scoreMode);
         }
     }

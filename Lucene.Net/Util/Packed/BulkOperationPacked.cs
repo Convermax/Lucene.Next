@@ -31,6 +31,8 @@ internal class BulkOperationPacked : BulkOperation
     public BulkOperationPacked(int bitsPerValue)
     {
         this.bitsPerValue = bitsPerValue;
+        if (!(bitsPerValue > 0 && bitsPerValue <= 64))
+            throw new InvalidOperationException();
         int blocks = bitsPerValue;
         while ((blocks & 1) == 0)
         {
@@ -59,6 +61,8 @@ internal class BulkOperationPacked : BulkOperation
         }
 
         this.intMask = (int)(mask);
+        if (!(longValueCount * bitsPerValue == 64 * longBlockCount))
+            throw new InvalidOperationException();
     }
 
     public override int LongBlockCount()
@@ -128,6 +132,9 @@ internal class BulkOperationPacked : BulkOperation
                 nextValue = (bytes & ((1 << bits) - 1)) << bitsLeft;
             }
         }
+
+        if (!(bitsLeft == bitsPerValue))
+            throw new InvalidOperationException();
     }
 
     public override void Decode(long[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations)
@@ -182,6 +189,9 @@ internal class BulkOperationPacked : BulkOperation
                 nextValue = (bytes & ((1 << bits) - 1)) << bitsLeft;
             }
         }
+
+        if (!(bitsLeft == bitsPerValue))
+            throw new InvalidOperationException();
     }
 
     public override void Encode(long[] values, int valuesOffset, long[] blocks, int blocksOffset, int iterations)
@@ -249,6 +259,8 @@ internal class BulkOperationPacked : BulkOperation
         for (int i = 0; i < byteValueCount * iterations; ++i)
         {
             long v = values[valuesOffset++];
+            if (!(PackedInts.UnsignedBitsRequired(v) <= bitsPerValue))
+                throw new InvalidOperationException();
             if (bitsPerValue < bitsLeft)
             {
                 // just buffer
@@ -271,6 +283,9 @@ internal class BulkOperationPacked : BulkOperation
                 nextBlock = (int)(((v & ((1 << bits) - 1)) << bitsLeft));
             }
         }
+
+        if (!(bitsLeft == 8))
+            throw new InvalidOperationException();
     }
 
     public override void Encode(int[] values, int valuesOffset, byte[] blocks, int blocksOffset, int iterations)
@@ -280,6 +295,8 @@ internal class BulkOperationPacked : BulkOperation
         for (int i = 0; i < byteValueCount * iterations; ++i)
         {
             int v = values[valuesOffset++];
+            if (!(PackedInts.BitsRequired(v & 0xFFFFFFFF) <= bitsPerValue))
+                throw new InvalidOperationException();
             if (bitsPerValue < bitsLeft)
             {
                 // just buffer
@@ -302,5 +319,8 @@ internal class BulkOperationPacked : BulkOperation
                 nextBlock = (v & ((1 << bits) - 1)) << bitsLeft;
             }
         }
+
+        if (!(bitsLeft == 8))
+            throw new InvalidOperationException();
     }
 }

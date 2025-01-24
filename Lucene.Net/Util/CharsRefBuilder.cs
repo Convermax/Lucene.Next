@@ -172,6 +172,8 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual CharsRef Get()
     {
+        if (!(@ref.offset == 0))
+            throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
 

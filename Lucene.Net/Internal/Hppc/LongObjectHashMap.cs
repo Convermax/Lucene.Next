@@ -98,6 +98,8 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
 
     public virtual VType Put(long key, VType value)
     {
+        if (!(assigned < mask + 1))
+            throw new InvalidOperationException();
         int mask = this.mask;
         if (((key) == 0))
         {
@@ -317,16 +319,26 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
 
     public virtual bool IndexExists(int index)
     {
+        if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         return index >= 0;
     }
 
     public virtual VType IndexGet(int index)
     {
+        if (!(index >= 0))
+            throw new InvalidOperationException("The index must point at an existing key.");
+        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         return (VType)(values[index]);
     }
 
     public virtual VType IndexReplace(int index, VType newValue)
     {
+        if (!(index >= 0))
+            throw new InvalidOperationException("The index must point at an existing key.");
+        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         VType previousValue = (VType)(values[index]);
         values[index] = newValue;
         return previousValue;
@@ -334,14 +346,20 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
 
     public virtual void IndexInsert(int index, long key, VType value)
     {
+        if (!(index < 0))
+            throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
+            if (!(index == mask + 1))
+                throw new InvalidOperationException();
             values[index] = value;
             hasEmptyKey = true;
         }
         else
         {
+            if (!(((keys[index]) == 0)))
+                throw new InvalidOperationException();
             if (assigned == resizeAt)
             {
                 AllocateThenInsertThenRehash(index, key, value);
@@ -358,9 +376,15 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
 
     public virtual VType IndexRemove(int index)
     {
+        if (!(index >= 0))
+            throw new InvalidOperationException("The index must point at an existing key.");
+        if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
+            throw new InvalidOperationException();
         VType previousValue = (VType)(values[index]);
         if (index > mask)
         {
+            if (!(index == mask + 1))
+                throw new InvalidOperationException();
             hasEmptyKey = false;
             values[index] = 0;
         }
@@ -536,15 +560,17 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
+        private readonly LongObjectHashMap pclass;
     }
 
     /// <summary>
@@ -636,12 +662,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -732,12 +758,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -819,6 +845,9 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
     /// </summary>
     protected virtual int HashKey(long key)
     {
+        // Handled as a special case (empty slot marker).
+        if (!(!((key) == 0)))
+            throw new InvalidOperationException();
         return BitMixer.MixPhi(key);
     }
 
@@ -837,6 +866,8 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
     /// </summary>
     protected virtual void Rehash(long[] fromKeys, VType[] fromValues)
     {
+        if (!(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
+            throw new InvalidOperationException();
         // Rehash all stored key/value pairs into the new buffers.
         long[] keys = this.keys;
         VType[] values = (VType[])(this.values);
@@ -868,6 +899,8 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
     /// </summary>
     protected virtual void AllocateBuffers(int arraySize)
     {
+        if (!(Integer.BitCount(arraySize) == 1))
+            throw new InvalidOperationException();
         // Ensure no change is done if we hit an OOM.
         long[] prevKeys = this.keys;
         VType[] prevValues = (VType[])(this.values);
@@ -898,10 +931,14 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, long pendingKey, VType pendingValue)
     {
+        if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+            throw new InvalidOperationException();
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         long[] prevKeys = this.keys;
         VType[] prevValues = (VType[])(this.values);
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
+        if (!(this.keys.Length > prevKeys.Length))
+            throw new InvalidOperationException();
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;
         prevValues[slot] = pendingValue;
@@ -986,7 +1023,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         return GetEnumerator();
     }
 
-    public Org.Apache.Lucene.Util.RefCount<Org.Apache.Lucene.Codecs.DocValuesProducer> this[long key]
+    public object this[long key]
     {
         get
         {

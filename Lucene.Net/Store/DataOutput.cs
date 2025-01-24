@@ -281,6 +281,8 @@ public abstract class DataOutput
     /// </summary>
     public virtual void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
     {
+        if (!(numBytes >= 0))
+            throw new InvalidOperationException("numBytes=" + numBytes);
         long left = numBytes;
         if (copyBuffer == null)
             copyBuffer = new byte[COPY_BUFFER_SIZE];

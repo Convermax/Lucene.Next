@@ -787,8 +787,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         if (hashCode == 0)
         {
             hashCode = ComputeHashCode();
+            if (!(hashCode != 0))
+                throw new InvalidOperationException();
         }
 
+        if (!(hashCode == ComputeHashCode()))
+            throw new InvalidOperationException();
         return hashCode;
     }
 

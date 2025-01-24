@@ -36,18 +36,32 @@ public sealed class PositiveIntOutputs : Outputs<long>
 
     public override long Common(long output1, long output2)
     {
+        if (!(Valid(output1)))
+            throw new InvalidOperationException();
+        if (!(Valid(output2)))
+            throw new InvalidOperationException();
         if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
         {
             return NO_OUTPUT;
         }
         else
         {
+            if (!(output1 > 0))
+                throw new InvalidOperationException();
+            if (!(output2 > 0))
+                throw new InvalidOperationException();
             return Math.Min(output1, output2);
         }
     }
 
     public override long Subtract(long output, long inc)
     {
+        if (!(Valid(output)))
+            throw new InvalidOperationException();
+        if (!(Valid(inc)))
+            throw new InvalidOperationException();
+        if (!(output >= inc))
+            throw new InvalidOperationException();
         if (inc == NO_OUTPUT)
         {
             return output;
@@ -64,6 +78,10 @@ public sealed class PositiveIntOutputs : Outputs<long>
 
     public override long Add(long prefix, long output)
     {
+        if (!(Valid(prefix)))
+            throw new InvalidOperationException();
+        if (!(Valid(output)))
+            throw new InvalidOperationException();
         if (prefix == NO_OUTPUT)
         {
             return output;
@@ -80,6 +98,8 @@ public sealed class PositiveIntOutputs : Outputs<long>
 
     public override void Write(long output, Org.Apache.Lucene.Store.DataOutput @out)
     {
+        if (!(Valid(output)))
+            throw new InvalidOperationException();
         @out.WriteVLong(output);
     }
 
@@ -98,6 +118,10 @@ public sealed class PositiveIntOutputs : Outputs<long>
 
     private bool Valid(long o)
     {
+        if (!(o != null))
+            throw new InvalidOperationException();
+        if (!(o == NO_OUTPUT || o > 0))
+            throw new InvalidOperationException("o=" + o);
         return true;
     }
 

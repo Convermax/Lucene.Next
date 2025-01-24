@@ -1495,6 +1495,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private BytesRef GetTermFromIndex(long index)
         {
+            if (!(index >= 0 && index <= (entry.termsDictSize - 1) >>> entry.termsDictIndexShift))
+                throw new InvalidOperationException();
             long start = indexAddresses[index];
             term.length = (int)((indexAddresses[index + 1] - start));
             indexBytes.Seek(start);
@@ -1521,11 +1523,20 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
             }
 
+            if (!(hi < 0 || GetTermFromIndex(hi).CompareTo(text) <= 0))
+                throw new InvalidOperationException();
+            if (!(hi == ((entry.termsDictSize - 1) >> entry.termsDictIndexShift) || GetTermFromIndex(hi + 1).CompareTo(text) > 0))
+                throw new InvalidOperationException();
+            // return -1 iff empty term dict
+            if (!(hi < 0 ^ entry.termsDictSize > 0))
+                throw new InvalidOperationException();
             return hi;
         }
 
         private BytesRef GetFirstTermFromBlock(long block)
         {
+            if (!(block >= 0 && block <= (entry.termsDictSize - 1) >>> TERMS_DICT_BLOCK_LZ4_SHIFT))
+                throw new InvalidOperationException();
             long blockAddress = blockAddresses[block];
             bytes.Seek(blockAddress);
             term.length = bytes.ReadVInt();
@@ -1562,6 +1573,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
             }
 
+            if (!(blockHi < 0 || GetFirstTermFromBlock(blockHi).CompareTo(text) <= 0))
+                throw new InvalidOperationException();
+            if (!(blockHi == ((entry.termsDictSize - 1) >>> TERMS_DICT_BLOCK_LZ4_SHIFT) || GetFirstTermFromBlock(blockHi + 1).CompareTo(text) > 0))
+                throw new InvalidOperationException();
+            // read the block only if term dict is not empty
+            if (!(entry.termsDictSize > 0))
+                throw new InvalidOperationException();
             // text is before the first term (blockHi == -1)
             long block = Math.Max(blockHi, 0);
             long blockAddress = blockAddresses[block];
@@ -1576,6 +1594,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             long block = SeekBlock(text);
             if (block == -2)
             {
+                // empty terms dict
+                if (!(entry.termsDictSize == 0))
+                    throw new InvalidOperationException();
                 return SeekStatus.END;
             }
             else if (block == -1)
@@ -2193,9 +2214,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
+                // find next interval
+                if (!(target > maxDocID[0]))
+                    throw new InvalidOperationException("target must be bigger that current interval");
                 while (true)
                 {
                     levels = input.ReadByte();
+                    if (!(levels <= SKIP_INDEX_MAX_LEVEL && levels > 0))
+                        throw new InvalidOperationException("level out of range [" + levels + "]");
                     bool valid = true;
                     // check if current interval is competitive or we can jump to the next position
                     for (int level = levels - 1; level >= 0; level--)

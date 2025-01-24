@@ -145,6 +145,8 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
                 Init();
             }
 
+            if (!(it != null))
+                throw new InvalidOperationException();
             return it.Next();
         }
 

@@ -174,6 +174,10 @@ public sealed class NativeFSLockFactory : FSLockFactory
                     using (FileChannel channel = this.channel)
                     using (FileLock @lock = this.@lock)
                     {
+                        if (!(@lock != null))
+                            throw new InvalidOperationException();
+                        if (!(channel != null))
+                            throw new InvalidOperationException();
                     }
                 }
                 finally

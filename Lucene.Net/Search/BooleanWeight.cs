@@ -117,6 +117,8 @@ internal sealed class BooleanWeight : Weight
             // use it to compute the score.
             Scorer scorer = Scorer(context);
             int advanced = scorer.GetEnumerator().Advance(doc);
+            if (!(advanced == doc))
+                throw new InvalidOperationException();
             return Explanation.Match(scorer.Score(), "sum of:", subs);
         }
     }

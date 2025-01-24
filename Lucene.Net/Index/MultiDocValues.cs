@@ -855,6 +855,8 @@ public class MultiDocValues
         /// </summary>
         public MultiSortedDocValues(SortedDocValues[] values, int[] docStarts, OrdinalMap mapping, long totalCost)
         {
+            if (!(docStarts.Length == values.Length + 1))
+                throw new InvalidOperationException();
             this.values = values;
             this.docStarts = docStarts;
             this.mapping = mapping;
@@ -1011,6 +1013,8 @@ public class MultiDocValues
         /// </summary>
         public MultiSortedSetDocValues(SortedSetDocValues[] values, int[] docStarts, OrdinalMap mapping, long totalCost)
         {
+            if (!(docStarts.Length == values.Length + 1))
+                throw new InvalidOperationException();
             this.values = values;
             this.docStarts = docStarts;
             this.mapping = mapping;

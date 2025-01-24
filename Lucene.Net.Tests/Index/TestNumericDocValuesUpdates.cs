@@ -613,6 +613,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestDifferentDVFormatPerField()
     {
+        // test relies on separate instances of the "same thing"
+        if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
+            throw new InvalidOperationException();
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
@@ -882,6 +885,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             if (cmp == 0)
             {
                 cmp = Integer.Compare(id, other.id);
+                if (!(cmp != 0))
+                    throw new InvalidOperationException();
             }
 
             return cmp;

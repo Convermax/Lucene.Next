@@ -54,6 +54,8 @@ public sealed class Multiset<T> : AbstractCollection<T>
                 remaining = next.GetValue();
             }
 
+            if (!(remaining > 0))
+                throw new InvalidOperationException();
             remaining -= 1;
             return current;
         }

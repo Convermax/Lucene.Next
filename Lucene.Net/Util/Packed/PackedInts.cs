@@ -383,6 +383,12 @@ public class PackedInts
         /// </summary>
         public virtual int Get(int index, long[] arr, int off, int len)
         {
+            if (!(len > 0))
+                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+            if (!(index >= 0 && index < Size()))
+                throw new InvalidOperationException();
+            if (!(off + len <= arr.Length))
+                throw new InvalidOperationException();
             int gets = Math.Min(Size() - index, len);
             for (int i = index, o = off, end = index + gets; i < end; ++i, ++o)
             {
@@ -449,6 +455,8 @@ public class PackedInts
         public virtual long Next()
         {
             LongsRef nextValues = Next(1);
+            if (!(nextValues.length > 0))
+                throw new InvalidOperationException();
             long result = nextValues.longs[nextValues.offset];
             ++nextValues.offset;
             --nextValues.length;
@@ -494,7 +502,13 @@ public class PackedInts
         /// </summary>
         public virtual int Set(int index, long[] arr, int off, int len)
         {
+            if (!(len > 0))
+                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+            if (!(index >= 0 && index < Size()))
+                throw new InvalidOperationException();
             len = Math.Min(len, Size() - index);
+            if (!(off + len <= arr.Length))
+                throw new InvalidOperationException();
             for (int i = index, o = off, end = index + len; i < end; ++i, ++o)
             {
                 Set(i, arr[o]);
@@ -509,6 +523,10 @@ public class PackedInts
         /// </summary>
         public virtual void Fill(int fromIndex, int toIndex, long val)
         {
+            if (!(val <= MaxValue(GetBitsPerValue())))
+                throw new InvalidOperationException();
+            if (!(fromIndex <= toIndex))
+                throw new InvalidOperationException();
             for (int i = fromIndex; i < toIndex; ++i)
             {
                 Set(i, val);
@@ -550,6 +568,8 @@ public class PackedInts
         protected MutableImpl(int valueCount, int bitsPerValue)
         {
             this.valueCount = valueCount;
+            if (!(bitsPerValue > 0 && bitsPerValue <= 64))
+                throw new InvalidOperationException("bitsPerValue=" + bitsPerValue);
             this.bitsPerValue = bitsPerValue;
         }
 
@@ -601,6 +621,10 @@ public class PackedInts
 
         public int Get(int index, long[] arr, int off, int len)
         {
+            if (!(len > 0))
+                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+            if (!(index >= 0 && index < valueCount))
+                throw new InvalidOperationException();
             len = Math.Min(len, valueCount - index);
             DummyArrays.Fill(arr, off, off + len, 0);
             return len;
@@ -628,6 +652,10 @@ public class PackedInts
         protected readonly int bitsPerValue;
         protected Writer(Org.Apache.Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue)
         {
+            if (!(bitsPerValue <= 64))
+                throw new InvalidOperationException();
+            if (!(valueCount >= 0 || valueCount == -1))
+                throw new InvalidOperationException();
             this.@out = @out;
             this.valueCount = valueCount;
             this.bitsPerValue = bitsPerValue;
@@ -738,6 +766,8 @@ public class PackedInts
     /// <remarks>@lucene.internal</remarks>
     public static Org.Apache.Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, PackedInts.Format format)
     {
+        if (!(valueCount >= 0))
+            throw new InvalidOperationException();
         switch (format)
         {
             case PACKED_SINGLE_BLOCK:
@@ -839,6 +869,10 @@ public class PackedInts
     /// </summary>
     public static void Copy(System.IO.TextReader src, int srcPos, Org.Apache.Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
     {
+        if (!(srcPos + len <= src.Count()))
+            throw new InvalidOperationException();
+        if (!(destPos + len <= dest.Count()))
+            throw new InvalidOperationException();
         int capacity = mem >>> 3;
         if (capacity == 0)
         {
@@ -860,14 +894,20 @@ public class PackedInts
     /// </summary>
     internal static void Copy(System.IO.TextReader src, int srcPos, Org.Apache.Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
     {
+        if (!(buf.Length > 0))
+            throw new InvalidOperationException();
         int remaining = 0;
         while (len > 0)
         {
             int read = src.Get(srcPos, buf, remaining, Math.Min(len, buf.Length - remaining));
+            if (!(read > 0))
+                throw new InvalidOperationException();
             srcPos += read;
             len -= read;
             remaining += read;
             int written = dest.Set(destPos, buf, 0, remaining);
+            if (!(written > 0))
+                throw new InvalidOperationException();
             destPos += written;
             if (written < remaining)
             {

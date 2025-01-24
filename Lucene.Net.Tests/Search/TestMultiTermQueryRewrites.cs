@@ -174,6 +174,8 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
             CheckBooleanQueryBoosts((BooleanQuery)(q1));
             CheckBooleanQueryBoosts((BooleanQuery)(q2));
             CheckBooleanQueryBoosts((BooleanQuery)(q3));
+            if (!(false))
+                throw new InvalidOperationException();
         }
     }
 

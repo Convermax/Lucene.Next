@@ -122,6 +122,8 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 competitiveImpactAccumulator.Clear();
                 lastDocFilePointer = -1;
                 postingsEnum = termsEnum.Postings(postingsEnum, flags);
+                if (!(postingsEnum != null))
+                    throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
                 bool wroteTerm = false;
                 // for each doc in field+term
                 while (true)
@@ -179,6 +181,10 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 {
                                     int startOffset = postingsEnum.StartOffset();
                                     int endOffset = postingsEnum.EndOffset();
+                                    if (!(endOffset >= startOffset))
+                                        throw new InvalidOperationException();
+                                    if (!(startOffset >= lastStartOffset))
+                                        throw new InvalidOperationException("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
                                     lastStartOffset = startOffset;
                                     Write(START_OFFSET);
                                     Write(Convert.ToString(startOffset));
@@ -191,6 +197,8 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 BytesRef payload = postingsEnum.GetPayload();
                                 if (payload != null && payload.length > 0)
                                 {
+                                    if (!(payload.length != 0))
+                                        throw new InvalidOperationException();
                                     Write(PAYLOAD);
                                     Write(payload);
                                     Newline();

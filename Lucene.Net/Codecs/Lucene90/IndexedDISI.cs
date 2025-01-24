@@ -33,7 +33,11 @@ public sealed class IndexedDISI : DocIdSetIterator
     internal static readonly int MAX_ARRAY_LENGTH = (1 << 12) - 1;
     private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Org.Apache.Lucene.Store.IndexOutput @out)
     {
+        if (!(block >= 0 && block < BLOCK_SIZE))
+            throw new InvalidOperationException();
         @out.WriteShort((short)(block));
+        if (!(cardinality > 0 && cardinality <= BLOCK_SIZE))
+            throw new InvalidOperationException();
         @out.WriteShort((short)((cardinality - 1)));
         if (cardinality > MAX_ARRAY_LENGTH)
         {
@@ -177,6 +181,8 @@ public sealed class IndexedDISI : DocIdSetIterator
     // Adds entries to the offset & index jump-table for blocks
     private static int[] AddJumps(int[] jumps, long offset, int index, int startBlock, int endBlock)
     {
+        if (!(offset < int.MaxValue))
+            throw new InvalidOperationException("Logically the offset should not exceed 2^30 but was >= int.MaxValue");
         jumps = ArrayUtil.Grow(jumps, (endBlock + 1) * 2);
         for (int b = startBlock; b < endBlock; b++)
         {
@@ -404,6 +410,8 @@ public sealed class IndexedDISI : DocIdSetIterator
         }
 
         bool found = method.AdvanceWithinBlock(this, block);
+        if (!(found))
+            throw new InvalidOperationException();
         return doc;
     }
 
@@ -449,6 +457,8 @@ public sealed class IndexedDISI : DocIdSetIterator
     private void ReadBlockHeader()
     {
         block = Short.ToUnsignedInt(slice.ReadShort()) << 16;
+        if (!(block >= 0))
+            throw new InvalidOperationException();
         int numValues = 1 + Short.ToUnsignedInt(slice.ReadShort());
         index = nextBlockIndex;
         nextBlockIndex = index + numValues;
@@ -653,6 +663,8 @@ public sealed class IndexedDISI : DocIdSetIterator
     /// <exception cref = "IOException">if a DISI seek failed.</exception>
     private static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
+        if (!(disi.denseRankPower >= 0))
+            throw new InvalidOperationException(disi.denseRankPower);
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)
         int rankIndex = targetInBlock >> disi.denseRankPower;
         int rank = (disi.denseRankTable[rankIndex << 1] & 0xFF) << 8 | (disi.denseRankTable[(rankIndex << 1) + 1] & 0xFF);

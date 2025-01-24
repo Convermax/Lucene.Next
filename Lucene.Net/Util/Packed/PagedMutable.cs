@@ -47,6 +47,8 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
 
     protected override Org.Apache.Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
     {
+        if (!(this.bitsPerValue >= bitsPerValue))
+            throw new InvalidOperationException();
         return PackedInts.GetMutable(valueCount, this.bitsPerValue, format);
     }
 

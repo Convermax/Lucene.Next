@@ -166,6 +166,8 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 
     public int Int4DotProduct(byte[] a, bool apacked, byte[] b, bool bpacked)
     {
+        if (!((apacked && bpacked) == false))
+            throw new InvalidOperationException();
         if (apacked || bpacked)
         {
             byte[] packed = apacked ? a : b;

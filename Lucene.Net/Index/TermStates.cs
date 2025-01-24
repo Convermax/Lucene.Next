@@ -40,6 +40,8 @@ public sealed class TermStates
     private long totalTermFreq;
     private TermStates(Term term, IndexReaderContext context)
     {
+        if (!(context != null && context.isTopLevel))
+            throw new InvalidOperationException();
         topReaderContextIdentity = context.identity;
         docFreq = 0;
         totalTermFreq = 0;
@@ -89,6 +91,8 @@ public sealed class TermStates
     public static TermStates Build(IndexSearcher indexSearcher, Term term, bool needsStats)
     {
         IndexReaderContext context = indexSearcher.GetTopReaderContext();
+        if (!(context != null))
+            throw new InvalidOperationException();
         TermStates perReaderTermState = new TermStates(needsStats ? null : term, context);
         if (needsStats)
         {
@@ -147,6 +151,12 @@ public sealed class TermStates
     /// </summary>
     public void Register(TermState state, int ord)
     {
+        if (!(state != null))
+            throw new InvalidOperationException("state must not be null");
+        if (!(ord >= 0 && ord < states.Length))
+            throw new InvalidOperationException();
+        if (!(states[ord] == null))
+            throw new InvalidOperationException("state for ord: " + ord + " already registered");
         states[ord] = state;
     }
 
@@ -155,6 +165,12 @@ public sealed class TermStates
     /// </summary>
     public void AccumulateStatistics(int docFreq, long totalTermFreq)
     {
+        if (!(docFreq >= 0))
+            throw new InvalidOperationException();
+        if (!(totalTermFreq >= 0))
+            throw new InvalidOperationException();
+        if (!(docFreq <= totalTermFreq))
+            throw new InvalidOperationException();
         this.docFreq += docFreq;
         this.totalTermFreq += totalTermFreq;
     }
@@ -172,6 +188,8 @@ public sealed class TermStates
     /// <returns>a Supplier for a TermState.</returns>
     public IOSupplier<TermState> Get(LeafReaderContext ctx)
     {
+        if (!(ctx.ord >= 0 && ctx.ord < states.Length))
+            throw new InvalidOperationException();
         if (term == null)
         {
             if (states[ctx.ord] == null)

@@ -122,6 +122,8 @@ public class SortedNumericSortField : SortField
 
         public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
         {
+            if (!(sf is SortedNumericSortField))
+                throw new InvalidOperationException();
             ((SortedNumericSortField)(sf)).Serialize(@out);
         }
     }

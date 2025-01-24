@@ -141,6 +141,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
                 FieldDoc after;
                 if (paging)
                 {
+                    if (!(searcher.GetIndexReader().NumDocs() > 0))
+                        throw new InvalidOperationException();
                     TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
                     after = (FieldDoc)(td.scoreDocs[td.scoreDocs.Length - 1]);
                 }

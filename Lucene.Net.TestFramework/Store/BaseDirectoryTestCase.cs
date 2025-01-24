@@ -634,6 +634,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         string fileName = "file-" + i;
                         using (Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, NewIOContext(Random())))
                         {
+                            if (!(output != null))
+                                throw new InvalidOperationException();
                             // directory.
                             Thread.Yield();
                         }
@@ -667,6 +669,9 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                 {
                                     using (IndexInput input = dir.OpenInput(file, NewIOContext(Random())))
                                     {
+                                        // Just open, nothing else.
+                                        if (!(input != null))
+                                            throw new InvalidOperationException();
                                     }
                                 }
                                 catch (UnauthorizedAccessException e)
@@ -1384,6 +1389,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             string name = "file";
             using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
             {
+                if (!(@out != null))
+                    throw new InvalidOperationException();
             }
 
             // Try to create an existing file should fail.
@@ -1391,6 +1398,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
+                    if (!(@out != null))
+                        throw new InvalidOperationException();
                 }
             }));
             // Delete file and try to recreate it.

@@ -332,6 +332,8 @@ public abstract class DoubleValuesSource : SegmentCacheable
     {
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
+            if (!(scores != null))
+                throw new InvalidOperationException();
             return scores;
         }
 

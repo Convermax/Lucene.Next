@@ -32,6 +32,8 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     /// </summary>
     internal static java.util.BitSet RandomSet(int numBits, int numBitsSet)
     {
+        if (!(numBitsSet <= numBits))
+            throw new InvalidOperationException();
         java.util.BitSet set = new java.util.BitSet(numBits);
         if (numBitsSet == numBits)
         {

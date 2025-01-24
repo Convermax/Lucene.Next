@@ -74,6 +74,8 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     {
         // write vector value
         float[] value = vectors.VectorValue(ord);
+        if (!(value.Length == vectors.Dimension()))
+            throw new InvalidOperationException();
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }
@@ -97,6 +99,8 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     {
         // write vector value
         byte[] value = vectors.VectorValue(ord);
+        if (!(value.Length == vectors.Dimension()))
+            throw new InvalidOperationException();
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }

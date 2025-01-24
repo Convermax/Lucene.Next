@@ -107,6 +107,8 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
     protected override Org.Apache.Lucene.Store.Directory GetDirectory(Org.Apache.Lucene.Store.Directory @in)
     {
+        if (!(@in is MockDirectoryWrapper))
+            throw new InvalidOperationException();
         if (!useNonNrtReaders)
             ((MockDirectoryWrapper)(@in)).SetAssertNoDeleteOpenFile(true);
         return @in;

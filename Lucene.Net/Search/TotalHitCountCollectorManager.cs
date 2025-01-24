@@ -75,6 +75,9 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
 
     public virtual int Reduce(Collection<TotalHitCountCollector> collectors)
     {
+        // opposed to collectors.
+        if (!(hasSegmentPartitions || earlyTerminatedMap.IsEmpty()))
+            throw new InvalidOperationException();
         if (hasSegmentPartitions)
         {
             earlyTerminatedMap.Clear();

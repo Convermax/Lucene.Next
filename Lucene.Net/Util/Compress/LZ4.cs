@@ -55,6 +55,8 @@ public sealed class LZ4
 
     private static int CommonBytes(byte[] b, int o1, int o2, int limit)
     {
+        if (!(o1 < o2))
+            throw new InvalidOperationException();
         // never -1 because lengths always differ
         return DummyArrays.Mismatch(b, o1, limit, b, o2, limit);
     }
@@ -97,6 +99,8 @@ public sealed class LZ4
 
             // matchs
             int matchDec = compressed.ReadShort() & 0xFFFF;
+            if (!(matchDec > 0))
+                throw new InvalidOperationException();
             int matchLen = token & 0x0F;
             if (matchLen == 0x0F)
             {
@@ -164,11 +168,15 @@ public sealed class LZ4
     private static void EncodeSequence(byte[] bytes, int anchor, int matchRef, int matchOff, int matchLen, Org.Apache.Lucene.Store.DataOutput @out)
     {
         int literalLen = matchOff - anchor;
+        if (!(matchLen >= 4))
+            throw new InvalidOperationException();
         // encode token
         int token = (Math.Min(literalLen, 0x0F) << 4) | Math.Min(matchLen - 4, 0x0F);
         EncodeLiterals(bytes, token, anchor, literalLen, @out);
         // encode match dec
         int matchDec = matchOff - matchRef;
+        if (!(matchDec > 0 && matchDec < 1 << 16))
+            throw new InvalidOperationException();
         @out.WriteShort((short)(matchDec));
         // encode match len
         if (matchLen >= MIN_MATCH + 0x0F)
@@ -235,6 +243,8 @@ public sealed class LZ4
 
         internal override void Set(int index, int value)
         {
+            if (!(value >= 0 && value < 1 << 16))
+                throw new InvalidOperationException();
             table[index] = (short)(value);
         }
 
@@ -331,10 +341,14 @@ public sealed class LZ4
             {
                 if (bitsPerOffset > (sizeof(short) * 8))
                 {
+                    if (!(bitsPerOffset == (sizeof(int) * 8)))
+                        throw new InvalidOperationException();
                     hashTable = new Table32(1 << hashLog);
                 }
                 else
                 {
+                    if (!(bitsPerOffset == (sizeof(short) * 8)))
+                        throw new InvalidOperationException();
                     hashTable = new Table16(1 << hashLog);
                 }
             }
@@ -359,6 +373,10 @@ public sealed class LZ4
 
         internal override int Get(int off)
         {
+            if (!(off > lastOff))
+                throw new InvalidOperationException();
+            if (!(off < end))
+                throw new InvalidOperationException();
             int v = ReadInt(bytes, off);
             int h = Hash(v, hashLog);
             int @ref = @base + hashTable.GetAndSet(h, off - @base);
@@ -444,6 +462,8 @@ public sealed class LZ4
 
         internal override void InitDictionary(int dictLen)
         {
+            if (!(next == @base))
+                throw new InvalidOperationException();
             for (int i = 0; i < dictLen; ++i)
             {
                 AddHash(@base + i);
@@ -454,6 +474,10 @@ public sealed class LZ4
 
         internal override int Get(int off)
         {
+            if (!(off >= next))
+                throw new InvalidOperationException();
+            if (!(off < end))
+                throw new InvalidOperationException();
             for (; next < off; next++)
             {
                 AddHash(next);
@@ -512,6 +536,8 @@ public sealed class LZ4
         {
             for (int i = 0; i < chainTable.Length; ++i)
             {
+                if (!(chainTable[i] == (short)(0xFFFF)))
+                    throw new InvalidOperationException(i);
             }
 
             return true;
@@ -567,6 +593,10 @@ public sealed class LZ4
                         @ref = ht[off];
                         if (@ref != -1)
                         {
+                            if (!(@ref >= dictOff && @ref < off))
+                                throw new InvalidOperationException();
+                            if (!(ReadInt(bytes, @ref) == ReadInt(bytes, off)))
+                                throw new InvalidOperationException();
                             break;
                         }
 
@@ -578,6 +608,8 @@ public sealed class LZ4
                     // try to find a better match
                     for (int r = ht.Previous(@ref), min = Math.Max(off - MAX_DISTANCE + 1, dictOff); r >= min; r = ht.Previous(r))
                     {
+                        if (!(ReadInt(bytes, r) == ReadInt(bytes, off)))
+                            throw new InvalidOperationException();
                         int rMatchLen = MIN_MATCH + CommonBytes(bytes, r + MIN_MATCH, off + MIN_MATCH, limit);
                         if (rMatchLen > matchLen)
                         {
@@ -594,6 +626,8 @@ public sealed class LZ4
 
         // last literals
         int literalLen = end - anchor;
+        if (!(literalLen >= LAST_LITERALS || literalLen == len))
+            throw new InvalidOperationException();
         EncodeLastLiterals(bytes, anchor, end - anchor, @out);
     }
 }

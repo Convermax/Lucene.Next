@@ -27,6 +27,8 @@ public class AllDeletedFilterReader : FilterLeafReader
     public AllDeletedFilterReader(LeafReader @in) : base(@in)
     {
         liveDocs = new Bits.MatchNoBits(@in.MaxDoc());
+        if (!(MaxDoc() == 0 || HasDeletions()))
+            throw new InvalidOperationException();
     }
 
     public override Bits GetLiveDocs()

@@ -80,6 +80,8 @@ public sealed class BKDRadixSelector
     public byte[] Select(PathSlice points, PathSlice[] partitionSlices, long from, long to, long partitionPoint, int dim, int dimCommonPrefix)
     {
         CheckArgs(from, to, partitionPoint);
+        if (!(partitionSlices.Length > 1))
+            throw new InvalidOperationException("[partition alices] must be > 1, got " + partitionSlices.Length);
         // If we are on heap then we just select on heap
         if (points.writer is HeapPointWriter)
         {
@@ -119,6 +121,8 @@ public sealed class BKDRadixSelector
         int offset = dim * config.BytesPerDim();
         using (OfflinePointReader reader = points.GetReader(from, to - from, offlineBuffer))
         {
+            if (!(commonPrefixPosition > dimCommonPrefix))
+                throw new InvalidOperationException();
             reader.Next();
             PointValue pointValue = reader.PointValue();
             BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
@@ -240,6 +244,8 @@ public sealed class BKDRadixSelector
         }
 
         long delta = histogram[partitionBucket[commonPrefix]];
+        if (!(leftCount + rightCount + delta == to - from))
+            throw new InvalidOperationException((leftCount + rightCount + delta) + " / " + (to - from));
         // Special case when points are equal except last byte, we can just tie-break
         if (commonPrefix == bytesSorted - 1)
         {
@@ -270,6 +276,8 @@ public sealed class BKDRadixSelector
 
     private void OfflinePartition(OfflinePointWriter points, PointWriter left, PointWriter right, PointWriter deltaPoints, long from, long to, int dim, int bytePosition, long numDocsTiebreak)
     {
+        if (!(bytePosition == bytesSorted - 1 || deltaPoints != null))
+            throw new InvalidOperationException();
         int offset = dim * config.BytesPerDim();
         long tiebreakCounter = 0;
         using (OfflinePointReader reader = points.GetReader(from, to - from, offlineBuffer))
@@ -422,6 +430,8 @@ public sealed class BKDRadixSelector
 
         protected override int ByteAt(int i, int k)
         {
+            if (!(k >= 0))
+                throw new InvalidOperationException("negative prefix " + k);
             return points.ByteAt(i, k < dimCmpBytes ? dimOffset + k : dataOffset + k);
         }
 
@@ -523,6 +533,8 @@ public sealed class BKDRadixSelector
     {
         protected override int ByteAt(int i, int k)
         {
+            if (!(k >= 0))
+                throw new InvalidOperationException("negative prefix " + k);
             return points.ByteAt(i, k < dimCmpBytes ? dimOffset + k : dataOffset + k);
         }
 
@@ -583,6 +595,8 @@ public sealed class BKDRadixSelector
             pointsUsed += ((HeapPointWriter)(right)).size;
         }
 
+        if (!(maxPointsSortInHeap >= pointsUsed))
+            throw new InvalidOperationException();
         return maxPointsSortInHeap - pointsUsed;
     }
 

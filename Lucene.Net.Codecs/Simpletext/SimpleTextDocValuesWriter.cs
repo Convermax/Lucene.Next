@@ -56,12 +56,18 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     // for asserting
     private bool FieldSeen(string field)
     {
+        if (!(!fieldsSeen.Contains(field)))
+            throw new InvalidOperationException("field \"" + field + "\" was added more than once during flush");
         fieldsSeen.Add(field);
         return true;
     }
 
     public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
+        if (!(FieldSeen(field.name)))
+            throw new InvalidOperationException();
+        if (!(field.GetDocValuesType() == DocValuesType.NUMERIC || field.HasNorms()))
+            throw new InvalidOperationException();
         WriteFieldEntry(field, DocValuesType.NUMERIC);
         // first pass to find min/max
         long minValue = long.MaxValue;
@@ -121,11 +127,17 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             if (values.DocID() < i)
             {
                 values.NextDoc();
+                if (!(values.DocID() >= i))
+                    throw new InvalidOperationException();
             }
 
             long value = values.DocID() != i ? 0 : values.LongValue();
+            if (!(value >= minValue))
+                throw new InvalidOperationException();
             Number delta = BigInteger.ValueOf(value).Subtract(BigInteger.ValueOf(minValue));
             string s = encoder.Format(delta);
+            if (!(s.Length() == patternString.Length()))
+                throw new InvalidOperationException();
             SimpleTextUtil.Write(data, s, scratch);
             SimpleTextUtil.WriteNewline(data);
             if (values.DocID() != i)
@@ -139,11 +151,20 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
             SimpleTextUtil.WriteNewline(data);
             numDocsWritten++;
+            if (!(numDocsWritten <= numDocs))
+                throw new InvalidOperationException();
         }
+
+        if (!(numDocs == numDocsWritten))
+            throw new InvalidOperationException("numDocs=" + numDocs + " numDocsWritten=" + numDocsWritten);
     }
 
     public override void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
     {
+        if (!(FieldSeen(field.name)))
+            throw new InvalidOperationException();
+        if (!(field.GetDocValuesType() == DocValuesType.BINARY))
+            throw new InvalidOperationException();
         WriteFieldEntry(field, DocValuesType.BINARY);
         DoAddBinaryField(field, valuesProducer);
     }
@@ -185,6 +206,8 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             if (values.DocID() < i)
             {
                 values.NextDoc();
+                if (!(values.DocID() >= i))
+                    throw new InvalidOperationException();
             }
 
             string stringVal = values.DocID() == i ? values.BinaryValue().ToString() : null;
@@ -218,10 +241,17 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             SimpleTextUtil.WriteNewline(data);
             numDocsWritten++;
         }
+
+        if (!(numDocs == numDocsWritten))
+            throw new InvalidOperationException();
     }
 
     public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
     {
+        if (!(FieldSeen(field.name)))
+            throw new InvalidOperationException();
+        if (!(field.GetDocValuesType() == DocValuesType.SORTED))
+            throw new InvalidOperationException();
         WriteFieldEntry(field, DocValuesType.SORTED);
         int docCount = 0;
         SortedDocValues values = valuesProducer.GetSorted(field);
@@ -293,14 +323,20 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
             SimpleTextUtil.WriteNewline(data);
             valuesSeen++;
+            if (!(valuesSeen <= valueCount))
+                throw new InvalidOperationException();
         }
 
+        if (!(valuesSeen == valueCount))
+            throw new InvalidOperationException();
         values = valuesProducer.GetSorted(field);
         for (int i = 0; i < numDocs; ++i)
         {
             if (values.DocID() < i)
             {
                 values.NextDoc();
+                if (!(values.DocID() >= i))
+                    throw new InvalidOperationException();
             }
 
             int ord = -1;
@@ -316,6 +352,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
+        if (!(FieldSeen(field.name)))
+            throw new InvalidOperationException();
+        if (!(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
+            throw new InvalidOperationException();
         WriteFieldEntry(field, DocValuesType.SORTED_NUMERIC);
         long minValue = long.MaxValue;
         long maxValue = long.MinValue;
@@ -423,6 +463,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
     {
+        if (!(FieldSeen(field.name)))
+            throw new InvalidOperationException();
+        if (!(field.GetDocValuesType() == DocValuesType.SORTED_SET))
+            throw new InvalidOperationException();
         WriteFieldEntry(field, DocValuesType.SORTED_SET);
         int docCount = 0;
         SortedSetDocValues values = valuesProducer.GetSortedSet(field);
@@ -512,8 +556,12 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
             SimpleTextUtil.WriteNewline(data);
             valuesSeen++;
+            if (!(valuesSeen <= valueCount))
+                throw new InvalidOperationException();
         }
 
+        if (!(valuesSeen == valueCount))
+            throw new InvalidOperationException();
         values = valuesProducer.GetSortedSet(field);
         // write the ords for each doc comma-separated
         for (int i = 0; i < numDocs; ++i)
@@ -521,6 +569,8 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             if (values.DocID() < i)
             {
                 values.NextDoc();
+                if (!(values.DocID() >= i))
+                    throw new InvalidOperationException();
             }
 
             sb2.SetLength(0);
@@ -569,6 +619,8 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             bool success = false;
             try
             {
+                if (!(!fieldsSeen.IsEmpty()))
+                    throw new InvalidOperationException();
                 // TODO: sheisty to do this here?
                 SimpleTextUtil.Write(data, END);
                 SimpleTextUtil.WriteNewline(data);

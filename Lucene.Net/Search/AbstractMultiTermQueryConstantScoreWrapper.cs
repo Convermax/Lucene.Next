@@ -207,8 +207,12 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 return null;
             }
 
+            if (!(terms != null))
+                throw new InvalidOperationException();
             int fieldDocCount = terms.GetDocCount();
             Org.Apache.Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
+            if (!(termsEnum != null))
+                throw new InvalidOperationException();
             IList<TermAndState> collectedTerms = new List();
             bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
             long cost;

@@ -86,6 +86,8 @@ public abstract class ReferenceManager<G> : IDisposable
 
             if (GetRefCount(@ref) == 0 && current == @ref)
             {
+                if (!(@ref != null))
+                    throw new InvalidOperationException();
                 /* if we can't increment the reader but we are
                  still the current reference the RM is in a
                  illegal states since we can't make any progress
@@ -154,6 +156,8 @@ public abstract class ReferenceManager<G> : IDisposable
                 G newReference = RefreshIfNeeded(reference);
                 if (newReference != null)
                 {
+                    if (!(newReference != reference))
+                        throw new InvalidOperationException("refreshIfNeeded should return null if refresh wasn't needed");
                     try
                     {
                         SwapReference(newReference);
@@ -261,6 +265,8 @@ public abstract class ReferenceManager<G> : IDisposable
     ///     IOException}</exception>
     public void Release(G reference)
     {
+        if (!(reference != null))
+            throw new InvalidOperationException();
         DecRef(reference);
     }
 

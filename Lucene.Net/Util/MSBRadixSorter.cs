@@ -184,6 +184,8 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
             return;
         }
 
+        if (!(AssertHistogram(commonPrefixLength, histogram)))
+            throw new InvalidOperationException();
         int[] startOffsets = histogram;
         int[] endOffsets = this.endOffsets;
         SumHistogram(histogram, endOffsets);
@@ -220,9 +222,13 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
 
         if (numberOfUniqueBytes == 1)
         {
+            if (!(commonPrefixLength >= 1))
+                throw new InvalidOperationException();
         }
         else
         {
+            if (!(commonPrefixLength == 0))
+                throw new InvalidOperationException(commonPrefixLength);
         }
 
         return true;
@@ -295,10 +301,15 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
     {
         if (i < to)
         {
+            // the loop got broken because there is no common prefix
+            if (!(commonPrefixLength == 0))
+                throw new InvalidOperationException();
             BuildHistogram(commonPrefix[0] + 1, i - from, i, to, k, histogram);
         }
         else
         {
+            if (!(commonPrefixLength > 0))
+                throw new InvalidOperationException();
             histogram[commonPrefix[0] + 1] = to - from;
         }
 

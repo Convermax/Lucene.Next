@@ -110,6 +110,8 @@ public class FSTTermsReader : FieldsProducer
 
     public override Terms Terms(string field)
     {
+        if (!(field != null))
+            throw new InvalidOperationException();
         return fields[field];
     }
 
@@ -335,6 +337,9 @@ public class FSTTermsReader : FieldsProducer
                     // previously positioned, but termOutputs not fetched
                     seekPending = false;
                     Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
+                    // must positioned on valid term
+                    if (!(status == SeekStatus.FOUND))
+                        throw new InvalidOperationException();
                 }
 
                 UpdateEnum(fstEnum.Next());
@@ -453,6 +458,8 @@ public class FSTTermsReader : FieldsProducer
 
             internal override void DecodeMetaData()
             {
+                if (!(term != null))
+                    throw new InvalidOperationException();
                 if (!decoded)
                 {
                     if (meta.bytes != null)
@@ -580,6 +587,9 @@ public class FSTTermsReader : FieldsProducer
                         break;
                     }
 
+                    // target must be fetched from automaton
+                    if (!(IsValid(frame)))
+                        throw new InvalidOperationException();
                     PushFrame(frame);
                     upto++;
                 }

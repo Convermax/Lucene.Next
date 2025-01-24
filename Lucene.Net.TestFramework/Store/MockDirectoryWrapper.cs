@@ -1074,6 +1074,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(this);
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
+                        if (!(numDocs1 == numDocs2))
+                            throw new InvalidOperationException("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
                     }
                 }
 

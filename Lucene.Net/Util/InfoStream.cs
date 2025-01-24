@@ -30,6 +30,8 @@ public abstract class InfoStream : IDisposable
     {
         public override void Message(string component, string message)
         {
+            if (!(false))
+                throw new InvalidOperationException("message() should not be called when isEnabled returns false");
         }
 
         public override bool IsEnabled(string component)

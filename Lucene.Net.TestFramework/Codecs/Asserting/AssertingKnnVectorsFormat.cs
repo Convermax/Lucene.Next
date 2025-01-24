@@ -53,6 +53,8 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         internal readonly KnnVectorsWriter @delegate;
         internal AssertingKnnVectorsWriter(KnnVectorsWriter @delegate)
         {
+            if (!(@delegate != null))
+                throw new InvalidOperationException();
             this.@delegate = @delegate;
         }
 
@@ -68,6 +70,10 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
         public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
+            if (!(fieldInfo != null))
+                throw new InvalidOperationException();
+            if (!(mergeState != null))
+                throw new InvalidOperationException();
             @delegate.MergeOneField(fieldInfo, mergeState);
         }
 
@@ -93,6 +99,8 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         internal readonly FieldInfos fis;
         internal AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
         {
+            if (!(@delegate != null))
+                throw new InvalidOperationException();
             this.@delegate = @delegate;
             this.fis = fis;
         }
@@ -105,26 +113,50 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         public override FloatVectorValues GetFloatVectorValues(string field)
         {
             FieldInfo fi = fis.FieldInfo(field);
+            if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
+                throw new InvalidOperationException();
             FloatVectorValues floatValues = @delegate.GetFloatVectorValues(field);
+            if (!(floatValues != null))
+                throw new InvalidOperationException();
+            if (!(floatValues.GetEnumerator().DocID() == -1))
+                throw new InvalidOperationException();
+            if (!(floatValues.Count() >= 0))
+                throw new InvalidOperationException();
+            if (!(floatValues.Dimension() > 0))
+                throw new InvalidOperationException();
             return floatValues;
         }
 
         public override ByteVectorValues GetByteVectorValues(string field)
         {
             FieldInfo fi = fis.FieldInfo(field);
+            if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
+                throw new InvalidOperationException();
             ByteVectorValues values = @delegate.GetByteVectorValues(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
+            if (!(values.GetEnumerator().DocID() == -1))
+                throw new InvalidOperationException();
+            if (!(values.Count() >= 0))
+                throw new InvalidOperationException();
+            if (!(values.Dimension() > 0))
+                throw new InvalidOperationException();
             return values;
         }
 
         public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
+            if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
+                throw new InvalidOperationException();
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 
         public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
+            if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
+                throw new InvalidOperationException();
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 

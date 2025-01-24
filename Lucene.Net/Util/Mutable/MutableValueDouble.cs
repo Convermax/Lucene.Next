@@ -24,6 +24,8 @@ public class MutableValueDouble : MutableValue
     public double value = 0;
     public override object ToObject()
     {
+        if (!(exists || 0 == value))
+            throw new InvalidOperationException();
         return exists ? value : null;
     }
 
@@ -44,12 +46,16 @@ public class MutableValueDouble : MutableValue
 
     public override bool EqualsSameType(object other)
     {
+        if (!(exists || 0 == value))
+            throw new InvalidOperationException();
         MutableValueDouble b = (MutableValueDouble)(other);
         return value == b.value && exists == b.exists;
     }
 
     public override int CompareSameType(object other)
     {
+        if (!(exists || 0 == value))
+            throw new InvalidOperationException();
         MutableValueDouble b = (MutableValueDouble)(other);
         int c = Double.Compare(value, b.value);
         if (c != 0)
@@ -61,6 +67,8 @@ public class MutableValueDouble : MutableValue
 
     public override int GetHashCode()
     {
+        if (!(exists || 0 == value))
+            throw new InvalidOperationException();
         long x = BitConverter.DoubleToInt64Bits(value);
         return (int)(x) + (int)((x >>> 32));
     }

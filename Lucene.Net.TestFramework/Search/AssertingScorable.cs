@@ -29,6 +29,8 @@ public class AssertingScorable : FilterScorable
     public override float Score()
     {
         float score = @in.Score();
+        if (!(!Float.IsNaN(score)))
+            throw new InvalidOperationException("NaN score for in=" + @in);
         return score;
     }
 

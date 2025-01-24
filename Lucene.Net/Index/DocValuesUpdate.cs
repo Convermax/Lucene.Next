@@ -46,6 +46,8 @@ internal abstract class DocValuesUpdate
     /// <param name = "field">the {@link NumericDocValuesField} to update</param>
     protected DocValuesUpdate(DocValuesType type, Term term, string field, int docIDUpTo, bool hasValue)
     {
+        if (!(docIDUpTo >= 0))
+            throw new InvalidOperationException(docIDUpTo + " must be >= 0");
         this.type = type;
         this.term = term;
         this.field = field;
@@ -118,11 +120,15 @@ internal abstract class DocValuesUpdate
 
         internal BytesRef GetValue()
         {
+            if (!(hasValue))
+                throw new InvalidOperationException("getValue should only be called if this update has a value");
             return value;
         }
 
         internal override void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
         {
+            if (!(hasValue))
+                throw new InvalidOperationException();
             @out.WriteVInt(value.length);
             @out.WriteBytes(value.bytes, value.offset, value.length);
         }
@@ -181,6 +187,8 @@ internal abstract class DocValuesUpdate
 
         internal override void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
         {
+            if (!(hasValue))
+                throw new InvalidOperationException();
             @out.WriteZLong(value);
         }
 
@@ -191,6 +199,8 @@ internal abstract class DocValuesUpdate
 
         internal long GetValue()
         {
+            if (!(hasValue))
+                throw new InvalidOperationException("getValue should only be called if this update has a value");
             return value;
         }
     }

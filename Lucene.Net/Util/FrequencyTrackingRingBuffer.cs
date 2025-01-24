@@ -46,6 +46,9 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
         {
             frequencies.Add(sentinel);
         }
+
+        if (!(frequencies.Frequency(sentinel) == maxSize))
+            throw new InvalidOperationException();
     }
 
     public long RamBytesUsed()
@@ -62,6 +65,8 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
         // remove the previous value
         int removed = buffer[position];
         bool removedFromBag = frequencies.Remove(removed);
+        if (!(removedFromBag))
+            throw new InvalidOperationException();
         // add the new value
         buffer[position] = i;
         frequencies.Add(i);
@@ -103,6 +108,8 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
             int capacity = Math.Max(2, maxSize * 3 / 2);
             // round up to the next power of two
             capacity = Integer.HighestOneBit(capacity - 1) << 1;
+            if (!(capacity > maxSize))
+                throw new InvalidOperationException();
             keys = new int[capacity];
             freqs = new int[capacity];
             mask = capacity - 1;

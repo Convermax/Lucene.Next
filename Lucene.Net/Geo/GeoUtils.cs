@@ -130,6 +130,8 @@ public sealed class GeoUtils
 
         // calculate exactly via our haversin method.
         double ceil = BitConverter.Int64BitsToDouble(lo);
+        if (!(HaversinMeters(ceil) > radius))
+            throw new InvalidOperationException();
         return ceil;
     }
 

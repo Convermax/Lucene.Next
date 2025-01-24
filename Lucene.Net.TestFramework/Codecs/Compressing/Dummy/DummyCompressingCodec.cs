@@ -49,6 +49,8 @@ public class DummyCompressingCodec : CompressingCodec
     {
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
+            if (!(offset + length <= originalLength))
+                throw new InvalidOperationException();
             if (bytes.bytes.Length < originalLength)
             {
                 bytes.bytes = new byte[ArrayUtil.Oversize(originalLength, 1)];

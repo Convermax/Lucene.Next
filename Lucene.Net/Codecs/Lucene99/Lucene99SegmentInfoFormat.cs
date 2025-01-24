@@ -159,6 +159,8 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
             output.WriteByte((byte)(0));
         }
 
+        if (!(version.prerelease == 0))
+            throw new InvalidOperationException();
         output.WriteInt(si.MaxDoc());
         output.WriteByte((byte)((si.GetUseCompoundFile() ? SegmentInfo.YES : SegmentInfo.NO)));
         output.WriteByte((byte)((si.GetHasBlocks() ? SegmentInfo.YES : SegmentInfo.NO)));

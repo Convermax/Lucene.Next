@@ -32,6 +32,12 @@ public class TermBytes : Accountable
 
     public virtual TermBytes Reset(int mdpLength, BytesRef term)
     {
+        if (!(term.length > 0 && mdpLength > 0 || term.length == 0 && mdpLength == 0))
+            throw new InvalidOperationException("Inconsistent mdpLength=" + mdpLength + ", term.length=" + term.length);
+        if (!(term.length == 0 || mdpLength <= term.length))
+            throw new InvalidOperationException("Too large mdpLength=" + mdpLength + ", term.length=" + term.length);
+        if (!(term.offset == 0))
+            throw new InvalidOperationException();
         this.mdpLength = mdpLength;
         this.term = term;
         return this;

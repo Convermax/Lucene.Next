@@ -142,6 +142,10 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 
     public virtual void OnUse(Query query)
     {
+        if (!(query is BoostQuery == false))
+            throw new InvalidOperationException();
+        if (!(query is ConstantScoreQuery == false))
+            throw new InvalidOperationException();
         if (ShouldNeverCache(query))
         {
             return;
@@ -158,6 +162,10 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 
     internal virtual int Frequency(Query query)
     {
+        if (!(query is BoostQuery == false))
+            throw new InvalidOperationException();
+        if (!(query is ConstantScoreQuery == false))
+            throw new InvalidOperationException();
         // in case it's somewhat expensive:
         int hashCode = query.GetHashCode();
         lock (this)

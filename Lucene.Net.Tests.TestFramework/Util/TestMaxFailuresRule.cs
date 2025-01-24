@@ -100,6 +100,8 @@ public class TestMaxFailuresRule : WithNestedTests
         public static int testNum;
         public static void Setup()
         {
+            if (!(zombie == null))
+                throw new InvalidOperationException();
             die = new CountDownLatch(1);
             testNum = 0;
         }

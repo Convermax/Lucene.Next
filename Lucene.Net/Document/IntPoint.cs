@@ -63,6 +63,8 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
         }
 
         BytesRef bytes = (BytesRef)(fieldsData);
+        if (!(bytes.length == sizeof(int)))
+            throw new InvalidOperationException();
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -225,6 +227,8 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
     {
         protected override string ToString(byte[] value)
         {
+            if (!(value.Length == sizeof(int)))
+                throw new InvalidOperationException();
             return Convert.ToString(DecodeDimension(value, 0));
         }
     }

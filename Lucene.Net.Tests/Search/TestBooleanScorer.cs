@@ -84,6 +84,8 @@ public class TestBooleanScorer : LuceneTestCase
         {
             public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
             {
+                if (!(min == 0))
+                    throw new InvalidOperationException();
                 collector.SetScorer(new Score());
                 collector.Collect(0);
                 return DocIdSetIterator.NO_MORE_DOCS;

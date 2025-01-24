@@ -128,6 +128,8 @@ public sealed class MultiLeafKnnCollector : KnnCollector
                         updatesScratch[i] = updatesQueue.Poll();
                     }
 
+                    if (!(updatesQueue.Count() == 0))
+                        throw new InvalidOperationException();
                     cachedGlobalMinSim = globalSimilarityQueue.Offer(updatesScratch, len);
                     globalSimUpdated = true;
                 }

@@ -53,6 +53,8 @@ public sealed class LeafReaderContext : IndexReaderContext
             throw new NotSupportedException("This is not a top-level context.");
         }
 
+        if (!(leaves != null))
+            throw new InvalidOperationException();
         return leaves;
     }
 

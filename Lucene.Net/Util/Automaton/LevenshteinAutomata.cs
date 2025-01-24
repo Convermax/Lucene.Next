@@ -145,6 +145,8 @@ public class LevenshteinAutomata
     /// </summary>
     public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(int n, string prefix)
     {
+        if (!(prefix != null))
+            throw new InvalidOperationException();
         if (n == 0)
         {
             return Automata.MakeString(prefix + UnicodeUtil.NewString(word, 0, word.Length));
@@ -218,6 +220,8 @@ public class LevenshteinAutomata
 
         a.FinishState();
         Org.Apache.Lucene.Util.Automaton.Automaton automaton = Operations.RemoveDeadStates(a);
+        if (!(automaton.IsDeterministic()))
+            throw new InvalidOperationException();
         return automaton;
     }
 
@@ -279,6 +283,8 @@ public class LevenshteinAutomata
             // decode absState -> state, offset
             int state = absState / (w + 1);
             int offset = absState % (w + 1);
+            if (!(offset >= 0))
+                throw new InvalidOperationException();
             return w - offset + minErrors[state] <= n;
         }
 

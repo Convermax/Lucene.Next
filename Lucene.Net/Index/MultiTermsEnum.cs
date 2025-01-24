@@ -82,12 +82,16 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// </summary>
     public Org.Apache.Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
+        if (!(termsEnumsIndex.Length <= top.Length))
+            throw new InvalidOperationException();
         numSubs = 0;
         numTop = 0;
         queue.Clear();
         for (int i = 0; i < termsEnumsIndex.Length; i++)
         {
             TermsEnumIndex termsEnumIndex = termsEnumsIndex[i];
+            if (!(termsEnumIndex != null))
+                throw new InvalidOperationException();
             BytesRef term = termsEnumIndex.Next();
             if (term != null)
             {
@@ -160,6 +164,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             {
                 top[numTop++] = currentSubs[i];
                 current = currentSubs[i].Term();
+                if (!(term.Equals(currentSubs[i].Term())))
+                    throw new InvalidOperationException();
             }
         }
 
@@ -223,10 +229,14 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             {
                 if (status == SeekStatus.NOT_FOUND)
                 {
+                    if (!(currentSubs[i].Term() != null))
+                        throw new InvalidOperationException();
                     queue.Add(currentSubs[i]);
                 }
                 else
                 {
+                    if (!(status == SeekStatus.END))
+                        throw new InvalidOperationException();
                 }
             }
         }
@@ -260,6 +270,9 @@ public sealed class MultiTermsEnum : BaseTermsEnum
 
     private void PullTop()
     {
+        // top term
+        if (!(numTop == 0))
+            throw new InvalidOperationException();
         numTop = queue.FillTop(top);
         current = top[0].Term();
     }
@@ -289,6 +302,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             // they are already on.
             Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
+            if (!(status == SeekStatus.FOUND))
+                throw new InvalidOperationException();
             lastSeekExact = false;
         }
 
@@ -326,6 +341,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < numTop; i++)
         {
             long v = top[i].termsEnum.TotalTermFreq();
+            if (!(v != -1))
+                throw new InvalidOperationException();
             sum += v;
         }
 
@@ -355,7 +372,11 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < numTop; i++)
         {
             TermsEnumWithSlice entry = top[i];
+            if (!(entry.subIndex < docsEnum.subPostingsEnums.Length))
+                throw new InvalidOperationException(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
             PostingsEnum subPostingsEnum = entry.termsEnum.Postings(docsEnum.subPostingsEnums[entry.subIndex], flags);
+            if (!(subPostingsEnum != null))
+                throw new InvalidOperationException();
             docsEnum.subPostingsEnums[entry.subIndex] = subPostingsEnum;
             subDocs[upto].postingsEnum = subPostingsEnum;
             subDocs[upto].slice = entry.subSlice;
@@ -377,6 +398,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)
         {
             this.subSlice = subSlice;
+            if (!(subSlice.length() >= 0))
+                throw new InvalidOperationException("length=" + subSlice.length());
         }
 
         public override string ToString()

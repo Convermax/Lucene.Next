@@ -210,6 +210,11 @@ public class TestStressNRT : LuceneTestCase
                             oldReader.DecRef();
                             lock (this)
                             {
+                                // newReader.getVersion());
+                                if (!(newReader.GetRefCount() > 0))
+                                    throw new InvalidOperationException();
+                                if (!(this.pclass.reader.GetRefCount() > 0))
+                                    throw new InvalidOperationException();
                                 if (newReader.GetVersion() > this.pclass.reader.GetVersion())
                                 {
                                     if (VERBOSE)

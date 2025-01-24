@@ -68,8 +68,12 @@ public sealed class LowercaseAsciiCompression
             }
         }
 
+        if (!(numExceptions <= maxExceptions))
+            throw new InvalidOperationException();
         // ignores exceptions
         int compressedLen = len - (len >>> 2);
+        if (!(compressedLen < len))
+            throw new InvalidOperationException();
         for (int i = 0; i < len; ++i)
         {
             int b = (@in[i] & 0xFF) + 1;
@@ -96,6 +100,8 @@ public sealed class LowercaseAsciiCompression
             tmp[o++] |= (tmp[i] & 0x03) << 6;
         }
 
+        if (!(o <= compressedLen))
+            throw new InvalidOperationException();
         @out.WriteBytes(tmp, 0, compressedLen);
         // 4. Finally record exceptions
         @out.WriteVInt(numExceptions);

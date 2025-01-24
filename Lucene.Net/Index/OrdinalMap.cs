@@ -96,6 +96,8 @@ public class OrdinalMap : Accountable
         {
             newToOld = Map(weights);
             oldToNew = Inverse(newToOld);
+            if (!(Arrays.Equals(newToOld, Inverse(oldToNew))))
+                throw new InvalidOperationException();
         }
 
         internal virtual int NewToOld(int segment)
@@ -281,6 +283,9 @@ public class OrdinalMap : Accountable
                 }
 
                 ordDeltaBits[segmentIndex] |= delta;
+                // are skipped), which can happen e.g. with a FilteredTermsEnum:
+                if (!(segmentOrds[segmentIndex] <= segmentOrd))
+                    throw new InvalidOperationException();
                 // are compact)
                 do
                 {
@@ -360,6 +365,8 @@ public class OrdinalMap : Accountable
                         newDeltas[ord] = it.Next();
                     }
 
+                    if (!(it.HasNext() == false))
+                        throw new InvalidOperationException();
                     segmentToGlobalOrds[i] = new AnonymousOrgApacheLuceneUtilLongValues(newDeltas);
                     ramBytesUsed += newDeltas.RamBytesUsed();
                 }

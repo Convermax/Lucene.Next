@@ -87,6 +87,8 @@ public class SortedSetSortField : SortField
 
         public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
         {
+            if (!(sf is SortedSetSortField))
+                throw new InvalidOperationException();
             ((SortedSetSortField)(sf)).Serialize(@out);
         }
     }

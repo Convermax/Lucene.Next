@@ -209,6 +209,8 @@ public sealed class SynonymQuery : Query
         private readonly ScoreMode scoreMode;
         internal SynonymWeight(Query query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
+            if (!(scoreMode.NeedsScores()))
+                throw new InvalidOperationException();
             this.scoreMode = scoreMode;
             CollectionStatistics collectionStats = searcher.CollectionStatistics(this.pclass.field);
             long docFreq = 0;
@@ -271,6 +273,8 @@ public sealed class SynonymQuery : Query
                     }
                     else
                     {
+                        if (!(scorer is TermScorer))
+                            throw new InvalidOperationException();
                         freq = ((TermScorer)(scorer)).Freq();
                     }
 
@@ -442,6 +446,8 @@ public sealed class SynonymQuery : Query
     /// </summary>
     internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
     {
+        if (!(impactsEnums.Length == boosts.Length))
+            throw new InvalidOperationException();
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
 
@@ -525,6 +531,8 @@ public sealed class SynonymQuery : Query
                 }
             }
 
+            if (!(toMerge.Count > 0))
+                throw new InvalidOperationException();
             if (toMerge.Count == 1)
             {
                 // common if one synonym is common and the other one is rare
@@ -558,6 +566,8 @@ public sealed class SynonymQuery : Query
                 else
                 {
                     Org.Apache.Lucene.Index.Impact prevImpact = mergedImpacts[mergedImpacts.Count - 1];
+                    if (!(Long.CompareUnsigned(prevImpact.norm, norm) < 0))
+                        throw new InvalidOperationException();
                     if (freqUpperBound > prevImpact.freq)
                     {
                         mergedImpacts.Add(new Org.Apache.Lucene.Index.Impact(freqUpperBound, norm));
@@ -739,6 +749,8 @@ public sealed class SynonymQuery : Query
 
         public override float Score()
         {
+            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+                throw new InvalidOperationException();
             return docScorer.Score(@in.DocID(), Freq());
         }
 

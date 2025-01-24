@@ -51,6 +51,8 @@ public sealed class ImpactsDISI : DocIdSetIterator
     /// <remarks>@seeScorer#setMinCompetitiveScore(float)</remarks>
     public void SetMinCompetitiveScore(float minCompetitiveScore)
     {
+        if (!(minCompetitiveScore >= this.minCompetitiveScore))
+            throw new InvalidOperationException();
         if (minCompetitiveScore > this.minCompetitiveScore)
         {
             this.minCompetitiveScore = minCompetitiveScore;
@@ -71,6 +73,8 @@ public sealed class ImpactsDISI : DocIdSetIterator
         maxScore = maxScoreCache.GetMaxScoreForLevelZero();
         while (true)
         {
+            if (!(upTo >= target))
+                throw new InvalidOperationException();
             if (maxScore >= minCompetitiveScore)
             {
                 return target;

@@ -201,17 +201,17 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return this.pclass.pclass.HasField(field);
             }
 
-            public override bool MoveNext()
-            {
-                throw new NotImplementedException();
-            }
-
             public override void Reset()
             {
                 throw new NotImplementedException();
             }
 
             public override void Dispose()
+            {
+                throw new NotImplementedException();
+            }
+
+            public override bool MoveNext()
             {
                 throw new NotImplementedException();
             }

@@ -28,6 +28,8 @@ public class BitSetIterator : DocIdSetIterator
         if (iterator is BitSetIterator)
         {
             Org.Apache.Lucene.Util.BitSet bits = ((BitSetIterator)(iterator)).bits;
+            if (!(bits != null))
+                throw new InvalidOperationException();
             if (clazz.IsInstance(bits))
             {
                 return clazz.Cast(bits);

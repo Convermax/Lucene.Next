@@ -58,6 +58,8 @@ public sealed class IndexFileNames
         }
         else
         {
+            if (!(gen > 0))
+                throw new InvalidOperationException();
             // expand in the middle.
             StringBuilder res = new StringBuilder(@base.Length() + 6 + ext.Length()).Append(@base).Append('_').Append(Convert.ToString(gen, Character.MAX_RADIX));
             if (ext.Length() > 0)
@@ -86,6 +88,8 @@ public sealed class IndexFileNames
     {
         if (ext.Length() > 0 || segmentSuffix.Length() > 0)
         {
+            if (!(!ext.StartsWith(".")))
+                throw new InvalidOperationException();
             StringBuilder sb = new StringBuilder(segmentName.Length() + 2 + segmentSuffix.Length() + ext.Length());
             sb.Append(segmentName);
             if (segmentSuffix.Length() > 0)
@@ -155,6 +159,8 @@ public sealed class IndexFileNames
     /// </summary>
     public static long ParseGeneration(string filename)
     {
+        if (!(filename.StartsWith("_")))
+            throw new InvalidOperationException();
         string[] parts = StripExtension(filename).Substring(1).Split("_");
         // segment_gen_codec_suffix.ext
         if (parts.Length == 2 || parts.Length == 4)

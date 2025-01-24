@@ -370,9 +370,13 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         public override void Seek(int level, int targetOrd)
         {
             int targetIndex = level == 0 ? targetOrd : DummyArrays.BinarySearch(nodesByLevel[level], 0, nodesByLevel[level].Length, targetOrd);
+            if (!(targetIndex >= 0))
+                throw new InvalidOperationException();
             // unsafe; no bounds checking
             dataIn.Seek(graphLevelNodeOffsets[targetIndex + graphLevelNodeIndexOffsets[level]]);
             arcCount = dataIn.ReadVInt();
+            if (!(arcCount <= currentNeighborsBuffer.Length))
+                throw new InvalidOperationException("too many neighbors: " + arcCount);
             if (arcCount > 0)
             {
                 currentNeighborsBuffer[0] = dataIn.ReadVInt();

@@ -688,6 +688,8 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 }
                 else
                 {
+                    if (!(x == 2))
+                        throw new InvalidOperationException();
                     // Fully identical point:
                     xs[id] = xs[oldID];
                     ys[id] = ys[oldID];

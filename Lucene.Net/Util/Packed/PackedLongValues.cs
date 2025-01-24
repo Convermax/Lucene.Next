@@ -118,6 +118,8 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
 
     public override long Get(long index)
     {
+        if (!(index >= 0 && index < Size()))
+            throw new InvalidOperationException();
         int block = (int)((index >> pageShift));
         int element = (int)((index & pageMask));
         return Get(block, element);
@@ -161,6 +163,8 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
             else
             {
                 currentCount = this.pclass.DecodeBlock(vOff, currentValues);
+                if (!(currentCount > 0))
+                    throw new InvalidOperationException();
             }
         }
 
@@ -177,6 +181,8 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
         /// </summary>
         public long Next()
         {
+            if (!(HasNext()))
+                throw new InvalidOperationException();
             long result = currentValues[pOff++];
             if (pOff == currentCount)
             {
@@ -299,6 +305,8 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
 
         internal virtual void Pack(long[] values, int numValues, int block, float acceptableOverheadRatio)
         {
+            if (!(numValues > 0))
+                throw new InvalidOperationException();
             // compute max delta
             long minValue = values[0];
             long maxValue = values[0];

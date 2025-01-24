@@ -26,6 +26,10 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestStr()
     {
         MutableValueStr xxx = new MutableValueStr();
+        if (!(xxx.value.Get().Equals(new BytesRef())))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
+        if (!(xxx.exists))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueStr yyy = new MutableValueStr();
         AssertSanity(yyy);
@@ -63,6 +67,10 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestDouble()
     {
         MutableValueDouble xxx = new MutableValueDouble();
+        if (!(xxx.value == 0))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
+        if (!(xxx.exists))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueDouble yyy = new MutableValueDouble();
         AssertSanity(yyy);
@@ -90,6 +98,10 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestInt()
     {
         MutableValueInt xxx = new MutableValueInt();
+        if (!(xxx.value == 0))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
+        if (!(xxx.exists))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueInt yyy = new MutableValueInt();
         AssertSanity(yyy);
@@ -117,6 +129,10 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestFloat()
     {
         MutableValueFloat xxx = new MutableValueFloat();
+        if (!(xxx.value == 0F))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
+        if (!(xxx.exists))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueFloat yyy = new MutableValueFloat();
         AssertSanity(yyy);
@@ -144,6 +160,10 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestLong()
     {
         MutableValueLong xxx = new MutableValueLong();
+        if (!(xxx.value == 0))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
+        if (!(xxx.exists))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueLong yyy = new MutableValueLong();
         AssertSanity(yyy);
@@ -171,6 +191,10 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestBool()
     {
         MutableValueBool xxx = new MutableValueBool();
+        if (!(xxx.value == false))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
+        if (!(xxx.exists))
+            throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueBool yyy = new MutableValueBool();
         AssertSanity(yyy);

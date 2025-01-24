@@ -68,12 +68,16 @@ public sealed class SegmentReader : CodecReader
             }
             else
             {
+                if (!(si.GetDelCount() == 0))
+                    throw new InvalidOperationException();
                 hardLiveDocs = liveDocs = null;
             }
 
             numDocs = si.info.MaxDoc() - si.GetDelCount();
             fieldInfos = InitFieldInfos();
             docValuesProducer = InitDocValuesProducer();
+            if (!(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
+                throw new InvalidOperationException();
             success = true;
         }
         finally
@@ -107,6 +111,8 @@ public sealed class SegmentReader : CodecReader
         this.metaData = sr.GetMetaData();
         this.liveDocs = liveDocs;
         this.hardLiveDocs = hardLiveDocs;
+        if (!(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
+            throw new InvalidOperationException();
         this.isNRT = isNRT;
         this.numDocs = numDocs;
         this.core = sr.core;
@@ -132,9 +138,13 @@ public sealed class SegmentReader : CodecReader
     {
         if (isNRT)
         {
+            if (!(hardLiveDocs == null || liveDocs != null))
+                throw new InvalidOperationException(" liveDocs must be non null if hardLiveDocs are non null");
         }
         else
         {
+            if (!(hardLiveDocs == liveDocs))
+                throw new InvalidOperationException("non-nrt case must have identical liveDocs");
         }
 
         return true;

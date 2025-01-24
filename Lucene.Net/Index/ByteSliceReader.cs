@@ -33,6 +33,12 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
     public int endIndex;
     public void Init(ByteBlockPool pool, int startIndex, int endIndex)
     {
+        if (!(endIndex - startIndex >= 0))
+            throw new InvalidOperationException();
+        if (!(startIndex >= 0))
+            throw new InvalidOperationException();
+        if (!(endIndex >= 0))
+            throw new InvalidOperationException();
         this.pool = pool;
         this.endIndex = endIndex;
         level = 0;
@@ -52,11 +58,17 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
 
     public bool Eof()
     {
+        if (!(upto + bufferOffset <= endIndex))
+            throw new InvalidOperationException();
         return upto + bufferOffset == endIndex;
     }
 
     public override byte ReadByte()
     {
+        if (!(!Eof()))
+            throw new InvalidOperationException();
+        if (!(upto <= limit))
+            throw new InvalidOperationException();
         if (upto == limit)
             NextSlice();
         return buffer[upto++];
@@ -69,6 +81,8 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
         {
             if (limit + bufferOffset == endIndex)
             {
+                if (!(endIndex - bufferOffset >= upto))
+                    throw new InvalidOperationException();
                 @out.WriteBytes(buffer, upto, limit - upto);
                 size += limit - upto;
                 break;
@@ -96,6 +110,9 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
         upto = nextIndex & ByteBlockPool.BYTE_BLOCK_MASK;
         if (nextIndex + newSize >= endIndex)
         {
+            // We are advancing to the final slice
+            if (!(endIndex - nextIndex > 0))
+                throw new InvalidOperationException();
             limit = endIndex - bufferOffset;
         }
         else

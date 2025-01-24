@@ -223,6 +223,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
                     {
                         using (IndexInput cfsIn = cfsDir.OpenInput(cfsFile, IOContext.DEFAULT))
                         {
+                            if (!(cfsIn != null))
+                                throw new InvalidOperationException();
                         }
                     }
                 }

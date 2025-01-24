@@ -91,6 +91,8 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         foreach (string field in vectors)
         {
             Terms terms = vectors.Terms(field);
+            if (!(terms != null))
+                throw new InvalidOperationException();
             VerifyVector(terms.GetEnumerator(), num);
         }
     }

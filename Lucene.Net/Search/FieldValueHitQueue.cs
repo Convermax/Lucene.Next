@@ -50,6 +50,8 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         private readonly FieldComparator<object> oneComparator;
         public OneComparatorFieldValueHitQueue(SortField[] fields, int size) : base(fields, size)
         {
+            if (!(fields.Length == 1))
+                throw new InvalidOperationException();
             oneComparator = comparators[0];
             oneReverseMul = reverseMul[0];
         }
@@ -63,6 +65,10 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         ///     <code>hitB</code>.</returns>
         protected override bool LessThan(Entry hitA, Entry hitB)
         {
+            if (!(hitA != hitB))
+                throw new InvalidOperationException();
+            if (!(hitA.slot != hitB.slot))
+                throw new InvalidOperationException();
             int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
             if (c != 0)
             {
@@ -91,6 +97,10 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
 
         protected override bool LessThan(Entry hitA, Entry hitB)
         {
+            if (!(hitA != hitB))
+                throw new InvalidOperationException();
+            if (!(hitA.slot != hitB.slot))
+                throw new InvalidOperationException();
             int numComparators = comparators.Length;
             for (int i = 0; i < numComparators; ++i)
             {

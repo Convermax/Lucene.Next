@@ -83,6 +83,8 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValue
 
     public override long Get(long index)
     {
+        if (!(index >= 0 && index < size))
+            throw new InvalidOperationException("index=" + index + " size=" + size);
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
         return subMutables[pageIndex][indexInPage];
@@ -93,6 +95,8 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValue
     /// </summary>
     public void Set(long index, long value)
     {
+        if (!(index >= 0 && index < size))
+            throw new InvalidOperationException();
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
         subMutables[pageIndex][indexInPage] = value;
@@ -145,6 +149,8 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValue
     /// </summary>
     public T Grow(long minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException();
         if (minSize <= Size())
         {
             T result = (T)(this);

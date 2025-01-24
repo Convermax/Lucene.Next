@@ -80,6 +80,8 @@ public class STBlockWriter : BlockWriter
 
     protected override void UpdateFieldMetadata(long blockStartFP)
     {
+        if (!(!fieldsInBlock.IsEmpty()))
+            throw new InvalidOperationException();
         foreach (FieldMetadata fieldMetadata in fieldsInBlock)
         {
             if (fieldMetadata.GetFirstBlockStartFP() == -1)

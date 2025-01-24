@@ -84,6 +84,8 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
                 long size = cacheDirectory.FileLength(name);
                 cacheDirectory.DeleteFile(name);
                 long newSize = cacheSize.AddAndGet(-size);
+                if (!(newSize >= 0))
+                    throw new InvalidOperationException();
             }
             else
             {
@@ -338,6 +340,8 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
                 return;
             }
 
+            if (!(SlowFileExists(@in, fileName) == false))
+                throw new InvalidOperationException("fileName=" + fileName + " exists both in cache and in delegate");
             @in.CopyFrom(cacheDirectory, fileName, fileName, IOContext.DEFAULT);
             cacheSize.AddAndGet(-cacheDirectory.FileLength(fileName));
             cacheDirectory.DeleteFile(fileName);

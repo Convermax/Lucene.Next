@@ -165,6 +165,8 @@ public class OrdToDocDISIReaderConfiguration
     /// <exception cref = "IOException">thrown when reading data fails</exception>
     public virtual IndexedDISI GetIndexedDISI(IndexInput dataIn)
     {
+        if (!(docsWithFieldOffset > -1))
+            throw new InvalidOperationException();
         return new IndexedDISI(dataIn, docsWithFieldOffset, docsWithFieldLength, jumpTableEntryCount, denseRankPower, size);
     }
 
@@ -175,6 +177,8 @@ public class OrdToDocDISIReaderConfiguration
     /// <exception cref = "IOException">thrown when reading data fails</exception>
     public virtual DirectMonotonicReader GetDirectMonotonicReader(IndexInput dataIn)
     {
+        if (!(docsWithFieldOffset > -1))
+            throw new InvalidOperationException();
         RandomAccessInput addressesData = dataIn.RandomAccessSlice(addressesOffset, addressesLength);
         return DirectMonotonicReader.GetInstance(meta, addressesData);
     }

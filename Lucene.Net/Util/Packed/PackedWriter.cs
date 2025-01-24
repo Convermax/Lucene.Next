@@ -49,6 +49,10 @@ internal sealed class PackedWriter : PackedInts.Writer
 
     public override void Add(long v)
     {
+        if (!(PackedInts.UnsignedBitsRequired(v) <= bitsPerValue))
+            throw new InvalidOperationException();
+        if (!(!finished))
+            throw new InvalidOperationException();
         if (valueCount != -1 && written >= valueCount)
         {
             throw new System.IO.EndOfStreamException("Writing past end of stream");
@@ -65,6 +69,8 @@ internal sealed class PackedWriter : PackedInts.Writer
 
     public override void Finish()
     {
+        if (!(!finished))
+            throw new InvalidOperationException();
         if (valueCount != -1)
         {
             while (written < valueCount)

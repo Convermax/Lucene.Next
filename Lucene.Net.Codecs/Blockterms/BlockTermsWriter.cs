@@ -43,6 +43,8 @@ public class BlockTermsWriter : FieldsConsumer
     {
         private FieldMetaData()
         {
+            if (!(numTerms > 0))
+                throw new InvalidOperationException();
         }
     }
 
@@ -102,6 +104,9 @@ public class BlockTermsWriter : FieldsConsumer
 
     private TermsWriter AddField(FieldInfo field)
     {
+        // System.out.println("\nBTW.addField seg=" + segment + " field=" + field.name);
+        if (!(currentField == null || currentField.name.CompareTo(field.name) < 0))
+            throw new InvalidOperationException();
         currentField = field;
         TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.GetFilePointer());
         return new TermsWriter(fieldIndexWriter, field, postingsWriter);
@@ -192,6 +197,8 @@ public class BlockTermsWriter : FieldsConsumer
 
             sumDocFreq += state.docFreq;
             sumTotalTermFreq += state.totalTermFreq;
+            if (!(state.docFreq > 0))
+                throw new InvalidOperationException();
             TermStats stats = new TermStats(state.docFreq, state.totalTermFreq);
             bool isIndexTerm = fieldIndexWriter.CheckIndexTerm(text, stats);
             if (isIndexTerm)
@@ -237,6 +244,10 @@ public class BlockTermsWriter : FieldsConsumer
 
         private int SharedPrefix(BytesRef term1, BytesRef term2)
         {
+            if (!(term1.offset == 0))
+                throw new InvalidOperationException();
+            if (!(term2.offset == 0))
+                throw new InvalidOperationException();
             int pos1 = 0;
             int pos1End = pos1 + Math.Min(term1.length, term2.length);
             int pos2 = 0;
@@ -282,6 +293,8 @@ public class BlockTermsWriter : FieldsConsumer
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {
                 BlockTermState state = pendingTerms[termCount].state;
+                if (!(state != null))
+                    throw new InvalidOperationException();
                 bytesWriter.WriteVInt(state.docFreq);
                 if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                 {
@@ -307,7 +320,5 @@ public class BlockTermsWriter : FieldsConsumer
             lastPrevTerm.CopyBytes(pendingTerms[pendingCount - 1].term);
             pendingCount = 0;
         }
-
-        private readonly BlockTermsWriter pclass;
     }
 }

@@ -34,6 +34,10 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     {
         public Output()
         {
+            if (!(startOrd >= 0))
+                throw new InvalidOperationException("startOrd=" + startOrd);
+            if (!(endOrd >= 0))
+                throw new InvalidOperationException("endOrd=" + endOrd);
         }
 
         public override string ToString()
@@ -45,6 +49,8 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             }
             else
             {
+                if (!(endOrd >= 0))
+                    throw new InvalidOperationException();
                 x = -endOrd;
             }
 
@@ -56,6 +62,10 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     {
         BytesRef bytes1 = output1.bytes;
         BytesRef bytes2 = output2.bytes;
+        if (!(bytes1 != null))
+            throw new InvalidOperationException();
+        if (!(bytes2 != null))
+            throw new InvalidOperationException();
         int pos1 = bytes1.offset;
         int pos2 = bytes2.offset;
         int stopAt1 = pos1 + Math.Min(bytes1.length, bytes2.length);
@@ -96,6 +106,10 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Subtract(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output inc)
     {
+        if (!(output != null))
+            throw new InvalidOperationException();
+        if (!(inc != null))
+            throw new InvalidOperationException();
         if (inc == NO_OUTPUT)
         {
             // no prefix removed
@@ -103,6 +117,8 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
         else
         {
+            if (!(StringHelper.StartsWith(output.bytes, inc.bytes)))
+                throw new InvalidOperationException();
             BytesRef suffix;
             if (inc.bytes.length == output.bytes.length)
             {
@@ -115,15 +131,27 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             }
             else
             {
+                if (!(inc.bytes.length < output.bytes.length))
+                    throw new InvalidOperationException("inc.length=" + inc.bytes.length + " vs output.length=" + output.bytes.length);
+                if (!(inc.bytes.length > 0))
+                    throw new InvalidOperationException();
                 suffix = new BytesRef(output.bytes.bytes, output.bytes.offset + inc.bytes.length, output.bytes.length - inc.bytes.length);
             }
 
+            if (!(output.startOrd >= inc.startOrd))
+                throw new InvalidOperationException();
+            if (!(output.endOrd >= inc.endOrd))
+                throw new InvalidOperationException();
             return NewOutput(suffix, output.startOrd - inc.startOrd, output.endOrd - inc.endOrd);
         }
     }
 
     public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Add(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
+        if (!(prefix != null))
+            throw new InvalidOperationException();
+        if (!(output != null))
+            throw new InvalidOperationException();
         if (prefix == NO_OUTPUT)
         {
             return output;

@@ -485,6 +485,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
 
+            if (!(map != null))
+                throw new InvalidOperationException();
             int size = codecReaders.Length;
             SortedSetDocValues[] values = new SortedSetDocValues[size];
             long totalCost = 0;
@@ -973,8 +975,12 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override float[] VectorValue(int ord)
             {
+                if (!(ord >= 0 && ord < size))
+                    throw new InvalidOperationException();
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
+                if (!(subs[lastSubIndex].sub != null))
+                    throw new InvalidOperationException();
                 return ((FloatVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
             }
         }
@@ -1046,6 +1052,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override byte[] VectorValue(int ord)
             {
+                if (!(ord >= 0 && ord < size))
+                    throw new InvalidOperationException();
                 // repetition.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 return ((ByteVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);

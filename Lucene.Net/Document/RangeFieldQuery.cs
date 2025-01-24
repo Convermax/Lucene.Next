@@ -373,6 +373,8 @@ public abstract class RangeFieldQuery : Query
             {
                 // Computing the cost may be expensive, so only do it if necessary
                 cost = values.EstimateDocCount(visitor);
+                if (!(cost >= 0))
+                    throw new InvalidOperationException();
             }
 
             return cost;

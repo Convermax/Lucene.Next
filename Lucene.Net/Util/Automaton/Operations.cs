@@ -489,6 +489,8 @@ public sealed class Operations
         Org.Apache.Lucene.Util.BitSet liveStates = GetLiveStates(a);
         int numLive = liveStates.Cardinality();
         int numStates = a.GetNumStates();
+        if (!(numLive <= numStates))
+            throw new InvalidOperationException("numLive=" + numLive + " numStates=" + numStates + " " + liveStates);
         return numLive < numStates;
     }
 
@@ -661,6 +663,9 @@ public sealed class Operations
                 PointTransitions p = Next(point);
                 if (count == HASHMAP_CUTOVER)
                 {
+                    // switch to HashMap on the fly
+                    if (!(map.Count() == 0))
+                        throw new InvalidOperationException();
                     for (int i = 0; i < count; i++)
                     {
                         map.Put(points[i].point, points[i]);
@@ -798,6 +803,8 @@ public sealed class Operations
                 int point = points.points[i].point;
                 if (statesSet.Count() > 0)
                 {
+                    if (!(lastPoint != -1))
+                        throw new InvalidOperationException();
                     int q = newstate[statesSet];
                     if (q == null)
                     {
@@ -810,6 +817,8 @@ public sealed class Operations
                     }
                     else
                     {
+                        if (!((accCount > 0 ? true : false) == b.IsAccept(q)))
+                            throw new InvalidOperationException("accCount=" + accCount + " vs existing accept=" + b.IsAccept(q) + " states=" + statesSet);
                     }
 
                     b.AddTransition(r, q, lastPoint, point - 1);
@@ -841,9 +850,13 @@ public sealed class Operations
             }
 
             points.Reset();
+            if (!(statesSet.Count() == 0))
+                throw new InvalidOperationException("size=" + statesSet.Count());
         }
 
         Org.Apache.Lucene.Util.Automaton.Automaton result = b.Finish();
+        if (!(result.IsDeterministic()))
+            throw new InvalidOperationException();
         return result;
     }
 
@@ -963,6 +976,8 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Org.Apache.Lucene.Util.Automaton.Automaton a, string s)
     {
+        if (!(a.IsDeterministic()))
+            throw new InvalidOperationException();
         int state = 0;
         for (int i = 0, cp = 0; i < s.Length(); i += Character.CharCount(cp))
         {
@@ -988,6 +1003,8 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Org.Apache.Lucene.Util.Automaton.Automaton a, IntsRef s)
     {
+        if (!(a.IsDeterministic()))
+            throw new InvalidOperationException();
         int state = 0;
         for (int i = 0; i < s.length; i++)
         {
@@ -1146,6 +1163,8 @@ public sealed class Operations
         }
 
         result.FinishState();
+        if (!(HasDeadStates(result) == false))
+            throw new InvalidOperationException();
         return result;
     }
 
@@ -1210,6 +1229,8 @@ public sealed class Operations
                     }
                 }
 
+                if (!(label != -1))
+                    throw new InvalidOperationException("we should not get here since we checked no dead-end states up front!?");
                 // add the label to the prefix
                 builder.AppendCodePoint(label);
                 // swap "current" with "next", clear "next"

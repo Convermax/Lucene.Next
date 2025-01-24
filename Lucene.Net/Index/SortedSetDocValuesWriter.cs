@@ -60,6 +60,8 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
     public virtual void AddValue(int docID, BytesRef value)
     {
+        if (!(docID >= currentDoc))
+            throw new InvalidOperationException();
         if (value == null)
         {
             throw new ArgumentException("field \"" + fieldInfo.name + "\": null value not allowed");
@@ -164,6 +166,8 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     {
         if (finalOrds == null)
         {
+            if (!(finalOrdCounts == null && finalSortedValues == null && finalOrdMap == null))
+                throw new InvalidOperationException();
             FinishCurrentDoc();
             int valueCount = hash.Count();
             finalOrds = pending.Build();
@@ -285,6 +289,8 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             if (docID != NO_MORE_DOCS)
             {
                 ordCount = (int)(ordCountsIter.Next());
+                if (!(ordCount > 0))
+                    throw new InvalidOperationException();
                 for (int i = 0; i < ordCount; i++)
                 {
                     currentDoc[i] = ordMap[Math.ToIntExact(ordsIter.Next())];
@@ -329,6 +335,8 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         public override BytesRef LookupOrd(long ord)
         {
+            if (!(ord >= 0 && ord < ordMap.Length))
+                throw new InvalidOperationException("ord=" + ord + " is out of bounds 0 .. " + (ordMap.Length - 1));
             hash.Get(sortedValues[Math.ToIntExact(ord)], scratch);
             return scratch;
         }
@@ -387,6 +395,8 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         public override int DocValueCount()
         {
+            if (!(docID >= 0))
+                throw new InvalidOperationException();
             return count;
         }
 
@@ -407,6 +417,8 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         private void InitCount()
         {
+            if (!(docID >= 0))
+                throw new InvalidOperationException();
             ordUpto = ords.offsets[docID] - 1;
             count = (int)(ords.docValueCounts[docID]);
         }

@@ -38,15 +38,21 @@ internal sealed class ApproximatePriorityQueue<T>
     /// </summary>
     internal void Add(T entry, long weight)
     {
+        if (!(entry != null))
+            throw new InvalidOperationException();
         // ie. the larger the weight, the closer an item is to the start of the array.
         int expectedSlot = Long.NumberOfLeadingZeros(weight);
         // free.
         long freeSlots = ~usedSlots;
         int destinationSlot = expectedSlot + Long.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
+        if (!(destinationSlot >= expectedSlot))
+            throw new InvalidOperationException();
         if (destinationSlot < (sizeof(long) * 8))
         {
             usedSlots |= 1 << destinationSlot;
             T previous = slots[destinationSlot] = entry;
+            if (!(previous == null))
+                throw new InvalidOperationException();
         }
         else
         {

@@ -33,6 +33,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             ++blockCount;
         }
 
+        if (!((blockCount << 12) >= length))
+            throw new InvalidOperationException();
         return blockCount;
     }
 
@@ -74,6 +76,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     private bool Consistent(int index)
     {
+        if (!(index >= 0 && index < length))
+            throw new InvalidOperationException("index=" + index + ",length=" + length);
         return true;
     }
 
@@ -98,6 +102,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     {
         // total number of longs in the space
         int totalLongs = (length + 63) >>> 6;
+        if (!(totalLongs >= nonZeroLongCount))
+            throw new InvalidOperationException();
         // number of longs that are zeros
         int zeroLongs = totalLongs - nonZeroLongCount;
         // expected
@@ -107,6 +113,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override bool Get(int i)
     {
+        if (!(Consistent(i)))
+            throw new InvalidOperationException();
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
@@ -124,6 +132,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override bool GetAndSet(int i)
     {
+        if (!(Consistent(i)))
+            throw new InvalidOperationException();
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
@@ -168,6 +178,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// </summary>
     public override void Set(int i)
     {
+        if (!(Consistent(i)))
+            throw new InvalidOperationException();
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
@@ -192,6 +204,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     private void InsertBlock(int i4096, long i64bit, int i)
     {
         indices[i4096] = i64bit;
+        if (!(bits[i4096] == null))
+            throw new InvalidOperationException();
         // shifts are mod 64 in java
         bits[i4096] = new long[]
         {
@@ -234,6 +248,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// </summary>
     public override void Clear(int i)
     {
+        if (!(Consistent(i)))
+            throw new InvalidOperationException();
         int i4096 = i >>> 12;
         int i64 = i >>> 6;
         And(i4096, i64, ~(1 << i));
@@ -280,6 +296,10 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override void Clear(int from, int to)
     {
+        if (!(from >= 0))
+            throw new InvalidOperationException();
+        if (!(to <= length))
+            throw new InvalidOperationException();
         if (from >= to)
         {
             return;
@@ -321,6 +341,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
         else
         {
+            if (!(firstLong < lastLong))
+                throw new InvalidOperationException();
             And(i4096, lastLong, ~Mask(0, to));
             for (int i = lastLong - 1; i >= firstLong + 1; --i)
             {
@@ -336,6 +358,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// </summary>
     private int FirstDoc(int i4096, int i4096upper)
     {
+        if (!(i4096upper <= indices.Length))
+            throw new InvalidOperationException("i4096upper=" + i4096 + ", indices.length=" + indices.Length);
         long index = 0;
         while (i4096 < i4096upper)
         {
@@ -371,6 +395,10 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// </summary>
     private int NextSetBitInRange(int start, int upperBound)
     {
+        if (!(start < length))
+            throw new InvalidOperationException();
+        if (!(upperBound > start && upperBound <= length))
+            throw new InvalidOperationException("upperBound=" + upperBound + ", start=" + start + ", length=" + length);
         int i4096 = start >>> 12;
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
@@ -427,6 +455,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override int PrevSetBit(int i)
     {
+        if (!(i >= 0))
+            throw new InvalidOperationException();
         int i4096 = i >>> 12;
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
@@ -472,6 +502,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     private void Or(int i4096, long index, long[] bits, int nonZeroLongCount)
     {
+        if (!(Long.BitCount(index) == nonZeroLongCount))
+            throw new InvalidOperationException();
         long currentIndex = indices[i4096];
         if (currentIndex == 0)
         {
@@ -505,6 +537,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         {
             // its right
             int bitIndex = 63 - i;
+            if (!(newO == Long.BitCount(newIndex & ((1 << bitIndex) - 1))))
+                throw new InvalidOperationException();
             newBits[newO] = LongBits(currentIndex, currentBits, bitIndex) | LongBits(index, bits, bitIndex);
         }
 

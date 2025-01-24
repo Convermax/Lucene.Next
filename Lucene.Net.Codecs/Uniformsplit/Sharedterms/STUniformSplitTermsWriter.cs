@@ -344,6 +344,10 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         internal virtual Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator<T> PopTerms()
         {
             Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator<T> topTerms = Pop();
+            if (!(topTerms != null))
+                throw new InvalidOperationException();
+            if (!(topTerms.term != null))
+                throw new InvalidOperationException();
             return topTerms;
         }
     }
@@ -354,6 +358,8 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         internal abstract bool NextTerm();
         public virtual int CompareTo(Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator<T> other)
         {
+            if (!(term != null))
+                throw new InvalidOperationException("Should not be compared when the iterator is exhausted");
             int comparison = term.CompareTo(other.term);
             if (comparison == 0)
             {

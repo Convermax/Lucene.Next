@@ -281,6 +281,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// </summary>
         private long IntersectValueByPos(PointValues.PointTree pointTree, long pos)
         {
+            if (!(pos > 0))
+                throw new InvalidOperationException(pos);
             while (pointTree.Count() < pos)
             {
                 pos -= pointTree.Count();
@@ -541,6 +543,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                     return DocIdSetIterator.Empty();
                 }
 
+                if (!(AssertMostCompetitiveValuesSorted(disis)))
+                    throw new InvalidOperationException();
                 PriorityQueue<DisiAndMostCompetitiveValue> disjunction = new AnonymousPriorityQueue(disis.Count);
                 disjunction.AddAll(disis);
                 return new CompetitiveIterator(this.pclass.maxDoc, disis, disjunction);
@@ -565,9 +569,13 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 {
                     if (this.pclass.pclass.reverse == false)
                     {
+                        if (!(value.mostCompetitiveValue <= lastValue))
+                            throw new InvalidOperationException(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
                     }
                     else
                     {
+                        if (!(value.mostCompetitiveValue >= lastValue))
+                            throw new InvalidOperationException(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
                     }
 
                     lastValue = value.mostCompetitiveValue;

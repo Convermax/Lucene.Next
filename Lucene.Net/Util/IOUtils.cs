@@ -341,6 +341,8 @@ public sealed class IOUtils
 
         public FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dir, System.IO.IOException impossible)
         {
+            if (!(impossible == null))
+                throw new InvalidOperationException();
             try
             {
                 Files.Delete(dir);
@@ -455,6 +457,8 @@ public sealed class IOUtils
             {
                 if (isDir)
                 {
+                    if (!((Constants.LINUX || Constants.MAC_OS_X) == false))
+                        throw new InvalidOperationException("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
                     // Ignore exception if it is a directory
                     return;
                 }

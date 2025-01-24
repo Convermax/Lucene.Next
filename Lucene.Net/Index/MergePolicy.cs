@@ -153,6 +153,8 @@ public abstract class MergePolicy
 
         internal void SetMergeThread(ThreadWrapper owner)
         {
+            if (!(this.owner == null))
+                throw new InvalidOperationException();
             this.owner = owner;
         }
     }
@@ -517,6 +519,10 @@ public abstract class MergePolicy
         /// </summary>
         internal virtual void InitMergeReaders(IOFunction<SegmentCommitInfo, MergeReader> readerFactory)
         {
+            if (!(mergeReaders.IsEmpty()))
+                throw new InvalidOperationException("merge readers must be empty");
+            if (!(mergeCompleted.IsDone() == false))
+                throw new InvalidOperationException("merge is already done");
             List<MergeReader> readers = new List(segments.Count);
             try
             {
@@ -874,7 +880,11 @@ public abstract class MergePolicy
     {
         long byteSize = info.SizeInBytes();
         int delCount = mergeContext.NumDeletesToMerge(info);
+        if (!(AssertDelCount(delCount, info)))
+            throw new InvalidOperationException();
         double delRatio = info.info.MaxDoc() <= 0 ? 0 : (double)(delCount) / (double)(info.info.MaxDoc());
+        if (!(delRatio <= 1))
+            throw new InvalidOperationException();
         return (info.info.MaxDoc() <= 0 ? byteSize : (long)((byteSize * (1 - delRatio))));
     }
 
@@ -892,6 +902,10 @@ public abstract class MergePolicy
     /// </summary>
     protected bool AssertDelCount(int delCount, SegmentCommitInfo info)
     {
+        if (!(delCount >= 0))
+            throw new InvalidOperationException("delCount must be positive: " + delCount);
+        if (!(delCount <= info.info.MaxDoc()))
+            throw new InvalidOperationException("delCount: " + delCount + " must be leq than maxDoc: " + info.info.MaxDoc());
         return true;
     }
 
@@ -901,7 +915,11 @@ public abstract class MergePolicy
     /// </summary>
     protected bool IsMerged(SegmentInfos infos, SegmentCommitInfo info, MergeContext mergeContext)
     {
+        if (!(mergeContext != null))
+            throw new InvalidOperationException();
         int delCount = mergeContext.NumDeletesToMerge(info);
+        if (!(AssertDelCount(delCount, info)))
+            throw new InvalidOperationException();
         return delCount == 0 && UseCompoundFile(infos, info, mergeContext) == info.info.GetUseCompoundFile();
     }
 

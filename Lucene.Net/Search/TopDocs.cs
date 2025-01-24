@@ -75,9 +75,14 @@ public class TopDocs
     /// </summary>
     internal static bool TieBreakLessThan(ShardRef first, ScoreDoc firstDoc, ShardRef second, ScoreDoc secondDoc, IComparer<ScoreDoc> tieBreaker)
     {
+        if (!(tieBreaker != null))
+            throw new InvalidOperationException();
         int value = tieBreaker.Compare(firstDoc, secondDoc);
         if (value == 0)
         {
+            // shard had resolved it:
+            if (!(first.hitIndex != second.hitIndex))
+                throw new InvalidOperationException();
             return first.hitIndex < second.hitIndex;
         }
 
@@ -103,6 +108,8 @@ public class TopDocs
         // Returns true if first is < second
         public override bool LessThan(ShardRef first, ShardRef second)
         {
+            if (!(first != second))
+                throw new InvalidOperationException();
             ScoreDoc firstScoreDoc = shardHits[first.shardIndex][first.hitIndex];
             ScoreDoc secondScoreDoc = shardHits[second.shardIndex][second.hitIndex];
             if (firstScoreDoc.score < secondScoreDoc.score)
@@ -170,6 +177,8 @@ public class TopDocs
         // Returns true if first is < second
         public override bool LessThan(ShardRef first, ShardRef second)
         {
+            if (!(first != second))
+                throw new InvalidOperationException();
             FieldDoc firstFD = (FieldDoc)(shardHits[first.shardIndex][first.hitIndex]);
             FieldDoc secondFD = (FieldDoc)(shardHits[second.shardIndex][second.hitIndex]);
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
@@ -322,6 +331,8 @@ public class TopDocs
             int hitUpto = 0;
             while (hitUpto < numIterOnHits)
             {
+                if (!(queue.Count() > 0))
+                    throw new InvalidOperationException();
                 ShardRef @ref = queue.Top();
                 ScoreDoc hit = shardHits[@ref.shardIndex].scoreDocs[@ref.hitIndex++];
                 // order in shard indices to defend against potential bugs

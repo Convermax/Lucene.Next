@@ -54,6 +54,8 @@ public abstract class FilterDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
             foreach (LeafReader reader in readers)
             {
                 LeafReader wrap = Wrap(reader);
+                if (!(wrap != null))
+                    throw new InvalidOperationException();
                 wrapped[i++] = wrap;
             }
 

@@ -44,6 +44,12 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     public override void Collect(int doc)
     {
+        if (!(doc > lastCollected))
+            throw new InvalidOperationException("Out of order : " + lastCollected + " " + doc);
+        if (!(doc >= min))
+            throw new InvalidOperationException("Out of range: " + doc + " < " + min);
+        if (!(doc < max))
+            throw new InvalidOperationException("Out of range: " + doc + " >= " + max);
         @in.Collect(doc);
         lastCollected = doc;
     }
@@ -63,6 +69,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
     {
         public override int NextDoc()
         {
+            if (!(this.pclass.@in.DocID() < this.pclass.max))
+                throw new InvalidOperationException("advancing beyond the end of the scored window: docID=" + this.pclass.@in.DocID() + ", max=" + this.pclass.max);
             return this.pclass.@in.NextDoc();
         }
 
@@ -78,6 +86,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override int Advance(int target)
         {
+            if (!(target <= this.pclass.max))
+                throw new InvalidOperationException("advancing beyond the end of the scored window: target=" + target + ", max=" + this.pclass.max);
             return this.pclass.@in.Advance(target);
         }
 
@@ -90,6 +100,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     public override void Finish()
     {
+        if (!(finishCalled == false))
+            throw new InvalidOperationException();
         finishCalled = true;
         base.Finish();
     }
@@ -105,8 +117,16 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override void ForEach(CheckedIntConsumer<System.IO.IOException> consumer)
         {
+            if (!(consumed == false))
+                throw new InvalidOperationException("A terminal operation has already been called");
             stream.ForEach(((doc) =>
             {
+                if (!(doc > lastCollected))
+                    throw new InvalidOperationException("Out of order : " + lastCollected + " " + doc);
+                if (!(doc >= min))
+                    throw new InvalidOperationException("Out of range: " + doc + " < " + min);
+                if (!(doc < max))
+                    throw new InvalidOperationException("Out of range: " + doc + " >= " + max);
                 consumer.Accept(doc);
                 lastCollected = doc;
             }));
@@ -115,6 +135,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
         public override int Count()
         {
+            if (!(consumed == false))
+                throw new InvalidOperationException("A terminal operation has already been called");
             int count = stream.Count();
             consumed = true;
             return count;

@@ -53,6 +53,8 @@ internal sealed class MultiSorter
                 if (metaData.HasBlocks() && fieldInfos.GetParentField() != null)
                 {
                     NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
+                    if (!(parentDocs != null))
+                        throw new InvalidOperationException("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
                     Org.Apache.Lucene.Util.BitSet parents = BitSet.Of(parentDocs, codecReader.MaxDoc());
                     IndexSorter.ComparableProvider[] providers = comparables[i];
                     IndexSorter.ComparableProvider provider = providers[j];

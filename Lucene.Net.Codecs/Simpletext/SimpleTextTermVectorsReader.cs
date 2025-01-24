@@ -80,6 +80,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         }
 
         SimpleTextUtil.CheckFooter(input);
+        if (!(upto == offsets.Length))
+            throw new InvalidOperationException();
     }
 
     public override Fields Get(int doc)
@@ -87,6 +89,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         SortedDictionary<string, SimpleTVTerms> fields = new TreeMap();
         @in.Seek(offsets[doc]);
         ReadLine();
+        if (!(StringHelper.StartsWith(scratch.Get(), NUMFIELDS)))
+            throw new InvalidOperationException();
         int numFields = ParseIntAt(NUMFIELDS.length);
         if (numFields == 0)
         {
@@ -97,17 +101,29 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         for (int i = 0; i < numFields; i++)
         {
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), FIELD)))
+                throw new InvalidOperationException();
             // skip fieldNumber:
             ParseIntAt(FIELD.length);
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), FIELDNAME)))
+                throw new InvalidOperationException();
             string fieldName = ReadString(FIELDNAME.length, scratch);
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), FIELDPOSITIONS)))
+                throw new InvalidOperationException();
             bool positions = bool.Parse(ReadString(FIELDPOSITIONS.length, scratch));
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), FIELDOFFSETS)))
+                throw new InvalidOperationException();
             bool offsets = bool.Parse(ReadString(FIELDOFFSETS.length, scratch));
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), FIELDPAYLOADS)))
+                throw new InvalidOperationException();
             bool payloads = bool.Parse(ReadString(FIELDPAYLOADS.length, scratch));
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), FIELDTERMCOUNT)))
+                throw new InvalidOperationException();
             int termCount = ParseIntAt(FIELDTERMCOUNT.length);
             SimpleTVTerms terms = new SimpleTVTerms(offsets, positions, payloads);
             fields.Put(fieldName, terms);
@@ -115,6 +131,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             for (int j = 0; j < termCount; j++)
             {
                 ReadLine();
+                if (!(StringHelper.StartsWith(scratch.Get(), TERMTEXT)))
+                    throw new InvalidOperationException();
                 int termLength = scratch.Length() - TERMTEXT.length;
                 term.GrowNoCopy(termLength);
                 term.SetLength(termLength);
@@ -122,6 +140,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                 SimpleTVPostings postings = new SimpleTVPostings();
                 terms.terms.Put(term.ToBytesRef(), postings);
                 ReadLine();
+                if (!(StringHelper.StartsWith(scratch.Get(), TERMFREQ)))
+                    throw new InvalidOperationException();
                 postings.freq = ParseIntAt(TERMFREQ.length);
                 if (positions || offsets)
                 {
@@ -145,10 +165,14 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                         if (positions)
                         {
                             ReadLine();
+                            if (!(StringHelper.StartsWith(scratch.Get(), POSITION)))
+                                throw new InvalidOperationException();
                             postings.positions[k] = ParseIntAt(POSITION.length);
                             if (payloads)
                             {
                                 ReadLine();
+                                if (!(StringHelper.StartsWith(scratch.Get(), PAYLOAD)))
+                                    throw new InvalidOperationException();
                                 if (scratch.Length() - PAYLOAD.length == 0)
                                 {
                                     postings.payloads[k] = null;
@@ -165,8 +189,12 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                         if (offsets)
                         {
                             ReadLine();
+                            if (!(StringHelper.StartsWith(scratch.Get(), STARTOFFSET)))
+                                throw new InvalidOperationException();
                             postings.startOffsets[k] = ParseIntAt(STARTOFFSET.length);
                             ReadLine();
+                            if (!(StringHelper.StartsWith(scratch.Get(), ENDOFFSET)))
+                                throw new InvalidOperationException();
                             postings.endOffsets[k] = ParseIntAt(ENDOFFSET.length);
                         }
                     }
@@ -415,6 +443,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         private int freq;
         public override int Freq()
         {
+            if (!(freq != -1))
+                throw new InvalidOperationException();
             return freq;
         }
 
@@ -491,6 +521,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             }
             else
             {
+                if (!(startOffsets != null))
+                    throw new InvalidOperationException();
                 return startOffsets.Length;
             }
         }
@@ -538,10 +570,14 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         {
             if (positions != null)
             {
+                if (!(nextPos < positions.Length))
+                    throw new InvalidOperationException("nextPosition() called more than freq() times!");
                 return positions[nextPos++];
             }
             else
             {
+                if (!(nextPos < startOffsets.Length))
+                    throw new InvalidOperationException("nextPosition() called more than freq() times!");
                 nextPos++;
                 return -1;
             }

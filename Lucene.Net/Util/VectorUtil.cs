@@ -40,6 +40,8 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.DotProduct(a, b);
+        if (!(Float.IsFinite(r)))
+            throw new InvalidOperationException();
         return r;
     }
 
@@ -55,6 +57,8 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.Cosine(a, b);
+        if (!(Float.IsFinite(r)))
+            throw new InvalidOperationException();
         return r;
     }
 
@@ -83,6 +87,8 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.SquareDistance(a, b);
+        if (!(Float.IsFinite(r)))
+            throw new InvalidOperationException();
         return r;
     }
 

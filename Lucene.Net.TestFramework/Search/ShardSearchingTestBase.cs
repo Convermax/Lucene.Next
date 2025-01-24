@@ -126,6 +126,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             }
             else
             {
+                // not supported yet
+                if (!(searchAfter == null))
+                    throw new InvalidOperationException();
                 return s.LocalSearch(q, numHits, sort);
             }
         }
@@ -191,6 +194,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             {
                 this.nodeVersions = nodeVersions;
                 myNodeID = nodeID;
+                if (!(myNodeID == this.myNodeID))
+                    throw new InvalidOperationException("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
             }
 
             public override Query Rewrite(Query original)
@@ -235,6 +240,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
             public override TermStatistics TermStatistics(Term term, int docFreq, long totalTermFreq)
             {
+                if (!(term != null))
+                    throw new InvalidOperationException();
                 long distributedDocFreq = 0;
                 long distributedTotalTermFreq = 0;
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
@@ -261,6 +268,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     distributedTotalTermFreq += nodeTotalTermFreq;
                 }
 
+                if (!(distributedDocFreq > 0))
+                    throw new InvalidOperationException();
                 return new TermStatistics(term.Bytes(), distributedDocFreq, distributedTotalTermFreq);
             }
 
@@ -296,6 +305,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     sumTotalTermFreq += nodeSumTotalTermFreq;
                     long nodeSumDocFreq = nodeStats.SumDocFreq();
                     sumDocFreq += nodeSumDocFreq;
+                    if (!(nodeStats.MaxDoc() >= 0))
+                        throw new InvalidOperationException();
                     maxDoc += nodeStats.MaxDoc();
                 }
 
@@ -404,6 +415,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
             public override TopFieldDocs Search(Query query, int numHits, Sort sort)
             {
+                if (!(sort != null))
+                    throw new InvalidOperationException();
                 TopFieldDocs[] shardHits = new TopFieldDocs[nodeVersions.Length];
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
@@ -459,6 +472,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
         public void InitSearcher(long[] nodeVersions)
         {
+            if (!(currentShardSearcher == null))
+                throw new InvalidOperationException();
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
             currentShardSearcher = new ShardIndexSearcher(currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
@@ -628,6 +643,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         for (int nodeID = 0; nodeID < numNodes; nodeID++)
         {
             IndexSearcher s = nodes[nodeID].mgr.Acquire();
+            if (!(nodeVersions[nodeID] == nodes[nodeID].searchers.Record(s)))
+                throw new InvalidOperationException();
+            if (!(s != null))
+                throw new InvalidOperationException();
             try
             {
                 BroadcastNodeReopen(nodeID, nodeVersions[nodeID], s);

@@ -298,6 +298,8 @@ public class TestIndexableField : LuceneTestCase
                     }
                     else
                     {
+                        if (!(stringValue != null))
+                            throw new InvalidOperationException();
                         AssertEquals(stringValue, f.StringValue());
                     }
                 }
@@ -362,6 +364,8 @@ public class TestIndexableField : LuceneTestCase
 
         public IndexableField Next()
         {
+            if (!(fieldUpto < fieldCount))
+                throw new InvalidOperationException();
             if (fieldUpto == 0)
             {
                 fieldUpto = 1;

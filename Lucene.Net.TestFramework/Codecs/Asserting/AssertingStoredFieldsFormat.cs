@@ -49,6 +49,9 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             this.maxDoc = maxDoc;
             this.merging = merging;
             this.creationThread = Thread.CurrentThread();
+            // do a few simple checks on init
+            if (!(ToString() != null))
+                throw new InvalidOperationException();
         }
 
         public override void Dispose()
@@ -61,11 +64,15 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         public override void Document(int n, StoredFieldVisitor visitor)
         {
             AssertingCodec.AssertThread("StoredFieldsReader", creationThread);
+            if (!(n >= 0 && n < maxDoc))
+                throw new InvalidOperationException();
             @in.Document(n, visitor);
         }
 
         public override StoredFieldsReader Clone()
         {
+            if (!(merging == false))
+                throw new InvalidOperationException("Merge instances do not support cloning");
             return new AssertingStoredFieldsReader(@in.Clone(), maxDoc, false);
         }
 
@@ -105,6 +112,8 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
 
         public override void StartDocument()
         {
+            if (!(docStatus != Status.STARTED))
+                throw new InvalidOperationException();
             @in.StartDocument();
             numWritten++;
             docStatus = Status.STARTED;
@@ -112,48 +121,68 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
 
         public override void FinishDocument()
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.FinishDocument();
             docStatus = Status.FINISHED;
         }
 
         public override void WriteField(FieldInfo info, int value)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, long value)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, float value)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, double value)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, BytesRef value)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, Org.Apache.Lucene.Store.DataInput value, int length)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value, length);
         }
 
         public override void WriteField(FieldInfo info, string value)
         {
+            if (!(docStatus == Status.STARTED))
+                throw new InvalidOperationException();
             @in.WriteField(info, value);
         }
 
         public override void Finish(int numDocs)
         {
+            if (!(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
+                throw new InvalidOperationException();
             @in.Finish(numDocs);
+            if (!(numDocs == numWritten))
+                throw new InvalidOperationException();
         }
 
         public override void Dispose()

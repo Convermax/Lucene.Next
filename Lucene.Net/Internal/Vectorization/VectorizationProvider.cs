@@ -84,6 +84,8 @@ public abstract class VectorizationProvider
     internal static VectorizationProvider Lookup(bool testMode)
     {
         int runtimeVersion = Runtime.Version().Feature();
+        if (!(runtimeVersion >= 21))
+            throw new InvalidOperationException();
         if (runtimeVersion <= 23)
         {
             // only use vector module with Hotspot VM

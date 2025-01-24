@@ -31,6 +31,8 @@ internal abstract class HitsThresholdChecker
         private bool thresholdReached = false;
         internal GlobalHitsThresholdChecker(int totalHitsThreshold) : base(totalHitsThreshold)
         {
+            if (!(totalHitsThreshold != int.MaxValue))
+                throw new InvalidOperationException();
         }
 
         internal override void IncrementHitCount()
@@ -71,6 +73,8 @@ internal abstract class HitsThresholdChecker
         private int hitCount;
         internal LocalHitsThresholdChecker(int totalHitsThreshold) : base(totalHitsThreshold)
         {
+            if (!(totalHitsThreshold != int.MaxValue))
+                throw new InvalidOperationException();
         }
 
         internal override void IncrementHitCount()

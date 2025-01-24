@@ -51,6 +51,10 @@ public sealed class CharacterUtils
     /// <param name = "limit">the max char in the buffer to lower case</param>
     public static void ToLowerCase(char[] buffer, int offset, int limit)
     {
+        if (!(buffer.Length >= limit))
+            throw new InvalidOperationException();
+        if (!(0 <= offset && offset <= buffer.Length))
+            throw new InvalidOperationException();
         for (int i = offset; i < limit;)
         {
             i += Character.ToChars(Character.ToLowerCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
@@ -66,6 +70,10 @@ public sealed class CharacterUtils
     /// <param name = "limit">the max char in the buffer to lower case</param>
     public static void ToUpperCase(char[] buffer, int offset, int limit)
     {
+        if (!(buffer.Length >= limit))
+            throw new InvalidOperationException();
+        if (!(0 <= offset && offset <= buffer.Length))
+            throw new InvalidOperationException();
         for (int i = offset; i < limit;)
         {
             i += Character.ToChars(Character.ToUpperCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
@@ -140,6 +148,8 @@ public sealed class CharacterUtils
     /// <exception cref = "IOException">if the reader throws an {@link IOException}.</exception>
     public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader, int numChars)
     {
+        if (!(buffer.buffer.length >= 2))
+            throw new InvalidOperationException();
         if (numChars < 2 || numChars > buffer.buffer.length)
         {
             throw new ArgumentException("numChars must be >= 2 and <= the buffer size");

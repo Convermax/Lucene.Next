@@ -558,6 +558,8 @@ public sealed class CodecUtil
         IndexInput clone = input.Clone();
         clone.Seek(0);
         Org.Apache.Lucene.Store.ChecksumIndexInput @in = new BufferedChecksumIndexInput(clone);
+        if (!(@in.GetFilePointer() == 0))
+            throw new InvalidOperationException();
         if (@in.Length() < FooterLength())
         {
             throw new Org.Apache.Lucene.Index.CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length() + " but footerLength==" + FooterLength(), input);

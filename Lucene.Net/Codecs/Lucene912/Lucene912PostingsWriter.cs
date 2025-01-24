@@ -241,6 +241,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
                 else
                 {
                     norm = norms.LongValue();
+                    if (!(norm != 0))
+                        throw new InvalidOperationException(docID);
                 }
             }
             else
@@ -287,6 +289,10 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
 
         if (writeOffsets)
         {
+            if (!(startOffset >= lastStartOffset))
+                throw new InvalidOperationException();
+            if (!(endOffset >= startOffset))
+                throw new InvalidOperationException();
             offsetStartDeltaBuffer[posBufferUpto] = startOffset - lastStartOffset;
             offsetLengthBuffer[posBufferUpto] = endOffset - startOffset;
             lastStartOffset = startOffset;
@@ -329,6 +335,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     /// </summary>
     internal static void WriteVInt15(Org.Apache.Lucene.Store.DataOutput @out, int v)
     {
+        if (!(v >= 0))
+            throw new InvalidOperationException();
         WriteVLong15(@out, v);
     }
 
@@ -337,6 +345,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     /// <remarks>@see#writeVInt15(DataOutput, int)</remarks>
     internal static void WriteVLong15(Org.Apache.Lucene.Store.DataOutput @out, long v)
     {
+        if (!(v >= 0))
+            throw new InvalidOperationException();
         if ((v & ~0x7FFF) == 0)
         {
             @out.WriteShort((short)(v));
@@ -350,8 +360,12 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
 
     private void FlushDocBlock(bool finishTerm)
     {
+        if (!(docBufferUpto != 0))
+            throw new InvalidOperationException();
         if (docBufferUpto < BLOCK_SIZE)
         {
+            if (!(finishTerm))
+                throw new InvalidOperationException();
             PostingsUtil.WriteVIntBlock(level0Output, docDeltaBuffer, freqBuffer, docBufferUpto, writeFreqs);
         }
         else
@@ -365,6 +379,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
                 }
 
                 WriteImpacts(impacts, scratchOutput);
+                if (!(level0Output.Count() == 0))
+                    throw new InvalidOperationException();
                 if (scratchOutput.Count() > maxImpactNumBytesAtLevel0)
                 {
                     maxImpactNumBytesAtLevel0 = Math.ToIntExact(scratchOutput.Count);
@@ -463,6 +479,12 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
             long level1Len = 2 * sizeof(short) + scratchOutput.Count() + level1Output.Count();
             docOut.WriteVLong(level1Len);
             level1End = docOut.GetFilePointer() + level1Len;
+            // There are at most 128 impacts, that require at most 2 bytes each
+            if (!(numImpactBytes <= short.MaxValue))
+                throw new InvalidOperationException();
+            // Like impacts plus a few vlongs, still way under the max short value
+            if (!(scratchOutput.Count() + sizeof(short) <= short.MaxValue))
+                throw new InvalidOperationException();
             docOut.WriteShort((short)((scratchOutput.Count() + sizeof(short))));
             docOut.WriteShort((short)(numImpactBytes));
             scratchOutput.CopyTo(docOut);
@@ -476,6 +498,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
 
         level1Output.CopyTo(docOut);
         level1Output.Reset();
+        if (!(docOut.GetFilePointer() == level1End))
+            throw new InvalidOperationException(docOut.GetFilePointer() + " " + level1End);
     }
 
     internal static void WriteImpacts(Collection<Org.Apache.Lucene.Index.Impact> impacts, Org.Apache.Lucene.Store.DataOutput @out)
@@ -483,6 +507,10 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         Org.Apache.Lucene.Index.Impact previous = new Org.Apache.Lucene.Index.Impact(0, 0);
         foreach (Org.Apache.Lucene.Index.Impact impact in impacts)
         {
+            if (!(impact.freq > previous.freq))
+                throw new InvalidOperationException();
+            if (!(Long.CompareUnsigned(impact.norm, previous.norm) > 0))
+                throw new InvalidOperationException();
             int freqDelta = impact.freq - previous.freq - 1;
             long normDelta = impact.norm - previous.norm - 1;
             if (normDelta == 0)
@@ -506,6 +534,11 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     public override void FinishTerm(BlockTermState _state)
     {
         Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
+        if (!(state.docFreq > 0))
+            throw new InvalidOperationException();
+        // for this term) in two places?
+        if (!(state.docFreq == docCount))
+            throw new InvalidOperationException(state.docFreq + " vs " + docCount);
         // it.
         int singletonDocID;
         if (state.docFreq == 1)
@@ -522,6 +555,9 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         long lastPosBlockOffset;
         if (writePositions)
         {
+            // associated with current term.
+            if (!(state.totalTermFreq != -1))
+                throw new InvalidOperationException();
             if (state.totalTermFreq > BLOCK_SIZE)
             {
                 // record file offset for last pos in last block
@@ -534,6 +570,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
 
             if (posBufferUpto > 0)
             {
+                if (!(posBufferUpto < BLOCK_SIZE))
+                    throw new InvalidOperationException();
                 // force first payload length to be written
                 int lastPayloadLength = -1;
                 // force first offset length to be written
@@ -586,6 +624,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
 
                 if (writePayloads)
                 {
+                    if (!(payloadBytesReadUpto == payloadByteUpto))
+                        throw new InvalidOperationException();
                     payloadByteUpto = 0;
                 }
             }
@@ -612,6 +652,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         if (absolute)
         {
             lastState = EMPTY_STATE;
+            if (!(lastState.docStartFP == 0))
+                throw new InvalidOperationException();
         }
 
         if (lastState.singletonDocID != -1 && state.singletonDocID != -1 && state.docStartFP == lastState.docStartFP)

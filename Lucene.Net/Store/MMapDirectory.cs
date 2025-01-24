@@ -154,6 +154,10 @@ public class MMapDirectory : FSDirectory
         }
 
         this.chunkSizePower = (sizeof(long) * 8) - 1 - Long.NumberOfLeadingZeros(maxChunkSize);
+        if (!((1 << chunkSizePower) <= maxChunkSize))
+            throw new InvalidOperationException();
+        if (!((1 << chunkSizePower) > (maxChunkSize / 2)))
+            throw new InvalidOperationException();
     }
 
     /// <summary>

@@ -55,8 +55,13 @@ public class RoaringDocIdSet : DocIdSet
 
         private void Flush()
         {
+            if (!(currentBlockCardinality <= BLOCK_SIZE))
+                throw new InvalidOperationException();
             if (currentBlockCardinality <= MAX_ARRAY_LENGTH)
             {
+                // Use sparse encoding
+                if (!(denseBuffer == null))
+                    throw new InvalidOperationException();
                 if (currentBlockCardinality > 0)
                 {
                     sets[currentBlock] = new ShortArrayDocIdSet(ArrayUtil.CopyOfSubArray(buffer, 0, currentBlockCardinality));
@@ -64,6 +69,10 @@ public class RoaringDocIdSet : DocIdSet
             }
             else
             {
+                if (!(denseBuffer != null))
+                    throw new InvalidOperationException();
+                if (!(denseBuffer.Cardinality() == currentBlockCardinality))
+                    throw new InvalidOperationException();
                 if (denseBuffer.Length() == BLOCK_SIZE && BLOCK_SIZE - currentBlockCardinality < MAX_ARRAY_LENGTH)
                 {
                     // Doc ids are very dense, inverse the encoding
@@ -73,9 +82,13 @@ public class RoaringDocIdSet : DocIdSet
                     for (int i = 0; i < excludedDocs.Length; ++i)
                     {
                         excludedDoc = denseBuffer.NextSetBit(excludedDoc + 1);
+                        if (!(excludedDoc != DocIdSetIterator.NO_MORE_DOCS))
+                            throw new InvalidOperationException();
                         excludedDocs[i] = (short)(excludedDoc);
                     }
 
+                    if (!(excludedDoc + 1 == denseBuffer.Length() || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NO_MORE_DOCS))
+                        throw new InvalidOperationException();
                     sets[currentBlock] = new NotDocIdSet(BLOCK_SIZE, new ShortArrayDocIdSet(excludedDocs));
                 }
                 else
@@ -354,6 +367,8 @@ public class RoaringDocIdSet : DocIdSet
                 {
                     sub = this.pclass.docIdSets[block].GetEnumerator();
                     int subNext = sub.NextDoc();
+                    if (!(subNext != NO_MORE_DOCS))
+                        throw new InvalidOperationException();
                     return doc = (block << 16) | subNext;
                 }
             }

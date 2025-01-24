@@ -40,6 +40,8 @@ public class Lucene90PointsWriter : PointsWriter
     /// </summary>
     public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap)
     {
+        if (!(writeState.fieldInfos.HasPointValues()))
+            throw new InvalidOperationException();
         this.writeState = writeState;
         this.maxPointsInLeafNode = maxPointsInLeafNode;
         this.maxMBSortInHeap = maxMBSortInHeap;
@@ -183,6 +185,9 @@ public class Lucene90PointsWriter : PointsWriter
                             PointsReader reader = mergeState.pointsReaders[i];
                             if (reader != null)
                             {
+                                // we confirmed this up above
+                                if (!(reader is Lucene90PointsReader))
+                                    throw new InvalidOperationException();
                                 Lucene90PointsReader reader90 = (Lucene90PointsReader)(reader);
                                 FieldInfos readerFieldInfos = mergeState.fieldInfos[i];
                                 FieldInfo readerFieldInfo = readerFieldInfos.FieldInfo(fieldInfo.name);

@@ -137,6 +137,9 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             byte[] storedVector = values.VectorValue(vectorOrdinal);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
             int dotProduct = VectorUtil.DotProduct(storedVector, targetBytes);
+            // For the current implementation of scalar quantization, all dotproducts should be >= 0;
+            if (!(dotProduct >= 0))
+                throw new InvalidOperationException();
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
@@ -167,6 +170,9 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             values.GetSlice().ReadBytes(compressedVector, 0, compressedVector.Length);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
             int dotProduct = VectorUtil.Int4DotProductPacked(targetBytes, compressedVector);
+            // For the current implementation of scalar quantization, all dotproducts should be >= 0;
+            if (!(dotProduct >= 0))
+                throw new InvalidOperationException();
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
@@ -193,6 +199,9 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             byte[] storedVector = values.VectorValue(vectorOrdinal);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
             int dotProduct = VectorUtil.Int4DotProduct(storedVector, targetBytes);
+            // For the current implementation of scalar quantization, all dotproducts should be >= 0;
+            if (!(dotProduct >= 0))
+                throw new InvalidOperationException();
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }

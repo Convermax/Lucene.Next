@@ -42,6 +42,8 @@ public class SimpleTextCompoundFormat : CompoundFormat
         long pos = @in.Length() - TABLEPOS.length - OFFSETPATTERN.Length() - 1;
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
+        if (!(StringHelper.StartsWith(scratch.Get(), TABLEPOS)))
+            throw new InvalidOperationException();
         long tablePos = -1;
         try
         {
@@ -55,6 +57,8 @@ public class SimpleTextCompoundFormat : CompoundFormat
         // seek to TOC and read it
         @in.Seek(tablePos);
         SimpleTextUtil.ReadLine(@in, scratch);
+        if (!(StringHelper.StartsWith(scratch.Get(), TABLE)))
+            throw new InvalidOperationException();
         int numEntries = int.Parse(StripPrefix(scratch, TABLE));
         string[] fileNames = new string[numEntries];
         long[] startOffsets = new long[numEntries];
@@ -62,14 +66,23 @@ public class SimpleTextCompoundFormat : CompoundFormat
         for (int i = 0; i < numEntries; i++)
         {
             SimpleTextUtil.ReadLine(@in, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), TABLENAME)))
+                throw new InvalidOperationException();
             fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, TABLENAME));
             if (i > 0)
             {
+                // files must be unique and in sorted order
+                if (!(fileNames[i].CompareTo(fileNames[i - 1]) > 0))
+                    throw new InvalidOperationException();
             }
 
             SimpleTextUtil.ReadLine(@in, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), TABLESTART)))
+                throw new InvalidOperationException();
             startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART));
             SimpleTextUtil.ReadLine(@in, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), TABLEEND)))
+                throw new InvalidOperationException();
             endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND));
         }
 

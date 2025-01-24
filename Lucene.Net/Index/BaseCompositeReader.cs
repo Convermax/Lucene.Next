@@ -140,6 +140,8 @@ public abstract class BaseCompositeReader<R> : CompositeReader
                 numDocs += r.NumDocs();
             }
 
+            if (!(numDocs >= 0))
+                throw new InvalidOperationException();
             this.numDocs.Set(numDocs);
         }
 
@@ -203,6 +205,10 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         for (int i = 0; i < subReaders.Length; i++)
         {
             int sub = subReaders[i].DocFreq(term);
+            if (!(sub >= 0))
+                throw new InvalidOperationException();
+            if (!(sub <= subReaders[i].GetDocCount(term.Field())))
+                throw new InvalidOperationException();
             total += sub;
         }
 
@@ -217,6 +223,10 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         for (int i = 0; i < subReaders.Length; i++)
         {
             long sub = subReaders[i].TotalTermFreq(term);
+            if (!(sub >= 0))
+                throw new InvalidOperationException();
+            if (!(sub <= subReaders[i].GetSumTotalTermFreq(term.Field())))
+                throw new InvalidOperationException();
             total += sub;
         }
 
@@ -231,6 +241,10 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         foreach (R reader in subReaders)
         {
             long sub = reader.GetSumDocFreq(field);
+            if (!(sub >= 0))
+                throw new InvalidOperationException();
+            if (!(sub <= reader.GetSumTotalTermFreq(field)))
+                throw new InvalidOperationException();
             total += sub;
         }
 
@@ -245,6 +259,10 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         foreach (R reader in subReaders)
         {
             int sub = reader.GetDocCount(field);
+            if (!(sub >= 0))
+                throw new InvalidOperationException();
+            if (!(sub <= reader.MaxDoc()))
+                throw new InvalidOperationException();
             total += sub;
         }
 
@@ -259,6 +277,10 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         foreach (R reader in subReaders)
         {
             long sub = reader.GetSumTotalTermFreq(field);
+            if (!(sub >= 0))
+                throw new InvalidOperationException();
+            if (!(sub >= reader.GetSumDocFreq(field)))
+                throw new InvalidOperationException();
             total += sub;
         }
 

@@ -384,11 +384,18 @@ public class TestMinShouldMatch2 : LuceneTestCase
             this.sims = new LeafSimScorer[(int)(dv.GetValueCount())];
             foreach (BooleanClause clause in bq.Clauses())
             {
+                if (!(!clause.IsProhibited()))
+                    throw new InvalidOperationException();
+                if (!(!clause.IsRequired()))
+                    throw new InvalidOperationException();
                 Term term = ((TermQuery)(clause.Query())).GetTerm();
                 long ord = dv.LookupTerm(term.Bytes());
                 if (ord >= 0)
                 {
                     bool success = ords.Add(ord);
+                    // no dups
+                    if (!(success))
+                        throw new InvalidOperationException();
                     TermStates ts = TermStates.Build(searcher, term, true);
                     Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer w = weight.similarity.Scorer(1F, searcher.CollectionStatistics("field"), searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
                     sims[(int)(ord)] = new LeafSimScorer(w, reader, "field", true);
@@ -398,6 +405,8 @@ public class TestMinShouldMatch2 : LuceneTestCase
 
         public override float Score()
         {
+            if (!(score != 0))
+                throw new InvalidOperationException(currentMatched);
             return (float)(score);
         }
 
@@ -420,6 +429,8 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             public override int NextDoc()
             {
+                if (!(this.pclass.currentDoc != NO_MORE_DOCS))
+                    throw new InvalidOperationException();
                 for (this.pclass.currentDoc = this.pclass.currentDoc + 1; this.pclass.currentDoc < this.pclass.maxDoc; this.pclass.currentDoc++)
                 {
                     this.pclass.currentMatched = 0;

@@ -66,6 +66,10 @@ public sealed class PagedBytes : Accountable
         /// <remarks>@lucene.internal</remarks>
         public void FillSlice(BytesRef b, long start, int length)
         {
+            if (!(length >= 0))
+                throw new InvalidOperationException("length=" + length);
+            if (!(length <= blockSize + 1))
+                throw new InvalidOperationException("length=" + length);
             b.length = length;
             if (length == 0)
             {
@@ -116,6 +120,8 @@ public sealed class PagedBytes : Accountable
             {
                 b.length = ((short)(BitUtil.VH_BE_SHORT.Get(block, offset))) & 0x7FFF;
                 b.offset = offset + 2;
+                if (!(b.length > 0))
+                    throw new InvalidOperationException();
             }
         }
 
@@ -142,6 +148,8 @@ public sealed class PagedBytes : Accountable
     /// </summary>
     public PagedBytes(int blockBits)
     {
+        if (!(blockBits > 0 && blockBits <= 31))
+            throw new InvalidOperationException(blockBits);
         this.blockSize = 1 << blockBits;
         this.blockBits = blockBits;
         blockMask = blockSize - 1;
@@ -209,6 +217,8 @@ public sealed class PagedBytes : Accountable
             currentBlock = new byte[blockSize];
             upto = 0;
             left = blockSize;
+            if (!(bytes.length <= blockSize))
+                throw new InvalidOperationException();
         }
 
         @out.bytes = currentBlock;
@@ -371,6 +381,8 @@ public sealed class PagedBytes : Accountable
 
         public override void ReadBytes(byte[] b, int offset, int len)
         {
+            if (!(b.Length >= offset + len))
+                throw new InvalidOperationException();
             int offsetEnd = offset + len;
             while (true)
             {
@@ -437,6 +449,8 @@ public sealed class PagedBytes : Accountable
 
         public override void WriteBytes(byte[] b, int offset, int length)
         {
+            if (!(b.Length >= offset + length))
+                throw new InvalidOperationException("b.length=" + b.Length + " offset=" + offset + " length=" + length);
             if (length == 0)
             {
                 return;

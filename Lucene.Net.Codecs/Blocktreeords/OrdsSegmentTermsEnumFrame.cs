@@ -82,6 +82,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public void SetFloorData(ByteArrayDataInput @in, BytesRef source)
     {
         int numBytes = source.length - (@in.GetPosition() - source.offset);
+        if (!(numBytes > 0))
+            throw new InvalidOperationException();
         if (numBytes > floorData.Length)
         {
             floorData = new byte[ArrayUtil.Oversize(numBytes, 1)];
@@ -101,6 +103,9 @@ internal sealed class OrdsSegmentTermsEnumFrame
 
     internal void LoadNextFloorBlock()
     {
+        // }
+        if (!(arc == null || isFloor))
+            throw new InvalidOperationException("arc=" + arc + " isFloor=" + isFloor);
         // NOTE: we don't need to touch termOrd here, because we fully scanned this current frame
         fp = fpEnd;
         nextEnt = -1;
@@ -129,7 +134,11 @@ internal sealed class OrdsSegmentTermsEnumFrame
         ste.@in.Seek(fp);
         int code = ste.@in.ReadVInt();
         entCount = code >>> 1;
+        if (!(entCount > 0))
+            throw new InvalidOperationException();
         isLastInFloor = (code & 1) != 0;
+        if (!(arc == null || (isLastInFloor || isFloor)))
+            throw new InvalidOperationException();
         // term suffixes:
         code = ste.@in.ReadVInt();
         isLeafBlock = (code & 1) != 0;
@@ -184,6 +193,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
         {
             floorDataReader.Rewind();
             numFollowFloorBlocks = floorDataReader.ReadVInt();
+            if (!(numFollowFloorBlocks > 0))
+                throw new InvalidOperationException();
             nextFloorLabel = floorDataReader.ReadByte() & 0xff;
             nextFloorTermOrd = termOrdOrig + floorDataReader.ReadVLong();
         }
@@ -197,6 +208,9 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // Decodes next entry; returns true if it's a sub-block
     public bool NextLeaf()
     {
+        // " entCount=" + entCount);
+        if (!(nextEnt != -1 && nextEnt < entCount))
+            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp + " termOrd=" + termOrd);
         nextEnt++;
         termOrd++;
         suffix = suffixesReader.ReadVInt();
@@ -211,6 +225,9 @@ internal sealed class OrdsSegmentTermsEnumFrame
 
     public bool NextNonLeaf()
     {
+        // " entCount=" + entCount);
+        if (!(nextEnt != -1 && nextEnt < entCount))
+            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixesReader.ReadVInt();
         suffix = code >>> 1;
@@ -255,6 +272,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return;
         }
 
+        if (!(numFollowFloorBlocks != 0))
+            throw new InvalidOperationException();
         long newFP = fpOrig;
         long lastFloorTermOrd = nextFloorTermOrd;
         while (true)
@@ -305,6 +324,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return;
         }
 
+        if (!(numFollowFloorBlocks != 0))
+            throw new InvalidOperationException();
         long lastFloorTermOrd = nextFloorTermOrd;
         long newFP = fpOrig;
         while (true)
@@ -348,9 +369,13 @@ internal sealed class OrdsSegmentTermsEnumFrame
 
     public void DecodeMetaData()
     {
+        if (!(nextEnt >= 0))
+            throw new InvalidOperationException();
         // lazily catch up on metadata decode:
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
+        if (!(limit > 0))
+            throw new InvalidOperationException("limit=" + limit + " isLeafBlock=" + isLeafBlock + " nextEnt=" + nextEnt);
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {
@@ -393,6 +418,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // startBytePos/suffix as a side effect
     public void ScanToSubBlock(long subFP)
     {
+        if (!(!isLeafBlock))
+            throw new InvalidOperationException();
         // assert nextEnt == 0;
         if (lastSubFP == subFP)
         {
@@ -400,10 +427,14 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return;
         }
 
+        if (!(subFP < fp))
+            throw new InvalidOperationException("fp=" + fp + " subFP=" + subFP);
         long targetSubCode = fp - subFP;
         // if (DEBUG) System.out.println("    targetSubCode=" + targetSubCode);
         while (true)
         {
+            if (!(nextEnt < entCount))
+                throw new InvalidOperationException();
             nextEnt++;
             int code = suffixesReader.ReadVInt();
             suffixesReader.SkipBytes(isLeafBlock ? code : code >>> 1);
@@ -440,6 +471,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // scan the entries check if the suffix matches.
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
+        if (!(nextEnt != -1))
+            throw new InvalidOperationException();
         ste.termExists = true;
         subCode = 0;
         if (nextEnt == entCount)
@@ -452,6 +485,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
+        if (!(PrefixMatches(target)))
+            throw new InvalidOperationException();
         // nextTerm: while(nextEnt < entCount) {
         nextTerm:
             while (true)
@@ -477,6 +512,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     }
                     else
                     {
+                        if (!(targetPos == targetLimit))
+                            throw new InvalidOperationException();
                         cmp = termLen - target.length;
                         stop = true;
                     }
@@ -507,6 +544,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     }
                     else if (stop)
                     {
+                        if (!(ste.termExists))
+                            throw new InvalidOperationException();
                         FillTerm();
                         // if (DEBUG) System.out.println("        found!");
                         return SeekStatus.FOUND;
@@ -527,6 +566,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // scan the entries check if the suffix matches.
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
+        if (!(nextEnt != -1))
+            throw new InvalidOperationException();
         if (nextEnt == entCount)
         {
             if (exactOnly)
@@ -538,6 +579,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
+        if (!(PrefixMatches(target)))
+            throw new InvalidOperationException();
         // nextTerm: while(nextEnt < entCount) {
         nextTerm:
             while (true)
@@ -579,6 +622,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     }
                     else
                     {
+                        if (!(targetPos == targetLimit))
+                            throw new InvalidOperationException();
                         cmp = termLen - target.length;
                         stop = true;
                     }
@@ -621,6 +666,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     }
                     else if (stop)
                     {
+                        if (!(ste.termExists))
+                            throw new InvalidOperationException();
                         FillTerm();
                         // if (DEBUG) System.out.println("        found!");
                         return SeekStatus.FOUND;

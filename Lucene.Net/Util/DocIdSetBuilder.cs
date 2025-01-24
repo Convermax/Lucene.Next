@@ -140,6 +140,8 @@ public sealed class DocIdSetBuilder
             this.numValuesPerDoc = (double)(valueCount) / docCount;
         }
 
+        if (!(numValuesPerDoc >= 1))
+            throw new InvalidOperationException("valueCount=" + valueCount + " docCount=" + docCount);
         // of using a full bitset even for quite sparse data
         this.threshold = maxDoc >>> 7;
         this.bitSet = null;
@@ -259,6 +261,8 @@ public sealed class DocIdSetBuilder
 
     private void UpgradeToBitSet()
     {
+        if (!(bitSet == null))
+            throw new InvalidOperationException();
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         long counter = 0;
         foreach (Buffer buffer in buffers)
@@ -287,6 +291,8 @@ public sealed class DocIdSetBuilder
         {
             if (bitSet != null)
             {
+                if (!(counter >= 0))
+                    throw new InvalidOperationException();
                 long cost = Math.Round(counter / numValuesPerDoc);
                 return new BitDocIdSet(bitSet, cost);
             }
@@ -302,9 +308,13 @@ public sealed class DocIdSetBuilder
                 }
                 else
                 {
+                    if (!(NoDups(concatenated.array, concatenated.length)))
+                        throw new InvalidOperationException();
                     l = concatenated.length;
                 }
 
+                if (!(l <= concatenated.length))
+                    throw new InvalidOperationException();
                 concatenated.array[l] = DocIdSetIterator.NO_MORE_DOCS;
                 return new IntArrayDocIdSet(concatenated.array, l);
             }
@@ -369,6 +379,8 @@ public sealed class DocIdSetBuilder
         for (int i = 1; i < length; ++i)
         {
             int value = arr[i];
+            if (!(value >= previous))
+                throw new InvalidOperationException();
             if (value != previous)
             {
                 arr[l++] = value;
@@ -383,6 +395,8 @@ public sealed class DocIdSetBuilder
     {
         for (int i = 1; i < len; ++i)
         {
+            if (!(a[i - 1] < a[i]))
+                throw new InvalidOperationException();
         }
 
         return true;

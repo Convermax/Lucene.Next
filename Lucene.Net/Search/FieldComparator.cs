@@ -129,12 +129,16 @@ public abstract class FieldComparator<T>
         public int CompareBottom(int doc)
         {
             float score = scorer.Score();
+            if (!(!Float.IsNaN(score)))
+                throw new InvalidOperationException();
             return Float.Compare(score, bottom);
         }
 
         public void Copy(int slot, int doc)
         {
             scores[slot] = scorer.Score();
+            if (!(!Float.IsNaN(scores[slot])))
+                throw new InvalidOperationException();
         }
 
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
@@ -172,6 +176,8 @@ public abstract class FieldComparator<T>
         public int CompareTop(int doc)
         {
             float docValue = scorer.Score();
+            if (!(!Float.IsNaN(docValue)))
+                throw new InvalidOperationException();
             return Float.Compare(docValue, topValue);
         }
     }

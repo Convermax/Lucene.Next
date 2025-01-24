@@ -129,6 +129,8 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
 
         StartTerm(normValues);
         postingsEnum = termsEnum.Postings(postingsEnum, enumFlags);
+        if (!(postingsEnum != null))
+            throw new InvalidOperationException();
         int docFreq = 0;
         long totalTermFreq = 0;
         while (true)

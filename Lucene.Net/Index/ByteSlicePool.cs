@@ -136,6 +136,9 @@ internal sealed class ByteSlicePool
         pool.byteUpto += newSize;
         // We actually copy 4 bytes at once since VarHandles make it cheap.
         int past3Bytes = ((int)(BitUtil.VH_LE_INT.Get(slice, upto - 3))) & 0xFFFFFF;
+        // should never happen since the next `newSize` bytes must be equal to 0.
+        if (!(pool.buffer[newUpto + 3] == 0))
+            throw new InvalidOperationException();
         BitUtil.VH_LE_INT.Set(pool.buffer, newUpto, past3Bytes);
         // Write forwarding address at end of last slice:
         BitUtil.VH_LE_INT.Set(slice, upto - 3, offset);

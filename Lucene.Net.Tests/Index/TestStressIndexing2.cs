@@ -304,6 +304,8 @@ public class TestStressIndexing2 : LuceneTestCase
 
         if (r1.NumDocs() != r2.NumDocs())
         {
+            if (!(false))
+                throw new InvalidOperationException("r1.numDocs()=" + r1.NumDocs() + " vs r2.numDocs()=" + r2.NumDocs());
         }
 
         bool hasDeletes = !(r1.MaxDoc() == r2.MaxDoc() && r1.NumDocs() == r1.MaxDoc());
@@ -625,6 +627,8 @@ public class TestStressIndexing2 : LuceneTestCase
             IndexableField f2 = ff2[i];
             if (f1.BinaryValue() != null)
             {
+                if (!((f2.BinaryValue() != null)))
+                    throw new InvalidOperationException();
             }
             else
             {

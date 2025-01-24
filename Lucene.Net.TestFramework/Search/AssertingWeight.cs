@@ -68,12 +68,18 @@ internal class AssertingWeight : FilterWeight
         private bool topLevelScoringClause = false;
         public override Scorer Get(long leadCost)
         {
+            if (!(getCalled == false))
+                throw new InvalidOperationException();
             getCalled = true;
+            if (!(leadCost >= 0))
+                throw new InvalidOperationException(leadCost);
             return AssertingScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorerSupplier[leadCost], this.pclass.scoreMode, topLevelScoringClause);
         }
 
         public override BulkScorer BulkScorer()
         {
+            if (!(getCalled == false))
+                throw new InvalidOperationException();
             BulkScorer inScorer;
             // This ensures that normal scorers are sometimes tested with an asserting wrapper.
             if (Usually(this.pclass.random))
@@ -85,6 +91,8 @@ internal class AssertingWeight : FilterWeight
             {
                 // Don't set getCalled = true, since this calls #get under the hood
                 inScorer = base.BulkScorer();
+                if (!(getCalled))
+                    throw new InvalidOperationException();
             }
 
             return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc(), this.pclass.scoreMode);
@@ -93,11 +101,15 @@ internal class AssertingWeight : FilterWeight
         public override long Cost()
         {
             long cost = inScorerSupplier.Cost();
+            if (!(cost >= 0))
+                throw new InvalidOperationException();
             return cost;
         }
 
         public override void SetTopLevelScoringClause()
         {
+            if (!(getCalled == false))
+                throw new InvalidOperationException();
             topLevelScoringClause = true;
             inScorerSupplier.SetTopLevelScoringClause();
         }

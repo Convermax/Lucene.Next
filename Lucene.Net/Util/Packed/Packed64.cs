@@ -79,7 +79,13 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public virtual int Get(int index, long[] arr, int off, int len)
     {
+        if (!(len > 0))
+            throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+        if (!(index >= 0 && index < valueCount))
+            throw new InvalidOperationException();
         len = Math.Min(len, valueCount - index);
+        if (!(off + len <= arr.Length))
+            throw new InvalidOperationException();
         int originalIndex = index;
         PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
         // go to the next block where the value does not span across two blocks
@@ -98,12 +104,19 @@ internal class Packed64 : PackedInts.MutableImpl
             }
         }
 
+        // bulk get
+        if (!(index % decoder.LongValueCount() == 0))
+            throw new InvalidOperationException();
         int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
+        if (!((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
+            throw new InvalidOperationException();
         int iterations = len / decoder.LongValueCount();
         decoder.Decode(blocks, blockIndex, arr, off, iterations);
         int gotValues = iterations * decoder.LongValueCount();
         index += gotValues;
         len -= gotValues;
+        if (!(len >= 0))
+            throw new InvalidOperationException();
         if (index > originalIndex)
         {
             // stay at the block boundary
@@ -111,6 +124,9 @@ internal class Packed64 : PackedInts.MutableImpl
         }
         else
         {
+            // no progress so far => already at a block boundary but no full block to get
+            if (!(index == originalIndex))
+                throw new InvalidOperationException();
             return base.Get(index, arr, off, len);
         }
     }
@@ -137,7 +153,13 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override int Set(int index, long[] arr, int off, int len)
     {
+        if (!(len > 0))
+            throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+        if (!(index >= 0 && index < valueCount))
+            throw new InvalidOperationException();
         len = Math.Min(len, valueCount - index);
+        if (!(off + len <= arr.Length))
+            throw new InvalidOperationException();
         int originalIndex = index;
         PackedInts.Encoder encoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
         // go to the next block where the value does not span across two blocks
@@ -156,12 +178,19 @@ internal class Packed64 : PackedInts.MutableImpl
             }
         }
 
+        // bulk set
+        if (!(index % encoder.LongValueCount() == 0))
+            throw new InvalidOperationException();
         int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
+        if (!((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
+            throw new InvalidOperationException();
         int iterations = len / encoder.LongValueCount();
         encoder.Encode(arr, off, blocks, blockIndex, iterations);
         int setValues = iterations * encoder.LongValueCount();
         index += setValues;
         len -= setValues;
+        if (!(len >= 0))
+            throw new InvalidOperationException();
         if (index > originalIndex)
         {
             // stay at the block boundary
@@ -169,6 +198,9 @@ internal class Packed64 : PackedInts.MutableImpl
         }
         else
         {
+            // no progress so far => already at a block boundary but no full block to get
+            if (!(index == originalIndex))
+                throw new InvalidOperationException();
             return base.Set(index, arr, off, len);
         }
     }
@@ -185,6 +217,10 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override void Fill(int fromIndex, int toIndex, long val)
     {
+        if (!(PackedInts.UnsignedBitsRequired(val) <= GetBitsPerValue()))
+            throw new InvalidOperationException();
+        if (!(fromIndex <= toIndex))
+            throw new InvalidOperationException();
         // minimum number of values that use an exact number of full blocks
         int nAlignedValues = 64 / Gcd(64, bitsPerValue);
         int span = toIndex - fromIndex;
@@ -205,6 +241,8 @@ internal class Packed64 : PackedInts.MutableImpl
             }
         }
 
+        if (!(fromIndex % nAlignedValues == 0))
+            throw new InvalidOperationException();
         // or shift
         int nAlignedBlocks = (nAlignedValues * bitsPerValue) >> 6;
         long[] nAlignedValuesBlocks;
@@ -216,6 +254,8 @@ internal class Packed64 : PackedInts.MutableImpl
             }
 
             nAlignedValuesBlocks = values.blocks;
+            if (!(nAlignedBlocks <= nAlignedValuesBlocks.Length))
+                throw new InvalidOperationException();
         }
 
         int startBlock = (int)((((long)(fromIndex) * bitsPerValue) >>> 6));

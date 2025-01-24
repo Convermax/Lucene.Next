@@ -51,6 +51,8 @@ internal sealed class StateSet : IntSet
     /// <param name = "state">an integer representing this state</param>
     internal void Decr(int state)
     {
+        if (!(inner.ContainsKey(state)))
+            throw new InvalidOperationException();
         int keyIndex = inner.IndexOf(state);
         int count = inner.IndexGet(keyIndex) - 1;
         if (count == 0)

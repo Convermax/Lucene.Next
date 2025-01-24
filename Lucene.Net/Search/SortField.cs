@@ -526,6 +526,8 @@ public class SortField
                 fieldComparator = new DoubleComparator(numHits, field, (double)(missingValue), reverse, pruning);
                 break;
             case CUSTOM:
+                if (!(comparatorSource != null))
+                    throw new InvalidOperationException();
                 fieldComparator = comparatorSource.NewComparator(field, numHits, pruning, reverse);
                 break;
             case STRING:

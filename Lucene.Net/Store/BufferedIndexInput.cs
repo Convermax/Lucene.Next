@@ -351,6 +351,13 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         buffer.Limit(newLength);
         bufferStart = start;
         ReadInternal(buffer);
+        // Make sure sub classes don't mess up with the buffer.
+        if (!(buffer.Order() == ByteOrder.LITTLE_ENDIAN))
+            throw new InvalidOperationException(buffer.Order());
+        if (!(buffer.Remaining() == 0))
+            throw new InvalidOperationException("should have thrown EOFException");
+        if (!(buffer.Position() == newLength))
+            throw new InvalidOperationException();
         buffer.Flip();
     }
 

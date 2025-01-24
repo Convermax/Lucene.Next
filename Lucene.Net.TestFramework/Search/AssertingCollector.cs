@@ -47,7 +47,13 @@ public class AssertingCollector : FilterCollector
 
     public override LeafCollector GetLeafCollector(LeafReaderContext context)
     {
+        if (!(weightSet))
+            throw new InvalidOperationException("Set the weight first");
+        if (!(context.docBase >= previousLeafMaxDoc))
+            throw new InvalidOperationException();
         previousLeafMaxDoc = context.docBase + context.Reader().MaxDoc();
+        if (!(hasFinishedCollectingPreviousLeaf))
+            throw new InvalidOperationException();
         LeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;
         int docBase = context.docBase;
@@ -58,6 +64,9 @@ public class AssertingCollector : FilterCollector
     {
         public override void Collect(int doc)
         {
+            // not only per segment
+            if (!(docBase + doc >= this.pclass.maxDoc))
+                throw new InvalidOperationException("collection is not in order: current doc=" + (docBase + doc) + " while " + this.pclass.maxDoc + " has already been collected");
             base.Collect(doc);
             this.pclass.maxDoc = docBase + doc;
         }
@@ -83,7 +92,11 @@ public class AssertingCollector : FilterCollector
 
     public override void SetWeight(Weight weight)
     {
+        if (!(weightSet == false))
+            throw new InvalidOperationException("Weight set twice");
         weightSet = true;
+        if (!(weight != null))
+            throw new InvalidOperationException();
         @in.SetWeight(weight);
     }
 }

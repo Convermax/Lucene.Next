@@ -102,6 +102,8 @@ internal sealed class EdgeTree
             }
         }
 
+        if (!(res >= FALSE && res <= ON_EDGE))
+            throw new InvalidOperationException();
         return res;
     }
 

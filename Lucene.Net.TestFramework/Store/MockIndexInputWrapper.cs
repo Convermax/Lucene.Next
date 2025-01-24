@@ -40,6 +40,9 @@ public class MockIndexInputWrapper : FilterIndexInput
     /// </summary>
     public MockIndexInputWrapper(MockDirectoryWrapper dir, string name, IndexInput @delegate, MockIndexInputWrapper parent, bool confined) : base("MockIndexInputWrapper(name=" + name + " delegate=" + @delegate + ")", @delegate)
     {
+        // If we are a clone then our parent better not be a clone!
+        if (!(parent == null || parent.parent == null))
+            throw new InvalidOperationException();
         this.parent = parent;
         this.name = name;
         this.dir = dir;
@@ -59,6 +62,9 @@ public class MockIndexInputWrapper : FilterIndexInput
         closed = true;
         using (IDisposable @delegate = @in)
         {
+            // all clones get closed:
+            if (!(@delegate != null))
+                throw new InvalidOperationException();
             if (parent == null)
             {
                 dir.RemoveIndexInput(this, name);

@@ -201,6 +201,9 @@ internal abstract class DocValuesFieldUpdates : Accountable
             {
                 // then by larger delGen
                 cmp = Long.Compare(b.DelGen(), a.DelGen());
+                // delGens are unique across our subs:
+                if (!(cmp != 0))
+                    throw new InvalidOperationException();
             }
 
             return cmp < 0;
@@ -224,6 +227,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 int newDoc = queue.Top().DocID();
                 if (newDoc != doc)
                 {
+                    if (!(newDoc > doc))
+                        throw new InvalidOperationException("doc=" + doc + " newDoc=" + newDoc);
                     doc = newDoc;
                     break;
                 }
@@ -444,6 +449,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 throw new InvalidOperationException("already finished");
             }
 
+            if (!(doc < maxDoc))
+                throw new InvalidOperationException();
             // TODO: if the Sorter interface changes to take long indexes, we can remove that limitation
             if (size == int.MaxValue)
             {
@@ -573,6 +580,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
         internal override void Add(int doc, long value)
         {
+            if (!(LongValue() == value))
+                throw new InvalidOperationException();
             bitSet.Set(doc);
             this.hasAtLeastOneValue = true;
             if (hasNoValue != null)
@@ -583,6 +592,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
         internal override void Add(int doc, BytesRef value)
         {
+            if (!(BinaryValue().Equals(value)))
+                throw new InvalidOperationException();
             bitSet.Set(doc);
             this.hasAtLeastOneValue = true;
             if (hasNoValue != null)

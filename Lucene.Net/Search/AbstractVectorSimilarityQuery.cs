@@ -295,7 +295,7 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             float[] cachedScore = new float[1];
             DocIdSetIterator vectorIterator = scorer.GetEnumerator();
             DocIdSetIterator conjunction = ConjunctionDISI.CreateConjunction(List.Of(vectorIterator, acceptDocs), List.Of());
-            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator1(conjunction, this, scorer, boost, threshold);
+            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator1(conjunction, this, vectorIterator, scorer, boost, threshold);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
         }
 
@@ -303,6 +303,9 @@ internal abstract class AbstractVectorSimilarityQuery : Query
         {
             protected override bool Match(int doc)
             {
+                // Advance the scorer
+                if (!(doc == vectorIterator.DocID()))
+                    throw new InvalidOperationException();
                 // Compute the dot product
                 float score = scorer.Score();
                 this.pclass.cachedScore[0] = score * boost;
@@ -311,13 +314,15 @@ internal abstract class AbstractVectorSimilarityQuery : Query
 
             private readonly Org.Apache.Lucene.Search.DocIdSetIterator conjunction;
             private readonly VectorSimilarityScorerSupplier pclass;
+            private readonly DocIdSetIterator vectorIterator;
             private readonly VectorScorer scorer;
             private readonly float boost;
             private readonly float threshold;
-            public AnonymousFilteredDocIdSetIterator1(Org.Apache.Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, VectorScorer scorer, float boost, float threshold) : base(conjunction)
+            public AnonymousFilteredDocIdSetIterator1(Org.Apache.Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
             {
                 this.conjunction = conjunction;
                 this.pclass = pclass;
+                this.vectorIterator = vectorIterator;
                 this.scorer = scorer;
                 this.boost = boost;
                 this.threshold = threshold;

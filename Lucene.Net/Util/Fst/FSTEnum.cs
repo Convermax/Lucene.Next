@@ -139,6 +139,8 @@ internal abstract class FSTEnum<T>
                 }
                 else
                 {
+                    if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+                        throw new InvalidOperationException();
                     arc = DoSeekCeilArrayContinuous(arc, targetLabel, @in);
                 }
             }
@@ -162,12 +164,16 @@ internal abstract class FSTEnum<T>
             if (targetIndex < 0)
             {
                 fst.ReadArcByContinuous(arc, @in, 0);
+                if (!(arc.Label() > targetLabel))
+                    throw new InvalidOperationException();
                 PushFirst();
                 return null;
             }
             else
             {
                 fst.ReadArcByContinuous(arc, @in, targetIndex);
+                if (!(arc.Label() == targetLabel))
+                    throw new InvalidOperationException();
                 // found -- copy pasta from below
                 output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
                 if (targetLabel == FST.END_LABEL)
@@ -199,6 +205,8 @@ internal abstract class FSTEnum<T>
             else if (BitTable.IsBitSet(targetIndex, arc, @in))
             {
                 fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
+                if (!(arc.Label() == targetLabel))
+                    throw new InvalidOperationException();
                 // found -- copy pasta from below
                 output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
                 if (targetLabel == FST.END_LABEL)
@@ -213,7 +221,11 @@ internal abstract class FSTEnum<T>
 
             // Not found, return the next arc (ceil).
             int ceilIndex = BitTable.NextBitSet(targetIndex, arc, @in);
+            if (!(ceilIndex != -1))
+                throw new InvalidOperationException();
             fst.ReadArcByDirectAddressing(arc, @in, ceilIndex);
+            if (!(arc.Label() > targetLabel))
+                throw new InvalidOperationException();
             PushFirst();
             return null;
         }
@@ -227,6 +239,10 @@ internal abstract class FSTEnum<T>
         {
             // Match
             fst.ReadArcByIndex(arc, @in, idx);
+            if (!(arc.ArcIdx() == idx))
+                throw new InvalidOperationException();
+            if (!(arc.Label() == targetLabel))
+                throw new InvalidOperationException("arc.label=" + arc.Label() + " vs targetLabel=" + targetLabel + " mid=" + idx);
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
             if (targetLabel == FST.END_LABEL)
             {
@@ -243,6 +259,8 @@ internal abstract class FSTEnum<T>
         {
             // Dead end
             fst.ReadArcByIndex(arc, @in, idx - 1);
+            if (!(arc.IsLast()))
+                throw new InvalidOperationException();
             // rollback to last fork then push
             upto--;
             while (true)
@@ -268,6 +286,8 @@ internal abstract class FSTEnum<T>
         {
             // Ceiling - arc with least higher label
             fst.ReadArcByIndex(arc, @in, idx);
+            if (!(arc.Label() > targetLabel))
+                throw new InvalidOperationException();
             PushFirst();
             return null;
         }
@@ -353,6 +373,8 @@ internal abstract class FSTEnum<T>
                 }
                 else
                 {
+                    if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+                        throw new InvalidOperationException();
                     arc = DoSeekFloorContinuous(arc, targetLabel, @in);
                 }
             }
@@ -375,6 +397,10 @@ internal abstract class FSTEnum<T>
         {
             // After last arc.
             fst.ReadLastArcByContinuous(arc, @in);
+            if (!(arc.Label() < targetLabel))
+                throw new InvalidOperationException();
+            if (!(arc.IsLast()))
+                throw new InvalidOperationException();
             PushLast();
             return null;
         }
@@ -382,6 +408,8 @@ internal abstract class FSTEnum<T>
         {
             // Within label range.
             fst.ReadArcByContinuous(arc, @in, targetIndex);
+            if (!(arc.Label() == targetLabel))
+                throw new InvalidOperationException();
             // found -- copy pasta from below
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
             if (targetLabel == FST.END_LABEL)
@@ -407,6 +435,10 @@ internal abstract class FSTEnum<T>
         {
             // After last arc.
             fst.ReadLastArcByDirectAddressing(arc, @in);
+            if (!(arc.Label() < targetLabel))
+                throw new InvalidOperationException();
+            if (!(arc.IsLast()))
+                throw new InvalidOperationException();
             PushLast();
             return null;
         }
@@ -416,6 +448,8 @@ internal abstract class FSTEnum<T>
             if (BitTable.IsBitSet(targetIndex, arc, @in))
             {
                 fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
+                if (!(arc.Label() == targetLabel))
+                    throw new InvalidOperationException();
                 // found -- copy pasta from below
                 output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
                 if (targetLabel == FST.END_LABEL)
@@ -430,7 +464,13 @@ internal abstract class FSTEnum<T>
 
             // Scan backwards to find a floor arc.
             int floorIndex = BitTable.PreviousBitSet(targetIndex, arc, @in);
+            if (!(floorIndex != -1))
+                throw new InvalidOperationException();
             fst.ReadArcByDirectAddressing(arc, @in, floorIndex);
+            if (!(arc.Label() < targetLabel))
+                throw new InvalidOperationException();
+            if (!(arc.IsLast() || fst.ReadNextArcLabel(arc, @in) > targetLabel))
+                throw new InvalidOperationException();
             PushLast();
             return null;
         }
@@ -491,6 +531,8 @@ internal abstract class FSTEnum<T>
                         }
                         else
                         {
+                            if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+                                throw new InvalidOperationException();
                             FindNextFloorArcContinuous(arc, targetLabel, @in);
                         }
                     }
@@ -503,6 +545,10 @@ internal abstract class FSTEnum<T>
                     }
                 }
 
+                if (!(arc.Label() < targetLabel))
+                    throw new InvalidOperationException();
+                if (!(arc.IsLast() || fst.ReadNextArcLabel(arc, @in) >= targetLabel))
+                    throw new InvalidOperationException();
                 PushLast();
                 return null;
             }
@@ -527,9 +573,17 @@ internal abstract class FSTEnum<T>
     /// </summary>
     private void FindNextFloorArcDirectAddressing(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
+        if (!(arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING))
+            throw new InvalidOperationException();
+        if (!(arc.Label() != FST.END_LABEL))
+            throw new InvalidOperationException();
+        if (!(arc.Label() == arc.FirstLabel()))
+            throw new InvalidOperationException();
         if (arc.NumArcs() > 1)
         {
             int targetIndex = targetLabel - arc.FirstLabel();
+            if (!(targetIndex >= 0))
+                throw new InvalidOperationException();
             if (targetIndex >= arc.NumArcs())
             {
                 // Beyond last arc. Take last arc.
@@ -552,9 +606,17 @@ internal abstract class FSTEnum<T>
     /// </summary>
     private void FindNextFloorArcContinuous(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
+        if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+            throw new InvalidOperationException();
+        if (!(arc.Label() != FST.END_LABEL))
+            throw new InvalidOperationException();
+        if (!(arc.Label() == arc.FirstLabel()))
+            throw new InvalidOperationException();
         if (arc.NumArcs() > 1)
         {
             int targetIndex = targetLabel - arc.FirstLabel();
+            if (!(targetIndex >= 0))
+                throw new InvalidOperationException();
             if (targetIndex >= arc.NumArcs())
             {
                 // Beyond last arc. Take last arc.
@@ -572,9 +634,17 @@ internal abstract class FSTEnum<T>
     /// </summary>
     private void FindNextFloorArcBinarySearch(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
+        if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
+            throw new InvalidOperationException();
+        if (!(arc.Label() != FST.END_LABEL))
+            throw new InvalidOperationException();
+        if (!(arc.ArcIdx() == 0))
+            throw new InvalidOperationException();
         if (arc.NumArcs() > 1)
         {
             int idx = Util.BinarySearch(fst, arc, targetLabel);
+            if (!(idx != -1))
+                throw new InvalidOperationException();
             if (idx > 1)
             {
                 fst.ReadArcByIndex(arc, @in, idx - 1);
@@ -594,6 +664,10 @@ internal abstract class FSTEnum<T>
         {
             // System.out.println("  match!  arcIdx=" + idx);
             fst.ReadArcByIndex(arc, @in, idx);
+            if (!(arc.ArcIdx() == idx))
+                throw new InvalidOperationException();
+            if (!(arc.Label() == targetLabel))
+                throw new InvalidOperationException("arc.label=" + arc.Label() + " vs targetLabel=" + targetLabel + " mid=" + idx);
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
             if (targetLabel == FST.END_LABEL)
             {
@@ -613,6 +687,10 @@ internal abstract class FSTEnum<T>
         {
             // There is a floor arc; idx will be (-1 - (floor + 1)).
             fst.ReadArcByIndex(arc, @in, -2 - idx);
+            if (!(arc.IsLast() || fst.ReadNextArcLabel(arc, @in) > targetLabel))
+                throw new InvalidOperationException();
+            if (!(arc.Label() < targetLabel))
+                throw new InvalidOperationException("arc.label=" + arc.Label() + " vs targetLabel=" + targetLabel);
             PushLast();
             return null;
         }
@@ -744,6 +822,8 @@ internal abstract class FSTEnum<T>
     private void PushFirst()
     {
         FST.Arc<T> arc = arcs[upto];
+        if (!(arc != null))
+            throw new InvalidOperationException();
         while (true)
         {
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
@@ -766,6 +846,8 @@ internal abstract class FSTEnum<T>
     private void PushLast()
     {
         FST.Arc<T> arc = arcs[upto];
+        if (!(arc != null))
+            throw new InvalidOperationException();
         while (true)
         {
             SetCurrentLabel(arc.Label());

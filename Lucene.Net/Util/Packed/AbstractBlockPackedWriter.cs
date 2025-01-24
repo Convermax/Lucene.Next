@@ -62,6 +62,8 @@ internal abstract class AbstractBlockPackedWriter
     /// </summary>
     public virtual void Reset(Org.Apache.Lucene.Store.DataOutput @out)
     {
+        if (!(@out != null))
+            throw new InvalidOperationException();
         this.@out = @out;
         off = 0;
         ord = 0;

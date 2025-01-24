@@ -129,8 +129,12 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
         switch (format)
         {
             case PACKED:
+                if (!(packedBulkOps[bitsPerValue - 1] != null))
+                    throw new InvalidOperationException();
                 return packedBulkOps[bitsPerValue - 1];
             case PACKED_SINGLE_BLOCK:
+                if (!(packedSingleBlockBulkOps[bitsPerValue - 1] != null))
+                    throw new InvalidOperationException();
                 return packedSingleBlockBulkOps[bitsPerValue - 1];
             default:
                 throw new InvalidOperationException();

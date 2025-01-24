@@ -31,6 +31,8 @@ internal class BitTableUtil
     ///     the bit-table.</param>
     internal static bool IsBitSet(int bitIndex, FST.BytesReader reader)
     {
+        if (!(bitIndex >= 0))
+            throw new InvalidOperationException("bitIndex=" + bitIndex);
         reader.SkipBytes(bitIndex >> 3);
         return (ReadByte(reader) & (1 << (bitIndex & ((sizeof(byte) * 8) - 1)))) != 0;
     }
@@ -43,6 +45,8 @@ internal class BitTableUtil
     ///     the bit-table.</param>
     internal static int CountBits(int bitTableBytes, FST.BytesReader reader)
     {
+        if (!(bitTableBytes >= 0))
+            throw new InvalidOperationException("bitTableBytes=" + bitTableBytes);
         int bitCount = 0;
         for (int i = bitTableBytes >> 3; i > 0; i--)
         {
@@ -70,6 +74,8 @@ internal class BitTableUtil
     ///     the bit-table.</param>
     internal static int CountBitsUpTo(int bitIndex, FST.BytesReader reader)
     {
+        if (!(bitIndex >= 0))
+            throw new InvalidOperationException("bitIndex=" + bitIndex);
         int bitCount = 0;
         for (int i = bitIndex >> 6; i > 0; i--)
         {
@@ -105,6 +111,8 @@ internal class BitTableUtil
     ///     none.</returns>
     internal static int NextBitSet(int bitIndex, int bitTableBytes, FST.BytesReader reader)
     {
+        if (!(bitIndex >= -1 && bitIndex < bitTableBytes * (sizeof(byte) * 8)))
+            throw new InvalidOperationException("bitIndex=" + bitIndex + " bitTableBytes=" + bitTableBytes);
         int byteIndex = bitIndex / (sizeof(byte) * 8);
         int mask = -1 << ((bitIndex + 1) & ((sizeof(byte) * 8) - 1));
         int i;
@@ -146,6 +154,8 @@ internal class BitTableUtil
     ///     -1 if none.</returns>
     internal static int PreviousBitSet(int bitIndex, FST.BytesReader reader)
     {
+        if (!(bitIndex >= 0))
+            throw new InvalidOperationException("bitIndex=" + bitIndex);
         int byteIndex = bitIndex >> 3;
         reader.SkipBytes(byteIndex);
         int mask = (1 << (bitIndex & ((sizeof(byte) * 8) - 1))) - 1;
@@ -172,6 +182,8 @@ internal class BitTableUtil
 
     private static long ReadUpTo8Bytes(int numBytes, FST.BytesReader reader)
     {
+        if (!(numBytes > 0 && numBytes <= 8))
+            throw new InvalidOperationException("numBytes=" + numBytes);
         long l = ReadByte(reader);
         int shift = 0;
         while (--numBytes != 0)

@@ -119,6 +119,8 @@ public sealed class GeoEncodingUtils
     public static double DecodeLatitude(int encoded)
     {
         double result = encoded * LAT_DECODE;
+        if (!(result >= MIN_LAT_INCL && result < MAX_LAT_INCL))
+            throw new InvalidOperationException();
         return result;
     }
 
@@ -141,6 +143,8 @@ public sealed class GeoEncodingUtils
     public static double DecodeLongitude(int encoded)
     {
         double result = encoded * LON_DECODE;
+        if (!(result >= MIN_LON_INCL && result < MAX_LON_INCL))
+            throw new InvalidOperationException();
         return result;
     }
 
@@ -208,6 +212,8 @@ public sealed class GeoEncodingUtils
             latShift = ComputeShift(minLat2, maxLat2);
             latBase = (int)((minLat2 >>> latShift));
             maxLatDelta = (int)((maxLat2 >>> latShift)) - latBase + 1;
+            if (!(maxLatDelta > 0))
+                throw new InvalidOperationException();
         }
 
         {
@@ -222,6 +228,8 @@ public sealed class GeoEncodingUtils
             lonShift = ComputeShift(minLon2, maxLon2);
             lonBase = (int)((minLon2 >>> lonShift));
             maxLonDelta = (int)((maxLon2 >>> lonShift)) - lonBase + 1;
+            if (!(maxLonDelta > 0))
+                throw new InvalidOperationException();
         }
 
         byte[] relations = new byte[maxLatDelta * maxLonDelta];
@@ -246,6 +254,8 @@ public sealed class GeoEncodingUtils
     /// </summary>
     private static int ComputeShift(long a, long b)
     {
+        if (!(a <= b))
+            throw new InvalidOperationException();
         // been cleared so comparisons work the same for signed and unsigned ints
         for (int shift = 1;; ++shift)
         {
@@ -319,6 +329,10 @@ public sealed class GeoEncodingUtils
                 lon2 += 1 << (32 - lonShift);
             }
 
+            if (!(Integer.ToUnsignedLong(lon2) >= lonBase))
+                throw new InvalidOperationException();
+            if (!(lon2 - lonBase >= 0))
+                throw new InvalidOperationException();
             if (lon2 - lonBase >= maxLonDelta)
             {
                 return false;
@@ -366,6 +380,10 @@ public sealed class GeoEncodingUtils
                 lon2 += 1 << (32 - lonShift);
             }
 
+            if (!(Integer.ToUnsignedLong(lon2) >= lonBase))
+                throw new InvalidOperationException();
+            if (!(lon2 - lonBase >= 0))
+                throw new InvalidOperationException();
             if (lon2 - lonBase >= maxLonDelta)
             {
                 return false;

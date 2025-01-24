@@ -290,6 +290,8 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
     public static int DotProduct(MemorySegment a, MemorySegment b)
     {
+        if (!(a.ByteSize() == b.ByteSize()))
+            throw new InvalidOperationException();
         int i = 0;
         int res = 0;
         // vectors (256-bit on intel to dodge performance landmines)
@@ -392,6 +394,8 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
     public int Int4DotProduct(byte[] a, bool apacked, byte[] b, bool bpacked)
     {
+        if (!((apacked && bpacked) == false))
+            throw new InvalidOperationException();
         int i = 0;
         int res = 0;
         if (apacked || bpacked)
@@ -751,6 +755,8 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
     public static int SquareDistance(MemorySegment a, MemorySegment b)
     {
+        if (!(a.ByteSize() == b.ByteSize()))
+            throw new InvalidOperationException();
         int i = 0;
         int res = 0;
         // vectors (256-bit on intel to dodge performance landmines)

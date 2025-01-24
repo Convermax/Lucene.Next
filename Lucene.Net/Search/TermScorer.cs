@@ -81,6 +81,8 @@ public sealed class TermScorer : Scorer
 
     public override float Score()
     {
+        if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+            throw new InvalidOperationException();
         return docScorer.Score(postingsEnum.DocID(), postingsEnum.Freq());
     }
 

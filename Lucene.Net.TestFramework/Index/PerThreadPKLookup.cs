@@ -46,6 +46,8 @@ public class PerThreadPKLookup
             if (terms != null)
             {
                 termsEnums[numSegs] = terms.GetEnumerator();
+                if (!(termsEnums[numSegs] != null))
+                    throw new InvalidOperationException();
                 docBases[numSegs] = leaves[i].docBase;
                 liveDocs[numSegs] = leaves[i].Reader().GetLiveDocs();
                 hasDeletions |= leaves[i].Reader().HasDeletions();
@@ -75,6 +77,9 @@ public class PerThreadPKLookup
                         return docBases[seg] + docID;
                     }
                 }
+
+                if (!(hasDeletions))
+                    throw new InvalidOperationException();
             }
         }
 

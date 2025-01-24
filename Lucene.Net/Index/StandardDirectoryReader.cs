@@ -112,6 +112,8 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
             {
                 // IndexWriter's segmentInfos:
                 SegmentCommitInfo info = infos.Info(i);
+                if (!(info.info.dir == dir))
+                    throw new InvalidOperationException();
                 SegmentReader reader = readerFunction.Apply(info);
                 if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
                 {
@@ -217,6 +219,9 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                         }
                         else
                         {
+                            // Steal the ref returned by SegmentReader ctor:
+                            if (!(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
+                                throw new InvalidOperationException();
                             if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
                             {
                                 // only DV updates

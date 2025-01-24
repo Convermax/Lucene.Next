@@ -298,6 +298,8 @@ public abstract class Weight : SegmentCacheable
                 {
                     if (competitiveIterator != null)
                     {
+                        if (!(competitiveIterator.DocID() <= doc))
+                            throw new InvalidOperationException();
                         if (competitiveIterator.DocID() < doc)
                         {
                             competitiveIterator.Advance(doc);

@@ -59,6 +59,8 @@ internal sealed class IndexingChain : Accountable
         byteBlockAllocator = new ByteBlockPool.DirectTrackingAllocator(bytesUsed);
         IntBlockPool.Allocator intBlockAllocator = new IntBlockAllocator(bytesUsed);
         this.indexWriterConfig = indexWriterConfig;
+        if (!(segmentInfo.GetIndexSort() == indexWriterConfig.GetIndexSort()))
+            throw new InvalidOperationException();
         this.fieldInfos = fieldInfos;
         this.infoStream = indexWriterConfig.GetInfoStream();
         this.abortingExceptionConsumer = abortingExceptionConsumer;
@@ -80,6 +82,8 @@ internal sealed class IndexingChain : Accountable
 
     private void OnAbortingException(Exception th)
     {
+        if (!(th != null))
+            throw new InvalidOperationException();
         this.hasHitAbortingException = true;
         abortingExceptionConsumer.Accept(th);
     }
@@ -458,13 +462,19 @@ internal sealed class IndexingChain : Accountable
             if (state.fieldInfos.HasNorms())
             {
                 NormsFormat normsFormat = state.segmentInfo.GetCodec().NormsFormat();
+                if (!(normsFormat != null))
+                    throw new InvalidOperationException();
                 normsConsumer = normsFormat.NormsConsumer(state);
                 foreach (FieldInfo fi in state.fieldInfos)
                 {
                     PerField perField = GetPerField(fi.name);
+                    if (!(perField != null))
+                        throw new InvalidOperationException();
                     // changed for this field since the first time we added it.
                     if (fi.OmitsNorms() == false && fi.GetIndexOptions() != IndexOptions.NONE)
                     {
+                        if (!(perField.norms != null))
+                            throw new InvalidOperationException("field=" + fi.name);
                         perField.norms.Finish(state.segmentInfo.MaxDoc());
                         perField.norms.Flush(state, sortMap, normsConsumer);
                     }
@@ -506,6 +516,8 @@ internal sealed class IndexingChain : Accountable
     private void Rehash()
     {
         int newHashSize = (fieldHash.Length * 2);
+        if (!(newHashSize > fieldHash.Length))
+            throw new InvalidOperationException();
         PerField[] newHashArray = new PerField[newHashSize];
         // Rehash
         int newHashMask = newHashSize - 1;
@@ -1089,6 +1101,8 @@ internal sealed class IndexingChain : Accountable
 
         internal void SetFieldInfo(FieldInfo fieldInfo)
         {
+            if (!(this.fieldInfo == null))
+                throw new InvalidOperationException();
             this.fieldInfo = fieldInfo;
         }
 
@@ -1098,6 +1112,8 @@ internal sealed class IndexingChain : Accountable
             termsHashPerField = this.pclass.termsHash.AddField(invertState, fieldInfo);
             if (fieldInfo.OmitsNorms() == false)
             {
+                if (!(norms == null))
+                    throw new InvalidOperationException();
                 // segment
                 norms = new NormValuesWriter(fieldInfo, this.pclass.bytesUsed);
             }
@@ -1144,6 +1160,8 @@ internal sealed class IndexingChain : Accountable
         /// </summary>
         public void Invert(int docID, IndexableField field, bool first)
         {
+            if (!(field.FieldType().IndexOptions().CompareTo(IndexOptions.DOCS) >= 0))
+                throw new InvalidOperationException();
             if (first)
             {
                 // First time we're seeing this field (indexed) in this document

@@ -39,6 +39,8 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     {
         lock (this)
         {
+            if (!(field != null))
+                throw new InvalidOperationException();
             Similarity sim = previousMappings[field];
             if (sim == null)
             {

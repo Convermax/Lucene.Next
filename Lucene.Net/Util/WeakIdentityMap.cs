@@ -174,6 +174,8 @@ public sealed class WeakIdentityMap<K, V>
                 throw new NoSuchElementException();
             }
 
+            if (!(nextIsSet))
+                throw new InvalidOperationException();
             try
             {
                 return (K)(next);
@@ -193,6 +195,8 @@ public sealed class WeakIdentityMap<K, V>
 
         private bool SetNext()
         {
+            if (!(!nextIsSet))
+                throw new InvalidOperationException();
             while (iterator.HasNext())
             {
                 next = iterator.Next().Get();

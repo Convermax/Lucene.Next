@@ -31,6 +31,8 @@ public class STBlockLine : BlockLine
     protected readonly IList<FieldMetadataTermState> termStates;
     public STBlockLine(TermBytes termBytes, IList<FieldMetadataTermState> termStates) : base(termBytes, null)
     {
+        if (!(!termStates.IsEmpty()))
+            throw new InvalidOperationException();
         this.termStates = new List(termStates);
     }
 
@@ -62,6 +64,8 @@ public class STBlockLine : BlockLine
         {
             FieldMetadataTermState fieldMetadataTermState;
             int size = line.termStates.Count;
+            if (!(size > 0))
+                throw new InvalidOperationException("not valid block line with :" + size + " lines.");
             if (size == 1)
             {
                 // When there is only 1 field, write its id as negative, followed by the field TermState.
@@ -99,6 +103,8 @@ public class STBlockLine : BlockLine
         ///     field does not occur in the line.</returns>
         public virtual BlockTermState ReadTermStateForField(int fieldId, Org.Apache.Lucene.Store.DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, BlockTermState reuse)
         {
+            if (!(fieldId >= 0))
+                throw new InvalidOperationException();
             int numFields = termStatesInput.ReadZInt();
             if (numFields <= 0)
             {

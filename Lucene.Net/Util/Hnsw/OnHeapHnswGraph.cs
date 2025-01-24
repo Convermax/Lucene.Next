@@ -72,6 +72,12 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     /// <param name = "node">the node whose neighbors are returned, represented as an ordinal on the level 0.</param>
     public NeighborArray GetNeighbors(int level, int node)
     {
+        if (!(node < graph.Length))
+            throw new InvalidOperationException();
+        if (!(level < graph[node].Length))
+            throw new InvalidOperationException("level=" + level + ", node has only " + graph[node].Length + " levels");
+        if (!(graph[node][level] != null))
+            throw new InvalidOperationException("node=" + node + ", level=" + level);
         return graph[node][level];
     }
 
@@ -119,6 +125,8 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
             graph = ArrayUtil.Grow(graph, node + 1);
         }
 
+        if (!(graph[node] == null || graph[node].Length > level))
+            throw new InvalidOperationException("node must be inserted from the top level");
         if (graph[node] == null)
         {
             graph[node] = new NeighborArray[level + 1];
@@ -201,6 +209,8 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     ///     returned.</returns>
     public bool TryPromoteNewEntryNode(int node, int level, int expectOldLevel)
     {
+        if (!(level > expectOldLevel))
+            throw new InvalidOperationException();
         EntryNode currentEntry = entryNode.Get();
         if (currentEntry.level == expectOldLevel)
         {

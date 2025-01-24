@@ -94,6 +94,8 @@ public class BlockTermsReader : FieldsProducer
             {
                 int field = @in.ReadVInt();
                 long numTerms = @in.ReadVLong();
+                if (!(numTerms >= 0))
+                    throw new InvalidOperationException();
                 long termsStartPointer = @in.ReadVLong();
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 long sumTotalTermFreq = @in.ReadVLong();
@@ -173,6 +175,8 @@ public class BlockTermsReader : FieldsProducer
 
     public override Terms Terms(string field)
     {
+        if (!(field != null))
+            throw new InvalidOperationException();
         return fields[field];
     }
 
@@ -192,6 +196,8 @@ public class BlockTermsReader : FieldsProducer
         internal readonly int docCount;
         internal FieldReader(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount)
         {
+            if (!(numTerms > 0))
+                throw new InvalidOperationException();
             this.fieldInfo = fieldInfo;
             this.numTerms = numTerms;
             this.termsStartPointer = termsStartPointer;
@@ -358,6 +364,9 @@ public class BlockTermsReader : FieldsProducer
                     // first term in a block) that's <= our text:
                     @in.Seek(indexEnum.Seek(target));
                     bool result = NextBlock();
+                    // is in the block:
+                    if (!(result))
+                        throw new InvalidOperationException();
                     indexIsCurrent = true;
                     didIndexNext = false;
                     if (doOrd)
@@ -414,6 +423,9 @@ public class BlockTermsReader : FieldsProducer
                         }
                         else if (cmp > 0)
                         {
+                            // block and return NOT_FOUND:
+                            if (!(state.termBlockOrd == 0))
+                                throw new InvalidOperationException();
                             int suffix = termSuffixesReader.ReadVInt();
                             term.SetLength(termBlockPrefix + suffix);
                             term.Grow(term.Length());
@@ -491,6 +503,8 @@ public class BlockTermsReader : FieldsProducer
                         }
                     }
 
+                    if (!(indexIsCurrent))
+                        throw new InvalidOperationException();
                     if (!NextBlock())
                     {
                         // System.out.println("  END");
@@ -507,13 +521,20 @@ public class BlockTermsReader : FieldsProducer
                 // works properly:
                 if (seekPending)
                 {
+                    if (!(!indexIsCurrent))
+                        throw new InvalidOperationException();
                     @in.Seek(state.blockFilePointer);
                     int pendingSeekCount = state.termBlockOrd;
                     bool result = NextBlock();
                     long savOrd = state.ord;
+                    // on a real term:
+                    if (!(result))
+                        throw new InvalidOperationException();
                     while (state.termBlockOrd < pendingSeekCount)
                     {
                         BytesRef nextResult = _next();
+                        if (!(nextResult != null))
+                            throw new InvalidOperationException();
                     }
 
                     seekPending = false;
@@ -583,6 +604,11 @@ public class BlockTermsReader : FieldsProducer
 
             public override void SeekExact(BytesRef target, TermState otherState)
             {
+                // target + " this=" + this);
+                if (!(otherState != null && otherState is BlockTermState))
+                    throw new InvalidOperationException();
+                if (!(!doOrd || ((BlockTermState)(otherState)).ord < this.pclass.numTerms))
+                    throw new InvalidOperationException();
                 state.CopyFrom(otherState);
                 seekPending = true;
                 indexIsCurrent = false;
@@ -606,20 +632,31 @@ public class BlockTermsReader : FieldsProducer
                     throw new InvalidOperationException("terms index was not loaded");
                 }
 
+                if (!(ord < this.pclass.numTerms))
+                    throw new InvalidOperationException();
                 // like we do in the seek(BytesRef) case
                 @in.Seek(indexEnum.Seek(ord));
                 bool result = NextBlock();
+                // Block must exist since ord < numTerms:
+                if (!(result))
+                    throw new InvalidOperationException();
                 indexIsCurrent = true;
                 didIndexNext = false;
                 seekPending = false;
                 state.ord = indexEnum.Ord() - 1;
+                if (!(state.ord >= -1))
+                    throw new InvalidOperationException("ord=" + state.ord);
                 term.CopyBytes(indexEnum.Term());
                 // Now, scan:
                 int left = (int)((ord - state.ord));
                 while (left > 0)
                 {
                     BytesRef term = _next();
+                    if (!(term != null))
+                        throw new InvalidOperationException();
                     left--;
+                    if (!(indexIsCurrent))
+                        throw new InvalidOperationException();
                 }
             }
 

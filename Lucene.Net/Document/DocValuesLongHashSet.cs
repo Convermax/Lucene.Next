@@ -45,6 +45,8 @@ internal sealed class DocValuesLongHashSet : Accountable
         int tableSize = Math.ToIntExact(values.Length * 3 / 2);
         // make it a power of 2
         tableSize = 1 << PackedInts.BitsRequired(tableSize);
+        if (!(tableSize >= values.Length * 3 / 2))
+            throw new InvalidOperationException();
         table = new long[tableSize];
         DummyArrays.Fill(table, MISSING);
         mask = tableSize - 1;
@@ -64,6 +66,8 @@ internal sealed class DocValuesLongHashSet : Accountable
                 ++size;
             }
 
+            if (!(value >= previousValue))
+                throw new InvalidOperationException("values must be provided in sorted order");
             previousValue = value;
         }
 
@@ -75,6 +79,8 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     private bool Add(long l)
     {
+        if (!(l != MISSING))
+            throw new InvalidOperationException();
         int slot = Long.GetHashCode(l) & mask;
         for (int i = slot;; i = (i + 1) & mask)
         {

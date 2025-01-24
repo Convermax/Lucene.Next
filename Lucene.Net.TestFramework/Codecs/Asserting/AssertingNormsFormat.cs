@@ -30,12 +30,18 @@ public class AssertingNormsFormat : NormsFormat
     public override NormsConsumer NormsConsumer(SegmentWriteState state)
     {
         NormsConsumer consumer = @in.NormsConsumer(state);
+        if (!(consumer != null))
+            throw new InvalidOperationException();
         return new AssertingNormsConsumer(consumer, state.segmentInfo.MaxDoc());
     }
 
     public override NormsProducer NormsProducer(SegmentReadState state)
     {
+        if (!(state.fieldInfos.HasNorms()))
+            throw new InvalidOperationException();
         NormsProducer producer = @in.NormsProducer(state);
+        if (!(producer != null))
+            throw new InvalidOperationException();
         return new AssertingNormsProducer(producer, state.segmentInfo.MaxDoc(), false);
     }
 
@@ -56,6 +62,10 @@ public class AssertingNormsFormat : NormsFormat
             int lastDocID = -1;
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
+                if (!(docID >= 0 && docID < maxDoc))
+                    throw new InvalidOperationException();
+                if (!(docID > lastDocID))
+                    throw new InvalidOperationException();
                 lastDocID = docID;
                 values.LongValue();
             }
@@ -83,6 +93,9 @@ public class AssertingNormsFormat : NormsFormat
             this.maxDoc = maxDoc;
             this.merging = merging;
             this.creationThread = Thread.CurrentThread();
+            // do a few simple checks on init
+            if (!(ToString() != null))
+                throw new InvalidOperationException();
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)
@@ -92,7 +105,11 @@ public class AssertingNormsFormat : NormsFormat
                 AssertingCodec.AssertThread("NormsProducer", creationThread);
             }
 
+            if (!(field.HasNorms()))
+                throw new InvalidOperationException();
             NumericDocValues values = @in.GetNorms(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 

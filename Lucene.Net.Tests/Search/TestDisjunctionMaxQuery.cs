@@ -502,6 +502,8 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     private void DoTestRandomTopDocs(int numFields, params double[] freqs)
     {
+        if (!(numFields == freqs.Length))
+            throw new InvalidOperationException();
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig(new StandardAnalyzer());
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, config);

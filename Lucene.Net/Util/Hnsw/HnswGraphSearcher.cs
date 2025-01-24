@@ -137,6 +137,8 @@ public class HnswGraphSearcher
                 int friendOrd;
                 while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
                 {
+                    if (!(friendOrd < size))
+                        throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
                     if (visited.GetAndSet(friendOrd))
                     {
                         continue;
@@ -207,6 +209,8 @@ public class HnswGraphSearcher
             int friendOrd;
             while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
             {
+                if (!(friendOrd < size))
+                    throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
                 if (visited.GetAndSet(friendOrd))
                 {
                     continue;

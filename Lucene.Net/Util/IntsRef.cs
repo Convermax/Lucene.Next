@@ -62,6 +62,8 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
         this.ints = ints;
         this.offset = offset;
         this.length = length;
+        if (!(IsValid()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>

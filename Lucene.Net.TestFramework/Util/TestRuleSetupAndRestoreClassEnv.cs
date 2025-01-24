@@ -178,6 +178,8 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
         }
         else
         {
+            if (!(false))
+                throw new InvalidOperationException();
         }
 
         Codec.SetDefault(codec);

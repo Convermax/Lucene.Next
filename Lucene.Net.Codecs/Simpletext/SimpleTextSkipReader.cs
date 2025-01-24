@@ -54,6 +54,8 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
 
         public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
         {
+            if (!(level < this.pclass.numLevels))
+                throw new InvalidOperationException();
             return this.pclass.perLevelImpacts[level];
         }
 

@@ -150,6 +150,8 @@ public class NIOFSDirectory : FSDirectory
                 {
                     int toRead = Math.Min(CHUNK_SIZE, readLength);
                     b.Limit(b.Position() + toRead);
+                    if (!(b.Remaining() == toRead))
+                        throw new InvalidOperationException();
                     int i = channel.Read(b, pos);
                     if (i < 0)
                     {
@@ -157,9 +159,14 @@ public class NIOFSDirectory : FSDirectory
                         throw new System.IO.EndOfStreamException("read past EOF: " + this + " buffer: " + b + " chunkLen: " + toRead + " end: " + end);
                     }
 
+                    if (!(i > 0))
+                        throw new InvalidOperationException("FileChannel.read with non zero-length bb.remaining() must always read at least " + "one byte (FileChannel is in blocking mode, see spec of ReadableByteChannel)");
                     pos += i;
                     readLength -= i;
                 }
+
+                if (!(readLength == 0))
+                    throw new InvalidOperationException();
             }
             catch (System.IO.IOException ioe)
             {

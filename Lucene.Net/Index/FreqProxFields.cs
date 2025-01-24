@@ -122,6 +122,8 @@ internal class FreqProxFields : Fields
             this.termsPool = new BytesRefBlockPool(terms.bytePool);
             this.numTerms = terms.GetNumTerms();
             sortedTermIDs = terms.GetSortedTermIDs();
+            if (!(sortedTermIDs != null))
+                throw new InvalidOperationException();
             postingsArray = (Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(terms.postingsArray);
         }
 
@@ -153,6 +155,8 @@ internal class FreqProxFields : Fields
                 {
                     // found:
                     ord = mid;
+                    if (!(Term().CompareTo(text) == 0))
+                        throw new InvalidOperationException();
                     return SeekStatus.FOUND;
                 }
             }
@@ -167,6 +171,8 @@ internal class FreqProxFields : Fields
             {
                 int textStart = postingsArray.textStarts[sortedTermIDs[ord]];
                 termsPool.FillBytesRef(scratch, textStart);
+                if (!(Term().CompareTo(text) > 0))
+                    throw new InvalidOperationException();
                 return SeekStatus.NOT_FOUND;
             }
         }
@@ -408,6 +414,9 @@ internal class FreqProxFields : Fields
                         freq = reader.ReadVInt();
                     }
                 }
+
+                if (!(docID != postingsArray.lastDocIDs[termID]))
+                    throw new InvalidOperationException();
             }
 
             return docID;
@@ -446,6 +455,10 @@ internal class FreqProxFields : Fields
             this.terms = terms;
             this.postingsArray = postingsArray;
             this.readOffsets = terms.hasOffsets;
+            if (!(terms.hasProx))
+                throw new InvalidOperationException();
+            if (!(terms.hasFreq))
+                throw new InvalidOperationException();
         }
 
         public virtual void Reset(int termID)
@@ -505,6 +518,9 @@ internal class FreqProxFields : Fields
                 {
                     freq = reader.ReadVInt();
                 }
+
+                if (!(docID != postingsArray.lastDocIDs[termID]))
+                    throw new InvalidOperationException();
             }
 
             posLeft = freq;
@@ -525,6 +541,8 @@ internal class FreqProxFields : Fields
 
         public override int NextPosition()
         {
+            if (!(posLeft > 0))
+                throw new InvalidOperationException();
             posLeft--;
             int code = posReader.ReadVInt();
             pos += code >>> 1;

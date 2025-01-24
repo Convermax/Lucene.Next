@@ -42,6 +42,8 @@ internal sealed class PForUtil
     private readonly ForUtil forUtil;
     internal PForUtil(ForUtil forUtil)
     {
+        if (!(ForUtil.BLOCK_SIZE <= 256))
+            throw new InvalidOperationException("blocksize must fit in one byte. got " + ForUtil.BLOCK_SIZE);
         this.forUtil = forUtil;
     }
 
@@ -99,6 +101,9 @@ internal sealed class PForUtil
                     exceptionCount++;
                 }
             }
+
+            if (!(exceptionCount == numExceptions))
+                throw new InvalidOperationException(exceptionCount + " " + numExceptions);
         }
 
         if (AllEqual(longs) && maxBitsRequired <= 8)

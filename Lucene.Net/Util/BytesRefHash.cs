@@ -88,6 +88,10 @@ public sealed class BytesRefHash : Accountable
     /// <returns>the given BytesRef instance populated with the bytes for the given bytesID</returns>
     public BytesRef Get(int bytesID, BytesRef @ref)
     {
+        if (!(bytesStart != null))
+            throw new InvalidOperationException("bytesStart is null - not initialized");
+        if (!(bytesID < bytesStart.Length))
+            throw new InvalidOperationException("bytesID exceeds byteStart len: " + bytesStart.Length);
         pool.FillBytesRef(@ref, bytesStart[bytesID]);
         return @ref;
     }
@@ -102,6 +106,8 @@ public sealed class BytesRefHash : Accountable
     /// <remarks>@lucene.internal</remarks>
     public int[] Compact()
     {
+        if (!(bytesStart != null))
+            throw new InvalidOperationException("bytesStart is null - not initialized");
         int upto = 0;
         for (int i = 0; i < hashSize; i++)
         {
@@ -117,6 +123,8 @@ public sealed class BytesRefHash : Accountable
             }
         }
 
+        if (!(upto == count))
+            throw new InvalidOperationException();
         lastCount = count;
         return ids;
     }
@@ -130,6 +138,8 @@ public sealed class BytesRefHash : Accountable
     public int[] Sort()
     {
         int[] compact = Compact();
+        if (!(count * 2 <= compact.Length))
+            throw new InvalidOperationException("We need load factor <= 0.5f to speed up this sort");
         int tmpOffset = count;
         new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact).Sort(0, count);
         DummyArrays.Fill(compact, tmpOffset, compact.Length, -1);
@@ -168,6 +178,8 @@ public sealed class BytesRefHash : Accountable
 
         protected void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
         {
+            if (!(this.k == k))
+                throw new InvalidOperationException();
             for (int i = 0; i < HISTOGRAM_SIZE; ++i)
             {
                 int limit = endOffsets[i];
@@ -283,6 +295,8 @@ public sealed class BytesRefHash : Accountable
     ///     ByteBlockPool#BYTE_BLOCK_SIZE}</exception>
     public int Add(BytesRef bytes)
     {
+        if (!(bytesStart != null))
+            throw new InvalidOperationException("Bytesstart is null - not initialized");
         // final position
         int hashPos = FindHash(bytes);
         int e = ids[hashPos];
@@ -292,10 +306,14 @@ public sealed class BytesRefHash : Accountable
             if (count >= bytesStart.Length)
             {
                 bytesStart = bytesStartArray.Grow();
+                if (!(count < bytesStart.Length + 1))
+                    throw new InvalidOperationException("count: " + count + " len: " + bytesStart.Length);
             }
 
             bytesStart[count] = pool.AddBytesRef(bytes);
             e = count++;
+            if (!(ids[hashPos] == -1))
+                throw new InvalidOperationException();
             ids[hashPos] = e;
             if (count == hashHalfSize)
             {
@@ -320,6 +338,8 @@ public sealed class BytesRefHash : Accountable
 
     private int FindHash(BytesRef bytes)
     {
+        if (!(bytesStart != null))
+            throw new InvalidOperationException("bytesStart is null - not initialized");
         int code = DoHash(bytes.bytes, bytes.offset, bytes.length);
         // final position
         int hashPos = code & hashMask;
@@ -347,6 +367,8 @@ public sealed class BytesRefHash : Accountable
     /// </summary>
     public int AddByPoolOffset(int offset)
     {
+        if (!(bytesStart != null))
+            throw new InvalidOperationException("Bytesstart is null - not initialized");
         // final position
         int code = offset;
         int hashPos = offset & hashMask;
@@ -369,10 +391,14 @@ public sealed class BytesRefHash : Accountable
             if (count >= bytesStart.Length)
             {
                 bytesStart = bytesStartArray.Grow();
+                if (!(count < bytesStart.Length + 1))
+                    throw new InvalidOperationException("count: " + count + " len: " + bytesStart.Length);
             }
 
             e = count++;
             bytesStart[e] = offset;
+            if (!(ids[hashPos] == -1))
+                throw new InvalidOperationException();
             ids[hashPos] = e;
             if (count == hashHalfSize)
             {
@@ -410,6 +436,8 @@ public sealed class BytesRefHash : Accountable
                 }
 
                 int hashPos = code & newMask;
+                if (!(hashPos >= 0))
+                    throw new InvalidOperationException();
                 if (newHash[hashPos] != -1)
                 {
                     // (see LUCENE-5604):
@@ -464,6 +492,10 @@ public sealed class BytesRefHash : Accountable
     /// <returns>the bytesStart offset into the internally used {@link ByteBlockPool} for the given id</returns>
     public int ByteStart(int bytesID)
     {
+        if (!(bytesStart != null))
+            throw new InvalidOperationException("bytesStart is null - not initialized");
+        if (!(bytesID >= 0 && bytesID < count))
+            throw new InvalidOperationException(bytesID);
         return bytesStart[bytesID];
     }
 
@@ -539,6 +571,8 @@ public sealed class BytesRefHash : Accountable
 
         public override int[] Grow()
         {
+            if (!(bytesStart != null))
+                throw new InvalidOperationException();
             return bytesStart = ArrayUtil.Grow(bytesStart, bytesStart.Length + 1);
         }
 

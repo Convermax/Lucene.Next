@@ -164,6 +164,10 @@ public abstract class HnswGraph
         /// </summary>
         public ArrayNodesIterator(int[] nodes, int size) : base(size)
         {
+            if (!(nodes != null))
+                throw new InvalidOperationException();
+            if (!(size <= nodes.Length))
+                throw new InvalidOperationException();
             this.nodes = nodes;
         }
 

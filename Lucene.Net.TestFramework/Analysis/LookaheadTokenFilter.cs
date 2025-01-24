@@ -64,6 +64,8 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
 
         public virtual AttributeSource.State NextState()
         {
+            if (!(nextRead < inputTokens.Count))
+                throw new InvalidOperationException();
             return inputTokens[nextRead++];
         }
     }
@@ -84,6 +86,8 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             tokenPending = false;
         }
 
+        if (!(!insertPending))
+            throw new InvalidOperationException();
         insertPending = true;
     }
 
@@ -122,6 +126,10 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             System.@out.Println("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
 
+        if (!(!end))
+            throw new InvalidOperationException();
+        if (!(inputPos == -1 || outputPos <= inputPos))
+            throw new InvalidOperationException();
         if (tokenPending)
         {
             positions[inputPos].Add(CaptureState());
@@ -137,6 +145,8 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         if (gotToken)
         {
             inputPos += posIncAtt.GetPositionIncrement();
+            if (!(inputPos >= 0))
+                throw new InvalidOperationException();
             if (DEBUG)
             {
                 System.@out.Println("  now inputPos=" + inputPos);
@@ -151,6 +161,9 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             }
             else
             {
+                // Make sure our input isn't messing up offsets:
+                if (!(startPosData.startOffset == startOffset))
+                    throw new InvalidOperationException("prev startOffset=" + startPosData.startOffset + " vs new startOffset=" + startOffset + " inputPos=" + inputPos);
             }
 
             int endOffset = offsetAtt.EndOffset();
@@ -160,6 +173,9 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             }
             else
             {
+                // Make sure our input isn't messing up offsets:
+                if (!(endPosData.endOffset == endOffset))
+                    throw new InvalidOperationException("prev endOffset=" + endPosData.endOffset + " vs new endOffset=" + endOffset + " inputPos=" + inputPos);
             }
 
             tokenPending = true;
@@ -238,6 +254,8 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                             System.@out.Println("  return inserted token");
                         }
 
+                        if (!(InsertedTokenConsistent()))
+                            throw new InvalidOperationException();
                         insertPending = false;
                         return true;
                     }
@@ -264,6 +282,8 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                             System.@out.Println("  return inserted token");
                         }
 
+                        if (!(InsertedTokenConsistent()))
+                            throw new InvalidOperationException();
                         insertPending = false;
                         return true;
                     }
@@ -287,6 +307,10 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
     {
         int posLen = posLenAtt.GetPositionLength();
         Position endPosData = positions[outputPos + posLen];
+        if (!(endPosData.endOffset != -1))
+            throw new InvalidOperationException();
+        if (!(offsetAtt.EndOffset() == endPosData.endOffset))
+            throw new InvalidOperationException("offsetAtt.endOffset=" + offsetAtt.EndOffset() + " vs expected=" + endPosData.endOffset);
         return true;
     }
 

@@ -156,6 +156,8 @@ public abstract class LogMergePolicy : MergePolicy
         if (calibrateSizeByDeletes)
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
+            if (!(AssertDelCount(delCount, info)))
+                throw new InvalidOperationException();
             return (info.info.MaxDoc() - (long)(delCount));
         }
         else
@@ -324,6 +326,8 @@ public abstract class LogMergePolicy : MergePolicy
     /// </summary>
     public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
+        if (!(maxNumSegments > 0))
+            throw new InvalidOperationException();
         if (Verbose(mergeContext))
         {
             Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + segmentsToMerge, mergeContext);
@@ -410,10 +414,14 @@ public abstract class LogMergePolicy : MergePolicy
 
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
         int firstSegmentWithDeletions = -1;
+        if (!(mergeContext != null))
+            throw new InvalidOperationException();
         for (int i = 0; i < numSegments; i++)
         {
             SegmentCommitInfo info = segmentInfos.Info(i);
             int delCount = mergeContext.NumDeletesToMerge(info);
+            if (!(AssertDelCount(delCount, info)))
+                throw new InvalidOperationException();
             if (delCount > 0)
             {
                 if (Verbose(mergeContext))
@@ -625,6 +633,8 @@ public abstract class LogMergePolicy : MergePolicy
                     for (int i = start; i < end; i++)
                     {
                         mergeInfos.Add(levels[i].info);
+                        if (!(infos.Contains(levels[i].info)))
+                            throw new InvalidOperationException();
                     }
 
                     if (Verbose(mergeContext))

@@ -2055,6 +2055,8 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     private static LeafSlice[] Slices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, Concurrency concurrency)
     {
+        if (!(concurrency != Concurrency.NONE))
+            throw new InvalidOperationException();
         // Rarely test slices without partitions even though intra-segment concurrency is supported
         return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.INTRA_SEGMENT && Frequently());
     }
@@ -2483,6 +2485,8 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     public virtual void AssertStoredFieldsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
+        if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
+            throw new InvalidOperationException();
         StoredFields leftStoredFields = leftReader.StoredFields();
         StoredFields rightStoredFields = rightReader.StoredFields();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
@@ -2523,6 +2527,8 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     public virtual void AssertTermVectorsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
+        if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
+            throw new InvalidOperationException();
         TermVectors leftVectors = leftReader.TermVectors();
         TermVectors rightVectors = rightReader.TermVectors();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
@@ -2740,6 +2746,8 @@ public abstract class LuceneTestCase : DummyAssert
     // TODO: this is kinda stupid, we don't delete documents in the test.
     public virtual void AssertDeletedDocsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
+        if (!(leftReader.NumDeletedDocs() == rightReader.NumDeletedDocs()))
+            throw new InvalidOperationException();
         Bits leftBits = MultiBits.GetLiveDocs(leftReader);
         Bits rightBits = MultiBits.GetLiveDocs(rightReader);
         if (leftBits == null || rightBits == null)
@@ -2749,6 +2757,8 @@ public abstract class LuceneTestCase : DummyAssert
             return;
         }
 
+        if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
+            throw new InvalidOperationException();
         AssertEquals(info, leftBits.Length(), rightBits.Length());
         for (int i = 0; i < leftReader.MaxDoc(); i++)
         {
@@ -3213,6 +3223,9 @@ public abstract class LuceneTestCase : DummyAssert
     static LuceneTestCase()
     {
         bool enabled = false;
+        // Intentional side-effect!!!
+        if (!(enabled = true))
+            throw new InvalidOperationException();
         assertsAreEnabled = enabled;
     }
 
@@ -3275,6 +3288,8 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     public static BytesRef NewBytesRef(BytesRef b)
     {
+        if (!(b.IsValid()))
+            throw new InvalidOperationException();
         return NewBytesRef(b.bytes, b.offset, b.length);
     }
 
@@ -3313,6 +3328,8 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     public static BytesRef NewBytesRef(byte[] bytesIn, int offset, int length)
     {
+        if (!(bytesIn.Length >= offset + length))
+            throw new InvalidOperationException("got offset=" + offset + " length=" + length + " bytesIn.length=" + bytesIn.Length);
         // randomly set a non-zero offset
         int startOffset;
         if (Random().NextBoolean())
@@ -3338,6 +3355,8 @@ public abstract class LuceneTestCase : DummyAssert
         byte[] bytes = new byte[startOffset + length + endPadding];
         Array.Copy(bytesIn, offset, bytes, startOffset, length);
         BytesRef it = new BytesRef(bytes, startOffset, length);
+        if (!(it.IsValid()))
+            throw new InvalidOperationException();
         if (RandomNumbers.RandomIntBetween(Random(), 1, 17) == 7)
         {
             // try to ferret out bugs in this method too!
@@ -3377,6 +3396,8 @@ public abstract class LuceneTestCase : DummyAssert
     {
         public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
+            if (!(intraMergeExecutor != null))
+                throw new InvalidOperationException("scaledExecutor is not initialized");
             // Always do the intra merge executor to ensure we test it
             return intraMergeExecutor;
         }

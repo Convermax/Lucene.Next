@@ -35,6 +35,8 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
     protected virtual void Before()
     {
         base.Before();
+        if (!(restore.IsEmpty()))
+            throw new InvalidOperationException();
         foreach (string key in propertyNames)
         {
             restore.Put(key, System.GetProperty(key));

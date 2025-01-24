@@ -61,59 +61,101 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
         try
         {
             SimpleTextUtil.ReadLine(input, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), NUMFIELDS)))
+                throw new InvalidOperationException();
             int size = int.Parse(ReadString(NUMFIELDS.length, scratch));
             FieldInfo[] infos = new FieldInfo[size];
             for (int i = 0; i < size; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), NAME)))
+                    throw new InvalidOperationException();
                 string name = ReadString(NAME.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), NUMBER)))
+                    throw new InvalidOperationException();
                 int fieldNumber = int.Parse(ReadString(NUMBER.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), INDEXOPTIONS)))
+                    throw new InvalidOperationException();
                 string s = ReadString(INDEXOPTIONS.length, scratch);
                 IndexOptions indexOptions = IndexOptions.ValueOf(s);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), STORETV)))
+                    throw new InvalidOperationException();
                 bool storeTermVector = bool.Parse(ReadString(STORETV.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), PAYLOADS)))
+                    throw new InvalidOperationException();
                 bool storePayloads = bool.Parse(ReadString(PAYLOADS.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), NORMS)))
+                    throw new InvalidOperationException();
                 bool omitNorms = !bool.Parse(ReadString(NORMS.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), DOCVALUES)))
+                    throw new InvalidOperationException();
                 string dvType = ReadString(DOCVALUES.length, scratch);
                 DocValuesType docValuesType = DocValuesType(dvType);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), DOCVALUES_SKIP_INDEX)))
+                    throw new InvalidOperationException();
                 DocValuesSkipIndexType docValueSkipper = DocValuesSkipIndexType(ReadString(DOCVALUES_SKIP_INDEX.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), DOCVALUES_GEN)))
+                    throw new InvalidOperationException();
                 long dvGen = long.Parse(ReadString(DOCVALUES_GEN.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), NUM_ATTS)))
+                    throw new InvalidOperationException();
                 int numAtts = int.Parse(ReadString(NUM_ATTS.length, scratch));
                 Dictionary<string, string> atts = new Dictionary();
                 for (int j = 0; j < numAtts; j++)
                 {
                     SimpleTextUtil.ReadLine(input, scratch);
+                    if (!(StringHelper.StartsWith(scratch.Get(), ATT_KEY)))
+                        throw new InvalidOperationException();
                     string key = ReadString(ATT_KEY.length, scratch);
                     SimpleTextUtil.ReadLine(input, scratch);
+                    if (!(StringHelper.StartsWith(scratch.Get(), ATT_VALUE)))
+                        throw new InvalidOperationException();
                     string value = ReadString(ATT_VALUE.length, scratch);
                     atts.Put(key, value);
                 }
 
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), DATA_DIM_COUNT)))
+                    throw new InvalidOperationException();
                 int dimensionalCount = int.Parse(ReadString(DATA_DIM_COUNT.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), INDEX_DIM_COUNT)))
+                    throw new InvalidOperationException();
                 int indexDimensionalCount = int.Parse(ReadString(INDEX_DIM_COUNT.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), DIM_NUM_BYTES)))
+                    throw new InvalidOperationException();
                 int dimensionalNumBytes = int.Parse(ReadString(DIM_NUM_BYTES.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), VECTOR_NUM_DIMS)))
+                    throw new InvalidOperationException();
                 int vectorNumDimensions = int.Parse(ReadString(VECTOR_NUM_DIMS.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), VECTOR_ENCODING)))
+                    throw new InvalidOperationException();
                 string encoding = ReadString(VECTOR_ENCODING.length, scratch);
                 VectorEncoding vectorEncoding = VectorEncoding(encoding);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), VECTOR_SIMILARITY)))
+                    throw new InvalidOperationException();
                 string scoreFunction = ReadString(VECTOR_SIMILARITY.length, scratch);
                 VectorSimilarityFunction vectorDistFunc = DistanceFunction(scoreFunction);
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), SOFT_DELETES)))
+                    throw new InvalidOperationException();
                 bool isSoftDeletesField = bool.Parse(ReadString(SOFT_DELETES.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
+                if (!(StringHelper.StartsWith(scratch.Get(), PARENT)))
+                    throw new InvalidOperationException();
                 bool isParentField = bool.Parse(ReadString(PARENT.length, scratch));
                 infos[i] = new FieldInfo(name, fieldNumber, storeTermVector, omitNorms, storePayloads, indexOptions, docValuesType, docValueSkipper, dvGen, Collections.UnmodifiableMap(atts), dimensionalCount, indexDimensionalCount, dimensionalNumBytes, vectorNumDimensions, vectorEncoding, vectorDistFunc, isSoftDeletesField, isParentField);
             }
@@ -182,6 +224,8 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, INDEXOPTIONS);
                 IndexOptions indexOptions = fi.GetIndexOptions();
+                if (!(indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 || !fi.HasPayloads()))
+                    throw new InvalidOperationException();
                 SimpleTextUtil.Write(@out, indexOptions.ToString(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, STORETV);

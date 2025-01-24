@@ -280,6 +280,8 @@ public class TestCodecs : LuceneTestCase
         for (int i = 0; i < NUM_TEST_THREADS - 1; i++)
         {
             threads[i].Join();
+            if (!(!threads[i].failed))
+                throw new InvalidOperationException();
         }
 
         terms.Dispose();
@@ -497,11 +499,17 @@ public class TestCodecs : LuceneTestCase
                                     doc = postings.Advance(1 + term.docs[upto2]);
                                     if (doc == DocIdSetIterator.NO_MORE_DOCS)
                                     {
+                                        // skipped past last doc
+                                        if (!(upto2 == term.docs.Length - 1))
+                                            throw new InvalidOperationException();
                                         ended = true;
                                         break;
                                     }
                                     else
                                     {
+                                        // skipped to next doc
+                                        if (!(upto2 < term.docs.Length - 1))
+                                            throw new InvalidOperationException();
                                         if (doc >= term.docs[1 + upto2])
                                         {
                                             upto2++;

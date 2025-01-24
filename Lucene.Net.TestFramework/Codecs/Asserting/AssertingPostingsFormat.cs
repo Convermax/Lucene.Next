@@ -47,6 +47,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
         internal AssertingFieldsProducer(FieldsProducer @in)
         {
             this.@in = @in;
+            // do a few simple checks on init
+            if (!(ToString() != null))
+                throw new InvalidOperationException();
         }
 
         public override void Dispose()
@@ -59,6 +62,8 @@ public sealed class AssertingPostingsFormat : PostingsFormat
         public override IEnumerator<string> GetEnumerator()
         {
             IEnumerator<string> iterator = @in.GetEnumerator();
+            if (!(iterator != null))
+                throw new InvalidOperationException();
             return iterator;
         }
 
@@ -106,6 +111,10 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             foreach (string field in fields)
             {
                 FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
+                if (!(fieldInfo != null))
+                    throw new InvalidOperationException();
+                if (!(lastField == null || lastField.CompareTo(field) < 0))
+                    throw new InvalidOperationException();
                 lastField = field;
                 Terms terms = fields.Terms(field);
                 if (terms == null)
@@ -113,6 +122,8 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                     continue;
                 }
 
+                if (!(terms != null))
+                    throw new InvalidOperationException();
                 Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
@@ -120,6 +131,10 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 bool hasPositions = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
                 bool hasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
                 bool hasPayloads = terms.HasPayloads();
+                if (!(hasPositions == terms.HasPositions()))
+                    throw new InvalidOperationException();
+                if (!(hasOffsets == terms.HasOffsets()))
+                    throw new InvalidOperationException();
                 while (true)
                 {
                     BytesRef term = termsEnum.Next();
@@ -128,6 +143,8 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                         break;
                     }
 
+                    if (!(lastTerm == null || lastTerm.Get().CompareTo(term) < 0))
+                        throw new InvalidOperationException();
                     if (lastTerm == null)
                     {
                         lastTerm = new BytesRefBuilder();
@@ -164,6 +181,8 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                         postingsEnum = termsEnum.Postings(postingsEnum, flags);
                     }
 
+                    if (!(postingsEnum != null))
+                        throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPositions=" + hasPositions);
                     int lastDocID = -1;
                     while (true)
                     {
@@ -173,10 +192,14 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                             break;
                         }
 
+                        if (!(docID > lastDocID))
+                            throw new InvalidOperationException();
                         lastDocID = docID;
                         if (hasFreqs)
                         {
                             int freq = postingsEnum.Freq();
+                            if (!(freq > 0))
+                                throw new InvalidOperationException();
                             if (hasPositions)
                             {
                                 int lastPos = -1;
@@ -184,11 +207,19 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                                 for (int i = 0; i < freq; i++)
                                 {
                                     int pos = postingsEnum.NextPosition();
+                                    if (!(pos >= lastPos))
+                                        throw new InvalidOperationException("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
+                                    if (!(pos <= IndexWriter.MAX_POSITION))
+                                        throw new InvalidOperationException("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
                                     lastPos = pos;
                                     if (hasOffsets)
                                     {
                                         int startOffset = postingsEnum.StartOffset();
                                         int endOffset = postingsEnum.EndOffset();
+                                        if (!(endOffset >= startOffset))
+                                            throw new InvalidOperationException();
+                                        if (!(startOffset >= lastStartOffset))
+                                            throw new InvalidOperationException();
                                         lastStartOffset = startOffset;
                                     }
                                 }

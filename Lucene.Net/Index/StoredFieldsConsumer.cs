@@ -52,6 +52,8 @@ internal class StoredFieldsConsumer
 
     internal virtual void StartDocument(int docID)
     {
+        if (!(lastDoc < docID))
+            throw new InvalidOperationException();
         InitStoredFieldsWriter();
         while (++lastDoc < docID)
         {

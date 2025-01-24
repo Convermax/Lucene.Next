@@ -322,6 +322,10 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public virtual void FinishTerm(BytesRef text, TermStats stats)
         {
+            if (!(stats.DocFreq() > 0))
+                throw new InvalidOperationException();
+            if (!(stats.DocFreq() == current.docs.Count))
+                throw new InvalidOperationException();
             current.totalTermFreq = stats.TotalTermFreq();
             field.termToDocs.Put(current.term, current);
         }
@@ -353,6 +357,10 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public virtual void AddPosition(int position, BytesRef payload, int startOffset, int endOffset)
         {
+            if (!(startOffset == -1))
+                throw new InvalidOperationException();
+            if (!(endOffset == -1))
+                throw new InvalidOperationException();
             current.positions[posUpto] = position;
             if (payload != null && payload.length > 0)
             {
@@ -370,6 +378,8 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public virtual void FinishDoc()
         {
+            if (!(posUpto == current.positions.Length))
+                throw new InvalidOperationException();
         }
     }
 
@@ -510,6 +520,8 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public override int NextPosition()
         {
+            if (!(posUpto < current.positions.Length))
+                throw new InvalidOperationException();
             return current.positions[posUpto++];
         }
 

@@ -253,6 +253,8 @@ public class TestPayloads : LuceneTestCase
         // this test needs the random data to be valid unicode
         string s = TestUtil.RandomFixedByteLengthUnicodeString(Random(), data.Length);
         byte[] b = s.GetBytes(StandardCharsets.UTF_8);
+        if (!(b.Length == data.Length))
+            throw new InvalidOperationException();
         Array.Copy(b, 0, data, 0, b.Length);
     }
 

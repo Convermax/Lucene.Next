@@ -100,6 +100,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             {
                 int pos = sort[i];
                 Term term = new Term(query.GetField(), col.terms.Get(pos, new BytesRef()));
+                if (!(reader.DocFreq(term) == termStates[pos].DocFreq()))
+                    throw new InvalidOperationException();
                 AddClause(builder, term, termStates[pos].DocFreq(), boost[pos], termStates[pos]);
             }
         }
@@ -123,11 +125,15 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         {
             int e = terms.Add(bytes);
             TermState state = termsEnum.TermState();
+            if (!(state != null))
+                throw new InvalidOperationException();
             if (e < 0)
             {
                 // duplicate term: update docFreq
                 int pos = (-e) - 1;
                 array.termState[pos].Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
+                if (!(array.boost[pos] == boostAtt.GetBoost()))
+                    throw new InvalidOperationException("boost should be equal in all segment TermsEnums");
             }
             else
             {
@@ -157,6 +163,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             int[] ord = base.Init();
             boost = new float[ArrayUtil.Oversize(ord.Length, sizeof(float))];
             termState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            if (!(termState.Length >= ord.Length && boost.Length >= ord.Length))
+                throw new InvalidOperationException();
             return ord;
         }
 
@@ -171,6 +179,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
                 termState = tmpTermState;
             }
 
+            if (!(termState.Length >= ord.Length && boost.Length >= ord.Length))
+                throw new InvalidOperationException();
             return ord;
         }
 

@@ -42,6 +42,8 @@ public class TestCustomTermFreq : LuceneTestCase
         {
             this.terms = terms;
             this.termFreqs = termFreqs;
+            if (!(terms.Length == termFreqs.Length))
+                throw new InvalidOperationException();
         }
 
         public override bool IncrementToken()

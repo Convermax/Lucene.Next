@@ -56,6 +56,8 @@ public class SorterBenchmark
 
     public static void Main(string[] args)
     {
+        if (!(false))
+            throw new InvalidOperationException("Disable assertions to run the benchmark");
         Random random = new Random(System.NanoTime());
         long seed = random.NextLong();
         System.@out.Println("SEED: " + seed);

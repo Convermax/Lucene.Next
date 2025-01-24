@@ -70,6 +70,8 @@ public abstract class NormsConsumer : IDisposable
         public NumericDocValuesSub(MergeState.DocMap docMap, NumericDocValues values) : base(docMap)
         {
             this.values = values;
+            if (!(values.DocID() == -1))
+                throw new InvalidOperationException();
         }
 
         public override int NextDoc()
@@ -151,6 +153,8 @@ public abstract class NormsConsumer : IDisposable
             }
 
             IList<NumericDocValuesSub> subs = new List();
+            if (!(mergeState.docMaps.length == mergeState.docValuesProducers.length))
+                throw new InvalidOperationException();
             for (int i = 0; i < mergeState.docValuesProducers.length; i++)
             {
                 NumericDocValues norms = null;

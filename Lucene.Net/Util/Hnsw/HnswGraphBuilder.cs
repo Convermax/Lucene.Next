@@ -267,11 +267,15 @@ public class HnswGraphBuilder : HnswBuilder
             }
 
             lowestUnsetLevel += scratchPerLevel.Length;
+            if (!(lowestUnsetLevel == Math.Min(nodeLevel, curMaxLevel) + 1))
+                throw new InvalidOperationException();
             if (lowestUnsetLevel > nodeLevel)
             {
                 return;
             }
 
+            if (!(lowestUnsetLevel == curMaxLevel + 1 && nodeLevel > curMaxLevel))
+                throw new InvalidOperationException();
             if (hnsw.TryPromoteNewEntryNode(node, nodeLevel, curMaxLevel))
             {
                 return;
@@ -300,6 +304,9 @@ public class HnswGraphBuilder : HnswBuilder
          * since the node is new and has no prior neighbors).
          */
         NeighborArray neighbors = hnsw.GetNeighbors(level, node);
+        // new node
+        if (!(neighbors.Count() == 0))
+            throw new InvalidOperationException();
         int maxConnOnLevel = level == 0 ? M * 2 : M;
         bool[] mask = SelectAndLinkDiverse(neighbors, candidates, maxConnOnLevel);
         // array being modified. So using local candidates and mask is a safer option.
@@ -340,6 +347,8 @@ public class HnswGraphBuilder : HnswBuilder
             // only adding it if it is closer to the target than to any of the other selected neighbors
             int cNode = candidates.Nodes()[i];
             float cScore = candidates.Scores()[i];
+            if (!(cNode <= hnsw.MaxNodeId()))
+                throw new InvalidOperationException();
             if (DiversityCheck(cNode, cScore, neighbors))
             {
                 mask[i] = true;
@@ -483,6 +492,8 @@ public class HnswGraphBuilder : HnswBuilder
                         }
 
                         float score = beam.MinimumScore();
+                        if (!(notFullyConnected[c0node]))
+                            throw new InvalidOperationException();
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
                         Link(level, c0node, c.Start(), score, notFullyConnected);
                         linked = true;
@@ -515,6 +526,10 @@ public class HnswGraphBuilder : HnswBuilder
         NeighborArray nbr1 = hnsw.GetNeighbors(level, n1);
         // We should have taken care of this check by searching for not-full nodes
         int maxConn = nbr0.Nodes().Length - 1;
+        if (!(notFullyConnected[n0]))
+            throw new InvalidOperationException();
+        if (!(nbr0.Count() < maxConn))
+            throw new InvalidOperationException("node " + n0 + " is full, has " + nbr0.Count() + " friends");
         nbr0.AddOutOfOrder(n1, score);
         if (nbr0.Count() == maxConn)
         {

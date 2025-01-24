@@ -52,6 +52,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         this.streamCount = streamCount;
         this.fieldName = fieldName;
         this.nextPerField = nextPerField;
+        if (!(indexOptions != IndexOptions.NONE))
+            throw new InvalidOperationException();
         this.indexOptions = indexOptions;
         PostingsBytesStartArray byteStarts = new PostingsBytesStartArray(this, bytesUsed);
         bytesHash = new BytesRefHash(termBytePool, HASH_INIT_SIZE, byteStarts);
@@ -69,6 +71,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 
     internal void InitReader(ByteSliceReader reader, int termID, int stream)
     {
+        if (!(stream < streamCount))
+            throw new InvalidOperationException();
         int streamStartOffset = postingsArray.addressOffset[termID];
         int[] streamAddressBuffer = intPool.buffers[streamStartOffset >> IntBlockPool.INT_BLOCK_SHIFT];
         int offsetInAddressBuffer = streamStartOffset & IntBlockPool.INT_BLOCK_MASK;
@@ -82,6 +86,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// </summary>
     internal void SortTerms()
     {
+        if (!(sortedTermIDs == null))
+            throw new InvalidOperationException();
         sortedTermIDs = bytesHash.Sort();
     }
 
@@ -90,6 +96,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// </summary>
     internal int[] GetSortedTermIDs()
     {
+        if (!(sortedTermIDs != null))
+            throw new InvalidOperationException();
         return sortedTermIDs;
     }
 
@@ -153,6 +161,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 
     private bool AssertDocId(int docId)
     {
+        if (!(docId >= lastDocID))
+            throw new InvalidOperationException("docID must be >= " + lastDocID + " but was: " + docId);
         lastDocID = docId;
         return true;
     }
@@ -163,6 +173,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// </summary>
     internal virtual void Add(BytesRef termBytes, int docID)
     {
+        if (!(AssertDocId(docID)))
+            throw new InvalidOperationException();
         // Get the text & hash of this term.
         int termID = bytesHash.Add(termBytes);
         // termID=" + termID);
@@ -197,6 +209,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         int streamAddress = streamAddressOffset + stream;
         int upto = termStreamAddressBuffer[streamAddress];
         byte[] bytes = bytePool.GetBuffer(upto >> ByteBlockPool.BYTE_BLOCK_SHIFT);
+        if (!(bytes != null))
+            throw new InvalidOperationException();
         int offset = upto & ByteBlockPool.BYTE_BLOCK_MASK;
         if (bytes[offset] != 0)
         {
@@ -216,6 +230,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         int streamAddress = streamAddressOffset + stream;
         int upto = termStreamAddressBuffer[streamAddress];
         byte[] slice = bytePool.GetBuffer(upto >> ByteBlockPool.BYTE_BLOCK_SHIFT);
+        if (!(slice != null))
+            throw new InvalidOperationException();
         int sliceOffset = upto & ByteBlockPool.BYTE_BLOCK_MASK;
         while (slice[sliceOffset] == 0 && offset < end)
         {
@@ -239,6 +255,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 
     internal void WriteVInt(int stream, int i)
     {
+        if (!(stream < streamCount))
+            throw new InvalidOperationException();
         while ((i & ~0x7F) != 0)
         {
             WriteByte(stream, (byte)(((i & 0x7f) | 0x80)));

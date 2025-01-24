@@ -34,6 +34,10 @@ public abstract class DocIdSetIterator
         internal bool exhausted = false;
         public override int Advance(int target)
         {
+            if (!(!exhausted))
+                throw new InvalidOperationException();
+            if (!(target >= 0))
+                throw new InvalidOperationException();
             exhausted = true;
             return NO_MORE_DOCS;
         }
@@ -45,6 +49,8 @@ public abstract class DocIdSetIterator
 
         public override int NextDoc()
         {
+            if (!(!exhausted))
+                throw new InvalidOperationException();
             exhausted = true;
             return NO_MORE_DOCS;
         }
@@ -220,6 +226,8 @@ public abstract class DocIdSetIterator
     /// </summary>
     protected int SlowAdvance(int target)
     {
+        if (!(DocID() < target))
+            throw new InvalidOperationException();
         int doc;
         do
         {

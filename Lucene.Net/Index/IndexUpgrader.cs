@@ -183,6 +183,8 @@ public sealed class IndexUpgrader
             }
 
             w.SetLiveCommitData(w.GetLiveCommitData());
+            if (!(w.HasUncommittedChanges()))
+                throw new InvalidOperationException();
             w.Commit();
             if (infoStream.IsEnabled(LOG_PREFIX))
             {

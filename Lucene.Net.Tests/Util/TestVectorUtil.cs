@@ -251,6 +251,8 @@ public class TestVectorUtil : LuceneTestCase
             }
         }
 
+        if (!(v.offset == 0))
+            throw new InvalidOperationException();
         return v.bytes;
     }
 

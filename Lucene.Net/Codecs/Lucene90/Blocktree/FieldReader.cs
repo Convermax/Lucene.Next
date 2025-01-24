@@ -40,6 +40,8 @@ public sealed class FieldReader : Terms
     internal readonly FST<BytesRef> index;
     internal FieldReader(Lucene90BlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, BytesRef rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput metaIn, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
     {
+        if (!(numTerms > 0))
+            throw new InvalidOperationException();
         this.fieldInfo = fieldInfo;
         // DEBUG = BlockTreeTermsReader.DEBUG && fieldInfo.name.equals("id");
         this.parent = parent;
@@ -66,6 +68,9 @@ public sealed class FieldReader : Terms
         BytesRef emptyOutput = metadata.GetEmptyOutput();
         if (rootCode.Equals(emptyOutput) == false)
         {
+            // TODO: this branch is never taken
+            if (!(false))
+                throw new InvalidOperationException();
             this.rootCode = rootCode;
         }
         else

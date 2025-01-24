@@ -33,6 +33,8 @@ public class TestVectorScorer : LuceneTestCase
         using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
+            if (!(reader.Leaves().Count == 1))
+                throw new InvalidOperationException();
             LeafReaderContext context = reader.Leaves()[0];
             VectorScorer vectorScorer;
             switch (encoding)

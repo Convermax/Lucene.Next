@@ -460,6 +460,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
                         fieldNumber = lowestUnassignedFieldNumber;
                     }
 
+                    if (!(fieldNumber >= 0))
+                        throw new InvalidOperationException();
                     numberToName.Put(fieldNumber, fieldName);
                     fieldProperties = new FieldProperties(fieldNumber, fi.GetIndexOptions(), fi.GetIndexOptions() != IndexOptions.NONE ? new IndexOptionsProperties(fi.HasTermVectors(), fi.OmitsNorms()) : null, fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), new FieldDimensions(fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes()), new FieldVectorProperties(fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction()));
                     this.fieldProperties.Put(fieldName, fieldProperties);
@@ -653,6 +655,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
         /// </summary>
         internal Builder(Org.Apache.Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers)
         {
+            if (!(globalFieldNumbers != null))
+                throw new InvalidOperationException();
             this.globalFieldNumbers = globalFieldNumbers;
         }
 
@@ -735,6 +739,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 return curFi;
             }
 
+            // else we'll allocate a new one
+            if (!(AssertNotFinished()))
+                throw new InvalidOperationException();
             int fieldNumber = globalFieldNumbers.AddOrGet(fi);
             FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
             byName.Put(fiNew.GetName(), fiNew);

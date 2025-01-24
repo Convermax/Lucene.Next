@@ -223,6 +223,8 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
+            if (!(docID > lastDocID))
+                throw new InvalidOperationException();
             docsWithField.Add(docID);
             vectors.Add(CopyValue(value));
             lastDocID = docID;

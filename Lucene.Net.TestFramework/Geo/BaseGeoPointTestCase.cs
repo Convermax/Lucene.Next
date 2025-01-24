@@ -724,6 +724,8 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 }
                 else
                 {
+                    if (!(x == 2))
+                        throw new InvalidOperationException();
                     // Fully identical point:
                     lats[id] = lats[oldID];
                     lons[id] = lons[oldID];
@@ -773,6 +775,8 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     protected abstract Query NewGeometryQuery(string field, params LatLonGeometry[] geometry);
     internal static bool RectContainsPoint(Rectangle rect, double pointLat, double pointLon)
     {
+        if (!(Double.IsNaN(pointLat) == false))
+            throw new InvalidOperationException();
         if (pointLat < rect.minLat || pointLat > rect.maxLat)
         {
             return false;

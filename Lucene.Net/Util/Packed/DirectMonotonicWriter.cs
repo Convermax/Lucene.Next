@@ -62,6 +62,8 @@ public sealed class DirectMonotonicWriter
 
     private void Flush()
     {
+        if (!(bufferSize != 0))
+            throw new InvalidOperationException();
         float avgInc = (float)(((double)((buffer[bufferSize - 1] - buffer[0])) / Math.Max(1, bufferSize - 1)));
         long min = long.MaxValue;
         for (int i = 0; i < bufferSize; ++i)

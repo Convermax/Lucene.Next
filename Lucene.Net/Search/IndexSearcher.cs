@@ -164,6 +164,8 @@ public class IndexSearcher
     /// </remarks>
     public IndexSearcher(IndexReaderContext context, Executor executor)
     {
+        if (!(context.isTopLevel))
+            throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
         this.taskExecutor = executor == null ? new TaskExecutor(Runnable.Run()) : new TaskExecutor(executor);
         this.readerContext = context;
@@ -309,6 +311,8 @@ public class IndexSearcher
             {
                 if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
                 {
+                    if (!(group == null))
+                        throw new InvalidOperationException();
                     // equal size
                     int numSlices = Math.Min(5, Math.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
                     int numDocs = ctx.Reader().MaxDoc() / numSlices;
@@ -361,6 +365,8 @@ public class IndexSearcher
         {
             if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
             {
+                if (!(group == null))
+                    throw new InvalidOperationException();
                 groupedLeaves.Add(Collections.SingletonList(ctx));
             }
             else
@@ -683,6 +689,9 @@ public class IndexSearcher
         LeafSlice[] leafSlices = GetSlices();
         if (leafSlices.Length == 0)
         {
+            // create some kind of empty result
+            if (!(leafContexts.IsEmpty()))
+                throw new InvalidOperationException();
             return collectorManager.Reduce(Collections.SingletonList(firstCollector));
         }
         else
@@ -1023,6 +1032,8 @@ public class IndexSearcher
         /// </summary>
         public static LeafReaderContextPartition CreateFromAndTo(LeafReaderContext ctx, int minDocId, int maxDocId)
         {
+            if (!(maxDocId != DocIdSetIterator.NO_MORE_DOCS))
+                throw new InvalidOperationException();
             return new LeafReaderContextPartition(ctx, minDocId, maxDocId, maxDocId - minDocId);
         }
     }
@@ -1058,6 +1069,8 @@ public class IndexSearcher
     /// <remarks>@lucene.experimental</remarks>
     public virtual CollectionStatistics CollectionStatistics(string field)
     {
+        if (!(field != null))
+            throw new InvalidOperationException();
         long docCount = 0;
         long sumTotalTermFreq = 0;
         long sumDocFreq = 0;

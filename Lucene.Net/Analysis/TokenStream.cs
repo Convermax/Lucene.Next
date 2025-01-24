@@ -34,6 +34,8 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// </summary>
     protected TokenStream() : base(DEFAULT_TOKEN_ATTRIBUTE_FACTORY)
     {
+        if (!(AssertFinal()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -41,6 +43,8 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// </summary>
     protected TokenStream(AttributeSource input) : base(input)
     {
+        if (!(AssertFinal()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -48,6 +52,8 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// </summary>
     protected TokenStream(AttributeFactory factory) : base(factory)
     {
+        if (!(AssertFinal()))
+            throw new InvalidOperationException();
     }
 
     private bool AssertFinal()
@@ -57,6 +63,8 @@ public abstract class TokenStream : AttributeSource, IDisposable
             Type clazz = GetType();
             if (!clazz.DesiredAssertionStatus())
                 return true;
+            if (!(clazz.IsAnonymousClass() || (clazz.GetModifiers() & (Modifier.FINAL | Modifier.PRIVATE)) != 0 || Modifier.IsFinal(clazz.GetMethod("incrementToken").GetModifiers())))
+                throw new InvalidOperationException("TokenStream implementation classes or at least their incrementToken() implementation must be final");
             return true;
         }
         catch (NoSuchMethodException nsme)
@@ -131,7 +139,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// state will not be correctly reset (e.g., {@link Tokenizer} will throw {@link
     /// IllegalStateException} on reuse).
     /// </summary>
-    public virtual void Dispose()
+    public override void Dispose()
     {
     }
 }

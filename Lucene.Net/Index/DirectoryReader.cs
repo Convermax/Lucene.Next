@@ -143,6 +143,8 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Org.Apache.Lucene.Index.DirectoryReader OpenIfChanged(Org.Apache.Lucene.Index.DirectoryReader oldReader)
     {
         Org.Apache.Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged();
+        if (!(newReader != oldReader))
+            throw new InvalidOperationException();
         return newReader;
     }
 
@@ -154,6 +156,8 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Org.Apache.Lucene.Index.DirectoryReader OpenIfChanged(Org.Apache.Lucene.Index.DirectoryReader oldReader, IndexCommit commit)
     {
         Org.Apache.Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
+        if (!(newReader != oldReader))
+            throw new InvalidOperationException();
         return newReader;
     }
 
@@ -216,6 +220,8 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static Org.Apache.Lucene.Index.DirectoryReader OpenIfChanged(Org.Apache.Lucene.Index.DirectoryReader oldReader, Org.Apache.Lucene.Index.IndexWriter writer, bool applyAllDeletes)
     {
         Org.Apache.Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
+        if (!(newReader != oldReader))
+            throw new InvalidOperationException();
         return newReader;
     }
 

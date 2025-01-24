@@ -169,6 +169,8 @@ public class LatLonShape
         foreach (Org.Apache.Lucene.Document.Field f in indexableFields)
         {
             BytesRef br = f.BinaryValue();
+            if (!(br.length == 7 * ShapeField.BYTES))
+                throw new InvalidOperationException();
             Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.BYTES);
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(scratch, t);

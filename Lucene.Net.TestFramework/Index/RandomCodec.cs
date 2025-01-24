@@ -135,6 +135,9 @@ public class RandomCodec : AssertingCodec
         {
             codec = formats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % formats.Count];
             previousMappings.Put(name, codec);
+            // Safety:
+            if (!(previousMappings.Count < 10000))
+                throw new InvalidOperationException("test went insane");
         }
 
         return codec;
@@ -147,6 +150,9 @@ public class RandomCodec : AssertingCodec
         {
             codec = dvFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % dvFormats.Count];
             previousDVMappings.Put(name, codec);
+            // Safety:
+            if (!(previousDVMappings.Count < 10000))
+                throw new InvalidOperationException("test went insane");
         }
 
         return codec;

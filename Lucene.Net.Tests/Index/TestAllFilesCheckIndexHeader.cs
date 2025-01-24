@@ -91,6 +91,8 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
             dirCopy.SetCheckIndexOnClose(false);
             long victimLength = dir.FileLength(victim);
             int wrongBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
+            if (!(victimLength > 0))
+                throw new InvalidOperationException();
             if (VERBOSE)
             {
                 System.@out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);

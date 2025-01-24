@@ -116,6 +116,8 @@ public abstract class MultiLevelSkipListWriter
     /// <exception cref = "IOException">If an I/O error occurs</exception>
     public virtual void BufferSkip(int df)
     {
+        if (!(df % skipInterval == 0))
+            throw new InvalidOperationException();
         int numLevels = 1;
         // catch that case
         if (df % windowLength == 0)

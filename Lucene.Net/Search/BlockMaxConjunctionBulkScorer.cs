@@ -150,6 +150,8 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                     }
                 }
 
+                if (!(lead2.DocID() == doc))
+                    throw new InvalidOperationException();
                 if (hasMinCompetitiveScore)
                 {
                     currentScore += scorer2.Score();
@@ -175,6 +177,8 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                         }
                     }
 
+                    if (!(iterators[i].DocID() == doc))
+                        throw new InvalidOperationException();
                     if (hasMinCompetitiveScore)
                     {
                         currentScore += scorers[i].Score();

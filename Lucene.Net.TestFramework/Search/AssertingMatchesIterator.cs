@@ -38,6 +38,8 @@ internal class AssertingMatchesIterator : MatchesIterator
 
     public virtual bool Next()
     {
+        if (!(state != State.EXHAUSTED))
+            throw new InvalidOperationException(state);
         bool more = @in.Next();
         if (more == false)
         {
@@ -53,31 +55,43 @@ internal class AssertingMatchesIterator : MatchesIterator
 
     public virtual int StartPosition()
     {
+        if (!(state == State.ITERATING))
+            throw new InvalidOperationException(state);
         return @in.StartPosition();
     }
 
     public virtual int EndPosition()
     {
+        if (!(state == State.ITERATING))
+            throw new InvalidOperationException(state);
         return @in.EndPosition();
     }
 
     public virtual int StartOffset()
     {
+        if (!(state == State.ITERATING))
+            throw new InvalidOperationException(state);
         return @in.StartOffset();
     }
 
     public virtual int EndOffset()
     {
+        if (!(state == State.ITERATING))
+            throw new InvalidOperationException(state);
         return @in.EndOffset();
     }
 
     public virtual MatchesIterator GetSubMatches()
     {
+        if (!(state == State.ITERATING))
+            throw new InvalidOperationException(state);
         return @in.GetSubMatches();
     }
 
     public virtual Query GetQuery()
     {
+        if (!(state == State.ITERATING))
+            throw new InvalidOperationException(state);
         return @in.GetQuery();
     }
 }

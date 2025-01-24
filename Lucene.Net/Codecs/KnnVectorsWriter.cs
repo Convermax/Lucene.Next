@@ -85,6 +85,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         for (int i = 0; i < mergeState.fieldInfos.Length; i++)
         {
             KnnVectorsReader reader = mergeState.knnVectorsReaders[i];
+            if (!(reader != null || mergeState.fieldInfos[i].HasVectorValues() == false))
+                throw new InvalidOperationException();
             if (reader != null)
             {
                 reader.CheckIntegrity();
@@ -122,6 +124,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         {
             this.values = values;
             this.iterator = values.GetEnumerator();
+            if (!(iterator.DocID() == -1))
+                throw new InvalidOperationException();
         }
 
         public override int NextDoc()
@@ -143,6 +147,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         {
             this.values = values;
             iterator = values.GetEnumerator();
+            if (!(iterator.DocID() == -1))
+                throw new InvalidOperationException();
         }
 
         public override int NextDoc()
@@ -170,6 +176,12 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         //       maybe we can do a further refactoring
         Objects.RequireNonNull(oldDocIds);
         Objects.RequireNonNull(sortMap);
+        if (!((old2NewOrd != null || new2OldOrd != null || newDocsWithField != null)))
+            throw new InvalidOperationException();
+        if (!((old2NewOrd == null || old2NewOrd.Length == oldDocIds.Cardinality())))
+            throw new InvalidOperationException();
+        if (!((new2OldOrd == null || new2OldOrd.Length == oldDocIds.Cardinality())))
+            throw new InvalidOperationException();
         IntIntHashMap newIdToOldOrd = new IntIntHashMap();
         DocIdSetIterator iterator = oldDocIds.GetEnumerator();
         int[] newDocIds = new int[oldDocIds.Cardinality()];
@@ -217,6 +229,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
         private static void ValidateFieldEncoding(FieldInfo fieldInfo, VectorEncoding expected)
         {
+            if (!(fieldInfo != null && fieldInfo.HasVectorValues()))
+                throw new InvalidOperationException();
             VectorEncoding fieldEncoding = fieldInfo.GetVectorEncoding();
             if (fieldEncoding != expected)
             {

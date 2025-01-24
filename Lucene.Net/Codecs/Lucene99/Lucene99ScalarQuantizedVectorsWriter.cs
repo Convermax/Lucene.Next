@@ -212,6 +212,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         meta.WriteInt(count);
         if (count > 0)
         {
+            if (!(Float.IsFinite(lowerQuantile) && Float.IsFinite(upperQuantile)))
+                throw new InvalidOperationException();
             if (version >= Lucene99ScalarQuantizedVectorsFormat.VERSION_ADD_BITS)
             {
                 meta.WriteInt(confidenceInterval == null ? -1 : Float.FloatToIntBits(confidenceInterval));
@@ -220,6 +222,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             }
             else
             {
+                if (!(confidenceInterval == null || confidenceInterval != DYNAMIC_CONFIDENCE_INTERVAL))
+                    throw new InvalidOperationException();
                 meta.WriteInt(Float.FloatToIntBits(confidenceInterval == null ? CalculateDefaultConfidenceInterval(field.GetVectorDimension()) : confidenceInterval));
             }
 
@@ -237,6 +241,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         byte[] compressedVector = fieldData.compress ? OffHeapQuantizedByteVectorValues.CompressedArray(fieldData.fieldInfo.GetVectorDimension(), bits) : null;
         ByteBuffer offsetBuffer = ByteBuffer.Allocate(sizeof(float)).Order(ByteOrder.LITTLE_ENDIAN);
         float[] copy = fieldData.normalize ? new float[fieldData.fieldInfo.GetVectorDimension()] : null;
+        if (!(fieldData.GetVectors().IsEmpty() || scalarQuantizer != null))
+            throw new InvalidOperationException();
         foreach (float[] v in fieldData.GetVectors())
         {
             if (fieldData.normalize)
@@ -350,6 +356,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     internal static ScalarQuantizer MergeQuantiles(IList<ScalarQuantizer> quantizationStates, IntArrayList segmentSizes, byte bits)
     {
+        if (!(quantizationStates.Count() == segmentSizes.Count()))
+            throw new InvalidOperationException();
         if (quantizationStates.IsEmpty())
         {
             return null;
@@ -443,6 +451,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
     public static ScalarQuantizer MergeAndRecalculateQuantiles(MergeState mergeState, FieldInfo fieldInfo, float confidenceInterval, byte bits)
     {
+        if (!(fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32)))
+            throw new InvalidOperationException();
         IList<ScalarQuantizer> quantizationStates = new List(mergeState.liveDocs.Length);
         IntArrayList segmentSizes = new IntArrayList(mergeState.liveDocs.Length);
         for (int i = 0; i < mergeState.liveDocs.Length; i++)
@@ -522,6 +532,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         {
             // write vector
             byte[] binaryValue = quantizedByteVectorValues.VectorValue(iter.Index());
+            if (!(binaryValue.Length == quantizedByteVectorValues.Dimension()))
+                throw new InvalidOperationException("dim=" + quantizedByteVectorValues.Dimension() + " len=" + binaryValue.Length);
             if (compressedVector != null)
             {
                 OffHeapQuantizedByteVectorValues.CompressBytes(binaryValue, compressedVector);
@@ -578,11 +590,15 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 return;
             }
 
+            if (!(flatFieldVectorsWriter.IsFinished()))
+                throw new InvalidOperationException();
             finished = true;
         }
 
         internal virtual ScalarQuantizer CreateQuantizer()
         {
+            if (!(flatFieldVectorsWriter.IsFinished()))
+                throw new InvalidOperationException();
             IList<float[]> floatVectors = flatFieldVectorsWriter.GetVectors();
             if (floatVectors.Count == 0)
             {
@@ -673,6 +689,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         {
             this.values = values;
             iterator = values.GetEnumerator();
+            if (!(iterator.DocID() == -1))
+                throw new InvalidOperationException();
         }
 
         public override int NextDoc()
@@ -693,12 +711,16 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     {
         public static MergedQuantizedVectorValues MergeQuantizedByteVectorValues(FieldInfo fieldInfo, MergeState mergeState, ScalarQuantizer scalarQuantizer)
         {
+            if (!(fieldInfo != null && fieldInfo.HasVectorValues()))
+                throw new InvalidOperationException();
             IList<QuantizedByteVectorValueSub> subs = new List();
             for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
             {
                 if (HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
                 {
                     QuantizedVectorsReader reader = GetQuantizedKnnVectorsReader(mergeState.knnVectorsReaders[i], fieldInfo.name);
+                    if (!(scalarQuantizer != null))
+                        throw new InvalidOperationException();
                     QuantizedByteVectorValueSub sub;
                     // Or we have never been quantized.
                     if (reader == null || reader.GetQuantizationState(fieldInfo.name) == null || scalarQuantizer.GetBits() <= 4 || ShouldRequantize(reader.GetQuantizationState(fieldInfo.name), scalarQuantizer))

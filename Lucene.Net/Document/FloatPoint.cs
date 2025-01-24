@@ -95,6 +95,8 @@ public sealed class FloatPoint : Org.Apache.Lucene.Document.Field
         }
 
         BytesRef bytes = (BytesRef)(fieldsData);
+        if (!(bytes.length == sizeof(float)))
+            throw new InvalidOperationException();
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -262,6 +264,8 @@ public sealed class FloatPoint : Org.Apache.Lucene.Document.Field
     {
         protected override string ToString(byte[] value)
         {
+            if (!(value.Length == sizeof(float)))
+                throw new InvalidOperationException();
             return Float.ToString(DecodeDimension(value, 0));
         }
     }

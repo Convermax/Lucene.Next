@@ -47,6 +47,8 @@ public sealed class LeafSimScorer
         if (norms != null)
         {
             bool found = norms.AdvanceExact(doc);
+            if (!(found))
+                throw new InvalidOperationException();
             return norms.LongValue();
         }
         else

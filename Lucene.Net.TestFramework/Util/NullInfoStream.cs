@@ -24,10 +24,16 @@ public class NullInfoStream : InfoStream
 {
     public override void Message(string component, string message)
     {
+        if (!(component != null))
+            throw new InvalidOperationException();
+        if (!(message != null))
+            throw new InvalidOperationException();
     }
 
     public override bool IsEnabled(string component)
     {
+        if (!(component != null))
+            throw new InvalidOperationException();
         // to actually enable logging, we just ignore on message()
         return true;
     }

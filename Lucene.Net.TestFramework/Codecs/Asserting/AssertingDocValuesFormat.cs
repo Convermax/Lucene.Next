@@ -35,12 +35,18 @@ public class AssertingDocValuesFormat : DocValuesFormat
     public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
     {
         DocValuesConsumer consumer = @in.FieldsConsumer(state);
+        if (!(consumer != null))
+            throw new InvalidOperationException();
         return new AssertingDocValuesConsumer(consumer, state.segmentInfo.MaxDoc());
     }
 
     public override DocValuesProducer FieldsProducer(SegmentReadState state)
     {
+        if (!(state.fieldInfos.HasDocValues()))
+            throw new InvalidOperationException();
         DocValuesProducer producer = @in.FieldsProducer(state);
+        if (!(producer != null))
+            throw new InvalidOperationException();
         return new AssertingDocValuesProducer(producer, state.fieldInfos, state.segmentInfo.MaxDoc(), false);
     }
 
@@ -61,6 +67,10 @@ public class AssertingDocValuesFormat : DocValuesFormat
             int lastDocID = -1;
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
+                if (!(docID >= 0 && docID < maxDoc))
+                    throw new InvalidOperationException();
+                if (!(docID > lastDocID))
+                    throw new InvalidOperationException();
                 lastDocID = docID;
                 values.LongValue();
             }
@@ -75,8 +85,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
             int lastDocID = -1;
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
+                if (!(docID >= 0 && docID < maxDoc))
+                    throw new InvalidOperationException();
+                if (!(docID > lastDocID))
+                    throw new InvalidOperationException();
                 lastDocID = docID;
                 BytesRef value = values.BinaryValue();
+                if (!(value.IsValid()))
+                    throw new InvalidOperationException();
             }
 
             @in.AddBinaryField(field, valuesProducer);
@@ -86,12 +102,20 @@ public class AssertingDocValuesFormat : DocValuesFormat
         {
             SortedDocValues values = valuesProducer.GetSorted(field);
             int valueCount = values.GetValueCount();
+            if (!(valueCount <= maxDoc))
+                throw new InvalidOperationException();
             BytesRef lastValue = null;
             for (int ord = 0; ord < valueCount; ord++)
             {
                 BytesRef b = values.LookupOrd(ord);
+                if (!(b != null))
+                    throw new InvalidOperationException();
+                if (!(b.IsValid()))
+                    throw new InvalidOperationException();
                 if (ord > 0)
                 {
+                    if (!(b.CompareTo(lastValue) > 0))
+                        throw new InvalidOperationException();
                 }
 
                 lastValue = BytesRef.DeepCopyOf(b);
@@ -102,11 +126,19 @@ public class AssertingDocValuesFormat : DocValuesFormat
             int lastDocID = -1;
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
+                if (!(docID >= 0 && docID < maxDoc))
+                    throw new InvalidOperationException();
+                if (!(docID > lastDocID))
+                    throw new InvalidOperationException();
                 lastDocID = docID;
                 int ord = values.OrdValue();
+                if (!(ord >= 0 && ord < valueCount))
+                    throw new InvalidOperationException();
                 seenOrds.Set(ord);
             }
 
+            if (!(seenOrds.Cardinality() == valueCount))
+                throw new InvalidOperationException();
             @in.AddSortedField(field, valuesProducer);
         }
 
@@ -122,12 +154,18 @@ public class AssertingDocValuesFormat : DocValuesFormat
                     break;
                 }
 
+                if (!(values.DocID() > lastDocID))
+                    throw new InvalidOperationException();
                 lastDocID = values.DocID();
                 int count = values.DocValueCount();
+                if (!(count > 0))
+                    throw new InvalidOperationException();
                 long previous = long.MinValue;
                 for (int i = 0; i < count; i++)
                 {
                     long nextValue = values.NextValue();
+                    if (!(nextValue >= previous))
+                        throw new InvalidOperationException();
                     previous = nextValue;
                 }
             }
@@ -143,8 +181,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
             for (long i = 0; i < valueCount; i++)
             {
                 BytesRef b = values.LookupOrd(i);
+                if (!(b != null))
+                    throw new InvalidOperationException();
+                if (!(b.IsValid()))
+                    throw new InvalidOperationException();
                 if (i > 0)
                 {
+                    if (!(b.CompareTo(lastValue) > 0))
+                        throw new InvalidOperationException();
                 }
 
                 lastValue = BytesRef.DeepCopyOf(b);
@@ -163,11 +207,17 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 for (int i = 0; i < values.DocValueCount(); i++)
                 {
                     long ord = values.NextOrd();
+                    if (!(ord >= 0 && ord < valueCount))
+                        throw new InvalidOperationException("ord=" + ord + " is not in bounds 0 .." + (valueCount - 1));
+                    if (!(ord > lastOrd))
+                        throw new InvalidOperationException("ord=" + ord + ",lastOrd=" + lastOrd);
                     seenOrds.Set(ord);
                     lastOrd = ord;
                 }
             }
 
+            if (!(seenOrds.Cardinality() == valueCount))
+                throw new InvalidOperationException();
             @in.AddSortedSetField(field, valuesProducer);
         }
 
@@ -193,66 +243,105 @@ public class AssertingDocValuesFormat : DocValuesFormat
             this.maxDoc = maxDoc;
             this.merging = merging;
             this.creationThread = Thread.CurrentThread();
+            // do a few simple checks on init
+            if (!(ToString() != null))
+                throw new InvalidOperationException();
         }
 
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
+            if (!(fieldInfos.FieldInfo(field.name).number == field.number))
+                throw new InvalidOperationException();
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
+            if (!(field.GetDocValuesType() == DocValuesType.NUMERIC))
+                throw new InvalidOperationException();
             NumericDocValues values = @in.GetNumeric(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
+            if (!(fieldInfos.FieldInfo(field.name).number == field.number))
+                throw new InvalidOperationException();
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
+            if (!(field.GetDocValuesType() == DocValuesType.BINARY))
+                throw new InvalidOperationException();
             BinaryDocValues values = @in.GetBinary(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
             return new AssertingLeafReader.AssertingBinaryDocValues(values, maxDoc);
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
+            if (!(fieldInfos.FieldInfo(field.name).number == field.number))
+                throw new InvalidOperationException();
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
+            if (!(field.GetDocValuesType() == DocValuesType.SORTED))
+                throw new InvalidOperationException();
             SortedDocValues values = @in.GetSorted(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
             return new AssertingLeafReader.AssertingSortedDocValues(values, maxDoc);
         }
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
+            if (!(fieldInfos.FieldInfo(field.name).number == field.number))
+                throw new InvalidOperationException();
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
+            if (!(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
+                throw new InvalidOperationException();
             SortedNumericDocValues values = @in.GetSortedNumeric(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
             return AssertingLeafReader.AssertingSortedNumericDocValues.Create(values, maxDoc);
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
+            if (!(fieldInfos.FieldInfo(field.name).number == field.number))
+                throw new InvalidOperationException();
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
+            if (!(field.GetDocValuesType() == DocValuesType.SORTED_SET))
+                throw new InvalidOperationException();
             SortedSetDocValues values = @in.GetSortedSet(field);
+            if (!(values != null))
+                throw new InvalidOperationException();
             return AssertingLeafReader.AssertingSortedSetDocValues.Create(values, maxDoc);
         }
 
         public override DocValuesSkipper GetSkipper(FieldInfo field)
         {
+            if (!(fieldInfos.FieldInfo(field.name).number == field.number))
+                throw new InvalidOperationException();
+            if (!(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
+                throw new InvalidOperationException();
             DocValuesSkipper skipper = @in.GetSkipper(field);
+            if (!(skipper != null))
+                throw new InvalidOperationException();
             return new AssertingLeafReader.AssertingDocValuesSkipper(skipper);
         }
 

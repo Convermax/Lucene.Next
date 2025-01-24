@@ -45,6 +45,8 @@ public class BlockTermState : OrdTermState
 
     public override void CopyFrom(TermState _other)
     {
+        if (!(_other is BlockTermState))
+            throw new InvalidOperationException("can not copy from " + _other.GetType().GetName());
         BlockTermState other = (BlockTermState)(_other);
         base.CopyFrom(_other);
         docFreq = other.docFreq;

@@ -65,6 +65,8 @@ public abstract class RunAutomaton : Accountable
             for (int c = 0; c < points.Length; c++)
             {
                 int dest = a.Next(transition, points[c]);
+                if (!(dest == -1 || dest < size))
+                    throw new InvalidOperationException();
                 transitions[n * points.Length + c] = dest;
             }
         }
@@ -183,6 +185,8 @@ public abstract class RunAutomaton : Accountable
     /// </summary>
     public int Step(int state, int c)
     {
+        if (!(c < alphabetSize))
+            throw new InvalidOperationException();
         if (c >= classmap.Length)
         {
             return transitions[state * points.Length + GetCharClass(c)];

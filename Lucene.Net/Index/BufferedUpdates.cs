@@ -315,6 +315,8 @@ internal class BufferedUpdates : Accountable
 
         private bool Put(BytesRef key, int value)
         {
+            if (!(value >= 0))
+                throw new InvalidOperationException();
             int e = bytesRefHash.Add(key);
             if (e < 0)
             {

@@ -132,6 +132,8 @@ public abstract class PointInSetQuery : Query, Accountable
                     // Computing the cost may be expensive, so only do it if necessary
                     DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
                     cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints, result));
+                    if (!(cost >= 0))
+                        throw new InvalidOperationException();
                 }
 
                 return cost;
@@ -186,6 +188,9 @@ public abstract class PointInSetQuery : Query, Accountable
                         visitor.SetPoint(point);
                         cost += values.EstimateDocCount(visitor);
                     }
+
+                    if (!(cost >= 0))
+                        throw new InvalidOperationException();
                 }
 
                 return cost;
@@ -387,6 +392,9 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public virtual void SetPoint(BytesRef point)
         {
+            // we verified this up front in query's ctor:
+            if (!(point.length == pointBytes.Length))
+                throw new InvalidOperationException();
             Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
         }
 
@@ -407,6 +415,8 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public virtual void Visit(int docID, byte[] packedValue)
         {
+            if (!(packedValue.Length == pointBytes.Length))
+                throw new InvalidOperationException();
             if (Arrays.Equals(packedValue, pointBytes))
             {
                 // The point for this doc matches the point we are querying on
@@ -416,6 +426,8 @@ public abstract class PointInSetQuery : Query, Accountable
 
         public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
+            if (!(packedValue.Length == pointBytes.Length))
+                throw new InvalidOperationException();
             if (Arrays.Equals(packedValue, pointBytes))
             {
                 // The point for this set of docs matches the point we are querying on

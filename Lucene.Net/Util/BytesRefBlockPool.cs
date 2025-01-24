@@ -63,6 +63,9 @@ public class BytesRefBlockPool : Accountable
             term.length = ((short)(BitUtil.VH_BE_SHORT.Get(bytes, pos))) & 0x7FFF;
             term.offset = pos + 2;
         }
+
+        if (!(term.length >= 0))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -93,6 +96,8 @@ public class BytesRefBlockPool : Accountable
             // 1 byte to store length
             buffer[bufferUpto] = (byte)(length);
             byteBlockPool.byteUpto += length + 1;
+            if (!(length >= 0))
+                throw new InvalidOperationException("Length must be positive: " + length);
             Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 1, length);
         }
         else

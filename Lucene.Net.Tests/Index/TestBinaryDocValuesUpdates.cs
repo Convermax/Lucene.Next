@@ -36,6 +36,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         BytesRef term = bdv.BinaryValue();
         int idx = term.offset;
+        if (!(term.length > 0))
+            throw new InvalidOperationException();
         byte b = term.bytes[idx++];
         long value = b & 0x7F;
         for (int shift = 7; (b & 0x80) != 0; shift += 7)
@@ -519,6 +521,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 
     public virtual void TestDifferentDVFormatPerField()
     {
+        // test relies on separate instances of "same thing"
+        if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
+            throw new InvalidOperationException();
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
@@ -712,6 +717,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             if (cmp == 0)
             {
                 cmp = Integer.Compare(id, other.id);
+                if (!(cmp != 0))
+                    throw new InvalidOperationException();
             }
 
             return cmp;

@@ -53,6 +53,8 @@ public sealed class CompetitiveImpactAccumulator
     {
         DummyArrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
+        if (!(AssertConsistent()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -70,6 +72,9 @@ public sealed class CompetitiveImpactAccumulator
         {
             Add(new Org.Apache.Lucene.Index.Impact(freq, norm), otherFreqNormPairs);
         }
+
+        if (!(AssertConsistent()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -88,6 +93,9 @@ public sealed class CompetitiveImpactAccumulator
         {
             Add(entry, otherFreqNormPairs);
         }
+
+        if (!(AssertConsistent()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -100,6 +108,8 @@ public sealed class CompetitiveImpactAccumulator
         Array.Copy(otherMaxFreqs, 0, maxFreqs, 0, maxFreqs.Length);
         otherFreqNormPairs.Clear();
         otherFreqNormPairs.AddAll(acc.otherFreqNormPairs);
+        if (!(AssertConsistent()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -181,6 +191,12 @@ public sealed class CompetitiveImpactAccumulator
         long previousNorm = 0;
         foreach (Org.Apache.Lucene.Index.Impact impact in otherFreqNormPairs)
         {
+            if (!(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
+                throw new InvalidOperationException();
+            if (!(previousFreq < impact.freq))
+                throw new InvalidOperationException();
+            if (!(Long.CompareUnsigned(previousNorm, impact.norm) < 0))
+                throw new InvalidOperationException();
             previousFreq = impact.freq;
             previousNorm = impact.norm;
         }

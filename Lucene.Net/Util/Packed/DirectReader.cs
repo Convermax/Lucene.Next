@@ -101,6 +101,8 @@ public class DirectReader
         private long blockIndex = -1;
         public override long Get(long index)
         {
+            if (!(index < numValues))
+                throw new InvalidOperationException();
             long blockIndex = index >>> MERGE_BUFFER_SHIFT;
             if (this.blockIndex != blockIndex)
             {

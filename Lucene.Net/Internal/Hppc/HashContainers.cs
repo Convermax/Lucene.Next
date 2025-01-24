@@ -50,6 +50,8 @@ internal class HashContainers
 
     internal static int NextBufferSize(int arraySize, int elements, double loadFactor)
     {
+        if (!(CheckPowerOfTwo(arraySize)))
+            throw new InvalidOperationException();
         if (arraySize == MAX_HASH_ARRAY_LENGTH)
         {
             throw new BufferAllocationException("Maximum array size exceeded for this load factor (elements: %d, load factor: %f)", elements, loadFactor);
@@ -60,12 +62,19 @@ internal class HashContainers
 
     internal static int ExpandAtCount(int arraySize, double loadFactor)
     {
+        if (!(CheckPowerOfTwo(arraySize)))
+            throw new InvalidOperationException();
         // the lookup loop finds either the element or an empty slot).
         return Math.Min(arraySize - 1, (int)(Math.Ceil(arraySize * loadFactor)));
     }
 
     internal static bool CheckPowerOfTwo(int arraySize)
     {
+        // These are internals, we can just assert without retrying.
+        if (!(arraySize > 1))
+            throw new InvalidOperationException();
+        if (!(NextHighestPowerOfTwo(arraySize) == arraySize))
+            throw new InvalidOperationException();
         return true;
     }
 

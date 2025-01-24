@@ -193,6 +193,8 @@ public sealed class BinaryPoint : Org.Apache.Lucene.Document.Field
     {
         protected override string ToString(int dimension, byte[] value)
         {
+            if (!(value != null))
+                throw new InvalidOperationException();
             StringBuilder sb = new StringBuilder();
             sb.Append("binary(");
             for (int i = 0; i < value.Length; i++)

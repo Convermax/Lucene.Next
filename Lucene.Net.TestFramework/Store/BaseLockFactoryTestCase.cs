@@ -151,6 +151,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                         {
                             Fail();
                         }
+
+                        // stupid compiler
+                        if (!(@lock != null))
+                            throw new InvalidOperationException();
                     }
                 }
                 catch (System.IO.IOException ex)

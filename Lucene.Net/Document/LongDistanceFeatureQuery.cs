@@ -204,6 +204,8 @@ internal sealed class LongDistanceFeatureQuery : Query
                 previous = next;
             }
 
+            if (!(next < this.pclass.origin))
+                throw new InvalidOperationException();
             return next;
         }
 
@@ -279,12 +281,16 @@ internal sealed class LongDistanceFeatureQuery : Query
         /// </summary>
         private long ComputeMaxDistance(float minScore, long previousMaxDistance)
         {
+            if (!(Score(0) >= minScore))
+                throw new InvalidOperationException();
             if (Score(previousMaxDistance) >= minScore)
             {
                 // minScore did not decrease enough to require an update to the max distance
                 return previousMaxDistance;
             }
 
+            if (!(Score(previousMaxDistance) < minScore))
+                throw new InvalidOperationException();
             long min = 0, max = previousMaxDistance;
             // invariant: score(min) >= minScore && score(max) < minScore
             while (max - min > 1)
@@ -301,6 +307,10 @@ internal sealed class LongDistanceFeatureQuery : Query
                 }
             }
 
+            if (!(Score(min) >= minScore))
+                throw new InvalidOperationException();
+            if (!(min == long.MaxValue || Score(min + 1) < minScore))
+                throw new InvalidOperationException();
             return min;
         }
 

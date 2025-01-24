@@ -39,6 +39,8 @@ public sealed class PackedDataInput
     /// </summary>
     public long ReadLong(int bitsPerValue)
     {
+        if (!(bitsPerValue > 0 && bitsPerValue <= 64))
+            throw new InvalidOperationException(bitsPerValue);
         long r = 0;
         while (bitsPerValue > 0)
         {

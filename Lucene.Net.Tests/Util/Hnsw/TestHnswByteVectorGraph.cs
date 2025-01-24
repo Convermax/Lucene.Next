@@ -68,6 +68,8 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                 float v;
                 if (scaleSimple)
                 {
+                    if (!(FitsInByte(values[i][j])))
+                        throw new InvalidOperationException();
                     v = values[i][j];
                 }
                 else

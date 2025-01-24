@@ -58,6 +58,9 @@ public class FilterFileSystem : FileSystem
         {
             using (FileSystem d = @delegate)
             {
+                // avoid stupid compiler warning
+                if (!(d != null))
+                    throw new InvalidOperationException();
                 parent.OnClose();
             }
         }

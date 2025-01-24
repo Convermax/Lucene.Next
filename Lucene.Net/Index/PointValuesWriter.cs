@@ -127,6 +127,8 @@ internal class PointValuesWriter
             for (int i = 0; i < this.pclass.numPoints; i++)
             {
                 GetValue(i, scratch);
+                if (!(scratch.length == packedValue.Length))
+                    throw new InvalidOperationException();
                 Array.Copy(scratch.bytes, scratch.offset, packedValue, 0, this.pclass.packedBytesLength);
                 visitor.Visit(GetDocID(i), packedValue);
             }

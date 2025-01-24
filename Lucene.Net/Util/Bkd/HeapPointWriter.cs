@@ -56,12 +56,20 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     public PointValue GetPackedValueSlice(int index)
     {
+        if (!(index < nextWrite))
+            throw new InvalidOperationException("nextWrite=" + (nextWrite) + " vs index=" + index);
         pointValue.SetOffset(index * config.BytesPerDoc());
         return pointValue;
     }
 
     public void Append(byte[] packedValue, int docID)
     {
+        if (!(closed == false))
+            throw new InvalidOperationException("point writer is already closed");
+        if (!(packedValue.Length == config.PackedBytesLength()))
+            throw new InvalidOperationException("[packedValue] must have length [" + config.PackedBytesLength() + "] but was [" + packedValue.Length + "]");
+        if (!(nextWrite < size))
+            throw new InvalidOperationException("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
         int position = nextWrite * config.BytesPerDoc();
         Array.Copy(packedValue, 0, block, position, config.PackedBytesLength());
         BitUtil.VH_BE_INT.Set(block, position + config.PackedBytesLength(), docID);
@@ -70,7 +78,13 @@ public sealed class HeapPointWriter : PointWriter
 
     public void Append(PointValue pointValue)
     {
+        if (!(closed == false))
+            throw new InvalidOperationException("point writer is already closed");
+        if (!(nextWrite < size))
+            throw new InvalidOperationException("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
         BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
+        if (!(packedValueDocID.length == config.BytesPerDoc()))
+            throw new InvalidOperationException("[packedValue] must have length [" + (config.BytesPerDoc()) + "] but was [" + packedValueDocID.length + "]");
         int position = nextWrite * config.BytesPerDoc();
         Array.Copy(packedValueDocID.bytes, packedValueDocID.offset, block, position, config.BytesPerDoc());
         nextWrite++;
@@ -201,6 +215,12 @@ public sealed class HeapPointWriter : PointWriter
 
     public PointReader GetReader(long start, long length)
     {
+        if (!(closed))
+            throw new InvalidOperationException("point writer is still open and trying to get a reader");
+        if (!(start + length <= size))
+            throw new InvalidOperationException("start=" + start + " length=" + length + " docIDs.length=" + size);
+        if (!(start + length <= nextWrite))
+            throw new InvalidOperationException("start=" + start + " length=" + length + " nextWrite=" + nextWrite);
         return new HeapPointReader(this.GetPackedValueSlice(), (int)(start), Math.ToIntExact(start + length));
     }
 

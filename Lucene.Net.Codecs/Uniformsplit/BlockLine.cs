@@ -57,6 +57,8 @@ public class BlockLine : Accountable
     /// </summary>
     protected virtual BlockLine Reset(TermBytes termBytes, int termStateRelativeOffset)
     {
+        if (!(termState == null))
+            throw new InvalidOperationException();
         this.termBytes = termBytes;
         this.termStateRelativeOffset = termStateRelativeOffset;
         return this;
@@ -131,12 +133,16 @@ public class BlockLine : Accountable
         /// <param name = "termStatesOutput">The output pointing to the details region.</param>
         protected virtual void WriteLineTermState(Org.Apache.Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
+            if (!(line.termState != null))
+                throw new InvalidOperationException();
             encoder.WriteTermState(termStatesOutput, fieldInfo, line.termState);
         }
 
         protected virtual void WriteIncrementallyEncodedTerm(TermBytes termBytes, TermBytes previousTermBytes, bool isIncrementalEncodingSeed, Org.Apache.Lucene.Store.DataOutput blockOutput)
         {
             BytesRef term = termBytes.GetTerm();
+            if (!(term.offset == 0))
+                throw new InvalidOperationException();
             if (isIncrementalEncodingSeed)
             {
                 // Mdp length is always 1 for an incremental encoding seed.
@@ -152,14 +158,24 @@ public class BlockLine : Accountable
                 return;
             }
 
+            if (!(previousTermBytes != null))
+                throw new InvalidOperationException();
+            if (!(termBytes.GetMdpLength() >= 1))
+                throw new InvalidOperationException();
             int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
+            if (!(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
+                throw new InvalidOperationException();
             long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1);
+            if (!(mdpAndSuffixLengths != 0))
+                throw new InvalidOperationException();
             blockOutput.WriteVLong(mdpAndSuffixLengths);
             blockOutput.WriteBytes(term.bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
         }
 
         protected virtual TermBytes ReadIncrementallyEncodedTerm(Org.Apache.Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
         {
+            if (!(currentTerm.offset == 0))
+                throw new InvalidOperationException();
             int mdpLength;
             if (isIncrementalEncodingSeed)
             {
@@ -182,6 +198,10 @@ public class BlockLine : Accountable
                     mdpLength = (int)((mdpAndSuffixLengths & ((1 << numMdpBits) - 1))) + 1;
                     // Get remaining left bits.
                     int suffixLength = (int)((mdpAndSuffixLengths >>> numMdpBits));
+                    if (!(mdpLength >= 1))
+                        throw new InvalidOperationException();
+                    if (!(suffixLength >= 1))
+                        throw new InvalidOperationException();
                     ReadBytes(blockInput, currentTerm, mdpLength - 1, suffixLength);
                 }
             }
@@ -195,6 +215,8 @@ public class BlockLine : Accountable
         /// </summary>
         protected virtual void ReadBytes(Org.Apache.Lucene.Store.DataInput input, BytesRef bytes, int offset, int length)
         {
+            if (!(bytes.offset == 0))
+                throw new InvalidOperationException();
             bytes.length = offset + length;
             bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length);
             input.ReadBytes(bytes.bytes, offset, length);

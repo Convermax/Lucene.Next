@@ -107,6 +107,8 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     protected override IndexSearcher RefreshIfNeeded(IndexSearcher referenceToRefresh)
     {
         IndexReader r = referenceToRefresh.GetIndexReader();
+        if (!(r is Org.Apache.Lucene.Index.DirectoryReader))
+            throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
         IndexReader newReader = DirectoryReader.OpenIfChanged((Org.Apache.Lucene.Index.DirectoryReader)(r));
         if (newReader == null)
         {
@@ -139,6 +141,8 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         try
         {
             IndexReader r = searcher.GetIndexReader();
+            if (!(r is Org.Apache.Lucene.Index.DirectoryReader))
+                throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
             return ((Org.Apache.Lucene.Index.DirectoryReader)(r)).IsCurrent();
         }
         finally

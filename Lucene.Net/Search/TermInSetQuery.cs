@@ -203,7 +203,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         return Collections.EmptyList();
     }
 
-    protected override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected virtual override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return new SetEnum(terms.GetEnumerator());
     }
@@ -267,10 +267,5 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         }
 
         private readonly TermInSetQuery pclass;
-    }
-
-    public override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Org.Apache.Lucene.Index.Terms terms, Org.Apache.Lucene.Util.AttributeSource atts)
-    {
-        throw new NotImplementedException();
     }
 }

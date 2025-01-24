@@ -60,6 +60,8 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
         this.chars = chars;
         this.offset = offset;
         this.length = length;
+        if (!(IsValid()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>

@@ -237,6 +237,8 @@ public sealed class BytesRefArray : SortableBytesRefArray
     {
         int size = Size();
         int[] indices = sortState == null ? null : sortState.indices;
+        if (!(indices == null || indices.Length == size))
+            throw new InvalidOperationException(indices.Length + " != " + size);
         BytesRefBuilder spare = new BytesRefBuilder();
         BytesRef result = new BytesRef();
         return new AnonymousIndexedBytesRefIterator(size, indices, spare, result);

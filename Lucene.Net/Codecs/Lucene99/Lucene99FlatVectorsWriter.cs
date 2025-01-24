@@ -273,6 +273,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             // write vector
             byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
+            if (!(binaryValue.Length == byteVectorValues.Dimension() * VectorEncoding.BYTE.byteSize))
+                throw new InvalidOperationException();
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
         }
@@ -359,6 +361,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
+            if (!(docID > lastDocID))
+                throw new InvalidOperationException();
             T copy = CopyValue(vectorValue);
             docsWithField.Add(docID);
             vectors.Add(copy);

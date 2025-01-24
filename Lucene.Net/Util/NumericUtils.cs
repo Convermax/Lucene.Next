@@ -227,6 +227,8 @@ public sealed class NumericUtils
         // Flip the sign bit so negative bigints sort before positive bigints:
         fullBigIntBytes[0] ^= 0x80;
         Array.Copy(fullBigIntBytes, 0, result, offset, bigIntSize);
+        if (!(SortableBytesToBigInt(result, offset, bigIntSize).Equals(bigInt)))
+            throw new InvalidOperationException("bigInt=" + bigInt + " converted=" + SortableBytesToBigInt(result, offset, bigIntSize));
     }
 
     /// <summary>

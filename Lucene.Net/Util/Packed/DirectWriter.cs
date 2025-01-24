@@ -40,6 +40,8 @@ public sealed class DirectWriter
         int memoryBudgetInBits = Math.MultiplyExact((sizeof(byte) * 8), PackedInts.DEFAULT_BUFFER_SIZE);
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
+        if (!(bufferSize > 0))
+            throw new InvalidOperationException();
         // Round to the next multiple of 64
         bufferSize = Math.ToIntExact(bufferSize + 63) & 0xFFFFFFC0;
         nextValues = new long[bufferSize];
@@ -52,6 +54,10 @@ public sealed class DirectWriter
     /// </summary>
     public void Add(long l)
     {
+        if (!(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
+            throw new InvalidOperationException(bitsPerValue);
+        if (!(!finished))
+            throw new InvalidOperationException();
         if (count >= numValues)
         {
             throw new System.IO.EndOfStreamException("Writing past end of stream");
@@ -154,6 +160,8 @@ public sealed class DirectWriter
             throw new InvalidOperationException("Wrong number of values added, expected: " + numValues + ", got: " + count);
         }
 
+        if (!(!finished))
+            throw new InvalidOperationException();
         Flush();
         // 32 - 20 = 12 bits of padding
         int paddingBitsNeeded;
@@ -174,7 +182,11 @@ public sealed class DirectWriter
             paddingBitsNeeded = 0;
         }
 
+        if (!(paddingBitsNeeded >= 0))
+            throw new InvalidOperationException();
         int paddingBytesNeeded = (paddingBitsNeeded + (sizeof(byte) * 8) - 1) / (sizeof(byte) * 8);
+        if (!(paddingBytesNeeded <= 3))
+            throw new InvalidOperationException();
         for (int i = 0; i < paddingBytesNeeded; i++)
         {
             output.WriteByte((byte)(0));

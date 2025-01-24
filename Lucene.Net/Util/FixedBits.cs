@@ -31,6 +31,8 @@ internal sealed class FixedBits : Bits
 
     public bool Get(int index)
     {
+        if (!(index >= 0 && index < length))
+            throw new InvalidOperationException("index=" + index + ", numBits=" + length);
         // div 64
         int i = index >> 6;
         // array-index-out-of-bounds-exception, removing the need for an explicit check.

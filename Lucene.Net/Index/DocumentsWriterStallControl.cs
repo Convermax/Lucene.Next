@@ -89,11 +89,19 @@ internal sealed class DocumentsWriterStallControl
     private void IncWaiters()
     {
         numWaiting++;
+        if (!(waiting.Put(Thread.CurrentThread(), true) == null))
+            throw new InvalidOperationException();
+        if (!(numWaiting > 0))
+            throw new InvalidOperationException();
     }
 
     private void DecrWaiters()
     {
         numWaiting--;
+        if (!(waiting.Remove(Thread.CurrentThread()) != null))
+            throw new InvalidOperationException();
+        if (!(numWaiting >= 0))
+            throw new InvalidOperationException();
     }
 
     internal bool HasBlocked()

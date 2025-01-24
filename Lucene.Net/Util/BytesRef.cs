@@ -52,6 +52,8 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
         this.bytes = bytes;
         this.offset = offset;
         this.length = length;
+        if (!(IsValid()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>

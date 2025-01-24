@@ -209,12 +209,19 @@ public class IntersectBlockReader : BlockReader
             {
                 return null;
             }
+
+            if (!(numMatchedBytes == 0))
+                throw new InvalidOperationException();
+            if (!(numConsecutivelyRejectedTerms == 0))
+                throw new InvalidOperationException();
         }
 
         while (true)
         {
             TermBytes lineTermBytes = blockLine.GetTermBytes();
             BytesRef lineTerm = lineTermBytes.GetTerm();
+            if (!(lineTerm.offset == 0))
+                throw new InvalidOperationException();
             if (states.Length <= lineTerm.length)
             {
                 states = ArrayUtil.GrowExact(states, ArrayUtil.Oversize(lineTerm.length + 1, sizeof(byte)));
@@ -232,12 +239,17 @@ public class IntersectBlockReader : BlockReader
                     {
                         if (byteRunnable.IsAccept(state))
                         {
+                            // return the term.
+                            if (!(byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
+                                throw new InvalidOperationException();
                             numMatchedBytes = index;
                             if (numConsecutivelyRejectedTerms > 0)
                             {
                                 numConsecutivelyRejectedTerms = 0;
                             }
 
+                            if (!(blockIteration == BlockIteration.NEXT))
+                                throw new InvalidOperationException();
                             return lineTerm;
                         }
 
@@ -256,6 +268,9 @@ public class IntersectBlockReader : BlockReader
                 }
             }
 
+            // Still record the reached automaton state to start the next term steps from there.
+            if (!(!byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
+                throw new InvalidOperationException();
             numMatchedBytes = index;
             // then determine whether it is worthwhile to jump to a block away.
             if (++numConsecutivelyRejectedTerms >= NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD && lineIndexInBlock < blockHeader.GetLinesCount() - 1 && !nextStringCalculator.IsLinearState(lineTerm))
@@ -282,6 +297,9 @@ public class IntersectBlockReader : BlockReader
             }
             else if (ReadLineInBlock() == null)
             {
+                // No more terms in the block. The iteration order is to open the very next block.
+                if (!(blockIteration == BlockIteration.NEXT))
+                    throw new InvalidOperationException();
                 return null;
             }
         }
@@ -296,6 +314,9 @@ public class IntersectBlockReader : BlockReader
         byte[] suffixBytes = commonSuffix.bytes;
         int suffixLength = commonSuffix.length;
         int offset = termLength - suffixLength;
+        // We already checked minTermLength.
+        if (!(offset >= 0))
+            throw new InvalidOperationException();
         for (int i = 0; i < suffixLength; i++)
         {
             if (termBytes[offset + i] != suffixBytes[i])
@@ -319,9 +340,13 @@ public class IntersectBlockReader : BlockReader
         switch (blockIteration)
         {
             case NEXT:
+                if (!(seekTerm == null))
+                    throw new InvalidOperationException();
                 blockStartFP = blockInput.GetFilePointer();
                 break;
             case SEEK:
+                if (!(seekTerm != null))
+                    throw new InvalidOperationException();
                 blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
                 if (IsBeyondLastTerm(seekTerm, blockStartFP))
                 {
@@ -424,6 +449,8 @@ public class IntersectBlockReader : BlockReader
             // System.out.println("ATE.nextSeekTerm term=" + term);
             if (term == null)
             {
+                if (!(seekBytesRef.Length() == 0))
+                    throw new InvalidOperationException();
                 // return the empty term, as it's valid
                 if (this.pclass.byteRunnable.IsAccept(0))
                 {
@@ -455,12 +482,16 @@ public class IntersectBlockReader : BlockReader
         /// </summary>
         protected virtual void SetLinear(int position)
         {
+            if (!(linear == false))
+                throw new InvalidOperationException();
             int state = 0;
             int maxInterval = 0xff;
             // System.out.println("setLinear pos=" + position + " seekbytesRef=" + seekBytesRef);
             for (int i = 0; i < position; i++)
             {
                 state = this.pclass.byteRunnable.Step(state, seekBytesRef.ByteAt(i) & 0xff);
+                if (!(state >= 0))
+                    throw new InvalidOperationException("state=" + state);
             }
 
             int numTransitions = this.pclass.transitionAccessor.GetNumTransitions(state);

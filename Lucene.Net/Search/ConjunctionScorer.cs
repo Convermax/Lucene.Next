@@ -30,6 +30,8 @@ internal class ConjunctionScorer : Scorer
     /// </summary>
     internal ConjunctionScorer(Collection<Scorer> required, Collection<Scorer> scorers)
     {
+        if (!(required.ContainsAll(scorers)))
+            throw new InvalidOperationException();
         this.disi = ConjunctionUtils.IntersectScorers(required);
         this.scorers = scorers.ToArray(new Scorer[scorers.Count]);
         this.required = required;

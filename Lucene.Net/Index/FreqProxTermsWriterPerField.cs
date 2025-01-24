@@ -85,6 +85,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             }
         }
 
+        if (!(postingsArray == freqProxPostingsArray))
+            throw new InvalidOperationException();
         freqProxPostingsArray.lastPositions[termID] = fieldState.position;
     }
 
@@ -92,6 +94,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     {
         int startOffset = offsetAccum + offsetAttribute.StartOffset();
         int endOffset = offsetAccum + offsetAttribute.EndOffset();
+        if (!(startOffset - freqProxPostingsArray.lastOffsets[termID] >= 0))
+            throw new InvalidOperationException();
         WriteVInt(1, startOffset - freqProxPostingsArray.lastOffsets[termID]);
         WriteVInt(1, endOffset - startOffset);
         freqProxPostingsArray.lastOffsets[termID] = startOffset;
@@ -104,6 +108,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         postings.lastDocIDs[termID] = docID;
         if (!hasFreq)
         {
+            if (!(postings.termFreqs == null))
+                throw new InvalidOperationException();
             postings.lastDocCodes[termID] = docID;
             fieldState.maxTermFrequency = Math.Max(1, fieldState.maxTermFrequency);
         }
@@ -121,6 +127,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             }
             else
             {
+                if (!(!hasOffsets))
+                    throw new InvalidOperationException();
             }
 
             fieldState.maxTermFrequency = Math.Max(postings.termFreqs[termID], fieldState.maxTermFrequency);
@@ -132,8 +140,12 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     internal override void AddTerm(int termID, int docID)
     {
         Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
+        if (!(!hasFreq || postings.termFreqs[termID] > 0))
+            throw new InvalidOperationException();
         if (!hasFreq)
         {
+            if (!(postings.termFreqs == null))
+                throw new InvalidOperationException();
             if (termFreqAtt != null && termFreqAtt.GetTermFrequency() != 1)
             {
                 throw new InvalidOperationException("field \"" + GetFieldName() + "\": must index term freq while using custom TermFrequencyAttribute");
@@ -141,6 +153,9 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
             if (docID != postings.lastDocIDs[termID])
             {
+                // New document; now encode docCode for previous doc:
+                if (!(docID > postings.lastDocIDs[termID]))
+                    throw new InvalidOperationException();
                 WriteVInt(0, postings.lastDocCodes[termID]);
                 postings.lastDocCodes[termID] = docID - postings.lastDocIDs[termID];
                 postings.lastDocIDs[termID] = docID;
@@ -149,6 +164,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         }
         else if (docID != postings.lastDocIDs[termID])
         {
+            if (!(docID > postings.lastDocIDs[termID]))
+                throw new InvalidOperationException("id: " + docID + " postings ID: " + postings.lastDocIDs[termID] + " termID: " + termID);
             // write it & lastDocCode
             if (1 == postings.termFreqs[termID])
             {
@@ -176,6 +193,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             }
             else
             {
+                if (!(!hasOffsets))
+                    throw new InvalidOperationException();
             }
 
             fieldState.uniqueTermCount++;
@@ -243,6 +262,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             }
             else
             {
+                if (!(!writeOffsets))
+                    throw new InvalidOperationException();
             }
         }
 
@@ -263,22 +284,30 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
         internal override void CopyTo(ParallelPostingsArray toArray, int numToCopy)
         {
+            if (!(toArray is Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray))
+                throw new InvalidOperationException();
             Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray to = (Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
             base.CopyTo(toArray, numToCopy);
             Array.Copy(lastDocIDs, 0, to.lastDocIDs, 0, numToCopy);
             Array.Copy(lastDocCodes, 0, to.lastDocCodes, 0, numToCopy);
             if (lastPositions != null)
             {
+                if (!(to.lastPositions != null))
+                    throw new InvalidOperationException();
                 Array.Copy(lastPositions, 0, to.lastPositions, 0, numToCopy);
             }
 
             if (lastOffsets != null)
             {
+                if (!(to.lastOffsets != null))
+                    throw new InvalidOperationException();
                 Array.Copy(lastOffsets, 0, to.lastOffsets, 0, numToCopy);
             }
 
             if (termFreqs != null)
             {
+                if (!(to.termFreqs != null))
+                    throw new InvalidOperationException();
                 Array.Copy(termFreqs, 0, to.termFreqs, 0, numToCopy);
             }
         }

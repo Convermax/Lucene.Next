@@ -114,6 +114,8 @@ internal sealed class NodeHash<T>
                 nodeAddress = GetFallback(nodeIn, hash);
                 if (nodeAddress != 0)
                 {
+                    if (!(lastFallbackHashSlot != -1 && lastFallbackNodeLength != -1))
+                        throw new InvalidOperationException();
                     // it was already in fallback -- promote to primary
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyFallbackNodeBytes(hashSlot, fallbackTable, lastFallbackHashSlot, lastFallbackNodeLength);
@@ -122,8 +124,14 @@ internal sealed class NodeHash<T>
                 {
                     // freeze & add
                     nodeAddress = fstCompiler.AddNode(nodeIn);
+                    // at 0:
+                    if (!(nodeAddress != FST.FINAL_END_NODE && nodeAddress != FST.NON_FINAL_END_NODE))
+                        throw new InvalidOperationException();
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.GetBytes(), fstCompiler.scratchBytes.GetPosition());
+                    // confirm frozen hash and unfrozen hash are the same
+                    if (!(primaryTable.Hash(nodeAddress, hashSlot) == hash))
+                        throw new InvalidOperationException("mismatch frozenHash=" + primaryTable.Hash(nodeAddress, hashSlot) + " vs hash=" + hash);
                 }
 
                 // computation is pessimistic
@@ -210,6 +218,8 @@ internal sealed class NodeHash<T>
             fstNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(lastNodeAddress), PackedInts.COMPACT);
             copiedNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
             mask = size - 1;
+            if (!((mask & size) == 0))
+                throw new InvalidOperationException("size must be a power-of-2; got size=" + size + " mask=" + mask);
             copiedNodes = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
         }
@@ -223,6 +233,8 @@ internal sealed class NodeHash<T>
         public virtual byte[] GetBytes(long hashSlot, int length)
         {
             long address = copiedNodeAddress[hashSlot];
+            if (!(address - length + 1 >= 0))
+                throw new InvalidOperationException();
             byte[] buf = new byte[length];
             copiedNodes.ReadBytes(address - length + 1, buf, 0, length);
             return buf;
@@ -245,6 +257,8 @@ internal sealed class NodeHash<T>
         /// <param name = "nodeAddress">the node address</param>
         public virtual void SetNodeAddress(long hashSlot, long nodeAddress)
         {
+            if (!(fstNodeAddress[hashSlot] == 0))
+                throw new InvalidOperationException();
             fstNodeAddress[hashSlot] = nodeAddress;
             count++;
         }
@@ -254,6 +268,8 @@ internal sealed class NodeHash<T>
         /// </summary>
         internal virtual void CopyNodeBytes(long hashSlot, byte[] bytes, int length)
         {
+            if (!(copiedNodeAddress[hashSlot] == 0))
+                throw new InvalidOperationException();
             copiedNodes.Append(bytes, 0, length);
             // this node in reverse
             copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
@@ -264,9 +280,13 @@ internal sealed class NodeHash<T>
         /// </summary>
         internal virtual void CopyFallbackNodeBytes(long hashSlot, PagedGrowableHash fallbackTable, long fallbackHashSlot, int nodeLength)
         {
+            if (!(copiedNodeAddress[hashSlot] == 0))
+                throw new InvalidOperationException();
             long fallbackAddress = fallbackTable.copiedNodeAddress[fallbackHashSlot];
             // start address
             long fallbackStartAddress = fallbackAddress - nodeLength + 1;
+            if (!(fallbackStartAddress >= 0))
+                throw new InvalidOperationException();
             copiedNodes.Append(fallbackTable.copiedNodes, fallbackStartAddress, nodeLength);
             // this node in reverse
             copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
@@ -349,6 +369,8 @@ internal sealed class NodeHash<T>
             // fail fast for a node with fixed length arcs
             if (this.pclass.scratchArc.BytesPerArc() != 0)
             {
+                if (!(node.numArcs > 0))
+                    throw new InvalidOperationException();
                 // sparse or dense
                 switch (this.pclass.scratchArc.NodeFlags())
                 {
@@ -411,6 +433,9 @@ internal sealed class NodeHash<T>
 
         private FST.BytesReader GetBytesReader(long nodeAddress, long hashSlot)
         {
+            // make sure the nodeAddress and hashSlot is consistent
+            if (!(fstNodeAddress[hashSlot] == nodeAddress))
+                throw new InvalidOperationException();
             long localAddress = copiedNodeAddress[hashSlot];
             bytesReader.SetPosDelta(nodeAddress - localAddress);
             return bytesReader;

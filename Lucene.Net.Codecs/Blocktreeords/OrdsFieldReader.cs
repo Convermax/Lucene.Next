@@ -42,6 +42,8 @@ internal sealed class OrdsFieldReader : Terms
     internal readonly FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
     internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
     {
+        if (!(numTerms > 0))
+            throw new InvalidOperationException();
         this.fieldInfo = fieldInfo;
         // DEBUG = BlockTreeTermsReader.DEBUG && fieldInfo.name.equals("id");
         this.parent = parent;

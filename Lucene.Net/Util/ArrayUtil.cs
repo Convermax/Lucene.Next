@@ -219,6 +219,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static T[] Grow<T>(T[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             int newLength = Oversize(minSize, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
@@ -244,6 +246,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static short[] Grow(short[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return GrowExact(array, Oversize(minSize, sizeof(short)));
@@ -276,6 +280,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static float[] Grow(float[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             float[] copy = new float[Oversize(minSize, sizeof(float))];
@@ -310,6 +316,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static double[] Grow(double[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return GrowExact(array, Oversize(minSize, sizeof(double)));
@@ -342,6 +350,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static int[] GrowInRange(int[] array, int minLength, int maxLength)
     {
+        if (!(minLength >= 0))
+            throw new InvalidOperationException("length must be positive (got " + minLength + "): likely integer overflow?");
         if (minLength > maxLength)
         {
             throw new ArgumentException("requested minimum array length " + minLength + " is larger than requested maximum array length " + maxLength);
@@ -371,6 +381,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static int[] GrowNoCopy(int[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return new int[Oversize(minSize, sizeof(int))];
@@ -403,6 +415,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static long[] Grow(long[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return GrowExact(array, Oversize(minSize, sizeof(long)));
@@ -417,6 +431,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static long[] GrowNoCopy(long[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return new long[Oversize(minSize, sizeof(long))];
@@ -449,6 +465,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static byte[] Grow(byte[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return GrowExact(array, Oversize(minSize, sizeof(byte)));
@@ -463,6 +481,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static byte[] GrowNoCopy(byte[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return new byte[Oversize(minSize, sizeof(byte))];
@@ -495,6 +515,8 @@ public sealed class ArrayUtil
     /// </summary>
     public static char[] Grow(char[] array, int minSize)
     {
+        if (!(minSize >= 0))
+            throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
             return GrowExact(array, Oversize(minSize, sizeof(char)));

@@ -382,6 +382,8 @@ public class SegmentCommitInfo
             throw new ArgumentException("invalid delCount=" + delCount + " (maxDoc=" + info.MaxDoc() + ")");
         }
 
+        if (!(softDelCount + delCount <= info.MaxDoc()))
+            throw new InvalidOperationException("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
         this.delCount = delCount;
     }
 
@@ -392,6 +394,8 @@ public class SegmentCommitInfo
             throw new ArgumentException("invalid softDelCount=" + softDelCount + " (maxDoc=" + info.MaxDoc() + ")");
         }
 
+        if (!(softDelCount + delCount <= info.MaxDoc()))
+            throw new InvalidOperationException("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
         this.softDelCount = softDelCount;
     }
 

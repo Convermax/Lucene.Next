@@ -259,6 +259,8 @@ public sealed class Version
         }
 
         encodedValue = major << 18 | minor << 10 | bugfix << 2 | prerelease;
+        if (!(EncodedIsValid()))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -287,6 +289,14 @@ public sealed class Version
     // Used only by assert:
     private bool EncodedIsValid()
     {
+        if (!(major == ((encodedValue >>> 18) & 0xFF)))
+            throw new InvalidOperationException();
+        if (!(minor == ((encodedValue >>> 10) & 0xFF)))
+            throw new InvalidOperationException();
+        if (!(bugfix == ((encodedValue >>> 2) & 0xFF)))
+            throw new InvalidOperationException();
+        if (!(prerelease == (encodedValue & 0x03)))
+            throw new InvalidOperationException();
         return true;
     }
 

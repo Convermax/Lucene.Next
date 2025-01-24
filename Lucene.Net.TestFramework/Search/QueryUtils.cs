@@ -503,6 +503,8 @@ public class QueryUtils
             }
 
             lastReader[0] = context.Reader();
+            if (!(readerContextArray[leafPtr].Reader() == context.Reader()))
+                throw new InvalidOperationException();
             this.scorer = null;
             lastDoc[0] = -1;
         }
@@ -658,6 +660,9 @@ public class QueryUtils
             }
             else if (bulkScorer == null)
             {
+                // ensure scorer is exhausted (it just didnt return null)
+                if (!(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS))
+                    throw new InvalidOperationException();
                 continue;
             }
 
@@ -673,6 +678,10 @@ public class QueryUtils
                 }
 
                 int next = bulkScorer.Score(new AnonymousLeafCollector(), null, min, max);
+                if (!(max <= next))
+                    throw new InvalidOperationException();
+                if (!(next <= scorer.DocID()))
+                    throw new InvalidOperationException();
                 upTo = max;
                 if (scorer.DocID() == DocIdSetIterator.NO_MORE_DOCS)
                 {
@@ -693,6 +702,10 @@ public class QueryUtils
 
         public void Collect(int doc)
         {
+            if (!(doc >= min))
+                throw new InvalidOperationException();
+            if (!(doc < max))
+                throw new InvalidOperationException();
             AssertEquals(scorer.DocID(), doc);
             AssertEquals(scorer.Score(), scorer2.Score(), 0.01F);
             iterator.NextDoc();
@@ -707,6 +720,9 @@ public class QueryUtils
 
         public void Collect(int doc)
         {
+            // no more matches
+            if (!(false))
+                throw new InvalidOperationException();
         }
     }
 

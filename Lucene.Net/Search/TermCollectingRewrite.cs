@@ -53,6 +53,8 @@ internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
             }
 
             Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
+            if (!(termsEnum != null))
+                throw new InvalidOperationException();
             if (termsEnum == TermsEnum.EMPTY)
                 continue;
             collector.SetReaderContext(topReaderContext, context);

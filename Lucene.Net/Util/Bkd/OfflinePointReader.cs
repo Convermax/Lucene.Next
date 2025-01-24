@@ -105,6 +105,8 @@ public sealed class OfflinePointReader : PointReader
             }
             catch (System.IO.EndOfStreamException eofe)
             {
+                if (!(countLeft == -1))
+                    throw new InvalidOperationException();
                 return false;
             }
         }

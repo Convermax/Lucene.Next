@@ -24,9 +24,14 @@ internal class Lev2TParametricDescription : Org.Apache.Lucene.Util.Automaton.Lev
 {
     internal override int Transition(int absState, int position, int vector)
     {
+        // null absState should never be passed in
+        if (!(absState != -1))
+            throw new InvalidOperationException();
         // decode absState -> state, offset
         int state = absState / (w + 1);
         int offset = absState % (w + 1);
+        if (!(offset >= 0))
+            throw new InvalidOperationException();
         if (position == w)
         {
             if (state < 3)

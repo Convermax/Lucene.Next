@@ -305,6 +305,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
         public virtual int CompareBottom(int doc)
         {
+            if (!(this.pclass.bottomSlot != -1))
+                throw new InvalidOperationException();
             int docOrd = GetOrdForDoc(doc);
             if (docOrd == -1)
             {
@@ -337,6 +339,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
             else
             {
+                if (!(ord >= 0))
+                    throw new InvalidOperationException();
                 if (this.pclass.tempBRs[slot] == null)
                 {
                     this.pclass.tempBRs[slot] = new BytesRefBuilder();
@@ -363,6 +367,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 if (this.pclass.bottomValue == null)
                 {
+                    // missingOrd is null for all segments
+                    if (!(this.pclass.ords[this.pclass.bottomSlot] == missingOrd))
+                        throw new InvalidOperationException();
                     bottomOrd = missingOrd;
                     bottomSameReader = true;
                     this.pclass.readerGen[this.pclass.bottomSlot] = this.pclass.currentReaderGen;
@@ -519,6 +526,10 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 return;
             }
 
+            if (!(minOrd >= 0))
+                throw new InvalidOperationException();
+            if (!(maxOrd < termsIndex.GetValueCount()))
+                throw new InvalidOperationException();
             competitiveIterator.Update(minOrd, maxOrd);
         }
 
@@ -575,6 +586,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 if (docsWithField != null)
                 {
+                    // The field is sparse and we're only interested in documents that have a value.
+                    if (!(dense == false))
+                        throw new InvalidOperationException();
                     return doc = docsWithField.Advance(target);
                 }
                 else
@@ -628,11 +642,16 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
             else if (size < postings.Count())
             {
+                // One or more ords got removed
+                if (!(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
+                    throw new InvalidOperationException();
                 while (postings.IsEmpty() == false && postings.GetFirst().ord < minOrd)
                 {
                     postings.RemoveFirst();
                 }
 
+                if (!(postings.IsEmpty() || postings.GetLast().ord >= maxOrd))
+                    throw new InvalidOperationException();
                 while (postings.IsEmpty() == false && postings.GetLast().ord > maxOrd)
                 {
                     postings.RemoveLast();
@@ -671,6 +690,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                         throw new InvalidOperationException("Terms have more than " + ord + " unique terms while doc values have exactly " + ord + " terms");
                     }
 
+                    if (!(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
+                        throw new InvalidOperationException();
                     postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.NONE), ord));
                 }
             }

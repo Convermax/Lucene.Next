@@ -178,6 +178,8 @@ public abstract class DocIDMerger<T>
         {
             protected bool LessThan(Sub a, Sub b)
             {
+                if (!(a.mappedDocID != b.mappedDocID))
+                    throw new InvalidOperationException();
                 return a.mappedDocID < b.mappedDocID;
             }
 
@@ -245,6 +247,10 @@ public abstract class DocIDMerger<T>
             }
             else if (queue.Count() > 0)
             {
+                if (!(queueMinDocID == queue.Top().mappedDocID))
+                    throw new InvalidOperationException();
+                if (!(nextDoc > queueMinDocID))
+                    throw new InvalidOperationException();
                 T newCurrent = queue.Top();
                 queue.UpdateTop(current);
                 current = newCurrent;

@@ -44,6 +44,8 @@ public class TopKnnCollector : AbstractKnnCollector
 
     public override TopDocs TopDocs()
     {
+        if (!(queue.Count() <= K()))
+            throw new InvalidOperationException("Tried to collect more results than the maximum number allowed");
         ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count()];
         for (int i = 1; i <= scoreDocs.Length; i++)
         {

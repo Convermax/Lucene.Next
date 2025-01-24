@@ -89,6 +89,8 @@ public class MockCharFilter : CharFilter
     {
         KeyValuePair<int, int> lastEntry = corrections.LowerEntry(currentOff + 1);
         int ret = lastEntry == null ? currentOff : currentOff + lastEntry.GetValue();
+        if (!(ret >= 0))
+            throw new InvalidOperationException("currentOff=" + currentOff + ",diff=" + (ret - currentOff));
         return ret;
     }
 

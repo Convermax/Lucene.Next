@@ -139,6 +139,9 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         }
 
         PhrasePositions pp = pq.Pop();
+        // if the pq is not full, then positioned == false
+        if (!(pp != null))
+            throw new InvalidOperationException();
         CaptureLead(pp);
         matchLength = end - pp.position;
         int next = pq.Top().position;
@@ -161,6 +164,9 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
                 pp = pq.Pop();
                 next = pq.Top().position;
+                // if the pq is not full, then positioned == false
+                if (!(pp != null))
+                    throw new InvalidOperationException();
                 matchLength = end - pp.position;
             }
             else
@@ -647,6 +653,8 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                     {
                         int g = tg[t];
                         tmp[g].Add(pp);
+                        if (!(pp.rptGroup == -1 || pp.rptGroup == g))
+                            throw new InvalidOperationException();
                         pp.rptGroup = g;
                     }
                 }

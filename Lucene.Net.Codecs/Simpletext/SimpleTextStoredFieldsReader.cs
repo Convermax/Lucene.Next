@@ -83,6 +83,8 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         }
 
         SimpleTextUtil.CheckFooter(input);
+        if (!(upto == offsets.Length))
+            throw new InvalidOperationException();
     }
 
     public override void Document(int n, StoredFieldVisitor visitor)
@@ -99,7 +101,11 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
             int fieldNumber = ParseIntAt(FIELD.length);
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), NAME)))
+                throw new InvalidOperationException();
             ReadLine();
+            if (!(StringHelper.StartsWith(scratch.Get(), TYPE)))
+                throw new InvalidOperationException();
             BytesRef type;
             if (EqualsAt(TYPE_STRING, scratch.Get(), TYPE.length))
             {
@@ -137,6 +143,8 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
                     break;
                 case NO:
                     ReadLine();
+                    if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
+                        throw new InvalidOperationException();
                     break;
                 case STOP:
                     return;
@@ -147,6 +155,8 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     private void ReadField(BytesRef type, FieldInfo fieldInfo, StoredFieldVisitor visitor)
     {
         ReadLine();
+        if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
+            throw new InvalidOperationException();
         if (type == TYPE_STRING)
         {
             byte[] bytes = new byte[scratch.Length() - VALUE.length];

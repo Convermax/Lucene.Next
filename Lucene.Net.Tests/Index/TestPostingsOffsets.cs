@@ -158,7 +158,11 @@ public class TestPostingsOffsets : LuceneTestCase
                 {
                     dp.NextPosition();
                     int start = dp.StartOffset();
+                    if (!(start >= 0))
+                        throw new InvalidOperationException();
                     int end = dp.EndOffset();
+                    if (!(end >= 0 && end >= start))
+                        throw new InvalidOperationException();
                     // check that the offsets correspond to the term in the src text
                     AssertTrue(storedNumbers.Substring(start, end).Equals(term));
                     if (withPayloads)
@@ -187,7 +191,11 @@ public class TestPostingsOffsets : LuceneTestCase
                 string storedNumbers = storedFields.Document(doc)["numbers"];
                 dp.NextPosition();
                 int start = dp.StartOffset();
+                if (!(start >= 0))
+                    throw new InvalidOperationException();
                 int end = dp.EndOffset();
+                if (!(end >= 0 && end >= start))
+                    throw new InvalidOperationException();
                 // check that the offsets correspond to the term in the src text
                 AssertTrue(storedNumbers.Substring(start, end).Equals("hundred"));
                 if (withPayloads)

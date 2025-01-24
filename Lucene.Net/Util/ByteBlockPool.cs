@@ -287,6 +287,8 @@ public sealed class ByteBlockPool : Accountable
     // copy from source pool until no bytes left. length must be fit within the current head buffer
     private void AppendBytesSingleBuffer(ByteBlockPool srcPool, long srcOffset, int length)
     {
+        if (!(length <= BYTE_BLOCK_SIZE - byteUpto))
+            throw new InvalidOperationException();
         // doing a loop as the bytes to copy might span across multiple byte[] in srcPool
         while (length > 0)
         {
@@ -357,6 +359,8 @@ public sealed class ByteBlockPool : Accountable
         while (bytesLeft > 0)
         {
             byte[] buffer = buffers[bufferIndex++];
+            if (!(buffer != null))
+                throw new InvalidOperationException();
             int chunk = Math.Min(bytesLeft, BYTE_BLOCK_SIZE - pos);
             Array.Copy(buffer, pos, bytes, bytesOffset, chunk);
             bytesOffset += chunk;

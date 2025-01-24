@@ -30,6 +30,8 @@ public class TestAnalyzerWrapper : LuceneTestCase
         Analyzer wrapped = new AnonymousAnalyzerWrapper(analyzer.GetReuseStrategy(), analyzer);
         using (TokenStream ts = wrapped.TokenStream("", "text"))
         {
+            if (!(ts != null))
+                throw new InvalidOperationException();
             AssertTrue(sourceCalled.Get());
         }
     }

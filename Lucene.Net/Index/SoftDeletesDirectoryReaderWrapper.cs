@@ -72,6 +72,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         public SoftDeletesSubReaderWrapper(Dictionary<Org.Apache.Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
         {
             Objects.RequireNonNull(field, "Field must not be null");
+            if (!(oldReadersCache != null))
+                throw new InvalidOperationException();
             this.mapping = oldReadersCache;
             this.field = field;
         }
@@ -82,6 +84,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             foreach (LeafReader reader in readers)
             {
                 LeafReader wrap = Wrap(reader);
+                if (!(wrap != null))
+                    throw new InvalidOperationException();
                 if (wrap.NumDocs() != 0)
                 {
                     wrapped.Add(wrap);
@@ -139,6 +143,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
         int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
         int numDocs = reader.MaxDoc() - numDeletes;
+        if (!(AssertDocCounts(numDocs, numSoftDeletes, reader)))
+            throw new InvalidOperationException();
         return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)(reader), bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
     }
 
@@ -151,6 +157,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             if (segmentReader.isNRT == false)
             {
                 int numDocs = segmentInfo.info.MaxDoc() - segmentInfo.GetSoftDelCount() - segmentInfo.GetDelCount();
+                if (!(numDocs == expectedNumDocs))
+                    throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
             }
         }
 

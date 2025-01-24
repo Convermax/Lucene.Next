@@ -40,6 +40,8 @@ public class NeighborArray
     /// </summary>
     public virtual void AddInOrder(int newNode, float newScore)
     {
+        if (!(size == sortedNodeSize))
+            throw new InvalidOperationException("cannot call addInOrder after addOutOfOrder");
         if (size == nodes.Length)
         {
             throw new InvalidOperationException("No growth is allowed");
@@ -48,6 +50,8 @@ public class NeighborArray
         if (size > 0)
         {
             float previousScore = scores[size - 1];
+            if (!(((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore)))))
+                throw new InvalidOperationException("Nodes are added in the incorrect order! Comparing " + newScore + " to " + DummyArrays.ToString(ArrayUtil.CopyOfSubArray(scores, 0, size)));
         }
 
         nodes[size] = newNode;
@@ -89,6 +93,8 @@ public class NeighborArray
 
         // we're oversize, need to do diversity check and pop out the least diverse neighbour
         RemoveIndex(FindWorstNonDiverse(nodeId, scorerSupplier));
+        if (!(size == nodes.Length - 1))
+            throw new InvalidOperationException();
     }
 
     /// <summary>
@@ -105,6 +111,8 @@ public class NeighborArray
             return null;
         }
 
+        if (!(sortedNodeSize < size))
+            throw new InvalidOperationException();
         int[] uncheckedIndexes = new int[size - sortedNodeSize];
         int count = 0;
         while (sortedNodeSize != size)
@@ -132,6 +140,8 @@ public class NeighborArray
     /// </summary>
     private int InsertSortedInternal(RandomVectorScorer scorer)
     {
+        if (!(sortedNodeSize < size))
+            throw new InvalidOperationException("Call this method only when there's unsorted node");
         int tmpNode = nodes[sortedNodeSize];
         float tmpScore = scores[sortedNodeSize];
         if (Float.IsNaN(tmpScore))
@@ -256,6 +266,8 @@ public class NeighborArray
     {
         RandomVectorScorer scorer = scorerSupplier.Scorer(nodeOrd);
         int[] uncheckedIndexes = Sort(scorer);
+        if (!(uncheckedIndexes != null))
+            throw new InvalidOperationException("We will always have something unchecked");
         int uncheckedCursor = uncheckedIndexes.Length - 1;
         for (int i = size - 1; i > 0; i--)
         {
@@ -298,6 +310,9 @@ public class NeighborArray
         }
         else
         {
+            // inserted) unchecked nodes
+            if (!(candidateIndex > uncheckedIndexes[uncheckedCursor]))
+                throw new InvalidOperationException();
             for (int i = uncheckedCursor; i >= 0; i--)
             {
                 float neighborSimilarity = scorer.Score(nodes[uncheckedIndexes[i]]);

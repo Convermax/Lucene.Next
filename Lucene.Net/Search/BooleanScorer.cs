@@ -271,6 +271,8 @@ internal sealed class BooleanScorer : BulkScorer
         for (int i = 0; i < numScorers; ++i)
         {
             BulkScorerAndDoc scorer = scorers[i];
+            if (!(scorer.next < max))
+                throw new InvalidOperationException();
             scorer.Score(orCollector, acceptDocs, min, max);
         }
 
@@ -281,6 +283,8 @@ internal sealed class BooleanScorer : BulkScorer
 
     private BulkScorerAndDoc Advance(int min)
     {
+        if (!(tail.Count() == minShouldMatch - 1))
+            throw new InvalidOperationException();
         HeadPriorityQueue head = this.head;
         TailPriorityQueue tail = this.tail;
         BulkScorerAndDoc headTop = head.Top();
@@ -347,6 +351,8 @@ internal sealed class BooleanScorer : BulkScorer
 
     private void ScoreWindowSingleScorer(BulkScorerAndDoc bulkScorer, LeafCollector collector, Bits acceptDocs, int windowMin, int windowMax, int max)
     {
+        if (!(tail.Count() == 0))
+            throw new InvalidOperationException();
         int nextWindowBase = head.Top().next & ~MASK;
         int end = Math.Max(windowMax, Math.Min(max, nextWindowBase));
         bulkScorer.Score(collector, acceptDocs, windowMin, end);

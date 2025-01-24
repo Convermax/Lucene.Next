@@ -56,6 +56,8 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                         docIds[i] = ReadInt(@in, EMPTY);
                     }
 
+                    if (!(fieldEntries.ContainsKey(fieldName) == false))
+                        throw new InvalidOperationException();
                     fieldEntries.Put(fieldName, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
                     fieldNumber = ReadInt(@in, FIELD_NUMBER);
                 }
@@ -341,6 +343,8 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             // skip leading "[" and strip trailing "]"
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
+            if (!(floatStrings.Length == value.Length))
+                throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
                 value[i] = Float.ParseFloat(floatStrings[i]);
@@ -458,6 +462,8 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             // skip leading "[" and strip trailing "]"
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
+            if (!(floatStrings.Length == value.Length))
+                throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
                 value[i] = (byte)(Float.ParseFloat(floatStrings[i]));
@@ -495,11 +501,15 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
     private int ParseInt(BytesRef prefix)
     {
+        if (!(StartsWith(prefix)))
+            throw new InvalidOperationException();
         return int.Parse(StripPrefix(prefix));
     }
 
     private long ParseLong(BytesRef prefix)
     {
+        if (!(StartsWith(prefix)))
+            throw new InvalidOperationException();
         return long.Parse(StripPrefix(prefix));
     }
 

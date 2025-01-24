@@ -991,6 +991,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         char termA = 'A';
         Func<int, string> stringSupplier = ((int n) =>
         {
+            if (!(n < 25 * 25))
+                throw new InvalidOperationException();
             char[] chars = new char[]
             {
                 (char)((termA + 1 + n / 25)),

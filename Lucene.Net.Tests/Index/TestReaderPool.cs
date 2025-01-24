@@ -303,6 +303,9 @@ public class TestReaderPool : LuceneTestCase
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
             CodecReader reader = readerIOSupplier.Get();
+            // just try to access the reader
+            if (!(reader.MaxDoc() > 0))
+                throw new InvalidOperationException();
             return true;
         }
     }

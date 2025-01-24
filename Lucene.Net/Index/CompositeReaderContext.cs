@@ -56,6 +56,8 @@ public sealed class CompositeReaderContext : IndexReaderContext
     {
         if (!isTopLevel)
             throw new NotSupportedException("This is not a top-level context.");
+        if (!(leaves != null))
+            throw new InvalidOperationException();
         return leaves;
     }
 
@@ -117,6 +119,8 @@ public sealed class CompositeReaderContext : IndexReaderContext
                     newDocBase += r.MaxDoc();
                 }
 
+                if (!(newDocBase == cr.MaxDoc()))
+                    throw new InvalidOperationException();
                 return newParent;
             }
         }

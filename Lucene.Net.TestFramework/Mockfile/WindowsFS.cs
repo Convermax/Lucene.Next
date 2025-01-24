@@ -59,6 +59,10 @@ public class WindowsFS : HandleTrackingFS
         lock (openFiles)
         {
             Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles[key];
+            if (!(pathMap != null))
+                throw new InvalidOperationException();
+            if (!(pathMap.ContainsKey(path)))
+                throw new InvalidOperationException();
             int v = pathMap[path];
             if (v != null)
             {

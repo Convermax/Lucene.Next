@@ -48,6 +48,9 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         lock (this)
         {
+            // point
+            if (!(takenWriterPermits >= 0))
+                throw new InvalidOperationException();
             takenWriterPermits++;
         }
     }
@@ -56,6 +59,8 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         lock (this)
         {
+            if (!(takenWriterPermits > 0))
+                throw new InvalidOperationException();
             takenWriterPermits--;
             if (takenWriterPermits == 0)
             {
@@ -72,6 +77,8 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         lock (this)
         {
+            if (!(takenWriterPermits >= 0))
+                throw new InvalidOperationException();
             while (takenWriterPermits > 0)
             {
                 // we can't create new DWPTs while not all permits are available
@@ -131,6 +138,10 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     internal void MarksAsFreeAndUnlock(DocumentsWriterPerThread state)
     {
         long ramBytesUsed = state.RamBytesUsed();
+        if (!(state.IsFlushPending() == false && state.IsAborted() == false && state.IsQueueAdvanced() == false))
+            throw new InvalidOperationException("DWPT has pending flush: " + state.IsFlushPending() + " aborted=" + state.IsAborted() + " queueAdvanced=" + state.IsQueueAdvanced());
+        if (!(Contains(state)))
+            throw new InvalidOperationException("we tried to add a DWPT back to the pool but the pool doesn't know about this DWPT");
         freeList.AddAndUnlock(state, ramBytesUsed);
     }
 
@@ -180,12 +191,17 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         lock (this)
         {
+            // check if the DWPT is available.
+            if (!(perThread.IsHeldByCurrentThread()))
+                throw new InvalidOperationException();
             if (dwpts.Remove(perThread))
             {
                 freeList.Remove(perThread);
             }
             else
             {
+                if (!(freeList.Contains(perThread) == false))
+                    throw new InvalidOperationException();
                 return false;
             }
 

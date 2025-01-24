@@ -64,6 +64,8 @@ public class InputStreamDataInput : Org.Apache.Lucene.Store.DataInput, IDisposab
         }
 
         long skipped = @is.Skip(numBytes);
+        if (!(skipped <= numBytes))
+            throw new InvalidOperationException();
         if (skipped < numBytes)
         {
             throw new System.IO.EndOfStreamException();

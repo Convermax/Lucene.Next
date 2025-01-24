@@ -247,6 +247,8 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
         {
             fieldCount++;
             FieldInfo fieldInfo = mergeState.mergeFieldInfos.FieldInfo(fieldName);
+            if (!(lastFieldName == null || fieldName.CompareTo(lastFieldName) > 0))
+                throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
             Terms terms = vectors.Terms(fieldName);
             if (terms == null)
@@ -258,6 +260,8 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             bool hasPositions = terms.HasPositions();
             bool hasOffsets = terms.HasOffsets();
             bool hasPayloads = terms.HasPayloads();
+            if (!(!hasPayloads || hasPositions))
+                throw new InvalidOperationException();
             int numTerms = (int)(terms.Count);
             if (numTerms == -1)
             {
@@ -281,13 +285,21 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
                 if (hasPositions || hasOffsets)
                 {
                     docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS | PostingsEnum.PAYLOADS);
+                    if (!(docsAndPositionsEnum != null))
+                        throw new InvalidOperationException();
                     int docID = docsAndPositionsEnum.NextDoc();
+                    if (!(docID != DocIdSetIterator.NO_MORE_DOCS))
+                        throw new InvalidOperationException();
+                    if (!(docsAndPositionsEnum.Freq() == freq))
+                        throw new InvalidOperationException();
                     for (int posUpto = 0; posUpto < freq; posUpto++)
                     {
                         int pos = docsAndPositionsEnum.NextPosition();
                         int startOffset = docsAndPositionsEnum.StartOffset();
                         int endOffset = docsAndPositionsEnum.EndOffset();
                         BytesRef payload = docsAndPositionsEnum.GetPayload();
+                        if (!(!hasPositions || pos >= 0))
+                            throw new InvalidOperationException();
                         AddPosition(pos, startOffset, endOffset, payload);
                     }
                 }
@@ -295,9 +307,13 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
                 FinishTerm();
             }
 
+            if (!(termCount == numTerms))
+                throw new InvalidOperationException();
             FinishField();
         }
 
+        if (!(fieldCount == numFields))
+            throw new InvalidOperationException();
         FinishDocument();
     }
 

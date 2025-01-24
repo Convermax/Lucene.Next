@@ -28,6 +28,8 @@ public sealed class MultiBits : Bits
     private readonly bool defaultValue;
     private MultiBits(Bits[] subs, int[] starts, bool defaultValue)
     {
+        if (!(starts.Length == 1 + subs.Length))
+            throw new InvalidOperationException();
         this.subs = subs;
         this.starts = starts;
         this.defaultValue = defaultValue;
@@ -46,6 +48,8 @@ public sealed class MultiBits : Bits
         {
             IList<LeafReaderContext> leaves = reader.Leaves();
             int size = leaves.Count;
+            if (!(size > 0))
+                throw new InvalidOperationException("A reader with deletions must have at least one leave");
             if (size == 1)
             {
                 return leaves[0].Reader().GetLiveDocs();
@@ -73,12 +77,16 @@ public sealed class MultiBits : Bits
     private bool CheckLength(int reader, int doc)
     {
         int length = starts[1 + reader] - starts[reader];
+        if (!(doc - starts[reader] < length))
+            throw new InvalidOperationException("doc=" + doc + " reader=" + reader + " starts[reader]=" + starts[reader] + " length=" + length);
         return true;
     }
 
     public bool Get(int doc)
     {
         int reader = ReaderUtil.SubIndex(doc, starts);
+        if (!(reader != -1))
+            throw new InvalidOperationException();
         Bits bits = subs[reader];
         if (bits == null)
         {
@@ -86,6 +94,8 @@ public sealed class MultiBits : Bits
         }
         else
         {
+            if (!(CheckLength(reader, doc)))
+                throw new InvalidOperationException();
             return bits[doc - starts[reader]];
         }
     }

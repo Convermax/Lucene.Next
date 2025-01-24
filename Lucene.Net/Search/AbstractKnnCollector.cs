@@ -37,6 +37,8 @@ public abstract class AbstractKnnCollector : KnnCollector
 
     public void IncVisitedCount(int count)
     {
+        if (!(count > 0))
+            throw new InvalidOperationException();
         this.visitedCount += count;
     }
 

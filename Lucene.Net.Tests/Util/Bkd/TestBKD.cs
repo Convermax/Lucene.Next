@@ -1465,11 +1465,17 @@ public class TestBKD : LuceneTestCase
 
         public void Visit(int docID, byte[] packedValue)
         {
+            if (!(packedValue.Length == numDims * bytesPerDim))
+                throw new InvalidOperationException();
             Visit(docID);
         }
 
         public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
+            if (!(minPacked.Length == numIndexDims * bytesPerDim))
+                throw new InvalidOperationException();
+            if (!(maxPacked.Length == numIndexDims * bytesPerDim))
+                throw new InvalidOperationException();
             if (Random().NextInt(7) == 1)
             {
                 return Relation.CELL_CROSSES_QUERY;

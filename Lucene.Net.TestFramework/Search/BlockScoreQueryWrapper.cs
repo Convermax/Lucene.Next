@@ -90,6 +90,8 @@ public sealed class BlockScoreQueryWrapper : Query
     {
         public override int NextDoc()
         {
+            if (!(docs[i] != NO_MORE_DOCS))
+                throw new InvalidOperationException();
             return docs[++i];
         }
 
@@ -111,6 +113,8 @@ public sealed class BlockScoreQueryWrapper : Query
                 i = -1 - i;
             }
 
+            if (!(docs[i] >= target))
+                throw new InvalidOperationException();
             return docs[i];
         }
     }

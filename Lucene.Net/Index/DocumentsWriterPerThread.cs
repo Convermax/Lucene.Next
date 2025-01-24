@@ -30,6 +30,10 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)
     {
+        if (!(throwable != null))
+            throw new InvalidOperationException("aborting exception must not be null");
+        if (!(abortingException == null))
+            throw new InvalidOperationException("aborting exception has already been set");
         abortingException = throwable;
     }
 
@@ -128,8 +132,12 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         this.pendingNumDocs = pendingNumDocs;
         pendingUpdates = new BufferedUpdates(segmentName);
         this.deleteQueue = Objects.RequireNonNull(deleteQueue);
+        if (!(numDocsInRAM == 0))
+            throw new InvalidOperationException("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
         segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), indexWriterConfig.GetIndexSort());
+        if (!(numDocsInRAM == 0))
+            throw new InvalidOperationException();
         if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
         {
             infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " init seg=" + segmentName + " delQueue=" + deleteQueue);
@@ -151,6 +159,9 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     {
         if (enableTestPoints)
         {
+            // don't enable unless you need them.
+            if (!(infoStream.IsEnabled("TP")))
+                throw new InvalidOperationException();
             infoStream.Message("TP", message);
         }
     }
@@ -173,6 +184,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         try
         {
             TestPoint("DocumentsWriterPerThread addDocuments start");
+            if (!(abortingException == null))
+                throw new InvalidOperationException("DWPT has hit aborting exception but is still indexing");
             if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
             {
                 infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
@@ -285,6 +298,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         if (deleteNode != null)
         {
             seqNo = deleteQueue.Add(deleteNode, deleteSlice);
+            if (!(deleteSlice.IsTail(deleteNode)))
+                throw new InvalidOperationException("expected the delete term as the tail item");
             deleteSlice.Apply(pendingUpdates, docIdUpTo);
             return seqNo;
         }
@@ -332,6 +347,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal FrozenBufferedUpdates PrepareFlush()
     {
+        if (!(numDocsInRAM > 0))
+            throw new InvalidOperationException();
         FrozenBufferedUpdates globalUpdates = deleteQueue.FreezeGlobalBuffer(deleteSlice);
         /* deleteSlice can possibly be null if we have hit non-aborting exceptions during indexing and never succeeded
          adding a document. */
@@ -339,6 +356,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         {
             // apply all deletes before we flush and release the delete slice
             deleteSlice.Apply(pendingUpdates, numDocsInRAM);
+            if (!(deleteSlice.IsEmpty()))
+                throw new InvalidOperationException();
             deleteSlice.Reset();
         }
 
@@ -350,6 +369,12 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
     {
+        if (!(flushPending.Get() == true))
+            throw new InvalidOperationException();
+        if (!(numDocsInRAM > 0))
+            throw new InvalidOperationException();
+        if (!(deleteSlice.IsEmpty()))
+            throw new InvalidOperationException("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
         double startMBUsed = lastCommittedBytesUsed / 1024 / 1024;
@@ -404,6 +429,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             else
             {
                 flushState.softDelCountOnFlush = PendingSoftDeletes.CountSoftDeletes(softDeletedDocs, flushState.liveDocs);
+                if (!(flushState.segmentInfo.MaxDoc() >= flushState.softDelCountOnFlush + flushState.delCountOnFlush))
+                    throw new InvalidOperationException();
             }
 
             // postings:
@@ -436,6 +463,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
                 infoStream.Message("DWPT", "flushed: segment=" + segmentInfo.name + " ramUsed=" + nf.Format(startMBUsed) + " MB" + " newFlushedSize=" + nf.Format(newSegmentSize) + " MB" + " docs/MB=" + nf.Format(flushState.segmentInfo.MaxDoc() / newSegmentSize));
             }
 
+            if (!(segmentInfo != null))
+                throw new InvalidOperationException();
             Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment fs = new Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, sortMap);
             SealFlushedSegment(fs, sortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
@@ -482,6 +511,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
 
     private FixedBitSet SortLiveDocs(Bits liveDocs, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
     {
+        if (!(liveDocs != null && sortMap != null))
+            throw new InvalidOperationException();
         FixedBitSet sortedLiveDocs = new FixedBitSet(liveDocs.Length());
         sortedLiveDocs[0] = liveDocs.Length();
         for (int i = 0; i < liveDocs.Length(); i++)
@@ -501,6 +532,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal void SealFlushedSegment(Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment flushedSegment, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
     {
+        if (!(flushedSegment != null))
+            throw new InvalidOperationException();
         SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
         IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SOURCE_FLUSH);
         Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
@@ -522,6 +555,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             if (flushedSegment.liveDocs != null)
             {
                 int delCount = flushedSegment.delCount;
+                if (!(delCount > 0))
+                    throw new InvalidOperationException();
                 if (infoStream.IsEnabled("DWPT"))
                 {
                     infoStream.Message("DWPT", "flush: write " + delCount + " deletes gen=" + flushedSegment.segmentInfo.GetDelGen());
@@ -568,11 +603,15 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
 
     public long RamBytesUsed()
     {
+        if (!(@lock.IsHeldByCurrentThread()))
+            throw new InvalidOperationException();
         return (deleteDocIDs.Length * (long)(sizeof(int))) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
     }
 
     public Collection<Accountable> GetChildResources()
     {
+        if (!(@lock.IsHeldByCurrentThread()))
+            throw new InvalidOperationException();
         return List.Of(pendingUpdates, indexingChain);
     }
 
@@ -617,6 +656,10 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal void CommitLastBytesUsed(long delta)
     {
+        if (!(IsHeldByCurrentThread()))
+            throw new InvalidOperationException();
+        if (!(GetCommitLastBytesUsedDelta() == delta))
+            throw new InvalidOperationException("delta has changed");
         lastCommittedBytesUsed += delta;
     }
 
@@ -628,6 +671,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// <remarks>@see#commitLastBytesUsed(long)</remarks>
     internal long GetCommitLastBytesUsedDelta()
     {
+        if (!(IsHeldByCurrentThread()))
+            throw new InvalidOperationException();
         long delta = RamBytesUsed() - lastCommittedBytesUsed;
         return delta;
     }

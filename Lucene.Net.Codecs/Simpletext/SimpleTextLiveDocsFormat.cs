@@ -31,6 +31,8 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     internal static readonly BytesRef END = new BytesRef("END");
     public override Bits ReadLiveDocs(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, Org.Apache.Lucene.Store.IOContext context)
     {
+        if (!(info.HasDeletions()))
+            throw new InvalidOperationException();
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetDelGen());
@@ -40,11 +42,15 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         {
             @in = dir.OpenChecksumInput(fileName);
             SimpleTextUtil.ReadLine(@in, scratch);
+            if (!(StringHelper.StartsWith(scratch.Get(), SIZE)))
+                throw new InvalidOperationException();
             int size = ParseIntAt(scratch.Get(), SIZE.length, scratchUTF16);
             Org.Apache.Lucene.Util.BitSet bits = new Org.Apache.Lucene.Util.BitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
             while (!scratch.Get().Equals(END))
             {
+                if (!(StringHelper.StartsWith(scratch.Get(), DOC)))
+                    throw new InvalidOperationException();
                 int docid = ParseIntAt(scratch.Get(), DOC.length, scratchUTF16);
                 bits.Set(docid);
                 SimpleTextUtil.ReadLine(@in, scratch);

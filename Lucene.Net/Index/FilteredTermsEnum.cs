@@ -82,6 +82,8 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     /// <param name = "tenum">the terms enumeration to filter.</param>
     protected FilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, bool startWithSeek)
     {
+        if (!(tenum != null))
+            throw new InvalidOperationException();
         this.tenum = tenum;
         doSeek = startWithSeek;
     }
@@ -209,6 +211,8 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     /// </summary>
     public override TermState TermState()
     {
+        if (!(tenum != null))
+            throw new InvalidOperationException();
         return tenum.TermState();
     }
 
@@ -222,6 +226,9 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
             {
                 doSeek = false;
                 BytesRef t = NextSeekTerm(actualTerm);
+                // Make sure we always seek forward:
+                if (!(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
+                    throw new InvalidOperationException("curTerm=" + actualTerm + " seekTerm=" + t);
                 if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
                 {
                     // System.out.println("  return null");

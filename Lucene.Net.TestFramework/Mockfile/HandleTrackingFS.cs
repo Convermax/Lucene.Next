@@ -156,38 +156,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool CanSeek
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
-        {
-            throw new NotImplementedException();
-        }
-
         public override long Position
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override bool CanWrite
         {
             get
             {
@@ -203,9 +172,17 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
-        public override long Position
+        public override bool CanWrite
         {
-            set
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override bool CanSeek
+        {
+            get
             {
                 throw new NotImplementedException();
             }
@@ -217,6 +194,29 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             {
                 throw new NotImplementedException();
             }
+        }
+
+        public override long Seek(long offset, System.IO.SeekOrigin origin)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override long Position
+        {
+            set
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override void SetLength(long value)
+        {
+            throw new NotImplementedException();
         }
 
         private readonly System.IO.Stream @delegate;

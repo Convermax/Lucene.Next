@@ -96,6 +96,8 @@ public sealed class MergedIterator<T> : IEnumerator<T>
 
     private void PullTop()
     {
+        if (!(numTop == 0))
+            throw new InvalidOperationException();
         top[numTop++] = queue.Pop();
         if (removeDuplicates)
         {

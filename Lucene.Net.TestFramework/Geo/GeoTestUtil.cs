@@ -43,6 +43,16 @@ public class GeoTestUtil
     // then we sometimes perturb that by one ulp.
     private static double NextDoubleInternal(double low, double high)
     {
+        if (!(low >= int.MinValue))
+            throw new InvalidOperationException();
+        if (!(high <= int.MaxValue))
+            throw new InvalidOperationException();
+        if (!(Double.IsFinite(low)))
+            throw new InvalidOperationException();
+        if (!(Double.IsFinite(high)))
+            throw new InvalidOperationException();
+        if (!(high >= low))
+            throw new InvalidOperationException("low=" + low + " high=" + high);
         // if they are equal, not much we can do
         if (low == high)
         {
@@ -87,6 +97,10 @@ public class GeoTestUtil
             baseValue = low + (high - low) * Random().NextDouble();
         }
 
+        if (!(baseValue >= low))
+            throw new InvalidOperationException();
+        if (!(baseValue <= high))
+            throw new InvalidOperationException();
         // either return the base value or adjust it by 1 ulp in a random direction (if possible)
         int adjustMe = Random().NextInt(17);
         if (adjustMe == 0)
@@ -160,6 +174,8 @@ public class GeoTestUtil
     /// </summary>
     private static double NextLatitudeBetween(double minLatitude, double maxLatitude)
     {
+        if (!(maxLatitude >= minLatitude))
+            throw new InvalidOperationException();
         GeoUtils.CheckLatitude(minLatitude);
         GeoUtils.CheckLatitude(maxLatitude);
         if (Random().NextInt(47) == 0)
@@ -184,6 +200,8 @@ public class GeoTestUtil
     /// </summary>
     private static double NextLongitudeBetween(double minLongitude, double maxLongitude)
     {
+        if (!(maxLongitude >= minLongitude))
+            throw new InvalidOperationException();
         GeoUtils.CheckLongitude(minLongitude);
         GeoUtils.CheckLongitude(maxLongitude);
         if (Random().NextInt(47) == 0)
@@ -574,6 +592,8 @@ public class GeoTestUtil
 
     private static Polygon BoxPolygon(Rectangle box)
     {
+        if (!(box.CrossesDateline() == false))
+            throw new InvalidOperationException();
         double[] polyLats = new double[5];
         double[] polyLons = new double[5];
         polyLats[0] = box.minLat;
@@ -591,6 +611,8 @@ public class GeoTestUtil
 
     private static Polygon TrianglePolygon(Rectangle box)
     {
+        if (!(box.CrossesDateline() == false))
+            throw new InvalidOperationException();
         double[] polyLats = new double[4];
         double[] polyLons = new double[4];
         polyLats[0] = box.minLat;

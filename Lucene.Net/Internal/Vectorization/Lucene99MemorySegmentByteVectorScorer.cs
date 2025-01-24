@@ -34,6 +34,8 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
     /// </summary>
     public static Optional<Lucene99MemorySegmentByteVectorScorer> Create(VectorSimilarityFunction type, IndexInput input, KnnVectorValues values, byte[] queryVector)
     {
+        if (!(values is ByteVectorValues))
+            throw new InvalidOperationException();
         input = FilterIndexInput.UnwrapOnlyTest(input);
         if (!(input is MemorySegmentAccessInput msInput))
         {

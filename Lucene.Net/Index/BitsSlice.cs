@@ -31,6 +31,8 @@ internal sealed class BitsSlice : Bits
         this.parent = parent;
         this.start = slice.Start();
         this.length = slice.length();
+        if (!(length >= 0))
+            throw new InvalidOperationException("length=" + length);
     }
 
     public bool Get(int doc)

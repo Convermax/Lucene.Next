@@ -43,6 +43,8 @@ public class MinDocIterator : DocIdSetIterator
 
     public override int Advance(int target)
     {
+        if (!(target > doc))
+            throw new InvalidOperationException();
         if (doc == -1)
         {
             // skip directly to minDoc

@@ -781,6 +781,10 @@ public class TestBooleanQuery : LuceneTestCase
             11
         };
         Query unknownCountQuery = LongPoint.NewRangeQuery("long3dim", lower, upper);
+        if (!(reader.Leaves().Count == 1))
+            throw new InvalidOperationException();
+        if (!(searcher.CreateWeight(unknownCountQuery, ScoreMode.COMPLETE, 1F).Count(reader.Leaves()[0]) == -1))
+            throw new InvalidOperationException();
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // docs

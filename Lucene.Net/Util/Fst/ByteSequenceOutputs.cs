@@ -36,6 +36,10 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
 
     public override BytesRef Common(BytesRef output1, BytesRef output2)
     {
+        if (!(output1 != null))
+            throw new InvalidOperationException();
+        if (!(output2 != null))
+            throw new InvalidOperationException();
         int mismatchPos = DummyArrays.Mismatch(output1.bytes, output1.offset, output1.offset + output1.length, output2.bytes, output2.offset, output2.offset + output2.length);
         if (mismatchPos == 0)
         {
@@ -65,6 +69,10 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
 
     public override BytesRef Subtract(BytesRef output, BytesRef inc)
     {
+        if (!(output != null))
+            throw new InvalidOperationException();
+        if (!(inc != null))
+            throw new InvalidOperationException();
         if (inc == NO_OUTPUT)
         {
             // no prefix removed
@@ -72,6 +80,8 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
         }
         else
         {
+            if (!(StringHelper.StartsWith(output, inc)))
+                throw new InvalidOperationException();
             if (inc.length == output.length)
             {
                 // entire output removed
@@ -79,6 +89,10 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
             }
             else
             {
+                if (!(inc.length < output.length))
+                    throw new InvalidOperationException("inc.length=" + inc.length + " vs output.length=" + output.length);
+                if (!(inc.length > 0))
+                    throw new InvalidOperationException();
                 return new BytesRef(output.bytes, output.offset + inc.length, output.length - inc.length);
             }
         }
@@ -86,6 +100,10 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
 
     public override BytesRef Add(BytesRef prefix, BytesRef output)
     {
+        if (!(prefix != null))
+            throw new InvalidOperationException();
+        if (!(output != null))
+            throw new InvalidOperationException();
         if (prefix == NO_OUTPUT)
         {
             return output;
@@ -96,6 +114,10 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
         }
         else
         {
+            if (!(prefix.length > 0))
+                throw new InvalidOperationException();
+            if (!(output.length > 0))
+                throw new InvalidOperationException();
             BytesRef result = new BytesRef(prefix.length + output.length);
             Array.Copy(prefix.bytes, prefix.offset, result.bytes, 0, prefix.length);
             Array.Copy(output.bytes, output.offset, result.bytes, prefix.length, output.length);
@@ -106,6 +128,8 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
 
     public override void Write(BytesRef prefix, Org.Apache.Lucene.Store.DataOutput @out)
     {
+        if (!(prefix != null))
+            throw new InvalidOperationException();
         @out.WriteVInt(prefix.length);
         @out.WriteBytes(prefix.bytes, prefix.offset, prefix.length);
     }
