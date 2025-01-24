@@ -1,4 +1,6 @@
 
+using Xunit;
+
 namespace System;
 public class RandomizedTest:DummyAssert
 {
@@ -19,7 +21,7 @@ public class RandomizedTest:DummyAssert
 
     public static void AssumeTrue(string msg, bool condition)
     {
-        throw new NotImplementedException();
+        Assert.True(condition, msg);
     }
 
     public static RandomizedContext GetContext()
@@ -29,7 +31,7 @@ public class RandomizedTest:DummyAssert
 
     public static Random GetRandom()
     {
-        throw new NotImplementedException();
+        return new Random();
     }
 
     public static string RandomAsciiLettersOfLength(int v)
@@ -81,7 +83,7 @@ public class RandomizedTest:DummyAssert
 
     public static bool IsNightly()
     {
-        throw new NotImplementedException();
+        return false;
     }
     public static int AtMost(int val)
     {

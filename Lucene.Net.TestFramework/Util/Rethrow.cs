@@ -37,6 +37,7 @@ public sealed class Rethrow
     private static void Rethrow0<T>(Exception t)
         where T : Exception
     {
+        throw new Exception("remove later", (T)(t));
         throw (T)(t);
     }
 }

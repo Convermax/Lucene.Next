@@ -1,4 +1,4 @@
 namespace System;
-public class SuppressFsync
+public class SuppressFsync:Attribute
 {
 }

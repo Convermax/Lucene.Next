@@ -9,6 +9,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Util\TestWorstCaseTestBehavior.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Util\TestWorstCaseTestBehavior.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Lucene.Net.TestFramework\Lucene.Net.TestFramework.csproj" />
   </ItemGroup>
 	<ItemGroup>

@@ -110,7 +110,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return ContainsKey(text, 0, text.Length);
         }
 
-        return ContainsKey(o.ToString());
+        return ContainsKey(CharBuffer.Wrap(o.ToString()));
     }
 
     /// <summary>

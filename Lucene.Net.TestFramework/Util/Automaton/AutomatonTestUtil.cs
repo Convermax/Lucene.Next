@@ -228,7 +228,7 @@ public class AutomatonTestUtil : DummyAssert
             {
                 foreach (Transition t in transitions[s])
                 {
-                    IList<ArrivingTransition> tl = allArriving[t.dest];
+                    IList<ArrivingTransition>? tl = allArriving.GetValueOrDefault(t.dest);
                     if (tl == null)
                     {
                         tl = new List<ArrivingTransition>();

@@ -238,7 +238,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch started = new CountDownLatch(threads.Length);
         bool updateSeveralDocs = Random().NextBoolean();
-        ISet<string> ids = Collections.SynchronizedSet(new HashSet<string>());
+        ICollection<string> ids = Collections.SynchronizedSet(new HashSet<string>());
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new ThreadWrapper((() =>

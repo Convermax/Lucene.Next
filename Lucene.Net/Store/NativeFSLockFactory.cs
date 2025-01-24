@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using ConcurrentCollections;
 
 namespace Lucene.Store;
 public sealed class NativeFSLockFactory : FSLockFactory
@@ -27,7 +28,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
     /// Singleton instance
     /// </summary>
     public static readonly NativeFSLockFactory INSTANCE = new NativeFSLockFactory();
-    private static readonly ISet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
+    private static readonly ConcurrentHashSet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
     private NativeFSLockFactory()
     {
     }
@@ -108,7 +109,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
 
     private static void ClearLockHeld(System.IO.DirectoryInfo path)
     {
-        bool remove = LOCK_HELD.Remove(path.ToString());
+        bool remove = LOCK_HELD.TryRemove(path.ToString());
         if (remove == false)
         {
             throw new ObjectDisposedException("Lock path was cleared but never marked as held: " + path);

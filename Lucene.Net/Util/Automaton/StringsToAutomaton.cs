@@ -217,8 +217,8 @@ internal sealed class StringsToAutomaton
     /// </summary>
     private static int Convert(Automaton.Builder a, State s, IdentityHashMap<State, int> visited)
     {
-        int converted = visited[s];
-        if (converted != null)
+        bool has = visited.TryGetValue(s, out int converted);
+        if (has)
         {
             return converted;
         }
@@ -366,7 +366,7 @@ internal sealed class StringsToAutomaton
         State child = state.LastChild();
         if (child.HasChildren())
             ReplaceOrRegister(child);
-        State registered = stateRegistry[child];
+        State? registered = stateRegistry.GetValueOrDefault(child);
         if (registered != null)
         {
             state.ReplaceLastChild(registered);

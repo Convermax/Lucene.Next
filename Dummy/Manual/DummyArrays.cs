@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit;
 
 namespace System;
 
@@ -37,14 +38,26 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
-    public static int CompareUnsigned<T>(T[] bytes, int v1, int v2, T[] minPackedValue, int startOffset, int endOffset)
+    public static int CompareUnsigned(byte[] bytes, int v1, int v2, byte[] minPackedValue, int startOffset, int endOffset)
     {
-        throw new NotImplementedException();
+        var minLen = Math.Min(v2 - v1, endOffset - startOffset);
+        int i = bytes.Skip(v1).Take(minLen).Zip(minPackedValue.Skip(startOffset).Take(minLen), (l, r) => l == r)
+            .Index()
+            .Where(v => !v.Item)
+            .Select(v => v.Index)
+            .FirstOrDefault(-1);
+
+        if (i >= 0)
+        {
+            return bytes[v1 + i].CompareTo( minPackedValue[startOffset + i]);
+        }
+
+        return (v2 - v1) - (endOffset - startOffset);
     }
 
-    public static bool Equals<T>(T[] ints1, int offset1, int v1, T[] ints2, int offset2, int v2)
+    public static bool Equals<T>(T[] ints1, int offset1, int v1, T[] ints2, int offset2, int length)
     {
-        throw new NotImplementedException();
+        return Enumerable.SequenceEqual(ints1.Skip(offset1).Take(length), ints1.Skip(offset2).Take(length));
     }
 
     public static void Fill<T>(T[] values, int off, int length, T v)
@@ -62,9 +75,17 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
-    public static int Mismatch<T>(T[] a, int aOffset, int v1, T[] b, int bOffset, int v2)
+    public static int Mismatch<T>(T[] bytes, int v1, int v2, T[] minPackedValue, int startOffset, int endOffset)
+        where T: IComparable<T>
     {
-        throw new NotImplementedException();
+        var minLen = Math.Min(v2 - v1, endOffset - startOffset);
+        int i = bytes.Skip(v1).Take(minLen).Zip(minPackedValue.Skip(startOffset).Take(minLen), (l, r) => l.CompareTo( r)==0)
+            .Index()
+            .Where(v => !v.Item)
+            .Select(v => v.Index)
+            .FirstOrDefault(-1);
+
+        return i;
     }
 
     public static int Mismatch(byte[] packedValue, byte[] previous)

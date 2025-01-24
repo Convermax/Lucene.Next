@@ -370,7 +370,6 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     private BytesRef _next()
     {
         bool isSubBlock = PopPushNext();
-        nextTerm:
             while (true)
             {
                 if (!(currentFrame.transition == currentTransition))
@@ -396,13 +395,13 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                             isSubBlock = currentFrame.Next();
                             if ((suffixBytes[currentFrame.startBytePos] & 0xff) >= minTrans)
                             {
-                                continue;
+                                goto nextTerm;
                             }
                         }
 
                         // End of frame:
                         isSubBlock = PopPushNext();
-                        continue;
+                        goto nextTerm;
                     }
 
                     while (label > currentTransition.max)
@@ -421,7 +420,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                             currentFrame = stack[currentFrame.ord - 1];
                             currentTransition = currentFrame.transition;
                             isSubBlock = PopPushNext();
-                            continue;
+                            goto nextTerm;
                         }
 
                         currentFrame.transitionIndex++;
@@ -434,13 +433,13 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                                 isSubBlock = currentFrame.Next();
                                 if ((suffixBytes[currentFrame.startBytePos] & 0xff) >= minTrans)
                                 {
-                                    continue;
+                                    goto nextTerm;
                                 }
                             }
 
                             // End of frame:
                             isSubBlock = PopPushNext();
-                            continue;
+                            goto nextTerm;
                         }
                     }
 
@@ -451,7 +450,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                         {
                             // No match
                             isSubBlock = PopPushNext();
-                            continue;
+                            goto nextTerm;
                         }
 
                         byte[] commonSuffixBytes = commonSuffix.bytes;
@@ -475,7 +474,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                                 if (termBytes[termBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                                 {
                                     isSubBlock = PopPushNext();
-                                    continue;
+                                    goto nextTerm;
                                 }
                             }
 
@@ -493,7 +492,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                             if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                             {
                                 isSubBlock = PopPushNext();
-                                continue;
+                                goto nextTerm;
                             }
                         }
                     }
@@ -518,7 +517,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                         {
                             // No match
                             isSubBlock = PopPushNext();
-                            continue;
+                            goto nextTerm;
                         }
                     }
                 }
@@ -548,6 +547,9 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                 }
 
                 isSubBlock = PopPushNext();
+        nextTerm:;
+
+
             }
     }
 

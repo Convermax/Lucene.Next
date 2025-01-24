@@ -4,7 +4,7 @@ public class Logger
 {
     public static Logger GetLogger(string v)
     {
-        throw new NotImplementedException();
+        return new Logger();
     }
 
     public void Info(string v)
@@ -24,6 +24,6 @@ public class Logger
 
     public void Warning(string v)
     {
-        throw new NotImplementedException();
+        Console.WriteLine(v);
     }
 }

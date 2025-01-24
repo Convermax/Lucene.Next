@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N.Collections;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,17 +35,17 @@ public class BitSet: ICloneable
 
     public void AndNot(BitSet reachableFromAccept)
     {
-        throw new NotImplementedException();
+        array.And(reachableFromAccept.array).Not();
     }
     public bool IsEmpty()
     {
-        throw new NotImplementedException();
+        return !array.HasAnySet();
     }
 
 
     public void Clear(int state)
     {
-        throw new NotImplementedException();
+        array.Set(state, false);
     }
 
     public int Count()
@@ -54,14 +55,12 @@ public class BitSet: ICloneable
 
     public int NextSetBit(int setIndex)
     {
-        int i = 0;
+        int i = setIndex;
         while(i < array.Length)
         {
             if (array[i])
             {
-                setIndex--;
-                if (setIndex < 0)
-                    return setIndex++;
+                return i;
             }
             i++;
         }
@@ -90,7 +89,7 @@ public class BitSet: ICloneable
 
     public void Clear()
     {
-        throw new NotImplementedException();
+        array.Xor(array);
     }
 
     public void Clear(int startIndex, int endIndex)

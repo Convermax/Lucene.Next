@@ -1,10 +1,19 @@
 
+using System.Numerics;
+
 namespace System;
 public class Integer
 {
-    public static int BitCount(int alignmentBytes)
+    public static int BitCount(int n)
     {
-        throw new NotImplementedException();
+        var count = 0;
+        while (n != 0)
+        {
+            count++;
+            n &= (n - 1); //walking through all the bits which are set to one
+        }
+
+        return count;
     }
 
     public static int CompareUnsigned(int v1, int v2)
@@ -37,9 +46,9 @@ public class Integer
         throw new NotImplementedException();
     }
 
-    public static int RotateLeft(int k1, int v)
+    public static int RotateLeft(int value, int count)
     {
-        throw new NotImplementedException();
+        return (value << count) | (value >> (32 - count));
     }
 
     public static int Signum(int v1)
@@ -54,6 +63,6 @@ public class Integer
 
     public static string ToHexString(int v)
     {
-        throw new NotImplementedException();
+        return v.ToString("X4");
     }
 }

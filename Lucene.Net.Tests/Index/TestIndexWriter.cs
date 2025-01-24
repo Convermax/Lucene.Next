@@ -3414,7 +3414,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestCheckPendingFlushPostUpdate()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        ISet<string> flushingThreads = Collections.SynchronizedSet(new HashSet<string>());
+        ICollection<string> flushingThreads = Collections.SynchronizedSet(new HashSet<string>());
         dir.FailOn(new AnonymousFailure(flushingThreads));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCheckPendingFlushUpdate(false).SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         AtomicBoolean done = new AtomicBoolean(false);
@@ -3489,9 +3489,9 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
-        private ISet<string> flushingThreads;
+        private ICollection<string> flushingThreads;
 
-        public AnonymousFailure(ISet<string> flushingThreads)
+        public AnonymousFailure(ICollection<string> flushingThreads)
         {
             this.flushingThreads = flushingThreads;
         }
@@ -3629,7 +3629,7 @@ public class TestIndexWriter : LuceneTestCase
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch started = new CountDownLatch(threads.Length);
         bool updateSeveralDocs = Random().NextBoolean();
-        ISet<string> ids = Collections.SynchronizedSet(new HashSet<string>());
+        ICollection<string> ids = Collections.SynchronizedSet(new HashSet<string>());
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new ThreadWrapper((() =>
@@ -4106,7 +4106,7 @@ public class TestIndexWriter : LuceneTestCase
         evil.offset = 1000;
         token.SetPayload(evil);
         doc.Add(new TextField("foo", new CannedTokenStream(token)));
-        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => w.AddDocument(doc)));
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() => w.AddDocument(doc)));
         w.Dispose();
         d.Dispose();
     }

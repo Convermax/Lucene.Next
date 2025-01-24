@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ConcurrentCollections;
 
 namespace System.Collections.Generic;
 public class Collections
@@ -21,12 +22,12 @@ public class Collections
 
     public static Dictionary<TK, TV> EmptyMap<TK,TV>()
     {
-        throw new NotImplementedException();
+        return new Dictionary<TK, TV>();
     }
 
     public static HashSet<TK> EmptySet<TK>()
     {
-        throw new NotImplementedException();
+        return new HashSet<TK>();
     }
 
     public static IComparer<T> ReverseOrder<T>(IComparer<T> order)
@@ -41,11 +42,16 @@ public class Collections
 
     public static HashSet<T> Singleton<T>(T freq)
     {
-        throw new NotImplementedException();
+        return new HashSet<T> { freq };
     }
 
     public static void Sort<T>(IList<T> wordList)
     {
+        if(wordList is List<T> list)
+        {
+            list.Sort();
+            return;
+        }
         throw new NotImplementedException();
     }
     public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
@@ -59,9 +65,9 @@ public class Collections
         return dictionary.ToDictionary();
     }
 
-    public static List<T> SingletonList<T>(T byteBuffer)
+    public static List<T> SingletonList<T>(T val)
     {
-        throw new NotImplementedException();
+        return new List<T> { val };
     }
 
     public static Dictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
@@ -85,9 +91,9 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static ISet<T> SynchronizedSet<T>(HashSet<T> value)
+    public static ConcurrentHashSet<T> SynchronizedSet<T>(HashSet<T> value)
     {
-        throw new NotImplementedException();
+        return new ConcurrentHashSet<T>();
     }
 
     public static ISet<T> SynchronizedSet<T>(LinkedHashSet<T> value)

@@ -299,7 +299,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Scorer scorer = weight.Scorer(reader.Leaves()[0]);
             // prior to advancing, score is 0
             AssertEquals(-1, scorer.DocID());
-            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException),() => scorer.Score());
+            ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException),() => scorer.Score());
             // This is 1 / ((l2distance((2,3), (2, 2)) = 1) + 1) = 0.5
             AssertEquals(1 / 2F, scorer.GetMaxScore(2), 0);
             AssertEquals(1 / 2F, scorer.GetMaxScore(int.MaxValue), 0);
@@ -322,7 +322,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AssertEquals(NO_MORE_DOCS, it.Advance(5));
             }
 
-            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), () => scorer.Score());
+            ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
         }
     }
 

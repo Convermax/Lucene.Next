@@ -44,7 +44,11 @@ public static class NumberUtils
     }
     public static BigInteger CreateBigInteger(int sign, byte[] val)
     {
-        throw new NotImplementedException();
+        if (sign == 0)
+            return BigInteger.Zero;
+        if (sign == -1)
+            return -new BigInteger(val);
+        else return new BigInteger(val);
     }
     public static BigInteger CreateBigInteger(int sign, System.Random rnd)
     {

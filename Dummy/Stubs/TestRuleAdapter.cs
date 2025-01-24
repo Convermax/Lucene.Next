@@ -9,6 +9,5 @@ public class TestRuleAdapter
 
     protected virtual void Before()
     {
-        throw new NotImplementedException();
     }
 }

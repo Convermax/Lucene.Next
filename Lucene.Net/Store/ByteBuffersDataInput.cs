@@ -88,7 +88,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             pos++;
             return v;
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             if (pos >= Length())
             {
@@ -142,7 +142,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 throw e;
             }
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             if (pos >= Length())
             {
@@ -189,7 +189,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 throw e;
             }
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             if (pos >= Length())
             {
@@ -293,7 +293,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 throw e;
             }
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             if (absPos >= Length())
             {
@@ -395,7 +395,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 throw e;
             }
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             if (pos - offset + sizeof(float) > Length())
             {
@@ -447,7 +447,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 throw e;
             }
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             if (pos - offset + sizeof(long) > Length())
             {

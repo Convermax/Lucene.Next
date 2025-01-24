@@ -37,6 +37,7 @@ public class LuceneXunitFramework : XunitTestFramework
     public LuceneXunitFramework(string? configFileName) : base(configFileName)
     {
         this.configFileName = configFileName;
+        
     }
 
     protected override ITestFrameworkDiscoverer CreateDiscoverer(Assembly assembly)
@@ -50,7 +51,7 @@ public class LuceneXunitFramework : XunitTestFramework
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
 
-    static readonly FactAttribute defaultFactAttribute = new();
+    static readonly FactAttribute defaultFactAttribute = new() ;
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
     {
     }

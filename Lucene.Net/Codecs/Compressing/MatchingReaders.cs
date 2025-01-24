@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Codecs.Compressing;
 public class MatchingReaders
@@ -40,20 +41,21 @@ public class MatchingReaders
         int numReaders = mergeState.maxDocs.Length;
         int matchedCount = 0;
         matchingReaders = new bool[numReaders];
-        nextReader:
             for (int i = 0; i < numReaders; i++)
             {
                 foreach (FieldInfo fi in mergeState.fieldInfos[i])
                 {
                     FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
                     if (other == null || !other.name.Equals(fi.name))
-                    {
-                        continue;
+                {
+                        goto nextReader;
                     }
                 }
 
                 matchingReaders[i] = true;
                 matchedCount++;
+        nextReader:;
+
             }
 
         this.count = matchedCount;

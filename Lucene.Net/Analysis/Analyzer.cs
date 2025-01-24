@@ -165,10 +165,11 @@ public abstract class Analyzer : IDisposable
                     for (;;)
                     {
                         int read = filterReader.Read(buffer, 0, buffer.Length);
-                        if (read == -1)
+                        if (read < buffer.Length)
                         {
                             break;
                         }
+
 
                         builder.Append(buffer, 0, read);
                     }

@@ -39,6 +39,11 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     internal string vectorField, idField;
     internal VectorSimilarityFunction function;
     internal int numDocs, dim;
+
+    public BaseVectorSimilarityQueryTestCase()
+    {
+        SetUp();
+    }
     internal abstract V GetRandomVector(int dim);
     internal abstract float Compare(V vector1, V vector2);
     internal abstract bool CheckEquals(V vector1, V vector2);

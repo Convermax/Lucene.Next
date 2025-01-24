@@ -178,10 +178,9 @@ public sealed class Version
         {
             major = int.Parse(token);
         }
-        catch (NumberFormatException nfe)
+        catch (FormatException nfe)
         {
-            ParseException p = new ParseException("Failed to parse major version from \"" + token + "\" (got: " + version + ")", 0);
-            p.InitCause(nfe);
+            ParseException p = new ParseException("Failed to parse major version from \"" + token + "\" (got: " + version + ")", 0, nfe);
             throw p;
         }
 
@@ -196,10 +195,9 @@ public sealed class Version
         {
             minor = int.Parse(token);
         }
-        catch (NumberFormatException nfe)
+        catch (FormatException nfe)
         {
-            ParseException p = new ParseException("Failed to parse minor version from \"" + token + "\" (got: " + version + ")", 0);
-            p.InitCause(nfe);
+            ParseException p = new ParseException("Failed to parse minor version from \"" + token + "\" (got: " + version + ")", 0, nfe);
             throw p;
         }
 
@@ -212,10 +210,9 @@ public sealed class Version
             {
                 bugfix = int.Parse(token);
             }
-            catch (NumberFormatException nfe)
+            catch (FormatException nfe)
             {
-                ParseException p = new ParseException("Failed to parse bugfix version from \"" + token + "\" (got: " + version + ")", 0);
-                p.InitCause(nfe);
+                ParseException p = new ParseException("Failed to parse bugfix version from \"" + token + "\" (got: " + version + ")", 0, nfe);
                 throw p;
             }
 
@@ -226,10 +223,9 @@ public sealed class Version
                 {
                     prerelease = int.Parse(token);
                 }
-                catch (NumberFormatException nfe)
+                catch (FormatException nfe)
                 {
-                    ParseException p = new ParseException("Failed to parse prerelease version from \"" + token + "\" (got: " + version + ")", 0);
-                    p.InitCause(nfe);
+                    ParseException p = new ParseException("Failed to parse prerelease version from \"" + token + "\" (got: " + version + ")", 0, nfe);
                     throw p;
                 }
 
@@ -252,8 +248,7 @@ public sealed class Version
         }
         catch (ArgumentException iae)
         {
-            ParseException pe = new ParseException("failed to parse version string \"" + version + "\": " + iae.GetMessage(), 0);
-            pe.InitCause(iae);
+            ParseException pe = new ParseException("failed to parse version string \"" + version + "\": " + iae.GetMessage(), 0, iae);
             throw pe;
         }
     }
@@ -282,8 +277,7 @@ public sealed class Version
                 }
                 catch (ParseException pe)
                 {
-                    ParseException pe2 = new ParseException("failed to parse lenient version string \"" + versionOrig + "\": " + pe.GetMessage(), 0);
-                    pe2.InitCause(pe);
+                    ParseException pe2 = new ParseException("failed to parse lenient version string \"" + versionOrig + "\": " + pe.GetMessage(), 0, pe);
                     throw pe2;
                 }
 

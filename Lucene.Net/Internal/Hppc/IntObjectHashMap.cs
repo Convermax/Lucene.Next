@@ -33,7 +33,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// <summary>
     /// The array holding values.
     /// </summary>
-    public object[] values;
+    public VType?[] values;
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any (use
     /// {@link #size()} instead).
@@ -191,7 +191,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
             hasEmptyKey = false;
             VType previousValue = (VType)(values[mask + 1]);
-            values[mask + 1] = 0;
+            values[mask + 1] = null;
             return previousValue;
         }
         else
@@ -388,7 +388,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             if (!(index == mask + 1))
                 Debug.Fail("index==mask+1");
             hasEmptyKey = false;
-            values[index] = 0;
+            values[index] = null;
         }
         else
         {
@@ -744,7 +744,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             /*  */
             IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)(base.MemberwiseClone());
             cloned.keys = (int[])keys.Clone();
-            cloned.values = (object[])values.Clone();
+            cloned.values = (VType[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
@@ -870,7 +870,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         {
             int emptyElementSlot = 1;
             this.keys = (new int[arraySize + emptyElementSlot]);
-            this.values = new object[arraySize + emptyElementSlot];
+            this.values = new VType[arraySize + emptyElementSlot];
         }
         catch (OutOfMemoryException e)
         {

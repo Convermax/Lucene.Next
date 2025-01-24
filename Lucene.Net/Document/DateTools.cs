@@ -107,8 +107,7 @@ public class DateTools
         }
         catch (Exception e)
         {
-            ParseException ex = new ParseException("Input is not a valid date string: " + dateString, 0);
-            ex.InitCause(e);
+            ParseException ex = new ParseException("Input is not a valid date string: " + dateString, 0, e);
             throw ex;
         }
     }

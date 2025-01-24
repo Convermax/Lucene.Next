@@ -1918,7 +1918,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             if (ord < 0 || ord >= entry.termsDictSize)
             {
-                throw new IndexOutOfBoundsException();
+                throw new IndexOutOfRangeException();
             }
 
             // Signed shift since ord is -1 when the terms enum is not positioned

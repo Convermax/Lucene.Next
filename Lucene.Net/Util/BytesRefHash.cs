@@ -202,7 +202,7 @@ public sealed class BytesRefHash : Accountable
         private readonly int[] compact;
         private readonly int tmpOffset;
 
-        public AnonymousMSBStringRadixSorter(BytesRefComparator cmp, int[] compact, int tmpOffset) : base(cmp)
+        public AnonymousMSBStringRadixSorter(BytesRefComparator cmp, int[] compact, int tmpOffset, AnonymousStringSorter aclass) : base(cmp, aclass)
         {
             this.compact = compact;
             this.tmpOffset = tmpOffset;
@@ -255,7 +255,7 @@ public sealed class BytesRefHash : Accountable
     {
         protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
         {
-            return new AnonymousMSBStringRadixSorter(cmp, compact, tmpOffset);
+            return new AnonymousMSBStringRadixSorter(cmp, compact, tmpOffset, this);
         }
 
         protected override void Swap(int i, int j)

@@ -1319,13 +1319,13 @@ public class TestPointQueries : LuceneTestCase
 
     private static int RandomIntValue(int? min, int? max)
     {
-        if (min == null)
+        if (min == null || max == null)
         {
             return Random().NextInt();
         }
         else
         {
-            return TestUtil.NextInt(Random(), min.Value, max);
+            return TestUtil.NextInt(Random(), min.Value, max.Value);
         }
     }
 

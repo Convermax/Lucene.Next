@@ -508,7 +508,7 @@ public sealed class TestUtil
     /// <summary>
     /// start and end are BOTH inclusive
     /// </summary>
-    public static int NextInt(Random r, int start, int? end)
+    public static int NextInt(Random r, int start, int end)
     {
         return RandomNumbers.RandomIntBetween(r, start, end);
     }

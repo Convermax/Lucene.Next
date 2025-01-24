@@ -1,8 +1,10 @@
 
+using System.Globalization;
+
 namespace System;
 public class Locale
 {
-    public static IFormatProvider? ROOT { get; set; }
+    public static CultureInfo? ROOT { get; set; } = CultureInfo.InvariantCulture;
     public static IFormatProvider? ENGLISH { get; set; }
 
     public static Locale[] GetAvailableLocales()

@@ -12,12 +12,12 @@ public class IntStream:IEnumerable<int>
 
     public static IntStream Range(int v, int sampleSize)
     {
-        throw new NotImplementedException();
+        return new IntStream(Enumerable.Range(v, sampleSize - v));
     }
 
-    public OptionalInt? FindAny()
+    public Optional<int>? FindAny()
     {
-        throw new NotImplementedException();
+        return  new Optional<int>(enumerable.FirstOrDefault());
     }
     public Stream<T> MapToObj<T>(Func<int, T> value)
     {
@@ -61,7 +61,10 @@ public class IntStream:IEnumerable<int>
 
     public void ForEach(Action<int> value)
     {
-        throw new NotImplementedException();
+        foreach(var item in enumerable)
+        {
+            value(item);
+        }
     }
 
     public Stream<int> Boxed()

@@ -492,7 +492,6 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         bool nonChangingFlags = true;
         int[] fieldFlags = new int[fieldNums.Length];
         DummyArrays.Fill(fieldFlags, -1);
-        outer:
             foreach (DocData dd in pendingDocs)
             {
                 foreach (FieldData fd in dd.fields)
@@ -507,10 +506,11 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                     else if (fieldFlags[fieldNumOff] != fd.flags)
                     {
                         nonChangingFlags = false;
-                        break;
+                        goto outer;
                     }
                 }
             }
+    outer:
 
         if (nonChangingFlags)
         {

@@ -13,11 +13,6 @@ public class RandomNumbers
         return random.NextInt(v1, v2);
     }
 
-    public static int RandomIntBetween(Random r, int start, int? end)
-    {
-        throw new NotImplementedException();
-    }
-
     public static long RandomLongBetween(Random random, long minInclusive, long maxInclusive)
     {
         throw new NotImplementedException();

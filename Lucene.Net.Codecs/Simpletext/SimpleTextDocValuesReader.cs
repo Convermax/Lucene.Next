@@ -294,7 +294,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 // in);
                 if (docID < 0 || docID >= this.pclass.maxDoc)
                 {
-                    throw new IndexOutOfBoundsException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
+                    throw new IndexOutOfRangeException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
                 }
 
                 @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length + 2) * (long)(docID));
@@ -432,7 +432,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             {
                 if (docID < 0 || docID >= this.pclass.maxDoc)
                 {
-                    throw new IndexOutOfBoundsException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
+                    throw new IndexOutOfRangeException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
                 }
 
                 @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length + field.maxLength + 2) * (long)(docID));
@@ -700,7 +700,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             if (ord < 0 || ord >= field.numValues)
             {
-                throw new IndexOutOfBoundsException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
+                throw new IndexOutOfRangeException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
             }
 
             @in.Seek(field.dataStartFilePointer + ord * (long)((9 + field.pattern.Length + field.maxLength)));
@@ -912,7 +912,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             if (ord < 0 || ord >= field.numValues)
             {
-                throw new IndexOutOfBoundsException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
+                throw new IndexOutOfRangeException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
             }
 
             @in.Seek(field.dataStartFilePointer + ord * (9 + field.pattern.Length + field.maxLength));

@@ -1,8 +1,11 @@
-﻿using J2N.Text;
+﻿using J2N;
+using J2N.Text;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace System;
@@ -17,34 +20,43 @@ public static class StringUtils
     {
         return str.Replace(before, after);
     }
-    public static string ToLowerCase(this string str, IFormatProvider format)
+    public static string ToLowerCase(this string str, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        return str.ToLower(culture);
     }
-    public static string ToUpperCase(this string str, IFormatProvider format)
+    public static string ToUpperCase(this string str, CultureInfo format)
     {
-        throw new NotImplementedException();
+        return str.ToUpper(format);
     }
     public static string ReplaceFirst(this string str, string val, string repl)
     {
-        throw new NotImplementedException();
+        var regex = new Regex(val);
+        return regex.Replace(str, repl, 1);
     }
     public static bool IsEmpty(this string list)
     {
         return list.Length == 0;
     }
-    public static IEnumerable<int> CodePoints(this string str)
+    public static IEnumerable<int> CodePoints(this string s)
     {
-        throw new NotImplementedException();
+        bool useBigEndian = !BitConverter.IsLittleEndian;
+        Encoding utf32 = new UTF32Encoding(useBigEndian, false, true);
+        byte[] octets = utf32.GetBytes(s);
+
+        for (int i = 0; i < octets.Length; i += 4)
+        {
+            int codePoint = BitConverter.ToInt32(octets, i);
+            yield return codePoint;
+        }
     }
     public static void GetChars(this string str, int start, int end, char[] dest, int position)
     {
         if (start < 0)
-            throw new IndexOutOfBoundsException();
+            throw new IndexOutOfRangeException();
         if (end < 0)
-            throw new IndexOutOfBoundsException();
+            throw new IndexOutOfRangeException();
         if (start > end)
-            throw new IndexOutOfBoundsException();
+            throw new IndexOutOfRangeException();
 
         str.CopyTo(start, dest, position, end - start);
     }

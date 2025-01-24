@@ -339,14 +339,14 @@ public abstract class TimSorter : Lucene.Util.Sorter
         Save(mid, len2);
         Copy(mid - 1, hi - 1);
         int i = mid - 2, j = len2 - 1, dest = hi - 2;
-        outer:
+        
             for (;;)
             {
                 for (int count = 0; count < MIN_GALLOP;)
                 {
                     if (i < lo || j < 0)
                     {
-                        break;
+                        goto outer;
                     }
                     else if (CompareSaved(j, i) >= 0)
                     {
@@ -369,7 +369,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
 
                 Restore(j--, dest--);
             }
-
+    outer:
         for (; j >= 0; --dest)
         {
             Restore(j--, dest);

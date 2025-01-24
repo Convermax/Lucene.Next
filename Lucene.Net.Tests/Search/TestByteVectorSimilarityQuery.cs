@@ -26,8 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestByteVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<byte[], KnnByteVectorField, ByteVectorSimilarityQuery>
 {
-    [Before]
-    public virtual void Setup()
+    public override void SetUp()
     {
         vectorField = GetType().GetSimpleName() + ":VectorField";
         idField = GetType().GetSimpleName() + ":IdField";

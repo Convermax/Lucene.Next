@@ -3,14 +3,15 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace System;
 public class Optional<T>
+    where T: notnull
 {
-    private readonly T _value;
+    private readonly T? _value;
 
-    private Optional(T value)
+    internal Optional(T? value)
     {
         _value = value;
     }
-    public static Optional<T> Empty() => new Optional<T>(default);
+    public static Optional<T> Empty() => new Optional<T>(default(T?));
 
     public static Optional<T> Of([AllowNull] T value)
     {

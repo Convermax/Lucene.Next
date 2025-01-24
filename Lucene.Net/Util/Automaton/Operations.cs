@@ -144,7 +144,7 @@ public sealed class Operations
 
         bool hasTransitionsToInitialState = false;
         Transition t = new Transition();
-        outer:
+
             for (int state = 0; state < a.GetNumStates(); ++state)
             {
                 int count = a.InitTransition(state, t);
@@ -154,10 +154,12 @@ public sealed class Operations
                     if (t.dest == 0)
                     {
                         hasTransitionsToInitialState = true;
-                        break;
+                        goto outer;
                     }
                 }
             }
+        outer:
+
 
         if (hasTransitionsToInitialState == false)
         {
@@ -466,7 +468,7 @@ public sealed class Operations
                     if (t2[n2].max >= t1[n1].min)
                     {
                         StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);
-                        StatePair r = newstates[q];
+                        StatePair? r = newstates.GetValueOrDefault(q);
                         if (r == null)
                         {
                             q.s = c.CreateState();
@@ -814,8 +816,8 @@ public sealed class Operations
                 {
                     if (!(lastPoint != -1))
                         Debug.Fail("lastPoint!=-1");
-                    int q = newstate[statesSet];
-                    if (q == null)
+                    bool res = newstate.TryGetValue(statesSet, out int q);
+                    if (!res)
                     {
                         q = b.CreateState();
                         FrozenIntSet p = statesSet.Freeze(q);
@@ -1295,7 +1297,6 @@ public sealed class Operations
         FixedBitSet next = new FixedBitSet(a.GetNumStates());
         // start with initial state
         current.Set(0);
-        algorithm:
             while (true)
             {
                 int label = -1;
@@ -1306,7 +1307,7 @@ public sealed class Operations
                     // if it is an accept state, we are done
                     if (a.IsAccept(state))
                     {
-                        break;
+                        goto algorithm;
                     }
 
                     for (int transition = 0; transition < a.GetNumTransitions(state); transition++)
@@ -1320,7 +1321,7 @@ public sealed class Operations
                         // either a range of labels, or label that doesn't match all the other paths this round
                         if (scratch.min != scratch.max || scratch.min != label)
                         {
-                            break;
+                            goto algorithm;
                         }
 
                         // mark target state for next iteration
@@ -1338,6 +1339,7 @@ public sealed class Operations
                 next = tmp;
                 next.Clear();
             }
+    algorithm:
 
         return builder.ToString();
     }

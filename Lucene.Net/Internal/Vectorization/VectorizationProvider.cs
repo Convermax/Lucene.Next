@@ -26,11 +26,11 @@ using System.Diagnostics;
 namespace Lucene.Internal.Vectorization;
 public abstract class VectorizationProvider
 {
-    internal static readonly OptionalInt TESTS_VECTOR_SIZE;
-    internal static readonly int UPPER_JAVA_FEATURE_VERSION = GetUpperJavaFeatureVersion();
+    internal static readonly Optional<int> TESTS_VECTOR_SIZE;
+    internal static readonly bool TESTS_FORCE_INTEGER_VECTORS;
     static VectorizationProvider()
     {
-        var vs = OptionalInt.Empty();
+        var vs = Optional<int>.Empty();
         try
         {
             vs = Stream<string>.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(v=>!Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
@@ -230,11 +230,11 @@ public abstract class VectorizationProvider
     }
 
     // add all possible callers here as FQCN:
-    private static readonly HashSet<string> VALID_CALLERS = Set.Of("org.apache.lucene.benchmark.jmh.VectorUtilBenchmark", "org.apache.lucene.codecs.hnsw.FlatVectorScorerUtil", "org.apache.lucene.util.VectorUtil", "org.apache.lucene.codecs.lucene104.Lucene104PostingsReader", "org.apache.lucene.codecs.lucene104.PostingIndexInput", "org.apache.lucene.codecs.lucene90.Lucene90DocValuesProducer", "org.apache.lucene.tests.util.TestSysoutsLimits");
-    private static readonly StackWalker STACKWALKER = StackWalker.GetInstance(Set.Of(Option.DROP_METHOD_INFO), 3);
+    private static readonly HashSet<string> VALID_CALLERS = Set.Of("Org.Apache.Lucene.Benchmark.Jmh.VectorUtilBenchmark", "Org.Apache.Lucene.Codecs.Hnsw.FlatVectorScorerUtil", "Org.Apache.Lucene.Util.VectorUtil", "Org.Apache.Lucene.Codecs.Lucene104.Lucene104PostingsReader", "Org.Apache.Lucene.Codecs.lucene104.PostingIndexInput", "Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer", "Org.Apache.Lucene.Tests.Util.TestSysoutsLimits");
     private static void EnsureCaller()
     {
-        bool validCaller = STACKWALKER.Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AnyMatch(VALID_CALLERS.Contains())));
+        var trace = new System.Diagnostics.StackTrace();
+        bool validCaller = trace.GetFrames().Skip(2).Take(1).Any(f => VALID_CALLERS.Contains(f.GetMethod().DeclaringType.FullName));
         if (!validCaller)
         {
             throw new IllegalCallerException("VectorizationProvider is internal and can only be used by known Lucene classes.");

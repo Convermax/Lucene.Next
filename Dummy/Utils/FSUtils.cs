@@ -14,7 +14,7 @@ public static class FSUtils
     }
     public static DirectoryInfo Resolve(this DirectoryInfo di, string name)
     {
-        throw new NotImplementedException();
+        return new DirectoryInfo(Path.Join( di.FullName, name));
     }
     public static DirectoryInfo Resolve(this DirectoryInfo di, DirectoryInfo name)
     {
@@ -22,7 +22,7 @@ public static class FSUtils
     }
     public static DirectoryInfo ToRealPath(this DirectoryInfo di)
     {
-        throw new NotImplementedException();
+        return di;
     }
     public static DirectoryInfo ToRealPath(this DirectoryInfo di, LinkOption[] options)
     {

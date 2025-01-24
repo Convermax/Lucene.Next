@@ -15,7 +15,7 @@ public static class Files
 
     public static void CreateDirectories(DirectoryInfo path)
     {
-        throw new NotImplementedException();
+        path.Create();
     }
 
     public static void CreateDirectories(object value)

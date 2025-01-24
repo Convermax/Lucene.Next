@@ -60,9 +60,10 @@ public abstract class StringSorter : Lucene.Util.Sorter
     internal class MSBStringRadixSorter : MSBRadixSorter
     {
         private readonly BytesRefComparator cmp;
-        internal MSBStringRadixSorter(BytesRefComparator cmp) : base(cmp.comparedBytesCount)
+        internal MSBStringRadixSorter(BytesRefComparator cmp, StringSorter pclass) : base(cmp.comparedBytesCount)
         {
             this.cmp = cmp;
+            this.pclass = pclass;
         }
 
         protected override void Swap(int i, int j)
@@ -86,7 +87,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
 
     protected virtual Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
     {
-        return new MSBStringRadixSorter(cmp);
+        return new MSBStringRadixSorter(cmp, this);
     }
 
     protected virtual Lucene.Util.Sorter FallbackSorter(IComparer<BytesRef> cmp)

@@ -198,7 +198,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
     private System.IO.DirectoryInfo InitializeJavaTempDir()
     {
-        System.IO.DirectoryInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("java.io.tmpdir")));
+        System.IO.DirectoryInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("TEMP")));
         Files.CreateDirectories(javaTempDir);
         if (!(Files.IsDirectory(javaTempDir) && Files.IsWritable(javaTempDir)))
             Debug.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");

@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public sealed class TrackingDirectoryWrapper : FilterDirectory
 {
-    private readonly ISet<string> createdFileNames = Collections.SynchronizedSet(new HashSet<string>());
+    private readonly ICollection<string> createdFileNames = Collections.SynchronizedSet(new HashSet<string>());
     public TrackingDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
     {
     }

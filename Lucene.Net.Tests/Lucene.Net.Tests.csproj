@@ -18,6 +18,14 @@
 		<Compile Remove="Codecs\TestCodecLoadingDeadlock.cs" />
 	</ItemGroup>
 
+  <ItemGroup>
+    <None Remove="xunit.runner.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" />
+  </ItemGroup>
+
 	<ItemGroup>
 		<None Include="Store\TestStressLockFactories.cs" />
 		<None Include="Util\TestVirtualMethod.cs" />

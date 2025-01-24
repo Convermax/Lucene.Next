@@ -103,7 +103,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
             while (true)
             {
                 int count = input.Read(buffer);
-                if (count == -1)
+                if (count < buffer.Length)
                 {
                     break;
                 }

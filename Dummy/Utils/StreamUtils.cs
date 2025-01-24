@@ -12,7 +12,7 @@ public static class StreamUtils
 {
     public static void Println(this TextWriter stream, string val)
     {
-        throw new NotImplementedException();
+        stream.Write(val);
     }
     public static void Println(this TextWriter stream, object val)
     {

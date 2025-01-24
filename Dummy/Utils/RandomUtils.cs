@@ -10,7 +10,7 @@ public static class RandomUtils
 {
     public static bool NextBoolean(this Random random)
     {
-        throw new NotImplementedException();
+        return random.Next(0, 1) == 0;
     }
     public static int NextInt(this Random random, int num)
     {
@@ -22,11 +22,11 @@ public static class RandomUtils
     }
     public static int NextInt(this Random random)
     {
-        throw new NotImplementedException();
+        return random.Next();
     }
     public static int NextInt(this Random random, int min, int max)
     {
-        return random.NextInt(min, max);
+        return random.Next(min, max);
     }
     public static long NextLong(this Random random, long num)
     {
@@ -42,7 +42,7 @@ public static class RandomUtils
     }
     public static float NextFloat(this Random random)
     {
-        throw new NotImplementedException();
+        return random.NextSingle();
     }
     public static float NextFloat(this Random random, float arg)
     {

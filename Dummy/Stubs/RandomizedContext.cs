@@ -38,6 +38,6 @@ public class RandomizedContext
 
     public Type GetTargetClass()
     {
-        throw new NotImplementedException();
+        return typeof(Type);
     }
 }

@@ -76,7 +76,7 @@ public class Stream<T>
     }
     public IntStream MapToInt(Func<T, int> value)
     {
-        throw new NotImplementedException();
+        return new IntStream(enumerable.Select(v => value(v)));
     }
 
     public T[] ToArray()
@@ -106,7 +106,9 @@ public class Stream<T>
 
     public static Stream<T> OfNullable(T v)
     {
-        throw new NotImplementedException();
+        if (v is null)
+            return new Stream<T>(new T[0]);
+        return new Stream<T>(new[] { v });
     }
 
     public Optional<TRes> Reduce<TRes>(Func<T, TRes, TRes> sum)
@@ -136,7 +138,7 @@ public class Stream<T>
 
     public Stream<T> Filter(Predicate<T> evenPredicate)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Where(v=>evenPredicate(v)));
     }
 
     public int Count()

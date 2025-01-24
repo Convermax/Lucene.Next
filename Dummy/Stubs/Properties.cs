@@ -1,13 +1,22 @@
 
+using System.Collections;
+
 namespace System;
 public class Properties
 {
+    private IDictionary dictionary;
+
+    public Properties(IDictionary dictionary)
+    {
+        this.dictionary = dictionary;
+    }
+
     public IEnumerable<string> StringPropertyNames()
     {
-        throw new NotImplementedException();
+        return dictionary.Keys.Cast<string>();
     }
     public string GetProperty(string name)
     {
-        throw new NotImplementedException();
+        return (string)dictionary[name];
     }
 }

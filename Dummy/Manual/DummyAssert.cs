@@ -1,3 +1,4 @@
+using J2N.Numerics;
 using Xunit;
 
 namespace System;
@@ -5,13 +6,9 @@ public class DummyAssert
 {
     public static void AssertEquals<T>(T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.Equal<T>(a, b);
     }
 
-    public static void AssertEquals<T>(long a, long b)
-    {
-        throw new NotImplementedException();
-    }
 
     public static void AssertSame<T>(string message, T a, T b)
         where T: class
@@ -20,16 +17,16 @@ public class DummyAssert
     }
     public static void AssertSame<T>(T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.Same(a, b);
     }
 
     public static void AssertNotSame<T>(T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.NotSame(a, b);
     }
     public static void AssertNotSame<T>(string message, T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.NotSame(a, b);
     }
 
 
@@ -41,24 +38,37 @@ public class DummyAssert
     {
         throw new NotImplementedException();
     }
-    public static void AssertEquals<T>(T a, T b, T precision)
+    public static void AssertEquals(float a, float b, float precision)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a, b, precision);
     }
-
+    public static void AssertEquals(float a, float? b, float precision)
+    {
+        if (b is null)
+            Assert.Fail();
+        Assert.Equal(a, b.Value, precision);
+    }
+    public static void AssertEquals(int a, int b, int precision)
+    {
+        Assert.True(Math.Abs(a - b) <= precision);
+    }
+    public static void AssertEquals(double a, double b, double precision)
+    {
+        Assert.Equal(a, b, precision);
+    }
     public static void AssertNotEquals<T>(T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.NotEqual(a, b);
     }
 
     public static void AssertNotEquals<T>(string message, T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.NotEqual(a, b);
     }
 
     public static void AssertArrayEquals<T>(T[] a, T[] b)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a, b);
     }
 
     public static void AssertArrayEquals(Array a, Array b)
@@ -84,22 +94,22 @@ public class DummyAssert
 
     public static void AssertNull<T>(T a)
     {
-        throw new NotImplementedException();
+        Assert.Null(a);
     }
 
     public static void AssertFalse(bool a)
     {
-        throw new NotImplementedException();
+        Assert.False(a);
     }
 
     public static void AssertTrue(bool a)
     {
-        throw new NotImplementedException();
+        Assert.True(a);
     }
 
     public static void AssertNull<T>(string message, T a)
     {
-        throw new NotImplementedException();
+        Assert.Null(a);
     }
 
     public static void AssertNotNull<T>(T a)
@@ -109,12 +119,12 @@ public class DummyAssert
 
     public static void AssertNotNull<T>(string message, T a)
     {
-        throw new NotImplementedException();
+        Assert.NotNull(a);
     }
 
     public static void AssertFalse(string message, bool a)
     {
-        throw new NotImplementedException();
+        Assert.False(a);
     }
 
     public static void AssertTrue(string message, bool a)
@@ -124,11 +134,11 @@ public class DummyAssert
 
     public static void AssertThrows(Type type, Action cb)
     {
-        throw new NotImplementedException();
+        Assert.Throws(type, cb);
     }
     public static void AssertThrows(string description, Type type, Action cb)
     {
-        throw new NotImplementedException();
+        Assert.Throws(type, cb);
     }
 
     public static void Fail()

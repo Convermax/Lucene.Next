@@ -17,9 +17,29 @@ public static class CollectionUtils
     {
         return dic[key] = val;
     }
-    public static TV[] Init<TV>(this TV[] arr, params int[] vals)
+    public static TV[][][] Init<TV>(this TV[][][] arr, params int[] vals)
     {
-        throw new NotImplementedException();
+        var slice = vals.Skip(1).ToArray();
+        for (var i = 0; i < arr.Length; i++)
+        {
+            arr[i] = new TV[vals[0]][];
+            for (var j = 0; j < vals[0]; j++)
+            {
+                arr[i][j] = new TV[vals[1]];
+            }
+        }
+
+        return arr;
+    }
+    public static TV[][] Init<TV>(this TV[][] arr, params int[] vals)
+    {
+        var slice = vals.Skip(1).ToArray();
+        for(var i = 0; i < arr.Length; i++)
+        {
+            arr[i] = new TV[vals[0]];
+        }
+
+        return arr;
     }
     public static TK FirstKey<TK, TV>(this SortedDictionary<TK, TV> dic)
     {
@@ -89,7 +109,7 @@ public static class CollectionUtils
     }
     public static void Add<TK>(this LinkedList<TK> list, TK val)
     {
-        throw new NotImplementedException();
+        list.AddLast(val);
     }
     public static void Add<TK>(this Deque<TK> list, TK val)
     {
@@ -207,7 +227,7 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static bool RetainAll<TK>(this ISet<TK> list, IEnumerable<TK> other)
+    public static bool RetainAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
         throw new NotImplementedException();
     }
@@ -233,7 +253,7 @@ public static class CollectionUtils
     }
     public static void Add<TK>(this IList<TK> list, int index, TK val)
     {
-        throw new NotImplementedException();
+        list.Insert(index, val);
     }
     public static bool Add<TK>(this ConcurrentQueue<TK> list, TK val)
     {
@@ -295,7 +315,9 @@ public static class CollectionUtils
     }
     public static TK RemoveFirstAt<TK>(this LinkedList<TK> list)
     {
-        throw new NotImplementedException();
+        var first = list.First.Value;
+        list.RemoveFirst();
+        return first;
     }
     public static TK Next<TK>(this IEnumerator<TK> enu)
     {

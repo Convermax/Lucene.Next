@@ -28,7 +28,7 @@ public class TestVersion : LuceneTestCase
     {
         foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field) && field.GetType() == typeof(Lucene.Util.Version))
+            if (field.IsStatic && field.FieldType == typeof(Lucene.Util.Version))
             {
                 Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
                 AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.LATEST.OnOrAfter(v));
@@ -93,7 +93,7 @@ public class TestVersion : LuceneTestCase
         bool atLeastOne = false;
         foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field) && field.GetType() == typeof(Lucene.Util.Version))
+            if (field.IsStatic && field.FieldType == typeof(Lucene.Util.Version))
             {
                 atLeastOne = true;
                 Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
@@ -192,7 +192,7 @@ public class TestVersion : LuceneTestCase
         bool atLeastOne = false;
         foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field) && field.GetType() == typeof(Lucene.Util.Version))
+            if (field.IsStatic && field.FieldType == typeof(Lucene.Util.Version))
             {
                 atLeastOne = true;
                 Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));

@@ -624,7 +624,7 @@ public sealed class StandardTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -678,7 +678,6 @@ public sealed class StandardTokenizerImpl
                 zzAction = zzState;
             }
 
-            zzForAction:
             {
                 while (true)
                 {
@@ -690,7 +689,7 @@ public sealed class StandardTokenizerImpl
                     else if (zzAtEOF)
                     {
                         zzInput = YYEOF;
-                        break;
+                        goto zzForAction; 
                     }
                     else
                     {
@@ -706,7 +705,7 @@ public sealed class StandardTokenizerImpl
                         if (eof)
                         {
                             zzInput = YYEOF;
-                            break;
+                            goto zzForAction;
                         }
                         else
                         {
@@ -717,7 +716,7 @@ public sealed class StandardTokenizerImpl
 
                     int zzNext = zzTransL[zzRowMapL[zzState] + ZzCMap(zzInput)];
                     if (zzNext == -1)
-                        break;
+                        goto zzForAction;
                     zzState = zzNext;
                     zzAttributes = zzAttrL[zzState];
                     if ((zzAttributes & 1) == 1)
@@ -725,10 +724,11 @@ public sealed class StandardTokenizerImpl
                         zzAction = zzState;
                         zzMarkedPosL = zzCurrentPosL;
                         if ((zzAttributes & 8) == 8)
-                            break;
+                            goto zzForAction;
                     }
                 }
             }
+        zzForAction:
 
             // store back cached position
             zzMarkedPos = zzMarkedPosL;

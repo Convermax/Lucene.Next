@@ -131,7 +131,7 @@ public class FileSystemProvider
 
     public FileSystem GetFileSystem(Uri uri)
     {
-        throw new NotImplementedException();
+        return FileSystems.GetDefault();
     }
 
 }

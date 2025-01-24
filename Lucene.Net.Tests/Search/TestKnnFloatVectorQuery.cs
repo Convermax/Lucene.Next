@@ -163,7 +163,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 Scorer scorer = weight.Scorer(reader.Leaves()[0]);
                 // prior to advancing, score is undefined
                 AssertEquals(-1, scorer.DocID());
-                ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), () => scorer.Score());
+                ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
                 /* score0 = ((2,3) * (1, 1) = 5) / (||2, 3|| * ||1, 1|| = sqrt(26)), then
                  * normalized by (1 + x) /2.
                  */
@@ -184,7 +184,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 AssertEquals(score1, scorer.Score(), 0.0001);
                 // since topK was 3
                 AssertEquals(NO_MORE_DOCS, it.Advance(4));
-                ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), () => scorer.Score());
+                ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
             }
         }
     }

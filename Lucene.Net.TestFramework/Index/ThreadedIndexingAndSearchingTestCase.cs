@@ -95,7 +95,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     {
     }
 
-    private ThreadWrapper[] LaunchIndexingThreads(LineFileDocs docs, int numThreads, int maxIterations, ISet<string> delIDs, ISet<string> delPackIDs, IList<SubDocs> allSubDocs)
+    private ThreadWrapper[] LaunchIndexingThreads(LineFileDocs docs, int numThreads, int maxIterations, ICollection<string> delIDs, ICollection<string> delPackIDs, IList<SubDocs> allSubDocs)
     {
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         for (int thread = 0; thread < numThreads; thread++)
@@ -370,9 +370,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         private readonly int maxIterations;
         private readonly LineFileDocs docs;
         private readonly IList<SubDocs> allSubDocs;
-        private readonly ISet<string> delIDs;
-        private readonly ISet<string> delPackIDs;
-        public AnonymousThreadWrapper(ThreadedIndexingAndSearchingTestCase pclass, int maxIterations, LineFileDocs docs, IList<SubDocs> allSubDocs, ISet<string> delIDs, ISet<string> delPackIDs)
+        private readonly ICollection<string> delIDs;
+        private readonly ICollection<string> delPackIDs;
+        public AnonymousThreadWrapper(ThreadedIndexingAndSearchingTestCase pclass, int maxIterations, LineFileDocs docs, IList<SubDocs> allSubDocs, ICollection<string> delIDs, ICollection<string> delPackIDs)
         {
             this.pclass = pclass;
             this.maxIterations = maxIterations;
@@ -599,8 +599,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         DoAfterWriter(es);
         int NUM_INDEX_THREADS = TestUtil.NextInt(Random(), 2, 4);
         int MAX_ITERATIONS = LuceneTestCase.TEST_NIGHTLY ? 200 : 10 * RANDOM_MULTIPLIER;
-        ISet<string> delIDs = Collections.SynchronizedSet(new HashSet<string>());
-        ISet<string> delPackIDs = Collections.SynchronizedSet(new HashSet<string>());
+        ICollection<string> delIDs = Collections.SynchronizedSet(new HashSet<string>());
+        ICollection<string> delPackIDs = Collections.SynchronizedSet(new HashSet<string>());
         IList<SubDocs> allSubDocs = Collections.SynchronizedList(new List<SubDocs>());
         ThreadWrapper[] indexThreads = LaunchIndexingThreads(docs, NUM_INDEX_THREADS, MAX_ITERATIONS, delIDs, delPackIDs, allSubDocs);
         if (VERBOSE)

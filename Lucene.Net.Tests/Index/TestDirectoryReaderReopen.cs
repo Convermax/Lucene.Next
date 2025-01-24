@@ -220,7 +220,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         Lucene.Index.DirectoryReader firstReader = DirectoryReader.Open(dir);
         Lucene.Index.DirectoryReader reader = firstReader;
         ReaderThread[] threads = new ReaderThread[n];
-        ISet<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
+        ICollection<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
         for (int i = 0; i < n; i++)
         {
             if (i % 2 == 0)
@@ -366,9 +366,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         private readonly int index;
         private readonly Lucene.Index.DirectoryReader r;
         private readonly TestReopen test;
-        private readonly ISet<Lucene.Index.DirectoryReader> readersToClose;
+        private readonly ICollection<Lucene.Index.DirectoryReader> readersToClose;
         private readonly IList<ReaderCouple> readers;
-        public AnonymousReaderThreadTask(int index, Lucene.Index.DirectoryReader r, TestReopen test, ISet<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers)
+        public AnonymousReaderThreadTask(int index, Lucene.Index.DirectoryReader r, TestReopen test, ICollection<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers)
         {
             this.index = index;
             this.r = r;

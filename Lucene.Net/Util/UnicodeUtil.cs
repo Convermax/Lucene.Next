@@ -527,7 +527,7 @@ public sealed class UnicodeUtil
     /// <param name = "count">The number of code points</param>
     /// <returns>a String representing the code points between offset and count</returns>
     /// <exception cref = "IllegalArgumentException">If an invalid code point is encountered</exception>
-    /// <exception cref = "IndexOutOfBoundsException">If the offset or count are out of bounds.</exception>
+    /// <exception cref = "IndexOutOfRangeException">If the offset or count are out of bounds.</exception>
     public static string NewString(int[] codePoints, int offset, int count)
     {
         if (count < 0)

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,7 +22,7 @@ public class DummySystem
 
     public static long CurrentTimeMillis()
     {
-        throw new NotImplementedException();
+        return DateTime.Now.GetMillisecondsSinceUnixEpoch();
     }
 
     public static void Exit(int exitCode)
@@ -36,7 +37,7 @@ public class DummySystem
 
     public static Properties GetProperties()
     {
-        throw new NotImplementedException();
+        return new Properties(Environment.GetEnvironmentVariables());
     }
 
     public static string GetProperty(string name, string value)
@@ -50,7 +51,7 @@ public class DummySystem
 
     public static SecurityManager GetSecurityManager()
     {
-        throw new NotImplementedException();
+        return new SecurityManager();
     }
 
     public static bool HasZombieThreads()
@@ -70,7 +71,7 @@ public class DummySystem
 
     public static long NanoTime()
     {
-        throw new NotImplementedException();
+        return DateTime.Now.GetMillisecondsSinceUnixEpoch();
     }
 
     public static void SetErr(TextWriter capturedSystemErr)

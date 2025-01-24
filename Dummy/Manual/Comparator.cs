@@ -36,7 +36,8 @@ public class Comparator
     }
 
     public static IComparer<T> NaturalOrder<T>()
+        where T: IComparable<T>
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create<T>((l, r) => l.CompareTo(r));
     }
 }

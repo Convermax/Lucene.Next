@@ -13,8 +13,8 @@ public class Set
         return args.AsEnumerable().ToHashSet();
     }
 
-    public static HashSet<T> Of<T>(params T[] v1)
+    public static HashSet<T> Of<T>(params T[] val)
     {
-        throw new NotImplementedException();
+        return val.ToHashSet();
     }
 }

@@ -31,7 +31,7 @@ public static class TypeUtils
     }
     public static FieldInfo[] GetDeclaredFields(this Type type)
     {
-        throw new NotImplementedException();
+        return type.GetFields();
     }
     public static bool DesiredAssertionStatus(this Type type)
     {
@@ -79,11 +79,11 @@ public static class TypeUtils
     }
     public static bool IsAnnotationPresent(this Type type, Type another)
     {
-        throw new NotImplementedException();
+        return type.GetCustomAttribute(another) is not null;
     }
     public static bool IsInstance(this Type type, object another)
     {
-        throw new NotImplementedException();
+        return type.IsInstanceOfType(another);
     }
     public static string GetName(this Assembly assembly)
     {

@@ -86,7 +86,6 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         currentFrame.LoadBlock();
         validIndexPrefix = 0;
         stats.StartBlock(currentFrame, !currentFrame.isLastInFloor);
-        allTerms:
             while (true)
             {
                 // Pop finished blocks
@@ -104,7 +103,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     {
                         if (currentFrame.ord == 0)
                         {
-                            break;
+                            goto allTerms;
                         }
 
                         long lastFP = currentFrame.fpOrig;
@@ -136,6 +135,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     }
                 }
             }
+    allTerms:
 
         stats.Finish();
         // Put root frame back:
