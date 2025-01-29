@@ -11,7 +11,7 @@ public class WrapperUtils
 {
     public static Executor Create(Action<Runnable> action)
     {
-        throw new NotImplementedException();
+        return new ThreadPoolExecutor(action);
     }
     public static IDisposable Create(Action action)
     {

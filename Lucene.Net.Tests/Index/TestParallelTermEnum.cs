@@ -54,13 +54,13 @@ public class TestParallelTermEnum : LuceneTestCase
         this.ir2 = GetOnlyLeafReader(DirectoryReader.Open(rd2));
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         ir1.Dispose();
         ir2.Dispose();
         rd1.Dispose();
         rd2.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private void CheckTerms(Terms terms, params string[] termsList)

@@ -653,7 +653,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         for (int i = 1; i < length; ++i)
         {
             long v = values[i];
-            if (!(Math.FloorMod(values[i] - min, gcd) == 0))
+            if (!(MathUtils.FloorMod(values[i] - min, gcd) == 0))
                 Debug.Fail("Math.FloorMod(values[i]-min,gcd)==0");
             min = Math.Min(min, v);
             max = Math.Max(max, v);
@@ -668,7 +668,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         {
             int bitsPerValue = DirectWriter.UnsignedBitsRequired((max - min) / gcd);
             buffer.Reset();
-            if (!(buffer.Count() == 0))
+            if (!(buffer.Size() == 0))
                 Debug.Fail("buffer.Count==0");
             DirectWriter w = DirectWriter.GetInstance(buffer, length, bitsPerValue);
             for (int i = 0; i < length; ++i)

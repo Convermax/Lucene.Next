@@ -183,7 +183,7 @@ public class Rectangle : LatLonGeometry
         // and ensure it is in the range (0, PI/2]
         l1 = centerLat >= 0 ? PIO2 - l1 : l1 + PIO2;
         double l2 = Math.Acos(Math.Cos(l1) / Math.Cos(r));
-        if (!(!Double.IsNaN(l2)))
+        if (!(!double.IsNaN(l2)))
             Debug.Fail("!Double.IsNaN(l2)");
         // now adjust back to range [-pi/2, pi/2], ie latitude in radians
         l2 = centerLat >= 0 ? PIO2 - l2 : l2 - PIO2;

@@ -50,9 +50,9 @@ public class TestElevationComparator : LuceneTestCase
         searcher.SetSimilarity(new BM25Similarity());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
-        base.TearDown();
+        base.Dispose();
         reader.Dispose();
         directory.Dispose();
     }

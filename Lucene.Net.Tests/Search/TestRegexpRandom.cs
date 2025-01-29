@@ -84,11 +84,11 @@ public class TestRegexpRandom : LuceneTestCase
         AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.value);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestRegexps()

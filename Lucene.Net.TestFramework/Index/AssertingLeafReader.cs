@@ -1758,11 +1758,11 @@ public class AssertingLeafReader : FilterLeafReader
 
         private void AssertStats(int maxDoc)
         {
-            if (!(@in.Count() > 0))
+            if (!(@in.Size() > 0))
                 Debug.Fail("@in.Count>0");
             if (!(@in.GetDocCount() > 0))
                 Debug.Fail("@in.GetDocCount()>0");
-            if (!(@in.GetDocCount() <= @in.Count()))
+            if (!(@in.GetDocCount() <= @in.Size()))
                 Debug.Fail("@in.GetDocCount()<=@in.Count");
             if (!(@in.GetDocCount() <= maxDoc))
                 Debug.Fail("@in.GetDocCount()<=maxDoc");

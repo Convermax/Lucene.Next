@@ -1,9 +1,13 @@
+using System.Drawing;
+
 namespace System;
 public class Objects
 {
-    public static void CheckFromIndexSize(int v, int len, int length)
+    public static int CheckFromIndexSize(int fromIndex, int size, int length)
     {
-        throw new NotImplementedException();
+        if((length | fromIndex | size) < 0 || size > length - fromIndex)
+            throw new IndexOutOfRangeException();
+        return fromIndex;
     }
 
     public static void CheckFromIndexSize(long offset, long length, long v)
@@ -11,9 +15,11 @@ public class Objects
         throw new NotImplementedException();
     }
 
-    public static void CheckFromToIndex(int start, int end, object value)
+    public static int CheckFromToIndex(int fromIndex, int toIndex, int length)
     {
-        throw new NotImplementedException();
+        if (fromIndex < 0 || fromIndex > toIndex || toIndex > length)
+            throw new IndexOutOfRangeException();
+        return fromIndex;
     }
 
     public static int CheckIndex(int index, int length)
@@ -66,6 +72,6 @@ public class Objects
 
     public static string ToString(object input)
     {
-        throw new NotImplementedException();
+        return Convert.ToString(input);
     }
 }

@@ -99,7 +99,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public virtual long Put(int key, long value)
     {
-        if (!(assigned < mask + 1))
+        if (!(assigned < this.mask + 1))
             Debug.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
@@ -607,7 +607,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
         public int Size()
         {
-            return this.Count();
+            return this.pclass.Size();
         }
 
         public int[] ToArray()
@@ -626,6 +626,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         {
             return GetEnumerator();
         }
+        private readonly IntLongHashMap pclass;
     }
 
     /// <summary>

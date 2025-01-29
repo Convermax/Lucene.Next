@@ -51,7 +51,7 @@ public class LuceneXunitFramework : XunitTestFramework
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
 
-    static readonly FactAttribute defaultFactAttribute = new() ;
+    static readonly FactAttribute defaultFactAttribute = new FactAttribute();
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
     {
     }
@@ -85,7 +85,7 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
                 if (discoverer is null)
                     continue;
                 
-                foreach (var testCase in await discoverer.Discover(discoveryOptions, testMethod, defaultFactAttribute))
+                foreach (ITestCase testCase in await discoverer.Discover(discoveryOptions, testMethod, defaultFactAttribute))
                     if (!await discoveryCallback(testCase))
                         return false;
             }

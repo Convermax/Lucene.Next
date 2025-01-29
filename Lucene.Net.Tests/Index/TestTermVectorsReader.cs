@@ -147,10 +147,10 @@ public class TestTermVectorsReader : LuceneTestCase
         fieldInfos = IndexWriter.ReadFieldInfos(seg);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private class MyTokenizer : Tokenizer

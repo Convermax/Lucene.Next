@@ -464,7 +464,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
         else
         {
-            if (!(bufferedDocs.Count() == 0))
+            if (!(bufferedDocs.Size() == 0))
                 Debug.Fail("bufferedDocs.Count==0");
         }
 
@@ -479,7 +479,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         metaStream.WriteVLong(numDirtyDocs);
         CodecUtil.WriteFooter(metaStream);
         CodecUtil.WriteFooter(fieldsStream);
-        if (!(bufferedDocs.Count() == 0))
+        if (!(bufferedDocs.Size() == 0))
             Debug.Fail("bufferedDocs.Count==0");
     }
 

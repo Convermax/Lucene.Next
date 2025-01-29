@@ -65,11 +65,11 @@ public class TestTermScorer : LuceneTestCase
         indexSearcher.SetSimilarity(new ClassicSimilarity());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         indexReader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void Test()

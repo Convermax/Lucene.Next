@@ -56,7 +56,7 @@ public sealed class DirectWriter
     public void Add(long l)
     {
         if (!(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
-            Debug.Fail(bitsPerValue);
+            Debug.Fail(Convert.ToString(bitsPerValue));
         if (!(!finished))
             Debug.Fail("!finished");
         if (count >= numValues)

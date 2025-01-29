@@ -10,27 +10,31 @@ namespace System;
 
 public class Collectors
 {
-    public static Func<string, string,string> Joining(params string[] vals)
+    public static Collector<string, string,string> Joining(string vals)
+    {
+        return new StringCollector(vals);
+    }
+    public static Collector<string, string, string> Joining()
+    {
+        return new StringCollector();
+    }
+
+    public static Collector<string, string, string> Joining(string middle, string left, string right)
     {
         throw new NotImplementedException();
     }
 
-    public static Func<ByteBuffer, ByteBuffer, List<ByteBuffer>> ToCollection(object value)
+    public static Collector<List<T>, T, List<T>> ToList<T>()
+    {
+        return new ListCollector<T>();
+    }
+
+    public static Collector<Dictionary<TK, TV>, TIn, Dictionary<TK,TV>> ToMap<TIn, TK,TV>(Func<TIn,TK> value1, Func<TIn, TV> value2)
     {
         throw new NotImplementedException();
     }
 
-    public static Func<T, T, List<T>> ToList<T>()
-    {
-        throw new NotImplementedException();
-    }
-
-    public static Func<TIn, TIn, Dictionary<TK,TV>> ToMap<TIn, TK,TV>(Func<TIn,TK> value1, Func<TIn, TV> value2)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static Func<T, T, HashSet<T>> ToSet<T>()
+    public static Collector<HashSet<T>, T, HashSet<T>> ToSet<T>()
     {
         throw new NotImplementedException();
     }

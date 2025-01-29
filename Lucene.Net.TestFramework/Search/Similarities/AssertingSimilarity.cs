@@ -94,13 +94,13 @@ public class AssertingSimilarity : Similarity
         public override float Score(float freq, long norm)
         {
             // freq in bounds
-            if (!(Float.IsFinite(freq)))
+            if (!(float.IsFinite(freq)))
                 Debug.Fail("Float.IsFinite(freq)");
             if (!(freq > 0))
                 Debug.Fail("freq>0");
             // result in bounds
             float score = @delegate.Score(freq, norm);
-            if (!(Float.IsFinite(score)))
+            if (!(float.IsFinite(score)))
                 Debug.Fail("Float.IsFinite(score)");
             if (!(score <= @delegate.Score(freq, 1)))
                 Debug.Fail("score<=@delegate.Score(freq,1)");
@@ -114,13 +114,13 @@ public class AssertingSimilarity : Similarity
             // freq in bounds
             if (!(freq != null))
                 Debug.Fail("freq!=null");
-            if (!(Float.IsFinite(freq.GetValue().FloatValue())))
+            if (!(float.IsFinite(freq.GetValue().FloatValue())))
                 Debug.Fail("Float.IsFinite(freq.GetValue().FloatValue())");
             // result in bounds
             Explanation explanation = @delegate.Explain(freq, norm);
             if (!(explanation != null))
                 Debug.Fail("explanation!=null");
-            if (!(Float.IsFinite(explanation.GetValue().FloatValue())))
+            if (!(float.IsFinite(explanation.GetValue().FloatValue())))
                 Debug.Fail("Float.IsFinite(explanation.GetValue().FloatValue())");
             // result matches score exactly
             if (!(explanation.GetValue().FloatValue() == @delegate.Score(freq.GetValue().FloatValue(), norm)))

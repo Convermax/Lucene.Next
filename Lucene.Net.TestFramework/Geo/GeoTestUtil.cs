@@ -60,9 +60,9 @@ public class GeoTestUtil
             Debug.Fail("low>=int.MinValue");
         if (!(high <= int.MaxValue))
             Debug.Fail("high<=int.MaxValue");
-        if (!(Double.IsFinite(low)))
+        if (!(double.IsFinite(low)))
             Debug.Fail("Double.IsFinite(low)");
-        if (!(Double.IsFinite(high)))
+        if (!(double.IsFinite(high)))
             Debug.Fail("Double.IsFinite(high)");
         if (!(high >= low))
             Debug.Fail("low=" + low + " high=" + high);

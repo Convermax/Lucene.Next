@@ -153,7 +153,7 @@ public abstract class FSTEnum<T>
                 }
                 else
                 {
-                    if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+                    if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
                         Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
                     arc = DoSeekCeilArrayContinuous(arc, targetLabel, @in);
                 }
@@ -252,7 +252,7 @@ public abstract class FSTEnum<T>
         if (idx >= 0)
         {
             // Match
-            fst.ReadArcByDirectAddressing(arc, @in, ceilIndex);
+            fst.ReadArcByIndex(arc, @in, idx);
             if (!(arc.ArcIdx() == idx))
                 Debug.Fail("arc.ArcIdx()==idx");
             if (!(arc.Label() == targetLabel))
@@ -403,7 +403,7 @@ public abstract class FSTEnum<T>
                 }
                 else
                 {
-                    if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+                    if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
                         Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
                     arc = DoSeekFloorContinuous(arc, targetLabel, @in);
                 }
@@ -562,7 +562,7 @@ public abstract class FSTEnum<T>
                         }
                         else
                         {
-                            if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+                            if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
                                 Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
                             FindNextFloorArcContinuous(arc, targetLabel, @in);
                         }
@@ -604,9 +604,9 @@ public abstract class FSTEnum<T>
     /// </summary>
     private void FindNextFloorArcDirectAddressing(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
-        if (!(arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING))
+        if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_DIRECT_ADDRESSING))
             Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_DIRECT_ADDRESSING");
-        if (!(arc.Label() != FST.END_LABEL))
+        if (!(arc.Label() != FST<T>.END_LABEL))
             Debug.Fail("arc.Label()!=FST.END_LABEL");
         if (!(arc.Label() == arc.FirstLabel()))
             Debug.Fail("arc.Label()==arc.FirstLabel()");
@@ -637,10 +637,10 @@ public abstract class FSTEnum<T>
     /// </summary>
     private void FindNextFloorArcContinuous(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
-        if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
+        if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
             Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
-        if (!(arc.Label() != FST.END_LABEL))
-            Debug.Fail("arc.Label()!=FST.END_LABEL");
+        if (!(arc.Label() != FST<T>.END_LABEL))
+            Debug.Fail("arc.Label()!=FST.END_LABEL"); ;
         if (!(arc.Label() == arc.FirstLabel()))
             Debug.Fail("arc.Label()==arc.FirstLabel()");
         if (arc.NumArcs() > 1)

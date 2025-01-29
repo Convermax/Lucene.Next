@@ -182,7 +182,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
                 Debug.Fail("value>=minValue");
             Number delta = new BigInteger(value) - new BigInteger(minValue);
             string s = encoder.Format(delta);
-            if (!(s.Length() == patternString.Length()))
+            if (!(s.Length == patternString.Length))
                 Debug.Fail("s.Length()==patternString.Length()");
             SimpleTextUtil.Write(data, s, scratch);
             SimpleTextUtil.WriteNewline(data);

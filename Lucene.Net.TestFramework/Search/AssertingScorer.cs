@@ -132,14 +132,14 @@ public class AssertingScorer : Scorer
         if (!(canScore))
             Debug.Fail("canScore");
         if (!(Iterating()))
-            Debug.Fail(state);
+            Debug.Fail(Convert.ToString(state));
         float score = @in.Score();
-        if (!(!Float.IsNaN(score)))
+        if (!(!float.IsNaN(score)))
             Debug.Fail("NaN score for in=" + @in);
         if (!(lastShallowTarget == -1 || score <= GetMaxScore(DocID())))
             Debug.Fail("lastShallowTarget==-1||score<=GetMaxScore(DocID())");
-        if (!(Float.Compare(score, 0F) >= 0))
-            Debug.Fail(score);
+        if (!(score.CompareTo(0F) >= 0))
+            Debug.Fail(Convert.ToString(score));
         return score;
     }
 
@@ -347,7 +347,7 @@ public class AssertingScorer : Scorer
             bool matches = @in.Matches();
             if (matches)
             {
-                if (!(this.@in.GetEnumerator().DocID() == inApproximation.DocID()))
+                if (!(this.pclass.@in.GetEnumerator().DocID() == inApproximation.DocID()))
                     Debug.Fail("Approximation and scorer don't advance synchronously");
                 this.pclass.doc = inApproximation.DocID();
                 this.pclass.state = IteratorState.ITERATING;

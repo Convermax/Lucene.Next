@@ -8,14 +8,33 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit.Internal;
 
 namespace System.Collections.Generic;
 
 public static class CollectionUtils
 {
-    public static TV Put<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV val)
+    public static TV? Put<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV val)
+        where TV: class
     {
-        return dic[key] = val;
+        if(dic.TryGetValue(key, out TV? old))
+        {
+            dic[key] = val;
+            return old;
+        }
+        dic[key] = val;
+        return null;
+    }
+    public static TV? Put<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV val, TV? def = null)
+        where TV : struct
+    {
+        if (dic.TryGetValue(key, out TV old))
+        {
+            dic[key] = val;
+            return old;
+        }
+        dic[key] = val;
+        return null;
     }
     public static TV[][][] Init<TV>(this TV[][][] arr, params int[] vals)
     {
@@ -57,7 +76,7 @@ public static class CollectionUtils
     }
     public static TV GetOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value)
     {
-        throw new NotImplementedException();
+        return dic.TryGetValue(key, out var res) ? res : value;
     }
     public static void Merge<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value, Func<TV,TV,TV> merge)
     {
@@ -75,13 +94,17 @@ public static class CollectionUtils
     {
         return dic.Keys.ToHashSet();
     }
-    public static TV ComputeIfAbsent<TK, TV>(this IDictionary<TK, TV> dic,TK key, Func<TK, TV> func)
+    public static TV ComputeIfAbsent<TK, TV>(this Dictionary<TK, TV> dic,TK key, Func<TK, TV> func)
     {
-        throw new NotImplementedException();
+        return dic.AddOrGet(key,()=> func(key));
+    }
+    public static TV ComputeIfAbsent<TK, TV>(this ConcurrentDictionary<TK, TV> dic, TK key, Func<TK, TV> func)
+    {
+        return dic.GetOrAdd(key, func);
     }
     public static HashSet<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
     {
-        throw new NotImplementedException();
+        return dic.ToHashSet();
     }
 
 
@@ -95,12 +118,17 @@ public static class CollectionUtils
     }
     public static void ForEach<TK, TV>(this IDictionary<TK, TV> dic,Action<TK,TV> action)
     {
-        throw new NotImplementedException();
-
+        foreach(var elem in dic)
+        {
+            action(elem.Key, elem.Value);
+        }
     }
     public static void ForEach<TK>(this ICollection<TK> dic, Action<TK> action)
     {
-        throw new NotImplementedException();
+        foreach(var elem in dic)
+        {
+            action(elem);
+        }
 
     }
     public static bool IsEmpty<TK>(this LinkedList<TK> list)
@@ -117,27 +145,27 @@ public static class CollectionUtils
     }
     public static void Push<TK>(this Deque<TK> list, TK val)
     {
-        throw new NotImplementedException();
+        list.AddToFront(val);
     }
     public static TK Pop<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list.RemoveFirst();
     }
     public static TK Peek<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list[0];
     }
     public static TK Dequeue<TK>(this Deque<TK> list)
     {
         throw new NotImplementedException();
     }
-    public static TK PollFirst<TK>(this Deque<TK> list)
+    public static TK? PollFirst<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list.Count == 0 ? default : list.RemoveFromFront();
     }
     public static IEnumerator<TK> DescendingIterator<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list.Reverse().GetEnumerator();
     }
     public static void AddFirst<TK>(this Deque<TK> list, TK val)
     {
@@ -157,39 +185,45 @@ public static class CollectionUtils
     }
     public static TK GetFirst<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list.Peek();
     }
     public static TK GetLast<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list[list.Count - 1];
     }
     public static bool IsEmpty<TK>(this ICollection<TK> list)
     {
         return !list.Any();
     }
-    public static IList<TK> SubList<TK>(this ICollection<TK> list, int start, int last)
+    public static IList<TK> SubList<TK>(this IList<TK> list, int start, int last)
     {
-        throw new NotImplementedException();
+        return new Sublist<TK>(list, start, last);
     }
     public static void ToArray<TK>(this IList<TK> list, TK[] dest)
     {
         throw new NotImplementedException();
     }
-    public static TK Poll<TK>(this Queue<TK> list)
+    public static TK? Poll<TK>(this Queue<TK> list)
     {
-        throw new NotImplementedException();
+        return list.Count == 0 ? default : list.Dequeue();
     }
-    public static TK Poll<TK>(this ConcurrentQueue<TK> list)
+    public static TK? Poll<TK>(this ConcurrentQueue<TK> list)
     {
-        throw new NotImplementedException();
+        return list.TryDequeue(out var obj) ? obj : default;
     }
     public static void AddAll<TK>(this ICollection<TK> list, IEnumerable<TK> coll)
     {
-        throw new NotImplementedException();
+        foreach (var item in coll)
+        {
+            list.Add(item);
+        }
     }
     public static void AddAll<TK>(this Queue<TK> list, IEnumerable<TK> coll)
     {
-        throw new NotImplementedException();
+        foreach(var item in coll)
+        {
+            list.Enqueue(item);
+        }
     }
     public static void PutAll<TK,TV>(this IDictionary<TK,TV> current, IEnumerable<KeyValuePair<TK, TV>> another)
     {
@@ -197,7 +231,12 @@ public static class CollectionUtils
     }
     public static TV PutIfAbsent<TK, TV>(this IDictionary<TK, TV> current, TK key, TV val)
     {
-        throw new NotImplementedException();
+        if(current.TryGetValue(key, out var old))
+        {
+            return old;
+        }
+        current.Add(key, val);
+        return default;
     }
     public static IEnumerable<TK> Spliterator<TK>(this IEnumerable<TK> coll)
     {
@@ -209,29 +248,25 @@ public static class CollectionUtils
     }
     public static Stream<TK> Stream<TK>(this IList<TK> list)
     {
-        throw new NotImplementedException();
+        return new Stream<TK>(list);
     }
     public static Stream<TK> Stream<TK>(this IEnumerable<TK> list)
     {
-        throw new NotImplementedException();
+        return new Stream<TK>(list);
     }
     public static Stream<TK> Stream<TK>(this HashSet<TK> list)
     {
-        throw new NotImplementedException();
+        return new Stream<TK>(list);
     }
     public static bool ContainsAll<TK>(this HashSet<TK> list, HashSet<TK> other)
     {
         throw new NotImplementedException();
     }
-    public static bool ContainsAll<TK>(this HashSet<TK> list, IEnumerable<TK> other)
+    public static bool ContainsAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
         throw new NotImplementedException();
     }
     public static bool RetainAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
-    {
-        throw new NotImplementedException();
-    }
-    public static bool ContainsAll<TK>(this IList<TK> list, IEnumerable<TK> other)
     {
         throw new NotImplementedException();
     }
@@ -241,7 +276,7 @@ public static class CollectionUtils
     }
     public static ListIterator<TK> ListIterator<TK>(this IList<TK> list, int count)
     {
-        throw new NotImplementedException();
+        return new ListIterator<TK>(list, count);
     }
     public static void Add<TK>(this IList<TK> list, int arg1, params TK[] args)
     {
@@ -249,7 +284,7 @@ public static class CollectionUtils
     }
     public static void Add<TK>(this Queue<TK> list, TK val)
     {
-        throw new NotImplementedException();
+        list.Enqueue(val);
     }
     public static void Add<TK>(this IList<TK> list, int index, TK val)
     {
@@ -257,10 +292,16 @@ public static class CollectionUtils
     }
     public static bool Add<TK>(this ConcurrentQueue<TK> list, TK val)
     {
-        throw new NotImplementedException();
+        list.Enqueue(val);
+        return true;
     }
     public static void Sort<TK>(this IList<TK> list, IComparer<TK> val)
     {
+        if(list is List<TK> realList)
+        {
+            realList.Sort(val);
+            return;
+        }
         throw new NotImplementedException();
     }
     //public static bool IsEmpty<TK, TV>(this AbstractMap<TK,TV> list)
@@ -279,19 +320,25 @@ public static class CollectionUtils
     {
         return str[index];
     }
-    public static TV RemoveAt<TK, TV>(this IDictionary<TK, TV> dic, TK key)
+    public static TV? RemoveAt<TK, TV>(this IDictionary<TK, TV> dic, TK key)
     {
-        var val = dic[key];
-        dic.Remove(key);
+        if (dic.TryGetValue(key, out var val))
+        {
+            dic.Remove(key);
+        }
         return val;
     }
     public static TK Remove<TK>(this IList<TK> dic, int index)
     {
-        throw new NotImplementedException();
+        var result = dic[index];
+        dic.RemoveAt(index);
+        return result;
     }
     public static TK RemoveElement<TK>(this IList<TK> dic, int index)
     {
-        throw new NotImplementedException();
+        var val = dic[index];
+        dic.Remove(val);
+        return val;
     }
     public static bool RemoveAll<TK>(this HashSet<TK> set, IEnumerable<TK> vals)
     {
@@ -322,7 +369,7 @@ public static class CollectionUtils
     public static TK Next<TK>(this IEnumerator<TK> enu)
     {
         if (!enu.MoveNext())
-            throw new Exception();
+           throw new Exception();
         return enu.Current;
     }
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)

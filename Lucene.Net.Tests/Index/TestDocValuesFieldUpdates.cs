@@ -136,7 +136,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             else
             {
                 AssertTrue(iterator.HasValue());
-                AssertEquals<long?>(values[idx], iterator.LongValue());
+                AssertEquals(values[idx], iterator.LongValue());
             }
 
             idx++;

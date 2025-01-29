@@ -8,5 +8,5 @@ namespace System;
 
 public class StandardCharsets
 {
-    public static Charset UTF_8 { get; set; }
+    public static Charset UTF_8 { get; set; } = new Charset(Encoding.UTF8);
 }

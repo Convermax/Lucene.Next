@@ -206,7 +206,7 @@ public sealed class CompetitiveImpactAccumulator
                 Debug.Fail("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");
             if (!(previousFreq < impact.freq))
                 Debug.Fail("previousFreq<impact.freq");
-            if (!(Long.CompareUnsigned(previousNorm, impact.norm) < 0))
+            if (!(LongUtils.CompareUnsigned(previousNorm, impact.norm) < 0))
                 Debug.Fail("Long.CompareUnsigned(previousNorm,impact.norm)<0");
             previousFreq = impact.freq;
             previousNorm = impact.norm;

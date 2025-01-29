@@ -362,7 +362,7 @@ public sealed class SegmentInfo
 
     private void CheckFileNames(ICollection<string> files)
     {
-        Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+        Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
         foreach (string file in files)
         {
             m.Reset(file);

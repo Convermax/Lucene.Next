@@ -418,7 +418,7 @@ public class FSTCompiler<T>
             }
             else
             {
-                if (!(arc.nextFinalOutput == NO_OUTPUT))
+                if (!(Object.Equals(arc.nextFinalOutput, NO_OUTPUT)))
                     Debug.Fail("arc.nextFinalOutput==NO_OUTPUT");
             }
 

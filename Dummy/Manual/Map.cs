@@ -20,7 +20,7 @@ public class Map
 
     public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value)
     {
-        throw new NotImplementedException();
+        return new Dictionary<TK, TV> { { key, value } };
     }
     public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value, TK key2, TV value2)
     {

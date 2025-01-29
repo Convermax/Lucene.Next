@@ -555,7 +555,7 @@ public sealed class BytesRefHash : Accountable
         if (!(bytesStart != null))
             Debug.Fail("bytesStart is null - not initialized");
         if (!(bytesID >= 0 && bytesID < count))
-            Debug.Fail(bytesID);
+            Debug.Fail(Convert.ToString(bytesID));
         return bytesStart[bytesID];
     }
 

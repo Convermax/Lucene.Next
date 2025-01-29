@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Tests.Analysis;
 public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
@@ -49,7 +50,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
         {
             factory = (AbstractAnalysisFactory)clazz.GetConstructor(typeof(Dictionary<string, string>)).Invoke(new object[] { args });
         }
-        catch (InvocationTargetException e)
+        catch (TargetInvocationException e)
         {
             // to simplify tests that check for illegal parameters
             if (e.GetCause() is ArgumentException)
@@ -58,7 +59,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
             }
             else
             {
-                throw e;
+                throw;
             }
         }
 

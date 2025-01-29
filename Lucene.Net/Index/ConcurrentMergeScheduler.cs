@@ -344,7 +344,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // This Directory is only supposed to be used during merging,
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
-            if (!(context.Context() == IOContext.Context.MERGE))
+            if (!(context.context == IOContext.Context.MERGE))
                 Debug.Fail("got context=" + context.Context());
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
@@ -795,7 +795,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // the merge call as well as the merge thread handling in the finally
             // block must be sync'd on CMS otherwise stalling decisions might cause
             // us to miss pending merges
-            if (!(mergeThreads.Contains(Thread.CurrentThread())))
+            if (!(mergeThreads.Contains(new ThreadWrapper(Thread.CurrentThread))))
                 Debug.Fail("caller is not a merge thread");
             // Let CMS run new merges if necessary:
             try
@@ -1098,12 +1098,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
             this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
         }
 
-        internal virtual void Shutdown()
+        internal void Shutdown()
         {
             executor.Shutdown();
         }
 
-        public virtual void Execute(Runnable command)
+        public override void Execute(Runnable command)
         {
             bool isThreadAvailable;
             // we need to check if a thread is available before submitting the task to the executor

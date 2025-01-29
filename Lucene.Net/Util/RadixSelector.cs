@@ -65,7 +65,7 @@ public abstract class RadixSelector : Selector
     {
         protected override void Swap(int i, int j)
         {
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         protected override int Compare(int i, int j)

@@ -257,7 +257,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 {
                     norm = norms.LongValue();
                     if (!(norm != 0))
-                        Debug.Fail(docID);
+                        Debug.Fail(Convert.ToString(docID));
                 }
             }
             else
@@ -394,7 +394,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 }
 
                 WriteImpacts(impacts, scratchOutput);
-                if (!(level0Output.Count() == 0))
+                if (!(level0Output.Size() == 0))
                     Debug.Fail("level0Output.Count==0");
                 if (scratchOutput.Size() > maxImpactNumBytesAtLevel0)
                 {
@@ -551,7 +551,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             if (!(numImpactBytes <= short.MaxValue))
                 Debug.Fail("numImpactBytes<=short.MaxValue");
             // Like impacts plus a few vlongs, still way under the max short value
-            if (!(scratchOutput.Count() + sizeof(short) <= short.MaxValue))
+            if (!(scratchOutput.Size() + sizeof(short) <= short.MaxValue))
                 Debug.Fail("scratchOutput.Count+sizeof(short)<=short.MaxValue");
             docOut.WriteShort((short)((scratchOutput.Size() + sizeof(short))));
             docOut.WriteShort((short)(numImpactBytes));

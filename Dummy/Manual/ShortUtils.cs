@@ -15,7 +15,7 @@ public class ShortUtils
 
     public static int ToUnsignedInt(short v)
     {
-        throw new NotImplementedException();
+        return unchecked((ushort)v);
     }
 
     public static ulong ToUnsignedLong(short v)

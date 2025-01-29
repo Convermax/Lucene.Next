@@ -18,7 +18,7 @@ public class Integer
 
     public static int CompareUnsigned(int v1, int v2)
     {
-        throw new NotImplementedException();
+       return unchecked((uint)v1).CompareTo(unchecked((uint)v2));
     }
 
     public static int HighestOneBit(int i)
@@ -31,19 +31,19 @@ public class Integer
         return i - (i >>> 1);
     }
 
-    public static int NumberOfLeadingZeros(object value)
+    public static int NumberOfLeadingZeros(int value)
     {
-        throw new NotImplementedException();
+        return BitOperations.LeadingZeroCount(unchecked((uint)value));
     }
 
     public static int NumberOfTrailingZeros(int blockBytes)
     {
-        throw new NotImplementedException();
+        return BitOperations.TrailingZeroCount(blockBytes);
     }
 
     public static int ReverseBytes(int v)
     {
-        throw new NotImplementedException();
+        return BitConverter.ToInt32(BitConverter.GetBytes(v).Reverse().ToArray());
     }
 
     public static int RotateLeft(int value, int count)
@@ -51,9 +51,9 @@ public class Integer
         return (value << count) | (value >> (32 - count));
     }
 
-    public static int Signum(int v1)
+    public static int Signum(int i)
     {
-        throw new NotImplementedException();
+        return (i >> 31) | (-i >>> 31);
     }
 
     public static string ToBinaryString(int v)

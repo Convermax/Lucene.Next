@@ -536,7 +536,7 @@ public class PhraseQuery : Query
 
         protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
         {
-            if (!(this.pclass.terms.length > 0))
+            if (!(this.pclass.terms.Length > 0))
                 Debug.Fail("terms.length>0");
             LeafReader reader = context.Reader();
             PostingsAndFreq[] postingsFreqs = new PostingsAndFreq[this.pclass.terms.Length];

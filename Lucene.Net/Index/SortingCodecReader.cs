@@ -891,7 +891,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     private readonly Dictionary<string, int> cacheStats = new Dictionary<string, int>();
     private bool AssertCreatedOnlyOnce(string field, bool norms)
     {
-        if (!(Thread.HoldsLock(this)))
+        if (!(ThreadingUtils.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
         // this is mainly there to make sure we change anything in the way we merge we realize it early
         int timesCached = cacheStats.Compute(field + "N:" + norms, ((_, i) => i == null ? 1 : i + 1));

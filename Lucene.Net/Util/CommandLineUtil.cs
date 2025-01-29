@@ -104,7 +104,7 @@ public sealed class CommandLineUtil
         if (clazzName.IndexOf('.') == -1)
         {
             // if not fully qualified, assume .store
-            clazzName = typeof(Lucene.Store.Directory).GetPackage().GetName() + "." + clazzName;
+            clazzName = typeof(Lucene.Store.Directory).Namespace + "." + clazzName;
         }
 
         return clazzName;
@@ -120,7 +120,7 @@ public sealed class CommandLineUtil
     ///     Path</code>.</exception>
     /// <exception cref = "InstantiationException">If the class is abstract or an interface.</exception>
     /// <exception cref = "IllegalAccessException">If the constructor does not have public visibility.</exception>
-    /// <exception cref = "InvocationTargetException">If the constructor throws an exception</exception>
+    /// <exception cref = "System.TargetInvocationException">If the constructor throws an exception</exception>
     public static FSDirectory NewFSDirectory(Type clazz, System.IO.DirectoryInfo path)
     {
         return NewFSDirectory(clazz, path, FSLockFactory.GetDefault());
@@ -137,7 +137,7 @@ public sealed class CommandLineUtil
     ///     Path</code>.</exception>
     /// <exception cref = "InstantiationException">If the class is abstract or an interface.</exception>
     /// <exception cref = "IllegalAccessException">If the constructor does not have public visibility.</exception>
-    /// <exception cref = "InvocationTargetException">If the constructor throws an exception</exception>
+    /// <exception cref = "System.TargetInvocationException">If the constructor throws an exception</exception>
     public static FSDirectory NewFSDirectory(Type clazz, System.IO.DirectoryInfo path, LockFactory lf)
     {
         // Assuming every FSDirectory has a ctor(Path):

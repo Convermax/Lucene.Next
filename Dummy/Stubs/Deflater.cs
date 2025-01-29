@@ -1,53 +1,54 @@
 
+using J2N.IO;
+using System.IO.Compression;
+
 namespace System;
 public class Deflater
 {
-    private int level;
-    private bool v;
+    private ICSharpCode.SharpZipLib.Zip.Compression.Deflater deflater;
 
     public Deflater(int level, bool v)
     {
-        this.level = level;
-        this.v = v;
+        deflater = new ICSharpCode.SharpZipLib.Zip.Compression.Deflater(level, v);
+
     }
 
     public int Deflate(byte[] compressed, int totalCount, int v)
     {
-        throw new NotImplementedException();
+        return deflater.Deflate(compressed, totalCount, v);
     }
 
     public void End()
     {
-        throw new NotImplementedException();
     }
 
     public void Finish()
     {
-        throw new NotImplementedException();
+        deflater.Finish();
     }
 
     public bool Finished()
     {
-        throw new NotImplementedException();
+        return deflater.IsFinished;
     }
 
     public bool NeedsInput()
     {
-        throw new NotImplementedException();
+        return deflater.IsNeedingInput;
     }
 
     public void Reset()
     {
-        throw new NotImplementedException();
+        deflater.Reset();
     }
 
     public void SetDictionary(byte[] buffer, int v, int dictLength)
     {
-        throw new NotImplementedException();
+        deflater.SetDictionary(buffer, v, dictLength);
     }
 
     public void SetInput(byte[] bytes, int v, int len)
     {
-        throw new NotImplementedException();
+        deflater.SetInput(bytes, v, len);
     }
 }

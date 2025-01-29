@@ -504,7 +504,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     int[] nol = new int[nodesOnLevel.Size()];
                     int numberConsumed = nodesOnLevel.Consume(nol);
                     DummyArrays.Sort(nol);
-                    if (!(numberConsumed == nodesOnLevel.Count()))
+                    if (!(numberConsumed == nodesOnLevel.Size()))
                         Debug.Fail("numberConsumed==nodesOnLevel.Count");
                     // number of nodes on a level
                     meta.WriteVInt(nol.Length);
@@ -522,7 +522,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 }
                 else
                 {
-                    if (!(nodesOnLevel.Count() == count))
+                    if (!(nodesOnLevel.Size() == count))
                         Debug.Fail("Level 0 expects to have all nodes");
                 }
             }

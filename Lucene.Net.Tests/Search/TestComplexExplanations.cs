@@ -33,10 +33,10 @@ public class TestComplexExplanations : BaseExplanationTestCase
         searcher.SetSimilarity(new ClassicSimilarity());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         searcher.SetSimilarity(IndexSearcher.GetDefaultSimilarity());
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestT3()

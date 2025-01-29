@@ -40,7 +40,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         {
             BufferedUpdates.DeletedTerms segDeletes = state.segUpdates.deleteTerms;
             FrozenBufferedUpdates.TermDocsIterator iterator = new FrozenBufferedUpdates.TermDocsIterator(fields, true);
-            segDeletes.ForEachOrdered<Exception>(((term, docId) =>
+            segDeletes.ForEachOrdered<Exception>((BufferedUpdates.DeletedTerms.DeletedTermConsumer<Exception>)((term, docId) =>
             {
                 DocIdSetIterator postings = iterator.NextTerm(term.Field(), term.Bytes());
                 if (postings != null)

@@ -152,6 +152,15 @@ public sealed class IOUtils
                     @object.Dispose();
                 }
             }
+            //java->c# port: added 2 exceptions to pass trough any errors
+            catch (InvalidOperationException)
+            {
+                throw;
+            }
+            catch (NotImplementedException)
+            {
+                throw;
+            }
             catch (Exception e)
             {
                 firstError = UseOrSuppress(firstError, e);

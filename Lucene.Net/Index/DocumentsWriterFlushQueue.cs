@@ -104,13 +104,13 @@ internal sealed class DocumentsWriterFlushQueue
             Debug.Fail("purgeLock.IsHeldByCurrentThread()");
         while (true)
         {
-            FlushTicket head;
+            FlushTicket? head;
             bool canPublish;
             lock (this)
             {
-                head = queue.Peek();
+                var result = queue.TryPeek(out head);
                 // do this synced
-                canPublish = head != null && head.CanPublish();
+                canPublish = result && head.CanPublish();
             }
 
             if (canPublish)
@@ -147,7 +147,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void ForcePurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(!Thread.HoldsLock(this)))
+        if (!(!ThreadingUtils.HoldsLock(this, false)))
             Debug.Fail("!Thread.HoldsLock(this)");
         purgeLock.Lock();
         try
@@ -162,7 +162,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     internal void TryPurge(IOConsumer<FlushTicket> consumer)
     {
-        if (!(!Thread.HoldsLock(this)))
+        if (!(!ThreadingUtils.HoldsLock(this, false)))
             Debug.Fail("!Thread.HoldsLock(this)");
         if (purgeLock.TryLock())
         {
@@ -185,7 +185,7 @@ internal sealed class DocumentsWriterFlushQueue
     internal sealed class FlushTicket
     {
         private readonly FrozenBufferedUpdates frozenUpdates;
-        private readonly bool hasSegment;
+        internal readonly bool hasSegment;
         private Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment;
         private bool failed = false;
         private bool published = false;

@@ -46,7 +46,7 @@ public class BufferedChecksum : Checksum
         this.buffer = new byte[bufferSize];
     }
 
-    public virtual void Update(int b)
+    public override void Update(int b)
     {
         if (upto == buffer.Length)
         {
@@ -56,7 +56,7 @@ public class BufferedChecksum : Checksum
         buffer[upto++] = (byte)(b);
     }
 
-    public virtual void Update(byte[] b, int off, int len)
+    public override void Update(byte[] b, int off, int len)
     {
         if (len >= buffer.Length)
         {
@@ -132,7 +132,7 @@ public class BufferedChecksum : Checksum
         return @in.GetValue();
     }
 
-    public virtual void Reset()
+    public override void Reset()
     {
         upto = 0;
         @in.Reset();

@@ -151,11 +151,11 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         s.SetSimilarity(sim);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         r.Dispose();
         index.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestSkipToFirsttimeMiss()

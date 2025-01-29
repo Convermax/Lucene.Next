@@ -75,11 +75,11 @@ public class TestConjunctions : LuceneTestCase
         AssertEquals(3F, td.scoreDocs[0].score, 0.001F);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestScorerGetChildren()
@@ -128,7 +128,7 @@ public class TestConjunctions : LuceneTestCase
             HashSet<string> terms = new HashSet<string>();
             foreach (BooleanClause clause in clauseList)
             {
-                if (!((clause.Query() is TermQuery)))
+                if (!((clause.query is TermQuery)))
                     Debug.Fail("(clause.Query()isTermQuery)");
                 Term term = ((TermQuery)(clause.query)).GetTerm();
                 AssertEquals("field", term.Field());

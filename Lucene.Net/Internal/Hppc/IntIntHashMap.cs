@@ -100,7 +100,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public virtual int Put(int key, int value)
     {
-        if (!(assigned < mask + 1))
+        if (!(assigned < this.mask + 1))
             Debug.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
@@ -682,7 +682,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
         public virtual int Size()
         {
-            return this.Count();
+            return this.pclass.Size();
         }
 
         public virtual int[] ToArray()
@@ -701,6 +701,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         {
             throw new NotImplementedException();
         }
+        private readonly IntContainer pclass;
     }
 
     /// <summary>

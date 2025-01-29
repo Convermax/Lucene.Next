@@ -285,7 +285,7 @@ public class AttributeSource
     public T GetAttribute<T>(Type attClass)
         where T : Lucene.Util.Attribute
     {
-        return attClass.Cast<T>(attributes[attClass]);
+        return attClass.Cast<T>(attributes.GetValueOrDefault(attClass));
     }
 
     private State GetCurrentState()
@@ -373,7 +373,7 @@ public class AttributeSource
             return;
         do
         {
-            AttributeImpl targetImpl = attributeImpls[state.attribute.GetType()];
+            AttributeImpl? targetImpl = attributeImpls.GetValueOrDefault(state.attribute.GetType());
             if (targetImpl == null)
             {
                 throw new ArgumentException("State contains AttributeImpl of type " + state.attribute.GetType().GetName() + " that is not in in this AttributeSource");

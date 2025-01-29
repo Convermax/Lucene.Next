@@ -191,7 +191,7 @@ internal sealed class BooleanScorer : BulkScorer
 
     private DisiWrapper Advance(int min)
     {
-        if (!(tail.Count() == minShouldMatch - 1))
+        if (!(this.tail.Count() == minShouldMatch - 1))
             Debug.Fail("tail.Count==minShouldMatch-1");
         PriorityQueue<DisiWrapper> head = this.head;
         PriorityQueue<DisiWrapper> tail = this.tail;

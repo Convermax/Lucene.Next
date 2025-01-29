@@ -391,7 +391,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     private ICollection<object> keySet = null;
     internal virtual EntrySetClass CreateEntrySet()
     {
-        return new EntrySetClass(true);
+        return new EntrySetClass(true, this);
     }
 
     public virtual EntrySetClass EntrySet()
@@ -660,9 +660,10 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public sealed class EntrySetClass : AbstractSet<MapEntry>
     {
         private readonly bool allowModify;
-        internal EntrySetClass(bool allowModify)
+        internal EntrySetClass(bool allowModify, CharArrayMap<V> pclass)
         {
             this.allowModify = allowModify;
+            this.pclass = pclass;
         }
 
         public EntryIterator GetEnumerator()
@@ -695,7 +696,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             if (!allowModify)
                 throw new NotSupportedException();
-            base.Clear();
+            this.pclass.Clear();
         }
 
         private readonly CharArrayMap<V> pclass;
@@ -797,7 +798,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         internal override EntrySetClass CreateEntrySet()
         {
-            return new EntrySetClass(false);
+            return new EntrySetClass(false, this);
         }
     }
 

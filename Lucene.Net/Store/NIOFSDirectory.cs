@@ -146,7 +146,7 @@ public class NIOFSDirectory : FSDirectory
                 {
                     int toRead = Math.Min(CHUNK_SIZE, readLength);
                     b.Limit = (b.Position + toRead);
-                    if (!(b.Remaining() == toRead))
+                    if (!(b.Remaining == toRead))
                         Debug.Fail("b.Remaining()==toRead");
                     int i = channel.Read(b, pos);
                     if (i < 0)

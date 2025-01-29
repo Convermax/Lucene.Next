@@ -1,27 +1,46 @@
 
 using System.Numerics;
+using System.Xml.Linq;
 
 namespace System;
 public class ThreadWrapper:IComparable<Thread>
 {
-    public ThreadWrapper(ThreadGroup group, Runnable r, string v1, int v2)
+    private Action? action;
+    private Thread thread;
+
+    public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
     {
+        this.action = () => r();
+        this.thread = new Thread(Run, stackSize);
+        this.thread.Name = name;
     }
     public ThreadWrapper()
     {
+        this.thread = new Thread(Run);
     }
     public ThreadWrapper(string name)
     {
+        this.thread = new Thread(Run);
+        this.thread.Name = name;
     }
 
     public ThreadWrapper(Thread currentThread)
     {
+        this.thread = currentThread;
     }
     public ThreadWrapper(Runnable r)
     {
+        this.action = () => r();
+        this.thread = new Thread(Run);
     }
-    public ThreadWrapper(Runnable r, string name)
+    public ThreadWrapper(Runnable r, string name): this(r)
     {
+        this.thread.Name = name;
+    }
+    public virtual void Run()
+    {
+        if(this.action is not null)
+        this.action();
     }
     public void Interrupt()
     {
@@ -30,27 +49,27 @@ public class ThreadWrapper:IComparable<Thread>
 
     public string GetName()
     {
-        throw new NotImplementedException();
+        return thread.Name;
     }
-    public string SetName(string name)
+    public void SetName(string name)
     {
-        throw new NotImplementedException();
+        this.thread.Name = name;
     }
-    public string SetDaemon(bool set)
+    public void SetDaemon(bool set)
     {
-        throw new NotImplementedException();
+        thread.IsBackground = set;
     }
     public bool IsAlive()
     {
-        throw new NotImplementedException();
+        return thread.IsAlive;
     }
     public void Start()
     {
-        throw new NotImplementedException();
+        thread.Start();
     }
     public void Join()
     {
-        throw new NotImplementedException();
+        thread.Join();
     }
     public void Join(int v)
     {
@@ -93,7 +112,12 @@ public class ThreadWrapper:IComparable<Thread>
     }
     public static bool operator !=(ThreadWrapper l, Thread r)
     {
-        throw new NotImplementedException();
+        if (l is null && r is null)
+            return false;
+        if (l is null || r is null)
+            return true;
+
+        return l.thread.ManagedThreadId != r.ManagedThreadId;
     }
     public static bool operator ==(Thread l, ThreadWrapper r)
     {
@@ -103,5 +127,5 @@ public class ThreadWrapper:IComparable<Thread>
     {
         throw new NotImplementedException();
     }
-    public static implicit operator ThreadWrapper(Thread b) => throw new NotImplementedException();
+    public static implicit operator ThreadWrapper(Thread b) => new ThreadWrapper(b);
 }

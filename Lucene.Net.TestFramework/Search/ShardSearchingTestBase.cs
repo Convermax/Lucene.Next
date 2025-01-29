@@ -307,7 +307,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     sumTotalTermFreq += nodeSumTotalTermFreq;
                     long nodeSumDocFreq = nodeStats.sumDocFreq;
                     sumDocFreq += nodeSumDocFreq;
-                    if (!(nodeStats.MaxDoc() >= 0))
+                    if (!(nodeStats.maxDoc >= 0))
                         Debug.Fail("nodeStats.MaxDoc()>=0");
                     maxDoc += nodeStats.maxDoc;
                 }

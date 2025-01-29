@@ -64,7 +64,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
             Type clazz = GetType();
             if (!clazz.DesiredAssertionStatus())
                 return true;
-            if (!(clazz.IsAnonymousClass() || (clazz.GetModifiers() & (Modifier.FINAL | Modifier.PRIVATE)) != 0 || Modifier.IsFinal(clazz.GetMethod("incrementToken").GetModifiers())))
+            if (!(clazz.IsAnonymousClass() || (clazz.IsSealed && (!clazz.IsPublic || clazz.IsNestedPrivate)) || clazz.GetMethod("IncrementToken").IsFinal))
                 Debug.Fail("TokenStream implementation classes or at least their incrementToken() implementation must be final");
             return true;
         }
@@ -140,7 +140,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// state will not be correctly reset (e.g., {@link Tokenizer} will throw {@link
     /// IllegalStateException} on reuse).
     /// </summary>
-    public override void Dispose()
+    public virtual void Dispose()
     {
     }
 }

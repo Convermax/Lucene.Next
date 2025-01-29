@@ -6,7 +6,7 @@ public class RandomizedTest:DummyAssert
 {
     public static void AssumeFalse(string msg, bool condition)
     {
-        throw new NotImplementedException();
+        Assert.False(condition, msg);
     }
 
     public static void AssumeFalse(bool v)

@@ -352,7 +352,7 @@ public class InetAddressPoint : Lucene.Document.Field
             else
             {
                 encoded.bytes = sortedValues[upto];
-                if (!(encoded.bytes.length == encoded.length))
+                if (!(encoded.bytes.Length == encoded.length))
                     Debug.Fail("encoded.bytes.length==encoded.length");
                 upto++;
                 return encoded;

@@ -255,9 +255,32 @@ public class Field : IndexableField
         this.fieldsData = value;
         this.type = type;
     }
-    public Field(string name, string value, IndexableFieldType type):this(name, CharBuffer.Wrap(value), type)
+    public Field(string name, string value, IndexableFieldType type)
     {
-        
+
+        if (name == null)
+        {
+            throw new ArgumentException("name must not be null");
+        }
+
+        if (value == null)
+        {
+            throw new ArgumentException("value must not be null");
+        }
+
+        if (type == null)
+        {
+            throw new ArgumentException("type must not be null");
+        }
+
+        if (type.Stored() == false && type.IndexOptions() == IndexOptions.NONE)
+        {
+            throw new ArgumentException("it doesn't make sense to have a field that is neither indexed nor stored");
+        }
+
+        this.name = name;
+        this.fieldsData = value;
+        this.type = type;
     }
 
     /// <summary>
@@ -266,7 +289,11 @@ public class Field : IndexableField
     /// </summary>
     public virtual string StringValue()
     {
-        if (fieldsData is ICharSequence || fieldsData is Number)
+        if(fieldsData is string sfd)
+        {
+            return sfd;
+        }
+        else if (fieldsData is ICharSequence || fieldsData is Number)
         {
             return fieldsData.ToString();
         }
@@ -467,6 +494,10 @@ public class Field : IndexableField
         if (fieldsData is Number n)
         {
             return n;
+        }
+        else if(fieldsData is long l)
+        {
+            return (Number)l;
         }
         else
         {

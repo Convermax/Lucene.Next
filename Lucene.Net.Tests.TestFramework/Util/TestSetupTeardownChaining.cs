@@ -39,7 +39,7 @@ public class TestSetupTeardownChaining : WithNestedTests
 
     public class NestedTeardownChain : AbstractNestedTest
     {
-        public override void TearDown()
+        public override void Dispose()
         {
         }
 

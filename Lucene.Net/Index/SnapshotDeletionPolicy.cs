@@ -26,7 +26,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Records how many snapshots are held against each commit generation
     /// </summary>
-    protected readonly Dictionary<long, int?> refCounts = new Dictionary<long, int?>();
+    protected readonly Dictionary<long, int> refCounts = new Dictionary<long, int>();
     /// <summary>
     /// Used to map gen to IndexCommit.
     /// </summary>

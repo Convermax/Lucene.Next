@@ -83,7 +83,7 @@ internal sealed class SegmentMerger
 
     private MergeState MergeState()
     {
-        if (!(Thread.CurrentThread() == mergeStateCreationThread))
+        if (!(Thread.CurrentThread == mergeStateCreationThread))
             Debug.Fail("Thread.CurrentThread()==mergeStateCreationThread");
         return mergeState;
     }

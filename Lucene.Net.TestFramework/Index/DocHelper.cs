@@ -31,20 +31,20 @@ namespace Lucene.Tests.Index;
 public class DocHelper
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
-    public static readonly FieldType customType;
+    public static readonly FieldType customType = new FieldType(TextField.TYPE_STORED);
     public static readonly string FIELD_1_TEXT = "field one text";
     public static readonly string TEXT_FIELD_1_KEY = "textField1";
     public static readonly Lucene.Document.Field textField1;
     static DocHelper()
     {
-        customType = new FieldType(TextField.TYPE_STORED);
         textField1 = new Lucene.Document.Field(TEXT_FIELD_1_KEY, FIELD_1_TEXT, customType);
         TEXT_TYPE_STORED_WITH_TVS = new FieldType(TextField.TYPE_STORED);
         TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
         TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
         TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
         TEXT_TYPE_STORED_WITH_TVS.Freeze();
-        textField2 = new Lucene.Document.Field(TEXT_FIELD_2_KEY, FIELD_2_TEXT, TEXT_TYPE_STORED_WITH_TVS); 
+        textField2 = new Lucene.Document.Field(TEXT_FIELD_2_KEY, FIELD_2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
+        customType3 = new FieldType(TextField.TYPE_STORED);
         customType3.SetOmitNorms(true);
         textField3 = new Lucene.Document.Field(TEXT_FIELD_3_KEY, FIELD_3_TEXT, customType3); 
         keyField = new StringField(KEYWORD_FIELD_KEY, KEYWORD_TEXT, Field.Store.YES);
@@ -64,8 +64,25 @@ public class DocHelper
         STRING_TYPE_STORED_WITH_TVS.Freeze();
         customType8 = new FieldType(TextField.TYPE_NOT_STORED);
         customType8.SetStoreTermVectors(true);
+        textUtfField2 = new Lucene.Document.Field(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
         unStoredField2 = new Lucene.Document.Field(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT, customType8);
-
+        fields = new Lucene.Document.Field[]
+        {
+            textField1,
+            textField2,
+            textField3,
+            keyField,
+            noNormsField,
+            noTFField,
+            unIndField,
+            unStoredField1,
+            unStoredField2,
+            textUtfField1,
+            textUtfField2,
+            lazyField,
+            lazyFieldBinary,
+            largeLazyField
+        };
         // Initialize the large Lazy Field
         StringBuilder buffer = new StringBuilder();
         for (int i = 0; i < 10000; i++)

@@ -88,7 +88,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertFiniteStringsRecursive(a, actual);
-        if (!strings.Equals(new HashSet<IntsRef>(actual)))
+        if (!strings.SetEquals(new HashSet<IntsRef>(actual)))
         {
             DummySystem.@out.Println("strings.size()=" + strings.Count + " actual.size=" + actual.Count);
             IList<IntsRef> x = new List<IntsRef>(strings);

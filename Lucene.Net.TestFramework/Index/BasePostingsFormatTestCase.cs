@@ -493,7 +493,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             bool isMerge = state.context.context == IOContext.Context.MERGE;
             // We only use one thread for flushing
             // in this test:
-            if (!(isMerge || Thread.CurrentThread() == mainThread))
+            if (!(isMerge || Thread.CurrentThread == mainThread))
                 Debug.Fail("isMerge||Thread.CurrentThread()==mainThread");
             // We iterate the provided TermsEnum
             // twice, so we exercise this new freedom
@@ -641,14 +641,16 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         private readonly IDictionary<string, TermFreqs> termFreqs;
         private readonly AtomicInt64 sumDocFreq;
         private readonly AtomicInt64 sumTotalTermFreq;
+        private readonly ThreadWrapper mainThread;
 
-        public AnonymousFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq)
+        public AnonymousFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq, ThreadWrapper mainThread)
         {
             this.fieldsConsumer = fieldsConsumer;
             this.state = state;
             this.termFreqs = termFreqs;
             this.sumDocFreq = sumDocFreq;
             this.sumTotalTermFreq = sumTotalTermFreq;
+            this.mainThread = mainThread;
         }
     }
 
@@ -657,7 +659,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
         {
             FieldsConsumer fieldsConsumer = defaultPostingsFormat.FieldsConsumer(state);
-            return new AnonymousFieldsConsumer(fieldsConsumer, state, termFreqs, sumDocFreq, sumTotalTermFreq);
+            return new AnonymousFieldsConsumer(fieldsConsumer, state, termFreqs, sumDocFreq, sumTotalTermFreq, mainThread);
         }
 
         public override FieldsProducer FieldsProducer(SegmentReadState state)
@@ -665,20 +667,19 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             return defaultPostingsFormat.FieldsProducer(state);
         }
 
-        private readonly string name;
-        private readonly string name1;
         private readonly PostingsFormat defaultPostingsFormat;
         private readonly IDictionary<string, TermFreqs> termFreqs;
         private readonly AtomicInt64 sumDocFreq;
         private readonly AtomicInt64 sumTotalTermFreq;
+        private readonly ThreadWrapper mainThread;
 
-        public AnonymousPostingsFormat(string name, PostingsFormat defaultPostingsFormat, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq) : base(name)
+        public AnonymousPostingsFormat(string name, PostingsFormat defaultPostingsFormat, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq, ThreadWrapper mainThread) : base(name)
         {
-            name1 = name;
             this.defaultPostingsFormat = defaultPostingsFormat;
             this.termFreqs = termFreqs;
             this.sumDocFreq = sumDocFreq;
             this.sumTotalTermFreq = sumTotalTermFreq;
+            this.mainThread = mainThread;
         }
     }
 
@@ -699,7 +700,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         {
             PostingsFormat defaultPostingsFormat = @delegate.PostingsFormat();
             ThreadWrapper mainThread = Thread.CurrentThread;
-            return new AnonymousPostingsFormat(defaultPostingsFormat.GetName(), defaultPostingsFormat, termFreqs, sumDocFreq, sumTotalTermFreq);
+            return new AnonymousPostingsFormat(defaultPostingsFormat.GetName(), defaultPostingsFormat, termFreqs, sumDocFreq, sumTotalTermFreq, mainThread);
         }
     }
 

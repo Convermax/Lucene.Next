@@ -562,7 +562,7 @@ internal sealed class IndexingChain : Accountable
         catch (Exception th)
         {
             OnAbortingException(th);
-            throw th;
+            throw;
         }
     }
 
@@ -578,7 +578,7 @@ internal sealed class IndexingChain : Accountable
         catch (Exception th)
         {
             OnAbortingException(th);
-            throw th;
+            throw;
         }
     }
 
@@ -1476,7 +1476,7 @@ internal sealed class IndexingChain : Accountable
             catch (Exception th)
             {
                 OnAbortingException(th);
-                throw th;
+                throw;
             }
         }
     }

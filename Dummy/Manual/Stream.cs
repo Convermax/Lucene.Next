@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit.Internal;
 
 namespace System;
 
@@ -15,9 +16,13 @@ public class Stream<T>
         this.enumerable = enumerable;
     }
 
-    public TOut Collect<TOut>(Func<T, T, TOut> func)
+    public TOut Collect<TOut>(Collector<TOut, T, TOut> collector)
     {
-        throw new NotImplementedException();
+        foreach(var item in enumerable)
+        {
+            collector.Add(item);
+        }
+        return collector.Done();
     }
 
     public Optional<T> FindAny()
@@ -36,17 +41,17 @@ public class Stream<T>
 
     public void ForEachOrdered(Action<T> value)
     {
-        throw new NotImplementedException();
+        enumerable.Order().ForEach(value);
     }
 
     public Stream<TOut> Map<TOut>(Func<T,TOut> value)
     {
-        throw new NotImplementedException();
+        return new Stream<TOut>(enumerable.Select(value));
     }
 
     public List<T> ToList()
     {
-        throw new NotImplementedException();
+        return enumerable.ToList();
     }
     public bool AnyMatch(Func<T, bool> value)
     {
@@ -54,7 +59,7 @@ public class Stream<T>
     }
     public bool AllMatch(Func<T, bool> value)
     {
-        throw new NotImplementedException();
+        return enumerable.All(value);
     }
 
 
@@ -67,7 +72,7 @@ public class Stream<T>
 
     public LongStream MapToLong(Func<T, long> value)
     {
-        throw new NotImplementedException();
+        return new LongStream(enumerable.Select(value));
     }
 
     public Optional<T> Max()
@@ -81,7 +86,7 @@ public class Stream<T>
 
     public T[] ToArray()
     {
-        throw new NotImplementedException();
+        return enumerable.ToArray();
     }
 
     public static Stream<TArg> Concat<TArg>(params Stream<TArg>[] streams)
@@ -91,12 +96,12 @@ public class Stream<T>
 
     public IEnumerator<T> GetEnumerator()
     {
-        throw new NotImplementedException();
+        return enumerable.GetEnumerator();
     }
 
     public Stream<T> Sorted()
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Order());
     }
 
     public IntStream FlatMapToInt(Func<T, IntStream> convert)
@@ -153,6 +158,6 @@ public class Stream<T>
 
     public RRes Reduce<RRes>(RRes initial, Func<RRes, T, RRes> value)
     {
-        throw new NotImplementedException();
+        return enumerable.Aggregate(initial, value);
     }
 }

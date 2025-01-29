@@ -419,7 +419,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)
         {
             this.subSlice = subSlice;
-            if (!(subSlice.length() >= 0))
+            if (!(subSlice.length >= 0))
                 Debug.Fail("length=" + subSlice.length());
         }
 

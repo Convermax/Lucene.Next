@@ -319,9 +319,9 @@ public class TestTaskExecutor : LuceneTestCase
         int tasksWithNormalExit = 99;
         for (int i = 0; i < tasksWithNormalExit; i++)
         {
-            callables.Add((() =>
+            callables.Add((Callable<DummyVoid>)(() =>
             {
-                throw new InvalidOperationException("must not be called since the first task failing cancels all subsequent tasks");
+                throw new System.InvalidOperationException("must not be called since the first task failing cancels all subsequent tasks");
             }));
         }
 
@@ -354,11 +354,11 @@ public class TestTaskExecutor : LuceneTestCase
                 latchB.Await();
                 throw new Exception("exception A");
             }));
-            callables.Add((() =>
+            callables.Add((Callable<DummyVoid>)(() =>
             {
                 latchB.CountDown();
                 latchA.Await();
-                throw new InvalidOperationException("exception B");
+                throw new System.InvalidOperationException("exception B");
             }));
             Exception exc = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
             Exception[] suppressed = exc.GetSuppressed();
@@ -390,7 +390,7 @@ public class TestTaskExecutor : LuceneTestCase
         for (int i = 0; i < numTasks; i++)
         {
             int index = i;
-            tasks.Add((() =>
+            tasks.Add((Callable<DummyVoid>)(() =>
             {
                 if (index == throwingTask)
                 {
@@ -408,7 +408,7 @@ public class TestTaskExecutor : LuceneTestCase
                 {
                     // with a single thread we are sure that the last task to run is the one that throws,
                     // following ones must not run
-                    throw new InvalidOperationException("task should not have started");
+                    throw new System.InvalidOperationException("task should not have started");
                 }
 
                 executedTasks.IncrementAndGet();

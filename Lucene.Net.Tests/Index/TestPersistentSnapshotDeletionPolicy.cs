@@ -32,10 +32,9 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         base.SetUp();
     }
 
-    [After]
-    public override void TearDown()
+    public override void Dispose()
     {
-        base.TearDown();
+        base.Dispose();
     }
 
     private SnapshotDeletionPolicy GetDeletionPolicy(Lucene.Store.Directory dir)

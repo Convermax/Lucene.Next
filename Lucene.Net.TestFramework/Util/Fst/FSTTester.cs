@@ -436,7 +436,7 @@ public class FSTTester<T>: DummyAssert
         Dictionary<IntsRef, T> termsMap = new Dictionary<IntsRef, T>();
         foreach (InputOutput<T> pair in pairs)
         {
-            termsMap.Put(pair.input, pair.output);
+            termsMap[pair.input] = pair.output;
         }
 
         // find random matching word and make sure it's valid

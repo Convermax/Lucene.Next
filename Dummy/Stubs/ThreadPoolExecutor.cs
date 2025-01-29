@@ -1,4 +1,5 @@
 
+
 namespace System;
 public class ThreadPoolExecutor:ExecutorService
 {
@@ -7,6 +8,12 @@ public class ThreadPoolExecutor:ExecutorService
     private long v3;
     private object mINUTES;
     private SynchronousQueue synchronousQueue;
+    private Action<Runnable> action;
+
+    public ThreadPoolExecutor(Action<Runnable> action)
+    {
+        this.action = action;
+    }
 
     public ThreadPoolExecutor(int v1, int v2, long v3, object mINUTES, SynchronousQueue synchronousQueue)
     {
@@ -21,9 +28,24 @@ public class ThreadPoolExecutor:ExecutorService
     {
     }
 
-    public void Execute(Action value)
+    public override bool AwaitTermination(long v, TimeUnit sECONDS)
     {
         throw new NotImplementedException();
     }
 
+    public override void Dispose()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override void Execute(Runnable value)
+    {
+        throw new NotImplementedException();
+    }
+
+
+    public override IList<Runnable> ShutdownNow()
+    {
+        throw new NotImplementedException();
+    }
 }

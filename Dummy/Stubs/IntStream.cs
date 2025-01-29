@@ -26,7 +26,7 @@ public class IntStream:IEnumerable<int>
 
     public int Sum()
     {
-        throw new NotImplementedException();
+        return enumerable.Sum();
     }
 
     public int[] ToArray()

@@ -35,7 +35,7 @@ public static class TypeUtils
     }
     public static bool DesiredAssertionStatus(this Type type)
     {
-        throw new NotImplementedException();
+        return false;
     }
     public static string GetImplementationVersion(this Assembly type)
     {
@@ -43,7 +43,7 @@ public static class TypeUtils
     }
     public static T NewInstance<T>(this ConstructorInfo ctor, params object[] args)
     {
-        throw new NotImplementedException();
+        return (T)ctor.Invoke(args);
     }
     public static Type AsSubclass(this Type type, Type other)
     {
@@ -55,11 +55,14 @@ public static class TypeUtils
     }
     public static ConstructorInfo GetConstructor(this Type type,params Type[] argtypes)
     {
-        throw new NotImplementedException();
+        var method =  type.GetConstructor(argtypes);
+        if (method is null)
+            throw new NoSuchMethodException();
+        return method;
     }
     public static Type GetComponentType(this Type type)
     {
-        throw new NotImplementedException();
+        return type.GetElementType();
     }
     public static Stream GetResourceAsStream(this Type type, string res)
     {
@@ -75,7 +78,7 @@ public static class TypeUtils
     }
     public static bool IsAnonymousClass(this Type type)
     {
-        throw new NotImplementedException();
+        return type.Name.StartsWith("Anonymous");
     }
     public static bool IsAnnotationPresent(this Type type, Type another)
     {
@@ -84,14 +87,6 @@ public static class TypeUtils
     public static bool IsInstance(this Type type, object another)
     {
         return type.IsInstanceOfType(another);
-    }
-    public static string GetName(this Assembly assembly)
-    {
-        return assembly.FullName;
-    }
-    public static Assembly GetPackage(this Type type)
-    {
-        return type.Assembly;
     }
     public static string GetSimpleName(this Type type)
     {

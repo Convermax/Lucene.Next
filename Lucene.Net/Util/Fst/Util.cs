@@ -64,7 +64,7 @@ public sealed class Util
     /// </summary>
     public static T Get<T>(FST<T> fst, BytesRef input)
     {
-        if (!(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
+        if (!(fst.metadata.inputType == FST<T>.INPUT_TYPE.BYTE1))
             Debug.Fail("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
@@ -658,7 +658,7 @@ public sealed class Util
                             arcColor = "black";
                         }
 
-                        if (!(arc.Label() != FST.END_LABEL))
+                        if (!(arc.Label() != FST<T>.END_LABEL))
                             Debug.Fail("arc.Label()!=FST.END_LABEL");
                         @out.Write("  " + node + " -> " + arc.Target() + " [label=\"" + PrintableLabel(arc.Label()) + outs + "\"" + (arc.IsFinal() ? " style=\"bold\"" : "") + " color=\"" + arcColor + "\"]\n");
                         // Break the loop if we're on the last arc of this state.
@@ -951,7 +951,7 @@ public sealed class Util
     /// <exception cref = "IOException">when the FST reader does</exception>
     internal static int BinarySearch<T>(FST<T> fst, FST<T>.Arc<T> arc, int targetLabel)
     {
-        if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
+        if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_BINARY_SEARCH))
             Debug.Fail("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
         FST.BytesReader @in = fst.GetBytesReader();
         int low = arc.ArcIdx();

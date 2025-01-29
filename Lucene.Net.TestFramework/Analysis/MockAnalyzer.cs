@@ -32,7 +32,7 @@ public sealed class MockAnalyzer : Analyzer
     private int positionIncrementGap;
     private int? offsetGap;
     private readonly Random random;
-    private Dictionary<string, int?> previousMappings = new Dictionary<string, int?>();
+    private Dictionary<string, int> previousMappings = new Dictionary<string, int>();
     private bool enableChecks = true;
     private int maxTokenLength = MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH;
     /// <summary>
@@ -151,7 +151,7 @@ public sealed class MockAnalyzer : Analyzer
                 }
 
                 // save it so we are consistent for this field
-                previousMappings.Put(fieldName, val);
+                previousMappings.Put(fieldName, val.Value);
             }
 
             if (val == -1)

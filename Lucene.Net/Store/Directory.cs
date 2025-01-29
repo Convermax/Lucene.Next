@@ -172,6 +172,6 @@ public abstract class Directory : IDisposable
     /// <remarks>@see#createTempOutput(String, String, IOContext)</remarks>
     protected static string GetTempFileName(string prefix, string suffix, long counter)
     {
-        return IndexFileNames.SegmentFileName(prefix, suffix + "_" + Convert.ToString(counter, Character.MaxRadix), "tmp");
+        return IndexFileNames.SegmentFileName(prefix, suffix + "_" + LongUtils.ToString(counter, Character.MaxRadix), "tmp");
     }
 }

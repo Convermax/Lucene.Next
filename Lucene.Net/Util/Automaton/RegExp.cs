@@ -427,10 +427,10 @@ public class RegExp
                 a = Automata.MakeAnyString();
                 break;
             case Kind.REGEXP_AUTOMATON:
-                Lucene.Util.Automaton.Automaton aa = null;
+                Lucene.Util.Automaton.Automaton? aa = null;
                 if (automata != null)
                 {
-                    aa = automata[s];
+                    aa = automata.GetValueOrDefault(s);
                 }
 
                 if (aa == null && automaton_provider != null)

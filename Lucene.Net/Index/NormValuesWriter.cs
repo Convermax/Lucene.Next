@@ -79,14 +79,14 @@ internal class NormValuesWriter
             sorted = null;
         }
 
-        normsConsumer.AddNormsField(fieldInfo, new AnonymousNormsProducer(sorted, fieldInfo, values));
+        normsConsumer.AddNormsField(fieldInfo, new AnonymousNormsProducer(sorted, fieldInfo, values, this));
     }
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
         public override NumericDocValues GetNorms(FieldInfo fieldInfo2)
         {
-            if (this.pclass.fieldInfo != this.fieldInfo)
+            if (this.fieldInfo != this.pclass.fieldInfo)
             {
                 throw new ArgumentException("wrong fieldInfo");
             }
@@ -114,8 +114,9 @@ internal class NormValuesWriter
         private FieldInfo fieldInfo;
         private PackedLongValues values;
 
-        public AnonymousNormsProducer(NumericDocValuesWriter.NumericDVs? sorted, FieldInfo fieldInfo, PackedLongValues values)
+        public AnonymousNormsProducer(NumericDocValuesWriter.NumericDVs? sorted, FieldInfo fieldInfo, PackedLongValues values, NormValuesWriter pclass)
         {
+            this.pclass = pclass;
             this.sorted = sorted;
             this.fieldInfo = fieldInfo;
             this.values = values;

@@ -68,14 +68,14 @@ public sealed class AnalysisSPILoader<S>
             Objects.RequireNonNull(classloader, "classloader");
             LinkedHashMap<string, Type> services = new LinkedHashMap<string, Type>(this.services);
             LinkedHashSet<string> originalNames = new LinkedHashSet<string>(this.originalNames);
-            ServiceLoader.Load<ServiceLoader.Provider>(clazz, classloader).Stream().Map(ServiceLoader.Provider.Type).ForEachOrdered(((service) =>
+            ServiceLoader.Load(clazz, classloader).Stream().ForEachOrdered((Action<Type>)((service) =>
             {
                 string name = null;
                 string originalName = null;
                 Exception cause = null;
                 try
                 {
-                    originalName = LookupSPIName(service);
+                    originalName = AnalysisSPILoader<S>.LookupSPIName(service);
                     name = originalName.ToLowerCase(Locale.ROOT);
                     if (!IsValidName(originalName))
                     {
@@ -90,7 +90,7 @@ public sealed class AnalysisSPILoader<S>
                 {
                     cause = e;
                 }
-                catch (InvalidOperationException e)
+                catch (System.InvalidOperationException e)
                 {
                     cause = e;
                 }
@@ -141,7 +141,7 @@ public sealed class AnalysisSPILoader<S>
 
     public Type LookupClass(string name)
     {
-        Type service = services[name.ToLowerCase(Locale.ROOT)];
+        Type? service = services.GetValueOrDefault(name.ToLowerCase(Locale.ROOT));
         if (service != null)
         {
             return service;
@@ -169,7 +169,7 @@ public sealed class AnalysisSPILoader<S>
     public static string LookupSPIName(Type service)
     {
         FieldInfo field = service.GetField("NAME");
-        if (field.IsStatic && Modifier.IsFinal(field) && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.GetType(), typeof(string)))
+        if (field.IsStatic && field.IsInitOnly && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.FieldType, typeof(string)))
         {
             return ((string)(field.GetValue(null)));
         }
@@ -187,7 +187,7 @@ public sealed class AnalysisSPILoader<S>
         {
             return clazz.GetConstructor<T>(typeof(Dictionary<string, string>)).NewInstance(args);
         }
-        catch (InvocationTargetException ite)
+        catch (TargetInvocationException ite)
         {
             Exception cause = ite.GetCause();
             if (cause is Exception)

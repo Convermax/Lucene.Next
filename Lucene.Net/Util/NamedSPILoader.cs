@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 public sealed class NamedSPILoader<S> : IEnumerable<S>
-    where S: NamedSPILoader<S>.NamedSPI
+    where S: class, NamedSPILoader<S>.NamedSPI
 {
     private volatile Dictionary<string, S> services = Collections.EmptyMap<string, S>();
     private readonly Type clazz;
@@ -108,7 +108,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
 
     public S Lookup(string name)
     {
-        S service = services[name];
+        S? service = services.GetValueOrDefault(name);
         if (service != null)
             return service;
         throw new ArgumentException("An SPI class of type " + clazz.GetName() + " with name '" + name + "' does not exist." + "  You need to add the corresponding JAR file supporting this SPI to your classpath." + "  The current classpath supports the following names: " + AvailableServices());

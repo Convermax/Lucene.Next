@@ -79,7 +79,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         }
 
         FieldsConsumer fieldsConsumer = delegatePostingsFormat.FieldsConsumer(state);
-        return new BloomFilteredFieldsConsumer(fieldsConsumer, state);
+        return new BloomFilteredFieldsConsumer(fieldsConsumer, state, this);
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
@@ -359,8 +359,9 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         private FieldsConsumer delegateFieldsConsumer;
         private Dictionary<FieldInfo, FuzzySet> bloomFilters = new Dictionary<FieldInfo, FuzzySet>();
         private SegmentWriteState state;
-        public BloomFilteredFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state)
+        public BloomFilteredFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state, BloomFilteringPostingsFormat pclass)
         {
+            this.pclass = pclass;
             this.delegateFieldsConsumer = fieldsConsumer;
             this.state = state;
         }

@@ -863,7 +863,7 @@ public sealed class Operations
             }
 
             points.Reset();
-            if (!(statesSet.Count() == 0))
+            if (!(statesSet.Size() == 0))
                 Debug.Fail("size=" + statesSet.Count());
         }
 

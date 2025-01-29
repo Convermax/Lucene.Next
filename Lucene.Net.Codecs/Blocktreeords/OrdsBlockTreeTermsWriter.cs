@@ -71,9 +71,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     internal readonly int maxItemsInBlock;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    private record FieldMetaData(FieldInfo fieldInfo, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm)
+    private record FieldMetaData(FieldInfo fieldInfo, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm): ValidatedRecord
     {
-        private FieldMetaData()
+        protected override void Validate()
         {
             if (!(numTerms > 0))
                 Debug.Fail("numTerms>0");
@@ -135,7 +135,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             }
 
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
-            TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field));
+            TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field), this);
             while (true)
             {
                 BytesRef term = termsEnum.Next();
@@ -223,7 +223,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 Debug.Fail("isFloor=" + isFloor + " blocks=" + blocks);
             if (!(this == blocks[0]))
                 Debug.Fail("this==blocks[0]");
-            if (!(scratchBytes.Count() == 0))
+            if (!(scratchBytes.Size() == 0))
                 Debug.Fail("scratchBytes.Count==0");
             // TODO: try writing the leading vLong in MSB order
             // (opposite of what Lucene does today), for better
@@ -633,8 +633,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             return new PendingBlock(prefix, startFP, hasTerms, totalTermCount, isFloor, floorLeadLabel, subIndices);
         }
 
-        internal TermsWriter(FieldInfo fieldInfo)
+        internal TermsWriter(FieldInfo fieldInfo, OrdsBlockTreeTermsWriter pclass)
         {
+            this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             docsSeen = new FixedBitSet(this.pclass.maxDoc);
             this.pclass.postingsWriter.SetField(fieldInfo);

@@ -61,14 +61,14 @@ public abstract class MatchesTestBase : LuceneTestCase
         DOCS_AND_FREQS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
-    public override void SetUp()
+    public MatchesTestBase()
     {
         base.SetUp();
         directory = NewDirectory();

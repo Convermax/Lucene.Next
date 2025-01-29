@@ -41,9 +41,9 @@ public class TestIsCurrent : LuceneTestCase
         writer.Commit();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
-        base.TearDown();
+        base.Dispose();
         writer.Dispose();
         directory.Dispose();
     }

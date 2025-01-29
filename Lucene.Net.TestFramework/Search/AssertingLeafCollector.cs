@@ -198,6 +198,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
             this.@in = @in;
             this.pclass = pclass;
         }
+        private readonly AssertingLeafCollector pclass;
     }
 
     public override void Finish()
@@ -243,12 +244,12 @@ internal class AssertingLeafCollector : FilterLeafCollector
                 Debug.Fail("upTo=" + upTo + " but previous upTo=" + lastUpTo);
             stream.ForEach(((doc) =>
             {
-                if (!(doc > lastCollected))
-                    Debug.Fail("Out of order : " + lastCollected + " " + doc);
-                if (!(doc >= min))
-                    Debug.Fail("Out of range: " + doc + " < " + min);
-                if (!(doc < max))
-                    Debug.Fail("Out of range: " + doc + " >= " + max);
+                if (!(doc > this.pclass.lastCollected))
+                    Debug.Fail("Out of order : " + this.pclass.lastCollected + " " + doc);
+                if (!(doc >= this.pclass.min))
+                    Debug.Fail("Out of range: " + doc + " < " + this.pclass.min);
+                if (!(doc < this.pclass.max))
+                    Debug.Fail("Out of range: " + doc + " >= " + this.pclass.max);
                 consumer(doc);
                 this.pclass.lastCollected = doc;
             }));

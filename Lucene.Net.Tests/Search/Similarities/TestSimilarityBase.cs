@@ -556,11 +556,11 @@ public class TestSimilarityBase : LuceneTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     // LUCENE-5221

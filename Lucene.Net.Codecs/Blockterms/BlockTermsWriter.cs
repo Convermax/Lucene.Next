@@ -40,9 +40,9 @@ public class BlockTermsWriter : FieldsConsumer
     internal FieldInfo currentField;
     private readonly TermsIndexWriterBase termsIndexWriter;
     private readonly int maxDoc;
-    private record FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount)
+    private record FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount): ValidatedRecord
     {
-        private FieldMetaData()
+        protected override void Validate()
         {
             if (!(numTerms > 0))
                 Debug.Fail("numTerms>0");

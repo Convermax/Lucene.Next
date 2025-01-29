@@ -10,17 +10,21 @@ namespace System;
 
 public static class NumberUtils
 {
-    public static float ToString(this BigInteger num, int radix)
+    public static string ToString(this BigInteger num, int radix)
     {
-        throw new NotImplementedException();
+        return num.ToString($"X{radix}");
     }
     public static long LongValue(this BigInteger num)
+    {
+        return (long)num;
+    }
+    public static int BitCount(this BigInteger num)
     {
         throw new NotImplementedException();
     }
     public static int IntValue(this BigInteger num)
     {
-        throw new NotImplementedException();
+        return (int)num;
     }
     public static int IntValue(this long num)
     {

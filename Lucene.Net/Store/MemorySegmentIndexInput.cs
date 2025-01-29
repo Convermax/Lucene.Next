@@ -43,7 +43,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal long curPosition;
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice)
     {
-        if (!(Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())))
+        if (!(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
             Debug.Fail("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         AtomicInt32 sharedPrefetchCounter = new AtomicInt32();
         if (segments.Length == 1)

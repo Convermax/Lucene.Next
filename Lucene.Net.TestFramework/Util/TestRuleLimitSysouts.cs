@@ -184,6 +184,10 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             {
                 return @delegate.CanWrite;
             }
+            set
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override long Position
@@ -208,7 +212,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         {
             get
             {
-                throw new NotImplementedException();
+                return @delegate.CanSeek;
             }
         }
 

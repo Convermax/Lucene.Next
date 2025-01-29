@@ -70,10 +70,10 @@ public class TestDuelingCodecs : LuceneTestCase
         info = "left: " + leftCodec.ToString() + " / right: " + rightCodec.ToString();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(leftWriter, rightWriter, leftReader, rightReader, leftDir, rightDir);
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>

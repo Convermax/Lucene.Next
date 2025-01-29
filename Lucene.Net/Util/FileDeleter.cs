@@ -312,7 +312,7 @@ public sealed class FileDeleter
             else
             {
                 if (!(count > 0))
-                    Debug.Fail(Thread.CurrentThread().GetName() + ": RefCount is 0 pre-increment for file \"" + fileName + "\"");
+                    Debug.Fail(Thread.CurrentThread.GetName() + ": RefCount is 0 pre-increment for file \"" + fileName + "\"");
             }
 
             return ++count;
@@ -321,7 +321,7 @@ public sealed class FileDeleter
         public int DecRef()
         {
             if (!(count > 0))
-                Debug.Fail(Thread.CurrentThread().GetName() + ": RefCount is 0 pre-decrement for file \"" + fileName + "\"");
+                Debug.Fail(Thread.CurrentThread.GetName() + ": RefCount is 0 pre-decrement for file \"" + fileName + "\"");
             return --count;
         }
     }

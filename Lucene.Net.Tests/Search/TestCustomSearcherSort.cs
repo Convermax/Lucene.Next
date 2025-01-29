@@ -72,11 +72,11 @@ public class TestCustomSearcherSort : LuceneTestCase
         query = new TermQuery(new Term("content", "test"));
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         index.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>

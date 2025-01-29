@@ -247,7 +247,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 
     private DocumentsWriterPerThread Checkout(DocumentsWriterPerThread perThread, bool markPending)
     {
-        if (!(Thread.HoldsLock(this)))
+        if (!(ThreadingUtils.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
         if (fullFlush)
         {
@@ -326,7 +326,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private long stallStartNS;
     private bool UpdateStallState()
     {
-        if (!(Thread.HoldsLock(this)))
+        if (!(ThreadingUtils.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
         long limit = StallLimitBytes();
         /*
@@ -439,7 +439,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     /// </summary>
     private void CheckoutAndBlock(DocumentsWriterPerThread perThread)
     {
-        if (!(Thread.HoldsLock(this)))
+        if (!(ThreadingUtils.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
         if (!(perThreadPool.IsRegistered(perThread)))
             Debug.Fail("perThreadPool.IsRegistered(perThread)");
@@ -461,7 +461,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     {
         lock (this)
         {
-            if (!(Thread.HoldsLock(this)))
+            if (!(ThreadingUtils.HoldsLock(this)))
                 Debug.Fail("Thread.HoldsLock(this)");
             if (!(perThread.IsFlushPending()))
                 Debug.Fail("perThread.IsFlushPending()");
@@ -758,7 +758,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     /// </summary>
     private void PruneBlockedQueue(DocumentsWriterDeleteQueue flushingQueue)
     {
-        if (!(Thread.HoldsLock(this)))
+        if (!(ThreadingUtils.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
         Stack<DocumentsWriterPerThread> toRemove = new Stack<DocumentsWriterPerThread>();
         IEnumerator<DocumentsWriterPerThread> iterator = blockedFlushes.GetEnumerator();

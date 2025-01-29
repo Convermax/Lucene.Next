@@ -58,7 +58,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.Cosine(a, b);
-        if (!(Float.IsFinite(r)))
+        if (!(float.IsFinite(r)))
             Debug.Fail("Float.IsFinite(r)");
         return r;
     }
@@ -88,7 +88,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.SquareDistance(a, b);
-        if (!(Float.IsFinite(r)))
+        if (!(float.IsFinite(r)))
             Debug.Fail("Float.IsFinite(r)");
         return r;
     }

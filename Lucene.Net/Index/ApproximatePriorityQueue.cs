@@ -57,7 +57,8 @@ internal sealed class ApproximatePriorityQueue<T>
         if (destinationSlot < (sizeof(long) * 8))
         {
             usedSlots |= 1L << destinationSlot;
-            T previous = slots[destinationSlot] = entry;
+            T previous = slots[destinationSlot];
+            slots[destinationSlot] = entry;
             if (!(previous == null))
                 Debug.Fail("previous==null");
         }

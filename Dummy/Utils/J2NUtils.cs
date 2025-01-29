@@ -36,7 +36,8 @@ public static class J2NUtils
     }
     public static ByteBuffer Order(this ByteBuffer buffer, ByteOrder oreder)
     {
-        throw new NotImplementedException();
+        buffer.Order = oreder;
+        return buffer;
     }
 
     public static long LongValue(this Number number)
@@ -50,7 +51,7 @@ public static class J2NUtils
 
     public static short GetShort(this ByteBuffer buf, int pos)
     {
-        throw new NotImplementedException();
+        return buf.GetInt16(pos);
     }
     public static int GetInt(this ByteBuffer buf, int pos)
     {
@@ -66,7 +67,7 @@ public static class J2NUtils
     }
     public static void PutShort(this ByteBuffer buf, short val)
     {
-        throw new NotImplementedException();
+        buf.PutInt16(val);
     }
     public static short GetShort(this ByteBuffer buf)
     {

@@ -1,7 +1,15 @@
 
+
 namespace System;
 public class LongStream
 {
+    private IEnumerable<long> enumerable;
+
+    public LongStream(IEnumerable<long> enumerable)
+    {
+        this.enumerable = enumerable;
+    }
+
     public static LongStream Concat(params LongStream[] longStream)
     {
         throw new NotImplementedException();
@@ -22,7 +30,7 @@ public class LongStream
     }
     public long Sum()
     {
-        throw new NotImplementedException();
+        return enumerable.Sum();
     }
     public OptionalLong Min()
     {
@@ -30,7 +38,10 @@ public class LongStream
     }
     public OptionalLong Max()
     {
-        throw new NotImplementedException();
+        var list = enumerable.ToList();
+        return list.Count == 0
+            ? new OptionalLong(null)
+            : new OptionalLong(list.Max());
     }
 
     public void ForEach(Func<long, long> insertWithOverflow)

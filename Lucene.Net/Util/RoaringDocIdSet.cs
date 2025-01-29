@@ -467,7 +467,7 @@ public class RoaringDocIdSet : DocIdSet
             return null;
         }
 
-        return new Iterator();
+        return new Iterator(this);
     }
 
     private class Iterator : AbstractDocIdSetIterator

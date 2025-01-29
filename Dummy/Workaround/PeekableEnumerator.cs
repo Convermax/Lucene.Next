@@ -13,34 +13,53 @@ public interface IPeekableEnumerator<T>: IEnumerator<T>
 public class PeekableEnumerator<T> : IPeekableEnumerator<T>
 {
     private IEnumerator<T> enumerator;
+    bool checkedNext = false;
+    bool hasNext = false;
+    T nextCurrent;
 
     public PeekableEnumerator(IEnumerator<T> enumerator)
     {
         this.enumerator = enumerator;
     }
 
-    public T Current => throw new NotImplementedException();
+    public T Current { get; private set; }
 
-    object IEnumerator.Current => throw new NotImplementedException();
+    object IEnumerator.Current => Current;
 
     public void Dispose()
     {
-        throw new NotImplementedException();
+        enumerator.Dispose();
     }
 
     public bool HasNext()
     {
-        throw new NotImplementedException();
+        if (!checkedNext)
+        {
+            hasNext = enumerator.MoveNext();
+            nextCurrent = enumerator.Current;
+            checkedNext = true;
+        }
+        return hasNext;
     }
 
     public bool MoveNext()
     {
-        throw new NotImplementedException();
+        if (checkedNext)
+        {
+            if (!hasNext)
+                return false;
+            Current = nextCurrent;
+            checkedNext = false;
+            return true;
+        }
+        var res = enumerator.MoveNext();
+        Current = enumerator.Current;
+        return res;
     }
 
     public void Reset()
     {
-        throw new NotImplementedException();
+        enumerator.Reset();
     }
 }
 public static class PeekableEnumeratorUtils

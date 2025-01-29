@@ -357,9 +357,11 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// Return the fieldinfo object referenced by the field name
     /// </summary>
     /// <returns>the FieldInfo object or null when the given fieldName doesn't exist.</returns>
-    public virtual FieldInfo FieldInfo(string fieldName)
+    public virtual FieldInfo? FieldInfo(string fieldName)
     {
-        return byName[fieldName];
+        if (fieldName is null)
+            return null;
+        return byName.GetValueOrDefault(fieldName);
     }
 
     /// <summary>
@@ -447,7 +449,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 string fieldName = fi.GetName();
                 VerifySoftDeletedFieldName(fieldName, fi.IsSoftDeletesField());
                 VerifyParentFieldName(fieldName, fi.IsParentField());
-                var fieldProperties = this.fieldProperties[fieldName];
+                var fieldProperties = this.fieldProperties.GetValueOrDefault(fieldName);
                 if (fieldProperties != null)
                 {
                     VerifySameSchema(fi);
@@ -764,9 +766,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
             return fiNew;
         }
 
-        public FieldInfo FieldInfo(string fieldName)
+        public FieldInfo? FieldInfo(string fieldName)
         {
-            return byName[fieldName];
+            return byName.GetValueOrDefault(fieldName);
         }
 
         /// <summary>

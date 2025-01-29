@@ -31,9 +31,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     /// </summary>
     /// <param name = "startOrd">Inclusive:</param>
     /// <param name = "endOrd">Inclusive:</param>
-    public record Output(BytesRef bytes, long startOrd, long endOrd)
+    public record Output(BytesRef bytes, long startOrd, long endOrd): ValidatedRecord
     {
-        public Output()
+        protected override void Validate()
         {
             if (!(startOrd >= 0))
                 Debug.Fail("startOrd=" + startOrd);

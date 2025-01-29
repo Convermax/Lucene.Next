@@ -289,6 +289,6 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 
     public ICharSequence Subsequence(int startIndex, int length)
     {
-        throw new NotImplementedException();
+        return SubSequence(startIndex, startIndex + length);
     }
 }

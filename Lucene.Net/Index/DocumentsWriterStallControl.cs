@@ -92,7 +92,7 @@ public sealed class DocumentsWriterStallControl
     private void IncWaiters()
     {
         numWaiting++;
-        if (!(waiting.Put(Thread.CurrentThread(), true) == null))
+        if (!(waiting.Put(Thread.CurrentThread, true) == null))
             Debug.Fail("waiting.Put(Thread.CurrentThread(),true)==null");
         if (!(numWaiting > 0))
             Debug.Fail("numWaiting>0");
@@ -101,7 +101,7 @@ public sealed class DocumentsWriterStallControl
     private void DecrWaiters()
     {
         numWaiting--;
-        if (!(waiting.Remove(Thread.CurrentThread()) != null))
+        if (!(waiting.Remove(Thread.CurrentThread) != null))
             Debug.Fail("waiting.Remove(Thread.CurrentThread())!=null");
         if (!(numWaiting >= 0))
             Debug.Fail("numWaiting>=0");

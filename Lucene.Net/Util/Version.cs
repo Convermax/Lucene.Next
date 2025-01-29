@@ -412,7 +412,7 @@ public sealed class Version
             if (implementationVersion == null)
             {
                 string version;
-                Assembly p = typeof(Lucene.Util.Version).GetPackage();
+                Assembly p = typeof(Lucene.Util.Version).Assembly;
                 version = p.GetImplementationVersion();
                 if (version == null)
                 {

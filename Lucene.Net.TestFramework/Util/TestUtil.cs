@@ -137,8 +137,9 @@ public sealed class TestUtil
             }
         }
 
-        if (!(!iterator.HasNext()))
-            Debug.Fail("!iterator.HasNext()");
+        throw new NotImplementedException("Do something with has next check");
+        //if (!(!iterator.HasNext()))
+        //    Debug.Fail("!iterator.HasNext()");
         try
         {
             iterator.Next();
@@ -1960,9 +1961,20 @@ public sealed class TestUtil
     /// </summary>
     /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
     public static void AssertAttributeReflection<T>(AttributeImpl att, Dictionary<string, T> reflectedValues)
+        where T: class
     {
         Dictionary<string, T> map = new Dictionary<string, T>();
-        att.ReflectWith(((attClass, key, value) => map.Put<string, T>(attClass.GetName() + '#' + key,(T) value)));
+        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key,(T) value)));
+        DummyAssert.AssertEquals<Dictionary<string, T>>("Reflection does not produce same map", reflectedValues, map);
+    }  /// <summary>
+       /// Checks some basic behaviour of an AttributeImpl
+       /// </summary>
+       /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
+    public static void AssertAttributeReflection<T>(AttributeImpl att, Dictionary<string, T> reflectedValues, T? dummy = null)
+        where T : struct
+    {
+        Dictionary<string, T> map = new Dictionary<string, T>();
+        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
         DummyAssert.AssertEquals<Dictionary<string, T>>("Reflection does not produce same map", reflectedValues, map);
     }
 
@@ -2262,7 +2274,7 @@ public sealed class TestUtil
                 else if (evilness < 15)
                 {
                     // we should always get wordLength back!
-                    if (!(sb.IsEmpty()))
+                    if (!(sb.Length == 0))
                         Debug.Fail("sb.IsEmpty()");
                     sb.Append(TestUtil.RandomRealisticUnicodeString(random, wordLength, wordLength));
                 }
@@ -2295,7 +2307,7 @@ public sealed class TestUtil
         {
             // mix up case
             string mixedUp = TestUtil.RandomlyRecaseCodePoints(random, sb.ToString());
-            if (!(mixedUp.Length() == sb.Length()))
+            if (!(mixedUp.Length == sb.Length))
                 Debug.Fail("mixedUp.Length()==sb.Length()");
             return mixedUp;
         }

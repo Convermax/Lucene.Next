@@ -19,6 +19,8 @@ public static class ExceptionUtils
     }
     public static void AddSuppressed(this Exception ex, Exception suppressed)
     {
+        if (suppressed is NotImplementedException)
+            throw new Exception("Suppessed",suppressed);
         throw new NotImplementedException();
     }
     public static Exception[] GetSuppressed(this Exception ex)

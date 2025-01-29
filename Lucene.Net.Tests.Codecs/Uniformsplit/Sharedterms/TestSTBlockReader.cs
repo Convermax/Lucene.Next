@@ -73,7 +73,7 @@ public class TestSTBlockReader : LuceneTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         try
         {
@@ -82,7 +82,7 @@ public class TestSTBlockReader : LuceneTestCase
         }
         finally
         {
-            base.TearDown();
+            base.Dispose();
         }
     }
 

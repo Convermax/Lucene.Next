@@ -56,7 +56,7 @@ internal sealed class ReusableStringReader : System.IO.TextReader
         else
         {
             s = null;
-            return -1;
+            return 0;
         }
     }
 
@@ -65,10 +65,5 @@ internal sealed class ReusableStringReader : System.IO.TextReader
         // this prevents NPE when reading after close!
         pos = size;
         s = null;
-    }
-
-    internal int Read(CharBuffer charBuffer)
-    {
-        throw new NotImplementedException();
     }
 }

@@ -99,7 +99,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public virtual double Put(int key, double value)
     {
-        if (!(assigned < mask + 1))
+        if (!(assigned < this.mask + 1))
             Debug.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
@@ -607,7 +607,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
         public int Size()
         {
-            return this.Count();
+            return this.pclass.Size();
         }
 
         public int[] ToArray()
@@ -701,7 +701,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
         public int Size()
         {
-            return this.Count();
+            return this.pclass.Size();
         }
 
         public double[] ToArray()

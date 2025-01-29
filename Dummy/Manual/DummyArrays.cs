@@ -1,14 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace System;
 
 public class DummyArrays
 {
+    public static bool Equals<T>(T[] a, T[] b)
+    {
+        return Enumerable.SequenceEqual(a, b);
+    }
     public static T[] AsArray<T>(params T[] args)
     {
         return args;
@@ -30,12 +36,32 @@ public class DummyArrays
     }
     public static int BinarySearch<T>(T[] docs, T v)
     {
-        throw new NotImplementedException();
+        return Array.BinarySearch(docs, v);
     }
 
-    public static int Compare<T>(T[] ints1, int offset1, int v1, T[] ints2, int offset2, int v2)
+    public static int Compare<T>(T[] a, int aFromIndex, int aToIndex, T[] b, int bFromIndex, int bToIndex)
+        where T: IComparable<T>
     {
-        throw new NotImplementedException();
+        int aLength = aToIndex - aFromIndex;
+        int bLength = bToIndex - bFromIndex;
+        int length = Math.Min(aLength, bLength);
+        for (int i = 0; i < length; i++)
+        {
+            T oa = a[aFromIndex++];
+            T ob = b[bFromIndex++];
+            if (!oa.Equals(ob))
+            {
+                if (oa == null || ob == null)
+                    return oa == null ? -1 : 1;
+                int v = oa.CompareTo(ob);
+                if (v != 0)
+                {
+                    return v;
+                }
+            }
+        }
+
+        return aLength - bLength;
     }
 
     public static int CompareUnsigned(byte[] bytes, int v1, int v2, byte[] minPackedValue, int startOffset, int endOffset)
@@ -56,13 +82,14 @@ public class DummyArrays
     }
 
     public static bool Equals<T>(T[] ints1, int offset1, int v1, T[] ints2, int offset2, int length)
+        where T : IComparable<T>
     {
-        return Enumerable.SequenceEqual(ints1.Skip(offset1).Take(length), ints1.Skip(offset2).Take(length));
+        return Compare<T>(ints1, offset1, v1, ints2, offset2, length) == 0;
     }
 
     public static void Fill<T>(T[] values, int off, int length, T v)
     {
-        throw new NotImplementedException();
+        Array.Fill(values, v, off, length - off);
     }
 
     public static void Fill<T>(T[] visited, T v)
@@ -70,22 +97,42 @@ public class DummyArrays
         Array.Fill(visited, v);
     }
 
-    public static int GetHashCode<T>(T[] holes)
+    public static int GetHashCode<T>(T[] array)
+        where T: notnull
     {
-        throw new NotImplementedException();
+        int hc = array.Length;
+        foreach (T val in array)
+        {
+            hc = unchecked(hc * 314159 + val.GetHashCode());
+        }
+        return hc;
     }
 
-    public static int Mismatch<T>(T[] bytes, int v1, int v2, T[] minPackedValue, int startOffset, int endOffset)
-        where T: IComparable<T>
+    public static int Mismatch<T>(T[] a, int aFromIndex, int aToIndex,
+                               T[] b, int bFromIndex, int bToIndex)
+        where T : IEquatable<T>
     {
-        var minLen = Math.Min(v2 - v1, endOffset - startOffset);
-        int i = bytes.Skip(v1).Take(minLen).Zip(minPackedValue.Skip(startOffset).Take(minLen), (l, r) => l.CompareTo( r)==0)
-            .Index()
-            .Where(v => !v.Item)
-            .Select(v => v.Index)
-            .FirstOrDefault(-1);
+        int aLength = aToIndex - aFromIndex;
+        int bLength = bToIndex - bFromIndex;
+        int length = Math.Min(aLength, bLength);
+        int i = Mismatch(a, aFromIndex,
+                                       b, bFromIndex,
+                                       length);
+        return (i < 0 && aLength != bLength) ? length : i;
 
-        return i;
+    }
+    public static int Mismatch<T>(T[] a, int aFromIndex,
+                               T[] b, int bFromIndex,
+                               int length)
+        where T:IEquatable<T>
+    {
+        int i = 0;
+        for (; i < length; i++)
+        {
+            if (!a[aFromIndex + i].Equals(b[bFromIndex + i]))
+                return i;
+        }
+        return -1;
     }
 
     public static int Mismatch(byte[] packedValue, byte[] previous)
@@ -100,7 +147,7 @@ public class DummyArrays
 
     public static void Sort<T>(T[] scoreDocs, IComparer<T> value)
     {
-        throw new NotImplementedException();
+        Array.Sort(scoreDocs, value);
     }
 
     public static void Sort<T>(T[] points)
@@ -108,9 +155,9 @@ public class DummyArrays
         Array.Sort(points);
     }
 
-    public static void Sort<T>(T[] currentDoc, int v, int ordCount)
+    public static void Sort<T>(T[] currentDoc, int from, int to)
     {
-        throw new NotImplementedException();
+        Array.Sort(currentDoc, from, to - from);
     }
 
     public static LongStream Stream(long[] parentSplits)
@@ -139,7 +186,7 @@ public class DummyArrays
 
     public static string? ToString<T>(T[] max)
     {
-        throw new NotImplementedException();
+        return string.Join(',', max.Select(v=>Convert.ToString(v)));
     }
     public static string? ToString(Array arr)
     {

@@ -63,8 +63,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         internal readonly int numFields;
         internal readonly Deque<FieldData> fields;
         internal readonly int posStart, offStart, payStart;
-        internal DocData(int numFields, int posStart, int offStart, int payStart)
+        internal DocData(int numFields, int posStart, int offStart, int payStart, Lucene90CompressingTermVectorsWriter pclass)
         {
+            this.pclass = pclass;
             this.numFields = numFields;
             this.fields = new Deque<FieldData>(numFields);
             this.posStart = posStart;
@@ -77,7 +78,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             FieldData field;
             if (fields.IsEmpty())
             {
-                field = new FieldData(fieldNum, numTerms, positions, offsets, payloads, posStart, offStart, payStart);
+                field = new FieldData(fieldNum, numTerms, positions, offsets, payloads, posStart, offStart, payStart, pclass);
             }
             else
             {
@@ -85,12 +86,13 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                 int posStart = last.posStart + (last.hasPositions ? last.totalPositions : 0);
                 int offStart = last.offStart + (last.hasOffsets ? last.totalPositions : 0);
                 int payStart = last.payStart + (last.hasPayloads ? last.totalPositions : 0);
-                field = new FieldData(fieldNum, numTerms, positions, offsets, payloads, posStart, offStart, payStart);
+                field = new FieldData(fieldNum, numTerms, positions, offsets, payloads, posStart, offStart, payStart, pclass);
             }
 
             fields.Add(field);
             return field;
         }
+        private readonly Lucene90CompressingTermVectorsWriter pclass;
     }
 
     private DocData AddDocData(int numVectorFields)
@@ -109,14 +111,14 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         DocData doc;
         if (last == null)
         {
-            doc = new DocData(numVectorFields, 0, 0, 0);
+            doc = new DocData(numVectorFields, 0, 0, 0, this);
         }
         else
         {
             int posStart = last.posStart + (last.hasPositions ? last.totalPositions : 0);
             int offStart = last.offStart + (last.hasOffsets ? last.totalPositions : 0);
             int payStart = last.payStart + (last.hasPayloads ? last.totalPositions : 0);
-            doc = new DocData(numVectorFields, posStart, offStart, payStart);
+            doc = new DocData(numVectorFields, posStart, offStart, payStart, this);
         }
 
         pendingDocs.Add(doc);
@@ -134,8 +136,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         internal readonly int posStart, offStart, payStart;
         internal int totalPositions;
         internal int ord;
-        internal FieldData(int fieldNum, int numTerms, bool positions, bool offsets, bool payloads, int posStart, int offStart, int payStart)
+        internal FieldData(int fieldNum, int numTerms, bool positions, bool offsets, bool payloads, int posStart, int offStart, int payStart, Lucene90CompressingTermVectorsWriter pclass)
         {
+            this.pclass = pclass;
             this.fieldNum = fieldNum;
             this.numTerms = numTerms;
             this.hasPositions = positions;
@@ -356,7 +359,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             Debug.Fail("force!=TriggerFlush()");
         int chunkDocs = pendingDocs.Count();
         if (!(chunkDocs > 0))
-            Debug.Fail(chunkDocs);
+            Debug.Fail(Convert.ToString(chunkDocs));
         numChunks++;
         if (force)
         {

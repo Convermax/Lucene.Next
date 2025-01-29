@@ -91,7 +91,7 @@ public class SortRescorer : Rescorer
     {
         TopDocs oneHit = new TopDocs(new TotalHits(1, Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(docID, firstPassExplanation.GetValue().FloatValue()) });
         TopDocs hits = Rescore(searcher, oneHit, 1);
-        if (!(hits.totalHits.Value() == 1))
+        if (!(hits.totalHits.value == 1))
             Debug.Fail("hits.totalHits.Value()==1");
         IList<Explanation> subs = new List<Explanation>();
         // Add first pass:

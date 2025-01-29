@@ -123,10 +123,10 @@ public class TestTransactionRollback : LuceneTestCase
         w.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     // Rolls back to previous commit point

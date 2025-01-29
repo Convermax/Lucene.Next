@@ -3,8 +3,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit.Sdk;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace System;
 
@@ -25,17 +28,25 @@ public class BitSet: ICloneable
     public bool this[int index]
     {
         get { return index < array.Length && array[index]; }
-        set { array[index] = value; }
+        set {
+            if (array.Length - 1 < index)
+            {
+                array.Length = Math.Max(array.Length * 2, index+1);
+            }
+            array[index] = value; 
+        }
     }
 
     public void And(BitSet bitSet)
     {
+        bitSet.array.Length = array.Length = Math.Max(array.Length, bitSet.array.Length);
         array.And(bitSet.array);
     }
 
     public void AndNot(BitSet reachableFromAccept)
     {
-        array.And(reachableFromAccept.array).Not();
+        reachableFromAccept.array.Length = array.Length = Math.Max(array.Length, reachableFromAccept.array.Length);
+        array.And(reachableFromAccept.array.Not());
     }
     public bool IsEmpty()
     {
@@ -50,13 +61,13 @@ public class BitSet: ICloneable
 
     public int Count()
     {
-        throw new NotImplementedException();
+        return array.Length;
     }
 
     public int NextSetBit(int setIndex)
     {
         int i = setIndex;
-        while(i < array.Length)
+        while (i < array.Length)
         {
             if (array[i])
             {
@@ -67,9 +78,13 @@ public class BitSet: ICloneable
 
         return -1;
     }
-    public void Set(int state)
+    public void Set(int index)
     {
-        array[state] = true;
+        if (array.Length - 1 < index)
+        {
+            array.Length = Math.Max(array.Length * 2, index + 1);
+        }
+        array[index] = true;
     }
 
     public int Cardinality()
@@ -94,7 +109,10 @@ public class BitSet: ICloneable
 
     public void Clear(int startIndex, int endIndex)
     {
-        throw new NotImplementedException();
+        for(var i = startIndex; i< endIndex; i++)
+        {
+            array[i] = false;
+        }
     }
 
     public int PreviousSetBit(int index)
@@ -102,9 +120,12 @@ public class BitSet: ICloneable
         throw new NotImplementedException();
     }
 
-    public void Set(int v, int numBits)
+    public void Set(int startIndex, int endIndex)
     {
-        throw new NotImplementedException();
+        for (var i = startIndex; i < endIndex; i++)
+        {
+            array[i] = false;
+        }
     }
 
     public object Clone()
@@ -124,7 +145,8 @@ public class BitSet: ICloneable
 
     public void Or(BitSet a0)
     {
-        throw new NotImplementedException();
+        a0.array.Length = array.Length = Math.Max(array.Length, a0.array.Length);
+        array.Or(a0.array);
     }
 
     public void Xor(BitSet a0)

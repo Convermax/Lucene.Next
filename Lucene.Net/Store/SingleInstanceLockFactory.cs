@@ -29,7 +29,7 @@ public sealed class SingleInstanceLockFactory : LockFactory
         {
             if (locks.Add(lockName))
             {
-                return new SingleInstanceLock(lockName);
+                return new SingleInstanceLock(lockName, this);
             }
             else
             {
@@ -42,9 +42,10 @@ public sealed class SingleInstanceLockFactory : LockFactory
     {
         private readonly string lockName;
         private volatile bool closed;
-        public SingleInstanceLock(string lockName)
+        public SingleInstanceLock(string lockName, SingleInstanceLockFactory pclass)
         {
             this.lockName = lockName;
+            this.pclass = pclass;
         }
 
         public override void EnsureValid()

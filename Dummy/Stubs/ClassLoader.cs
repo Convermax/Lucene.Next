@@ -24,6 +24,12 @@ public class ClassLoader
 
     internal Type Load(string name, bool v2)
     {
-        return assembly.GetType(name);
+        foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            var type = assembly.GetType(name);
+            if (type is not null)
+                return type;
+        }
+        return null;
     }
 }

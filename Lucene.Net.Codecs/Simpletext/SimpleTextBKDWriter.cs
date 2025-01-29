@@ -415,7 +415,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
             this.pclass.WriteLeafBlockDocs(@out, leafDocs, 0, leafCount);
             IntFunction<BytesRef> packedValues = new AnonymousIntFunction(this).Apply;
-            if (!(ValuesInOrderAndBounds(leafCount, 0, ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()), ArrayUtil.CopyOfSubArray(leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength(), leafCount * this.pclass.config.PackedBytesLength()), packedValues, leafDocs, 0)))
+            if (!(this.pclass.ValuesInOrderAndBounds(leafCount, 0, ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()), ArrayUtil.CopyOfSubArray(leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength(), leafCount * this.pclass.config.PackedBytesLength()), packedValues, leafDocs, 0)))
                 Debug.Fail("ValuesInOrderAndBounds(leafCount,0,ArrayUtil.CopyOfSubArray(leafValues,0,config.PackedBytesLength()),ArrayUtil.CopyOfSubArray(leafValues,(leafCount-1)*config.PackedBytesLength(),leafCount*config.PackedBytesLength()),packedValues,leafDocs,0)");
             this.pclass.WriteLeafBlockPackedValues(@out, this.pclass.commonPrefixLengths, leafCount, 0, packedValues);
         }
@@ -554,7 +554,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         // 7)
         long[] leafBlockFPs = new long[numLeaves];
         // Make sure the math above "worked":
-        if (!(pointCount / numLeaves <= config.MaxPointsInLeafNode()))
+        if (!(pointCount / numLeaves <= config.maxPointsInLeafNode))
             Debug.Fail("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.MaxPointsInLeafNode());
         // We re-use the selector so we do not need to create an object every time.
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, maxPointsSortInHeap, tempDir, tempFileNamePrefix);
@@ -619,7 +619,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             Newline(@out);
         }
 
-        if (!((splitPackedValues.Length % (1 + config.BytesPerDim())) == 0))
+        if (!((splitPackedValues.Length % (1 + config.bytesPerDim)) == 0))
             Debug.Fail("(splitPackedValues.length%(1+config.BytesPerDim()))==0");
         int count = splitPackedValues.Length / (1 + config.bytesPerDim);
         if (!(count == leafBlockFPs.Length))
@@ -782,7 +782,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         {
             // leaf node
             int count = to - from;
-            if (!(count <= config.MaxPointsInLeafNode()))
+            if (!(count <= config.maxPointsInLeafNode))
                 Debug.Fail("count<=config.MaxPointsInLeafNode()");
             // Compute common prefixes
             DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);

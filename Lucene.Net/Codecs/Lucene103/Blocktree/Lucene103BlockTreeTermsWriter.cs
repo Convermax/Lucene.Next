@@ -189,6 +189,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         public readonly int floorLeadByte;
         public PendingBlock(BytesRef prefix, long fp, bool hasTerms, bool isFloor, int floorLeadByte, IList<TrieBuilder> subIndices) : base(false)
         {
+            this.pclass = pclass;
             this.prefix = prefix;
             this.fp = fp;
             this.hasTerms = hasTerms;
@@ -208,7 +209,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 Debug.Fail("isFloor=" + isFloor + " blocks=" + blocks);
             if (!(this == blocks[0]))
                 Debug.Fail("this==blocks[0]");
-            if (!(scratchBytes.Count() == 0))
+            if (!(scratchBytes.Size() == 0))
                 Debug.Fail("scratchBytes.Count==0");
             BytesRef floorData = null;
             if (isFloor)
@@ -226,7 +227,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                     scratchBytes.WriteByte((byte)(sub.floorLeadByte));
                     if (!(sub.fp > fp))
                         Debug.Fail("sub.fp>fp");
-                    scratchBytes.WriteVLong((sub.fp - fp) << 1 | (sub.hasTerms ? 1 : 0));
+                    scratchBytes.WriteVLong((sub.fp - fp) << 1 | (sub.hasTerms ? 1L : 0L));
                 }
 
                 floorData = new BytesRef(scratchBytes.ToArrayCopy());
@@ -366,7 +367,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                     }
                     else
                     {
-                        suffixLeadLabel = term.termBytes[prefixLength] & 0xff;
+                        suffixLeadLabel = term.termBytes[prefixLength] & (byte)0xff;
                     }
                 }
                 else
@@ -374,7 +375,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                     PendingBlock block = (PendingBlock)(ent);
                     if (!(block.prefix.length > prefixLength))
                         Debug.Fail("block.prefix.length>prefixLength");
-                    suffixLeadLabel = block.prefix.bytes[block.prefix.offset + prefixLength] & 0xff;
+                    suffixLeadLabel = block.prefix.bytes[block.prefix.offset + prefixLength] & (byte)0xff;
                 }
 
                 if (suffixLeadLabel != lastSuffixLeadLabel)
@@ -634,7 +635,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             long token = ((long)(suffixWriter.Length())) << 3;
             if (isLeafBlock)
             {
-                token |= 0x04;
+                token |= 0x04L;
             }
 
             token |= (long)compressionAlg;
@@ -682,7 +683,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 prefix.bytes[prefix.length++] = (byte)(floorLeadLabel);
             }
 
-            return new PendingBlock(prefix, startFP, hasTerms, isFloor, floorLeadLabel, subIndices);
+            return new PendingBlock(prefix, startFP, hasTerms, isFloor, floorLeadLabel, subIndices, pclass);
         }
 
         internal TermsWriter(FieldInfo fieldInfo, Lucene90BlockTreeTermsWriter pclass)

@@ -1,9 +1,12 @@
-﻿using J2N.IO;
+﻿using J2N.Globalization;
+using J2N.IO;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace System;
@@ -50,9 +53,8 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
-    public static void Printf(this TextWriter stream, IFormatProvider loc, string val, params object[] args)
+    public static void Printf(this TextWriter stream, CultureInfo loc, string val, params object[] args)
     {
-        throw new NotImplementedException();
     }
     public static void Print(this Stream stream, string val)
     {

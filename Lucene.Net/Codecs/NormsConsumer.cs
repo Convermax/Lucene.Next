@@ -165,7 +165,7 @@ public abstract class NormsConsumer : IDisposable
             }
 
             IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
-            if (!(mergeState.docMaps.length == mergeState.docValuesProducers.length))
+            if (!(mergeState.docMaps.Length == mergeState.docValuesProducers.Length))
                 Debug.Fail("mergeState.docMaps.length==mergeState.docValuesProducers.length");
             for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
             {

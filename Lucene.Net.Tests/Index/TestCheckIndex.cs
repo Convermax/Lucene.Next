@@ -38,10 +38,10 @@ public class TestCheckIndex : BaseTestCheckIndex
         directory = NewDirectory();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestDeletedDocs()

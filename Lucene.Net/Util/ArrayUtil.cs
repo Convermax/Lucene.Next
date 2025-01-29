@@ -214,8 +214,12 @@ public sealed class ArrayUtil
     /// </summary>
     public static T[] GrowExact<T>(T[] array, int newLength)
     {
-        Type type = array.GetType();
-        T[] copy = (type == typeof(object[])) ? (T[])(new T[newLength]) : (T[])(new T[newLength]);
+        if(newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
+
+        T[] copy = new T[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
     }
@@ -250,6 +254,11 @@ public sealed class ArrayUtil
     /// </summary>
     public static short[] GrowExact(short[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
+
         short[] copy = new short[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -284,6 +293,10 @@ public sealed class ArrayUtil
     /// </summary>
     public static float[] GrowExact(float[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
         float[] copy = new float[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -320,6 +333,10 @@ public sealed class ArrayUtil
     /// </summary>
     public static double[] GrowExact(double[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
         double[] copy = new double[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -354,6 +371,10 @@ public sealed class ArrayUtil
     /// </summary>
     public static int[] GrowExact(int[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
         int[] copy = new int[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -441,6 +462,10 @@ public sealed class ArrayUtil
     /// </summary>
     public static long[] GrowExact(long[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
         long[] copy = new long[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -491,6 +516,10 @@ public sealed class ArrayUtil
     /// </summary>
     public static byte[] GrowExact(byte[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
         byte[] copy = new byte[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -541,6 +570,10 @@ public sealed class ArrayUtil
     /// </summary>
     public static char[] GrowExact(char[] array, int newLength)
     {
+        if (newLength < array.Length)
+        {
+            throw new IndexOutOfRangeException("Unable to grow array");
+        }
         char[] copy = new char[newLength];
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
@@ -754,6 +787,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static byte[] CopyOfSubArray(byte[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         byte[] copy = new byte[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -775,6 +812,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static char[] CopyOfSubArray(char[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         char[] copy = new char[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -796,6 +837,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static short[] CopyOfSubArray(short[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         short[] copy = new short[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -817,6 +862,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static int[] CopyOfSubArray(int[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         int[] copy = new int[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -838,6 +887,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static long[] CopyOfSubArray(long[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         long[] copy = new long[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -859,6 +912,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static float[] CopyOfSubArray(float[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         float[] copy = new float[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -880,6 +937,10 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static double[] CopyOfSubArray(double[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         double[] copy = new double[to - from];
         Array.Copy(array, from, copy, 0, to - from);
         return copy;
@@ -901,9 +962,12 @@ public sealed class ArrayUtil
     /// <param name = "to">the final index of range to be copied (exclusive)</param>
     public static T[] CopyOfSubArray<T>(T[] array, int from, int to)
     {
+        if (to > array.Length)
+        {
+            throw new IndexOutOfRangeException();
+        }
         int subLength = to - from;
-        Type type = array.GetType();
-        T[] copy = (type == typeof(object[])) ? (T[])(new T[subLength]) : (T[])(new T[subLength]);
+        T[] copy = new T[subLength];
         Array.Copy(array, from, copy, 0, subLength);
         return copy;
     }

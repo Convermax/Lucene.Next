@@ -12,11 +12,15 @@ public abstract class AbstractList<T1> : IReadOnlyList<T1>
 
     public IEnumerator<T1> GetEnumerator()
     {
-        throw new NotImplementedException();
+        var i = 0;
+        while(i < Count)
+        {
+            yield return Get(i++);
+        }
     }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        throw new NotImplementedException();
+        return GetEnumerator();
     }
 }

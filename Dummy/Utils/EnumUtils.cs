@@ -16,12 +16,6 @@ public static class EnumUtils
     public static int Ordinal<T>(this T eval)
         where T : struct, Enum
     {
-        throw new NotImplementedException();
-    }
-    public static bool IsCompatibleWith<T, TOther>(this T eval, TOther compatCheck)
-        where T : struct, Enum
-        where TOther: struct, Enum
-    {
-        throw new NotImplementedException();
+        return Array.IndexOf(Enum.GetValues<T>(), eval);
     }
 }

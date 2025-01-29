@@ -204,7 +204,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
 
         public override string ToString()
         {
-            return "RandomAccessInput(" + this.ToString() + ")";
+            return "RandomAccessInput(" + this.pclass.ToString() + ")";
         }
 
         private readonly long length;
@@ -214,6 +214,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
             this.length = length;
             this.slice = slice;
         }
+        private readonly IndexInput pclass;
     }
 
     /// <summary>

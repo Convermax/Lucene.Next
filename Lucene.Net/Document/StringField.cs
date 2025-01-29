@@ -54,7 +54,7 @@ public sealed class StringField : Lucene.Document.Field
     /// <param name = "value">String value</param>
     /// <param name = "stored">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, string value, Lucene.Document.Field.Store stored) : base(name, CharBuffer.Wrap(value), stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, string value, Lucene.Document.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = new BytesRef(value);
         if (stored == Store.YES)

@@ -23,7 +23,7 @@ using System.Collections;
 namespace Lucene.Search;
 public sealed class Multiset<T> : AbstractCollection<T>
 {
-    private readonly Dictionary<T, int?> map = new Dictionary<T, int?>();
+    private readonly Dictionary<T, int> map = new Dictionary<T, int>();
     private int size;
     /// <summary>
     /// Create an empty {@link Multiset}.
@@ -34,14 +34,14 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public override IEnumerator<T> GetEnumerator()
     {
-        IPeekableEnumerator<KeyValuePair<T, int?>> mapIterator = map.EntrySet().GetEnumerator().AsPeekable();
+        IPeekableEnumerator<KeyValuePair<T, int>> mapIterator = map.EntrySet().GetEnumerator().AsPeekable();
         return new AnonymousIEnumerator(mapIterator);
     }
 
     private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<T>, IEnumerator<T>
     {
         internal T current;
-        internal int? remaining;
+        internal int remaining;
         public override bool HasNext()
         {
             return remaining > 0 || mapIterator.HasNext();
@@ -51,7 +51,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         {
             if (remaining == 0)
             {
-                KeyValuePair<T, int?> next = mapIterator.Next();
+                KeyValuePair<T, int> next = mapIterator.Next();
                 current = next.GetKey();
                 remaining = next.GetValue();
             }
@@ -100,7 +100,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         }
         else
         {
-            map.Put((T)(o), count - 1);
+            map.Put((T)(o), count.Value - 1);
         }
 
         size -= 1;

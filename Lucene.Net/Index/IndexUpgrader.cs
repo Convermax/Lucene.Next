@@ -35,7 +35,7 @@ public sealed class IndexUpgrader
         DummySystem.err.Println("reason, if the incoming index has more than one commit, the tool");
         DummySystem.err.Println("refuses to run by default. Specify -delete-prior-commits to override");
         DummySystem.err.Println("this, allowing the tool to delete all but the last commit.");
-        DummySystem.err.Println("Specify a " + typeof(FSDirectory).GetSimpleName() + " implementation through the -dir-impl option to force its use. If no package is specified the " + typeof(FSDirectory).GetPackage().GetName() + " package will be used.");
+        DummySystem.err.Println("Specify a " + typeof(FSDirectory).GetSimpleName() + " implementation through the -dir-impl option to force its use. If no package is specified the " + typeof(FSDirectory).Namespace + " package will be used.");
         DummySystem.err.Println("WARNING: This tool may reorder document IDs!");
         DummySystem.Exit(1);
     }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,18 @@ namespace System;
 
 public class MathUtils
 {
-    public static byte CeilDiv(int v, int maxDocsPerSlice)
+    public static int CeilDiv(int x, int y)
+    {
+        int q = x / y;
+        // if the signs are the same and modulo not zero, round up
+        if ((x ^ y) >= 0 && (q * y != x))
+        {
+            return q + 1;
+        }
+        return q;
+    }
+
+    public static int FloorMod(long v, long gcd)
     {
         throw new NotImplementedException();
     }
@@ -18,9 +30,35 @@ public class MathUtils
         throw new NotImplementedException();
     }
 
-    public static double NextAfter(int adjustMe, double high)
+    public static double NextAfter(double start, double direction)
     {
-        throw new NotImplementedException();
+        if (start > direction)
+        { // descending
+            if (start != 0.0d)
+            {
+                long transducer = BitConversion.DoubleToRawInt64Bits(start);
+                return BitConversion.Int64BitsToDouble(transducer + ((transducer > 0L) ? -1L : 1L));
+            }
+            else
+            { // start == 0.0d && direction < 0.0d
+                return -double.MinValue;
+            }
+        }
+        else if (start < direction)
+        { // ascending
+            // Add +0.0 to get rid of a -0.0 (+0.0 + -0.0 => +0.0)
+            // then bitwise convert start to integer.
+            long transducer = BitConversion.DoubleToRawInt64Bits(start + 0.0d);
+            return BitConversion.Int64BitsToDouble(transducer + ((transducer >= 0L) ? 1L : -1L));
+        }
+        else if (start == direction)
+        {
+            return direction;
+        }
+        else
+        { // isNaN(start) || isNaN(direction)
+            return start + direction;
+        }
     }
 
     public static double NextDown(int v)
@@ -32,9 +70,18 @@ public class MathUtils
         throw new NotImplementedException();
     }
 
-    public static double NextDown(double v)
+    public static double NextDown(double d)
     {
-        throw new NotImplementedException();
+        if (double.IsNaN(d) || d == Double.NegativeInfinity)
+            return d;
+        else
+        {
+            if (d == 0.0)
+                return -Double.MinValue;
+            else
+                return BitConversion.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(d) +
+                                               ((d > 0.0d) ? -1L : +1L));
+        }
     }
 
     public static float NextUp(float d)
@@ -51,9 +98,9 @@ public class MathUtils
         throw new NotImplementedException();
     }
 
-    public static double ToRadians(double val)
+    public static double ToRadians(double degrees)
     {
-        throw new NotImplementedException();
+        return (Math.PI / 180) * degrees;
     }
 
     public static float Ulp(float dval)

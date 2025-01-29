@@ -53,10 +53,10 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         writer.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void Test()

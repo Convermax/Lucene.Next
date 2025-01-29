@@ -64,7 +64,7 @@ internal sealed class FSTSuffixNodeCache<T>
             ramLimitBytes = (long)(asBytes);
         }
 
-        primaryTable = new PagedGrowableHash();
+        primaryTable = new PagedGrowableHash(this);
         this.fstCompiler = fstCompiler;
     }
 
@@ -133,7 +133,7 @@ internal sealed class FSTSuffixNodeCache<T>
                     nodeAddress = fstCompiler.AddNode(nodeIn);
                     // we use 0 as empty marker in hash table, so it better be impossible to get a frozen node
                     // at 0:
-                    if (!(nodeAddress != FST.FINAL_END_NODE && nodeAddress != FST.NON_FINAL_END_NODE))
+                    if (!(nodeAddress != FST<T>.FINAL_END_NODE && nodeAddress != FST<T>.NON_FINAL_END_NODE))
                         Debug.Fail("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.GetBytes(), fstCompiler.scratchBytes.GetPosition());
@@ -166,7 +166,7 @@ internal sealed class FSTSuffixNodeCache<T>
                     // size primary table the same size to reduce rehash cost
                     // TODO: we could clear & reuse the previous fallbackTable, instead of allocating a new
                     //       to reduce GC load
-                    primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Size()));
+                    primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Size()), this);
                 }
                 else if (primaryTable.count > primaryTable.fstNodeAddress.Size() * (2F / 3))
                 {
@@ -236,8 +236,9 @@ internal sealed class FSTSuffixNodeCache<T>
         // 256K blocks, but note that the final block is sized only as needed so it won't use the full
         // block size when just a few elements were written to it
         private static readonly int BLOCK_SIZE_BYTES = 1 << 18;
-        public PagedGrowableHash()
+        public PagedGrowableHash(NodeHash<T> pclass)
         {
+            this.pclass = pclass;
             fstNodeAddress = new PagedGrowableWriter(16, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
             copiedNodeAddress = new PagedGrowableWriter(16, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
             mask = 15;
@@ -245,8 +246,9 @@ internal sealed class FSTSuffixNodeCache<T>
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
         }
 
-        public PagedGrowableHash(long lastNodeAddress, long size)
+        public PagedGrowableHash(long lastNodeAddress, long size, NodeHash<T> pclass)
         {
+            this.pclass = pclass;
             fstNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(lastNodeAddress), PackedInts.COMPACT);
             copiedNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
             mask = size - 1;
@@ -366,7 +368,7 @@ internal sealed class FSTSuffixNodeCache<T>
 
         // hash code for a frozen node.  this must precisely match the hash computation of an unfrozen
         // node!
-        private long Hash(long nodeAddress, long hashSlot)
+        internal long Hash(long nodeAddress, long hashSlot)
         {
             FST.BytesReader @in = GetBytesReader(nodeAddress, hashSlot);
             int PRIME = 31;

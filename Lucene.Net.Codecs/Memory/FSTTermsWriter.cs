@@ -73,7 +73,7 @@ public class FSTTermsWriter : FieldsConsumer
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
             bool hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
-            TermsWriter termsWriter = new TermsWriter(fieldInfo);
+            TermsWriter termsWriter = new TermsWriter(fieldInfo, this);
             long sumTotalTermFreq = 0;
             long sumDocFreq = 0;
             FixedBitSet docsSeen = new FixedBitSet(maxDoc);
@@ -162,8 +162,9 @@ public class FSTTermsWriter : FieldsConsumer
         private long numTerms;
         private readonly IntsRefBuilder scratchTerm = new IntsRefBuilder();
         private readonly ByteBuffersDataOutput metaWriter = ByteBuffersDataOutput.NewResettableInstance();
-        internal TermsWriter(FieldInfo fieldInfo)
+        internal TermsWriter(FieldInfo fieldInfo, FSTTermsWriter pclass)
         {
+            this.pclass = pclass;
             this.numTerms = 0;
             this.fieldInfo = fieldInfo;
             this.pclass.postingsWriter.SetField(fieldInfo);

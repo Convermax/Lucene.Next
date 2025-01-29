@@ -32,7 +32,7 @@ public class TestRegexpQuery : LuceneTestCase
     private IndexReader reader;
     private Lucene.Store.Directory directory;
     private static readonly string FN = "field";
-    public override void SetUp()
+    public TestRegexpQuery()
     {
         base.SetUp();
         directory = NewDirectory();
@@ -45,11 +45,11 @@ public class TestRegexpQuery : LuceneTestCase
         searcher = NewSearcher(reader);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private Term NewTerm(string value)

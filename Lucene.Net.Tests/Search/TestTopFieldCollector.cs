@@ -54,11 +54,11 @@ public class TestTopFieldCollector : LuceneTestCase
         @is = NewSearcher(ir, true, true, false);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         ir.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private static TopDocs DoSearchWithThreshold(int numResults, int thresHold, Query q, Sort sort, IndexReader indexReader)

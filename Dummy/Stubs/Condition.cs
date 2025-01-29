@@ -1,19 +1,45 @@
 
+
+using System.Diagnostics;
+
 namespace System;
-public class Condition
+//TODO: figure out if this right implementation
+public class Condition: IDisposable
 {
+    private Lock @lock;
+    private SemaphoreSlim sem;
+
+    public Condition(Lock @lock)
+    {
+        this.@lock = @lock;
+        this.sem = new SemaphoreSlim(0, int.MaxValue);
+    }
+
     public long AwaitNanos(long pauseNanos)
     {
-        throw new NotImplementedException();
+        var sw = new Stopwatch();
+        sw.Start();
+        if (!sem.Wait(TimeSpan.FromMicroseconds(pauseNanos / 1000d)))
+        {
+            sw.Stop();
+            return 0;
+        }
+        sw.Stop();
+        return (long)Math.Ceiling(sw.Elapsed.TotalNanoseconds);
+    }
+
+    public void Dispose()
+    {
+        sem.Dispose();
     }
 
     public void Signal()
     {
-        throw new NotImplementedException();
+        sem.Release();
     }
 
     public void SignalAll()
     {
-        throw new NotImplementedException();
+        sem.Release(int.MaxValue);
     }
 }

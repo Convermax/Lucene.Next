@@ -100,7 +100,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
     public virtual VType Put(long key, VType value)
     {
-        if (!(assigned < mask + 1))
+        if (!(assigned < this.mask + 1))
             Debug.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
@@ -601,7 +601,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
         public int Size()
         {
-            return this.Count();
+            return this.pclass.Size();
         }
 
         public long[] ToArray()
@@ -696,7 +696,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
         public int Size()
         {
-            return this.Count();
+            return this.pclass.Size();
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()

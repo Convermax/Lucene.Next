@@ -101,7 +101,7 @@ public sealed class RamUsageTester
         long totalSize = 0;
         while (!stack.IsEmpty())
         {
-            object ob = stack.Remove(stack.Count - 1);
+            object ob = stack.RemoveElement(stack.Count - 1);
             if (ob == null || seen.Contains(ob))
             {
                 continue;
@@ -151,7 +151,7 @@ public sealed class RamUsageTester
             Predicate<Type> isJavaModule = ((clazz) => clazz.GetName().StartsWith("java."));
             // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
             // classes:
-            ToLongFunction<object> func = SIMPLE_TYPES[obClazz];
+            ToLongFunction<object>? func = SIMPLE_TYPES.GetValueOrDefault(obClazz);
             if (func != null)
             {
                 // some simple type like String where the size is easy to get from public
@@ -178,7 +178,7 @@ public sealed class RamUsageTester
                 return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
             }
 
-            ClassCache cachedInfo = classCache[obClazz];
+            ClassCache? cachedInfo = classCache.GetValueOrDefault(obClazz);
             if (cachedInfo == null)
             {
                 classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));

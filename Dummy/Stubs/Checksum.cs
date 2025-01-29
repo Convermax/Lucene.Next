@@ -2,40 +2,29 @@
 using J2N.IO;
 
 namespace System;
-public class Checksum
+public abstract class Checksum
 {
-    public long GetValue()
+    public abstract long GetValue();
+    public abstract void Reset();
+
+    public abstract void Update(byte[] buffer, int v, int upto);
+    public virtual void Update(byte[] buffer)
     {
-        throw new NotImplementedException();
+        Update(buffer, 0, buffer.Length);
     }
 
-    public void Reset()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Update(byte[] buffer, int v, int upto)
-    {
-        throw new NotImplementedException();
-    }
-    public void Update(byte[] buffer)
-    {
-        throw new NotImplementedException();
-    }
-
-
-    public void Update(byte b)
-    {
-        throw new NotImplementedException();
-    }
 
     public void Update(ByteBuffer bb)
     {
-        throw new NotImplementedException();
+        while (bb.Position < bb.Limit)
+        {
+            Update(new byte[] { bb.Get() });
+        }
     }
 
-    public void Update(int b)
+    public virtual void Update(int b)
     {
-        throw new NotImplementedException();
+        byte[] intBytes = BitConverter.GetBytes(b);
+        Update(intBytes);
     }
 }

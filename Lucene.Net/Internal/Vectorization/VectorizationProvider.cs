@@ -115,6 +115,7 @@ public abstract class VectorizationProvider
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
     {
+        return new DefaultVectorizationProvider();
         int runtimeVersion = System.Environment.Version.Major;
         if (!(runtimeVersion >= 21))
             Debug.Fail("runtimeVersion>=21");

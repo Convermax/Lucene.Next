@@ -70,7 +70,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
     /// </summary>
     public virtual void Add(string id, T value)
     {
-        current.Put(id, value);
+        current[id] = value;
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
     /// </summary>
     public virtual void Delete(string id)
     {
-        current.Put(id, missingValue);
+        current[id] = missingValue;
     }
 
     /// <summary>

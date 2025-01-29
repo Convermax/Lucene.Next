@@ -727,7 +727,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
 
     private void Or(int i4096, long index, long[] bits, int nonZeroLongCount)
     {
-        if (!(Long.BitCount(index) == nonZeroLongCount))
+        if (!(LongUtils.BitCount(index) == nonZeroLongCount))
             Debug.Fail("Long.BitCount(index)==nonZeroLongCount");
         long currentIndex = indices[i4096];
         if (currentIndex == 0)
@@ -765,7 +765,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             // bitIndex is the index of a bit which is set in newIndex and newO is the number of 1 bits on
             // its right
             int bitIndex = 63 - i;
-            if (!(newO == Long.BitCount(newIndex & ((1L << bitIndex) - 1))))
+            if (!(newO == LongUtils.BitCount(newIndex & ((1L << bitIndex) - 1))))
                 Debug.Fail("newO==Long.BitCount(newIndex&((1L<<bitIndex)-1))");
             newBits[newO] = LongBits(currentIndex, currentBits, bitIndex) | LongBits(index, bits, bitIndex);
         }

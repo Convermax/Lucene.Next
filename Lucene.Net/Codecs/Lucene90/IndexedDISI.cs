@@ -778,7 +778,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
         if (!(disi.denseRankPower >= 0))
-            Debug.Fail(disi.denseRankPower);
+            Debug.Fail(Convert.ToString(disi.denseRankPower));
         // Resolve the rank as close to targetInBlock as possible (maximum distance is 8 longs)
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)
         int rankIndex = targetInBlock >> disi.denseRankPower; // Default is 9 (8 longs: 2^3 * 2^6 = 512 docIDs)

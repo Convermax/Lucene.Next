@@ -52,31 +52,46 @@ public class AssertingCodec : FilterCodec
         }
     }
 
-    private readonly PostingsFormat postings = new AnonymousPerFieldPostingsFormat();
+    private readonly PostingsFormat postings ;
     private sealed class AnonymousPerFieldPostingsFormat : PerFieldPostingsFormat
     {
+        public AnonymousPerFieldPostingsFormat(AssertingCodec pclass)
+        {
+            this.pclass = pclass;
+        }
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
-            return this.GetPostingsFormatForField(field);
+            return this.pclass.GetPostingsFormatForField(field);
         }
+        private readonly AssertingCodec pclass;
     }
 
-    private readonly DocValuesFormat docValues = new AnonymousPerFieldDocValuesFormat();
+    private readonly DocValuesFormat docValues ;
     private sealed class AnonymousPerFieldDocValuesFormat : PerFieldDocValuesFormat
     {
+        public AnonymousPerFieldDocValuesFormat(AssertingCodec pclass)
+        {
+            this.pclass = pclass;
+        }
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
-            return this.GetDocValuesFormatForField(field);
+            return this.pclass.GetDocValuesFormatForField(field);
         }
+        private readonly AssertingCodec pclass;
     }
 
-    private readonly KnnVectorsFormat knnVectorsFormat = new AnonymousPerFieldKnnVectorsFormat();
+    private readonly KnnVectorsFormat knnVectorsFormat;
     private sealed class AnonymousPerFieldKnnVectorsFormat : PerFieldKnnVectorsFormat
     {
+        public AnonymousPerFieldKnnVectorsFormat(AssertingCodec pclass)
+        {
+            this.pclass = pclass;
+        }
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
-            return this.GetKnnVectorsFormatForField(field);
+            return this.pclass.GetKnnVectorsFormatForField(field);
         }
+        private readonly AssertingCodec pclass;
     }
 
     private readonly TermVectorsFormat vectors = new AssertingTermVectorsFormat();

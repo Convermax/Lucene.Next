@@ -149,7 +149,7 @@ public sealed class CharacterUtils
     /// <exception cref = "IOException">if the reader throws an {@link IOException}.</exception>
     public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader, int numChars)
     {
-        if (!(buffer.buffer.length >= 2))
+        if (!(buffer.buffer.Length >= 2))
             Debug.Fail("buffer.buffer.length>=2");
         if (numChars < 2 || numChars > buffer.buffer.Length)
         {
@@ -203,7 +203,7 @@ public sealed class CharacterUtils
         while (read < len)
         {
             int r = reader.Read(dest, offset + read, len - read);
-            if (r == -1)
+            if (r < len - read)
             {
                 break;
             }

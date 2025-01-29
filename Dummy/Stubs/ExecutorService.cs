@@ -1,12 +1,12 @@
 
 
 namespace System;
-public class ExecutorService : Executor
+public abstract class ExecutorService : Executor, IDisposable
 {
-    public virtual bool AwaitTermination(int v, TimeUnit sECONDS)
-    {
-        throw new NotImplementedException();
-    }
+    private bool shut;
+
+    public abstract bool AwaitTermination(long v, TimeUnit sECONDS);
+    public abstract void Dispose();
 
     public IEnumerable<CompletableFuture<T>> InvokeAll<T>(List<Func<T>> tasks)
     {
@@ -15,16 +15,17 @@ public class ExecutorService : Executor
 
     public virtual void Shutdown()
     {
-        throw new NotImplementedException();
+        this.shut = true;
     }
 
-    public virtual IList<Runnable> ShutdownNow()
-    {
-        throw new NotImplementedException();
-    }
+    public abstract IList<Runnable> ShutdownNow();
 
     public Future<T> Submit<T>(Func<T> call)
     {
+        if (shut)
+            throw new RejectedExecutionException("Already shutdown");
+
         throw new NotImplementedException();
+
     }
 }

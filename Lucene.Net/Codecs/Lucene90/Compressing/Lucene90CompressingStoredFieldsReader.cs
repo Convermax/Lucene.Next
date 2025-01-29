@@ -72,7 +72,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
         DummyArrays.Fill(prefetchedBlockIDCache, -1);
         this.merging = merging;
-        this.state = new BlockState();
+        this.state = new BlockState(this);
         this.closed = false;
     }
 
@@ -102,7 +102,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
             DummyArrays.Fill(prefetchedBlockIDCache, -1);
             this.merging = false;
-            this.state = new BlockState();
+            this.state = new BlockState(this);
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
             // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
@@ -361,8 +361,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         private long startPointer;
         private readonly BytesRef spare;
         private readonly BytesRef bytes;
-        internal BlockState()
+        internal BlockState(Lucene90CompressingStoredFieldsReader pclass)
         {
+            this.pclass = pclass;
             if (this.pclass.merging)
             {
                 spare = new BytesRef();

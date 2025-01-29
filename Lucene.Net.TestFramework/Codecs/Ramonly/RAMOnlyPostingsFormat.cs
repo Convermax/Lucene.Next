@@ -323,9 +323,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public virtual void FinishTerm(BytesRef text, TermStats stats)
         {
-            if (!(stats.DocFreq() > 0))
+            if (!(stats.docFreq > 0))
                 Debug.Fail("stats.DocFreq()>0");
-            if (!(stats.DocFreq() == current.docs.Count))
+            if (!(stats.docFreq == current.docs.Count))
                 Debug.Fail("stats.DocFreq()==current.docs.Count");
             current.totalTermFreq = stats.totalTermFreq;
             field.termToDocs.Put(current.term, current);

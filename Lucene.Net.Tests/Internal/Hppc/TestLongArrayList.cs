@@ -43,8 +43,7 @@ public class TestLongArrayList : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private LongArrayList list;
-    [Before]
-    public virtual void Initialize()
+    public TestLongArrayList()
     {
         list = new LongArrayList();
     }

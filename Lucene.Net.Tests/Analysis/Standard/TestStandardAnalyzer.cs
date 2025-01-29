@@ -26,7 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Standard;
-public class TestStandardAnalyzer : BaseTokenStreamTestCase
+public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
 {
     // LUCENE-5897: slow tokenization of strings of the form
     // (\p{WB:ExtendNumLet}[\p{WB:Format}\p{WB:Extend}]*)+
@@ -343,7 +343,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
     }
 
     private Analyzer a;
-    public override void SetUp()
+    public TestStandardAnalyzer()
     {
         base.SetUp();
         a = new AnonymousAnalyzer();
@@ -358,10 +358,10 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestArmenian()

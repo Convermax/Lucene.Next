@@ -139,7 +139,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         List<string> foobars = new List<string>();
         foreach (Failure f in runClasses.GetFailures())
         {
-            Matcher<string> m = new Regex("foobar[0-9]+").Matcher(f.GetTrace());
+            Matcher m = new Regex("foobar[0-9]+").Matcher(f.GetTrace());
             while (m.Find())
             {
                 foobars.Add(m.Group());

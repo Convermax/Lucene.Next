@@ -65,7 +65,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         this.byteBuffers = dataOutput.ToWritableBufferList();
         // ensure the ByteBuffer internal array is accessible. The call to toWritableBufferList() above
         // would ensure that it is accessible.
-        if (!(byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())))
+        if (!(byteBuffers.Stream().AllMatch(v=>v.HasArray)))
             Debug.Fail("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");
     }
 

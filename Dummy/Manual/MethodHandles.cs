@@ -6,7 +6,7 @@ public class MethodHandles
 {
     public static VarHandle ByteArrayViewVarHandle(Type type, ByteOrder bigEndian)
     {
-        throw new NotImplementedException();
+        return new VarHandle(type, bigEndian);
     }
 
     public static Lookup PublicLookup()

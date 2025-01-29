@@ -76,7 +76,7 @@ internal sealed class IndexFileDeleter : IDisposable
         CommitPoint currentCommitPoint = null;
         if (currentSegmentsFile != null)
         {
-            Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+            Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
             foreach (string fileName in files)
             {
                 m.Reset(fileName);
@@ -415,7 +415,7 @@ internal sealed class IndexFileDeleter : IDisposable
             Debug.Fail("Locked()");
         HashSet<string> toDelete = new HashSet<string>();
         string[] files = directory.ListAll();
-        Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+        Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
         for (int i = 0; i < files.Length; i++)
         {
             string fileName = files[i];
@@ -508,7 +508,7 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         if (!(Locked()))
             Debug.Fail("Locked()");
-        if (!(Thread.HoldsLock(writer)))
+        if (!(ThreadingUtils.HoldsLock(writer)))
             Debug.Fail("Thread.HoldsLock(writer)");
         long t0 = DummySystem.NanoTime();
         if (infoStream.IsEnabled("IFD"))

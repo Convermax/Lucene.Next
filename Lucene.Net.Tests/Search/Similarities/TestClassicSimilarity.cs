@@ -51,10 +51,10 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
         indexSearcher.SetSimilarity(new ClassicSimilarity());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(indexReader, directory);
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestHit()

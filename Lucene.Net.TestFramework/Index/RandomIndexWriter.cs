@@ -224,7 +224,7 @@ public class RandomIndexWriter : IDisposable
             this.doc = doc;
         }
 
-        public bool HasNext()
+        public override bool HasNext()
         {
             return !done;
         }
@@ -234,7 +234,7 @@ public class RandomIndexWriter : IDisposable
             throw new NotSupportedException();
         }
 
-        public IEnumerable<T> Next()
+        public override IEnumerable<T> Next()
         {
             if (done)
             {

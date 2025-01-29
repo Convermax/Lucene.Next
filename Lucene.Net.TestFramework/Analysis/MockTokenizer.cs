@@ -293,14 +293,14 @@ public class MockTokenizer : Tokenizer
                 return ret < 0 ? ret : c[1];
             }
 
-            case 2:
-            {
-                // read(CharBuffer)
-                char[] c = new char[1];
-                CharBuffer cb = CharBuffer.Wrap(c);
-                int ret = input.Read(c);
-                return ret < 0 ? ret : c[0];
-            }
+            //case 2:
+            //{
+            //    // read(CharBuffer)
+            //    char[] c = new char[1];
+            //    CharBuffer cb = CharBuffer.Wrap(c);
+            //    int ret = input.Read(cb);
+            //    return ret < 0 ? ret : c[0];
+            //}
 
             default:
                 // read()

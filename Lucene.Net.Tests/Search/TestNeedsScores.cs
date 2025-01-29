@@ -51,10 +51,10 @@ public class TestNeedsScores : LuceneTestCase
         iw.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(reader, dir);
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>

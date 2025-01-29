@@ -1,4 +1,5 @@
 ﻿using J2N;
+using J2N.IO;
 using J2N.Text;
 using System;
 using System.Collections.Generic;
@@ -60,9 +61,9 @@ public static class StringUtils
 
         str.CopyTo(start, dest, position, end - start);
     }
-    public static byte GetChars(this StringBuilder str, int start, int len, char[] dest, int destlen)
+    public static void GetChars(this StringBuilder str, int start, int len, char[] dest, int idx)
     {
-        throw new NotImplementedException();
+        str.ToString().CopyTo(start, dest, idx, len);
     }
     public static IEnumerable<int> CodePoints(this ICharSequence str)
     {
@@ -74,14 +75,14 @@ public static class StringUtils
     }
     public static ICharSequence SubSequence(this string str, int start, int end)
     {
-        throw new NotImplementedException();
+        return CharBuffer.Wrap(str.Substring(start, end - start));
     }
     public static ICharSequence SubSequence(this ICharSequence str, int start, int end)
     {
-        throw new NotImplementedException();
+        return str.Subsequence(start, end - start);
     }
     public static string Repeat(this string str, int times)
     {
-        throw new NotImplementedException();
+        return string.Join(string.Empty, Enumerable.Repeat(str, times));
     }
 }

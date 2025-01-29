@@ -105,6 +105,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         internal readonly IList<IDisposable> toClose = new List();
         public FieldsWriter(SegmentWriteState writeState)
         {
+            this.pclass = pclass;
             this.writeState = writeState;
         }
 
@@ -189,12 +190,12 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 }
 
                 string formatName = format.GetName();
-                FieldsGroup.Builder groupBuilder = formatToGroupBuilders[format];
+                FieldsGroup.Builder? groupBuilder = formatToGroupBuilders.GetValueOrDefault(format);
                 if (groupBuilder == null)
                 {
                     // First time we are seeing this format; create a new instance
                     // bump the suffix
-                    int suffix = suffixes[formatName];
+                    int? suffix = suffixes.GetValueOrDefault(formatName);
                     if (suffix == null)
                     {
                         suffix = 0;
@@ -204,9 +205,9 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                         suffix = suffix + 1;
                     }
 
-                    suffixes.Put(formatName, suffix);
+                    suffixes.Put(formatName, suffix.Value);
                     string segmentSuffix = GetFullSegmentSuffix(field, writeState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
-                    groupBuilder = new FieldsGroup.Builder(suffix, new SegmentWriteState(writeState, segmentSuffix));
+                    groupBuilder = new FieldsGroup.Builder(suffix.Value, new SegmentWriteState(writeState, segmentSuffix));
                     formatToGroupBuilders.Put(format, groupBuilder);
                 }
                 else
@@ -348,7 +349,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return new FieldsWriter(state);
+        return new FieldsWriter(state, this);
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)

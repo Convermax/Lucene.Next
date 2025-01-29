@@ -37,16 +37,16 @@ namespace Lucene.Index;
 public class TestDocumentWriter : LuceneTestCase
 {
     private Lucene.Store.Directory dir;
-    public override void SetUp()
+    public TestDocumentWriter()
     {
         base.SetUp();
         dir = NewDirectory();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestAddDocument()
@@ -329,7 +329,7 @@ public class TestDocumentWriter : LuceneTestCase
 
             w.AddDocument(doc);
             AssertTrue(w.HasChangesInRam());
-            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan<long>(numFields * 16384L));
+            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan(numFields * 16384L));
         }
     }
 

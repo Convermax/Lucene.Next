@@ -277,7 +277,7 @@ public abstract class CompressionMode
             {
                 // no output
                 if (!(len == 0))
-                    Debug.Fail(len);
+                    Debug.Fail(Convert.ToString(len));
                 @out.WriteVInt(0);
                 return;
             }

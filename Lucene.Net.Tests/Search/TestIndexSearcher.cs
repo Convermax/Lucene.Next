@@ -55,9 +55,9 @@ public class TestIndexSearcher : LuceneTestCase
         iw.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
-        base.TearDown();
+        base.Dispose();
         IOUtils.Dispose(reader, dir);
     }
 

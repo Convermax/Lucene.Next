@@ -100,7 +100,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override int NextDoc()
         {
-            if (!(docs[i] != NO_MORE_DOCS))
+            if (!(docs[this.aclass.i] != NO_MORE_DOCS))
                 Debug.Fail("docs[i]!=NO_MORE_DOCS");
             return docs[++this.aclass.i];
         }
@@ -123,7 +123,7 @@ public sealed class BlockScoreQueryWrapper : Query
                 this.aclass.i = -1 - this.aclass.i;
             }
 
-            if (!(docs[i] >= target))
+            if (!(docs[this.aclass.i] >= target))
                 Debug.Fail("docs[i]>=target");
             return docs[this.aclass.i];
         }

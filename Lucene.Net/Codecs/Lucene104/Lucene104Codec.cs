@@ -64,32 +64,47 @@ public class Lucene104Codec : Codec
     private readonly CompoundFormat compoundFormat = new Lucene90CompoundFormat();
     private readonly NormsFormat normsFormat = new Lucene90NormsFormat();
     private readonly PostingsFormat defaultPostingsFormat;
-    private readonly PostingsFormat postingsFormat = new AnonymousPerFieldPostingsFormat();
+    private readonly PostingsFormat postingsFormat;
     private sealed class AnonymousPerFieldPostingsFormat : PerFieldPostingsFormat
     {
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
-            return this.GetPostingsFormatForField(field);
+            return this.pclass.GetPostingsFormatForField(field);
+        }
+        private readonly Lucene100Codec pclass;
+        public AnonymousPerFieldPostingsFormat(Lucene100Codec pclass)
+        {
+            this.pclass = pclass;
         }
     }
 
     private readonly DocValuesFormat defaultDVFormat;
-    private readonly DocValuesFormat docValuesFormat = new AnonymousPerFieldDocValuesFormat();
+    private readonly DocValuesFormat docValuesFormat;
     private sealed class AnonymousPerFieldDocValuesFormat : PerFieldDocValuesFormat
     {
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
-            return this.GetDocValuesFormatForField(field);
+            return this.pclass.GetDocValuesFormatForField(field);
+        }
+        private readonly Lucene100Codec pclass;
+        public AnonymousPerFieldDocValuesFormat(Lucene100Codec pclass)
+        {
+            this.pclass = pclass;
         }
     }
 
     private readonly KnnVectorsFormat defaultKnnVectorsFormat;
-    private readonly KnnVectorsFormat knnVectorsFormat = new AnonymousPerFieldKnnVectorsFormat();
+    private readonly KnnVectorsFormat knnVectorsFormat;
     private sealed class AnonymousPerFieldKnnVectorsFormat : PerFieldKnnVectorsFormat
     {
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
-            return this.GetKnnVectorsFormatForField(field);
+            return this.pclass.GetKnnVectorsFormatForField(field);
+        }
+        private readonly Lucene100Codec pclass;
+        public AnonymousPerFieldKnnVectorsFormat(Lucene100Codec pclass)
+        {
+            this.pclass = pclass;
         }
     }
 

@@ -2,16 +2,18 @@
 namespace System;
 public class CountDownLatch
 {
-    private int v;
+    private int m_remain;
+    private EventWaitHandle m_event;
 
-    public CountDownLatch(int v)
+    public CountDownLatch(int m_remain)
     {
-        this.v = v;
+        this.m_remain = m_remain;
+        m_event = new ManualResetEvent(false);
     }
 
     public bool Await()
     {
-        throw new NotImplementedException();
+        return m_event.WaitOne();
     }
 
     public bool Await(int v, TimeUnit mILLISECONDS)
@@ -21,11 +23,12 @@ public class CountDownLatch
 
     public void CountDown()
     {
-        throw new NotImplementedException();
+        if (Interlocked.Decrement(ref m_remain) == 0)
+            m_event.Set();
     }
 
     public int GetCount()
     {
-        throw new NotImplementedException();
+        return Interlocked.Add(ref m_remain, 0);
     }
 }

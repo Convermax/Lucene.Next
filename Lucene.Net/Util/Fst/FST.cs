@@ -899,9 +899,9 @@ public sealed class FST<T> : Accountable
                 case ARCS_FOR_DIRECT_ADDRESSING:
                     // Direct addressing node. The label is not stored but rather inferred
                     // based on first label and arc index in the range.
-                    if (!(BitTable.AssertIsValid(arc, @in)))
-                        Debug.Fail("BitTable.AssertIsValid(arc,@in)");
-                    if (!(BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
+                    if (!(Arc<T>.BitTable.AssertIsValid(arc, @in)))
+                        Debug.Fail("BitTable.AssertIsValid(arc,@in)")
+                    if (!(Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
                         Debug.Fail("BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
                     int nextIndex = Arc<T>.BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
                     if (!(nextIndex != -1))
@@ -959,11 +959,11 @@ public sealed class FST<T> : Accountable
     ///     offset is computed based on the presence bits of the direct addressing node.</param>
     public Arc<T> ReadArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in, int rangeIndex)
     {
-        if (!(BitTable.AssertIsValid(arc, @in)))
+        if (!(Arc<T>.BitTable.AssertIsValid(arc, @in)))
             Debug.Fail("BitTable.AssertIsValid(arc,@in)");
         if (!(rangeIndex >= 0 && rangeIndex < arc.NumArcs()))
             Debug.Fail("rangeIndex>=0&&rangeIndex<arc.NumArcs()");
-        if (!(BitTable.IsBitSet(rangeIndex, arc, @in)))
+        if (!(Arc<T>.BitTable.IsBitSet(rangeIndex, arc, @in)))
             Debug.Fail("BitTable.IsBitSet(rangeIndex,arc,@in)");
         int presenceIndex = Arc<T>.BitTable.CountBitsUpTo(rangeIndex, arc, @in);
         return ReadArcByDirectAddressing(arc, @in, rangeIndex, presenceIndex);
@@ -989,7 +989,7 @@ public sealed class FST<T> : Accountable
     /// </summary>
     public Arc<T> ReadLastArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in)
     {
-        if (!(BitTable.AssertIsValid(arc, @in)))
+        if (!(Arc<T>.BitTable.AssertIsValid(arc, @in)))
             Debug.Fail("BitTable.AssertIsValid(arc,@in)");
         int presenceIndex = Arc<T>.BitTable.CountBits(arc, @in) - 1;
         return ReadArcByDirectAddressing(arc, @in, arc.NumArcs() - 1, presenceIndex);
@@ -1021,9 +1021,9 @@ public sealed class FST<T> : Accountable
                 arc.flags = @in.ReadByte();
                 break;
             case ARCS_FOR_DIRECT_ADDRESSING:
-                if (!(BitTable.AssertIsValid(arc, @in)))
+                if (!(Arc<T>.BitTable.AssertIsValid(arc, @in)))
                     Debug.Fail("BitTable.AssertIsValid(arc,@in)");
-                if (!(arc.ArcIdx() == -1 || BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
+                if (!(arc.ArcIdx() == -1 || Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
                     Debug.Fail("arc.ArcIdx()==-1||BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
                 int nextIndex = Arc<T>.BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
                 return ReadArcByDirectAddressing(arc, @in, nextIndex, arc.presenceIndex + 1);

@@ -75,11 +75,11 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
         writer.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private Term NewTerm(string value)

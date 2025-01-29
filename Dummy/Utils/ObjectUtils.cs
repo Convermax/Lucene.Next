@@ -14,10 +14,10 @@ public static class ObjectUtils
     }
     public static void Wait(this Object obj)
     {
-        throw new NotImplementedException();
+        Monitor.Wait(obj);
     }
     public static void NotifyAll(this Object obj)
     {
-        throw new NotImplementedException();
+        Monitor.PulseAll(obj);
     }
 }

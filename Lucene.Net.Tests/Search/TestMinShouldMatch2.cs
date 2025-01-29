@@ -416,7 +416,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         public override float Score()
         {
             if (!(score != 0))
-                Debug.Fail(currentMatched);
+                Debug.Fail(Convert.ToString(currentMatched));
             return (float)(score);
         }
 

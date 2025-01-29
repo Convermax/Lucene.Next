@@ -161,7 +161,7 @@ public abstract class PhraseWeight : Weight
 
         public Query GetQuery()
         {
-            return this.GetQuery();
+            return this.pclass.GetQuery();
         }
 
         private readonly PhraseMatcher matcher;
@@ -169,6 +169,7 @@ public abstract class PhraseWeight : Weight
         {
             this.matcher = matcher;
         }
+        private readonly PhraseWeight pclass;
     }
 
     public override bool IsCacheable(LeafReaderContext ctx)

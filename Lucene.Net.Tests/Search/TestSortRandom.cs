@@ -241,7 +241,7 @@ public class TestSortRandom : LuceneTestCase
         private float density;
         private readonly IList<BytesRef> docValues;
         public readonly IList<BytesRef> matchValues = Collections.SynchronizedList(new List<BytesRef>());
-        private readonly IDictionary<LeafReaderContext, FixedBitSet> bitsets = new ConcurrentDictionary<LeafReaderContext, FixedBitSet>();
+        private readonly ConcurrentDictionary<LeafReaderContext, FixedBitSet> bitsets = new ConcurrentDictionary<LeafReaderContext, FixedBitSet>();
         // density should be 0.0 ... 1.0
         public RandomQuery(int seed, float density, IList<BytesRef> docValues)
         {

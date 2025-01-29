@@ -10,9 +10,9 @@ namespace System;
 
 public static class RegexUtils
 {
-    public static Matcher<string> Matcher(this Regex regex,string val)
+    public static Matcher Matcher(this Regex regex,string val)
     {
-        throw new NotImplementedException();
+        return new Matcher(regex, val);
     }
     public static bool Matches(this string val, string regex)
     {

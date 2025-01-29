@@ -129,7 +129,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             WriterAndSuffix writerAndSuffix = formats[format];
             if (writerAndSuffix == null)
             {
-                suffix = suffixes[formatName];
+                suffix = suffixes.GetValueOrDefault(formatName);
                 if (suffix == null)
                 {
                     suffix = 0;
@@ -139,9 +139,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                     suffix = suffix + 1;
                 }
 
-                suffixes.Put(formatName, suffix);
+                suffixes.Put(formatName, suffix.Value);
                 string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
-                writerAndSuffix = new WriterAndSuffix(format.FieldsWriter(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix);
+                writerAndSuffix = new WriterAndSuffix(format.FieldsWriter(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix.Value);
                 formats.Put(format, writerAndSuffix);
             }
             else

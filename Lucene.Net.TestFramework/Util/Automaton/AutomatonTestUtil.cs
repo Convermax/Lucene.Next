@@ -822,7 +822,7 @@ public class AutomatonTestUtil : DummyAssert
                     else
                     {
                         min1 = Character.MaxCodePoint;
-                        max1 = Character.MaxCodePoint;
+                        max1 = Character.MinCodePoint;
                     }
 
                     StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);

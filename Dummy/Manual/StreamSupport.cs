@@ -10,6 +10,6 @@ public class StreamSupport
 {
     public static Stream<T> Stream<T>(IEnumerable<T> value, bool v)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(value);
     }
 }

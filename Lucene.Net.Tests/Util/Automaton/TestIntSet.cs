@@ -75,11 +75,11 @@ public class TestIntSet : LuceneTestCase
         set.Incr(1);
         set.Incr(2);
         FrozenIntSet set2 = set.Freeze(0);
-        AssertEquals<IntSet>(set, set2);
+        AssertEquals(set, set2);
         set.Incr(1);
-        AssertEquals<IntSet>(set, set2);
+        AssertEquals(set, set2);
         set.Decr(1);
-        AssertEquals<IntSet>(set, set2);
+        AssertEquals(set, set2);
         set.Decr(1);
         AssertNotEquals<IntSet>(set, set2);
     }

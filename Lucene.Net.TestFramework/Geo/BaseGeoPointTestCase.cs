@@ -780,7 +780,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     protected abstract Query NewGeometryQuery(string field, params LatLonGeometry[] geometry);
     internal static bool RectContainsPoint(Rectangle rect, double pointLat, double pointLon)
     {
-        if (!(Double.IsNaN(pointLat) == false))
+        if (!(double.IsNaN(pointLat) == false))
             Debug.Fail("Double.IsNaN(pointLat)==false");
         if (pointLat < rect.minLat || pointLat > rect.maxLat)
         {

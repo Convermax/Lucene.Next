@@ -40,10 +40,10 @@ public class TestSegmentTermDocs : LuceneTestCase
         info = DocHelper.WriteDoc(Random(), dir, testDoc);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void Test()

@@ -357,7 +357,7 @@ public class BKDReader : PointValues
 
             // save the dimension we are going to change
             Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, config.bytesPerDim);
-            if (!(ArrayUtil.GetUnsignedComparator(config.BytesPerDim()).Compare(maxPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) >= 0))
+            if (!(ArrayUtil.GetUnsignedComparator(config.bytesPerDim)(maxPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) >= 0))
                 Debug.Fail("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
             // add the split dim value:
             Array.Copy(splitValuesStack[level], splitDimPos, maxPackedValue, splitDimPos, config.bytesPerDim);
@@ -378,7 +378,7 @@ public class BKDReader : PointValues
                 Debug.Fail("splitDimValueStack[level]!=null");
             // save the dimension we are going to change
             Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, config.bytesPerDim);
-            if (!(ArrayUtil.GetUnsignedComparator(config.BytesPerDim()).Compare(minPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) <= 0))
+            if (!(ArrayUtil.GetUnsignedComparator(config.bytesPerDim)(minPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) <= 0))
                 Debug.Fail("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
             // add the split dim value:
             Array.Copy(splitValuesStack[level], splitDimPos, minPackedValue, splitDimPos, config.bytesPerDim);

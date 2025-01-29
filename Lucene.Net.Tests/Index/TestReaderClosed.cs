@@ -71,9 +71,9 @@ public class TestReaderClosed : LuceneTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 }

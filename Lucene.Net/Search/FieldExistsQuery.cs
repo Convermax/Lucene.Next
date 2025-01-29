@@ -333,7 +333,7 @@ public class FieldExistsQuery : Query
         {
             VectorEncoding.FLOAT32 => ((Func<int>)(() =>
             {
-                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field)
+                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
                 if (!(floatVectorValues != null))
                     Debug.Fail("unexpected null float vector values");
                 return floatVectorValues.Size();

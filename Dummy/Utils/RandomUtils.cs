@@ -10,7 +10,7 @@ public static class RandomUtils
 {
     public static bool NextBoolean(this Random random)
     {
-        return random.Next(0, 1) == 0;
+        return random.Next(0, 2) == 0;
     }
     public static int NextInt(this Random random, int num)
     {
@@ -50,7 +50,11 @@ public static class RandomUtils
     }
     public static float NextFloat(this Random random, float min, float max)
     {
-        throw new NotImplementedException();
+        double range = (double)max - (double)min;
+        double sample = random.NextDouble();
+        double scaled = (sample * range) + min;
+        float f = (float)scaled;
+        return f;
     }
     public static double NextGaussian(this Random random)
     {

@@ -262,7 +262,7 @@ public class MockRandomMergePolicy : MergePolicy
                 {
                 });
                 FutureTask<DummyVoid> task = new FutureTask<DummyVoid>(dummyRunnable, null);
-                executor.Execute(task);
+                executor.Execute(task.Run);
                 try
                 {
                     task.Get();

@@ -27,6 +27,10 @@ public class DummyNumber
     }
     public long LongValue()
     {
+        if(b is long l)
+        {
+            return l;
+        }
         throw new NotImplementedException();
     }
     public int IntValue()
@@ -34,6 +38,8 @@ public class DummyNumber
         throw new NotImplementedException();
     }
     public static implicit operator int(DummyNumber f) => throw new NotImplementedException();
+    public static implicit operator DummyNumber(int f) => new DummyNumber(f);
+    public static implicit operator DummyNumber(long f) => new DummyNumber(f);
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
     public static implicit operator DummyNumber(BigInteger b) => throw new NotImplementedException();

@@ -60,7 +60,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         points = automaton.GetStartPoints();
         this.alphabetSize = alphabetSize;
         dStates = new DState[10];
-        FindDState(new DState(new int[] { 0 }));
+        FindDState(new DState(new int[] { 0 },this));
         /*
          * Set alphabet table for optimal run performance.
          */
@@ -314,8 +314,9 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         private Transition minimalTransition;
         private int computedTransitions;
         internal int outgoingTransitions;
-        internal DState(int[] nfaStates)
+        internal DState(int[] nfaStates, NFARunAutomaton pclass)
         {
+            this.pclass = pclass;
             if (!(nfaStates != null && nfaStates.Length > 0))
                 Debug.Fail("nfaStates!=null&&nfaStates.length>0");
             this.nfaStates = nfaStates;

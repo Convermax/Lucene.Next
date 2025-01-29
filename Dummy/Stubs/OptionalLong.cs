@@ -2,6 +2,14 @@
 namespace System;
 public class OptionalLong
 {
+    private long? v;
+
+
+    public OptionalLong(long? v)
+    {
+        this.v = v;
+    }
+
     public long GetAsLong()
     {
         throw new NotImplementedException();
@@ -19,7 +27,7 @@ public class OptionalLong
 
     public long OrElseGet(Func<long> value)
     {
-        throw new NotImplementedException();
+        return v.HasValue ? v.Value: value();
     }
     public long OrElseThrow()
     {

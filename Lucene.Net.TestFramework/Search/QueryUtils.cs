@@ -671,7 +671,7 @@ public class QueryUtils: DummyAssert
                     iterator.Advance(min);
                 }
 
-                int next = bulkScorer.Score(new AnonymousLeafCollector(scorer, iterator), null, min, max);
+                int next = bulkScorer.Score(new AnonymousLeafCollector(scorer, iterator, min, max), null, min, max);
                 if (!(max <= next))
                     Debug.Fail("max<=next");
                 if (!(next <= scorer.DocID()))
@@ -691,11 +691,15 @@ public class QueryUtils: DummyAssert
         internal Scorable scorer2;
         private Scorer scorer;
         private DocIdSetIterator iterator;
+        private readonly int min;
+        private readonly int max;
 
-        public AnonymousLeafCollector(Scorer scorer, DocIdSetIterator iterator)
+        public AnonymousLeafCollector(Scorer scorer, DocIdSetIterator iterator, int min, int max)
         {
             this.scorer = scorer;
             this.iterator = iterator;
+            this.min = min;
+            this.max = max;
         }
 
         public void SetScorer(Scorable scorer)

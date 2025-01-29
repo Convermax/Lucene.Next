@@ -1,14 +1,26 @@
 
+using System.Globalization;
+
 namespace System;
 public class NumberFormat
 {
-    public static NumberFormat GetInstance(IFormatProvider? rOOT)
+    private CultureInfo? culture;
+
+    public NumberFormat(CultureInfo? culture)
     {
-        throw new NotImplementedException();
+        this.culture = culture;
+    }
+    public NumberFormat()
+    {
+    }
+
+    public static NumberFormat GetInstance(CultureInfo? culture)
+    {
+        return new NumberFormat(culture);
     }
 
     public string Format(double sizeMB)
     {
-        throw new NotImplementedException();
+        return Convert.ToString(sizeMB, culture);
     }
 }

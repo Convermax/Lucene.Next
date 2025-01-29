@@ -68,7 +68,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
 
         protected override void Swap(int i, int j)
         {
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         protected override int ByteAt(int i, int k)
@@ -99,7 +99,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
     {
         protected override void Swap(int i, int j)
         {
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         protected override int Compare(int i, int j)

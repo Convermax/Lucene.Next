@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Compressing;
 public class TestDeflateWithPresetDictCompressionMode : AbstractTestCompressionMode
 {
-    public override void SetUp()
+    public TestDeflateWithPresetDictCompressionMode()
     {
         base.SetUp();
         mode = new DeflateWithPresetDictCompressionMode();

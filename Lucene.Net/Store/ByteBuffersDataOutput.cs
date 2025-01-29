@@ -509,7 +509,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
-        if (!(ramBytesUsed == blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
+        if (!(ramBytesUsed == blocks.Stream().MapToLong(v=>v.Capacity).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
             Debug.Fail("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
@@ -562,7 +562,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 
         int requiredBlockSize = 1 << blockBits;
         currentBlock = blockAllocate(requiredBlockSize).Order(ByteOrder.LittleEndian);
-        if (!(currentBlock.Capacity() == requiredBlockSize))
+        if (!(currentBlock.Capacity == requiredBlockSize))
             Debug.Fail("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
         ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity;

@@ -35,14 +35,14 @@ public class TestOfflineSorter : LuceneTestCase
         tempDir = CreateTempDir("mergesort");
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         if (tempDir != null)
         {
             IOUtils.Rm(tempDir);
         }
 
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestEmpty()

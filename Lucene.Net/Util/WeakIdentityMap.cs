@@ -24,6 +24,7 @@ using Org.Apache.Lucene.Search;
 
 namespace Lucene.Util;
 public sealed class WeakIdentityMap<K, V>
+    where V: class
 {
     private readonly ReferenceQueue<IdentityWeakReference> queue = new ReferenceQueue<IdentityWeakReference>();
     private readonly IDictionary<IdentityWeakReference, V> backingStore;
@@ -33,6 +34,7 @@ public sealed class WeakIdentityMap<K, V>
     ///href="#reapInfo">cleans up the reference queue on every read operation</a>.
     /// </summary>
     public static WeakIdentityMap<K, V> NewHashMap<K, V>()
+        where V : class
     {
         return NewHashMap<K, V>(true);
     }
@@ -43,6 +45,7 @@ public sealed class WeakIdentityMap<K, V>
     /// <param name = "reapOnRead">controls if the map <a href="#reapInfo">cleans up the reference queue on
     ///     every read operation</a>.</param>
     public static WeakIdentityMap<K, V> NewHashMap<K, V>(bool reapOnRead)
+        where V : class
     {
         return new WeakIdentityMap<K, V>(new Dictionary<WeakIdentityMap<K, V>.IdentityWeakReference, V>(), reapOnRead);
     }
@@ -52,6 +55,7 @@ public sealed class WeakIdentityMap<K, V>
     ///href="#reapInfo">cleans up the reference queue on every read operation</a>.
     /// </summary>
     public static WeakIdentityMap<K, V> NewConcurrentHashMap<K, V>()
+        where V : class
     {
         return NewConcurrentHashMap<K, V>(true);
     }
@@ -62,6 +66,7 @@ public sealed class WeakIdentityMap<K, V>
     /// <param name = "reapOnRead">controls if the map <a href="#reapInfo">cleans up the reference queue on
     ///     every read operation</a>.</param>
     public static WeakIdentityMap<K, V> NewConcurrentHashMap<K, V>(bool reapOnRead)
+        where V : class
     {
         return new WeakIdentityMap<K, V>(new ConcurrentDictionary<WeakIdentityMap<K, V>.IdentityWeakReference, V>(), reapOnRead);
     }

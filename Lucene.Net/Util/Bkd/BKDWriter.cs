@@ -539,7 +539,7 @@ public class BKDWriter : IDisposable
         for (int i = 0; i < readers.Count; i++)
         {
             PointValues pointValues = readers[i];
-            if (!(pointValues.GetNumDimensions() == config.NumDims() && pointValues.GetBytesPerDimension() == config.BytesPerDim() && pointValues.GetNumIndexDimensions() == config.NumIndexDims()))
+            if (!(pointValues.GetNumDimensions() == config.numDims && pointValues.GetBytesPerDimension() == config.bytesPerDim && pointValues.GetNumIndexDimensions() == config.numIndexDims))
                 Debug.Fail("pointValues.GetNumDimensions()==config.NumDims()&&pointValues.GetBytesPerDimension()==config.BytesPerDim()&&pointValues.GetNumIndexDimensions()==config.NumIndexDims()");
             MergeState.DocMap docMap;
             if (docMaps == null)
@@ -777,7 +777,7 @@ public class BKDWriter : IDisposable
     {
         if (config.bytesPerDim * (long)(numLeaves) > ArrayUtil.MAX_ARRAY_LENGTH)
         {
-            throw new InvalidOperationException("too many nodes; increase config.maxPointsInLeafNode() (currently " + config.maxPointsInLeafNode + ") and reindex");
+            throw new InvalidOperationException("too many nodes; increase config.maxPointsInLeafNode (currently " + config.maxPointsInLeafNode + ") and reindex");
         }
     }
 
@@ -823,7 +823,7 @@ public class BKDWriter : IDisposable
         // 7)
         PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         // Make sure the math above "worked":
-        if (!(pointCount / numLeaves <= config.MaxPointsInLeafNode()))
+        if (!(pointCount / numLeaves <= config.maxPointsInLeafNode))
             Debug.Fail("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.MaxPointsInLeafNode());
         // We re-use the selector so we do not need to create an object every time.
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, maxPointsSortInHeap, tempDir, tempFileNamePrefix);
@@ -1091,7 +1091,7 @@ public class BKDWriter : IDisposable
     private void WriteLeafBlockDocs(Lucene.Store.DataOutput @out, int[] docIDs, int start, int count)
     {
         if (!(count > 0))
-            Debug.Fail("config.maxPointsInLeafNode()=" + config.MaxPointsInLeafNode());
+            Debug.Fail("config.maxPointsInLeafNode=" + config.maxPointsInLeafNode);
         @out.WriteVInt(count);
         docIdsWriter.WriteDocIds(docIDs, start, count, @out);
     }
@@ -1106,7 +1106,7 @@ public class BKDWriter : IDisposable
         }
         else
         {
-            if (!(commonPrefixLengths[sortedDim] < config.BytesPerDim()))
+            if (!(commonPrefixLengths[sortedDim] < config.bytesPerDim))
                 Debug.Fail("commonPrefixLengths[sortedDim]<config.BytesPerDim()");
             // estimate if storing the values with cardinality is cheaper than storing all values.
             int compressedByteOffset = sortedDim * config.bytesPerDim + commonPrefixLengths[sortedDim];
@@ -1439,7 +1439,7 @@ public class BKDWriter : IDisposable
         {
             // leaf node
             int count = to - from;
-            if (!(count <= config.MaxPointsInLeafNode()))
+            if (!(count <= config.maxPointsInLeafNode))
                 Debug.Fail("count<=config.MaxPointsInLeafNode()");
             // Compute common prefixes
             DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);

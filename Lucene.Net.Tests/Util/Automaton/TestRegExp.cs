@@ -193,7 +193,7 @@ public class TestRegExp : LuceneTestCase
         }
 
         // Modify the middle...
-        string replacementPart = docValue.Substring(substitutionPoint, substitutionPoint + substitutionLength);
+        string replacementPart = docValue.Substring(substitutionPoint, substitutionLength);
         int mutation = Random().NextInt(15);
         switch (mutation)
         {

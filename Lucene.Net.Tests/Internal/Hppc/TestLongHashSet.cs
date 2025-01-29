@@ -42,8 +42,7 @@ public class TestLongHashSet : LuceneTestCase
         return v;
     }
 
-    [Before]
-    public virtual void Initialize()
+    public TestLongHashSet()
     {
         set = new LongHashSet();
     }
@@ -129,7 +128,7 @@ public class TestLongHashSet : LuceneTestCase
 
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(0)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(true));
-        MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty<HashSet<long>>()));
+        MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty<HashSet<long>, long>()));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(false));
         index = set.IndexOf(EMPTY_KEY);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(false));

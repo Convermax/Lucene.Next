@@ -10,9 +10,9 @@ public class FloatUtils
 {
     public static float MIN_NORMAL { get{ throw new NotImplementedException(); } }
 
-    public static int FloatToIntBits(float v)
+    public static int FloatToIntBits(float f)
     {
-        throw new NotImplementedException();
+        return BitConverter.ToInt32(BitConverter.GetBytes(f), 0);
     }
     public static int FloatToIntBits(float? v)
     {
@@ -21,12 +21,17 @@ public class FloatUtils
 
     public static int FloatToRawIntBits(float v)
     {
-        throw new NotImplementedException();
+        byte[] bytes = BitConverter.GetBytes(v);
+
+        int result = BitConverter.ToInt32(bytes, 0);
+
+        return result;
     }
 
     public static float IntBitsToFloat(int v)
     {
-        throw new NotImplementedException();
+        var bytes = BitConverter.GetBytes(v);
+        return BitConverter.ToSingle(bytes);
     }
 
     public static float NextDown(float f)

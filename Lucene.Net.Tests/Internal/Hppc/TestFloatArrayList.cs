@@ -43,8 +43,7 @@ public class TestFloatArrayList : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private FloatArrayList list;
-    [Before]
-    public virtual void Initialize()
+    public TestFloatArrayList()
     {
         list = new FloatArrayList();
     }

@@ -2,11 +2,18 @@
 namespace System;
 public class TimeUnit
 {
-    public static TimeUnit MILLISECONDS { get; set; }
-    public static TimeUnit SECONDS { get; set; }
-    public static TimeUnit MINUTES { get; set; }
-    public static TimeUnit NANOSECONDS { get; set; }
-    public static TimeUnit HOURS { get; set; }
+    private double gradation;
+
+    public TimeUnit(double gradation)
+    {
+        this.gradation = gradation;
+    }
+
+    public static TimeUnit MILLISECONDS { get; set; } = new TimeUnit(1e-3);
+    public static TimeUnit SECONDS { get; set; } = new TimeUnit(1);
+    public static TimeUnit MINUTES { get; set; } = new TimeUnit(60);
+    public static TimeUnit NANOSECONDS { get; set; } = new TimeUnit(1e-9);
+    public static TimeUnit HOURS { get; set; } = new TimeUnit(60*60);
 
     public long Convert(long timeAllowed, TimeUnit mILLISECONDS)
     {
@@ -15,12 +22,14 @@ public class TimeUnit
 
     public long ToMillis(long v)
     {
-        throw new NotImplementedException();
+        var seconds = v * gradation;
+        return (long)Math.Ceiling(seconds * 1000);
     }
 
     public long ToNanos(int v)
     {
-        throw new NotImplementedException();
+        var seconds = v * gradation;
+        return (long)Math.Ceiling(seconds * 1000000000L);
     }
 
     public string ToSeconds(long v)

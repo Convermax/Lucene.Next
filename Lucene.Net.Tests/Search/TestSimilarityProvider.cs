@@ -56,11 +56,11 @@ public class TestSimilarityProvider : LuceneTestCase
         searcher.SetSimilarity(sim);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestBasics()

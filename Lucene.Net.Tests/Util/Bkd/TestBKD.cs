@@ -1487,7 +1487,7 @@ public class TestBKD : LuceneTestCase
         @in.Seek(fp);
         PointValues r = GetPointValues(@in);
         int[] count = new int[1];
-        r.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor5(count));
+        r.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor5(count, numDims, bytesPerDim, numIndexDims));
         AssertEquals(numDocs, count[0]);
         @in.Dispose();
         dir.Dispose();
@@ -1496,10 +1496,16 @@ public class TestBKD : LuceneTestCase
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
         private int[] count;
+        private readonly int numDims;
+        private readonly int bytesPerDim;
+        private readonly int numIndexDims;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(int[] count)
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(int[] count, int numDims, int bytesPerDim, int numIndexDims)
         {
             this.count = count;
+            this.numDims = numDims;
+            this.bytesPerDim = bytesPerDim;
+            this.numIndexDims = numIndexDims;
         }
 
         public void Visit(int docID)

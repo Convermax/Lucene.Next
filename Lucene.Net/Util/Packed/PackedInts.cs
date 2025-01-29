@@ -804,9 +804,9 @@ public class PackedInts
     /// </summary>
     public static void Copy(PackedInts.Reader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
     {
-        if (!(srcPos + len <= src.Count()))
+        if (!(srcPos + len <= src.Size()))
             Debug.Fail("srcPos+len<=src.Count");
-        if (!(destPos + len <= dest.Count()))
+        if (!(destPos + len <= dest.Size()))
             Debug.Fail("destPos+len<=dest.Count");
         int capacity = mem >>> 3;
         if (capacity == 0)

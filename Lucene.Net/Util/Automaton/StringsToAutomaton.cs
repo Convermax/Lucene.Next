@@ -119,7 +119,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State NewState(int label)
         {
-            if (!(Arrays.BinarySearch(labels, label) < 0))
+            if (!(DummyArrays.BinarySearch(labels, label) < 0))
                 Debug.Fail("State already has transition labeled: " + label);
             labels = ArrayUtil.GrowExact(labels, labels.Length + 1);
             states = ArrayUtil.GrowExact(states, states.Length + 1);

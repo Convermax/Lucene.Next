@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -25,7 +28,7 @@ public static class Files
 
     public static void CreateDirectory(DirectoryInfo f)
     {
-        throw new NotImplementedException();
+        f.Create();
     }
 
     public static DirectoryInfo CreateFile(DirectoryInfo lockFile)
@@ -65,7 +68,7 @@ public static class Files
 
     public static bool IsDirectory(DirectoryInfo path)
     {
-        throw new NotImplementedException();
+        return File.GetAttributes(path.FullName).HasFlag(FileAttributes.Directory);
     }
 
     public static bool IsRegularFile(DirectoryInfo directoryInfo)
@@ -115,7 +118,7 @@ public static class Files
 
     public static Stream NewInputStream(DirectoryInfo path)
     {
-        throw new NotImplementedException();
+        return File.OpenRead(path.FullName);
     }
 
     public static Stream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)

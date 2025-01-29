@@ -1,16 +1,21 @@
 
+using J2N;
+
 namespace System;
 public class Instant
 {
-    public static Instant Now()
+    private DateTime now;
+
+    public Instant(DateTime now)
     {
-        throw new NotImplementedException();
+        this.now = now;
     }
 
-    public Instant Minus(object value)
+    public static Instant Now()
     {
-        throw new NotImplementedException();
+        return new Instant(DateTime.Now);
     }
+
     public Instant Minus(TimeSpan value)
     {
         throw new NotImplementedException();
@@ -18,6 +23,6 @@ public class Instant
 
     public long ToEpochMilli()
     {
-        throw new NotImplementedException();
+        return now.GetMillisecondsSinceUnixEpoch();
     }
 }

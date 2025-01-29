@@ -10,7 +10,7 @@ public class ListUtils
 {
     public static List<T> CopyOf<T>(IEnumerable<T> dwpts)
     {
-        throw new NotImplementedException();
+        return dwpts.ToList();
     }
 
     public static List<T> Of<T>(params T[] args)

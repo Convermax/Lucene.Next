@@ -43,8 +43,7 @@ public class TestIntArrayList : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private IntArrayList list;
-    [Before]
-    public virtual void Initialize()
+    public TestIntArrayList()
     {
         list = new IntArrayList();
     }

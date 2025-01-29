@@ -43,17 +43,17 @@ internal abstract class StableStringSorter : StringSorter
     {
         protected override void Save(int i, int j)
         {
-            this.Save(i, j);
+            this.pclass.Save(i, j);
         }
 
         protected override void Restore(int i, int j)
         {
-            this.Restore(i, j);
+            this.pclass.Restore(i, j);
         }
 
         protected override void Swap(int i, int j)
         {
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         protected override int ByteAt(int i, int k)
@@ -88,12 +88,12 @@ internal abstract class StableStringSorter : StringSorter
     {
         protected override void Save(int i, int j)
         {
-            this.Save(i, j);
+            this.pclass.Save(i, j);
         }
 
         protected override void Restore(int i, int j)
         {
-            this.Restore(i, j);
+            this.pclass.Restore(i, j);
         }
 
         protected override int Compare(int i, int j)
@@ -105,13 +105,13 @@ internal abstract class StableStringSorter : StringSorter
 
         protected override void Swap(int i, int j)
         {
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         private readonly StableStringSorter pclass;
         private readonly IComparer<BytesRef> cmp;
 
-        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp)
+        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp): base(pclass)
         {
             this.pclass = pclass;
             this.cmp = cmp;

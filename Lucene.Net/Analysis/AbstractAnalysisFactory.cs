@@ -211,7 +211,7 @@ public abstract class AbstractAnalysisFactory
 
     protected int GetInt(Dictionary<string, string> args, string name, int defaultVal)
     {
-        string s = args.RemoveAt(name);
+        string? s = args.RemoveAt(name);
         return s == null ? defaultVal : int.Parse(s);
     }
 
@@ -222,7 +222,7 @@ public abstract class AbstractAnalysisFactory
 
     protected bool GetBoolean(Dictionary<string, string> args, string name, bool defaultVal)
     {
-        string s = args.RemoveAt(name);
+        string? s = args.RemoveAt(name);
         return s == null ? defaultVal : bool.Parse(s);
     }
 
@@ -276,7 +276,7 @@ public abstract class AbstractAnalysisFactory
         else
         {
             HashSet<string> set = null;
-            Matcher<string> matcher = ITEM_PATTERN.Matcher(s);
+            Matcher matcher = ITEM_PATTERN.Matcher(s);
             if (matcher.Find())
             {
                 set = new HashSet<string>();

@@ -5,6 +5,8 @@ public class RandomizedContext
     static RandomizedContext? current = null;
     private int seed;
     private Random random;
+    private static List<IDisposable> toClose=new List<IDisposable>();
+    private bool disposedValue;
 
     public RandomizedContext(int seed)
     {
@@ -23,7 +25,8 @@ public class RandomizedContext
 
     public T CloseAtEnd<T>(T resource, LifecycleScope sUITE) where T : IDisposable
     {
-        throw new NotImplementedException();
+        toClose.Add(resource);
+        return resource;
     }
 
     public Random GetRandom()
@@ -39,5 +42,14 @@ public class RandomizedContext
     public Type GetTargetClass()
     {
         return typeof(Type);
+    }
+
+
+    ~RandomizedContext()
+    {
+        foreach(var item in toClose)
+        {
+            item.Dispose();
+        }
     }
 }

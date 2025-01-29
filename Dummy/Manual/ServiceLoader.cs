@@ -8,16 +8,31 @@ namespace System;
 
 public class ServiceLoader
 {
-    public static IEnumerable<T> Load<T>(Type clazz, ClassLoader classloader)
+    public static IEnumerable<Type> Load(Type clazz, ClassLoader classloader)
     {
-        throw new NotImplementedException();
-    }
-
-    public class Provider
-    {
-        public static Type Type(ServiceLoader.Provider provider)
+        foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
-            throw new NotImplementedException();
+            if (assembly.Location != clazz.Assembly.Location)
+                continue;
+            foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
+            {
+                yield return type;
+            }
         }
     }
+    public static IEnumerable<T> Load<T>(Type clazz, ClassLoader classloader)
+    {
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (assembly.Location != clazz.Assembly.Location)
+                continue;
+            foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
+            {
+                if(!type.GetConstructors().Any(c=>c.GetParameters().Length == 0))
+                    continue;
+                yield return (T)Activator.CreateInstance(type);
+            }
+        }
+    }
+
 }

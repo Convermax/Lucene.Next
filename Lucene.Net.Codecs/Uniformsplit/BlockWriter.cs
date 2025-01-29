@@ -27,7 +27,7 @@ public class BlockWriter
 {
     protected readonly int targetNumBlockLines;
     protected readonly int deltaNumLines;
-    internal readonly IList<BlockLine> blockLines;
+    internal readonly List<BlockLine> blockLines;
     protected readonly Lucene.Store.IndexOutput blockOutput;
     internal readonly ByteBuffersDataOutput blockLinesWriteBuffer;
     internal readonly ByteBuffersDataOutput termStatesWriteBuffer;

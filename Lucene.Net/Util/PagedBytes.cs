@@ -156,7 +156,7 @@ public sealed class PagedBytes : Accountable
     public PagedBytes(int blockBits)
     {
         if (!(blockBits > 0 && blockBits <= 31))
-            Debug.Fail(blockBits);
+            Debug.Fail(Convert.ToString(blockBits));
         this.blockSize = 1 << blockBits;
         this.blockBits = blockBits;
         blockMask = blockSize - 1;
@@ -507,6 +507,11 @@ public sealed class PagedBytes : Accountable
         }
 
         private readonly PagedBytes pclass;
+
+        public PagedBytesDataOutput(PagedBytes pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
     /// <summary>
@@ -533,6 +538,6 @@ public sealed class PagedBytes : Accountable
             throw new InvalidOperationException("cannot get DataOutput after freeze()");
         }
 
-        return new PagedBytesDataOutput();
+        return new PagedBytesDataOutput(this);
     }
 }

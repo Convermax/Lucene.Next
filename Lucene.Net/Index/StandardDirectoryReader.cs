@@ -142,7 +142,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 t.AddSuppressed(t1);
             }
 
-            throw t;
+            throw;
         }
     }
 

@@ -24,6 +24,6 @@ public class LinkedHashMap<T1, T2>:Dictionary<T1, T2>
 
     public HashSet<T1> KeySet()
     {
-        throw new NotImplementedException();
+        return this.Keys.ToHashSet();
     }
 }

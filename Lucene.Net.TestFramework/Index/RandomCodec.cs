@@ -170,7 +170,7 @@ public class RandomCodec : AssertingCodec
 
     public override PostingsFormat GetPostingsFormatForField(string name)
     {
-        PostingsFormat codec = previousMappings[name];
+        PostingsFormat? codec = previousMappings.GetValueOrDefault(name);
         if (codec == null)
         {
             codec = formats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % formats.Count];

@@ -534,7 +534,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         catch (Exception t)
         {
             OnAbortingException(t);
-            throw t;
+            throw;
         }
         finally
         {

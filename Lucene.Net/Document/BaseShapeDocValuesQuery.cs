@@ -71,7 +71,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 
         public override float MatchCost()
         {
-            return this.MatchCost();
+            return this.pclass.MatchCost();
         }
 
         private readonly BaseShapeDocValuesQuery pclass;

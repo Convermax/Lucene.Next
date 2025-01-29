@@ -1,15 +1,43 @@
 
+using System.Text.RegularExpressions;
+
 namespace System;
 public class Matcher<T1>
 {
+    private Func<T1, bool> value;
+
+    public Matcher(Func<T1, bool> value)
+    {
+        this.value = value;
+    }
+
+    public bool Matches(T1 val)
+    {
+        return value(val);
+    }
+}
+
+public class Matcher
+{
+    private Regex regex;
+    private MatchCollection matches;
+    private string val;
+
+    public Matcher(Regex regex, string val)
+    {
+        this.regex = regex;
+        this.val = val;
+    }
+
     public bool Find()
     {
-        throw new NotImplementedException();
+        this.matches = regex.Matches(val);
+        return matches.Count > 0;
     }
 
     public string Group(int v)
     {
-        throw new NotImplementedException();
+        return matches[v].Value;
     }
 
     public string Group()
@@ -19,9 +47,8 @@ public class Matcher<T1>
 
     public bool Matches()
     {
-        throw new NotImplementedException();
+        return regex.IsMatch(val);
     }
-
     public string ReplaceAll(string v)
     {
         throw new NotImplementedException();
@@ -29,6 +56,6 @@ public class Matcher<T1>
 
     public void Reset(string fileName)
     {
-        throw new NotImplementedException();
+        val = fileName;
     }
 }

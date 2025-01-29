@@ -530,7 +530,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public void Write(Lucene.Store.IndexOutput @out)
     {
-        CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), Convert.ToString(generation, Character.MaxRadix));
+        CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), LongUtils.ToString(generation, Character.MaxRadix));
         @out.WriteVInt(Util.Version.LATEST.major);
         @out.WriteVInt(Util.Version.LATEST.minor);
         @out.WriteVInt(Util.Version.LATEST.bugfix);

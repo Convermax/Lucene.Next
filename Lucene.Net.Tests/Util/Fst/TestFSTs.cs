@@ -48,7 +48,7 @@ public class TestFSTs : LuceneTestCase
         dir = NewMockDirectory();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         // can be null if we force simpletext (funky, some kind of bug in test runner maybe)
         if (dir != null)
@@ -56,7 +56,7 @@ public class TestFSTs : LuceneTestCase
             dir.Dispose();
         }
 
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestBasicFSA()

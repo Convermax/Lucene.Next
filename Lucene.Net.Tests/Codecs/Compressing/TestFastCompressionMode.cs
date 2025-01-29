@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Compressing;
 public class TestFastCompressionMode : AbstractTestCompressionMode
 {
-    public override void SetUp()
+    public TestFastCompressionMode()
     {
         base.SetUp();
         mode = CompressionMode.FAST;

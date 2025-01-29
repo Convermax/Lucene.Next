@@ -4,7 +4,42 @@ using Xunit;
 namespace System;
 public class DummyAssert
 {
+    public static void AssertEquals<T>(IComparable<T> a, IComparable<T> b)
+        where T: class
+    {
+        Assert.True(a.Equals(b));
+    }
+    public static void AssertEquals(object a, object b)
+    {
+        Assert.True(a.Equals(b));
+    }
+    public static void AssertEquals<T>(IList<T> a, IList<T> b)
+        where T : struct
+    {
+        Assert.Equal(a.Count, b.Count);
+        for (var i = 0; i < a.Count; i++)
+        {
+            Assert.True(a[i].Equals(b[i]));
+        }
+    }
+    public static void AssertEquals<T>(ICollection<T> a, ICollection<T> b)
+        where T: class
+    {
+        Assert.Equal(a.Count, b.Count);
+        var alist = a.ToList();
+        var blist = b.ToList();
+        for(var i = 0; i < a.Count; i++)
+        {
+            Assert.True(alist[i].Equals(blist[i]));
+        }
+    }
+    public static void AssertEquals<T>(ISet<T> a, ISet<T> b)
+        where T : class
+    {
+        Assert.True(a.SetEquals(b));
+    }
     public static void AssertEquals<T>(T a, T b)
+        where T: struct
     {
         Assert.Equal<T>(a, b);
     }
@@ -15,9 +50,14 @@ public class DummyAssert
     {
         Assert.Same(a, b);
     }
-    public static void AssertSame<T>(T a, T b)
+    public static void AssertSame(object a, object b)
     {
         Assert.Same(a, b);
+    }
+    public static void AssertSame<T>(T a, T b)
+        where T: struct
+    {
+        Assert.Equal(a, b);
     }
 
     public static void AssertNotSame<T>(T a, T b)
@@ -34,9 +74,13 @@ public class DummyAssert
     {
         Assert.Equal(a, b);
     }
-    public static void AssertEquals<T>(string message, T a, T b, T precision)
+    public static void AssertEquals(string message, float a, float b, float precision)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a, b, precision);
+    }
+    public static void AssertEquals(string message, double a, double b, double precision)
+    {
+        Assert.Equal(a, b, precision);
     }
     public static void AssertEquals(float a, float b, float precision)
     {
@@ -77,9 +121,21 @@ public class DummyAssert
     }
 
 
-    public static void AssertArrayEquals<T>(T[] a, T[] b, T precision)
+    public static void AssertArrayEquals(float[] a, float[] b, float precision)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a.Length, b.Length);
+        for (var i = 0; i < a.Length; i++)
+        {
+            Assert.Equal(a[i], b[i], precision);
+        }
+    }
+    public static void AssertArrayEquals(double[] a, double[] b, double precision)
+    {
+        Assert.Equal(a.Length, b.Length);
+        for (var i = 0; i < a.Length; i++)
+        {
+            Assert.Equal(a[i], b[i], precision);
+        }
     }
     public static void AssertArrayEquals<T>(string message, T[] a, T[] b)
     {
@@ -147,12 +203,12 @@ public class DummyAssert
     }
     public static void Fail(string reason)
     {
-        throw new NotImplementedException();
+        Assert.Fail(reason);
     }
 
     public static bool RandomBoolean()
     {
-        throw new NotImplementedException();
+        return new Random().Next(0, 2) == 0;
     }
     public static System.BitSet RandomSet()
     {

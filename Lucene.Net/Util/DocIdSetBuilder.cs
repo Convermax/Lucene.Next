@@ -302,7 +302,7 @@ public sealed class DocIdSetBuilder
 
     private void UpgradeToBitSet()
     {
-        if (!(bitSet == null))
+        if (!(this.bitSet == null))
             Debug.Fail("bitSet==null");
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         long counter = 0;

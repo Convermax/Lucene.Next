@@ -87,9 +87,11 @@ public sealed class RamUsageEstimator
         primitiveSizesMap.Put(typeof(char), sizeof(char));
         primitiveSizesMap.Put(typeof(short), sizeof(short));
         primitiveSizesMap.Put(typeof(int), sizeof(int));
+        primitiveSizesMap.Put(typeof(uint), sizeof(uint));
         primitiveSizesMap.Put(typeof(float), sizeof(float));
         primitiveSizesMap.Put(typeof(double), sizeof(double));
         primitiveSizesMap.Put(typeof(long), sizeof(long));
+        primitiveSizesMap.Put(typeof(ulong), sizeof(ulong));
         primitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
     }
 

@@ -10,7 +10,7 @@ public class TreeSet<T1>: SortedSet<T1>
     {
     }
 
-    public TreeSet(IComparer<T1> comparator)
+    public TreeSet(IComparer<T1> comparator): base(comparator)
     {
         this.comparator = comparator;
     }

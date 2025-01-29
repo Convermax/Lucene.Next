@@ -55,11 +55,11 @@ public class TestUniqueTermCount : LuceneTestCase
         writer.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void Test()

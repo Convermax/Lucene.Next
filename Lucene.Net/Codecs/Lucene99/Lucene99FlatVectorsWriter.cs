@@ -268,7 +268,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             // write vector
             byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
-            if (!(binaryValue.Length == byteVectorValues.Dimension() * VectorEncoding.BYTE.byteSize))
+            if (!(binaryValue.Length == byteVectorValues.Dimension() * (int)VectorEncoding.BYTE))
                 Debug.Fail("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);

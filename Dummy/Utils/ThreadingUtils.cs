@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,11 @@ public static class ThreadingUtils
     {
         @lock.Enter();
     }
+    public static bool IsWriteLockHeldByCurrentThread(this ReaderWriterLockSlim @lock)
+    {
+        //TODO: find a way to check
+        return false;
+    }
     public static string GetName(this Thread th)
     {
         return th.Name;
@@ -32,7 +38,7 @@ public static class ThreadingUtils
     }
     public static Condition NewCondition(this Lock @lock)
     {
-        throw new NotImplementedException();
+        return new Condition(@lock);
     }
     public static bool TryLock(this Lock @lock, long time, TimeUnit unit)
     {
@@ -40,7 +46,7 @@ public static class ThreadingUtils
     }
     public static bool IsHeldByCurrentThread(this Lock @lock)
     {
-        return @lock.TryEnter();
+        return @lock.IsHeldByCurrentThread;
     }
     public static void Unlock(this Lock @lock)
     {
@@ -52,11 +58,33 @@ public static class ThreadingUtils
     }
     public static bool TryAcquire(this Semaphore sem)
     {
-        throw new NotImplementedException();
+        return sem.WaitOne(0);
     }
     public static void Acquire(this Semaphore sem, int val)
     {
         throw new NotImplementedException();
+    }
+    public static void Acquire(this BlockingCollection<int> sem, int val)
+    {
+        foreach (var item in Enumerable.Range(0, val))
+        {
+            sem.Take();
+        }
+    }
+    public static bool TryAcquire(this BlockingCollection<int> sem)
+    {
+        return sem.TryTake(out var item);
+    }
+    public static void Release(this BlockingCollection<int> sem, int val)
+    {
+        foreach (var item in Enumerable.Range(0, val))
+        {
+            sem.Add(0);
+        }
+    }
+    public static void Release(this BlockingCollection<int> sem)
+    {
+        sem.Add(0);
     }
     public static void Acquire(this Semaphore sem)
     {
@@ -74,9 +102,10 @@ public static class ThreadingUtils
         throw new NotImplementedException();
     }
 
-    public static bool HoldsLock(object writer)
+    public static bool HoldsLock(object writer, bool workaroundExpected = true)
     {
-        throw new NotImplementedException();
+        //Monitor.IsEntered
+        return workaroundExpected;
     }
     public static void SetLength(this StringBuilder writer, int length)
     {

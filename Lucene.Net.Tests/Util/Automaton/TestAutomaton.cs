@@ -1418,7 +1418,7 @@ public class TestAutomaton : LuceneTestCase
             }
 
             HashSet<IntsRef> actual = TestOperations.GetFiniteStrings(a);
-            if (expected.Equals(actual) == false)
+            if (expected.SetEquals(actual) == false)
             {
                 DummySystem.@out.Println("FAILED:");
                 foreach (IntsRef term in expected)
@@ -1467,7 +1467,7 @@ public class TestAutomaton : LuceneTestCase
             DummySystem.@out.Println("  automaton:");
             DummySystem.@out.Println(a.ToDot());
             // a.writeDot("fail");
-            throw ae;
+            throw;
         }
     }
 

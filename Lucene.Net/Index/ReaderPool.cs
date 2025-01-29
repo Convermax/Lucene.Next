@@ -359,10 +359,10 @@ internal sealed class ReaderPool : IDisposable
                     priorE = IOUtils.UseOrSuppress(priorE, t);
                 }
             }
+            readerMap.Clear();
 
             if (!(readerMap.IsEmpty()))
                 Debug.Fail("readerMap.IsEmpty()");
-            readerMap.Clear();
             if (priorE != null)
             {
                 throw IOUtils.RethrowAlways(priorE);
@@ -381,7 +381,7 @@ internal sealed class ReaderPool : IDisposable
             bool atLeastOneChange = false;
             foreach (SegmentCommitInfo info in infos)
             {
-                ReadersAndUpdates rld = readerMap[info];
+                ReadersAndUpdates? rld = readerMap.GetValueOrDefault(info);
                 if (rld != null)
                 {
                     if (!(rld.info == info))
@@ -434,7 +434,7 @@ internal sealed class ReaderPool : IDisposable
     /// Obtain a ReadersAndLiveDocs instance from the readerPool. If create is true, you must later
     /// call {@link #release(ReadersAndUpdates, boolean)}.
     /// </summary>
-    internal ReadersAndUpdates Get(SegmentCommitInfo info, bool create)
+    internal ReadersAndUpdates? Get(SegmentCommitInfo info, bool create)
     {
         lock (this)
         {
@@ -447,7 +447,7 @@ internal sealed class ReaderPool : IDisposable
                 throw new ObjectDisposedException("ReaderPool is already closed");
             }
 
-            ReadersAndUpdates rld = readerMap[info];
+            ReadersAndUpdates? rld = readerMap.GetValueOrDefault(info);
             if (rld == null)
             {
                 if (create == false)

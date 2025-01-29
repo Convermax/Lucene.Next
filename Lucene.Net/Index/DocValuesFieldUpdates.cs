@@ -348,7 +348,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             long tmpOrd = ords[i];
             ords[i] = ords[j];
             ords[j] = tmpOrd;
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         protected override int Compare(int i, int j)

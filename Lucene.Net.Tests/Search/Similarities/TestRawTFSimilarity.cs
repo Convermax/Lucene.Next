@@ -60,10 +60,10 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
         indexSearcher.SetSimilarity(new RawTFSimilarity());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(indexReader, directory);
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestOne()

@@ -4,12 +4,12 @@ public class Runtime
 {
     public static Runtime GetRuntime()
     {
-        throw new NotImplementedException();
+        return new Runtime();
     }
 
     public int AvailableProcessors()
     {
-        throw new NotImplementedException();
+        return Environment.ProcessorCount;
     }
 
     public void Halt(int v)

@@ -83,11 +83,11 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         writer.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>

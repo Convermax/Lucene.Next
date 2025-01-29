@@ -132,7 +132,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
                 Debug.Fail("floatValues!=null");
             if (!(floatValues.GetEnumerator().DocID() == -1))
                 Debug.Fail("floatValues.GetEnumerator().DocID()==-1");
-            if (!(floatValues.Count() >= 0))
+            if (!(floatValues.Size() >= 0))
                 Debug.Fail("floatValues.Count>=0");
             if (!(floatValues.Dimension() > 0))
                 Debug.Fail("floatValues.Dimension()>0");
@@ -149,7 +149,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
                 Debug.Fail("values!=null");
             if (!(values.GetEnumerator().DocID() == -1))
                 Debug.Fail("values.GetEnumerator().DocID()==-1");
-            if (!(values.Count() >= 0))
+            if (!(values.Size() >= 0))
                 Debug.Fail("values.Count>=0");
             if (!(values.Dimension() > 0))
                 Debug.Fail("values.Dimension()>0");

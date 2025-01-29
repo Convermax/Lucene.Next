@@ -35,10 +35,10 @@ public class TestSegmentTermEnum : LuceneTestCase
         dir = NewDirectory();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestTermEnum()

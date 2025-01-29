@@ -189,12 +189,12 @@ public class TestTopDocsCollector : LuceneTestCase
         writer.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
         dir = null;
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestInvalidArguments()

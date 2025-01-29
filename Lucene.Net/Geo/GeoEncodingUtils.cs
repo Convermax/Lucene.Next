@@ -30,9 +30,9 @@ public sealed class GeoEncodingUtils
     /// </summary>
     public static readonly short BITS = 32;
     private static readonly double LAT_SCALE = (0x1L << BITS) / 180.0D;
-    private static readonly double LAT_DECODE = 1 / LAT_SCALE;
+    private static readonly double LAT_DECODE = 1D / LAT_SCALE;
     private static readonly double LON_SCALE = (0x1L << BITS) / 360.0D;
-    private static readonly double LON_DECODE = 1 / LON_SCALE;
+    private static readonly double LON_DECODE = 1D / LON_SCALE;
     public static readonly int MIN_LON_ENCODED = EncodeLongitude(MIN_LON_INCL);
     public static readonly int MAX_LON_ENCODED = EncodeLongitude(MAX_LON_INCL);
     // No instance:
@@ -334,7 +334,7 @@ public sealed class GeoEncodingUtils
                 lon2 += 1 << (32 - lonShift);
             }
 
-            if (!(Integer.ToUnsignedLong(lon2) >= lonBase))
+            if (!((long)unchecked((ulong)lon2) >= lonBase))
                 Debug.Fail("Integer.ToUnsignedLong(lon2)>=lonBase");
             if (!(lon2 - lonBase >= 0))
                 Debug.Fail("lon2-lonBase>=0");
@@ -385,7 +385,7 @@ public sealed class GeoEncodingUtils
                 lon2 += 1 << (32 - lonShift);
             }
 
-            if (!(Integer.ToUnsignedLong(lon2) >= lonBase))
+            if (!((long)unchecked((ulong)lon2) >= lonBase))
                 Debug.Fail("Integer.ToUnsignedLong(lon2)>=lonBase");
             if (!(lon2 - lonBase >= 0))
                 Debug.Fail("lon2-lonBase>=0");

@@ -33,7 +33,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
     /// </summary>
     protected abstract Codec GetCodec();
     private Codec savedCodec;
-    public override void SetUp()
+    public BaseLiveDocsFormatTestCase()
     {
         base.SetUp();
         // set the default codec, so adding test cases to this isn't fragile
@@ -41,11 +41,11 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         Codec.SetDefault(GetCodec());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         // restore
         Codec.SetDefault(savedCodec);
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestDenseLiveDocs()

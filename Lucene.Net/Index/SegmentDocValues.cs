@@ -96,7 +96,7 @@ internal sealed class SegmentDocValues
     {
         lock (this)
         {
-            IOUtils.ApplyToAll<long>(dvProducersGens.Stream().MapToObj(v=>v).ToList(), ((gen) =>
+            IOUtils.ApplyToAll<long>(dvProducersGens.Stream().MapToObj(v => v).ToList(), (IOConsumer<long>)((gen) =>
             {
                 RefCount<DocValuesProducer> dvp = genDVProducers[gen];
                 if (!(dvp != null))

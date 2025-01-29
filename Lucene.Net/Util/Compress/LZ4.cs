@@ -552,8 +552,8 @@ public sealed class LZ4
         {
             for (int i = 0; i < chainTable.Length; ++i)
             {
-                if (!(chainTable[i] == (short)(0xFFFF)))
-                    Debug.Fail(i);
+                if (!(chainTable[i] == unchecked((short)(0xFFFF))))
+                    Debug.Fail(Convert.ToString(i));
             }
 
             return true;

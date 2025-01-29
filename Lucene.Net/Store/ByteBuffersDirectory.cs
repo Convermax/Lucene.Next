@@ -42,7 +42,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         private readonly AtomicInt64 counter = new AtomicInt64();
         public string Apply(string suffix)
         {
-            return suffix + "_" + Convert.ToString(counter.GetAndIncrement(), Character.MaxRadix);
+            return suffix + "_" + LongUtils.ToString(counter.GetAndIncrement(), Character.MaxRadix);
         }
     }
 
@@ -108,7 +108,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
-        FileEntry e = new FileEntry(name);
+        FileEntry e = new FileEntry(name, this);
         if (files.PutIfAbsent(name, e) != null)
         {
             throw new FileAlreadyExistsException("File already exists: " + name);
@@ -123,7 +123,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         while (true)
         {
             string name = IndexFileNames.SegmentFileName(prefix, tempFileName.Apply(suffix), "tmp");
-            FileEntry e = new FileEntry(name);
+            FileEntry e = new FileEntry(name, this);
             if (files.PutIfAbsent(name, e) == null)
             {
                 return e.CreateOutput(outputToInput);
@@ -193,9 +193,10 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         private readonly string fileName;
         private volatile IndexInput content;
         private/*volatile*/ long cachedLength;
-        public FileEntry(string name)
+        public FileEntry(string name, ByteBuffersDirectory pclass)
         {
             this.fileName = name;
+            this.pclass = pclass;
         }
 
         public long Length()

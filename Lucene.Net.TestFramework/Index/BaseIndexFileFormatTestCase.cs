@@ -153,19 +153,19 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     }
 
     private Codec savedCodec;
-    public override void SetUp()
+    public BaseIndexFileFormatTestCase()
     {
-        base.SetUp();
+        SetUp();
         // set the default codec, so adding test cases to this isn't fragile
         savedCodec = Codec.GetDefault();
         Codec.SetDefault(GetCodec());
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         // restore
         Codec.SetDefault(savedCodec);
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -841,7 +841,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
         }
 
-        private readonly IDictionary<string, FixedBitSet> readBytes = new ConcurrentDictionary<string, FixedBitSet>();
+        private readonly ConcurrentDictionary<string, FixedBitSet> readBytes = new ConcurrentDictionary<string, FixedBitSet>();
         /// <summary>
         /// Get information about which bytes have been read.
         /// </summary>

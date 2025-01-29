@@ -73,9 +73,9 @@ public class TestMultiSliceMerge : LuceneTestCase
         iw2.Dispose();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
-        base.TearDown();
+        base.Dispose();
         reader1.Dispose();
         reader2.Dispose();
         dir1.Dispose();

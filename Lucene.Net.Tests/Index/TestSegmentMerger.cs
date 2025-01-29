@@ -55,14 +55,14 @@ public class TestSegmentMerger : LuceneTestCase
         reader2 = new SegmentReader(info2, Util.Version.LATEST.major, NewIOContext(Random()));
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader1.Dispose();
         reader2.Dispose();
         mergedDir.Dispose();
         merge1Dir.Dispose();
         merge2Dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void Test()

@@ -6,18 +6,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ConcurrentCollections;
+using J2N.Collections.Generic;
+using System.Diagnostics.Tracing;
 
 namespace System.Collections.Generic;
 public class Collections
 {
-    public static void Swap<T>(ICollection<T> list, int i, int j)
+    public static void Swap<T>(IList<T> list, int i, int j)
     {
-        throw new NotImplementedException();
+        T tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
     }
 
     public static List<T> EmptyList<T>()
     {
-        throw new NotImplementedException();
+        return new List<T>();
     }
 
     public static Dictionary<TK, TV> EmptyMap<TK,TV>()
@@ -35,9 +39,17 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static void Shuffle<T>(IList<T> values, Random random)
+    public static void Shuffle<T>(IList<T> list, Random rng)
     {
-        throw new NotImplementedException();
+        int n = list.Count;
+        while (n > 1)
+        {
+            n--;
+            int k = rng.Next(n + 1);
+            T value = list[k];
+            list[k] = list[n];
+            list[n] = value;
+        }
     }
 
     public static HashSet<T> Singleton<T>(T freq)
@@ -56,7 +68,14 @@ public class Collections
     }
     public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
     {
-        throw new NotImplementedException();
+        if(wordList is List<T> realList)
+        {
+            realList.Sort(comparer);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public static Dictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
@@ -78,17 +97,19 @@ public class Collections
 
     public static HashSet<T> UnmodifiableSet<T>(ISet<T> hashSet)
     {
-        throw new NotImplementedException();
+        return hashSet.ToHashSet();
     }
 
     public static List<T> UnmodifiableList<T>(IList<T> fields)
     {
-        throw new NotImplementedException();
+        //TODO: make unmodifiable
+        return fields.ToList();
     }
 
     public static ICollection<T>? UnmodifiableCollection<T>(ICollection<T> collection)
     {
-        throw new NotImplementedException();
+        //TODO: make unmodifiable
+        return collection.ToList();
     }
 
     public static ConcurrentHashSet<T> SynchronizedSet<T>(HashSet<T> value)
@@ -96,24 +117,27 @@ public class Collections
         return new ConcurrentHashSet<T>();
     }
 
-    public static ISet<T> SynchronizedSet<T>(LinkedHashSet<T> value)
+    public static ConcurrentHashSet<T> SynchronizedSet<T>(LinkedHashSet<T> value)
     {
-        throw new NotImplementedException();
+        return new ConcurrentHashSet<T>(value);
     }
 
 
     public static HashSet<TK> NewSetFromMap<TK, TV>(WeakHashMap<TK, TV> weakHashMap)
     {
-        throw new NotImplementedException();
+        return weakHashMap.Keys.ToHashSet();
     }
     public static HashSet<TK> NewSetFromMap<TK, TV>(IdentityHashMap<TK, TV> weakHashMap)
     {
-        throw new NotImplementedException();
+        return weakHashMap.Keys.ToHashSet();
     }
 
     public static void AddAll<T>(ISet<T> completeReaderSet, T[] readers)
     {
-        throw new NotImplementedException();
+        foreach (var reader in readers)
+        {
+            completeReaderSet.Add(reader);
+        }
     }
     public static void AddAll<T>(IList<T> completeReaderSet, T[] readers)
     {
@@ -127,7 +151,7 @@ public class Collections
 
     public static Dictionary<T1, T2> SingletonMap<T1, T2>(T1 v1, T2 v2)
     {
-        throw new NotImplementedException();
+        return new Dictionary<T1, T2> { { v1, v2 } };
     }
 
     public static IList<T> SynchronizedList<T>(List<T> subDocs)
@@ -142,7 +166,7 @@ public class Collections
 
     public static IComparer<T> ReverseOrder<T>()
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create((T l, T r) => Comparer<T>.Default.Compare(r, l));
     }
 
     public static int BinarySearch<T>(IList<T> terms, T target)

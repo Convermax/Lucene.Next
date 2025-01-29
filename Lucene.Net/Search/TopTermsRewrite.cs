@@ -174,7 +174,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
                     st = new ScoreTerm(new TermStates(topReaderContext));
                 }
 
-                if (!(stQueue.Count <= maxSize))
+                if (!(stQueue.Count() <= maxSize))
                     Debug.Fail("the PQ size must be limited to maxSize");
                 // set maxBoostAtt with values to help FuzzyTermsEnum to optimize
                 if (stQueue.Count() == maxSize)

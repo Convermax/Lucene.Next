@@ -65,7 +65,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
     {
         protected override void Swap(int i, int j)
         {
-            this.Swap(i, j);
+            this.pclass.Swap(i, j);
         }
 
         protected override int Compare(int i, int j)
@@ -235,7 +235,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
         else
         {
             if (!(commonPrefixLength == 0))
-                Debug.Fail(commonPrefixLength);
+                Debug.Fail(Convert.ToString(commonPrefixLength));
         }
 
         return true;
@@ -286,7 +286,6 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
     {
         int[] commonPrefix = this.commonPrefix;
         int i;
-        outer:
             for (i = from + 1; i < to; ++i)
             {
                 for (int j = 0; j < commonPrefixLength; ++j)
@@ -298,13 +297,14 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
                         if (commonPrefixLength == 0)
                         {
                             // we have no common prefix
-                            break;
+                            goto outer;
                         }
 
                         break;
                     }
                 }
             }
+        outer:
 
         return ComputeCommonPrefixLengthAndBuildHistogramPart2(from, to, k, histogram, commonPrefixLength, i);
     }

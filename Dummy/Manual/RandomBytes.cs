@@ -10,7 +10,7 @@ public class RandomBytes
 {
     public static byte[] RandomBytesOfLength(Random random, int v)
     {
-        throw new NotImplementedException();
+        return Enumerable.Range(0, v).Select(v => (byte)random.Next(byte.MinValue, byte.MaxValue)).ToArray();
     }
 
     public static byte[] RandomBytesOfLengthBetween(Random random, int v1, int v2)

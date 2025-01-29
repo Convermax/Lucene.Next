@@ -81,7 +81,7 @@ public class BufferedUpdates : Accountable
 
     public virtual void AddQuery(Query query, int docIDUpto)
     {
-        int current = deleteQueries.Put(query, docIDUpto);
+        int? current = deleteQueries.Put(query, docIDUpto);
         // increment bytes used only if the query wasn't added so far.
         if (current == null)
         {

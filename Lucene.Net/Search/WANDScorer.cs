@@ -56,12 +56,12 @@ internal sealed class WANDScorer : Scorer
             // Since doubles have more amplitude than floats for the
             // exponent, the cast produces a normal value.
             // normal double
-            if (!(d == 0 || Math.Floor(Math.Log2(d)) >= Double.MIN_EXPONENT))
+            if (!(d == 0 || Math.Floor(Math.Log2(d)) >= DOUBLE_MIN_EXPONENT))
                 Debug.Fail("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
-            return FLOAT_MANTISSA_BITS - 1 - Math.GetExponent(d);
             return FLOAT_MANTISSA_BITS - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
         }
     }
+    public static int DOUBLE_MIN_EXPONENT = -1022;
 
     /// <summary>
     /// Scale max scores in an unsigned integer to avoid overflows (only the lower 32 bits of the long
@@ -70,7 +70,7 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     internal static long ScaleMaxScore(float maxScore, int scalingFactor)
     {
-        if (!(Float.IsNaN(maxScore) == false))
+        if (!(float.IsNaN(maxScore) == false))
             Debug.Fail("Float.IsNaN(maxScore)==false");
         if (!(maxScore >= 0))
             Debug.Fail("maxScore>=0");
@@ -94,7 +94,7 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private static long ScaleMinScore(float minScore, int scalingFactor)
     {
-        if (!(Float.IsFinite(minScore)))
+        if (!(float.IsFinite(minScore)))
             Debug.Fail("Float.IsFinite(minScore)");
         if (!(minScore >= 0))
             Debug.Fail("minScore>=0");

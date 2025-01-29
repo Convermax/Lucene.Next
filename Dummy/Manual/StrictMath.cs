@@ -24,12 +24,12 @@ public class StrictMath
 
     public static double Cos(double angle)
     {
-        throw new NotImplementedException();
+        return Math.Cos(angle);
     }
 
     public static int Max(int aY, int bY)
     {
-        throw new NotImplementedException();
+        return Math.Max(aY, bY);
     }
 
     public static float Max(float aX, float bX)
@@ -43,7 +43,7 @@ public class StrictMath
 
     public static int Min(int aY, int bY)
     {
-        throw new NotImplementedException();
+        return Math.Min(aY, bY);
     }
     public static float Min(float aY, float bY)
     {
@@ -58,7 +58,7 @@ public class StrictMath
 
     public static double Sin(double angle)
     {
-        throw new NotImplementedException();
+        return Math.Sin(angle);
     }
 
     public static double Sqrt(double oneMinusXSqInv)

@@ -90,7 +90,7 @@ public class TestFieldType : LuceneTestCase
     {
         if (clazz.IsEnum)
         {
-            return RandomPicks.RandomFrom(Random(), Enum.GetValues(clazz).Cast<object>());
+            return RandomPicks.RandomFrom(Random(), Enum.GetValues(clazz).Cast<object>().ToArray());
         }
         else if (clazz == typeof(bool))
         {
