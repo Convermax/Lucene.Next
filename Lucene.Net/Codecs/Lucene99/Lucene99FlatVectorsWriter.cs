@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter

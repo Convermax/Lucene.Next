@@ -102,7 +102,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <exception cref = "AlreadySetException">if this config is already attached to a writer.</exception>
     internal Lucene.Index.IndexWriterConfig SetIndexWriter(Lucene.Index.IndexWriter writer)
     {
-        if (this.writer.Get() != null)
+        if (this.writer.TryGet(out IndexWriter? dummy) != null)
         {
             throw new InvalidOperationException("do not share IndexWriterConfig instances across IndexWriters");
         }
@@ -516,7 +516,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder(base.ToString());
-        sb.Append("writer=").Append(writer.Get()).Append("\n");
+        sb.Append("writer=").Append(writer.TryGet(out IndexWriter? dummy)).Append("\n");
         return sb.ToString();
     }
 

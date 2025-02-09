@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class Sorter: IComparer<int>
+public abstract class Sorter
 {
     internal static readonly int BINARY_SORT_THRESHOLD = 20;
     /// <summary>
@@ -367,10 +367,5 @@ public abstract class Sorter: IComparer<int>
     internal static int HeapChild(int from, int i)
     {
         return ((i - from) << 1) + 1 + from;
-    }
-
-    int IComparer<int>.Compare(int x, int y)
-    {
-        return Compare(x, y);
     }
 }

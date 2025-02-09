@@ -609,6 +609,7 @@ public class PhraseQuery : Query
             this.scoreMode = scoreMode;
             this.pclass = pclass;
             this.boost = boost;
+            this.Init();
         }
     }
 

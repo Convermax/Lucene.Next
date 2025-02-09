@@ -41,7 +41,11 @@ namespace System.Collections.Generic
 
         public void CopyTo(TK[] array, int arrayIndex)
         {
-            throw new NotImplementedException();
+            var len = Math.Min(array.Length - arrayIndex,last - start);
+            for (var i = 0; i < len; i++)
+            {
+                array[arrayIndex+i] = list[i+start];
+            }
         }
 
         public IEnumerator<TK> GetEnumerator()

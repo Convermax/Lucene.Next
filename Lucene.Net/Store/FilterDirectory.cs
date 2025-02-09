@@ -113,7 +113,7 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         return GetType().GetSimpleName() + "(" + @in.ToString() + ")";
     }
 
-    public override HashSet<string> GetPendingDeletions()
+    public override ISet<string> GetPendingDeletions()
     {
         return @in.GetPendingDeletions();
     }

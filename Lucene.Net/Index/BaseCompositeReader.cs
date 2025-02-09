@@ -37,7 +37,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
     /// List view solely for {@link #getSequentialSubReaders()}, for effectiveness the array is used
     /// internally.
     /// </summary>
-    private readonly List<IndexReader> subReadersList;
+    private readonly List<R> subReadersList;
     /// <summary>
     /// Constructs a {@code BaseCompositeReader} on the given subReaders.
     /// </summary>
@@ -56,7 +56,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
         this.subReaders = subReaders;
         this.subReadersSorter = subReadersSorter;
-        this.subReadersList = Collections.UnmodifiableList(DummyArrays.AsList<IndexReader>(subReaders));
+        this.subReadersList = Collections.UnmodifiableList(DummyArrays.AsList<R>(subReaders));
         // build starts array
         starts = new int[subReaders.Length + 1];
         long maxDoc = 0;
@@ -324,7 +324,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         return this.starts[readerIndex];
     }
 
-    internal override IReadOnlyList<IndexReader> GetSequentialSubReaders()
+    internal override IReadOnlyList<R> GetSequentialSubReaders()
     {
         return subReadersList;
     }

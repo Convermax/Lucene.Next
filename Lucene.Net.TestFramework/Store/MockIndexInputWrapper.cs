@@ -288,14 +288,14 @@ public class MockIndexInputWrapper : FilterIndexInput
         base.SkipBytes(numBytes);
     }
 
-    public override Dictionary<string, string> ReadMapOfStrings()
+    public override IDictionary<string, string> ReadMapOfStrings()
     {
         EnsureOpen();
         EnsureAccessible();
         return @in.ReadMapOfStrings();
     }
 
-    public override HashSet<string> ReadSetOfStrings()
+    public override ISet<string> ReadSetOfStrings()
     {
         EnsureOpen();
         EnsureAccessible();

@@ -1477,7 +1477,7 @@ public class TestIndexWriter : LuceneTestCase
             StringBuilder b = new StringBuilder();
             char[] buffer = new char[1024];
             int n;
-            while ((n = input.Read(buffer)) != -1)
+            while ((n = input.Read(buffer)) != 0)
             {
                 b.Append(buffer, 0, n);
             }

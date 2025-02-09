@@ -38,7 +38,7 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
         return WrapSpec(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         return WrapSpec(@in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext));
     }

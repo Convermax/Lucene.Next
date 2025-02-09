@@ -3,6 +3,7 @@ using J2N.Numerics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -10,13 +11,13 @@ namespace J2N;
 
 public static class J2NUtils
 {
-    public static FloatBuffer AsFloatBuffer(this ByteBuffer buffer)
+    public static SingleBuffer AsFloatBuffer(this ByteBuffer buffer)
     {
-        throw new NotImplementedException();
+        return buffer.AsSingleBuffer();
     }
     public static LongBuffer AsLongBuffer(this ByteBuffer buffer)
     {
-        throw new NotImplementedException();
+        return new LongBuffer(buffer.AsInt64Buffer());
     }
     public static IntBuffer AsIntBuffer(this ByteBuffer buffer)
     {
@@ -24,7 +25,7 @@ public static class J2NUtils
     }
     public static ByteBuffer PutFloat(this ByteBuffer buffer, float val)
     {
-        throw new NotImplementedException();
+        return buffer.PutSingle(val);
     }
     public static float GetFloat(this ByteBuffer buffer, int val)
     {
@@ -46,7 +47,7 @@ public static class J2NUtils
     }
     public static int IntValue(this Number number)
     {
-        throw new NotImplementedException();
+        return number.ToInt32();
     }
 
     public static short GetShort(this ByteBuffer buf, int pos)
@@ -55,11 +56,11 @@ public static class J2NUtils
     }
     public static int GetInt(this ByteBuffer buf, int pos)
     {
-        throw new NotImplementedException();
+        return buf.GetInt32(pos);
     }
     public static void PutInt(this ByteBuffer buf, int val)
     {
-        throw new NotImplementedException();
+        buf.PutInt32(val);
     }
     public static void PutLong(this ByteBuffer buf, long val)
     {
@@ -71,19 +72,19 @@ public static class J2NUtils
     }
     public static short GetShort(this ByteBuffer buf)
     {
-        throw new NotImplementedException();
+        return buf.GetInt16();
     }
     public static int GetInt(this ByteBuffer buf)
     {
-        throw new NotImplementedException();
+        return buf.GetInt32();
     }
     public static long GetLong(this ByteBuffer buf, int pos)
     {
-        throw new NotImplementedException();
+        return buf.GetInt64(pos);
     }
     public static long GetLong(this ByteBuffer buf)
     {
-        throw new NotImplementedException();
+        return buf.GetInt64();
     }
 
 

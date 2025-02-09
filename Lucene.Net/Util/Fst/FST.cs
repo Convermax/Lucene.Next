@@ -22,11 +22,16 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Util.Fst.FST;
 
 namespace Lucene.Util.Fst;
-public sealed class FST<T> : Accountable
+public sealed partial class FST<T> : FST, Accountable
+    where T: class
 {
     internal readonly FSTMetadata<T> metadata;
+}
+public partial class FST
+{
     /// <summary>
     /// Specifies allowed range of each int input label for this FST.
     /// </summary>
@@ -36,8 +41,14 @@ public sealed class FST<T> : Accountable
         BYTE2,
         BYTE4
     }
-
+    
+}
+public sealed partial class FST<T> : FST, Accountable
+{
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST<T>));
+}
+public partial class FST
+{
     internal const int BIT_FINAL_ARC = 1 << 0;
     internal const int BIT_LAST_ARC = 1 << 1;
     internal const int BIT_TARGET_NEXT = 1 << 2;
@@ -66,12 +77,12 @@ public sealed class FST<T> : Accountable
     /// </summary>
     internal const byte ARCS_FOR_CONTINUOUS = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
     // Increment version to change it
-    private const string FILE_FORMAT_NAME = "FST";
+    protected const string FILE_FORMAT_NAME = "FST";
     /// <summary>
     /// First supported version, this is the version that was used when releasing Lucene 7.0.
     /// </summary>
     public const int VERSION_START = 6;
-    private const int VERSION_LITTLE_ENDIAN = 8;
+    protected const int VERSION_LITTLE_ENDIAN = 8;
     /// <summary>
     /// Version that started storing continuous arcs.
     /// </summary>
@@ -94,15 +105,23 @@ public sealed class FST<T> : Accountable
     /// If arc has this label then that arc is final/accepted
     /// </summary>
     public const int END_LABEL = -1;
+
+}
+public sealed partial class FST<T> : FST, Accountable
+{
     /// <summary>
     /// The reader of the FST, used to read bytes from the underlying FST storage
     /// </summary>
     private readonly FSTReader fstReader;
     public readonly Outputs<T> outputs;
+}
+public partial class FST
+{
     /// <summary>
     /// Represents a single arc.
     /// </summary>
     public sealed class Arc<T>
+        where T : class
     {
         internal int label;
         internal T output;
@@ -322,6 +341,7 @@ public sealed class FST<T> : Accountable
             /// See {@link BitTableUtil#isBitSet(int, FST.BytesReader)}.
             /// </summary>
             internal static bool IsBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
+                where T : class
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -334,6 +354,7 @@ public sealed class FST<T> : Accountable
             /// number of arcs of a direct addressing node.
             /// </summary>
             internal static int CountBits<T>(Arc<T> arc, FST.BytesReader @in)
+                where T : class
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -345,6 +366,7 @@ public sealed class FST<T> : Accountable
             /// See {@link BitTableUtil#countBitsUpTo(int, FST.BytesReader)}.
             /// </summary>
             internal static int CountBitsUpTo<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
+                where T : class
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -356,6 +378,7 @@ public sealed class FST<T> : Accountable
             /// See {@link BitTableUtil#nextBitSet(int, int, FST.BytesReader)}.
             /// </summary>
             internal static int NextBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
+                where T : class
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -367,6 +390,7 @@ public sealed class FST<T> : Accountable
             /// See {@link BitTableUtil#previousBitSet(int, FST.BytesReader)}.
             /// </summary>
             internal static int PreviousBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
+                where T : class
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -378,6 +402,7 @@ public sealed class FST<T> : Accountable
             /// Asserts the bit-table of the provided {@link Arc} is valid.
             /// </summary>
             internal static bool AssertIsValid<T>(Arc<T> arc, FST.BytesReader @in)
+                where T : class
             {
                 if (!(arc.BytesPerArc() > 0))
                     Debug.Fail("arc.BytesPerArc()>0");
@@ -397,7 +422,7 @@ public sealed class FST<T> : Accountable
         }
     }
 
-    private static bool Flag(int flags, int bit)
+    internal static bool Flag(int flags, int bit)
     {
         return (flags & bit) != 0;
     }
@@ -423,13 +448,17 @@ public sealed class FST<T> : Accountable
         this.fstReader = fstReader;
     }
 
+}
+public partial class FST
+{
     /// <summary>
     /// Create a FST from a {@link FSTReader}. Return null if the metadata is null.
     /// </summary>
     /// <param name = "fstMetadata">the metadata</param>
     /// <param name = "fstReader">the FSTReader</param>
     /// <returns>the FST</returns>
-    public static FST<T> FromFSTReader<T>(FST<T>.FSTMetadata<T> fstMetadata, FSTReader fstReader)
+    public static FST<T> FromFSTReader<T>(FST.FSTMetadata<T> fstMetadata, FSTReader fstReader)
+        where T : class
     {
         // FSTMetadata could be null if there is no node accepted by the FST
         if (fstMetadata == null)
@@ -449,6 +478,7 @@ public sealed class FST<T> : Accountable
     /// <param name = "<T>">the output type</param>
     /// <exception cref = "IOException">if exception occurred during parsing</exception>
     public static FSTMetadata<T> ReadMetadata<T>(Lucene.Store.DataInput metaIn, Outputs<T> outputs)
+         where T : class
     {
         // NOTE: only reads formats VERSION_START up to VERSION_CURRENT; we don't have
         // back-compat promise for FSTs (they are experimental), but we are sometimes able to offer it
@@ -491,6 +521,10 @@ public sealed class FST<T> : Accountable
         long numBytes = metaIn.ReadVLong();
         return new FSTMetadata<T>(inputType, outputs, emptyOutput, startNode, version, numBytes);
     }
+
+}
+public sealed partial class FST<T> : FST, Accountable
+{
 
     public long RamBytesUsed()
     {
@@ -544,6 +578,7 @@ public sealed class FST<T> : Accountable
     /// Reads an automaton from a file.
     /// </summary>
     public static FST<T> Read<T>(System.IO.DirectoryInfo path, Outputs<T> outputs)
+        where T : class
     {
         using (System.IO.Stream @is = Files.NewInputStream(path))
         {
@@ -583,10 +618,14 @@ public sealed class FST<T> : Accountable
         return v;
     }
 
+}
+public partial class FST
+{
     /// <summary>
     /// returns true if the node at this address has any outgoing arcs
     /// </summary>
     public static bool TargetHasArcs<T>(Arc<T> arc)
+        where T : class
     {
         return arc.Target() > 0;
     }
@@ -602,6 +641,9 @@ public sealed class FST<T> : Accountable
         return (labelRange + 7) >> 3;
     }
 
+}
+public sealed partial class FST<T> : FST, Accountable
+{
     /// <summary>
     /// Reads the presence bits of a direct-addressing node. Actually we don't read them here, we just
     /// keep the pointer to the bit-table start and we skip them.
@@ -626,7 +668,7 @@ public sealed class FST<T> : Accountable
         {
             arc.flags = BIT_FINAL_ARC | BIT_LAST_ARC;
             arc.nextFinalOutput = metadata.emptyOutput;
-            if (!Object.Equals( metadata.emptyOutput, NO_OUTPUT))
+            if (metadata.emptyOutput != NO_OUTPUT)
             {
                 arc.flags = (byte)((arc.Flags() | BIT_ARC_HAS_FINAL_OUTPUT));
             }
@@ -1120,12 +1162,13 @@ public sealed class FST<T> : Accountable
     }
 
     internal static Arc<T> ReadEndArc<T>(Arc<T> follow, Arc<T> arc)
+        where T : class
     {
         if (follow.IsFinal())
         {
             if (follow.Target() <= 0)
             {
-                arc.flags = FST<T>.BIT_LAST_ARC;
+                arc.flags = FST.BIT_LAST_ARC;
             }
             else
             {
@@ -1135,7 +1178,7 @@ public sealed class FST<T> : Accountable
             }
 
             arc.output = follow.NextFinalOutput();
-            arc.label = FST<T>.END_LABEL;
+            arc.label = FST.END_LABEL;
             return arc;
         }
         else
@@ -1337,6 +1380,9 @@ public sealed class FST<T> : Accountable
         return fstReader.GetReverseBytesReader();
     }
 
+}
+public partial class FST
+{
     /// <summary>
     /// Reads bytes stored in an FST.
     /// </summary>
@@ -1363,7 +1409,7 @@ public sealed class FST<T> : Accountable
         internal readonly int version;
         // if non-null, this FST accepts the empty string and
         // produces this output
-        internal T emptyOutput;
+        internal T? emptyOutput;
         internal long startNode;
         internal long numBytes;
         public FSTMetadata(INPUT_TYPE inputType, Outputs<T> outputs, T emptyOutput, long startNode, int version, long numBytes)
@@ -1451,13 +1497,5 @@ public sealed class FST<T> : Accountable
             metaOut.WriteVLong(startNode);
             metaOut.WriteVLong(numBytes);
         }
-    }
-}
-
-public sealed class FST
-{
-    public abstract class BytesReader: FST<object>.BytesReader
-    {
-
     }
 }

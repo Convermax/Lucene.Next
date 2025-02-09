@@ -905,12 +905,12 @@ public class BKDReader : PointValues
         private int ReadCompressedDim(IndexInput @in)
         {
             int compressedDim = @in.ReadByte();
-            if (compressedDim < -2 || compressedDim >= config.numDims || (version < BKDWriter.VERSION_LOW_CARDINALITY_LEAVES && compressedDim == -2))
+            if ((((sbyte)compressedDim) < -2) || ((sbyte)compressedDim) >= config.numDims || (version < BKDWriter.VERSION_LOW_CARDINALITY_LEAVES && ((sbyte)compressedDim) == -2))
             {
                 throw new Lucene.Index.CorruptIndexException("Got compressedDim=" + compressedDim, @in);
             }
 
-            return compressedDim;
+            return (sbyte)compressedDim;
         }
 
         private void ReadCommonPrefixes(int[] commonPrefixLengths, byte[] scratchPackedValue, IndexInput @in)

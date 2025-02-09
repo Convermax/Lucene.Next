@@ -28,7 +28,7 @@ public class LongComparator : NumericComparator<long>
     private readonly long[] values;
     protected long topValue;
     protected long bottom;
-    public LongComparator(int numHits, string field, long missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue : 0L, reverse, pruning, sizeof(long))
+    public LongComparator(int numHits, string field, long? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0L, reverse, pruning, sizeof(long))
     {
         values = new long[numHits];
     }
@@ -61,7 +61,7 @@ public class LongComparator : NumericComparator<long>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new LongLeafComparator(context);
+        return new LongLeafComparator(context, this);
     }
 
     /// <summary>
@@ -69,8 +69,9 @@ public class LongComparator : NumericComparator<long>
     /// </summary>
     public class LongLeafComparator : NumericLeafComparator
     {
-        public LongLeafComparator(LeafReaderContext context) : base(context)
+        public LongLeafComparator(LeafReaderContext context, LongComparator pclass) : base(context, pclass)
         {
+            this.pclass = pclass;
         }
 
         private long GetValueForDoc(int doc)

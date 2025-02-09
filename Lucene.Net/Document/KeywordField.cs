@@ -68,7 +68,7 @@ public class KeywordField : Lucene.Document.Field
     /// <param name = "value">the BytesRef value</param>
     /// <param name = "stored">whether to store the field</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, string value, Lucene.Document.Field.Store stored) : base(name,CharBuffer.Wrap(value), stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, string value, Lucene.Document.Field.Store stored) : base(name,value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = new BytesRef(value);
         if (stored == Store.YES)

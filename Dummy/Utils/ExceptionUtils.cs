@@ -21,16 +21,30 @@ public static class ExceptionUtils
     {
         if (suppressed is NotImplementedException)
             throw new Exception("Suppessed",suppressed);
-        throw new NotImplementedException();
+        if(ex.Data["lucene"] is List<Exception> list)
+        {
+            list.Add(suppressed);
+        }
+        else
+        {
+            ex.Data["lucene"] = new List<Exception> { suppressed };
+        }
     }
     public static Exception[] GetSuppressed(this Exception ex)
     {
-        throw new NotImplementedException();
+        if (ex.Data["lucene"] is List<Exception> list)
+        {
+            return list.ToArray();
+        }
+        else
+        {
+            return new Exception[0];
+        }
     }
     public static void PrintStackTrace<T>(this T ex, TextWriter stream)
         where T: Exception
     {
-        throw new NotImplementedException();
+        stream.WriteLine(ex.ToString());
     }
     public static void PrintStackTrace<T>(this T ex)
         where T : Exception

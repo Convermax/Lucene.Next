@@ -345,7 +345,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private void HandleDVUpdates(FieldInfos infos, Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, HashSet<string>> fieldFiles, long maxDelGen, InfoStream infoStream)
+    private void HandleDVUpdates(FieldInfos infos, Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, ISet<string>> fieldFiles, long maxDelGen, InfoStream infoStream)
     {
         lock (this)
         {

@@ -61,7 +61,7 @@ internal sealed class BulkOperationPacked1 : BulkOperationPacked
             long block = blocks[blocksOffset++];
             for (int shift = 63; shift >= 0; shift -= 1)
             {
-                values[valuesOffset++] = (block >>> shift) & 1;
+                values[valuesOffset++] = (block >>> shift) & 1L;
             }
         }
     }
@@ -71,14 +71,14 @@ internal sealed class BulkOperationPacked1 : BulkOperationPacked
         for (int j = 0; j < iterations; ++j)
         {
             byte block = blocks[blocksOffset++];
-            values[valuesOffset++] = (block >>> 7) & 1;
-            values[valuesOffset++] = (block >>> 6) & 1;
-            values[valuesOffset++] = (block >>> 5) & 1;
-            values[valuesOffset++] = (block >>> 4) & 1;
-            values[valuesOffset++] = (block >>> 3) & 1;
-            values[valuesOffset++] = (block >>> 2) & 1;
-            values[valuesOffset++] = (block >>> 1) & 1;
-            values[valuesOffset++] = block & 1;
+            values[valuesOffset++] = (block >>> 7) & 1L;
+            values[valuesOffset++] = (block >>> 6) & 1L;
+            values[valuesOffset++] = (block >>> 5) & 1L;
+            values[valuesOffset++] = (block >>> 4) & 1L;
+            values[valuesOffset++] = (block >>> 3) & 1L;
+            values[valuesOffset++] = (block >>> 2) & 1L;
+            values[valuesOffset++] = (block >>> 1) & 1L;
+            values[valuesOffset++] = block & 1L;
         }
     }
 }

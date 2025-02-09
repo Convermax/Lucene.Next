@@ -252,7 +252,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
                 }
             }
 
-            Dictionary<string, string> attributes = si.GetAttributes();
+            IDictionary<string, string> attributes = si.GetAttributes();
             SimpleTextUtil.Write(output, SI_NUM_ATT);
             SimpleTextUtil.Write(output, Convert.ToString(attributes.Count), scratch);
             SimpleTextUtil.WriteNewline(output);
@@ -266,7 +266,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
                 SimpleTextUtil.WriteNewline(output);
             }
 
-            HashSet<string> files = si.Files();
+            ISet<string> files = si.Files();
             int numFiles = files == null ? 0 : files.Count;
             SimpleTextUtil.Write(output, SI_NUM_FILES);
             SimpleTextUtil.Write(output, Convert.ToString(numFiles), scratch);

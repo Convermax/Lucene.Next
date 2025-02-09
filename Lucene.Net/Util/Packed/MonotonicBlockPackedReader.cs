@@ -163,7 +163,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
     public override string ToString()
     {
         long avgBPV = subReaders.Length == 0 ? 0 : sumBPV / subReaders.Length;
-        return GetType().GetSimpleName() + "(blocksize=" + (1 << blockShift) + ",size=" + valueCount + ",avgBPV=" + avgBPV + ")";
+        return GetType().GetSimpleName() + "(blocksize=" + (1L << blockShift) + ",size=" + valueCount + ",avgBPV=" + avgBPV + ")";
     }
 
     public long this[long index]

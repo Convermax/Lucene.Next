@@ -242,7 +242,7 @@ public abstract class DataInput : ICloneable
     /// DataOutput#writeMapOfStrings(Map)}.
     /// </summary>
     /// <returns>An immutable map containing the written contents.</returns>
-    public virtual Dictionary<string, string> ReadMapOfStrings()
+    public virtual IDictionary<string, string> ReadMapOfStrings()
     {
         int count = ReadVInt();
         if (count == 0)
@@ -269,7 +269,7 @@ public abstract class DataInput : ICloneable
     /// Reads a Set&lt;String&gt; previously written with {@link DataOutput#writeSetOfStrings(Set)}.
     /// </summary>
     /// <returns>An immutable set containing the written contents.</returns>
-    public virtual HashSet<string> ReadSetOfStrings()
+    public virtual ISet<string> ReadSetOfStrings()
     {
         int count = ReadVInt();
         if (count == 0)

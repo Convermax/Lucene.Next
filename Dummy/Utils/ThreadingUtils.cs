@@ -88,7 +88,7 @@ public static class ThreadingUtils
     }
     public static void Acquire(this Semaphore sem)
     {
-        throw new NotImplementedException();
+        sem.WaitOne();
     }
 
 
@@ -109,7 +109,7 @@ public static class ThreadingUtils
     }
     public static void SetLength(this StringBuilder writer, int length)
     {
-        throw new NotImplementedException();
+        writer.Length = length;
     }
     public static void Set<T>(this ThreadLocal<T> th, T val)
     {

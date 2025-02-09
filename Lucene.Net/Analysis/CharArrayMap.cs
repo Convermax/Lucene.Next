@@ -405,7 +405,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     // helper for CharArraySet to not produce endless recursion
-    internal HashSet<object> OriginalKeySet()
+    internal Dictionary<object, V>.KeyCollection OriginalKeySet()
     {
         return base.KeySet();
     }

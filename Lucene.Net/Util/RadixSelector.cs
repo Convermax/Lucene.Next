@@ -267,7 +267,6 @@ public abstract class RadixSelector : Selector
     {
         int[] commonPrefix = this.commonPrefix;
         int i;
-        outer:
             for (i = from + 1; i < to; ++i)
             {
                 for (int j = 0; j < commonPrefixLength; ++j)
@@ -281,13 +280,14 @@ public abstract class RadixSelector : Selector
                             // we have no common prefix
                             histogram[commonPrefix[0] + 1] = i - from;
                             histogram[b + 1] = 1;
-                            break;
+                            goto outer;
                         }
 
                         break;
                     }
                 }
             }
+    outer:
 
         return ComputeCommonPrefixLengthAndBuildHistogramPart2(from, to, k, histogram, commonPrefixLength, i);
     }

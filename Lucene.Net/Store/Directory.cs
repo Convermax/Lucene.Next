@@ -164,7 +164,7 @@ public abstract class Directory : IDisposable
     /// Returns a set of files currently pending deletion in this directory.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public abstract HashSet<string> GetPendingDeletions();
+    public abstract ISet<string> GetPendingDeletions();
     /// <summary>
     /// Creates a file name for a temporary file. The name will start with {@code prefix}, end with
     /// {@code suffix} and have a reserved file extension {@code .tmp}.

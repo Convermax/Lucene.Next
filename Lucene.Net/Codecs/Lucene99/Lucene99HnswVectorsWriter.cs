@@ -97,7 +97,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         flatVectorWriter.Flush(maxDoc, sortMap);
-        foreach (FieldWriter<object> field in fields)
+        foreach (FieldWriter field in fields)
         {
             if (sortMap == null)
             {
@@ -139,7 +139,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     public override long RamBytesUsed()
     {
         long total = SHALLOW_RAM_BYTES_USED;
-        foreach (FieldWriter<object> field in fields)
+        foreach (FieldWriter field in fields)
         {
             // the field tracks the delegate field usage
             total += field.RamBytesUsed();
@@ -148,7 +148,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         return total;
     }
 
-    private void WriteField(FieldWriter<object> fieldData)
+    private void WriteField(FieldWriter fieldData)
     {
         // write graph
         long vectorIndexOffset = vectorIndex.GetFilePointer();
@@ -158,7 +158,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         WriteMeta(fieldData.fieldInfo, vectorIndexOffset, vectorIndexLength, fieldData.GetDocsWithFieldSet().Cardinality(), graph, graphLevelNodeOffsets);
     }
 
-    private void WriteSortingField(FieldWriter<object> fieldData, Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteSortingField(FieldWriter fieldData, Lucene.Index.Sorter.DocMap sortMap)
     {
         int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // new ord to old ord
         int[] oldOrdMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // old ord to new ord
@@ -688,7 +688,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             throw new NotSupportedException();
         }
 
-        internal virtual OnHeapHnswGraph GetGraph()
+        public virtual OnHeapHnswGraph GetGraph()
         {
             if (!(flatFieldVectorsWriter.IsFinished()))
                 Debug.Fail("flatFieldVectorsWriter.IsFinished()");
@@ -717,6 +717,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     private interface FieldWriter: KnnFieldVectorsWriter
     {
-
+        FieldInfo fieldInfo { get; }
+        long RamBytesUsed();
+        OnHeapHnswGraph GetGraph();
+        DocsWithFieldSet GetDocsWithFieldSet();
     }
 }

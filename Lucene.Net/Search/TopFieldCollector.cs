@@ -31,8 +31,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         internal readonly int reverseMul;
         internal Scorable scorer;
         internal bool collectedAllCompetitiveHits = false;
-        internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context)
+        internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, TopFieldCollector pclass)
         {
+            this.pclass = pclass;
             // as all segments are sorted in the same way, enough to check only the 1st segment for
             // indexSort
             if (this.pclass.searchSortPartOfIndexSort == null)
@@ -238,7 +239,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             private readonly Lucene.Search.Sort sort;
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context, pclass)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -331,7 +332,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context, pclass)
             {
                 this.queue = queue;
                 this.sort = sort;

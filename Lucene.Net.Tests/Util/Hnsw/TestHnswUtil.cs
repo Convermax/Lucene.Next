@@ -497,12 +497,12 @@ public class TestHnswUtil : LuceneTestCase
         {
             internal int cur = -1;
             internal int curCount = 0;
-            public bool HasNext()
+            public override bool HasNext()
             {
                 return curCount < finalCount;
             }
 
-            public int NextInt()
+            public override int NextInt()
             {
                 while (curCount < finalCount)
                 {

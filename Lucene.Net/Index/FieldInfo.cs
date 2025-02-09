@@ -39,7 +39,7 @@ public sealed class FieldInfo
     private readonly IndexOptions indexOptions;
     // whether this field stores payloads together with term positions
     private bool storePayloads;
-    private Dictionary<string, string> attributes;
+    private IDictionary<string, string> attributes;
     private long dvGen;
     /// <summary>
     /// If both of these are positive it means this field indexed points (see {@link
@@ -59,7 +59,7 @@ public sealed class FieldInfo
     /// Sole constructor.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public FieldInfo(string name, int number, bool storeTermVector, bool omitNorms, bool storePayloads, IndexOptions indexOptions, DocValuesType docValues, DocValuesSkipIndexType docValuesSkipIndex, long dvGen, Dictionary<string, string> attributes, int pointDimensionCount, int pointIndexDimensionCount, int pointNumBytes, int vectorDimension, VectorEncoding vectorEncoding, VectorSimilarityFunction vectorSimilarityFunction, bool softDeletesField, bool isParentField)
+    public FieldInfo(string name, int number, bool storeTermVector, bool omitNorms, bool storePayloads, IndexOptions indexOptions, DocValuesType docValues, DocValuesSkipIndexType docValuesSkipIndex, long dvGen, IDictionary<string, string> attributes, int pointDimensionCount, int pointIndexDimensionCount, int pointNumBytes, int vectorDimension, VectorEncoding vectorEncoding, VectorSimilarityFunction vectorSimilarityFunction, bool softDeletesField, bool isParentField)
     {
         this.name = Objects.RequireNonNull(name);
         this.number = number;
@@ -601,7 +601,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Returns internal codec attributes map.
     /// </summary>
-    public Dictionary<string, string> Attributes()
+    public IDictionary<string, string> Attributes()
     {
         lock (this)
         {

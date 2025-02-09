@@ -92,9 +92,9 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 
         bool isCompoundFile = input.ReadByte() == SegmentInfo.YES;
         bool hasBlocks = input.ReadByte() == SegmentInfo.YES;
-        Dictionary<string, string> diagnostics = input.ReadMapOfStrings();
-        HashSet<string> files = input.ReadSetOfStrings();
-        Dictionary<string, string> attributes = input.ReadMapOfStrings();
+        IDictionary<string, string> diagnostics = input.ReadMapOfStrings();
+        ISet<string> files = input.ReadSetOfStrings();
+        IDictionary<string, string> attributes = input.ReadMapOfStrings();
         int numSortFields = input.ReadVInt();
         Sort indexSort;
         if (numSortFields > 0)
@@ -167,7 +167,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         output.WriteByte((byte)((si.GetUseCompoundFile() ? SegmentInfo.YES : SegmentInfo.NO)));
         output.WriteByte((byte)((si.GetHasBlocks() ? SegmentInfo.YES : SegmentInfo.NO)));
         output.WriteMapOfStrings(si.GetDiagnostics());
-        HashSet<string> files = si.Files();
+        ISet<string> files = si.Files();
         foreach (string file in files)
         {
             if (!IndexFileNames.ParseSegmentName(file).Equals(si.name))

@@ -1,18 +1,24 @@
 namespace System;
 public class FileLock : IDisposable
 {
+    private Action value;
+
+    public FileLock(Action value)
+    {
+        this.value = value;
+    }
+
     public void Dispose()
     {
-        throw new NotImplementedException();
     }
 
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return true;
     }
 
     public void Release()
     {
-        throw new NotImplementedException();
+        value();
     }
 }

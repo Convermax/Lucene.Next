@@ -2,17 +2,24 @@
 namespace System;
 public class AbstractMap<T1, T2> :Dictionary<T1,T2>
 {
-    public HashSet<T1> KeySet()
+    public Dictionary<T1,T2>.KeyCollection KeySet()
     {
-        throw new NotImplementedException();
+        return Keys;
     }
 
     public void PutAll(IEnumerable<KeyValuePair<T1, T2>> c)
     {
-        throw new NotImplementedException();
+        foreach (var kv in c)
+        {
+            this[kv.Key] = kv.Value;
+        }
     }
     public void PutAll<TK>(IEnumerable<KeyValuePair<TK, T2>> c)
+        where TK: T1
     {
-        throw new NotImplementedException();
+        foreach(var kv in c)
+        {
+            this[(T1)kv.Key]= kv.Value;
+        }
     }
 }

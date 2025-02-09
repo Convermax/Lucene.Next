@@ -19,7 +19,7 @@ public class StrictMath
 
     public static double Asin(double x)
     {
-        throw new NotImplementedException();
+        return Math.Asin(x);
     }
 
     public static double Cos(double angle)
@@ -63,11 +63,11 @@ public class StrictMath
 
     public static double Sqrt(double oneMinusXSqInv)
     {
-        throw new NotImplementedException();
+        return Math.Sqrt(oneMinusXSqInv);
     }
 
     public static double ToRadians(double angle)
     {
-        throw new NotImplementedException();
+        return (Math.PI / 180d) * angle;
     }
 }

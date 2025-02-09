@@ -423,7 +423,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     /// </summary>
     internal Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
     {
-        if (!(flushPending.Get() == true))
+        if (!(flushPending.TryGet(out bool? dummy) == true))
             Debug.Fail("flushPending.Get()==true");
         if (!(numDocsInRAM > 0))
             Debug.Fail("numDocsInRAM>0");
@@ -598,7 +598,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         {
             if (indexWriterConfig.GetUseCompoundFile())
             {
-                HashSet<string> originalFiles = newSegment.info.Files();
+                ISet<string> originalFiles = newSegment.info.Files();
                 // TODO: like addIndexes, we are relying on createCompoundFile to successfully cleanup...
                 IndexWriter.CreateCompoundFile(infoStream, new TrackingDirectoryWrapper(directory), newSegment.info, context, flushNotifications.DeleteUnusedFiles);
                 filesToDelete.AddAll(originalFiles);
@@ -685,7 +685,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     /// </summary>
     internal bool IsFlushPending()
     {
-        return flushPending.Get() == true;
+        return flushPending.TryGet(out bool? dummy) == true;
     }
 
     internal bool IsQueueAdvanced()
@@ -781,7 +781,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     /// </summary>
     internal bool HasFlushed()
     {
-        return hasFlushed.Get() == true;
+        return hasFlushed.TryGet(out bool? dummy) == true;
     }
 
     public override void Dispose()

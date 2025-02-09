@@ -53,7 +53,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
 
     internal class Builder : DeltaPackedLongValues.Builder
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Search.BooleanQuery.Builder));
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal float[] averages;
         internal Builder(int pageSize, float acceptableOverheadRatio) : base(pageSize, acceptableOverheadRatio)
         {

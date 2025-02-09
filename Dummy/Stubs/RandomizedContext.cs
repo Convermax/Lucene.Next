@@ -1,4 +1,7 @@
 
+using System.Diagnostics;
+using Xunit.v3;
+
 namespace System;
 public class RandomizedContext
 {
@@ -39,9 +42,15 @@ public class RandomizedContext
         return Convert.ToString(seed);
     }
 
+    private readonly int WORKAROUND_RUNNER_CALL_DEPTH = 7;
     public Type GetTargetClass()
     {
-        return typeof(Type);
+        var stackTrace = new StackTrace();
+        var types = stackTrace.GetFrames().Select(t => t.GetMethod()?.DeclaringType).ToArray();
+        var frameIndex = types.Index().First(t=>t.Item == typeof(XunitTestRunnerBase<,>)).Index;
+        var testFramIndex = frameIndex - WORKAROUND_RUNNER_CALL_DEPTH;
+        var testType = types[testFramIndex];
+        return testType;
     }
 
 

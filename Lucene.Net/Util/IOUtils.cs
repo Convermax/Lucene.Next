@@ -486,12 +486,12 @@ public sealed class IOUtils
             this.unremoved = unremoved;
         }
 
-        public FileVisitResult PreVisitDirectory(System.IO.DirectoryInfo dir, BasicFileAttributes attrs)
+        public override FileVisitResult PreVisitDirectory(System.IO.DirectoryInfo dir, BasicFileAttributes attrs)
         {
             return FileVisitResult.CONTINUE;
         }
 
-        public FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dir, System.IO.IOException impossible)
+        public override FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dir, System.IO.IOException impossible)
         {
             if (!(impossible == null))
                 Debug.Fail("impossible==null");
@@ -507,7 +507,7 @@ public sealed class IOUtils
             return FileVisitResult.CONTINUE;
         }
 
-        public FileVisitResult VisitFile(System.IO.DirectoryInfo file, BasicFileAttributes attrs)
+        public override FileVisitResult VisitFile(System.IO.DirectoryInfo file, BasicFileAttributes attrs)
         {
             try
             {
@@ -521,7 +521,7 @@ public sealed class IOUtils
             return FileVisitResult.CONTINUE;
         }
 
-        public FileVisitResult VisitFileFailed(System.IO.DirectoryInfo file, System.IO.IOException exc)
+        public override FileVisitResult VisitFileFailed(System.IO.DirectoryInfo file, System.IO.IOException exc)
         {
             if (exc != null)
             {
@@ -613,7 +613,7 @@ public sealed class IOUtils
                 }
 
                 // Throw original exception
-                throw e;
+                throw;
             }
         }
     }
@@ -644,6 +644,6 @@ public sealed class IOUtils
     /// </summary>
     public static void ApplyToAll<T>(IEnumerable<T> collection, IOConsumer<T> consumer)
     {
-        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map(((t) => (IDisposable)(WrapperUtils.Create(() => consumer(t))))).GetEnumerator());
+        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map(((t) => (IDisposable)(WrapperUtils.Create(() => consumer(t))))).ToArray());
     }
 }

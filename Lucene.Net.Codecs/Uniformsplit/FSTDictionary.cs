@@ -21,12 +21,13 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Uniformsplit;
 public class FSTDictionary : IndexDictionary
 {
-    protected readonly FST<long> fst;
-    protected FSTDictionary(FST<long> fst)
+    protected readonly FST<Int64> fst;
+    protected FSTDictionary(FST<Int64> fst)
     {
         this.fst = fst;
     }
@@ -69,16 +70,16 @@ public class FSTDictionary : IndexDictionary
         }
 
         PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
-        FST<long>.FSTMetadata<long> metadata = FST<long>.ReadMetadata(fstDataInput, fstOutputs);
-        FST<long> fst;
+        FST.FSTMetadata<Int64> metadata = FST.ReadMetadata(fstDataInput, fstOutputs);
+        FST<Int64> fst;
         if (isFSTOnHeap)
         {
-            fst = new FST<long>(metadata, fstDataInput);
+            fst = new FST<Int64>(metadata, fstDataInput);
         }
         else
         {
             IndexInput indexInput = (IndexInput)(fstDataInput);
-            fst = FST<long>.FromFSTReader(metadata, new OffHeapFSTStore<long>(indexInput, indexInput.GetFilePointer(), metadata));
+            fst = FST.FromFSTReader(metadata, new OffHeapFSTStore<Int64>(indexInput, indexInput.GetFilePointer(), metadata));
         }
 
         return new FSTDictionary(fst);
@@ -95,10 +96,10 @@ public class FSTDictionary : IndexDictionary
     /// </summary>
     public class BrowserClass : IndexDictionary.BrowserInterface
     {
-        protected readonly BytesRefFSTEnum<long> fstEnum;
+        protected readonly BytesRefFSTEnum<Int64> fstEnum;
         public virtual long SeekBlock(BytesRef term)
         {
-            BytesRefFSTEnum<long>.InputOutput<long> seekFloor = fstEnum.SeekFloor(term);
+            BytesRefFSTEnum<Int64>.InputOutput<Int64> seekFloor = fstEnum.SeekFloor(term);
             return seekFloor == null ? -1 : seekFloor.output;
         }
 
@@ -106,7 +107,7 @@ public class FSTDictionary : IndexDictionary
         public BrowserClass(FSTDictionary pclass)
         {
             this.pclass = pclass;
-            fstEnum = new BytesRefFSTEnum<long>(this.pclass.fst);
+            fstEnum = new BytesRefFSTEnum<Int64>(this.pclass.fst);
         }
     }
 
@@ -158,12 +159,12 @@ public class FSTDictionary : IndexDictionary
     /// <remarks>@lucene.experimental</remarks>
     public class Builder : IndexDictionary.Builder
     {
-        protected readonly FSTCompiler<long> fstCompiler;
+        protected readonly FSTCompiler<Int64> fstCompiler;
         protected readonly IntsRefBuilder scratchInts;
         public Builder()
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler<long>.Builder<long>(FST<long>.INPUT_TYPE.BYTE1, outputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
             scratchInts = new IntsRefBuilder();
         }
 
@@ -174,7 +175,7 @@ public class FSTDictionary : IndexDictionary
 
         public virtual FSTDictionary Build()
         {
-            return new FSTDictionary(FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
+            return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
         }
 
         Lucene.Codecs.Uniformsplit.IndexDictionary Lucene.Codecs.Uniformsplit.IndexDictionary.Builder.Build()

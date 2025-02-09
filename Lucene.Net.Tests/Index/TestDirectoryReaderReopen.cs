@@ -689,7 +689,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, commit);
             AssertNotNull(r2);
             AssertTrue(r2 != r);
-            Dictionary<string, string> s = commit.GetUserData();
+            IDictionary<string, string> s = commit.GetUserData();
             int v;
             if (s.Count == 0)
             {

@@ -2,24 +2,17 @@
 namespace System;
 public class FutureTask<T>: RunnableFuture<T>
 {
-    private Func<T> arg1;
-    private Runnable dummyRunnable;
-    private object value;
 
-    public FutureTask(Func<T> arg1)
+    public FutureTask(Func<T> arg1):base(arg1)
     {
-        this.arg1 = arg1;
     }
-    public FutureTask(Callable<T> arg1)
+    public FutureTask(Callable<T> arg1) : base(() => arg1())
     {
         //TODO: replace callable with Func<T>
-        this.arg1 = ()=>arg1();
     }
 
-    public FutureTask(Runnable dummyRunnable, object value)
+    public FutureTask(Runnable dummyRunnable, T value) : base(() => { dummyRunnable.Invoke(); return value; })
     {
-        this.dummyRunnable = dummyRunnable;
-        this.value = value;
     }
 
     public void Set(T value)
@@ -27,7 +20,7 @@ public class FutureTask<T>: RunnableFuture<T>
         throw new NotImplementedException();
     }
 
-    public void SetException(Exception t)
+    protected virtual void SetException(Exception t)
     {
         throw new NotImplementedException();
     }

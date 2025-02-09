@@ -58,3 +58,38 @@ internal class ListCollector<T> : Collector<List<T>, T, List<T>>
         return result;
     }
 }
+internal class HashSetCollector<T> : Collector<HashSet<T>, T, HashSet<T>>
+{
+    HashSet<T> result = new HashSet<T>();
+    public void Add(T el)
+    {
+        result.Add(el);
+    }
+
+    public HashSet<T> Done()
+    {
+        return result;
+    }
+}
+internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>>
+{
+    Dictionary<TK, TV> result = new Dictionary<TK, TV>();
+    private Func<TIn, TK> fnK;
+    private Func<TIn, TV> fnV;
+
+    public DictionaryCollector(Func<TIn, TK> fnK, Func<TIn, TV> fnV)
+    {
+        this.fnK = fnK;
+        this.fnV = fnV;
+    }
+
+    public void Add(TIn el)
+    {
+        result.Add(fnK(el), fnV(el));
+    }
+
+    public Dictionary<TK, TV> Done()
+    {
+        return result;
+    }
+}

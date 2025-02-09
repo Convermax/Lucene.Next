@@ -181,7 +181,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Returns true if the number of segments eligible for merging is less than or equal to the
     /// specified {@code maxNumSegments}.
     /// </summary>
-    protected virtual bool IsMerged(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    protected virtual bool IsMerged(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         int numSegments = infos.Count();
         int numToMerge = 0;
@@ -334,7 +334,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// useCompoundFile setting is true. This method returns multiple merges (mergeFactor at a time) so
     /// the {@link MergeScheduler} in use may make use of concurrency.
     /// </summary>
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (!(maxNumSegments > 0))
             Debug.Fail("maxNumSegments>0");
@@ -512,7 +512,7 @@ public abstract class LogMergePolicy : MergePolicy
         // of the size of each segment
         IList<SegmentInfoAndLevel> levels = new List<SegmentInfoAndLevel>(numSegments);
         float norm = (float)(Math.Log(mergeFactor));
-        HashSet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
         int totalDocCount = 0;
         for (int i = 0; i < numSegments; i++)
         {

@@ -9,6 +9,19 @@ namespace System;
 
 public class MathUtils
 {
+    //unlike Math.Abs it does not throw on edge cases
+    public static long Abs(long a)
+    {
+        if(a > 0)
+        {
+            return a;
+        }
+        else
+        {
+            return -a;
+        }
+    }
+
     public static int CeilDiv(int x, int y)
     {
         int q = x / y;
@@ -100,7 +113,7 @@ public class MathUtils
 
     public static double ToRadians(double degrees)
     {
-        return (Math.PI / 180) * degrees;
+        return (Math.PI / 180d) * degrees;
     }
 
     public static float Ulp(float dval)

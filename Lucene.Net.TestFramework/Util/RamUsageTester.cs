@@ -20,6 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Reflection;
+using System.Collections;
 
 namespace Lucene.Tests.Util;
 public sealed class RamUsageTester
@@ -135,7 +136,7 @@ public sealed class RamUsageTester
     private static long HandleOther(Accumulator accumulator, IdentityHashMap<Type, ClassCache> classCache, List<object> stack, object ob, Type obClazz)
     {
         // Ignore JDK objects we can't access or handle properly.
-        Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReaderWriterLockSlim) || (clazz is AtomicReference<object>));
+        Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReaderWriterLockSlim) || (obClazz.IsGenericType && obClazz.GetGenericTypeDefinition() == typeof(AtomicReference<>)));
         if (isIgnorable.Test(ob))
         {
             return accumulator.AccumulateObject(ob, 0, Collections.EmptyMap<FieldInfo, object>(), stack);
@@ -148,11 +149,10 @@ public sealed class RamUsageTester
         try
         {
             long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
-            Predicate<Type> isJavaModule = ((clazz) => clazz.GetName().StartsWith("java."));
+            Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System."));
             // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
             // classes:
-            ToLongFunction<object>? func = SIMPLE_TYPES.GetValueOrDefault(obClazz);
-            if (func != null)
+            if (SIMPLE_TYPES.TryGetValue(obClazz, out ToLongFunction<object>? func))
             {
                 // some simple type like String where the size is easy to get from public
                 // properties
@@ -167,14 +167,14 @@ public sealed class RamUsageTester
                 // Approximate ByteBuffers with their underlying storage (ignores field overhead).
                 return ByteArraySize(((ByteBuffer)(ob)).Capacity);
             }
-            else if (isJavaModule.Test(obClazz) && ob is Dictionary<object, object>)
+            else if (isSystemModule.Test(obClazz) && ob is System.Collections.IDictionary dic)
             {
-                IReadOnlyList<object> values = ((Dictionary<object, object>)(ob)).EntrySet().Stream().FlatMap(((e) => Stream<object>.Of(e.GetKey(), e.GetValue()))).ToList();
+                IReadOnlyList<object> values = dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToList();
                 return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
             }
-            else if (isJavaModule.Test(obClazz) && ob is IEnumerable<object>)
+            else if (isSystemModule.Test(obClazz) && ob is System.Collections.ICollection)
             {
-                IReadOnlyList<object> values = StreamSupport.Stream(((IEnumerable<object>)(ob)).Spliterator(), false).Collect(Collectors.ToList<object>());
+                IReadOnlyList<object> values = ((System.Collections.ICollection)(ob)).Cast<object>().ToHashSet().ToList();
                 return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
             }
 
@@ -247,7 +247,7 @@ public sealed class RamUsageTester
     /// their public properties. This is needed for Java 9, which does not allow to look into runtime
     /// class fields.
     /// </summary>
-    private static readonly Dictionary<Type, ToLongFunction<object>> SIMPLE_TYPES = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
+    private static readonly IDictionary<Type, ToLongFunction<object>> SIMPLE_TYPES = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
     private sealed class AnonymousIdentityHashMap : IdentityHashMap<Type, ToLongFunction<object>>
     {
         internal AnonymousIdentityHashMap()
@@ -318,10 +318,13 @@ public sealed class RamUsageTester
                 System.Reflection.FieldInfo[] fields = c.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static);
                 foreach (System.Reflection.FieldInfo f in fields)
                 {
+                    if (f.DeclaringType != c)
+                        continue;
+
                     if (!f.IsStatic)
                     {
                         shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
-                        if (!f.GetType().IsPrimitive)
+                        if (!f.FieldType.IsPrimitive)
                         {
                             //try
                             //{

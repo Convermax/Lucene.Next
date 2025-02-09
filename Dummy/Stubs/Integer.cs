@@ -48,7 +48,7 @@ public class Integer
 
     public static int RotateLeft(int value, int count)
     {
-        return (value << count) | (value >> (32 - count));
+        return (value << count) | (value >>> (32 - count));
     }
 
     public static int Signum(int i)

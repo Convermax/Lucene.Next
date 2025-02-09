@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Diagnostics;
 
 namespace Lucene.Util.Packed;
 internal class DeltaPackedLongValues : PackedLongValues
@@ -52,7 +53,7 @@ internal class DeltaPackedLongValues : PackedLongValues
 
     internal class Builder : PackedLongValues.Builder
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Search.BooleanQuery.Builder));
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal long[] mins;
         internal Builder(int pageSize, float acceptableOverheadRatio) : base(pageSize, acceptableOverheadRatio)
         {

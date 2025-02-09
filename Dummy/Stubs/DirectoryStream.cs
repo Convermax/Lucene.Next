@@ -3,18 +3,29 @@ using System.Collections;
 namespace System;
 public class DirectoryStream<T1> :IEnumerable<T1>, IDisposable
 {
+    private List<T1>.Enumerator entries;
+
+    public DirectoryStream(List<T1> entries)
+    {
+        this.entries = entries.GetEnumerator();
+    }
+    public DirectoryStream()
+    {
+    }
+
+
     public void Dispose()
     {
-        throw new NotImplementedException();
+        entries.Dispose();
     }
 
     public IEnumerator<T1> GetEnumerator()
     {
-        throw new NotImplementedException();
+        return entries;
     }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        throw new NotImplementedException();
+        return entries;
     }
 }

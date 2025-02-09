@@ -54,7 +54,7 @@ public sealed class SegmentInfo
     private readonly byte[] id;
     private Codec codec;
     private Dictionary<string, string> diagnostics;
-    private Dictionary<string, string> attributes;
+    private IDictionary<string, string> attributes;
     private readonly Sort indexSort;
     // Tracks the Lucene version this segment was created with, since 3.1. Null
     // indicates an older than 3.0 index, and it's used to detect a too old index.
@@ -101,7 +101,7 @@ public sealed class SegmentInfo
     /// 
     /// <p>Note: this is public only to allow access from the codecs package.
     /// </summary>
-    public SegmentInfo(Lucene.Store.Directory dir, Lucene.Util.Version version, Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, Dictionary<string, string> diagnostics, byte[] id, Dictionary<string, string> attributes, Sort indexSort)
+    public SegmentInfo(Lucene.Store.Directory dir, Lucene.Util.Version version, Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, IDictionary<string, string> diagnostics, byte[] id, IDictionary<string, string> attributes, Sort indexSort)
     {
         if (!(!(dir is TrackingDirectoryWrapper)))
             Debug.Fail("!(dirisTrackingDirectoryWrapper)");
@@ -208,7 +208,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Return all files referenced by this SegmentInfo.
     /// </summary>
-    public HashSet<string> Files()
+    public ISet<string> Files()
     {
         if (setFiles == null)
         {
@@ -271,7 +271,7 @@ public sealed class SegmentInfo
             s.Append(']');
         }
 
-        Dictionary<string, string> attributes = GetAttributes();
+        IDictionary<string, string> attributes = GetAttributes();
         if (!attributes.IsEmpty())
         {
             s.Append(":[attributes=");
@@ -427,7 +427,7 @@ public sealed class SegmentInfo
     /// Returns the internal codec attributes map.
     /// </summary>
     /// <returns>internal codec attributes map.</returns>
-    public Dictionary<string, string> GetAttributes()
+    public IDictionary<string, string> GetAttributes()
     {
         lock (this)
         {

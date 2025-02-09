@@ -285,7 +285,7 @@ public class TieredMergePolicy : MergePolicy
 
     public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
     {
-        HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         // Compute total index bytes & print details about the index
         long totIndexBytes = 0;
         long minSegmentBytes = long.MaxValue;
@@ -692,7 +692,7 @@ public class TieredMergePolicy : MergePolicy
         }
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (Verbose(mergeContext))
         {
@@ -701,7 +701,7 @@ public class TieredMergePolicy : MergePolicy
 
         IList<SegmentSizeAndDocs> sortedSizeAndDocs = GetSortedBySegmentSize(infos, mergeContext);
         long totalMergeBytes = 0;
-        HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         // Trim the list down, remove if we're respecting max segment size and it's not original.
         // Presumably it's been merged before and is close enough to the max segment size we
         // shouldn't add it in again.
@@ -910,7 +910,7 @@ public class TieredMergePolicy : MergePolicy
 
         // First do a quick check that there's any work to do.
         // NOTE: this makes BaseMergePOlicyTestCase.testFindForcedDeletesMerges work
-        HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         bool haveWork = false;
         int totalDelCount = 0;
         foreach (SegmentCommitInfo info in infos)

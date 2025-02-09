@@ -634,7 +634,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             return null;
         }
 
-        public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
         {
             // The test is about testing that CMS bounds the number of merging threads, so we just
             // return many merges.

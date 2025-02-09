@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Document;
 public sealed class FloatField : Lucene.Document.Field
@@ -79,7 +80,7 @@ public sealed class FloatField : Lucene.Document.Field
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + " <" + name + ':' + GetValueAsFloat() + '>';
+        return GetType().GetSimpleName() + " <" + name + ':' + GetValueAsFloat().ToString("F1", CultureInfo.InvariantCulture) + '>';
     }
 
     public override void SetFloatValue(float value)

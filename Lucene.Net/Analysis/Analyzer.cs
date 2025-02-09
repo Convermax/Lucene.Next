@@ -167,6 +167,7 @@ public abstract class Analyzer : IDisposable
                         int read = filterReader.Read(buffer, 0, buffer.Length);
                         if (read < buffer.Length)
                         {
+                            builder.Append(buffer, 0, read);
                             break;
                         }
 

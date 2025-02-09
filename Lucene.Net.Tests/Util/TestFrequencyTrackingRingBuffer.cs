@@ -44,14 +44,14 @@ public class TestFrequencyTrackingRingBuffer : LuceneTestCase
         Dictionary<int, int> expectedFrequencies = new Dictionary();
         foreach (int item in recentItems)
         {
-            int freq = expectedFrequencies[item];
+            int? freq = expectedFrequencies.GetValueOrDefault(item, null);
             if (freq == null)
             {
                 expectedFrequencies.Put(item, 1);
             }
             else
             {
-                expectedFrequencies.Put(item, freq + 1);
+                expectedFrequencies.Put(item, freq.Value + 1);
             }
         }
 

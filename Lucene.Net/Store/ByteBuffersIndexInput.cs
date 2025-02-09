@@ -129,13 +129,13 @@ public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
         return @in.ReadString();
     }
 
-    public override Dictionary<string, string> ReadMapOfStrings()
+    public override IDictionary<string, string> ReadMapOfStrings()
     {
         EnsureOpen();
         return @in.ReadMapOfStrings();
     }
 
-    public override HashSet<string> ReadSetOfStrings()
+    public override ISet<string> ReadSetOfStrings()
     {
         EnsureOpen();
         return @in.ReadSetOfStrings();

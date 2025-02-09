@@ -124,7 +124,7 @@ public class BlockTermsReader : FieldsProducer
                     throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
                 }
 
-                FieldReader previous = fields.Put(fieldInfo.name, new FieldReader(fieldInfo, numTerms, termsStartPointer, sumTotalTermFreq, sumDocFreq, docCount));
+                FieldReader previous = fields.Put(fieldInfo.name, new FieldReader(fieldInfo, numTerms, termsStartPointer, sumTotalTermFreq, sumDocFreq, docCount, this));
                 if (previous != null)
                 {
                     throw new Lucene.Index.CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
@@ -196,8 +196,9 @@ public class BlockTermsReader : FieldsProducer
         internal readonly long sumTotalTermFreq;
         internal readonly long sumDocFreq;
         internal readonly int docCount;
-        internal FieldReader(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount)
+        internal FieldReader(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount, BlockTermsReader pclass)
         {
+            this.pclass = pclass;
             if (!(numTerms > 0))
                 Debug.Fail("numTerms>0");
             this.fieldInfo = fieldInfo;
@@ -215,7 +216,7 @@ public class BlockTermsReader : FieldsProducer
 
         public override Lucene.Index.TermsEnum GetEnumerator()
         {
-            return new SegmentTermsEnum();
+            return new SegmentTermsEnum(this);
         }
 
         public override bool HasFreqs()
@@ -292,9 +293,10 @@ public class BlockTermsReader : FieldsProducer
             private int metaDataUpto;
             private byte[] bytes;
             private ByteArrayDataInput bytesReader;
-            public SegmentTermsEnum()
+            public SegmentTermsEnum(FieldReader pclass)
             {
-                @in = this.@in.Clone();
+                this.pclass = pclass;
+                @in = this.pclass.pclass.@in.Clone();
                 @in.Seek(this.pclass.termsStartPointer);
                 indexEnum = this.pclass.pclass.indexReader.GetFieldEnum(this.pclass.fieldInfo);
                 doOrd = this.pclass.pclass.indexReader.SupportsOrd();

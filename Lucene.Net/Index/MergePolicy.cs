@@ -774,7 +774,7 @@ public abstract class MergePolicy
     ///     that means this segment was an original segment present in the to-be-merged index; else, it
     ///     was a segment produced by a cascaded merge.</param>
     /// <param name = "mergeContext">the MergeContext to find the merges on</param>
-    public abstract Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext);
+    public abstract Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext);
     /// <summary>
     /// Determine what set of merge operations is necessary in order to expunge all deletes from the
     /// index.
@@ -978,7 +978,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Returns an unmodifiable set of segments that are currently merging.
         /// </summary>
-        HashSet<SegmentCommitInfo> GetMergingSegments();
+        ISet<SegmentCommitInfo> GetMergingSegments();
     }
 
     internal sealed class MergeReader

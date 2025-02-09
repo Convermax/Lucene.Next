@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Packed;
 public sealed class DirectMonotonicWriter
@@ -43,7 +44,7 @@ public sealed class DirectMonotonicWriter
 
         if (numValues < 0)
         {
-            throw new ArgumentException("numValues can't be negative, got " + numValues);
+            throw new ArgumentException("numValues can't be negative, got " + numValues.ToString(CultureInfo.InvariantCulture));
         }
 
         long numBlocks = numValues == 0 ? 0 : ((numValues - 1) >>> blockShift) + 1;

@@ -25,7 +25,7 @@ using static System.MatcherAssert;
 namespace Lucene.Util;
 public class TestPriorityQueue : LuceneTestCase
 {
-    private class IntegerQueue : PriorityQueue<int>
+    private class IntegerQueue : PriorityQueue<int?>
     {
         public IntegerQueue(int count) : base(count, ((a, b) => a < b))
         {
@@ -47,7 +47,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestZeroSizedQueue()
     {
-        PriorityQueue<int> pq = new IntegerQueue(0);
+        PriorityQueue<int?> pq = new IntegerQueue(0);
         AssertEquals((object)(1), pq.InsertWithOverflow(1));
         AssertEquals(0, pq.Count());
         // should fail, but passes and modifies the top...
@@ -122,7 +122,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestClear()
     {
-        PriorityQueue<int> pq = new IntegerQueue(3);
+        PriorityQueue<int?> pq = new IntegerQueue(3);
         pq.Add(2);
         pq.Add(3);
         pq.Add(1);
@@ -133,7 +133,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestFixedSize()
     {
-        PriorityQueue<int> pq = new IntegerQueue(3);
+        PriorityQueue<int?> pq = new IntegerQueue(3);
         pq.InsertWithOverflow(2);
         pq.InsertWithOverflow(3);
         pq.InsertWithOverflow(1);
@@ -147,7 +147,7 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestInsertWithOverflow()
     {
         int size = 4;
-        PriorityQueue<int> pq = new IntegerQueue(size);
+        PriorityQueue<int?> pq = new IntegerQueue(size);
         int i1 = 2;
         int i2 = 3;
         int i3 = 1;
@@ -244,7 +244,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         Random random = Random();
         int size = 10;
-        IList<int> list = new List<int>();
+        IList<int?> list = new List<int?>();
         for (int i = 0; i < size; i++)
         {
             list.Add(random.NextInt());
@@ -259,8 +259,8 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestAddAllToPartiallyFilledQueue()
     {
         IntegerQueue pq = new IntegerQueue(20);
-        IList<int> oneByOne = new List<int>();
-        IList<int> bulkAdded = new List<int>();
+        IList<int?> oneByOne = new List<int?>();
+        IList<int?> bulkAdded = new List<int?>();
         Random random = Random();
         for (int i = 0; i < 10; i++)
         {
@@ -280,7 +280,7 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestAddAllDoesNotFitIntoQueue()
     {
         IntegerQueue pq = new IntegerQueue(20);
-        IList<int> list = new List<int>();
+        IList<int?> list = new List<int?>();
         Random random = Random();
         for (int i = 0; i < 11; i++)
         {
@@ -336,7 +336,7 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestIteratorEmpty()
     {
         IntegerQueue queue = new IntegerQueue(3);
-        IPeekableEnumerator<int> it = queue.GetEnumerator();
+        IPeekableEnumerator<int?> it = queue.GetEnumerator();
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
@@ -348,7 +348,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         IntegerQueue queue = new IntegerQueue(3);
         queue.Add(1);
-        IPeekableEnumerator<int> it = queue.GetEnumerator();
+        IPeekableEnumerator<int?> it = queue.GetEnumerator();
         AssertTrue(it.MoveNext());
         AssertEquals(1, it.Current);
         AssertFalse(it.HasNext());
@@ -363,7 +363,7 @@ public class TestPriorityQueue : LuceneTestCase
         IntegerQueue queue = new IntegerQueue(3);
         queue.Add(1);
         queue.Add(2);
-        IPeekableEnumerator<int> it = queue.GetEnumerator();
+        IPeekableEnumerator<int?> it = queue.GetEnumerator();
         AssertTrue(it.MoveNext());
         AssertEquals(1, it.Current);
         AssertTrue(it.MoveNext());
@@ -391,7 +391,7 @@ public class TestPriorityQueue : LuceneTestCase
             }
             else
             {
-                expected.Remove(queue.Pop());
+                expected.Remove(queue.Pop().Value);
             }
 
             IList<int> actual = new List<int>();
@@ -411,7 +411,7 @@ public class TestPriorityQueue : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() => new PriorityQueue<bool>(int.MaxValue, ((_, _) => true))));
     }
 
-    private void AssertOrderedWhenDrained(IntegerQueue pq, IList<int> referenceDataList)
+    private void AssertOrderedWhenDrained(IntegerQueue pq, IList<int?> referenceDataList)
     {
         Collections.Sort(referenceDataList);
         int i = 0;

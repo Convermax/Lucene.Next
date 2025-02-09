@@ -15,6 +15,11 @@ public class BitSet: ICloneable
 {
     private readonly BitArray array;
 
+    public BitSet(BitArray arr)
+    {
+        array = arr;
+    }
+
     public BitSet(int numStates)
     {
         array = new BitArray((numStates / 64 + 1)* 64);
@@ -29,6 +34,8 @@ public class BitSet: ICloneable
     {
         get { return index < array.Length && array[index]; }
         set {
+            if (array.Length - 1 < index && !value)
+                return;
             if (array.Length - 1 < index)
             {
                 array.Length = Math.Max(array.Length * 2, index+1);
@@ -46,7 +53,8 @@ public class BitSet: ICloneable
     public void AndNot(BitSet reachableFromAccept)
     {
         reachableFromAccept.array.Length = array.Length = Math.Max(array.Length, reachableFromAccept.array.Length);
-        array.And(reachableFromAccept.array.Not());
+        var clone = (BitArray)reachableFromAccept.array.Clone();
+        array.And(clone.Not());
     }
     public bool IsEmpty()
     {
@@ -117,30 +125,43 @@ public class BitSet: ICloneable
 
     public int PreviousSetBit(int index)
     {
-        throw new NotImplementedException();
+        int i = index;
+        while (i >= 0)
+        {
+            if (array[i])
+            {
+                return i;
+            }
+            i--;
+        }
+
+        return -1;
     }
 
     public void Set(int startIndex, int endIndex)
     {
         for (var i = startIndex; i < endIndex; i++)
         {
-            array[i] = false;
+            array[i] = true;
         }
     }
 
     public object Clone()
     {
-        throw new NotImplementedException();
+        return new BitSet((BitArray)array.Clone());
     }
 
     public void Flip(int idx, int v)
     {
-        throw new NotImplementedException();
+        for(var i = idx; i< v; i++)
+        {
+            array[i] = !array[i];
+        }
     }
 
     public void Flip(int idx)
     {
-        throw new NotImplementedException();
+        array[idx] = !array[idx];
     }
 
     public void Or(BitSet a0)
@@ -151,12 +172,22 @@ public class BitSet: ICloneable
 
     public void Xor(BitSet a0)
     {
-        throw new NotImplementedException();
+        array.Xor(a0.array);
     }
 
-    public int NextClearBit(int v)
+    public int NextClearBit(int clearIndex)
     {
-        throw new NotImplementedException();
+        int i = clearIndex;
+        while (i < array.Length)
+        {
+            if (!array[i])
+            {
+                return i;
+            }
+            i++;
+        }
+
+        return -1;
     }
 
     public void Set(int v1, int v2, bool v3)

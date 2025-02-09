@@ -55,8 +55,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Opaque Map&lt;String, String&gt; that user can specify during IndexWriter.commit
     /// </summary>
-    public Dictionary<string, string> userData = Collections.EmptyMap<string, string>();
-    private IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
+    public IDictionary<string, string> userData = Collections.EmptyMap<string, string>();
+    private List<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
     /// <summary>
     /// If non-null, information about loading segments_N files will be printed here.
     /// </summary>
@@ -181,7 +181,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
         else if (fileName.StartsWith(IndexFileNames.SEGMENTS))
         {
-            return Convert.ToInt64(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MaxRadix);
+            return LongUtils.ToInt64(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MaxRadix);
         }
         else
         {
@@ -281,7 +281,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             format = CodecUtil.CheckHeaderNoMagic(input, "segments", VERSION_74, VERSION_CURRENT);
             byte[] id = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(id, 0, id.Length);
-            CodecUtil.CheckIndexHeaderSuffix(input, Convert.ToString(generation, Character.MaxRadix));
+            CodecUtil.CheckIndexHeaderSuffix(input, LongUtils.ToString(generation, Character.MaxRadix));
             Lucene.Util.Version luceneVersion = Util.Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
             int indexCreatedVersion = input.ReadVInt();
             if (luceneVersion.major < indexCreatedVersion)
@@ -391,11 +391,11 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
             SegmentCommitInfo siPerCommit = new SegmentCommitInfo(info, delCount, softDelCount, delGen, fieldInfosGen, dvGen, sciId);
             siPerCommit.SetFieldInfosFiles(input.ReadSetOfStrings());
-            Dictionary<int, HashSet<string>> dvUpdateFiles;
+            IDictionary<int, ISet<string>> dvUpdateFiles;
             int numDVFields = CodecUtil.ReadBEInt(input);
             if (numDVFields == 0)
             {
-                dvUpdateFiles = Collections.EmptyMap<int, HashSet<string>>();
+                dvUpdateFiles = Collections.EmptyMap<int, ISet<string>>();
             }
             else
             {
@@ -457,7 +457,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 throw new IndexFormatTooOldException(input, "Could not load codec '" + name + "'. " + e.GetMessage() + ". Did you forget to add lucene-backward-codecs.jar?");
             }
 
-            throw e;
+            throw;
         }
     }
 
@@ -609,7 +609,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
 
             @out.WriteSetOfStrings(siPerCommit.GetFieldInfosFiles());
-            Dictionary<int, HashSet<string>> dvUpdatesFiles = siPerCommit.GetDocValuesUpdatesFiles();
+            IDictionary<int, ISet<string>> dvUpdatesFiles = siPerCommit.GetDocValuesUpdatesFiles();
             CodecUtil.WriteBEInt(@out, dvUpdatesFiles.Count);
             foreach (var e in dvUpdatesFiles.EntrySet())
             {
@@ -989,7 +989,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Return {@code userData} saved with this commit.
     /// </summary>
     /// <remarks>@seeIndexWriter#commit()</remarks>
-    public Dictionary<string, string> GetUserData()
+    public IDictionary<string, string> GetUserData()
     {
         return userData;
     }

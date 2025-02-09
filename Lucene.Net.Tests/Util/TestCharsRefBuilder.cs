@@ -39,7 +39,7 @@ public class TestCharsRefBuilder : LuceneTestCase
                 int end = TestUtil.NextInt(Random(), start, s.Length);
                 if (Random().NextBoolean())
                 {
-                    builder.Append(s.Substring(start, end));
+                    builder.Append(s.SubstringFromTo(start, end));
                 }
                 else
                 {

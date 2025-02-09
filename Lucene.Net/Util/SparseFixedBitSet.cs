@@ -738,7 +738,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             long[] cnewBits = ArrayUtil.CopyOfSubArray(bits, 0, nonZeroLongCount);
             this.bits[i4096] = cnewBits;
             // we may slightly overestimate size here, but keep it cheap
-            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)(cnewBits.Length) - 1 << 3);
+            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)(cnewBits.Length) - 1L << 3);
             this.nonZeroLongCount += nonZeroLongCount;
             return;
         }

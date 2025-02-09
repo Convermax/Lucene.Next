@@ -1,11 +1,15 @@
 namespace System;
 public class PrimitiveIterator
 {
-    public class OfInt
+    public abstract class OfInt
     {
-        public int Next()
+        public virtual int Next()
         {
-            throw new NotImplementedException();
+            return NextInt();
         }
+
+        public abstract bool HasNext();
+
+        public abstract int NextInt();
     }
 }

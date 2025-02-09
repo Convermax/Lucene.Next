@@ -481,16 +481,16 @@ public class SortField
                 fieldComparator = new DocComparator(numHits, reverse, pruning);
                 break;
             case SortField.Type.INT:
-                fieldComparator = new IntComparator(numHits, field, (int)(missingValue), reverse, pruning);
+                fieldComparator = new IntComparator(numHits, field, (int?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.FLOAT:
-                fieldComparator = new FloatComparator(numHits, field, (float)(missingValue), reverse, pruning);
+                fieldComparator = new FloatComparator(numHits, field, (float?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.LONG:
-                fieldComparator = new LongComparator(numHits, field, (long)(missingValue), reverse, pruning);
+                fieldComparator = new LongComparator(numHits, field, (long?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.DOUBLE:
-                fieldComparator = new DoubleComparator(numHits, field, (double)(missingValue), reverse, pruning);
+                fieldComparator = new DoubleComparator(numHits, field, (double?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.CUSTOM:
                 if (!(comparatorSource != null))
@@ -557,13 +557,13 @@ public class SortField
             case SortField.Type.STRING:
                 return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, ((reader) => DocValues.GetSorted(reader, field)));
             case SortField.Type.INT:
-                return new IndexSorter.IntSorter(Provider.NAME, (int)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
+                return new IndexSorter.IntSorter(Provider.NAME, (int?)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
             case SortField.Type.LONG:
-                return new IndexSorter.LongSorter(Provider.NAME, (long)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
+                return new IndexSorter.LongSorter(Provider.NAME, (long?)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
             case SortField.Type.DOUBLE:
-                return new IndexSorter.DoubleSorter(Provider.NAME, (double)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
+                return new IndexSorter.DoubleSorter(Provider.NAME, (double?)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
             case SortField.Type.FLOAT:
-                return new IndexSorter.FloatSorter(Provider.NAME, (float)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
+                return new IndexSorter.FloatSorter(Provider.NAME, (float?)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
             case SortField.Type.CUSTOM:
             case SortField.Type.DOC:
             case SortField.Type.REWRITEABLE:

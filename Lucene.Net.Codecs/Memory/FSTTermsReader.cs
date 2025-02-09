@@ -54,7 +54,7 @@ public class FSTTermsReader : FieldsProducer
                 // if frequencies are omitted, sumTotalTermFreq=sumDocFreq and we only write one value
                 long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : @in.ReadVLong();
                 int docCount = @in.ReadVInt();
-                TermsReader current = new TermsReader(fieldInfo, @in, numTerms, sumTotalTermFreq, sumDocFreq, docCount);
+                TermsReader current = new TermsReader(fieldInfo, @in, numTerms, sumTotalTermFreq, sumDocFreq, docCount, this);
                 TermsReader previous = fields.Put(fieldInfo.name, current);
                 CheckFieldSummary(state.segmentInfo, @in, current, previous);
             }
@@ -135,8 +135,9 @@ public class FSTTermsReader : FieldsProducer
         internal readonly long sumDocFreq;
         internal readonly int docCount;
         internal readonly FST<FSTTermOutputs.TermData> dict;
-        internal TermsReader(FieldInfo fieldInfo, IndexInput @in, long numTerms, long sumTotalTermFreq, long sumDocFreq, int docCount)
+        internal TermsReader(FieldInfo fieldInfo, IndexInput @in, long numTerms, long sumTotalTermFreq, long sumDocFreq, int docCount, FSTTermsReader pclass)
         {
+            this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             this.numTerms = numTerms;
             this.sumTotalTermFreq = sumTotalTermFreq;
@@ -145,7 +146,7 @@ public class FSTTermsReader : FieldsProducer
             FSTTermOutputs outputs = new FSTTermOutputs(fieldInfo);
             var fstMetadata = FST<FSTTermOutputs.TermData>.ReadMetadata(@in, outputs);
             OffHeapFSTStore<FSTTermOutputs.TermData> offHeapFSTStore = new OffHeapFSTStore<FSTTermOutputs.TermData>(@in, @in.GetFilePointer(), fstMetadata);
-            this.dict = FST<FSTTermOutputs.TermData>.FromFSTReader(fstMetadata, offHeapFSTStore);
+            this.dict = FST.FromFSTReader(fstMetadata, offHeapFSTStore);
             @in.SkipBytes(offHeapFSTStore.Size());
         }
 
@@ -196,7 +197,7 @@ public class FSTTermsReader : FieldsProducer
 
         public override Lucene.Index.TermsEnum GetEnumerator()
         {
-            return new SegmentTermsEnum();
+            return new SegmentTermsEnum(this);
         }
 
         public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
@@ -206,7 +207,7 @@ public class FSTTermsReader : FieldsProducer
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
 
-            return new IntersectTermsEnum(compiled, startTerm);
+            return new IntersectTermsEnum(compiled, startTerm, this);
         }
 
         // Only wraps common operations for PBF interact
@@ -221,8 +222,9 @@ public class FSTTermsReader : FieldsProducer
             /// Decodes metadata into customized term state
             /// </summary>
             internal abstract void DecodeMetaData();
-            internal BaseTermsEnum()
+            internal BaseTermsEnum(TermsReader pclass)
             {
+                this.pclass = pclass;
                 this.state = this.pclass.pclass.postingsReader.NewTermState();
                 this.bytesReader = new ByteArrayDataInput(); // NOTE: metadata will only be initialized in child class
             }
@@ -278,8 +280,9 @@ public class FSTTermsReader : FieldsProducer
             internal bool decoded;
             /* True when current enum is 'positioned' by seekExact(TermState) */
             internal bool seekPending;
-            internal SegmentTermsEnum() : base()
+            internal SegmentTermsEnum(TermsReader pclass) : base(pclass)
             {
+                this.pclass = pclass;
                 this.fstEnum = new BytesRefFSTEnum<FSTTermOutputs.TermData>(this.pclass.dict);
                 this.decoded = false;
                 this.seekPending = false;
@@ -415,8 +418,9 @@ public class FSTTermsReader : FieldsProducer
                 }
             }
 
-            internal IntersectTermsEnum(CompiledAutomaton compiled, BytesRef startTerm) : base()
+            internal IntersectTermsEnum(CompiledAutomaton compiled, BytesRef startTerm, TermsReader pclass) : base(pclass)
             {
+                this.pclass = pclass;
                 // if (TEST) System.out.println("Enum init, startTerm=" + startTerm);
                 this.fst = this.pclass.dict;
                 this.fstReader = fst.GetBytesReader();
@@ -815,15 +819,16 @@ public class FSTTermsReader : FieldsProducer
     }
 
     internal static void Walk<T>(FST<T> fst)
+        where T: class
     {
-        List<FST<T>.Arc<T>> queue = new List<FST<T>.Arc<T>>();
+        List<FST.Arc<T>> queue = new List<FST.Arc<T>>();
         System.BitSet seen = new System.BitSet();
         FST.BytesReader reader = fst.GetBytesReader();
         FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc());
         queue.Add(startArc);
         while (!queue.IsEmpty())
         {
-            FST<T>.Arc<T> arc = queue.Remove(0);
+            FST.Arc<T> arc = queue.Remove(0);
             long node = arc.Target();
             // System.out.println(arc);
             if (FST<T>.TargetHasArcs(arc) && !seen[(int)(node)])
@@ -832,7 +837,7 @@ public class FSTTermsReader : FieldsProducer
                 fst.ReadFirstRealTargetArc(node, arc, reader);
                 while (true)
                 {
-                    queue.Add(new FST<T>.Arc<T>().CopyFrom(arc));
+                    queue.Add(new FST.Arc<T>().CopyFrom(arc));
                     if (arc.IsLast())
                     {
                         break;

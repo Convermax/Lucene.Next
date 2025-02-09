@@ -111,7 +111,7 @@ internal abstract class StableStringSorter : StringSorter
         private readonly StableStringSorter pclass;
         private readonly IComparer<BytesRef> cmp;
 
-        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp): base(pclass)
+        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp): base()
         {
             this.pclass = pclass;
             this.cmp = cmp;

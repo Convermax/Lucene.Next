@@ -79,7 +79,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
 
         private readonly StableMSBRadixSorter pclass;
         private readonly int k;
-        public AnonymousMergeSorter(StableMSBRadixSorter pclass, int k): base(pclass)
+        public AnonymousMergeSorter(StableMSBRadixSorter pclass, int k): base()
         {
             this.pclass = pclass;
             this.k = k;
@@ -113,10 +113,6 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     /// </summary>
     internal abstract class MergeSorter : Lucene.Util.Sorter
     {
-        public MergeSorter(Org.Apache.Lucene.Util.Sorter pclass)
-        {
-            this.pclass = pclass;
-        }
         public override void Sort(int from, int to)
         {
             CheckRange(from, to);
@@ -162,7 +158,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
         {
             if (!(to > mid && mid > from))
                 Debug.Fail("to>mid&&mid>from");
-            if (this.pclass.Compare(mid - 1, mid) <= 0)
+            if (Compare(mid - 1, mid) <= 0)
             {
                 // already sorted.
                 return;
@@ -173,7 +169,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
             int index = from;
             while (true)
             {
-                int cmp = this.pclass.Compare(left, right);
+                int cmp = Compare(left, right);
                 if (cmp <= 0)
                 {
                     Save(left++, index++);
@@ -200,7 +196,5 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
 
             Restore(from, to);
         }
-
-        private readonly IComparer<int> pclass;
     }
 }

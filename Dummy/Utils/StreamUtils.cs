@@ -39,7 +39,7 @@ public static class StreamUtils
     }
     public static string ToString(this MemoryStream stream, Encoding enc)
     {
-        throw new NotImplementedException();
+        return enc.GetString(stream.ToArray());
     }
     public static long Skip(this Stream stream, long toSkip)
     {
@@ -78,7 +78,7 @@ public static class StreamUtils
     }
     public static void Print(this TextWriter stream, string val)
     {
-        throw new NotImplementedException();
+        stream.Write(val);
     }
     public static void Print(this TextWriter stream, int val)
     {

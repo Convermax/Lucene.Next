@@ -119,12 +119,12 @@ public sealed class Multiset<T> : AbstractCollection<T>
             return false;
         }
 
-        Multiset<object> that = (Multiset<object>)(obj);
-        return size == that.size && map.Equals(that.map);
+        Multiset<T> that = (Multiset<T>)(obj);
+        return size == that.size && CollectionUtils.Equals(map, that.map);
     }
 
     public override int GetHashCode()
     {
-        return 31 * GetType().GetHashCode() + map.GetHashCode();
+        return 31 * GetType().GetHashCode() + Objects.Hash(map);
     }
 }

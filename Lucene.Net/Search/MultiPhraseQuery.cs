@@ -281,7 +281,7 @@ public class MultiPhraseQuery : Query
                 foreach (Term term in terms)
                 {
                     IOSupplier<TermState> supplier = termStates[term][context];
-                    TermState termState = supplier == null ? null : supplier();
+                    TermState? termState = supplier == null ? null : supplier();
                     if (termState != null)
                     {
                         termsEnum.SeekExact(term.Bytes(), termState);
@@ -335,6 +335,7 @@ public class MultiPhraseQuery : Query
             this.pclass = pclass;
             this.termStates = termStates;
             this.boost = boost;
+            this.Init();
         }
     }
 

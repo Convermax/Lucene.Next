@@ -21,7 +21,7 @@ public class IntStream:IEnumerable<int>
     }
     public Stream<T> MapToObj<T>(Func<int, T> value)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Select(value));
     }
 
     public int Sum()
@@ -51,7 +51,7 @@ public class IntStream:IEnumerable<int>
 
     public IntStream Sorted()
     {
-        throw new NotImplementedException();
+        return new IntStream(enumerable.Order());
     }
 
     public static IntStream Of(params int[] counts)
@@ -82,6 +82,6 @@ public class IntStream:IEnumerable<int>
 
     public Stream<T> Map<T>(Func<int, T> value)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Select(value));
     }
 }

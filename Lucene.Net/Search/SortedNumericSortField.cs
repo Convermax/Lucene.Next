@@ -292,7 +292,7 @@ public class SortedNumericSortField : SortField
 
         private readonly object context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
+        public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, NumericComparator<int> aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;
@@ -310,7 +310,7 @@ public class SortedNumericSortField : SortField
 
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousIntLeafComparator(context, pclass);
+            return new AnonymousIntLeafComparator(context, pclass, this);
         }
     }
 
@@ -323,7 +323,7 @@ public class SortedNumericSortField : SortField
 
         private readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
+        public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, NumericComparator<float> aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;
@@ -334,7 +334,7 @@ public class SortedNumericSortField : SortField
     {
         public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousFloatLeafComparator(context, pclass);
+            return new AnonymousFloatLeafComparator(context, pclass, this);
         }
     }
 
@@ -347,7 +347,7 @@ public class SortedNumericSortField : SortField
 
         private readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousLongLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
+        public AnonymousLongLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, LongComparator aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;
@@ -365,7 +365,7 @@ public class SortedNumericSortField : SortField
 
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousLongLeafComparator(context, pclass);
+            return new AnonymousLongLeafComparator(context, pclass, this);
         }
     }
 
@@ -378,7 +378,7 @@ public class SortedNumericSortField : SortField
 
         private readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
+        public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, NumericComparator<double> aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;
@@ -396,7 +396,7 @@ public class SortedNumericSortField : SortField
 
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousDoubleLeafComparator(context, pclass);
+            return new AnonymousDoubleLeafComparator(context, pclass, this);
         }
     }
 

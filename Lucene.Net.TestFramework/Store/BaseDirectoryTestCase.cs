@@ -511,21 +511,21 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.WriteSetOfStrings(AsSet("test3"));
             output.Dispose();
             IndexInput input = dir.OpenInput("stringset", NewIOContext(Random()));
-            HashSet<string> set1 = input.ReadSetOfStrings();
+            ISet<string> set1 = input.ReadSetOfStrings();
             AssertEquals(AsSet("test1", "test2"), set1);
             // set should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
             {
                 set1.Add("bogus");
             }));
-            HashSet<string> set2 = input.ReadSetOfStrings();
+            ISet<string> set2 = input.ReadSetOfStrings();
             AssertEquals(Collections.EmptySet<string>(), set2);
             // set should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
             {
                 set2.Add("bogus");
             }));
-            HashSet<string> set3 = input.ReadSetOfStrings();
+            ISet<string> set3 = input.ReadSetOfStrings();
             AssertEquals(Collections.Singleton("test3"), set3);
             // set should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
@@ -550,21 +550,21 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.WriteMapOfStrings(Collections.SingletonMap("key", "value"));
             output.Dispose();
             IndexInput input = dir.OpenInput("stringmap", NewIOContext(Random()));
-            Dictionary<string, string> map1 = input.ReadMapOfStrings();
+            IDictionary<string, string> map1 = input.ReadMapOfStrings();
             AssertEquals(m, map1);
             // map should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
             {
                 map1.Put("bogus1", "bogus2");
             }));
-            Dictionary<string, string> map2 = input.ReadMapOfStrings();
+            IDictionary<string, string> map2 = input.ReadMapOfStrings();
             AssertEquals(Collections.EmptyMap<string, string>(), map2);
             // map should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
             {
                 map2.Put("bogus1", "bogus2");
             }));
-            Dictionary<string, string> map3 = input.ReadMapOfStrings();
+            IDictionary<string, string> map3 = input.ReadMapOfStrings();
             AssertEquals(Collections.SingletonMap("key", "value"), map3);
             // map should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>

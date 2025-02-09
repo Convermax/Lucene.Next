@@ -23,11 +23,10 @@ public class TreeSet<T1>: SortedSet<T1>
     public TreeSet(ICollection<T1> collection)
     {
         this.collection = collection;
-    }
-
-    public void Add(T1 newEntry)
-    {
-        throw new NotImplementedException();
+        foreach(var item in collection)
+        {
+            Add(item);
+        }
     }
 
     public void AddAll(TreeSet<T1> otherFreqNormPairs)
@@ -47,16 +46,20 @@ public class TreeSet<T1>: SortedSet<T1>
 
     public bool IsEmpty()
     {
-        throw new NotImplementedException();
+        return this.Count == 0;
     }
 
     public T1 PollFirst()
     {
-        throw new NotImplementedException();
+        var value = Min;
+        this.Remove(value);
+        return value;
     }
 
     public T1 PollLast()
     {
-        throw new NotImplementedException();
+        var value = Max;
+        this.Remove(value);
+        return value;
     }
 }

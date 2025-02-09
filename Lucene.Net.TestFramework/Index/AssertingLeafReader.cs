@@ -252,7 +252,7 @@ public class AssertingLeafReader : FilterLeafReader
         }
     }
 
-    internal static readonly VirtualMethod<Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod<TermsEnum>(typeof(Lucene.Index.TermsEnum), "seekExact", typeof(BytesRef));
+    internal static readonly VirtualMethod<Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod<TermsEnum>(typeof(Lucene.Index.TermsEnum), "SeekExact", typeof(BytesRef));
     internal class AssertingTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
         private readonly ThreadWrapper creationThread = new ThreadWrapper(Thread.CurrentThread);

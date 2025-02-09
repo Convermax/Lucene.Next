@@ -10,7 +10,7 @@ public static class ObjectUtils
 {
     public static void Wait(this Object obj, long time)
     {
-        throw new NotImplementedException();
+        Monitor.Wait(obj, (int)time);
     }
     public static void Wait(this Object obj)
     {

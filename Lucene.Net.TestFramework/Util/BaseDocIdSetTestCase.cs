@@ -93,7 +93,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            System.BitSet scopedset = RandomSet(numBits, percentSet);
+            System.BitSet scopedset = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
             T scopedcopy = CopyOf(scopedset, numBits);
             AssertEquals(numBits, scopedset, scopedcopy);
         }
@@ -144,7 +144,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             int pow = random.NextInt(20);
             int maxDoc = TestUtil.NextInt(random, 1, 1 << pow);
             int numDocs = TestUtil.NextInt(random, 0, Math.Min(maxDoc, 1 << TestUtil.NextInt(random, 0, pow)));
-            System.BitSet set = RandomSet(maxDoc, numDocs);
+            System.BitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(maxDoc, numDocs);
             DocIdSet copy = CopyOf(set, maxDoc);
             long actualBytes = RamBytesUsed(copy, maxDoc);
             long expectedBytes = copy.RamBytesUsed();

@@ -23,7 +23,7 @@ public static class TypeUtils
     }
     public static bool IsAnnotationPresent(this FieldInfo field, Type type)
     {
-        throw new NotImplementedException();
+        return field.GetCustomAttribute(type) is not null;
     }
     public static string GetCanonicalName(this Type type)
     {
@@ -51,7 +51,7 @@ public static class TypeUtils
     }
     public static MethodInfo GetMethod(this Type type, string name,params Type[] argtypes)
     {
-        throw new NotImplementedException();
+        return type.GetMethod(name, argtypes);
     }
     public static ConstructorInfo GetConstructor(this Type type,params Type[] argtypes)
     {

@@ -58,7 +58,7 @@ public class TestDoc : LuceneTestCase
 
     private System.IO.DirectoryInfo CreateOutput(string name, string text)
     {
-        Writer fw = null;
+        TextWriter fw = null;
         PrintWriter pw = null;
         try
         {

@@ -241,7 +241,7 @@ public sealed class NumericUtils
     /// <remarks>@see#sortableBytesToBigInt(byte[], int, int)</remarks>
     public static void BigIntToSortableBytes(BigInteger bigInt, int bigIntSize, byte[] result, int offset)
     {
-        byte[] bigIntBytes = bigInt.ToByteArray();
+        byte[] bigIntBytes = bigInt.ToByteArray(isBigEndian: true);
         byte[] fullBigIntBytes;
         if (bigIntBytes.Length < bigIntSize)
         {
@@ -263,7 +263,7 @@ public sealed class NumericUtils
         }
 
         // Flip the sign bit so negative bigints sort before positive bigints:
-        fullBigIntBytes[0] ^= 0x80;
+        fullBigIntBytes[0] ^= unchecked((byte)0x80);
         Array.Copy(fullBigIntBytes, 0, result, offset, bigIntSize);
         if (!(SortableBytesToBigInt(result, offset, bigIntSize).Equals(bigInt)))
             Debug.Fail("bigInt=" + bigInt + " converted=" + SortableBytesToBigInt(result, offset, bigIntSize));
@@ -277,7 +277,7 @@ public sealed class NumericUtils
     {
         byte[] bigIntBytes = ArrayUtil.CopyOfSubArray(encoded, offset, offset + length);
         // Flip the sign bit back to the original
-        bigIntBytes[0] ^= 0x80;
-        return new BigInteger(bigIntBytes);
+        bigIntBytes[0] ^= unchecked((byte)0x80);
+        return NumberUtils.CreateBigInteger(bigIntBytes);
     }
 }

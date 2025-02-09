@@ -185,7 +185,7 @@ public class RandomCodec : AssertingCodec
 
     public override DocValuesFormat GetDocValuesFormatForField(string name)
     {
-        DocValuesFormat codec = previousDVMappings[name];
+        DocValuesFormat? codec = previousDVMappings.GetValueOrDefault(name);
         if (codec == null)
         {
             codec = dvFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % dvFormats.Count];

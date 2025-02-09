@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
 public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
+    where T : class
 {
     private readonly IntsRef current = new IntsRef(10);
     private readonly InputOutput<T> result = new InputOutput<T>();
@@ -104,7 +105,7 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     {
         if (upto - 1 == target.length)
         {
-            return FST<T>.END_LABEL;
+            return FST.END_LABEL;
         }
         else
         {

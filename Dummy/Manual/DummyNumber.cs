@@ -19,10 +19,18 @@ public class DummyNumber
 
     public float FloatValue()
     {
+        if (b is float f)
+        {
+            return f;
+        }
         throw new NotImplementedException();
     }
     public double DoubleValue()
     {
+        if (b is double d)
+        {
+            return d;
+        }
         throw new NotImplementedException();
     }
     public long LongValue()
@@ -35,6 +43,22 @@ public class DummyNumber
     }
     public int IntValue()
     {
+        if (b is int i)
+        {
+            return i;
+        }
+        if (b is long l)
+        {
+            return checked((int)l);
+        }
+        if (b is float f)
+        {
+            return checked((int)f);
+        }
+        if (b is double d)
+        {
+            return checked((int)d);
+        }
         throw new NotImplementedException();
     }
     public static implicit operator int(DummyNumber f) => throw new NotImplementedException();
@@ -42,6 +66,6 @@ public class DummyNumber
     public static implicit operator DummyNumber(long f) => new DummyNumber(f);
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
-    public static implicit operator DummyNumber(BigInteger b) => throw new NotImplementedException();
+    public static implicit operator DummyNumber(BigInteger b) => new DummyNumber(b);
 
 }

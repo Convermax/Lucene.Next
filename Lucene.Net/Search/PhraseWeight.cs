@@ -26,9 +26,11 @@ namespace Lucene.Search;
 public abstract class PhraseWeight : Weight
 {
     internal readonly ScoreMode scoreMode;
-    internal readonly Similarity.SimScorer stats;
-    internal readonly Similarity similarity;
+    internal Similarity.SimScorer stats;
+    internal Similarity similarity;
     internal readonly string field;
+    private readonly IndexSearcher searcher;
+
     /// <summary>
     /// Expert: Creates PhraseWeight instance
     /// </summary>
@@ -37,6 +39,10 @@ public abstract class PhraseWeight : Weight
     {
         this.scoreMode = scoreMode;
         this.field = field;
+        this.searcher = searcher;
+    }
+    protected void Init()
+    {
         this.similarity = searcher.GetSimilarity();
         Lucene.Search.Similarities.Similarity.SimScorer stats = GetStats(searcher);
         if (stats == null)

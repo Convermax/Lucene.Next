@@ -1,4 +1,3 @@
-using static Lucene.Util.Fst.FSTCompiler<object>;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -45,7 +44,7 @@ public sealed class OnHeapFSTStore : FSTReader
         if (numBytes > 1 << maxBlockBits)
         {
             // FST is big: we need multiple pages
-            dataOutput = (ReadWriteDataOutput)(GetOnHeapReaderWriter(maxBlockBits));
+            dataOutput = (ReadWriteDataOutput)(FSTCompiler<object>.GetOnHeapReaderWriter(maxBlockBits));
             dataOutput.CopyBytes(@in, numBytes);
             dataOutput.Freeze();
             bytesArray = null;

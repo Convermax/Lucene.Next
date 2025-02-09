@@ -6,10 +6,14 @@ namespace System;
 public class Deflater
 {
     private ICSharpCode.SharpZipLib.Zip.Compression.Deflater deflater;
+    private int level;
+    private bool header;
 
     public Deflater(int level, bool v)
     {
         deflater = new ICSharpCode.SharpZipLib.Zip.Compression.Deflater(level, v);
+        this.level = level;
+        this.header = v;
 
     }
 

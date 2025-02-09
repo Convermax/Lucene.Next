@@ -41,12 +41,12 @@ public class RandomizedTest:DummyAssert
 
     public static T RandomFrom<T>(T[] value)
     {
-        throw new NotImplementedException();
+        return value[GetRandom().NextInt(0, value.Length)];
     }
 
-    public static int RandomIntBetween(int v1, int v2)
+    public static int RandomIntBetween(int min, int max)
     {
-        throw new NotImplementedException();
+        return min + GetRandom().NextInt(max + 1 - min);
     }
     public static long RandomLongBetween(long v1, long v2)
     {

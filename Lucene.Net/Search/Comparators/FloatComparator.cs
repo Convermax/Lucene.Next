@@ -28,7 +28,7 @@ public class FloatComparator : NumericComparator<float>
     private readonly float[] values;
     protected float topValue;
     protected float bottom;
-    public FloatComparator(int numHits, string field, float missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue : 0.0F, reverse, pruning, sizeof(float))
+    public FloatComparator(int numHits, string field, float? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0.0F, reverse, pruning, sizeof(float))
     {
         values = new float[numHits];
     }
@@ -61,7 +61,7 @@ public class FloatComparator : NumericComparator<float>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new FloatLeafComparator(context);
+        return new FloatLeafComparator(context, this);
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public class FloatComparator : NumericComparator<float>
     /// </summary>
     public class FloatLeafComparator : NumericLeafComparator
     {
-        public FloatLeafComparator(LeafReaderContext context) : base(context)
+        public FloatLeafComparator(LeafReaderContext context, NumericComparator<float> pclass) : base(context, pclass)
         {
         }
 

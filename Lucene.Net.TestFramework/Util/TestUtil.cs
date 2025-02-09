@@ -547,7 +547,7 @@ public sealed class TestUtil
         int length = TestUtil.NextInt(random, 1, maxBytes);
         byte[] buffer = new byte[length];
         random.NextBytes(buffer);
-        return new BigInteger(buffer);
+        return NumberUtils.CreateBigInteger(buffer);
     }
 
     public static string RandomSimpleString(Random r, int maxLength)

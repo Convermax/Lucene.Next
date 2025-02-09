@@ -72,7 +72,7 @@ public class UniformSplitTermsReader : FieldsProducer
             this.blockInput = blockInput;
             this.dictionaryInput = dictionaryInput;
             FillFieldMap(postingsReader, state, blockDecoder, dictionaryOnHeap, dictionaryInput, blockInput, fieldMetadataCollection, state.fieldInfos);
-            IList<string> fieldNames = new List<string>(fieldToTermsMap.KeySet());
+            List<string> fieldNames = new List<string>(fieldToTermsMap.KeySet());
             Collections.Sort(fieldNames);
             sortedFieldNames = Collections.UnmodifiableList(fieldNames);
         }

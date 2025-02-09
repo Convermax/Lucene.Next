@@ -117,7 +117,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
     {
-        return new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, NoOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
+        return new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, NoOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
     }
 
     private FST<object> BuildFST(IList<BytesRef> entries)
@@ -138,7 +138,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             last = entry;
         }
 
-        return FST<object>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
     }
 
     public static void Entry(params string[] args)
@@ -169,7 +169,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
     {
         byte[] buf = Files.ReadAllBytes(new DirectoryInfo(fstFilePath));
         Lucene.Store.DataInput @in = new ByteArrayDataInput(buf);
-        FST<BytesRef> fst = new FST<BytesRef>(FST<BytesRef>.ReadMetadata(@in, ByteSequenceOutputs.GetSingleton()), @in);
+        FST<BytesRef> fst = new FST<BytesRef>(FST.ReadMetadata(@in, ByteSequenceOutputs.GetSingleton()), @in);
         BytesRefFSTEnum<BytesRef> fstEnum = new BytesRefFSTEnum<BytesRef>(fst);
         int binarySearchArcCount = 0, directAddressingArcCount = 0, listArcCount = 0, continuousArcCount = 0;
         while (fstEnum.Next() != null)
@@ -178,11 +178,11 @@ public class TestFSTDirectAddressing : LuceneTestCase
             {
                 listArcCount++;
             }
-            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST<BytesRef>.ARCS_FOR_DIRECT_ADDRESSING)
+            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
             {
                 directAddressingArcCount++;
             }
-            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST<BytesRef>.ARCS_FOR_CONTINUOUS)
+            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST.ARCS_FOR_CONTINUOUS)
             {
                 continuousArcCount++;
             }
@@ -234,7 +234,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         {
             System.@out.Println("Reading FST");
             long startTimeMs = DummySystem.NanoTime();
-            FST<CharsRef> originalFst = new FST<CharsRef>(FST<CharsRef>.ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
+            FST<CharsRef> originalFst = new FST<CharsRef>(FST.ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
             long endTimeMs = DummySystem.NanoTime();
             System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             foreach (float oversizingFactor in List.Of(0F, 0F, 0F, 1F, 1F, 1F))
@@ -268,7 +268,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static FST<CharsRef> Recompile(FST<CharsRef> fst, float oversizingFactor)
     {
-        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler<CharsRef>.Builder<CharsRef>(FST<CharsRef>.INPUT_TYPE.BYTE4, CharSequenceOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
+        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.INPUT_TYPE.BYTE4, CharSequenceOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
         IntsRefFSTEnum<CharsRef> fstEnum = new IntsRefFSTEnum<CharsRef>(fst);
         IntsRefFSTEnum<CharsRef>.InputOutput<CharsRef> inputOutput;
         while ((inputOutput = fstEnum.Next()) != null)
@@ -276,7 +276,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             fstCompiler.Add(inputOutput.input, CharsRef.DeepCopyOf(inputOutput.output));
         }
 
-        return FST<CharsRef>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
     }
 
     private static int Walk(FST<CharsRef> read)

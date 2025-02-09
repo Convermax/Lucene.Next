@@ -37,7 +37,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
 
     private readonly Lucene.Store.Directory directory;
     private readonly string segmentName;
-    private readonly Dictionary<string, FileEntry> entries;
+    private readonly IDictionary<string, FileEntry> entries;
     private readonly IndexInput handle;
     private int version;
     /// <summary>
@@ -80,7 +80,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// <summary>
     /// Helper method that reads CFS entries from an input stream
     /// </summary>
-    private Dictionary<string, FileEntry> ReadEntries(byte[] segmentID, Lucene.Store.Directory dir, string entriesFileName)
+    private IDictionary<string, FileEntry> ReadEntries(byte[] segmentID, Lucene.Store.Directory dir, string entriesFileName)
     {
         Dictionary<string, FileEntry> mapping = null;
         using (Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))

@@ -635,7 +635,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         AssertEquals(1, commits.Count);
         IndexCommit commit = commits[0];
-        Dictionary<string, string> data = commit.GetUserData();
+        IDictionary<string, string> data = commit.GetUserData();
         AssertEquals(1, data.Count);
         AssertEquals("baz", data["boo"]);
         dir.Dispose();

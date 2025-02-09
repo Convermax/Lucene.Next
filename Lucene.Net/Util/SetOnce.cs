@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 public sealed class SetOnce<T> : ICloneable
+    where T: notnull
 {
     /// <summary>
     /// Thrown when {@link SetOnce#set(Object)} is called more than once.
@@ -88,10 +89,21 @@ public sealed class SetOnce<T> : ICloneable
     /// <summary>
     /// Returns the object set by {@link #set(Object)}.
     /// </summary>
-    public T Get()
+    public K? TryGet<K>(out K? val)
+        where K: struct, T
     {
-        Wrapper<T> wrapper = set.Get();
-        return wrapper == null ? default(T) : wrapper.@object;
+        val = set.Value is null
+            ? null
+            : (K)set.Value.@object;
+        return val;
+    }
+    public K? TryGet<K>(out K? val)
+        where K : class, T
+    {
+        val = set.Value is null
+            ? null
+            : (K)set.Value.@object;
+        return val;
     }
 
     public object Clone()

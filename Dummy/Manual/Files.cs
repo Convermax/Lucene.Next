@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
@@ -28,17 +29,20 @@ public static class Files
 
     public static void CreateDirectory(DirectoryInfo f)
     {
+        if (f.Exists)
+            throw new System.IO.IOException("Directory already exists " + f.FullName);
         f.Create();
     }
 
     public static DirectoryInfo CreateFile(DirectoryInfo lockFile)
     {
-        throw new NotImplementedException();
+        File.Create(lockFile.FullName).Dispose();
+        return lockFile;
     }
 
     public static DirectoryInfo CreateTempDirectory(string v)
     {
-        throw new NotImplementedException();
+        return Directory.CreateTempSubdirectory(v);
     }
 
     public static DirectoryInfo CreateTempFile(DirectoryInfo dir, object value1, object value2)
@@ -48,17 +52,19 @@ public static class Files
 
     public static void Delete(DirectoryInfo directoryInfo)
     {
-        throw new NotImplementedException();
+        File.Delete(directoryInfo.FullName);
     }
 
     public static void DeleteIfExists(DirectoryInfo file)
     {
-        throw new NotImplementedException();
+        if (!File.Exists(file.FullName))
+            return;
+        File.Delete(file.FullName);
     }
 
     public static bool Exists(DirectoryInfo location)
     {
-        throw new NotImplementedException();
+        return File.Exists(location.FullName) || Directory.Exists(location.FullName);
     }
 
     public static BasicFileAttributeView GetFileAttributeView(DirectoryInfo existing, Type type)
@@ -78,7 +84,7 @@ public static class Files
 
     public static void Move(DirectoryInfo v1, DirectoryInfo v2, object aTOMIC_MOVE)
     {
-        throw new NotImplementedException();
+        File.Move(v1.FullName, v2.FullName);
     }
 
     public static void Move(DirectoryInfo file, DirectoryInfo target)
@@ -96,7 +102,7 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static Writer NewBufferedWriter(DirectoryInfo directoryInfo, Encoding uTF_8)
+    public static TextWriter NewBufferedWriter(DirectoryInfo directoryInfo, Encoding uTF_8)
     {
         throw new NotImplementedException();
     }
@@ -108,7 +114,10 @@ public static class Files
 
     public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir)
     {
-        throw new NotImplementedException();
+        var entries = Directory.GetFileSystemEntries(dir.FullName)
+            .Select(v => new DirectoryInfo(Path.GetRelativePath(dir.FullName, v)))
+            .ToList();
+        return new DirectoryStream<DirectoryInfo>(entries);
     }
 
     public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir, string v)
@@ -121,14 +130,52 @@ public static class Files
         return File.OpenRead(path.FullName);
     }
 
-    public static Stream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)
+    public static FileStream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)
     {
-        throw new NotImplementedException();
+        if (options.Length == 0)
+            return NewOutputStream(directoryInfo);
+       return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options));
     }
 
-    public static Stream NewOutputStream(DirectoryInfo path)
+    private static FileAccess ToAccess(OpenOption[] options)
     {
-        throw new NotImplementedException();
+        var filtered = options.Where(o => o != OpenOption.CREATE_NEW && o != OpenOption.CREATE);
+        var item = filtered.Single();
+        switch (item)
+        {
+            case OpenOption.READ:
+                return FileAccess.Read;
+            case OpenOption.WRITE:
+                return FileAccess.Write;
+            default:
+                throw new NotImplementedException(Convert.ToString(item));
+        }
+    }
+
+    private static FileMode ToMode(OpenOption[] options)
+    {
+
+        var filtered = options.Where(o => o != OpenOption.READ && o != OpenOption.WRITE).ToArray();
+        if (options.Length == 1 && options.Contains(OpenOption.READ))
+            return FileMode.Open; 
+        if (options.Length == 1 && options.Contains(OpenOption.WRITE))
+            return FileMode.Open;
+        if (filtered.Length == 0)
+            return FileMode.Create;
+        switch (filtered.Single())
+        {
+            case OpenOption.CREATE_NEW:
+                return FileMode.CreateNew;
+            case OpenOption.CREATE:
+                return FileMode.Create;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public static FileStream NewOutputStream(DirectoryInfo path)
+    {
+        return File.Open(path.FullName, FileMode.Create, FileAccess.Write);
     }
 
     public static byte[] ReadAllBytes(DirectoryInfo output)
@@ -143,16 +190,26 @@ public static class Files
 
     public static BasicFileAttributes ReadAttributes(DirectoryInfo realPath, Type type)
     {
-        throw new NotImplementedException();
+        return new BasicFileAttributes(new FileInfo(realPath.FullName));
     }
 
     public static long Size(DirectoryInfo value)
     {
-        throw new NotImplementedException();
+        return new FileInfo(value.FullName).Length;
     }
 
     public static void WalkFileTree<T>(DirectoryInfo location, FileVisitor<T> visitor)
     {
-        throw new NotImplementedException();
+        foreach(var dir in Directory.GetDirectories(location.FullName))
+        {
+            var res = new DirectoryInfo(dir);
+            visitor.PreVisitDirectory(res, new BasicFileAttributes(new FileInfo(dir)));
+            WalkFileTree<T>(res, visitor);
+            visitor.PostVisitDirectory(res, null);
+        }
+        foreach (var dir in Directory.GetFiles(location.FullName))
+        {
+            visitor.VisitFile(new DirectoryInfo(dir), new BasicFileAttributes(new FileInfo(dir)));
+        }
     }
 }

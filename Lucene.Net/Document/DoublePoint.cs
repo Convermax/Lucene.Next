@@ -22,6 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
+using System.Globalization;
 
 namespace Lucene.Document;
 public sealed class DoublePoint : Lucene.Document.Field
@@ -153,7 +154,7 @@ public sealed class DoublePoint : Lucene.Document.Field
                 result.Append(',');
             }
 
-            result.Append(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(double)));
+            result.Append(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(double)).ToString("F1", CultureInfo.InvariantCulture));
         }
 
         result.Append('>');

@@ -25,15 +25,15 @@ public class Optional<T>
 
     public bool IsPresent()
     {
-        throw new NotImplementedException();
+        return HasValue();
     }
     public bool IsEmpty()
     {
-        throw new NotImplementedException();
+        return !HasValue();
     }
     public T Get()
     {
-        throw new NotImplementedException();
+        return _value;
     }
     public bool HasValue()
     {
@@ -54,9 +54,9 @@ public class Optional<T>
         throw new NotImplementedException();
     }
     
-    public Optional<T> Filter(Func<T, bool> value)
+    public Optional<T> Filter(Func<T, bool> filter)
     {
-        throw new NotImplementedException();
+        return HasValue() && filter(_value) ? new Optional<T>(_value) : Optional<T>.Empty();
     }
 
     public Optional<V> Map<V>(Func<T, V> parse)

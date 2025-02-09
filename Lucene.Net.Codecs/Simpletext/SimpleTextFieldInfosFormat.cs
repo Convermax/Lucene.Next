@@ -230,7 +230,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, DOCVALUES_GEN);
                 SimpleTextUtil.Write(@out, Convert.ToString(fi.GetDocValuesGen()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
-                Dictionary<string, string> atts = fi.Attributes();
+                IDictionary<string, string> atts = fi.Attributes();
                 int numAtts = atts == null ? 0 : atts.Count;
                 SimpleTextUtil.Write(@out, NUM_ATTS);
                 SimpleTextUtil.Write(@out, Convert.ToString(numAtts), scratch);

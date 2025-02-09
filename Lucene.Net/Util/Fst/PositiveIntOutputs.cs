@@ -20,9 +20,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Util.Fst;
-public sealed class PositiveIntOutputs : Outputs<long>
+public sealed class PositiveIntOutputs : Outputs<Int64>
 {
     private static readonly long NO_OUTPUT = 0L;
     private static readonly PositiveIntOutputs singleton = new PositiveIntOutputs();
@@ -35,7 +36,7 @@ public sealed class PositiveIntOutputs : Outputs<long>
         return singleton;
     }
 
-    public override long Common(long output1, long output2)
+    public override Int64 Common(Int64 output1, Int64 output2)
     {
         if (!(Valid(output1)))
             Debug.Fail("Valid(output1)");
@@ -55,7 +56,7 @@ public sealed class PositiveIntOutputs : Outputs<long>
         }
     }
 
-    public override long Subtract(long output, long inc)
+    public override Int64 Subtract(Int64 output, Int64 inc)
     {
         if (!(Valid(output)))
             Debug.Fail("Valid(output)");
@@ -77,7 +78,7 @@ public sealed class PositiveIntOutputs : Outputs<long>
         }
     }
 
-    public override long Add(long prefix, long output)
+    public override Int64 Add(Int64 prefix, Int64 output)
     {
         if (!(Valid(prefix)))
             Debug.Fail("Valid(prefix)");
@@ -97,14 +98,14 @@ public sealed class PositiveIntOutputs : Outputs<long>
         }
     }
 
-    public override void Write(long output, Lucene.Store.DataOutput @out)
+    public override void Write(Int64 output, Lucene.Store.DataOutput @out)
     {
         if (!(Valid(output)))
             Debug.Fail("Valid(output)");
         @out.WriteVLong(output);
     }
 
-    public override long Read(Lucene.Store.DataInput @in)
+    public override Int64 Read(Lucene.Store.DataInput @in)
     {
         long v = @in.ReadVLong();
         if (v == 0)
@@ -117,7 +118,7 @@ public sealed class PositiveIntOutputs : Outputs<long>
         }
     }
 
-    private bool Valid(long o)
+    private bool Valid(Int64 o)
     {
         if (!(o != null))
             Debug.Fail("o!=null");
@@ -126,12 +127,12 @@ public sealed class PositiveIntOutputs : Outputs<long>
         return true;
     }
 
-    public override long GetNoOutput()
+    public override Int64 GetNoOutput()
     {
         return NO_OUTPUT;
     }
 
-    public override string OutputToString(long output)
+    public override string OutputToString(Int64 output)
     {
         return output.ToString();
     }
@@ -141,7 +142,7 @@ public sealed class PositiveIntOutputs : Outputs<long>
         return "PositiveIntOutputs";
     }
 
-    public override long RamBytesUsed(long output)
+    public override long RamBytesUsed(Int64 output)
     {
         return RamUsageEstimator.SizeOf(output);
     }

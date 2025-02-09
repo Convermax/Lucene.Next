@@ -46,7 +46,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 int size = input.ReadVInt();
                 infos = new FieldInfo[size];
                 // previous field's attribute map, we share when possible:
-                Dictionary<string, string> lastAttributes = Collections.EmptyMap<string, string>();
+                IDictionary<string, string> lastAttributes = Collections.EmptyMap<string, string>();
                 for (int i = 0; i < size; i++)
                 {
                     string name = input.ReadString();
@@ -91,7 +91,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     }
 
                     long dvGen = input.ReadLong();
-                    Dictionary<string, string> attributes = input.ReadMapOfStrings();
+                    IDictionary<string, string> attributes = input.ReadMapOfStrings();
                     // just use the last field's map if its the same
                     if (attributes.Equals(lastAttributes))
                     {

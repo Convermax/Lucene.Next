@@ -30,9 +30,8 @@ public abstract class CharFilter : System.IO.TextReader
     /// Create a new CharFilter wrapping the provided reader.
     /// </summary>
     /// <param name = "input">a Reader, can also be a CharFilter for chaining.</param>
-    public CharFilter(System.IO.TextReader input) /*: base(input)*/
+    public CharFilter(System.IO.TextReader input)
     {
-        throw new NotImplementedException("/*: base(input)*/");
         this.input = input;
     }
 

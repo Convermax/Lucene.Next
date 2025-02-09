@@ -496,7 +496,7 @@ public class BKDWriter : IDisposable
     private IORunnable WriteField1Dim(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree reader)
     {
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Size()));
-        OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut);
+        OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut, this);
         reader.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(oneDimWriter));
         return oneDimWriter.Finish();
     }
@@ -558,7 +558,7 @@ public class BKDWriter : IDisposable
             }
         }
 
-        OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut);
+        OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut, this);
         while (queue.Count() != 0)
         {
             MergeReader reader = queue.Top();
@@ -588,8 +588,9 @@ public class BKDWriter : IDisposable
         private long valueCount;
         private int leafCount;
         private int leafCardinality;
-        internal OneDimensionBKDWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut)
+        internal OneDimensionBKDWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, BKDWriter pclass)
         {
+            this.pclass = pclass;
             if (this.pclass.config.numIndexDims != 1)
             {
                 throw new NotSupportedException("config.numIndexDims must be 1 but got " + this.pclass.config.numIndexDims);

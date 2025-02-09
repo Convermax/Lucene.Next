@@ -40,21 +40,17 @@ public class TestSearch : LuceneTestCase
     public virtual void DoTestSearch()
     {
         System.IO.StringWriter sw = new System.IO.StringWriter();
-        PrintWriter pw = new PrintWriter(sw, true);
-        DoTestSearch(Random(), pw, false);
-        pw.Dispose();
+        DoTestSearch(Random(), sw, false);
         sw.Dispose();
         string multiFileOutput = sw.ToString();
         sw = new System.IO.StringWriter();
-        pw = new PrintWriter(sw, true);
-        DoTestSearch(Random(), pw, true);
-        pw.Dispose();
+        DoTestSearch(Random(), sw, true);
         sw.Dispose();
         string singleFileOutput = sw.ToString();
         AssertEquals(multiFileOutput, singleFileOutput);
     }
 
-    private void DoTestSearch(Random random, PrintWriter @out, bool useCompoundFile)
+    private void DoTestSearch(Random random, TextWriter @out, bool useCompoundFile)
     {
         Lucene.Store.Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);

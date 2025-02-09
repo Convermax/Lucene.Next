@@ -60,7 +60,7 @@ public class TestCachingMergeContext : LuceneTestCase
             return null;
         }
 
-        public HashSet<SegmentCommitInfo> GetMergingSegments()
+        public ISet<SegmentCommitInfo> GetMergingSegments()
         {
             return null;
         }

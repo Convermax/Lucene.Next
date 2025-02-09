@@ -8,6 +8,7 @@ using Xunit.Internal;
 namespace System;
 
 public class Stream<T>
+    where T: notnull
 {
     private IEnumerable<T> enumerable;
 
@@ -89,9 +90,9 @@ public class Stream<T>
         return enumerable.ToArray();
     }
 
-    public static Stream<TArg> Concat<TArg>(params Stream<TArg>[] streams)
+    public static Stream<T> Concat(params Stream<T>[] streams)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(streams.SelectMany(v=>v.enumerable));
     }
 
     public IEnumerator<T> GetEnumerator()
@@ -116,14 +117,32 @@ public class Stream<T>
         return new Stream<T>(new[] { v });
     }
 
-    public Optional<TRes> Reduce<TRes>(Func<T, TRes, TRes> sum)
+    public Optional<T> Reduce(Func<T, T, T> sum)
     {
-        throw new NotImplementedException();
+        var result = enumerable.GetEnumerator();
+        if (!result.MoveNext())
+            return Optional<T>.Empty();
+        T res = result.Current;
+        while(result.MoveNext())
+        {
+            res = sum(res, result.Current);
+        }
+        return new Optional<T>(res);
+        
     }
 
     public Optional<T> Max(IComparer<T> comparer)
     {
-        throw new NotImplementedException();
+        var en = enumerable.GetEnumerator();
+        if (!en.MoveNext())
+            return Optional<T>.Empty();
+
+        var max = en.Current;
+        while (en.MoveNext())
+        {
+            max = comparer.Compare(en.Current, max) > 0 ? en.Current : max;
+        }
+        return new Optional<T>(max);
     }
 
     public static Stream<T> Of(params T[] args)

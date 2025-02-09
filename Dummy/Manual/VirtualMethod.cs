@@ -8,12 +8,19 @@ namespace System;
 
 public class VirtualMethod<T>
 {
-    public VirtualMethod(Type type1, string v, Type type2)
+    private readonly Type type;
+    private readonly string name;
+    private readonly Type[] args;
+
+    public VirtualMethod(Type type, string name, params Type[] args)
     {
+        this.type = type;
+        this.name = name;
+        this.args = args;
     }
 
     public bool IsOverriddenAsOf(Type type)
     {
-        throw new NotImplementedException();
+        return type.GetMethod(name, args).DeclaringType != this.type;
     }
 }

@@ -2,17 +2,27 @@
 namespace System;
 public class Future<T1>
 {
-    public void Cancel(bool v)
+    internal T1 val;
+
+    public Future(T1 val)
+    {
+        this.val = val;
+    }
+    public Future()
+    {
+    }
+
+    public virtual bool Cancel(bool v)
     {
         throw new NotImplementedException();
     }
     public T1 Get()
     {
-        throw new NotImplementedException();
+        return val;
     }
 
     public T1 Get(int v, TimeUnit sECONDS)
     {
-        throw new NotImplementedException();
+        return val;
     }
 }

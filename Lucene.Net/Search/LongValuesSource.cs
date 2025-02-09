@@ -368,7 +368,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly LongValuesComparatorSource pclass;
             private readonly LongValuesHolder holder;
-            public AnonymousLongLeafComparator(Lucene.Index.LeafReaderContext context, LongValuesComparatorSource pclass, LongValuesHolder holder) : base(context)
+            public AnonymousLongLeafComparator(Lucene.Index.LeafReaderContext context, LongValuesComparatorSource pclass, LongValuesHolder holder, LongComparator aclass) : base(context, aclass)
             {
                 this.context = context;
                 this.pclass = pclass;
@@ -387,7 +387,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 LongValuesHolder holder = new LongValuesHolder();
-                return new AnonymousLongLeafComparator(context, this.pclass, holder);
+                return new AnonymousLongLeafComparator(context, this.pclass, holder, this);
             }
         }
     }

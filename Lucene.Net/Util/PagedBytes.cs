@@ -347,8 +347,9 @@ public sealed class PagedBytes : Accountable
         private int currentBlockIndex;
         private int currentBlockUpto;
         private byte[] currentBlock;
-        internal PagedBytesDataInput()
+        internal PagedBytesDataInput(PagedBytes pclass)
         {
+            this.pclass = pclass;
             currentBlock = this.pclass.blocks[0];
         }
 
@@ -524,7 +525,7 @@ public sealed class PagedBytes : Accountable
             throw new InvalidOperationException("must call freeze() before getDataInput");
         }
 
-        return new PagedBytesDataInput();
+        return new PagedBytesDataInput(this);
     }
 
     /// <summary>

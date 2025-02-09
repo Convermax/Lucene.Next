@@ -810,7 +810,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
     private bool EqualsTo(BooleanQuery other)
     {
-        return GetMinimumNumberShouldMatch() == other.GetMinimumNumberShouldMatch() && clauseSets.Equals(other.clauseSets);
+        return GetMinimumNumberShouldMatch() == other.GetMinimumNumberShouldMatch() && CollectionUtils.Equals(clauseSets,  other.clauseSets);
     }
 
     private int ComputeHashCode()

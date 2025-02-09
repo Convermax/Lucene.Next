@@ -124,10 +124,6 @@ public sealed class StandardTokenizer : Tokenizer
     /// </summary>
     public StandardTokenizer()
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         Init();
     }
 
@@ -142,17 +138,18 @@ public sealed class StandardTokenizer : Tokenizer
     private void Init()
     {
         this.scanner = new StandardTokenizerImpl(input);
-
-
-
-}
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+    }
 
     // this tokenizer generates four attributes:
     // term offset, positionIncrement and type
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly TypeAttribute typeAtt;
+    private CharTermAttribute termAtt;
+    private OffsetAttribute offsetAtt;
+    private PositionIncrementAttribute posIncrAtt;
+    private TypeAttribute typeAtt;
     /*
      * (non-Javadoc)
      *

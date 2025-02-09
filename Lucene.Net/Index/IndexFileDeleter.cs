@@ -151,7 +151,7 @@ internal sealed class IndexFileDeleter : IDisposable
         // We keep commits list in sorted order (oldest to newest):
         CollectionUtil.TimSort(commits);
         ICollection<string> relevantFiles = new HashSet<string>(fileDeleter.GetAllFiles());
-        HashSet<string> pendingDeletions = directoryOrig.GetPendingDeletions();
+        ISet<string> pendingDeletions = directoryOrig.GetPendingDeletions();
         if (pendingDeletions.IsEmpty() == false)
         {
             relevantFiles.AddAll(pendingDeletions);
@@ -246,8 +246,8 @@ internal sealed class IndexFileDeleter : IDisposable
                     continue;
                 }
 
-                maxSegmentName = Math.Max(maxSegmentName, Convert.ToInt64(segmentName.Substring(1), Character.MaxRadix));
-                long curGen = maxPerSegmentGen[segmentName];
+                maxSegmentName = Math.Max(maxSegmentName, LongUtils.ToInt64(segmentName.Substring(1), Character.MaxRadix));
+                long? curGen = maxPerSegmentGen.GetValueOrDefault(segmentName, null);
                 if (curGen == null)
                 {
                     curGen = 0L;
@@ -255,13 +255,13 @@ internal sealed class IndexFileDeleter : IDisposable
 
                 try
                 {
-                    curGen = Math.Max(curGen, IndexFileNames.ParseGeneration(fileName));
+                    curGen = Math.Max(curGen.Value, IndexFileNames.ParseGeneration(fileName));
                 }
                 catch (NumberFormatException _)
                 {
                 }
 
-                maxPerSegmentGen.Put(segmentName, curGen);
+                maxPerSegmentGen.Put(segmentName, curGen.Value);
             }
         }
 
@@ -631,7 +631,7 @@ internal sealed class IndexFileDeleter : IDisposable
         internal Lucene.Store.Directory directoryOrig;
         internal ICollection<CommitPoint> commitsToDelete;
         internal long generation;
-        internal readonly Dictionary<string, string> userData;
+        internal readonly IDictionary<string, string> userData;
         private readonly int segmentCount;
         public CommitPoint(ICollection<CommitPoint> commitsToDelete, Lucene.Store.Directory directoryOrig, SegmentInfos segmentInfos)
         {
@@ -674,7 +674,7 @@ internal sealed class IndexFileDeleter : IDisposable
             return generation;
         }
 
-        public override Dictionary<string, string> GetUserData()
+        public override IDictionary<string, string> GetUserData()
         {
             return userData;
         }

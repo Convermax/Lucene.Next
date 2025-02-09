@@ -514,7 +514,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             {
                 this.pclass.fieldsStream.Seek(startPointer);
                 this.pclass.decompressor.Decompress(this.pclass.fieldsStream, this.pclass.chunkSize, offset, Math.Min(length, this.pclass.chunkSize - offset), bytes);
-                documentInput = new AnonymousLuceneStoreDataInput(this, length);
+                documentInput = new AnonymousLuceneStoreDataInput(this, bytes, length);
             }
             else
             {
@@ -541,34 +541,34 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 }
 
                 int toDecompress = Math.Min(length - decompressed, this.pclass.pclass.chunkSize);
-                this.pclass.pclass.decompressor.Decompress(this.pclass.pclass.fieldsStream, toDecompress, 0, toDecompress, this.pclass.bytes);
+                this.pclass.pclass.decompressor.Decompress(this.pclass.pclass.fieldsStream, toDecompress, 0, toDecompress, bytes);
                 decompressed += toDecompress;
             }
 
             public override byte ReadByte()
             {
-                if (this.pclass.bytes.length == 0)
+                if (bytes.length == 0)
                 {
                     FillBuffer();
                 }
 
-                --this.pclass.bytes.length;
-                return this.pclass.bytes.bytes[this.pclass.bytes.offset++];
+                --bytes.length;
+                return bytes.bytes[bytes.offset++];
             }
 
             public override void ReadBytes(byte[] b, int offset, int len)
             {
-                while (len > this.pclass.bytes.length)
+                while (len > bytes.length)
                 {
-                    Array.Copy(this.pclass.bytes.bytes, this.pclass.bytes.offset, b, offset, this.pclass.bytes.length);
-                    len -= this.pclass.bytes.length;
-                    offset += this.pclass.bytes.length;
+                    Array.Copy(bytes.bytes, bytes.offset, b, offset, bytes.length);
+                    len -= bytes.length;
+                    offset += bytes.length;
                     FillBuffer();
                 }
 
-                Array.Copy(this.pclass.bytes.bytes, this.pclass.bytes.offset, b, offset, len);
-                this.pclass.bytes.offset += len;
-                this.pclass.bytes.length -= len;
+                Array.Copy(bytes.bytes, bytes.offset, b, offset, len);
+                bytes.offset += len;
+                bytes.length -= len;
             }
 
             public override void SkipBytes(long numBytes)
@@ -578,23 +578,26 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     throw new ArgumentException("numBytes must be >= 0, got " + numBytes);
                 }
 
-                while (numBytes > this.pclass.bytes.length)
+                while (numBytes > bytes.length)
                 {
-                    numBytes -= this.pclass.bytes.length;
+                    numBytes -= bytes.length;
                     FillBuffer();
                 }
 
-                this.pclass.bytes.offset += (int) numBytes;
-                this.pclass.bytes.length -= (int) numBytes;
+                bytes.offset += (int) numBytes;
+                bytes.length -= (int) numBytes;
             }
 
             private readonly BlockState pclass;
             private readonly int length;
-            public AnonymousLuceneStoreDataInput(BlockState pclass, int length)
+            private readonly BytesRef bytes;
+
+            public AnonymousLuceneStoreDataInput(BlockState pclass,BytesRef bytes, int length)
             {
                 this.pclass = pclass;
                 this.length = length;
-                decompressed = this.pclass.bytes.length;
+                this.bytes = bytes;
+                decompressed = bytes.length;
             }
         }
 

@@ -656,7 +656,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 return Wrap(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
             }
 
-            public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+            public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
             {
                 // TODO: do we need to force-force this?  Ie, wrapped MP may think index is already
                 // optimized, yet maybe its schemaGen is old?  need test!

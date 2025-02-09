@@ -15,6 +15,6 @@ public class RandomNumbers
 
     public static long RandomLongBetween(Random random, long minInclusive, long maxInclusive)
     {
-        throw new NotImplementedException();
+        return random.NextLong(minInclusive, maxInclusive);
     }
 }

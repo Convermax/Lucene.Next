@@ -8,6 +8,6 @@ public class SecurityManager
 
     public ThreadGroup GetThreadGroup()
     {
-        throw new NotImplementedException();
+        return new ThreadGroup();
     }
 }

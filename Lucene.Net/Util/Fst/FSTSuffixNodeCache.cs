@@ -36,7 +36,7 @@ internal sealed class FSTSuffixNodeCache<T>
     // (compared to e.g. LinkedHashMap) LRU behaviour.  fallbackTable is read-only.
     private PagedGrowableHash fallbackTable;
     private readonly FSTCompiler<T> fstCompiler;
-    private readonly FST<T>.Arc<T> scratchArc = new FST<T>.Arc<T>();
+    private readonly FST.Arc<T> scratchArc = new FST.Arc<T>();
     // store the last fallback table node length in getFallback()
     private int lastFallbackNodeLength;
     // store the last fallback table hashtable slot in getFallback()
@@ -133,7 +133,7 @@ internal sealed class FSTSuffixNodeCache<T>
                     nodeAddress = fstCompiler.AddNode(nodeIn);
                     // we use 0 as empty marker in hash table, so it better be impossible to get a frozen node
                     // at 0:
-                    if (!(nodeAddress != FST<T>.FINAL_END_NODE && nodeAddress != FST<T>.NON_FINAL_END_NODE))
+                    if (!(nodeAddress != FST.FINAL_END_NODE && nodeAddress != FST.NON_FINAL_END_NODE))
                         Debug.Fail("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.GetBytes(), fstCompiler.scratchBytes.GetPosition());
@@ -416,7 +416,7 @@ internal sealed class FSTSuffixNodeCache<T>
                 // sparse or dense
                 switch (this.pclass.scratchArc.NodeFlags())
                 {
-                    case FST<T>.ARCS_FOR_BINARY_SEARCH:
+                    case FST.ARCS_FOR_BINARY_SEARCH:
                         // sparse
                         if (node.numArcs != this.pclass.scratchArc.NumArcs())
                         {
@@ -424,16 +424,16 @@ internal sealed class FSTSuffixNodeCache<T>
                         }
 
                         break;
-                    case FST<T>.ARCS_FOR_DIRECT_ADDRESSING:
+                    case FST.ARCS_FOR_DIRECT_ADDRESSING:
                         // dense -- compare both the number of labels allocated in the array (some of which may
                         // not actually be arcs), and the number of arcs
-                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST<T>.Arc<T>.BitTable.CountBits(this.pclass.scratchArc, @in))
+                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST.Arc<T>.BitTable.CountBits(this.pclass.scratchArc, @in))
                         {
                             return -1;
                         }
 
                         break;
-                    case FST<T>.ARCS_FOR_CONTINUOUS:
+                    case FST.ARCS_FOR_CONTINUOUS:
                         if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs())
                         {
                             return -1;

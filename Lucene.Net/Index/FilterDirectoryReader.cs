@@ -88,7 +88,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
     /// </summary>
     /// <param name = "in">the DirectoryReader to filter</param>
     /// <param name = "wrapper">the SubReaderWrapper to use to wrap subreaders</param>
-    public FilterDirectoryReader(Lucene.Index.DirectoryReader @in, Lucene.Index.FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap((IReadOnlyList<LeafReader>) @in.GetSequentialSubReaders()), null)
+    public FilterDirectoryReader(Lucene.Index.DirectoryReader @in, Lucene.Index.FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap(@in.GetSequentialSubReaders()), null)
     {
         this.@in = @in;
     }

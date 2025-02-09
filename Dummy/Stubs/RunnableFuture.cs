@@ -2,13 +2,25 @@
 namespace System;
 public class RunnableFuture<T1>: Future<T1>
 {
-    public bool IsDone()
+    private Func<T1> callback;
+    private bool isRun;
+
+    public RunnableFuture(Func<T1> arg1): base() 
     {
-        throw new NotImplementedException();
+        this.callback = arg1;
     }
 
-    public void Run()
+    public bool IsDone()
     {
-        throw new NotImplementedException();
+        return isRun;
+    }
+
+    public virtual void Run()
+    {
+        if(!isRun)
+        {
+            val = this.callback();
+        }
+        isRun = true;
     }
 }

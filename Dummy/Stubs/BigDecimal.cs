@@ -42,8 +42,8 @@ public class BigDecimal
     public BigInteger ToBigInteger()
     {
         return exponent < 0
-            ? BigInteger.One / BigInteger.ModPow(mantissa, -exponent, 10)
-            : BigInteger.ModPow(mantissa, exponent, 10);
+            ? BigInteger.One / (mantissa * BigInteger.Pow(-exponent, 10))
+            : (mantissa * BigInteger.Pow(exponent, 10));
     }
     public static BigDecimal operator *(BigDecimal left, BigDecimal right)
     {

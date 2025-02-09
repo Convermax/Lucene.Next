@@ -24,7 +24,7 @@ namespace Lucene.Store;
 public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, RandomAccessInput
 {
     private readonly ByteBuffer[] blocks;
-    private readonly FloatBuffer[] floatBuffers;
+    private readonly SingleBuffer[] floatBuffers;
     private readonly LongBuffer[] longBuffers;
     private readonly int blockBits;
     private readonly int blockMask;
@@ -46,7 +46,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         }
 
         // pre-allocate these arrays and create the view buffers lazily
-        this.floatBuffers = new FloatBuffer[blocks.Length * sizeof(float)];
+        this.floatBuffers = new SingleBuffer[blocks.Length * sizeof(float)];
         this.longBuffers = new LongBuffer[blocks.Length * sizeof(long)];
         if (blocks.Length == 1)
         {
@@ -363,7 +363,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             while (len > 0)
             {
-                FloatBuffer floatBuffer = GetFloatBuffer(pos);
+                SingleBuffer floatBuffer = GetFloatBuffer(pos);
                 floatBuffer.Position = (BlockOffset(pos) >> 2);
                 int chunk = Math.Min(len, floatBuffer.Remaining);
                 if (chunk == 0)
@@ -392,7 +392,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             else
             {
                 // Something is wrong.
-                throw e;
+                throw;
             }
         }
         catch (IndexOutOfRangeException e)
@@ -404,7 +404,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             else
             {
                 // Something is wrong.
-                throw e;
+                throw;
             }
         }
     }
@@ -444,7 +444,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             else
             {
                 // Something is wrong.
-                throw e;
+                throw;
             }
         }
         catch (IndexOutOfRangeException e)
@@ -456,12 +456,12 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             else
             {
                 // Something is wrong.
-                throw e;
+                throw;
             }
         }
     }
 
-    private FloatBuffer GetFloatBuffer(long pos)
+    private SingleBuffer GetFloatBuffer(long pos)
     {
         // This creates a separate FloatBuffer for each observed combination of ByteBuffer/alignment
         int bufferIndex = BlockIndex(pos);

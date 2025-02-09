@@ -1,11 +1,26 @@
 
 
+using System.IO.MemoryMappedFiles;
+
 namespace System;
 public class MemorySegment
 {
+    private MemoryMappedViewStream vStream;
+    private readonly Arena arena;
+
+    public MemorySegment(MemoryMappedViewStream vStream, Arena arena)
+    {
+        this.vStream = vStream;
+        this.arena = arena;
+    }
+
     public static void Copy(MemorySegment curSegment, ValueLayout lAYOUT_BYTE, long curPosition, byte[] b, int offset, int curAvail)
     {
-        throw new NotImplementedException();
+        if(lAYOUT_BYTE is ValueLayout.OfByte bl)
+        {
+            curSegment.vStream.Position = curPosition;
+            curSegment.vStream.Read(b, offset, curAvail);
+        }
     }
     public static void Copy(MemorySegment curSegment, ValueLayout lAYOUT_BYTE, long curPosition, int[] b, int offset, int curAvail)
     {
@@ -61,7 +76,7 @@ public class MemorySegment
 
     public SegmentScope GetScope()
     {
-        throw new NotImplementedException();
+        return arena.Scope();
     }
 
     public class Scope
@@ -71,9 +86,16 @@ public class MemorySegment
 
     public class SegmentScope: Scope
     {
+        private Arena arena;
+
+        public SegmentScope(Arena arena)
+        {
+            this.arena = arena;
+        }
+
         public bool IsAlive()
         {
-            throw new NotImplementedException();
+            return !arena.IsDisposed;
         }
     }
 }

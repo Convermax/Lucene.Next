@@ -28,7 +28,7 @@ public sealed class OffHeapFSTStore<T> : FSTReader
     private readonly IndexInput @in;
     private readonly long offset;
     private readonly long numBytes;
-    public OffHeapFSTStore(IndexInput @in, long offset, FST<T>.FSTMetadata<T> metadata)
+    public OffHeapFSTStore(IndexInput @in, long offset, FST.FSTMetadata<T> metadata)
     {
         this.@in = @in;
         this.offset = offset;

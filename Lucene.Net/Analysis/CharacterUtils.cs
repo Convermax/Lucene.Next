@@ -205,6 +205,7 @@ public sealed class CharacterUtils
             int r = reader.Read(dest, offset + read, len - read);
             if (r < len - read)
             {
+                read += r;
                 break;
             }
 

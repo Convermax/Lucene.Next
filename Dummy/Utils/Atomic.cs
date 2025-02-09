@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit.Runner.InProc.SystemConsole.TestingPlatform;
 
 namespace System;
 
@@ -15,7 +16,14 @@ public static class AtomicUtils
     }
     public static int AccumulateAndGet(this AtomicInt32 aint, int val, Func<int, int, int> fn)
     {
-        throw new NotImplementedException();
+        var old = aint.Value;
+        var newVal = fn(old, val);
+        while (!aint.CompareAndSet(old, newVal))
+        {
+            old = aint.Value;
+            newVal = fn(old, val);
+        }
+        return newVal;
     }
     public static int Set(this AtomicInt32 aint, int val)
     {
@@ -27,7 +35,7 @@ public static class AtomicUtils
     }
     public static int GetOpaque(this AtomicInt32 aint)
     {
-        throw new NotImplementedException();
+        return aint.Value;
     }
     public static long Set(this AtomicInt64 aint, long val)
     {

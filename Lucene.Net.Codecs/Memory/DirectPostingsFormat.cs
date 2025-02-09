@@ -636,7 +636,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override Lucene.Index.TermsEnum GetEnumerator()
         {
-            return new DirectTermsEnum();
+            return new DirectTermsEnum(this);
         }
 
         public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
@@ -646,7 +646,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
 
-            return new DirectIntersectTermsEnum(compiled, startTerm);
+            return new DirectIntersectTermsEnum(compiled, startTerm, this);
         }
 
         public override long Size()
@@ -693,8 +693,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
             private readonly BytesRef scratch = new BytesRef();
             private int termOrd;
-            internal DirectTermsEnum()
+            internal DirectTermsEnum(DirectField pclass)
             {
+                this.pclass = pclass;
                 termOrd = -1;
             }
 
@@ -1023,8 +1024,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             private State[] states;
             private int stateUpto;
-            public DirectIntersectTermsEnum(CompiledAutomaton compiled, BytesRef startTerm)
+            public DirectIntersectTermsEnum(CompiledAutomaton compiled, BytesRef startTerm, DirectField pclass)
             {
+                this.pclass = pclass;
                 this.byteRunnable = compiled.GetByteRunnable();
                 this.transitionAccessor = compiled.GetTransitionAccessor();
                 commonSuffixRef = compiled.commonSuffixRef;

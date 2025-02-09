@@ -55,6 +55,11 @@ public class VarHandle
             BinaryPrimitives.WriteInt64LittleEndian(buffer.AsSpan(limit), i);
             return;
         }
+        if (type == typeof(long[]) && order == ByteOrder.BigEndian)
+        {
+            BinaryPrimitives.WriteInt64BigEndian(buffer.AsSpan(limit), i);
+            return;
+        }
         throw new NotImplementedException();
     }
 
@@ -63,6 +68,11 @@ public class VarHandle
         if (type == typeof(short[]) && order == ByteOrder.BigEndian)
         {
             BinaryPrimitives.WriteInt16BigEndian(buffer.AsSpan(limit), i);
+            return;
+        }
+        if (type == typeof(short[]) && order == ByteOrder.LittleEndian)
+        {
+            BinaryPrimitives.WriteInt16LittleEndian(buffer.AsSpan(limit), i);
             return;
         }
         throw new NotImplementedException();

@@ -291,7 +291,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             return cp.GetSegmentsFileName();
         }
 
-        public override Dictionary<string, string> GetUserData()
+        public override IDictionary<string, string> GetUserData()
         {
             return cp.GetUserData();
         }

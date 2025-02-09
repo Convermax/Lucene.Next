@@ -89,27 +89,27 @@ public class Collections
         return new List<T> { val };
     }
 
-    public static Dictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
+    public static IDictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
     {
         //TODO: make unmodifiable
-        return mapping.ToDictionary();
+        return mapping;
     }
 
-    public static HashSet<T> UnmodifiableSet<T>(ISet<T> hashSet)
+    public static ISet<T> UnmodifiableSet<T>(ISet<T> hashSet)
     {
-        return hashSet.ToHashSet();
+        return hashSet;
     }
 
-    public static List<T> UnmodifiableList<T>(IList<T> fields)
+    public static List<T> UnmodifiableList<T>(List<T> fields)
     {
         //TODO: make unmodifiable
-        return fields.ToList();
+        return fields;
     }
 
     public static ICollection<T>? UnmodifiableCollection<T>(ICollection<T> collection)
     {
         //TODO: make unmodifiable
-        return collection.ToList();
+        return collection;
     }
 
     public static ConcurrentHashSet<T> SynchronizedSet<T>(HashSet<T> value)

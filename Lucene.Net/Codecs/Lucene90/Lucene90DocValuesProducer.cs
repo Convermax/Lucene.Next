@@ -1578,12 +1578,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 // sparse but non-empty
                 IndexedDISI disi = new IndexedDISI(data, ordsEntry.docsWithFieldOffset, ordsEntry.docsWithFieldLength, ordsEntry.jumpTableEntryCount, ordsEntry.denseRankPower, ordsEntry.numValues);
-                return new AnonymousBaseSortedDocValues1(entry, values, disi);
+                return new AnonymousBaseSortedDocValues1(entry, values, disi, this);
             }
         }
 
         NumericDocValues ords = GetNumeric(entry.ordsEntry);
-        return new AnonymousBaseSortedDocValues2(entry, ords);
+        return new AnonymousBaseSortedDocValues2(entry, ords, this);
     }
 
     private sealed class AnonymousBaseSortedDocValues : BaseSortedDocValues
@@ -1645,7 +1645,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
         private readonly Util.LongValues values;
-        public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry)
+        public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry, pclass)
         {
             maxDoc = pclass.maxDoc;
             this.entry = entry;
@@ -1700,7 +1700,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly // sparse but non-empty
         IndexedDISI disi;
         public AnonymousBaseSortedDocValues1(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Lucene.Util.LongValues values, // sparse but non-empty
-        IndexedDISI disi) : base(entry)
+        IndexedDISI disi, Lucene90DocValuesProducer pclass) : base(entry, pclass)
         {
             this.entry = entry;
             this.values = values;
@@ -1752,7 +1752,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
         private readonly NumericDocValues ords;
-        public AnonymousBaseSortedDocValues2(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, NumericDocValues ords) : base(entry)
+        public AnonymousBaseSortedDocValues2(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, NumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, pclass)
         {
             this.entry = entry;
             this.ords = ords;
@@ -1763,8 +1763,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         internal readonly SortedEntry entry;
         internal readonly Lucene.Index.TermsEnum termsEnum;
-        internal BaseSortedDocValues(SortedEntry entry)
+        internal BaseSortedDocValues(SortedEntry entry, Lucene90DocValuesProducer pclass)
         {
+            this.pclass = pclass;
             this.entry = entry;
             this.termsEnum = TermsEnum();
         }
@@ -1797,7 +1798,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override Lucene.Index.TermsEnum TermsEnum()
         {
-            return new TermsDict(entry.termsDictEntry, this.pclass.data);
+            return new TermsDict(entry.termsDictEntry, this.pclass.data, pclass);
         }
 
         private readonly Lucene90DocValuesProducer pclass;
@@ -1808,8 +1809,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal readonly SortedSetEntry entry;
         internal readonly IndexInput data;
         internal readonly Lucene.Index.TermsEnum termsEnum;
-        internal BaseSortedSetDocValues(SortedSetEntry entry, IndexInput data)
+        internal BaseSortedSetDocValues(SortedSetEntry entry, IndexInput data, Lucene90DocValuesProducer pclass)
         {
+            this.pclass = pclass;
             this.entry = entry;
             this.data = data;
             this.termsEnum = TermsEnum();
@@ -1843,8 +1845,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override Lucene.Index.TermsEnum TermsEnum()
         {
-            return new TermsDict(entry.termsDictEntry, data);
+            return new TermsDict(entry.termsDictEntry, data, pclass);
         }
+        private readonly Lucene90DocValuesProducer pclass;
     }
 
     private class TermsDict : BaseTermsEnum
@@ -1862,8 +1865,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal long ord = -1;
         internal long currentCompressedBlockStart = -1;
         internal long currentCompressedBlockEnd = -1;
-        internal TermsDict(TermsDictEntry entry, IndexInput data)
+        internal TermsDict(TermsDictEntry entry, IndexInput data, Lucene90DocValuesProducer pclass)
         {
+            this.pclass = pclass;
             this.entry = entry;
             RandomAccessInput addressesSlice = data.RandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
             blockAddresses = DirectMonotonicReader.GetInstance(entry.termsAddressesMeta, addressesSlice, this.pclass.merging);
@@ -2465,7 +2469,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 // sparse but non-empty
                 IndexedDISI disi = new IndexedDISI(data, ordsEntry.docsWithFieldOffset, ordsEntry.docsWithFieldLength, ordsEntry.jumpTableEntryCount, ordsEntry.denseRankPower, ordsEntry.numValues);
-                return new AnonymousBaseSortedSetDocValues1(entry, data, values, disi, addresses);
+                return new AnonymousBaseSortedSetDocValues1(entry, data, values, disi, addresses, this);
             }
         }
 
@@ -2547,7 +2551,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly Lucene.Store.IndexInput data;
         private readonly Util.LongValues values;
         private readonly Util.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data)
+        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data, pclass)
         {
             maxDoc = pclass.maxDoc;
             this.entry = entry;
@@ -2632,7 +2636,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         IndexedDISI disi;
         private readonly Lucene.Util.LongValues addresses;
         public AnonymousBaseSortedSetDocValues1(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Lucene.Util.LongValues values, // sparse but non-empty
-        IndexedDISI disi, Lucene.Util.LongValues addresses) : base(entry, data)
+        IndexedDISI disi, Lucene.Util.LongValues addresses, Lucene90DocValuesProducer pclass) : base(entry, data, pclass)
         {
             this.entry = entry;
             this.data = data;
@@ -2692,7 +2696,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
         private readonly Lucene.Store.IndexInput data;
         private readonly SortedNumericDocValues ords;
-        public AnonymousBaseSortedSetDocValues2(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, SortedNumericDocValues ords) : base(entry, data)
+        public AnonymousBaseSortedSetDocValues2(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, SortedNumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, data, pclass)
         {
             this.entry = entry;
             this.data = data;

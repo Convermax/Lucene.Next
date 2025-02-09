@@ -255,7 +255,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
             }
 
-            FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler<Output>.Builder<Output>(FST<Output>.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
+            FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder<Output>(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
             // if (DEBUG) {
             //  System.out.println("  compile index for prefix=" + prefix);
             // }
@@ -284,7 +284,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             totFloorTermCount = termOrdOffset;
             if (!(sumTotalTermCount == totFloorTermCount))
                 Debug.Fail("sumTotalTermCount==totFloorTermCount");
-            index = FST<Output>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (!(subIndices == null))
                 Debug.Fail("subIndices==null"); /*
       Writer w = new OutputStreamWriter(new FileOutputStream("out.dot"));

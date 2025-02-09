@@ -113,7 +113,7 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Holds the userData of the last commit in the index
         /// </summary>
-        public Dictionary<string, string> userData;
+        public IDictionary<string, string> userData;
         /// <summary>
         /// Holds the status of each segment in the index. See {@link #segmentInfos}.
         /// </summary>
@@ -1015,7 +1015,7 @@ public sealed class CheckIndex : IDisposable
 
     private void UpdateMaxSegmentName(Status result, SegmentCommitInfo info)
     {
-        long segmentName = Convert.ToInt64(info.info.name.Substring(1), Character.MaxRadix);
+        long segmentName = LongUtils.ToInt64(info.info.name.Substring(1), Character.MaxRadix);
         if (segmentName > result.maxSegmentName)
         {
             result.maxSegmentName = segmentName;

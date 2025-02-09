@@ -9,10 +9,23 @@ public class ThreadPoolExecutor:ExecutorService
     private object mINUTES;
     private SynchronousQueue synchronousQueue;
     private Action<Runnable> action;
+    private int threadCount;
+    private ThreadFactory threadFactory;
 
     public ThreadPoolExecutor(Action<Runnable> action)
     {
         this.action = action;
+    }
+
+    public ThreadPoolExecutor(ThreadFactory threadFactory)
+    {
+        this.threadFactory = threadFactory;
+    }
+
+    public ThreadPoolExecutor(int threadCount, ThreadFactory threadFactory)
+    {
+        this.threadCount = threadCount;
+        this.threadFactory = threadFactory;
     }
 
     public ThreadPoolExecutor(int v1, int v2, long v3, object mINUTES, SynchronousQueue synchronousQueue)
@@ -40,12 +53,13 @@ public class ThreadPoolExecutor:ExecutorService
 
     public override void Execute(Runnable value)
     {
-        throw new NotImplementedException();
+        value();
     }
 
 
     public override IList<Runnable> ShutdownNow()
     {
-        throw new NotImplementedException();
+        this.Shutdown();
+        return new List<Runnable>();
     }
 }

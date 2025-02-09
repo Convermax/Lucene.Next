@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Codecs.Blockterms;
 public class VariableGapTermsIndexWriter : TermsIndexWriterBase
@@ -160,7 +161,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         /// //// System.out.println("VGW: field=" + field.name);
         /// </summary>
         policy.NewField(field);
-        return new FSTFieldWriter(field, termsFilePointer);
+        return new FSTFieldWriter(field, termsFilePointer, this);
     }
 
     /// <summary>
@@ -188,15 +189,16 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
     private class FSTFieldWriter : FieldWriter
     {
-        private readonly FSTCompiler<long> fstCompiler;
+        private readonly FSTCompiler<Int64> fstCompiler;
         private readonly PositiveIntOutputs fstOutputs;
         private readonly long startTermsFilePointer;
         internal readonly FieldInfo fieldInfo;
-        internal FST<long> fst;
+        internal FST<Int64> fst;
         private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
         private bool first = true;
-        public FSTFieldWriter(FieldInfo fieldInfo, long termsFilePointer)
+        public FSTFieldWriter(FieldInfo fieldInfo, long termsFilePointer, VariableGapTermsIndexWriter pclass)
         {
+            this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
             fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
@@ -253,7 +255,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override void Finish(long termsFilePointer)
         {
-            fst = FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (fst != null)
             {
                 this.pclass.metaOut.WriteInt(fieldInfo.number);

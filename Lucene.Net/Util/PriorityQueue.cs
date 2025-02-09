@@ -131,7 +131,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         this.maxSize = maxSize;
         this.lessThan = lessThan;
         // If sentinel objects are supported, populate the queue with them
-        T sentinel = sentinelObjectSupplier.Get();
+        T? sentinel = sentinelObjectSupplier.Get();
         if (sentinel != null)
         {
             heap[1] = sentinel;
@@ -219,7 +219,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// maxSize from initialize an {@link ArrayIndexOutOfBoundsException} is thrown.
     /// </summary>
     /// <returns>the new 'top' element in the queue.</returns>
-    public T Add(T element)
+    public T? Add(T element)
     {
         // don't modify size until we know heap access didn't throw AIOOB.
         int index = size + 1;
@@ -245,7 +245,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         }
         else if (size > 0 && lessThan.LessThan(heap[1], element))
         {
-            T ret = heap[1];
+            T? ret = heap[1];
             heap[1] = element;
             UpdateTop();
             return ret;
@@ -259,7 +259,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <summary>
     /// Returns the least element of the PriorityQueue in constant time.
     /// </summary>
-    public T Top()
+    public T? Top()
     {
         // We don't need to check size here: if maxSize is 0,
         // then heap is length 2 array with both entries null.
@@ -270,12 +270,12 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <summary>
     /// Removes and returns the least element of the PriorityQueue in log(size) time.
     /// </summary>
-    public T Pop()
+    public T? Pop()
     {
         if (size > 0)
         {
             // save first value
-            T result = heap[1];
+            T? result = heap[1];
             // move last to first
             heap[1] = heap[size];
             // permit GC of objects
@@ -309,7 +309,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </code></pre>
     /// </summary>
     /// <returns>the new 'top' element.</returns>
-    public T UpdateTop()
+    public T? UpdateTop()
     {
         DownHeap(1);
         return heap[1];
@@ -318,7 +318,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <summary>
     /// Replace the top of the pq with {@code newTop} and run {@link #updateTop()}.
     /// </summary>
-    public T UpdateTop(T newTop)
+    public T? UpdateTop(T newTop)
     {
         heap[1] = newTop;
         return UpdateTop();
@@ -375,7 +375,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     {
         int i = origPos;
         // save bottom node
-        T node = heap[i];
+        T? node = heap[i];
         int j = i >>> 1;
         while (j > 0 && lessThan.LessThan(node, heap[j]))
         {
@@ -428,7 +428,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         return heap;
     }
 
-    public virtual IPeekableEnumerator<T> GetEnumerator()
+    public virtual IPeekableEnumerator<T?> GetEnumerator()
     {
         return new AnonymousIEnumerator(this);
     }
@@ -441,7 +441,7 @@ public class PriorityQueue<T> : IEnumerable<T>
             return i <= this.pclass.size;
         }
 
-        public override T Next()
+        public override T? Next()
         {
             if (HasNext() == false)
             {

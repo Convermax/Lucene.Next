@@ -495,7 +495,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             weight = cww.@in;
         }
 
-        return new CachingWrapperWeight(weight, policy);
+        return new CachingWrapperWeight(weight, policy, this);
     }
 
     public virtual long RamBytesUsed()
@@ -734,8 +734,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         // we use an AtomicBoolean because Weight.scorer may be called from multiple
         // threads when IndexSearcher is created with threads
         private readonly AtomicBoolean used;
-        internal CachingWrapperWeight(Weight @in, QueryCachingPolicy policy) : base(@in.GetQuery(), 1F)
+        internal CachingWrapperWeight(Weight @in, QueryCachingPolicy policy, LRUQueryCache pclass) : base(@in.GetQuery(), 1F)
         {
+            this.pclass = pclass;
             this.@in = @in;
             this.policy = policy;
             used = new AtomicBoolean(false);

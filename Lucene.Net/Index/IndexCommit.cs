@@ -90,7 +90,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// Returns userData, previously passed to {@link IndexWriter#setLiveCommitData(Iterable)} for this
     /// commit. Map is {@code String -> String}.
     /// </summary>
-    public abstract Dictionary<string, string> GetUserData();
+    public abstract IDictionary<string, string> GetUserData();
     public virtual int CompareTo(IndexCommit commit)
     {
         if (GetDirectory() != commit.GetDirectory())

@@ -265,7 +265,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         {
             Type clazz = targetClassSupplier.Get();
             string prefix = clazz.GetName();
-            prefix = prefix.ReplaceFirst("^org.apache.lucene.", "lucene.");
+            prefix = prefix.ReplaceFirst("^Org.Apache.Lucene.", "Lucene.");
             int attempt = 0;
             System.IO.DirectoryInfo f;
             bool success = false;
@@ -276,7 +276,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                     throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + javaTempDir.ToAbsolutePath());
                 }
 
-                f = javaTempDir.Resolve(prefix + "_" + String.Format(Locale.ENGLISH, "%03d", attempt));
+                f = javaTempDir.Resolve(prefix + "_" + String.Format(Locale.ENGLISH, "{0:###}", attempt));
                 try
                 {
                     Files.CreateDirectory(f);
@@ -310,7 +310,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + @base.ToAbsolutePath());
             }
 
-            f = @base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "%03d", attempt));
+            f = @base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "{0:###}", attempt));
             try
             {
                 Files.CreateDirectory(f);
@@ -341,7 +341,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + @base.ToAbsolutePath());
             }
 
-            f = @base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "%03d", attempt) + suffix);
+            f = @base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "{0:###}", attempt) + suffix);
             try
             {
                 Files.CreateFile(f);

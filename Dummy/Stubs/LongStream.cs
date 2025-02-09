@@ -22,7 +22,7 @@ public class LongStream
 
     public Stream<T> MapToObj<T>(Func<long, T> toString)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Select(toString));
     }
     public LongStream Filter(Func<long, bool> value)
     {
@@ -34,7 +34,10 @@ public class LongStream
     }
     public OptionalLong Min()
     {
-        throw new NotImplementedException();
+        var list = enumerable.ToList();
+        return list.Count == 0
+            ? new OptionalLong(null)
+            : new OptionalLong(list.Min());
     }
     public OptionalLong Max()
     {

@@ -177,7 +177,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     /// </summary>
     internal IList<DocumentsWriterPerThread> FilterAndLock(Predicate<DocumentsWriterPerThread> predicate)
     {
-        IList<DocumentsWriterPerThread> list = new List<DocumentsWriterPerThread>();
+        List<DocumentsWriterPerThread> list = new List<DocumentsWriterPerThread>();
         foreach (DocumentsWriterPerThread perThread in this)
         {
             if (predicate.Test(perThread))

@@ -34,7 +34,7 @@ public static class RandomUtils
     }
     public static long NextLong(this Random random, long min, long max)
     {
-        throw new NotImplementedException();
+        return random.NextInt64(min, max);
     }
     public static long NextLong(this Random random)
     {
@@ -46,7 +46,7 @@ public static class RandomUtils
     }
     public static float NextFloat(this Random random, float arg)
     {
-        throw new NotImplementedException();
+        return random.NextSingle() * arg;
     }
     public static float NextFloat(this Random random, float min, float max)
     {

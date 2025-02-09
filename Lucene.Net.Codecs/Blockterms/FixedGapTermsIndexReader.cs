@@ -106,8 +106,9 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         private readonly FieldIndexData fieldIndex;
         private readonly BytesRef term = new BytesRef();
         private long ord;
-        public IndexEnum(FieldIndexData fieldIndex)
+        public IndexEnum(FieldIndexData fieldIndex, FixedGapTermsIndexReader pclass)
         {
+            this.pclass = pclass;
             this.fieldIndex = fieldIndex;
         }
 
@@ -212,8 +213,9 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         internal readonly MonotonicBlockPackedReader termsDictOffsets;
         internal readonly long numIndexTerms;
         internal readonly long termsStart;
-        public FieldIndexData(IndexInput @in, PagedBytes termBytes, long indexStart, long termsStart, long packedIndexStart, long packedOffsetsStart, long numIndexTerms)
+        public FieldIndexData(IndexInput @in, PagedBytes termBytes, long indexStart, long termsStart, long packedIndexStart, long packedOffsetsStart, long numIndexTerms, FixedGapTermsIndexReader pclass)
         {
+            this.pclass = pclass;
             this.termsStart = termsStart;
             termBytesStart = termBytes.GetPointer();
             IndexInput clone = @in.Clone();
@@ -239,7 +241,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
         public ICollection<Accountable> GetChildResources()
         {
-            IList<Accountable> resources = new List<Accountable>();
+            List<Accountable> resources = new List<Accountable>();
             if (termOffsets != null)
             {
                 resources.Add(Accountables.NamedAccountable("term lengths", termOffsets));
@@ -263,7 +265,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
     public override FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo)
     {
-        return new IndexEnum(fields[fieldInfo.name]);
+        return new IndexEnum(fields[fieldInfo.name], this);
     }
 
     public override void Dispose()

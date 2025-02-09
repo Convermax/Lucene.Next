@@ -1,5 +1,6 @@
 using J2N.Numerics;
 using Xunit;
+using Int64 = J2N.Numerics.Int64;
 
 namespace System;
 public class DummyAssert
@@ -33,6 +34,15 @@ public class DummyAssert
             Assert.True(alist[i].Equals(blist[i]));
         }
     }
+    public static void AssertEquals<TK, TV>(IReadOnlyDictionary<TK, TV> a, IReadOnlyDictionary<TK, TV> b)
+    {
+        Assert.Equal(a.Count, b.Count);
+        Assert.Empty(a.Keys.Except(b.Keys));
+        foreach (var key in a.Keys)
+        {
+            Assert.True(a[key].Equals(b[key]));
+        }
+    }
     public static void AssertEquals<T>(ISet<T> a, ISet<T> b)
         where T : class
     {
@@ -44,20 +54,39 @@ public class DummyAssert
         Assert.Equal<T>(a, b);
     }
 
+    public static void AssertEquals(long a, long b)
+    {
+        Assert.Equal(a, b);
+    }
+    public static void AssertEquals(J2N.Numerics.Int64 a, J2N.Numerics.Int64 b)
+    {
+        Assert.Equal(a, b);
+    }
+    public static void AssertEquals(int a, int b)
+    {
+        Assert.Equal(a, b);
+    }
+
 
     public static void AssertSame<T>(string message, T a, T b)
         where T: class
     {
         Assert.Same(a, b);
     }
-    public static void AssertSame(object a, object b)
-    {
-        Assert.Same(a, b);
-    }
-    public static void AssertSame<T>(T a, T b)
-        where T: struct
+    public static void AssertSame<T>(Nullable<T> a, Nullable<T> b, T dummy = default)
+        where T : struct
     {
         Assert.Equal(a, b);
+    }
+    public static void AssertSame<T>(T a, T b,T dummy = default)
+        where T : struct
+    {
+        Assert.Equal(a, b);
+    }
+    public static void AssertSame<T>(T a, T b)
+        where T : class
+    {
+        Assert.Same(a, b);
     }
 
     public static void AssertNotSame<T>(T a, T b)
@@ -138,10 +167,14 @@ public class DummyAssert
         }
     }
     public static void AssertArrayEquals<T>(string message, T[] a, T[] b)
+        where T: IComparable<T>
     {
-        throw new NotImplementedException();
+        Assert.Equal(a.Length, b.Length);
+        for (var i = 0; i < a.Length; i++)
+        {
+            Assert.Equal(0, a[i].CompareTo(b[i]));
+        }
     }
-
     public static void AssertArrayEquals<T>(string message, T[] a, T[] b, T precision)
     {
         throw new NotImplementedException();
@@ -211,10 +244,6 @@ public class DummyAssert
         return new Random().Next(0, 2) == 0;
     }
     public static System.BitSet RandomSet()
-    {
-        throw new NotImplementedException();
-    }
-    public static System.BitSet RandomSet(int numBits, float percentSet)
     {
         throw new NotImplementedException();
     }

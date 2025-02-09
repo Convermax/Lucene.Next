@@ -46,12 +46,17 @@ public class LongUtils
 
     public static long ReverseBytes(long v)
     {
-        throw new NotImplementedException();
+        return BitConverter.ToInt64(BitConverter.GetBytes(v).Reverse().ToArray());
     }
 
     public static string ToHexString(long expectedChecksum)
     {
         return expectedChecksum.ToString("X8");
+    }
+
+    public static long ToInt64(string v, int maxRadix)
+    {
+        return J2N.Numerics.Int64.Parse(v, maxRadix);
     }
 
     public static string ToString(long i, int radix)

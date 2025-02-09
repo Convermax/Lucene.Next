@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestFilterIterator : LuceneTestCase
 {
-    private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet<string>(DummyArrays.AsList("a", "b", "c")));
+    private static readonly ISet<string> set = Collections.UnmodifiableSet(new TreeSet<string>(DummyArrays.AsList("a", "b", "c")));
     private static void AssertNoMore<T>(IPeekableEnumerator<T> it)
     {
         AssertFalse(it.HasNext());

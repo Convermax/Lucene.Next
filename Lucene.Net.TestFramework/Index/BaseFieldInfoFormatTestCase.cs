@@ -84,7 +84,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos2 = codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
         AssertEquals(1, infos2.Size());
         AssertNotNull(infos2.FieldInfo("field"));
-        Dictionary<string, string> attributes = infos2.FieldInfo("field").Attributes();
+        IDictionary<string, string> attributes = infos2.FieldInfo("field").Attributes();
         // shouldn't be able to modify attributes
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {

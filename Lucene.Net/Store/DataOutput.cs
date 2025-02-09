@@ -188,9 +188,9 @@ public abstract class DataOutput
     /// <remarks>@seeDataInput#readVInt()</remarks>
     public void WriteVInt(int i)
     {
-        while ((i & ~0x7F) != 0)
+        while ((i & ~0x7FL) != 0)
         {
-            WriteByte((byte)(((i & 0x7F) | 0x80)));
+            WriteByte((byte)(((i & 0x7FL) | 0x80)));
             i >>>= 7;
         }
 
@@ -243,7 +243,7 @@ public abstract class DataOutput
     {
         while ((i & ~0x7FL) != 0L)
         {
-            WriteByte((byte)(((i & 0x7FL) | 0x80L)));
+            WriteByte((byte)(((i & 0x7F) | 0x80)));
             i >>>= 7;
         }
 
@@ -308,7 +308,7 @@ public abstract class DataOutput
     /// </summary>
     /// <param name = "map">Input map.</param>
     /// <exception cref = "NullPointerException">if {@code map} is null.</exception>
-    public virtual void WriteMapOfStrings(Dictionary<string, string> map)
+    public virtual void WriteMapOfStrings(IDictionary<string, string> map)
     {
         WriteVInt(map.Count);
         foreach (KeyValuePair<string, string> entry in map.EntrySet())
@@ -326,7 +326,7 @@ public abstract class DataOutput
     /// </summary>
     /// <param name = "set">Input set.</param>
     /// <exception cref = "NullPointerException">if {@code set} is null.</exception>
-    public virtual void WriteSetOfStrings(HashSet<string> set)
+    public virtual void WriteSetOfStrings(ISet<string> set)
     {
         WriteVInt(set.Count);
         foreach (string value in set)

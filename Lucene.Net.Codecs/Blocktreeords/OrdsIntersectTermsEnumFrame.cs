@@ -64,7 +64,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal int curTransitionMax;
     internal int transitionIndex;
     internal int transitionCount;
-    internal FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+    internal FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
     internal readonly BlockTermState termState;
     // metadata
     public byte[] bytes;

@@ -142,6 +142,6 @@ public sealed class CommandLineUtil
     {
         // Assuming every FSDirectory has a ctor(Path):
         ConstructorInfo ctor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
-        return (FSDirectory)ctor.Invoke(path, new object[] { lf });
+        return (FSDirectory)ctor.Invoke(new object[] { path, lf });
     }
 }

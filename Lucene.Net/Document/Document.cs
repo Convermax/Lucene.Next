@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public sealed class Document : IEnumerable<IndexableField>
 {
-    private readonly IList<IndexableField> fields = new List<IndexableField>();
+    private readonly List<IndexableField> fields = new List<IndexableField>();
     /// <summary>
     /// Constructs a new document with no fields.
     /// </summary>

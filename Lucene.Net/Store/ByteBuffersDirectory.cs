@@ -89,8 +89,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public override long FileLength(string name)
     {
         EnsureOpen();
-        FileEntry file = files[name];
-        if (file == null)
+        if (!files.TryGetValue(name, out FileEntry? file))
         {
             throw new System.IO.FileNotFoundException(name);
         }
@@ -101,8 +100,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public bool FileExists(string name)
     {
         EnsureOpen();
-        FileEntry file = files[name];
-        return file != null;
+        return files.TryGetValue(name, out FileEntry? file);
     }
 
     public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)

@@ -139,7 +139,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
             sorted = null;
         }
 
-        dvConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(sorted));
+        dvConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(sorted, this));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
@@ -164,8 +164,9 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         private BinaryDocValuesWriter pclass;
         private BinaryDVs? sorted;
 
-        public AnonymousEmptyDocValuesProducer(BinaryDVs? sorted)
+        public AnonymousEmptyDocValuesProducer(BinaryDVs? sorted, BinaryDocValuesWriter pclass)
         {
+            this.pclass = pclass;
             this.sorted = sorted;
         }
     }

@@ -277,7 +277,7 @@ public sealed class BitUtil
     /// </summary>
     public static long ZigZagDecode(long l)
     {
-        return ((l >>> 1) ^ -(l & 1));
+        return ((l >>> 1) ^ -(l & 1L));
     }
 
     /// <summary>

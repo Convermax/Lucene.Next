@@ -22,9 +22,10 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
 public abstract class FSTEnum<T>
+    where T : class
 {
     protected readonly FST<T> fst;
-    internal FST<T>.Arc<T>[] arcs = new FST<T>.Arc<T>[10];
+    internal FST.Arc<T>[] arcs = new FST.Arc<T>[10];
     // outputs are cumulative
     protected T[] output = (T[])(new T[10]);
     protected readonly T NO_OUTPUT;
@@ -75,7 +76,7 @@ public abstract class FSTEnum<T>
             else if (cmp > 0)
             {
                 // seek backwards -- reset this arc to the first arc
-                FST<T>.Arc<T> arc = GetArc(upto);
+                FST.Arc<T> arc = GetArc(upto);
                 fst.ReadFirstTargetArc(GetArc(upto - 1), arc, fstReader);
                 // System.out.println("    seek first arc");
                 break;
@@ -131,7 +132,7 @@ public abstract class FSTEnum<T>
         // Save time by starting at the end of the shared prefix
         // b/w our current term & the target:
         RewindPrefix();
-        FST<T>.Arc<T> arc = GetArc(upto);
+        FST.Arc<T> arc = GetArc(upto);
         // System.out.println("  init targetLabel=" + targetLabel);
         // Now scan forward, matching the new suffix of the target
         while (arc != null)
@@ -139,21 +140,21 @@ public abstract class FSTEnum<T>
             int targetLabel = GetTargetLabel();
             // System.out.println("  cycle upto=" + upto + " arc.label=" + arc.label + " (" + (char)
             // arc.label + ") vs targetLabel=" + targetLabel);
-            if (arc.BytesPerArc() != 0 && arc.Label() != FST<T>.END_LABEL)
+            if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
             {
                 // Arcs are in an array
                 FST.BytesReader @in = fst.GetBytesReader();
-                if (arc.NodeFlags() == FST<T>.ARCS_FOR_DIRECT_ADDRESSING)
+                if (arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
                 {
                     arc = DoSeekCeilArrayDirectAddressing(arc, targetLabel, @in);
                 }
-                else if (arc.NodeFlags() == FST<T>.ARCS_FOR_BINARY_SEARCH)
+                else if (arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH)
                 {
                     arc = DoSeekCeilArrayPacked(arc, targetLabel, @in);
                 }
                 else
                 {
-                    if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
+                    if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
                         Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
                     arc = DoSeekCeilArrayContinuous(arc, targetLabel, @in);
                 }
@@ -165,7 +166,7 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekCeilArrayContinuous(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> DoSeekCeilArrayContinuous(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         int targetIndex = targetLabel - arc.FirstLabel();
         if (targetIndex >= arc.NumArcs())
@@ -190,7 +191,7 @@ public abstract class FSTEnum<T>
                     Debug.Fail("arc.Label()==targetLabel");
                 // found -- copy pasta from below
                 output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-                if (targetLabel == FST<T>.END_LABEL)
+                if (targetLabel == FST.END_LABEL)
                 {
                     return null;
                 }
@@ -202,7 +203,7 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekCeilArrayDirectAddressing(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> DoSeekCeilArrayDirectAddressing(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         int targetIndex = targetLabel - arc.FirstLabel();
         if (targetIndex >= arc.NumArcs())
@@ -216,14 +217,14 @@ public abstract class FSTEnum<T>
             {
                 targetIndex = -1;
             }
-            else if (FST<T>.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
+            else if (FST.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
             {
                 fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
                 if (!(arc.Label() == targetLabel))
                     Debug.Fail("arc.Label()==targetLabel");
                 // found -- copy pasta from below
                 output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-                if (targetLabel == FST<T>.END_LABEL)
+                if (targetLabel == FST.END_LABEL)
                 {
                     return null;
                 }
@@ -234,7 +235,7 @@ public abstract class FSTEnum<T>
             }
 
             // Not found, return the next arc (ceil).
-            int ceilIndex = FST<T>.Arc<T>.BitTable.NextBitSet(targetIndex, arc, @in);
+            int ceilIndex = FST.Arc<T>.BitTable.NextBitSet(targetIndex, arc, @in);
             if (!(ceilIndex != -1))
                 Debug.Fail("ceilIndex!=-1");
             fst.ReadArcByDirectAddressing(arc, @in, ceilIndex);
@@ -245,7 +246,7 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekCeilArrayPacked(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> DoSeekCeilArrayPacked(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         // The array is packed -- use binary search to find the target.
         int idx = Util.BinarySearch(fst, arc, targetLabel);
@@ -258,7 +259,7 @@ public abstract class FSTEnum<T>
             if (!(arc.Label() == targetLabel))
                 Debug.Fail("arc.label=" + arc.Label() + " vs targetLabel=" + targetLabel + " mid=" + idx);
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (targetLabel == FST<T>.END_LABEL)
+            if (targetLabel == FST.END_LABEL)
             {
                 return null;
             }
@@ -285,7 +286,7 @@ public abstract class FSTEnum<T>
                     return null;
                 }
 
-                FST<T>.Arc<T> prevArc = GetArc(upto);
+                FST.Arc<T> prevArc = GetArc(upto);
                 // System.out.println("  rollback upto=" + upto + " arc.label=" + prevArc.label + "
                 // isLast?=" + prevArc.isLast());
                 if (!prevArc.IsLast())
@@ -309,14 +310,14 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekCeilList(FST<T>.Arc<T> arc, int targetLabel)
+    private FST.Arc<T> DoSeekCeilList(FST.Arc<T> arc, int targetLabel)
     {
         // Arcs are not array'd -- must do linear scan:
         if (arc.Label() == targetLabel)
         {
             // recurse
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (targetLabel == FST<T>.END_LABEL)
+            if (targetLabel == FST.END_LABEL)
             {
                 return null;
             }
@@ -342,7 +343,7 @@ public abstract class FSTEnum<T>
                     return null;
                 }
 
-                FST<T>.Arc<T> prevArc = GetArc(upto);
+                FST.Arc<T> prevArc = GetArc(upto);
                 // System.out.println("  rollback upto=" + upto + " arc.label=" + prevArc.label + "
                 // isLast?=" + prevArc.isLast());
                 if (!prevArc.IsLast())
@@ -380,7 +381,7 @@ public abstract class FSTEnum<T>
         // Save CPU by starting at the end of the shared prefix
         // b/w our current term & the target:
         RewindPrefix();
-        FST<T>.Arc<T> arc = GetArc(upto);
+        FST.Arc<T> arc = GetArc(upto);
         // System.out.println("FE: init targetLabel=" + targetLabel);
         // Now scan forward, matching the new suffix of the target
         while (arc != null)
@@ -389,21 +390,21 @@ public abstract class FSTEnum<T>
             // arc.label + ") targetLabel=" + targetLabel + " isLast?=" + arc.isLast() + " bba=" +
             // arc.bytesPerArc);
             int targetLabel = GetTargetLabel();
-            if (arc.BytesPerArc() != 0 && arc.Label() != FST<T>.END_LABEL)
+            if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
             {
                 // Arcs are in an array
                 FST.BytesReader @in = fst.GetBytesReader();
-                if (arc.NodeFlags() == FST<T>.ARCS_FOR_DIRECT_ADDRESSING)
+                if (arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
                 {
                     arc = DoSeekFloorArrayDirectAddressing(arc, targetLabel, @in);
                 }
-                else if (arc.NodeFlags() == FST<T>.ARCS_FOR_BINARY_SEARCH)
+                else if (arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH)
                 {
                     arc = DoSeekFloorArrayPacked(arc, targetLabel, @in);
                 }
                 else
                 {
-                    if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
+                    if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
                         Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
                     arc = DoSeekFloorContinuous(arc, targetLabel, @in);
                 }
@@ -415,7 +416,7 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekFloorContinuous(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> DoSeekFloorContinuous(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         int targetIndex = targetLabel - arc.FirstLabel();
         if (targetIndex < 0)
@@ -442,7 +443,7 @@ public abstract class FSTEnum<T>
                 Debug.Fail("arc.Label()==targetLabel");
             // found -- copy pasta from below
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (targetLabel == FST<T>.END_LABEL)
+            if (targetLabel == FST.END_LABEL)
             {
                 return null;
             }
@@ -453,7 +454,7 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekFloorArrayDirectAddressing(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> DoSeekFloorArrayDirectAddressing(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         int targetIndex = targetLabel - arc.FirstLabel();
         if (targetIndex < 0)
@@ -475,14 +476,14 @@ public abstract class FSTEnum<T>
         else
         {
             // Within label range.
-            if (FST<T>.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
+            if (FST.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
             {
                 fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
                 if (!(arc.Label() == targetLabel))
                     Debug.Fail("arc.Label()==targetLabel");
                 // found -- copy pasta from below
                 output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-                if (targetLabel == FST<T>.END_LABEL)
+                if (targetLabel == FST.END_LABEL)
                 {
                     return null;
                 }
@@ -493,7 +494,7 @@ public abstract class FSTEnum<T>
             }
 
             // Scan backwards to find a floor arc.
-            int floorIndex = FST<T>.Arc<T>.BitTable.PreviousBitSet(targetIndex, arc, @in);
+            int floorIndex = FST.Arc<T>.BitTable.PreviousBitSet(targetIndex, arc, @in);
             if (!(floorIndex != -1))
                 Debug.Fail("floorIndex!=-1");
             fst.ReadArcByDirectAddressing(arc, @in, floorIndex);
@@ -520,7 +521,7 @@ public abstract class FSTEnum<T>
                 return;
             }
 
-            FST<T>.Arc<T> prevArc = GetArc(upto);
+            FST.Arc<T> prevArc = GetArc(upto);
             // System.out.println("  rollback upto=" + upto + " arc.label=" + prevArc.label + "
             // isLast?=" + prevArc.isLast());
             if (!prevArc.IsLast())
@@ -539,7 +540,7 @@ public abstract class FSTEnum<T>
     /// finds the arc just before the targetLabel.
     /// </summary>
     /// <returns>null to continue the seek floor recursion loop.</returns>
-    private FST<T>.Arc<T> BacktrackToFloorArc(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> BacktrackToFloorArc(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         while (true)
         {
@@ -550,19 +551,19 @@ public abstract class FSTEnum<T>
                 // Then on this node, find the arc just before the targetLabel.
                 if (!arc.IsLast())
                 {
-                    if (arc.BytesPerArc() != 0 && arc.Label() != FST<T>.END_LABEL)
+                    if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
                     {
-                        if (arc.NodeFlags() == FST<T>.ARCS_FOR_BINARY_SEARCH)
+                        if (arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH)
                         {
                             FindNextFloorArcBinarySearch(arc, targetLabel, @in);
                         }
-                        else if (arc.NodeFlags() == FST<T>.ARCS_FOR_DIRECT_ADDRESSING)
+                        else if (arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
                         {
                             FindNextFloorArcDirectAddressing(arc, targetLabel, @in);
                         }
                         else
                         {
-                            if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
+                            if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
                                 Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
                             FindNextFloorArcContinuous(arc, targetLabel, @in);
                         }
@@ -602,11 +603,11 @@ public abstract class FSTEnum<T>
     /// 
     /// <p>Precondition: the given arc is the first arc of the node.
     /// </summary>
-    private void FindNextFloorArcDirectAddressing(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private void FindNextFloorArcDirectAddressing(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
-        if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_DIRECT_ADDRESSING))
+        if (!(arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING))
             Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_DIRECT_ADDRESSING");
-        if (!(arc.Label() != FST<T>.END_LABEL))
+        if (!(arc.Label() != FST.END_LABEL))
             Debug.Fail("arc.Label()!=FST.END_LABEL");
         if (!(arc.Label() == arc.FirstLabel()))
             Debug.Fail("arc.Label()==arc.FirstLabel()");
@@ -623,7 +624,7 @@ public abstract class FSTEnum<T>
             else
             {
                 // Take the preceding arc, even if the target is present.
-                int floorIndex = FST<T>.Arc<T>.BitTable.PreviousBitSet(targetIndex, arc, @in);
+                int floorIndex = FST.Arc<T>.BitTable.PreviousBitSet(targetIndex, arc, @in);
                 if (floorIndex > 0)
                 {
                     fst.ReadArcByDirectAddressing(arc, @in, floorIndex);
@@ -635,12 +636,12 @@ public abstract class FSTEnum<T>
     /// <summary>
     /// Same as {@link #findNextFloorArcDirectAddressing} for continuous node.
     /// </summary>
-    private void FindNextFloorArcContinuous(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private void FindNextFloorArcContinuous(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
-        if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS))
+        if (!(arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS))
             Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_CONTINUOUS");
-        if (!(arc.Label() != FST<T>.END_LABEL))
-            Debug.Fail("arc.Label()!=FST.END_LABEL"); ;
+        if (!(arc.Label() != FST.END_LABEL))
+            Debug.Fail("arc.Label()!=FST.END_LABEL");
         if (!(arc.Label() == arc.FirstLabel()))
             Debug.Fail("arc.Label()==arc.FirstLabel()");
         if (arc.NumArcs() > 1)
@@ -663,7 +664,7 @@ public abstract class FSTEnum<T>
     /// <summary>
     /// Same as {@link #findNextFloorArcDirectAddressing} for binary search node.
     /// </summary>
-    private void FindNextFloorArcBinarySearch(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private void FindNextFloorArcBinarySearch(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
             Debug.Fail("arc.NodeFlags()==FST.ARCS_FOR_BINARY_SEARCH");
@@ -687,7 +688,7 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekFloorArrayPacked(FST<T>.Arc<T> arc, int targetLabel, FST.BytesReader @in)
+    private FST.Arc<T> DoSeekFloorArrayPacked(FST.Arc<T> arc, int targetLabel, FST.BytesReader @in)
     {
         // Arcs are fixed array -- use binary search to find the target.
         int idx = Util.BinarySearch(fst, arc, targetLabel);
@@ -701,7 +702,7 @@ public abstract class FSTEnum<T>
             if (!(arc.Label() == targetLabel))
                 Debug.Fail("arc.label=" + arc.Label() + " vs targetLabel=" + targetLabel + " mid=" + idx);
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (targetLabel == FST<T>.END_LABEL)
+            if (targetLabel == FST.END_LABEL)
             {
                 return null;
             }
@@ -728,13 +729,13 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> DoSeekFloorList(FST<T>.Arc<T> arc, int targetLabel)
+    private FST.Arc<T> DoSeekFloorList(FST.Arc<T> arc, int targetLabel)
     {
         if (arc.Label() == targetLabel)
         {
             // Match -- recurse
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (targetLabel == FST<T>.END_LABEL)
+            if (targetLabel == FST.END_LABEL)
             {
                 return null;
             }
@@ -813,13 +814,13 @@ public abstract class FSTEnum<T>
         // b/w our current term & the target:
         RewindPrefix();
         // System.out.println("FE: after rewind upto=" + upto);
-        FST<T>.Arc<T> arc = GetArc(upto - 1);
+        FST.Arc<T> arc = GetArc(upto - 1);
         int targetLabel = GetTargetLabel();
         FST.BytesReader fstReader = fst.GetBytesReader();
         while (true)
         {
             // System.out.println("  cycle target=" + (targetLabel == -1 ? "-1" : (char) targetLabel));
-            FST<T>.Arc<T> nextArc = fst.FindTargetArc(targetLabel, arc, GetArc(upto), fstReader);
+            FST.Arc<T> nextArc = fst.FindTargetArc(targetLabel, arc, GetArc(upto), fstReader);
             if (nextArc == null)
             {
                 // short circuit
@@ -832,7 +833,7 @@ public abstract class FSTEnum<T>
 
             // Match -- recurse:
             output[upto] = fst.outputs.Add(output[upto - 1], nextArc.Output());
-            if (targetLabel == FST<T>.END_LABEL)
+            if (targetLabel == FST.END_LABEL)
             {
                 // System.out.println("  return found; upto=" + upto + " output=" + output[upto] + "
                 // nextArc=" + nextArc.isLast());
@@ -852,7 +853,7 @@ public abstract class FSTEnum<T>
         Grow();
         if (arcs.Length <= upto)
         {
-            FST<T>.Arc<T>[] newArcs = new FST<T>.Arc<T>[ArrayUtil.Oversize(1 + upto, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            FST.Arc<T>[] newArcs = new FST.Arc<T>[ArrayUtil.Oversize(1 + upto, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
             Array.Copy(arcs, 0, newArcs, 0, arcs.Length);
             arcs = newArcs;
         }
@@ -869,13 +870,13 @@ public abstract class FSTEnum<T>
     // appending first arc all the way to the final node
     private void PushFirst()
     {
-        FST<T>.Arc<T> arc = arcs[upto];
+        FST.Arc<T> arc = arcs[upto];
         if (!(arc != null))
             Debug.Fail("arc!=null");
         while (true)
         {
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (arc.Label() == FST<T>.END_LABEL)
+            if (arc.Label() == FST.END_LABEL)
             {
                 // Final node
                 break;
@@ -885,7 +886,7 @@ public abstract class FSTEnum<T>
             // FST<T>.outputs.outputToString(output[upto]));
             SetCurrentLabel(arc.Label());
             Incr();
-            FST<T>.Arc<T> nextArc = GetArc(upto);
+            FST.Arc<T> nextArc = GetArc(upto);
             fst.ReadFirstTargetArc(arc, nextArc, fstReader);
             arc = nextArc;
         }
@@ -895,14 +896,14 @@ public abstract class FSTEnum<T>
     // way to the first final node
     private void PushLast()
     {
-        FST<T>.Arc<T> arc = arcs[upto];
+        FST.Arc<T> arc = arcs[upto];
         if (!(arc != null))
             Debug.Fail("arc!=null");
         while (true)
         {
             SetCurrentLabel(arc.Label());
             output[upto] = fst.outputs.Add(output[upto - 1], arc.Output());
-            if (arc.Label() == FST<T>.END_LABEL)
+            if (arc.Label() == FST.END_LABEL)
             {
                 // Final node
                 break;
@@ -913,11 +914,11 @@ public abstract class FSTEnum<T>
         }
     }
 
-    private FST<T>.Arc<T> GetArc(int idx)
+    private FST.Arc<T> GetArc(int idx)
     {
         if (arcs[idx] == null)
         {
-            arcs[idx] = new FST<T>.Arc<T>();
+            arcs[idx] = new FST.Arc<T>();
         }
 
         return arcs[idx];

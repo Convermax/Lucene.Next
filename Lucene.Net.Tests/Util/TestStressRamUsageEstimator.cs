@@ -102,7 +102,7 @@ public class TestStressRamUsageEstimator : LuceneTestCase
                 }
 
                 // Make another batch of objects.
-                object[] seg = new object[10000];
+                object[] seg = new object[100000];
                 all = ArrayUtil.GrowExact(all, all.Length + 1);
                 all[all.Length - 1] = seg;
                 for (int i = 0; i < seg.Length; i++)

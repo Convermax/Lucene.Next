@@ -105,6 +105,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 int count = input.Read(buffer);
                 if (count < buffer.Length)
                 {
+                    sb.Append(buffer, 0, count);
                     break;
                 }
 

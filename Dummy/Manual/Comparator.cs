@@ -10,29 +10,29 @@ public class Comparator
 {
     public static IComparer<T> ComparingInt<T>(Func<T, int> value)
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
     public static IComparer<T> ComparingLong<T>(Func<T, long> value)
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
     public static IComparer<T> ComparingDouble<T>(Func<T, double> value)
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
 
     public static IComparer<T> Comparing<T>(Func<T, IComparable> value)
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
     public static IComparer<T> Comparing<T, T2>(Func<T, IComparable<T2>> value)
     {
         throw new NotImplementedException();
     }
-    public static IComparer<T> Comparing<T, K>(Func<T, K> value)
+    public static IComparer<T> Comparing<T, K>(Func<T, K> func)
         where K: IComparable<K>
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create<T>((l, r) => func(l).CompareTo(func(r)));
     }
 
     public static IComparer<T> NaturalOrder<T>()

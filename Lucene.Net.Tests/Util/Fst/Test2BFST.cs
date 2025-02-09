@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Int64 = J2N.Numerics.Int64;
 
 namespace Lucene.Util.Fst;
 [SkippableFact("Requires tons of heap to run (30 GB hits OOME but 35 GB passes after ~4.5 hours)")]
@@ -43,7 +44,7 @@ public class Test2BFST : LuceneTestCase
                 DummySystem.@out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
                 Outputs<object> outputs = NoOutputs.GetSingleton();
                 object NO_OUTPUT = outputs.GetNoOutput();
-                FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, outputs).Build();
+                FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
                 int count = 0;
                 Random r = new Random(seed);
                 int[] ints2 = new int[200];
@@ -72,7 +73,7 @@ public class Test2BFST : LuceneTestCase
                     NextInput(r, ints2);
                 }
 
-                FST<object> fst = FST<object>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
                     DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
@@ -127,7 +128,7 @@ public class Test2BFST : LuceneTestCase
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
-                        fst = new FST<object>(FST<object>.ReadMetadata(@in, outputs), @in);
+                        fst = new FST<object>(FST.ReadMetadata(@in, outputs), @in);
                         @in.Dispose();
                     }
                     else
@@ -142,7 +143,7 @@ public class Test2BFST : LuceneTestCase
             {
                 DummySystem.@out.Println("\nTEST: 3 GB size; outputs=bytes");
                 Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
-                FSTCompiler<BytesRef> fstCompiler = new FSTCompiler<BytesRef>.Builder<BytesRef>(FST<BytesRef>.INPUT_TYPE.BYTE1, outputs).Build();
+                FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE1, outputs).Build();
                 byte[] outputBytes = new byte[20];
                 BytesRef output = new BytesRef(outputBytes);
                 DummyArrays.Fill(ints, 0);
@@ -171,7 +172,7 @@ public class Test2BFST : LuceneTestCase
                     NextInput(r, ints);
                 }
 
-                FST<BytesRef> fst = FST<BytesRef>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
                     DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
@@ -218,7 +219,7 @@ public class Test2BFST : LuceneTestCase
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
-                        fst = new FST<BytesRef>(FST<BytesRef>.ReadMetadata(@in, outputs), @in);
+                        fst = new FST<BytesRef>(FST.ReadMetadata(@in, outputs), @in);
                         @in.Dispose();
                     }
                     else
@@ -232,9 +233,9 @@ public class Test2BFST : LuceneTestCase
             // size = 3GB
             {
                 DummySystem.@out.Println("\nTEST: 3 GB size; outputs=long");
-                Outputs<long> outputs = PositiveIntOutputs.GetSingleton();
-                FSTCompiler<long> fstCompiler = new FSTCompiler<long>.Builder<long>(FST<long>.INPUT_TYPE.BYTE1, outputs).Build();
-                long output = 1;
+                Outputs<Int64> outputs = PositiveIntOutputs.GetSingleton();
+                FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+                Int64 output = 1;
                 DummyArrays.Fill(ints, 0);
                 int count = 0;
                 Random r = new Random(seed);
@@ -261,7 +262,7 @@ public class Test2BFST : LuceneTestCase
                     NextInput(r, ints);
                 }
 
-                FST<long> fst = FST<BytesRef>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<Int64> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
                     DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
@@ -282,14 +283,14 @@ public class Test2BFST : LuceneTestCase
                     }
 
                     DummySystem.@out.Println("\nTEST: enum all input/outputs");
-                    IntsRefFSTEnum<long> fstEnum = new IntsRefFSTEnum<long>(fst);
+                    IntsRefFSTEnum<Int64> fstEnum = new IntsRefFSTEnum<Int64>(fst);
                     DummyArrays.Fill(ints, 0);
                     r = new Random(seed);
                     int upto = 0;
                     output = 1;
                     while (true)
                     {
-                        IntsRefFSTEnum<long>.InputOutput<long> pair = fstEnum.Next();
+                        IntsRefFSTEnum<Int64>.InputOutput<Int64> pair = fstEnum.Next();
                         if (pair == null)
                         {
                             break;
@@ -310,7 +311,7 @@ public class Test2BFST : LuceneTestCase
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
-                        fst = new FST<long>(FST<long>.ReadMetadata(@in, outputs), @in);
+                        fst = new FST<Int64>(FST.ReadMetadata(@in, outputs), @in);
                         @in.Dispose();
                     }
                     else

@@ -1,10 +1,18 @@
 
+
 namespace System;
 public class BasicFileAttributes
 {
+    private FileInfo fileInfo;
+
+    public BasicFileAttributes(FileInfo fileInfo)
+    {
+        this.fileInfo = fileInfo;
+    }
+
     public FileTime CreationTime()
     {
-        throw new NotImplementedException();
+        return new FileTime(fileInfo.CreationTimeUtc);
     }
 
     public object FileKey()

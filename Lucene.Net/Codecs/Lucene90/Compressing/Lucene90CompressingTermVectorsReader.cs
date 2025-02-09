@@ -757,7 +757,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
         if (!(Sum(fieldLengths) == docLen))
             Debug.Fail(Sum(fieldLengths) + " != " + docLen);
-        return new TVFields(fieldNums, fieldFlags, fieldNumOffs, fieldNumTerms, fieldLengths, prefixLengths, suffixLengths, fieldTermFreqs, positionIndex, positions, startOffsets, lengths, payloadBytes, payloadIndex, suffixBytes);
+        return new TVFields(fieldNums, fieldFlags, fieldNumOffs, fieldNumTerms, fieldLengths, prefixLengths, suffixLengths, fieldTermFreqs, positionIndex, positions, startOffsets, lengths, payloadBytes, payloadIndex, suffixBytes, this);
     }
 
     // field -> term index -> position index
@@ -843,8 +843,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         private readonly int[] fieldNums, fieldFlags, fieldNumOffs, numTerms, fieldLengths;
         private readonly int[][] prefixLengths, suffixLengths, termFreqs, positionIndex, positions, startOffsets, lengths, payloadIndex;
         private readonly BytesRef suffixBytes, payloadBytes;
-        public TVFields(int[] fieldNums, int[] fieldFlags, int[] fieldNumOffs, int[] numTerms, int[] fieldLengths, int[][] prefixLengths, int[][] suffixLengths, int[][] termFreqs, int[][] positionIndex, int[][] positions, int[][] startOffsets, int[][] lengths, BytesRef payloadBytes, int[][] payloadIndex, BytesRef suffixBytes)
+        public TVFields(int[] fieldNums, int[] fieldFlags, int[] fieldNumOffs, int[] numTerms, int[] fieldLengths, int[][] prefixLengths, int[][] suffixLengths, int[][] termFreqs, int[][] positionIndex, int[][] positions, int[][] startOffsets, int[][] lengths, BytesRef payloadBytes, int[][] payloadIndex, BytesRef suffixBytes, Lucene90CompressingTermVectorsReader pclass)
         {
+            this.pclass = pclass;
             this.fieldNums = fieldNums;
             this.fieldFlags = fieldFlags;
             this.fieldNumOffs = fieldNumOffs;
@@ -870,12 +871,12 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         private sealed class AnonymousIEnumerator : IEnumerator
         {
             internal int i = 0;
-            public bool HasNext()
+            public override bool HasNext()
             {
                 return i < this.pclass.fieldNumOffs.Length;
             }
 
-            public string Next()
+            public override string Next()
             {
                 if (!HasNext())
                 {

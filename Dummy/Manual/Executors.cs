@@ -10,11 +10,11 @@ public class Executors
 {
     public static ExecutorService NewCachedThreadPool(ThreadFactory threadFactory)
     {
-        throw new NotImplementedException();
+        return new ThreadPoolExecutor(threadFactory);
     }
 
     public static ExecutorService? NewFixedThreadPool(int threadCount, ThreadFactory threadFactory)
     {
-        throw new NotImplementedException();
+        return new ThreadPoolExecutor(threadCount, threadFactory);
     }
 }

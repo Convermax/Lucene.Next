@@ -108,7 +108,7 @@ public class MatcherAssert
 
         public static Matcher<List<T>> ContainsInAnyOrder<T>(params T[] args)
         {
-            throw new NotImplementedException();
+            return new Matcher<List<T>>(v => Enumerable.SequenceEqual(v.Order(), args.Order()));
         }
     }
 }

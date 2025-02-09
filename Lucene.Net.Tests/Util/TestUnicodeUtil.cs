@@ -246,7 +246,7 @@ public class TestUnicodeUtil : LuceneTestCase
             {
                 string str = UnicodeUtil.NewString(codePoints, s, c);
                 AssertFalse(rc == -1);
-                AssertEquals(cpString.Substring(rs, rs + rc), str);
+                AssertEquals(cpString.SubstringFromTo(rs, rs + rc), str);
                 continue;
             }
             catch (IndexOutOfBoundsException _)

@@ -15,11 +15,11 @@ public class ShortUtils
 
     public static int ToUnsignedInt(short v)
     {
-        return unchecked((ushort)v);
+        return unchecked((int)unchecked((uint)(v & 0xffff)));
     }
 
     public static ulong ToUnsignedLong(short v)
     {
-        throw new NotImplementedException();
+        return unchecked((ulong)(v & 0xffffL));
     }
 }

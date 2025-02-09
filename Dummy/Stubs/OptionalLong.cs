@@ -17,7 +17,7 @@ public class OptionalLong
 
     public bool IsPresent()
     {
-        throw new NotImplementedException();
+        return v.HasValue;
     }
 
     public long OrElse(long maxValue)

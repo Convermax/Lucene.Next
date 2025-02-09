@@ -181,7 +181,7 @@ public class BufferedUpdates : Accountable
         /// <returns>The newest doc id of this deleted term.</returns>
         internal virtual int Get(Term term)
         {
-            BytesRefIntMap hash = deleteTerms[term.field];
+            BytesRefIntMap? hash = deleteTerms.GetValueOrDefault(term.field);
             if (hash == null)
             {
                 return -1;

@@ -178,7 +178,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             return infoStream;
         }
 
-        public HashSet<SegmentCommitInfo> GetMergingSegments()
+        public ISet<SegmentCommitInfo> GetMergingSegments()
         {
             return mergingSegments;
         }

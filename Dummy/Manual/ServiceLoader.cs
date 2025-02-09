@@ -12,7 +12,7 @@ public class ServiceLoader
     {
         foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
-            if (assembly.Location != clazz.Assembly.Location)
+            if (Path.GetDirectoryName(assembly.Location) != Path.GetDirectoryName(clazz.Assembly.Location))
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {
@@ -24,7 +24,9 @@ public class ServiceLoader
     {
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
-            if (assembly.Location != clazz.Assembly.Location)
+            if (Path.GetDirectoryName(assembly.Location) != Path.GetDirectoryName(clazz.Assembly.Location))
+                continue;
+            if (assembly.FullName.StartsWith("Microsoft."))
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {

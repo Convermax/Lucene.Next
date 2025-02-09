@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Threading.Tasks;
 
 namespace Lucene.Util.Packed;
 internal class Packed64 : PackedInts.MutableImpl

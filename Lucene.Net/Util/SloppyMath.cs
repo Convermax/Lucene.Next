@@ -59,8 +59,8 @@ public class SloppyMath
     {
         double x1 = MathUtils.ToRadians(lat1);
         double x2 = MathUtils.ToRadians(lat2);
-        double h1 = 1 - Cos(x1 - x2);
-        double h2 = 1 - Cos(MathUtils.ToRadians(lon1 - lon2));
+        double h1 = 1d - Cos(x1 - x2);
+        double h2 = 1d - Cos(MathUtils.ToRadians(lon1 - lon2));
         double h = h1 + Cos(x1) * Cos(x2) * h2;
         // clobber crazy precision so subsequent rounding does not create ties.
         return BitConverter.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
@@ -203,19 +203,19 @@ public class SloppyMath
     // equatorial radius
     private static readonly double TO_METERS = 6371008.7714D;
     // cos/asin
-    private static readonly double ONE_DIV_F2 = 1 / 2.0;
-    private static readonly double ONE_DIV_F3 = 1 / 6.0;
-    private static readonly double ONE_DIV_F4 = 1 / 24.0;
+    private static readonly double ONE_DIV_F2 = 1d / 2;
+    private static readonly double ONE_DIV_F3 = 1d / 6;
+    private static readonly double ONE_DIV_F4 = 1d / 24;
     // 1.57079632673412561417e+00 first 33 bits of pi/2
     private static readonly double PIO2_HI = BitConverter.Int64BitsToDouble(0x3FF921FB54400000L);
     // 6.07710050650619224932e-11 pi/2 - PIO2_HI
-    private static readonly double PIO2_LO = BitConverter.Int64BitsToDouble(0x3DD0B4611A626331L);
-    private static readonly double TWOPI_HI = 4 * PIO2_HI;
-    private static readonly double TWOPI_LO = 4 * PIO2_LO;
+    private static readonly double PIO2_LO = BitConverter.Int64BitsToDouble(0x3DD0B4611A626331);
+    private static readonly double TWOPI_HI = 4d * PIO2_HI;
+    private static readonly double TWOPI_LO = 4d * PIO2_LO;
     private static readonly int SIN_COS_TABS_SIZE = (1 << 11) + 1;
     private static readonly double SIN_COS_DELTA_HI = TWOPI_HI / (SIN_COS_TABS_SIZE - 1);
     private static readonly double SIN_COS_DELTA_LO = TWOPI_LO / (SIN_COS_TABS_SIZE - 1);
-    private static readonly double SIN_COS_INDEXER = 1 / (SIN_COS_DELTA_HI + SIN_COS_DELTA_LO);
+    private static readonly double SIN_COS_INDEXER = 1d / (SIN_COS_DELTA_HI + SIN_COS_DELTA_LO);
     private static readonly double[] sinTab = new double[SIN_COS_TABS_SIZE];
     private static readonly double[] cosTab = new double[SIN_COS_TABS_SIZE];
     // Max abs value for fast modulo, above which we use regular angle normalization.
@@ -229,7 +229,7 @@ public class SloppyMath
     private static readonly double ASIN_MAX_VALUE_FOR_TABS = StrictMath.Sin(MathUtils.ToRadians(73.0));
     private static readonly int ASIN_TABS_SIZE = (1 << 13) + 1;
     private static readonly double ASIN_DELTA = ASIN_MAX_VALUE_FOR_TABS / (ASIN_TABS_SIZE - 1);
-    private static readonly double ASIN_INDEXER = 1 / ASIN_DELTA;
+    private static readonly double ASIN_INDEXER = 1d / ASIN_DELTA;
     private static readonly double[] asinTab = new double[ASIN_TABS_SIZE];
     private static readonly double[] asinDer1DivF1Tab = new double[ASIN_TABS_SIZE];
     private static readonly double[] asinDer2DivF2Tab = new double[ASIN_TABS_SIZE];
@@ -309,8 +309,8 @@ public class SloppyMath
             double oneMinusXSqInv3_5 = oneMinusXSqInv2_5 * oneMinusXSqInv;
             asinDer1DivF1Tab[i] = oneMinusXSqInv0_5;
             asinDer2DivF2Tab[i] = (x * oneMinusXSqInv1_5) * ONE_DIV_F2;
-            asinDer3DivF3Tab[i] = ((1 + 2 * x * x) * oneMinusXSqInv2_5) * ONE_DIV_F3;
-            asinDer4DivF4Tab[i] = ((5 + 2 * x * (2 + x * (5 - 2 * x))) * oneMinusXSqInv3_5) * ONE_DIV_F4;
+            asinDer3DivF3Tab[i] = ((1d + 2d * x * x) * oneMinusXSqInv2_5) * ONE_DIV_F3;
+            asinDer4DivF4Tab[i] = ((5d + 2d * x * (2d + x * (5d - 2d * x))) * oneMinusXSqInv3_5) * ONE_DIV_F4;
         }
     }
 }

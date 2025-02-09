@@ -255,10 +255,10 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         return GetDirectory(name).OpenInput(name, context);
     }
 
-    public override HashSet<string> GetPendingDeletions()
+    public override ISet<string> GetPendingDeletions()
     {
-        HashSet<string> primaryDeletions = primaryDir.GetPendingDeletions();
-        HashSet<string> secondaryDeletions = secondaryDir.GetPendingDeletions();
+        ISet<string> primaryDeletions = primaryDir.GetPendingDeletions();
+        ISet<string> secondaryDeletions = secondaryDir.GetPendingDeletions();
         if (primaryDeletions.IsEmpty() && secondaryDeletions.IsEmpty())
         {
             return Collections.EmptySet<string>();

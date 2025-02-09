@@ -282,7 +282,7 @@ public class MockTokenizer : Tokenizer
                 // read(char[])
                 char[] c = new char[1];
                 int ret = input.Read(c);
-                return ret < 0 ? ret : c[0];
+                return ret <= 0 ? -1 : c[0];
             }
 
             case 1:
@@ -290,7 +290,7 @@ public class MockTokenizer : Tokenizer
                 // read(char[], int, int)
                 char[] c = new char[2];
                 int ret = input.Read(c, 1, 1);
-                return ret < 0 ? ret : c[1];
+                return ret <= 0 ? -1 : c[1];
             }
 
             //case 2:

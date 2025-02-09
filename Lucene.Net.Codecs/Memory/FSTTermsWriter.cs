@@ -169,7 +169,7 @@ public class FSTTermsWriter : FieldsConsumer
             this.fieldInfo = fieldInfo;
             this.pclass.postingsWriter.SetField(fieldInfo);
             this.outputs = new FSTTermOutputs(fieldInfo);
-            this.fstCompiler = new FSTCompiler<FSTTermOutputs.TermData>.Builder<FSTTermOutputs.TermData>(FST<FSTTermOutputs.TermData>.INPUT_TYPE.BYTE1, outputs).Build();
+            this.fstCompiler = new FSTCompiler.Builder<FSTTermOutputs.TermData>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         }
 
         public void FinishTerm(BytesRef text, BlockTermState state)
@@ -195,7 +195,7 @@ public class FSTTermsWriter : FieldsConsumer
             // save FST dict
             if (numTerms > 0)
             {
-                FST<FSTTermOutputs.TermData> fst = FST<FSTTermOutputs.TermData>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<FSTTermOutputs.TermData> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, sumTotalTermFreq, sumDocFreq, docCount, fst));
             }
         }

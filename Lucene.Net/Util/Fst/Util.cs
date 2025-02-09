@@ -32,9 +32,10 @@ public sealed class Util
     /// Looks up the output for this input, or null if the input is not accepted.
     /// </summary>
     public static T Get<T>(FST<T> fst, IntsRef input)
+        where T : class
     {
         // TODO: would be nice not to alloc this on every lookup
-        FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
+        FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
         FST.BytesReader fstReader = fst.GetBytesReader();
         // Accumulate output as we go
         T output = fst.outputs.GetNoOutput();
@@ -63,12 +64,13 @@ public sealed class Util
     /// Looks up the output for this input, or null if the input is not accepted
     /// </summary>
     public static T Get<T>(FST<T> fst, BytesRef input)
+        where T : class
     {
-        if (!(fst.metadata.inputType == FST<T>.INPUT_TYPE.BYTE1))
+        if (!(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
             Debug.Fail("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
-        FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
+        FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
         // Accumulate output as we go
         T output = fst.outputs.GetNoOutput();
         for (int i = 0; i < input.length; i++)
@@ -96,11 +98,12 @@ public sealed class Util
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
     public class FSTPath<T>
+         where T : class
     {
         /// <summary>
         /// Holds the last arc appended to this path
         /// </summary>
-        public FST<T>.Arc<T> arc;
+        public FST.Arc<T> arc;
         /// <summary>
         /// Holds cost plus any usage-specific output:
         /// </summary>
@@ -111,9 +114,9 @@ public sealed class Util
         // Custom int payload for consumers; the NRT suggester uses this to record if this path has
         // already enumerated a surface form
         public int payload;
-        internal FSTPath(T output, FST<T>.Arc<T> arc, IntsRefBuilder input, float boost, ICharSequence context, int payload)
+        internal FSTPath(T output, FST.Arc<T> arc, IntsRefBuilder input, float boost, ICharSequence context, int payload)
         {
-            this.arc = new FST<T>.Arc<T>().CopyFrom(arc);
+            this.arc = new FST.Arc<T>().CopyFrom(arc);
             this.output = output;
             this.input = input;
             this.boost = boost;
@@ -136,6 +139,7 @@ public sealed class Util
     /// Compares first by the provided comparator, and then tie breaks by path.input.
     /// </summary>
     private record TieBreakByInputComparator<T>(IComparer<T> comparator) : IComparer<FSTPath<T>>
+         where T : class
     {
         public virtual int Compare(FSTPath<T> a, FSTPath<T> b)
         {
@@ -155,12 +159,13 @@ public sealed class Util
     /// Utility class to find top N shortest paths from start point(s).
     /// </summary>
     public class TopNSearcher<T>
+        where T : class
     {
         private readonly FST<T> fst;
         private readonly FST.BytesReader bytesReader;
         private readonly int topN;
         private readonly int maxQueueDepth;
-        private readonly FST<T>.Arc<T> scratchArc = new FST<T>.Arc<T>();
+        private readonly FST.Arc<T> scratchArc = new FST.Arc<T>();
         private readonly IComparer<T> comparator;
         private readonly IComparer<FSTPath<T>> pathComparator;
         internal TreeSet<FSTPath<T>> queue;
@@ -235,7 +240,7 @@ public sealed class Util
             }
         }
 
-        public virtual void AddStartPaths(FST<T>.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input)
+        public virtual void AddStartPaths(FST.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input)
         {
             AddStartPaths(node, startOutput, allowEmptyString, input, 0, null, -1);
         }
@@ -244,7 +249,7 @@ public sealed class Util
         /// Adds all leaving arcs, including 'finished' arc, if the node is final, from this node into
         /// the queue.
         /// </summary>
-        public virtual void AddStartPaths(FST<T>.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input, float boost, ICharSequence context, int payload)
+        public virtual void AddStartPaths(FST.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input, float boost, ICharSequence context, int payload)
         {
             // De-dup NO_OUTPUT since it must be a singleton:
             if (startOutput.Equals(fst.outputs.GetNoOutput()))
@@ -257,7 +262,7 @@ public sealed class Util
             // Bootstrap: find the min starting arc
             while (true)
             {
-                if (allowEmptyString || path.arc.Label() != FST<T>.END_LABEL)
+                if (allowEmptyString || path.arc.Label() != FST.END_LABEL)
                 {
                     AddIfCompetitive(path);
                 }
@@ -306,7 +311,7 @@ public sealed class Util
                     continue;
                 }
 
-                if (path.arc.Label() == FST<T>.END_LABEL)
+                if (path.arc.Label() == FST.END_LABEL)
                 {
                     // Empty string!
                     path.input.SetLength(path.input.Length() - 1);
@@ -379,7 +384,7 @@ public sealed class Util
                         path.arc.CopyFrom(scratchArc);
                     }
 
-                    if (path.arc.Label() == FST<T>.END_LABEL)
+                    if (path.arc.Label() == FST.END_LABEL)
                     {
                         // Add final output:
                         path.output = fst.outputs.Add(path.output, path.arc.Output());
@@ -470,7 +475,8 @@ public sealed class Util
     /// <summary>
     /// Starting from node, find the top N min cost completions to a final node.
     /// </summary>
-    public static TopResults<T> ShortestPaths<T>(FST<T> fst, FST<T>.Arc<T> fromNode, T startOutput, IComparer<T> comparator, int topN, bool allowEmptyString)
+    public static TopResults<T> ShortestPaths<T>(FST<T> fst, FST.Arc<T> fromNode, T startOutput, IComparer<T> comparator, int topN, bool allowEmptyString)
+        where T : class
     {
         // All paths are kept, so we can pass topN for
         // maxQueueDepth and the pruning is admissible:
@@ -505,16 +511,17 @@ public sealed class Util
     /// <param name = "labelStates">If <code>true</code> states will have labels equal to their offsets in their
     ///     binary format. Expands the graph considerably.</param>
     /// <remarks>@see<a href="http://www.graphviz.org/">graphviz project</a></remarks>
-    public static void ToDot<T>(FST<T> fst, Writer @out, bool sameRank, bool labelStates)
+    public static void ToDot<T>(FST<T> fst, TextWriter @out, bool sameRank, bool labelStates)
+        where T : class
     {
         string expandedNodeColor = "blue";
         // This is the start arc in the automaton (from the epsilon state to the first state
         // with outgoing transitions.
-        FST<T>.Arc<T> startArc = fst.GetFirstArc(new FST<T>.Arc<T>());
+        FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc<T>());
         // A queue of transitions to consider for the next level.
-        IList<FST<T>.Arc<T>> thisLevelQueue = new List<FST<T>.Arc<T>>();
+        IList<FST.Arc<T>> thisLevelQueue = new List<FST.Arc<T>>();
         // A queue of transitions to consider when processing the next level.
-        IList<FST<T>.Arc<T>> nextLevelQueue = new List<FST<T>.Arc<T>>();
+        IList<FST.Arc<T>> nextLevelQueue = new List<FST.Arc<T>>();
         nextLevelQueue.Add(startArc);
         // System.out.println("toDot: startArc: " + startArc);
         // A list of states on the same level (for ranking).
@@ -552,7 +559,7 @@ public sealed class Util
             if (startArc.IsFinal())
             {
                 isFinal = true;
-                finalOutput = Object.Equals(startArc.NextFinalOutput(), NO_OUTPUT) ? default(T) : startArc.NextFinalOutput();
+                finalOutput = startArc.NextFinalOutput() == NO_OUTPUT ? default(T) : startArc.NextFinalOutput();
             }
             else
             {
@@ -575,9 +582,9 @@ public sealed class Util
             @out.Write("\n  // Transitions and states at level: " + level + "\n");
             while (!thisLevelQueue.IsEmpty())
             {
-                FST<T>.Arc<T> arc = thisLevelQueue.Remove(thisLevelQueue.Count - 1);
+                FST.Arc<T> arc = thisLevelQueue.Remove(thisLevelQueue.Count - 1);
                 // System.out.println("  pop: " + arc);
-                if (FST<T>.TargetHasArcs(arc))
+                if (FST.TargetHasArcs(arc))
                 {
                     long node = arc.Target();
                     fst.ReadFirstRealTargetArc(arc.Target(), arc, r);
@@ -609,7 +616,7 @@ public sealed class Util
                             }
 
                             string finalOutput;
-                            if (arc.NextFinalOutput() != null && !Object.Equals(arc.NextFinalOutput(), NO_OUTPUT))
+                            if (arc.NextFinalOutput() != null && arc.NextFinalOutput() != NO_OUTPUT)
                             {
                                 finalOutput = fst.outputs.OutputToString(arc.NextFinalOutput());
                             }
@@ -623,12 +630,12 @@ public sealed class Util
                             // emitDotState(out, Integer.toString(arc.target), stateShape, stateColor,
                             // String.valueOf(arc.target));
                             seen.Set((int)(arc.Target()));
-                            nextLevelQueue.Add(new FST<T>.Arc<T>().CopyFrom(arc));
+                            nextLevelQueue.Add(new FST.Arc<T>().CopyFrom(arc));
                             sameLevelStates.Add((int)(arc.Target()));
                         }
 
                         string outs;
-                        if (!Object.Equals(arc.Output() , NO_OUTPUT))
+                        if (arc.Output() != NO_OUTPUT)
                         {
                             outs = "/" + fst.outputs.OutputToString(arc.Output());
                         }
@@ -637,7 +644,7 @@ public sealed class Util
                             outs = "";
                         }
 
-                        if (!FST<T>.TargetHasArcs(arc) && arc.IsFinal() && !Object.Equals(arc.NextFinalOutput(), NO_OUTPUT))
+                        if (!FST.TargetHasArcs(arc) && arc.IsFinal() && arc.NextFinalOutput() != NO_OUTPUT)
                         {
                             // Tricky special case: sometimes, due to
                             // pruning, the builder can [sillily] produce
@@ -649,7 +656,7 @@ public sealed class Util
                         }
 
                         string arcColor;
-                        if (arc.Flag(FST<T>.BIT_TARGET_NEXT))
+                        if (arc.Flag(FST.BIT_TARGET_NEXT))
                         {
                             arcColor = "red";
                         }
@@ -658,7 +665,7 @@ public sealed class Util
                             arcColor = "black";
                         }
 
-                        if (!(arc.Label() != FST<T>.END_LABEL))
+                        if (!(arc.Label() != FST.END_LABEL))
                             Debug.Fail("arc.Label()!=FST.END_LABEL");
                         @out.Write("  " + node + " -> " + arc.Target() + " [label=\"" + PrintableLabel(arc.Label()) + outs + "\"" + (arc.IsFinal() ? " style=\"bold\"" : "") + " color=\"" + arcColor + "\"]\n");
                         // Break the loop if we're on the last arc of this state.
@@ -698,7 +705,7 @@ public sealed class Util
     /// <summary>
     /// Emit a single state in the <code>dot</code> language.
     /// </summary>
-    private static void EmitDotState(Writer @out, string name, string shape, string color, string label)
+    private static void EmitDotState(TextWriter @out, string name, string shape, string color, string label)
     {
         @out.Write("  " + name + " [" + (shape != null ? "shape=" + shape : "") + " " + (color != null ? "color=" + color : "") + " " + (label != null ? "label=\"" + label + "\"" : "label=\"\"") + " " + "]\n");
     }
@@ -830,22 +837,23 @@ public sealed class Util
     /// <param name = "follow">the arc to follow reading the label from</param>
     /// <param name = "arc">the arc to read into in place</param>
     /// <param name = "in">the fst's {@link BytesReader}</param>
-    public static FST<T>.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST<T>.Arc<T> follow, FST<T>.Arc<T> arc, FST.BytesReader @in)
+    public static FST.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST.Arc<T> follow, FST.Arc<T> arc, FST.BytesReader @in)
+        where T : class
     {
-        if (label == FST<T>.END_LABEL)
+        if (label == FST.END_LABEL)
         {
             return FST<T>.ReadEndArc(follow, arc);
         }
 
-        if (!FST<T>.TargetHasArcs(follow))
+        if (!FST.TargetHasArcs(follow))
         {
             return null;
         }
 
         fst.ReadFirstTargetArc(follow, arc, @in);
-        if (arc.BytesPerArc() != 0 && arc.Label() != FST<T>.END_LABEL)
+        if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
         {
-            if (arc.NodeFlags() == FST<T>.ARCS_FOR_DIRECT_ADDRESSING)
+            if (arc.NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
             {
                 // Fixed length arcs in a direct addressing node.
                 int targetIndex = label - arc.Label();
@@ -859,7 +867,7 @@ public sealed class Util
                 }
                 else
                 {
-                    if (FST<T>.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
+                    if (FST.Arc<T>.BitTable.IsBitSet(targetIndex, arc, @in))
                     {
                         fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
                         if (!(arc.Label() == label))
@@ -867,7 +875,7 @@ public sealed class Util
                     }
                     else
                     {
-                        int ceilIndex = FST<T>.Arc<T>.BitTable.NextBitSet(targetIndex, arc, @in);
+                        int ceilIndex = FST.Arc<T>.BitTable.NextBitSet(targetIndex, arc, @in);
                         if (!(ceilIndex != -1))
                             Debug.Fail("ceilIndex!=-1");
                         fst.ReadArcByDirectAddressing(arc, @in, ceilIndex);
@@ -878,7 +886,7 @@ public sealed class Util
                     return arc;
                 }
             }
-            else if (arc.NodeFlags() == FST<T>.ARCS_FOR_CONTINUOUS)
+            else if (arc.NodeFlags() == FST.ARCS_FOR_CONTINUOUS)
             {
                 int targetIndex = label - arc.Label();
                 if (targetIndex >= arc.NumArcs())
@@ -949,9 +957,10 @@ public sealed class Util
     ///     {@code -1 - idx)}, where {@code idx} is the index of the Arc with the next highest label,
     ///     or the total number of arcs if the target label exceeds the maximum.</returns>
     /// <exception cref = "IOException">when the FST reader does</exception>
-    internal static int BinarySearch<T>(FST<T> fst, FST<T>.Arc<T> arc, int targetLabel)
+    internal static int BinarySearch<T>(FST<T> fst, FST.Arc<T> arc, int targetLabel)
+        where T : class
     {
-        if (!(arc.NodeFlags() == FST<T>.ARCS_FOR_BINARY_SEARCH))
+        if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
             Debug.Fail("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
         FST.BytesReader @in = fst.GetBytesReader();
         int low = arc.ArcIdx();

@@ -190,7 +190,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 if (suffix == null)
                 {
                     // bump the suffix
-                    suffix = suffixes[formatName];
+                    suffix = suffixes.GetValueOrDefault(formatName, null);
                     if (suffix == null)
                     {
                         suffix = 0;

@@ -2,24 +2,27 @@
 namespace System;
 public class SplittableRandom
 {
-    private Random random;
+    private ThreadLocal<Random> random;
 
     public SplittableRandom()
     {
+        var tmpRandom = new Random(DateTime.Now.Microsecond);
+        var seed = tmpRandom.Next();
+        this.random = new ThreadLocal<Random>(() => new Random(seed));
     }
 
     public SplittableRandom(long seed)
     {
-        this.random = new Random((int)(seed & 0xffffffff));
+        this.random = new ThreadLocal<Random>(() => new Random((int)(seed & 0xffffffff)));
     }
 
     public double NextDouble()
     {
-        return random.NextDouble();
+        return random.Value.NextDouble();
     }
 
     public int NextInt(int from, int v)
     {
-        throw new NotImplementedException();
+        return random.Value.NextInt(from, v);
     }
 }

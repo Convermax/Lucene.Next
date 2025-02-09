@@ -59,7 +59,7 @@ public class TestSetOnce : LuceneTestCase
     public virtual void TestEmptyCtor()
     {
         SetOnce<int> set = new SetOnce<int>();
-        AssertNull(set.Get());
+        AssertNull(set.TryGet(out int? dummy));
     }
 
     public virtual void TestSettingCtor()
@@ -81,9 +81,9 @@ public class TestSetOnce : LuceneTestCase
     {
         SetOnce<int> set = new SetOnce<int>();
         AssertTrue(set.TrySet(5));
-        AssertEquals(5, set.Get());
+        AssertEquals(5, set.TryGet(out int? dummy));
         AssertFalse(set.TrySet(7));
-        AssertEquals(5, set.Get());
+        AssertEquals(5, set.TryGet(out int? anotherDummy));
     }
 
     public virtual void TestSetMultiThreaded()
@@ -112,7 +112,7 @@ public class TestSetOnce : LuceneTestCase
             if (t.success)
             {
                 int expectedVal = int.Parse(t.GetName().Substring(2));
-                AssertEquals("thread " + t.GetName(), expectedVal, t.set.Get());
+                AssertEquals("thread " + t.GetName(), expectedVal, t.set.TryGet(out int? dummy));
             }
         }
     }

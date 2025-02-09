@@ -141,7 +141,7 @@ public abstract class StringHelper
         int c2 = 0x1b873593;
         int h1 = seed;
         // round down to 4 byte block
-        int roundedEnd = (int)(offset + (len & 0xfffffffc));
+        int roundedEnd = unchecked((int)(offset + (len & 0xfffffffc)));
         for (int i = offset; i < roundedEnd; i += 4)
         {
             // little endian load order
@@ -151,7 +151,7 @@ public abstract class StringHelper
             ko *= c2;
             h1 ^= ko;
             h1 = Integer.RotateLeft(h1, 13);
-            h1 = (int)(h1 * 5 + 0xe6546b64);
+            h1 = unchecked((int)(h1 * 5 + 0xe6546b64));
         }
 
         // tail

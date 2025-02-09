@@ -446,11 +446,11 @@ public sealed class StandardTokenizerImpl
         }
 
         int numRead = zzReader.Read(zzBuffer, zzEndRead, requested);
-        /* not supposed to occur according to specification of java.io.Reader */
-        if (numRead == 0)
-        {
-            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
-        }
+        ///* not supposed to occur according to specification of java.io.Reader */
+        //if (numRead == 0)
+        //{
+        //    throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+        //}
 
         if (numRead > 0)
         {

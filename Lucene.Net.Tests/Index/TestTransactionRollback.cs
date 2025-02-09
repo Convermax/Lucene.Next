@@ -39,7 +39,7 @@ public class TestTransactionRollback : LuceneTestCase
         for (IEnumerator<IndexCommit> iterator = commits.GetEnumerator(); iterator.MoveNext();)
         {
             IndexCommit commit = iterator.Current;
-            Dictionary<string, string> ud = commit.GetUserData();
+            IDictionary<string, string> ud = commit.GetUserData();
             if (ud.Count > 0)
             {
                 if (ud["index"].EndsWith(ids))
@@ -146,7 +146,7 @@ public class TestTransactionRollback : LuceneTestCase
         {
             foreach (IndexCommit commit in commits)
             {
-                Dictionary<string, string> userData = commit.GetUserData();
+                IDictionary<string, string> userData = commit.GetUserData();
                 if (userData.Count > 0)
                 {
                     // Label for a commit point is "Records 1-30"

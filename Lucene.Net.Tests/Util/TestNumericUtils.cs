@@ -360,12 +360,12 @@ public class TestNumericUtils : LuceneTestCase
             BigInteger v1 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
             BigInteger v2 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
             byte[] v1Bytes = new byte[numBytes];
-            byte[] v1RawBytes = v1.ToByteArray();
+            byte[] v1RawBytes = v1.ToByteArray(isBigEndian: true);
             if (!(v1RawBytes.Length <= numBytes))
                 Debug.Fail("v1RawBytes.length<=numBytes");
             Array.Copy(v1RawBytes, 0, v1Bytes, v1Bytes.Length - v1RawBytes.Length, v1RawBytes.Length);
             byte[] v2Bytes = new byte[numBytes];
-            byte[] v2RawBytes = v2.ToByteArray();
+            byte[] v2RawBytes = v2.ToByteArray(isBigEndian: true);
             if (!(v1RawBytes.Length <= numBytes))
                 Debug.Fail("v1RawBytes.length<=numBytes");
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
@@ -405,12 +405,12 @@ public class TestNumericUtils : LuceneTestCase
             }
 
             byte[] v1Bytes = new byte[numBytes];
-            byte[] v1RawBytes = v1.ToByteArray();
+            byte[] v1RawBytes = v1.ToByteArray(isBigEndian: true);
             if (!(v1RawBytes.Length <= numBytes))
                 Debug.Fail("length=" + v1RawBytes.Length + " vs numBytes=" + numBytes);
             Array.Copy(v1RawBytes, 0, v1Bytes, v1Bytes.Length - v1RawBytes.Length, v1RawBytes.Length);
             byte[] v2Bytes = new byte[numBytes];
-            byte[] v2RawBytes = v2.ToByteArray();
+            byte[] v2RawBytes = v2.ToByteArray(isBigEndian: true);
             if (!(v2RawBytes.Length <= numBytes))
                 Debug.Fail("v2RawBytes.length<=numBytes");
             if (!(v2RawBytes.Length <= numBytes))
@@ -419,7 +419,7 @@ public class TestNumericUtils : LuceneTestCase
             byte[] result = new byte[numBytes];
             NumericUtils.Subtract(numBytes, 0, v1Bytes, v2Bytes, result);
             BigInteger diff = v1 - v2;
-            AssertTrue("diff=" + diff + " vs result=" + new BigInteger(result) + " v1=" + v1 + " v2=" + v2, diff.Equals(new BigInteger(result)));
+            AssertTrue("diff=" + diff + " vs result=" + NumberUtils.CreateBigInteger(result) + " v1=" + v1 + " v2=" + v2, diff.Equals(NumberUtils.CreateBigInteger(result)));
         }
     }
 
@@ -502,7 +502,7 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             BigInteger value = TestUtil.NextBigInteger(Random(), 16);
-            int length = value.ToByteArray().Length;
+            int length = value.ToByteArray(isBigEndian: true).Length;
             // make sure sign extension is tested: sometimes pad to more bytes when encoding.
             int maxLength = TestUtil.NextInt(Random(), length, length + 3);
             byte[] encoded = new byte[maxLength];

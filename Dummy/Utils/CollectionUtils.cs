@@ -360,6 +360,15 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static Nullable<TV> GetValueOrDefault<TK, TV>(this IReadOnlyDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
+        where TV: struct
+    {
+        if(dic.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+        return def;
+    }
     public static TK RemoveFirstAt<TK>(this LinkedList<TK> list)
     {
         var first = list.First.Value;
@@ -374,7 +383,11 @@ public static class CollectionUtils
     }
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create((TK c1, TK c2) =>
+        {
+            int res = first.Compare(c1, c2);
+            return (res != 0) ? res : second.Compare(c1, c2);
+        });
     }
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparable<TK> second)
     {
@@ -387,5 +400,34 @@ public static class CollectionUtils
     public static IComparer<TK> Reversed<TK>(this IComparer<TK> first)
     {
         throw new NotImplementedException();
+    }
+    public static bool Equals<TKey>(this IReadOnlyCollection<TKey> left, IReadOnlyCollection<TKey> right)
+    {
+
+        if (left == right) return true;
+        if ((left == null) || (right == null)) return false;
+        if (left.Count != right.Count) return false;
+        var valueComparer = EqualityComparer<TKey>.Default;
+        return left.Zip(right, (l, r) => valueComparer.Equals(l, r)).All(v=>v);
+    }
+    public static bool Equals<TKey, TValue>(this Dictionary<TKey, TValue> dict1, Dictionary<TKey, TValue> dict2)
+    {
+        if (dict1 == dict2) return true;
+        if ((dict1 == null) || (dict2 == null)) return false;
+        if (dict1.Count != dict2.Count) return false;
+
+        var valueComparer = EqualityComparer<TValue>.Default;
+
+        foreach (var kvp in dict1)
+        {
+            TValue value2;
+            if (!dict2.TryGetValue(kvp.Key, out value2)) return false;
+            if(value2 is IReadOnlyCollection<object> coll2 && kvp.Value is IReadOnlyCollection<object> coll)
+            {
+                if (!Equals(coll, coll2)) return false;
+            }
+            else if (!valueComparer.Equals(kvp.Value, value2)) return false;
+        }
+        return true;
     }
 }

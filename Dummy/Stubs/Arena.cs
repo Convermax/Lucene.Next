@@ -2,23 +2,30 @@
 namespace System;
 public class Arena
 {
+    private MemorySegment.SegmentScope scope;
+    internal bool IsDisposed;
+
     public static Arena OfConfined()
     {
-        throw new NotImplementedException();
+        return new Arena();
     }
 
     public static Arena OfShared()
     {
-        throw new NotImplementedException();
+        return new Arena();
     }
 
     public void Dispose()
     {
-        throw new NotImplementedException();
+        IsDisposed = true;
     }
 
     public MemorySegment.SegmentScope Scope()
     {
-        throw new NotImplementedException();
+        if(scope is null)
+        {
+            scope = new MemorySegment.SegmentScope(this);
+        }
+        return scope;
     }
 }

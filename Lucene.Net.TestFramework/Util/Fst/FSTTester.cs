@@ -26,6 +26,7 @@ using J2N.Collections.Generic.Extensions;
 
 namespace Lucene.Tests.Util.Fst;
 public class FSTTester<T>: DummyAssert
+     where T : class
 {
     public readonly Random random;
     public readonly IList<InputOutput<T>> pairs;
@@ -190,7 +191,7 @@ public class FSTTester<T>: DummyAssert
     {
         if (!(prefixLength == null || prefixLength.Length == 1))
             Debug.Fail("prefixLength==null||prefixLength.length==1");
-        FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
+        FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
         for (int i = 0; i <= term.length; i++)
@@ -198,7 +199,7 @@ public class FSTTester<T>: DummyAssert
             int label;
             if (i == term.length)
             {
-                label = FST<T>.END_LABEL;
+                label = FST.END_LABEL;
             }
             else
             {
@@ -235,8 +236,8 @@ public class FSTTester<T>: DummyAssert
 
     private T RandomAcceptedWord(FST<T> fst, IntsRefBuilder @in)
     {
-        FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
-        IList<FST<T>.Arc<T>> arcs = new List<FST<T>.Arc<T>>();
+        FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
+        IList<FST.Arc<T>> arcs = new List<FST.Arc<T>>();
         @in.Clear();
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
@@ -244,11 +245,11 @@ public class FSTTester<T>: DummyAssert
         {
             // read all arcs:
             fst.ReadFirstTargetArc(arc, arc, fstReader);
-            arcs.Add(new FST<T>.Arc<T>().CopyFrom(arc));
+            arcs.Add(new FST.Arc<T>().CopyFrom(arc));
             while (!arc.IsLast())
             {
                 fst.ReadNextArc(arc, fstReader);
-                arcs.Add(new FST<T>.Arc<T>().CopyFrom(arc));
+                arcs.Add(new FST.Arc<T>().CopyFrom(arc));
             }
 
             // pick one
@@ -257,7 +258,7 @@ public class FSTTester<T>: DummyAssert
             // accumulate output
             output = fst.outputs.Add(output, arc.Output());
             // append label
-            if (arc.Label() == FST<T>.END_LABEL)
+            if (arc.Label() == FST.END_LABEL)
             {
                 break;
             }
@@ -270,7 +271,7 @@ public class FSTTester<T>: DummyAssert
 
     public virtual FST<T> DoTest()
     {
-        FSTCompiler<T>.Builder<T> fstCompilerBuilder = new FSTCompiler<T>.Builder<T>(inputMode == 0 ? FST<T>.INPUT_TYPE.BYTE1 : FST<T>.INPUT_TYPE.BYTE4, outputs);
+        FSTCompiler<T>.Builder<T> fstCompilerBuilder = new FSTCompiler<T>.Builder<T>(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs);
         Lucene.Store.IndexOutput indexOutput = null;
         bool useOffHeap = random.NextBoolean();
         if (useOffHeap)
@@ -284,11 +285,11 @@ public class FSTTester<T>: DummyAssert
         {
             if (pair.output is IList<T>)
             {
-                IList<long> longValues = (IList<long>)(pair.output);
+                IList<T> longValues = (IList<T>)(pair.output);
                 FSTCompiler<T> fstCompilerObject = (FSTCompiler<T>)(fstCompiler);
-                foreach (long value in longValues)
+                foreach (T value in longValues)
                 {
-                    fstCompilerObject.Add(pair.input,(T)(object) value);
+                    fstCompilerObject.Add(pair.input,(T) value);
                 }
             }
             else
@@ -298,7 +299,7 @@ public class FSTTester<T>: DummyAssert
         }
 
         FST<T> fst = null;
-        FST<T>.FSTMetadata<T> fstMetadata = fstCompiler.Compile();
+        FST.FSTMetadata<T> fstMetadata = fstCompiler.Compile();
         if (useOffHeap)
         {
             indexOutput.Dispose();
@@ -323,7 +324,7 @@ public class FSTTester<T>: DummyAssert
         }
         else if (fstMetadata != null)
         {
-            fst = FST<T>.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
             if (random.NextBoolean())
             {
                 Lucene.Store.IOContext context = LuceneTestCase.NewIOContext(random);
@@ -350,7 +351,7 @@ public class FSTTester<T>: DummyAssert
         {
             DummySystem.@out.Println("Printing FST as dot file to stdout:");
             //Writer w = new System.IO.StreamWriter(DummySystem.@out, Encoding.Default);
-            Writer w = DummySystem.@out;
+            TextWriter w = DummySystem.@out;
 
             Lucene.Util.Fst.Util.ToDot(fst, w, false, false);
             w.Flush();

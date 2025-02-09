@@ -206,7 +206,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
     public class Builder : Accountable
     {
         private static readonly int INITIAL_PAGE_COUNT = 16;
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Search.BooleanQuery.Builder));
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal readonly int pageShift, pageMask;
         internal readonly float acceptableOverheadRatio;
         internal long[] pending;

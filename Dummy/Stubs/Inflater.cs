@@ -1,37 +1,39 @@
 
+using ICSharpCode.SharpZipLib.Zip.Compression;
+using System.Reflection.Emit;
+
 namespace System;
 public class Inflater
 {
-    private bool v;
+    private ICSharpCode.SharpZipLib.Zip.Compression.Inflater inflater;
 
     public Inflater(bool v)
     {
-        this.v = v;
+        inflater = new ICSharpCode.SharpZipLib.Zip.Compression.Inflater(v);
     }
 
     public void End()
     {
-        throw new NotImplementedException();
     }
 
     public bool Finished()
     {
-        throw new NotImplementedException();
+        return inflater.IsFinished;
     }
 
     public int Inflate(byte[] bytes, int length, int originalLength)
     {
-        throw new NotImplementedException();
+        return inflater.Inflate(bytes, length, originalLength);
     }
 
-    public string NeedsDictionary()
+    public bool NeedsDictionary()
     {
-        throw new NotImplementedException();
+        return inflater.IsNeedingDictionary;
     }
 
-    public string NeedsInput()
+    public bool NeedsInput()
     {
-        throw new NotImplementedException();
+        return inflater.IsNeedingInput;
     }
 
     public void Reset()
@@ -46,6 +48,6 @@ public class Inflater
 
     public void SetInput(byte[] compressed, int v, int paddedLength)
     {
-        throw new NotImplementedException();
+        inflater.SetInput(compressed, v, paddedLength);
     }
 }

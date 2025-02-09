@@ -169,8 +169,9 @@ public class OfflineSorter
         /// <summary>
         /// create a new SortInfo (with empty statistics) for debugging
         /// </summary>
-        public SortInfo()
+        public SortInfo(OfflineSorter pclass)
         {
+            this.pclass = pclass;
             bufferSize = this.pclass.ramBufferSize.bytes;
         }
 
@@ -275,7 +276,7 @@ public class OfflineSorter
     /// </summary>
     public virtual string Sort(string inputFileName)
     {
-        sortInfo = new Lucene.Util.OfflineSorter.SortInfo();
+        sortInfo = new Lucene.Util.OfflineSorter.SortInfo(this);
         long startMS = DummySystem.CurrentTimeMillis();
         IList<Future<Partition>> segments = new List<Future<Partition>>();
         int[] levelCounts = new int[1];
@@ -300,7 +301,7 @@ public class OfflineSorter
                         break;
                     }
 
-                    var job = new SortPartitionTask(trackingDir, part);
+                    var job = new SortPartitionTask(trackingDir, part, this);
                     segments.Add(exec.Submit(job.Call));
                     sortInfo.tempMergeFiles++;
                     sortInfo.lineCount += part.count;
@@ -398,7 +399,7 @@ public class OfflineSorter
         }
 
         sortInfo.mergeRounds++;
-        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<Future<Partition>>(segmentsToMerge));
+        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<Future<Partition>>(segmentsToMerge), this);
         segmentsToMerge.Clear();
         segments.Add(exec.Submit(task.Call));
         sortInfo.tempMergeFiles++;
@@ -684,8 +685,9 @@ public class OfflineSorter
     {
         private readonly Lucene.Store.Directory dir;
         private readonly Partition part;
-        public SortPartitionTask(Lucene.Store.Directory dir, Partition part)
+        public SortPartitionTask(Lucene.Store.Directory dir, Partition part, OfflineSorter pclass)
         {
+            this.pclass = pclass;
             this.dir = dir;
             this.part = part;
         }
@@ -752,8 +754,9 @@ public class OfflineSorter
     {
         private readonly Lucene.Store.Directory dir;
         private readonly IList<Future<Partition>> segmentsToMerge;
-        public MergePartitionsTask(Lucene.Store.Directory dir, IList<Future<Partition>> segmentsToMerge)
+        public MergePartitionsTask(Lucene.Store.Directory dir, IList<Future<Partition>> segmentsToMerge, OfflineSorter pclass)
         {
+            this.pclass = pclass;
             this.dir = dir;
             this.segmentsToMerge = segmentsToMerge;
         }

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Drawing;
 
 namespace System;
@@ -37,7 +38,20 @@ public class Objects
 
     public static int Hash(params object[] objList)
     {
-        throw new NotImplementedException();
+        return objList.Aggregate(0, (total, next) => HashCode.Combine(total, GetBetterHashCode(next)));
+    }
+
+    private static int GetBetterHashCode(object next)
+    {
+        if(next is IDictionary dic)
+        {
+            return Hash(dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToArray());
+        }
+        if(next is IReadOnlyCollection<object> coll)
+        {
+            return Hash(coll.Cast<object>().ToArray());
+        }
+        return next.GetHashCode();
     }
 
     public static Func<object, bool> IsNull()
@@ -47,7 +61,7 @@ public class Objects
 
     public static bool NonNull<T>(T val)
     {
-        throw new NotImplementedException();
+        return val is not null;
     }
 
     public static T RequireNonNull<T>(T? @in)

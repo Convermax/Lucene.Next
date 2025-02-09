@@ -15,7 +15,7 @@ public class Map
 
     public static Dictionary<TK, TV> Of<TK, TV>()
     {
-        throw new NotImplementedException();
+        return new Dictionary<TK, TV>();
     }
 
     public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value)
@@ -33,8 +33,9 @@ public class Map
     public class Entry
     {
         public static IComparer<KeyValuePair<TK, TV>> ComparingByKey<TK,TV>()
+            where TK: IComparable<TK>
         {
-            throw new NotImplementedException();
+            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => l.Key.CompareTo(r.Key));
         }
     }
 }

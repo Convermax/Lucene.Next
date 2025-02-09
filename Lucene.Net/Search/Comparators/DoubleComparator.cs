@@ -28,7 +28,7 @@ public class DoubleComparator : NumericComparator<double>
     private readonly double[] values;
     protected double topValue;
     protected double bottom;
-    public DoubleComparator(int numHits, string field, double missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue : 0.0, reverse, pruning, sizeof(double))
+    public DoubleComparator(int numHits, string field, double? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0.0, reverse, pruning, sizeof(double))
     {
         values = new double[numHits];
     }
@@ -61,7 +61,7 @@ public class DoubleComparator : NumericComparator<double>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new DoubleLeafComparator(context);
+        return new DoubleLeafComparator(context, this);
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public class DoubleComparator : NumericComparator<double>
     /// </summary>
     public class DoubleLeafComparator : NumericLeafComparator
     {
-        public DoubleLeafComparator(LeafReaderContext context) : base(context)
+        public DoubleLeafComparator(LeafReaderContext context, NumericComparator<double> pclass) : base(context, pclass)
         {
         }
 

@@ -3,49 +3,57 @@ using J2N.IO;
 namespace System;
 public class ValueLayout
 {
-    public static OfByte JAVA_BYTE { get; set; }
-    public static OfShort JAVA_SHORT_UNALIGNED { get; set; }
-    public static OfInt JAVA_INT_UNALIGNED { get; set; }
-    public static OfLong JAVA_LONG_UNALIGNED { get; set; }
-    public static OfFloat JAVA_FLOAT_UNALIGNED { get; set; }
+    private ByteOrder order;
+
+    public static OfByte JAVA_BYTE { get; set; } = new OfByte();
+    public static OfShort JAVA_SHORT_UNALIGNED { get; set; } = new OfShort();
+    public static OfInt JAVA_INT_UNALIGNED { get; set; } = new OfInt();
+    public static OfLong JAVA_LONG_UNALIGNED { get; set; } = new OfLong();
+    public static OfFloat JAVA_FLOAT_UNALIGNED { get; set; } = new OfFloat();
 
     public class OfByte: ValueLayout
     {
-        public OfByte WithOrder(ByteOrder littleEndian)
+
+        public OfByte WithOrder(ByteOrder order)
         {
-            throw new NotImplementedException();
+            this.order = order;
+            return this;
         }
     }
 
     public class OfShort : ValueLayout
     {
-        public OfShort WithOrder(ByteOrder littleEndian)
+        public OfShort WithOrder(ByteOrder order)
         {
-            throw new NotImplementedException();
+            this.order = order;
+            return this;
         }
     }
 
     public class OfInt : ValueLayout
     {
-        public OfInt WithOrder(ByteOrder littleEndian)
+        public OfInt WithOrder(ByteOrder order)
         {
-            throw new NotImplementedException();
+            this.order = order;
+            return this;
         }
     }
 
     public class OfLong : ValueLayout
     {
-        public OfLong WithOrder(ByteOrder littleEndian)
+        public OfLong WithOrder(ByteOrder order)
         {
-            throw new NotImplementedException();
+            this.order = order;
+            return this;
         }
     }
 
     public class OfFloat : ValueLayout
     {
-        public OfFloat WithOrder(ByteOrder littleEndian)
+        public OfFloat WithOrder(ByteOrder order)
         {
-            throw new NotImplementedException();
+            this.order = order;
+            return this;
         }
     }
 }

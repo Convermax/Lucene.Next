@@ -29,13 +29,13 @@ public class Collectors
         return new ListCollector<T>();
     }
 
-    public static Collector<Dictionary<TK, TV>, TIn, Dictionary<TK,TV>> ToMap<TIn, TK,TV>(Func<TIn,TK> value1, Func<TIn, TV> value2)
+    public static Collector<Dictionary<TK, TV>, TIn, Dictionary<TK,TV>> ToMap<TIn, TK,TV>(Func<TIn,TK> fnK, Func<TIn, TV> fnV)
     {
-        throw new NotImplementedException();
+        return new DictionaryCollector<TIn, TK, TV>(fnK, fnV);
     }
 
     public static Collector<HashSet<T>, T, HashSet<T>> ToSet<T>()
     {
-        throw new NotImplementedException();
+        return new HashSetCollector<T>();
     }
 }

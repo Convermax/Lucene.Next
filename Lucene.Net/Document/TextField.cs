@@ -63,7 +63,7 @@ public sealed class TextField : Lucene.Document.Field
     /// <param name = "value">string value</param>
     /// <param name = "store">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public TextField(string name, string value, Lucene.Document.Field.Store store) : base(name, CharBuffer.Wrap(value), store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public TextField(string name, string value, Lucene.Document.Field.Store store) : base(name, value, store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         if (store == Store.YES)
         {

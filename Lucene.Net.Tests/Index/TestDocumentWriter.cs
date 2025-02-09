@@ -557,6 +557,7 @@ public class TestDocumentWriter : LuceneTestCase
                 doc.Add(field);
                 doc.Add(field);
                 w.AddDocument(doc);
+                w.Commit();
             }
 
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))

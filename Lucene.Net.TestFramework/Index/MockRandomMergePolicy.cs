@@ -48,7 +48,7 @@ public class MockRandomMergePolicy : MergePolicy
     {
         Lucene.Index.MergePolicy.MergeSpecification mergeSpec = null;
         IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
-        HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         foreach (SegmentCommitInfo sipc in segmentInfos)
         {
             if (!merging.Contains(sipc))
@@ -77,7 +77,7 @@ public class MockRandomMergePolicy : MergePolicy
         return mergeSpec;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         IList<SegmentCommitInfo> eligibleSegments = new List<SegmentCommitInfo>();
         foreach (SegmentCommitInfo info in segmentInfos)

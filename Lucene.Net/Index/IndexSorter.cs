@@ -193,7 +193,7 @@ public interface IndexSorter
         /// <summary>
         /// Creates a new IntSorter
         /// </summary>
-        public IntSorter(string providerName, int missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
+        public IntSorter(string providerName, int? missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
         {
             this.missingValue = missingValue;
             this.reverseMul = reverse ? -1 : 1;
@@ -207,7 +207,7 @@ public interface IndexSorter
             long missingValue;
             if (this.missingValue != null)
             {
-                missingValue = this.missingValue;
+                missingValue = this.missingValue.Value;
             }
             else
             {
@@ -239,7 +239,7 @@ public interface IndexSorter
             int[] values = new int[maxDoc];
             if (this.missingValue != null)
             {
-                DummyArrays.Fill(values, this.missingValue);
+                DummyArrays.Fill(values, this.missingValue.Value);
             }
 
             while (true)
@@ -268,13 +268,13 @@ public interface IndexSorter
     internal sealed class LongSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
-        private readonly long missingValue;
+        private readonly long? missingValue;
         private readonly int reverseMul;
         private readonly NumericDocValuesProvider valuesProvider;
         /// <summary>
         /// Creates a new LongSorter
         /// </summary>
-        public LongSorter(string providerName, long missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
+        public LongSorter(string providerName, long? missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
         {
             this.providerName = providerName;
             this.missingValue = missingValue;
@@ -288,7 +288,7 @@ public interface IndexSorter
             long missingValue;
             if (this.missingValue != null)
             {
-                missingValue = this.missingValue;
+                missingValue = this.missingValue.Value;
             }
             else
             {
@@ -320,7 +320,7 @@ public interface IndexSorter
             long[] values = new long[maxDoc];
             if (this.missingValue != null)
             {
-                DummyArrays.Fill(values, this.missingValue);
+                DummyArrays.Fill(values, this.missingValue.Value);
             }
 
             while (true)
@@ -349,13 +349,13 @@ public interface IndexSorter
     internal sealed class FloatSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
-        private readonly float missingValue;
+        private readonly float? missingValue;
         private readonly int reverseMul;
         private readonly NumericDocValuesProvider valuesProvider;
         /// <summary>
         /// Creates a new FloatSorter
         /// </summary>
-        public FloatSorter(string providerName, float missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
+        public FloatSorter(string providerName, float? missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
         {
             this.providerName = providerName;
             this.missingValue = missingValue;
@@ -366,7 +366,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            int missValueBits = FloatUtils.FloatToIntBits(missingValue != null ? missingValue : 0.0F);
+            int missValueBits = FloatUtils.FloatToIntBits(missingValue != null ? missingValue.Value : 0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
@@ -386,7 +386,7 @@ public interface IndexSorter
             float[] values = new float[maxDoc];
             if (this.missingValue != null)
             {
-                DummyArrays.Fill(values, this.missingValue);
+                DummyArrays.Fill(values, this.missingValue.Value);
             }
 
             while (true)
@@ -415,13 +415,13 @@ public interface IndexSorter
     internal sealed class DoubleSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
-        private readonly double missingValue;
+        private readonly double? missingValue;
         private readonly int reverseMul;
         private readonly NumericDocValuesProvider valuesProvider;
         /// <summary>
         /// Creates a new DoubleSorter
         /// </summary>
-        public DoubleSorter(string providerName, double missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
+        public DoubleSorter(string providerName, double? missingValue, bool reverse, NumericDocValuesProvider valuesProvider)
         {
             this.providerName = providerName;
             this.missingValue = missingValue;
@@ -432,7 +432,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue : 0.0F);
+            long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue.Value : 0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
@@ -452,7 +452,7 @@ public interface IndexSorter
             double[] values = new double[maxDoc];
             if (missingValue != null)
             {
-                DummyArrays.Fill(values, missingValue);
+                DummyArrays.Fill(values, missingValue.Value);
             }
 
             while (true)

@@ -34,7 +34,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     /// Creates a {@link CompositeReaderContext} for intermediate readers that aren't top-level readers
     /// in the current context
     /// </summary>
-    internal CompositeReaderContext(CompositeReaderContext parent, CompositeReader reader, int ordInParent, int docbaseInParent, IList<IndexReaderContext> children) : this(parent, reader, ordInParent, docbaseInParent, children, null)
+    internal CompositeReaderContext(CompositeReaderContext parent, CompositeReader reader, int ordInParent, int docbaseInParent, List<IndexReaderContext> children) : this(parent, reader, ordInParent, docbaseInParent, children, null)
     {
     }
 
@@ -42,11 +42,11 @@ public sealed class CompositeReaderContext : IndexReaderContext
     /// Creates a {@link CompositeReaderContext} for top-level readers with parent set to <code>null
     /// </code>
     /// </summary>
-    internal CompositeReaderContext(CompositeReader reader, IList<IndexReaderContext> children, IList<LeafReaderContext> leaves) : this(null, reader, 0, 0, children, leaves)
+    internal CompositeReaderContext(CompositeReader reader, List<IndexReaderContext> children, List<LeafReaderContext> leaves) : this(null, reader, 0, 0, children, leaves)
     {
     }
 
-    private CompositeReaderContext(CompositeReaderContext parent, CompositeReader reader, int ordInParent, int docbaseInParent, IList<IndexReaderContext> children, IList<LeafReaderContext> leaves) : base(parent, ordInParent, docbaseInParent)
+    private CompositeReaderContext(CompositeReaderContext parent, CompositeReader reader, int ordInParent, int docbaseInParent, List<IndexReaderContext> children, List<LeafReaderContext> leaves) : base(parent, ordInParent, docbaseInParent)
     {
         this.children = Collections.UnmodifiableList(children);
         this.leaves = leaves == null ? null : Collections.UnmodifiableList(leaves);
@@ -75,7 +75,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     private sealed class Builder
     {
         private readonly CompositeReader reader;
-        private readonly IList<LeafReaderContext> leaves = new List<LeafReaderContext>();
+        private readonly List<LeafReaderContext> leaves = new List<LeafReaderContext>();
         private int leafDocBase = 0;
         public Builder(CompositeReader reader)
         {
@@ -100,7 +100,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
             {
                 CompositeReader cr = (CompositeReader)(reader);
                 IReadOnlyList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
-                IList<IndexReaderContext> children = DummyArrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
+                List<IndexReaderContext> children = DummyArrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
                 CompositeReaderContext newParent;
                 if (parent == null)
                 {

@@ -9,6 +9,7 @@ namespace System;
 public interface IPeekableEnumerator<T>: IEnumerator<T>
 {
     bool HasNext();
+    T Next();
 }
 public class PeekableEnumerator<T> : IPeekableEnumerator<T>
 {
@@ -36,8 +37,13 @@ public class PeekableEnumerator<T> : IPeekableEnumerator<T>
         if (!checkedNext)
         {
             hasNext = enumerator.MoveNext();
-            nextCurrent = enumerator.Current;
             checkedNext = true;
+            if (!hasNext)
+            {
+                nextCurrent = default;
+                return hasNext;
+            }
+            nextCurrent = enumerator.Current;
         }
         return hasNext;
     }
@@ -55,6 +61,13 @@ public class PeekableEnumerator<T> : IPeekableEnumerator<T>
         var res = enumerator.MoveNext();
         Current = enumerator.Current;
         return res;
+    }
+
+    public T Next()
+    {
+        if (!MoveNext())
+            throw new Exception();
+        return Current;
     }
 
     public void Reset()

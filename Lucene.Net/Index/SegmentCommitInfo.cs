@@ -52,7 +52,7 @@ public class SegmentCommitInfo
     // write
     private long nextWriteDocValuesGen;
     // Track the per-field DocValues update files
-    private readonly Dictionary<int, HashSet<string>> dvUpdatesFiles = new Dictionary<int, HashSet<string>>();
+    private readonly Dictionary<int, ISet<string>> dvUpdatesFiles = new Dictionary<int, ISet<string>>();
     // TODO should we add .files() to FieldInfosFormat, like we have on
     // LiveDocsFormat?
     // track the fieldInfos update files
@@ -92,7 +92,7 @@ public class SegmentCommitInfo
     /// <summary>
     /// Returns the per-field DocValues updates files.
     /// </summary>
-    public virtual Dictionary<int, HashSet<string>> GetDocValuesUpdatesFiles()
+    public virtual IDictionary<int, ISet<string>> GetDocValuesUpdatesFiles()
     {
         return Collections.UnmodifiableMap(dvUpdatesFiles);
     }
@@ -100,10 +100,10 @@ public class SegmentCommitInfo
     /// <summary>
     /// Sets the DocValues updates file names, per field number. Does not deep clone the map.
     /// </summary>
-    public virtual void SetDocValuesUpdatesFiles(Dictionary<int, HashSet<string>> dvUpdatesFiles)
+    public virtual void SetDocValuesUpdatesFiles(IDictionary<int, ISet<string>> dvUpdatesFiles)
     {
         this.dvUpdatesFiles.Clear();
-        foreach (KeyValuePair<int, HashSet<string>> kv in dvUpdatesFiles.EntrySet())
+        foreach (KeyValuePair<int, ISet<string>> kv in dvUpdatesFiles.EntrySet())
         {
             // rename the set
             HashSet<string> set = new HashSet<string>();
@@ -119,7 +119,7 @@ public class SegmentCommitInfo
     /// <summary>
     /// Returns the FieldInfos file names.
     /// </summary>
-    public virtual HashSet<string> GetFieldInfosFiles()
+    public virtual ISet<string> GetFieldInfosFiles()
     {
         return Collections.UnmodifiableSet(fieldInfosFiles);
     }
@@ -127,7 +127,7 @@ public class SegmentCommitInfo
     /// <summary>
     /// Sets the FieldInfos file names.
     /// </summary>
-    public virtual void SetFieldInfosFiles(HashSet<string> fieldInfosFiles)
+    public virtual void SetFieldInfosFiles(ISet<string> fieldInfosFiles)
     {
         this.fieldInfosFiles.Clear();
         foreach (string file in fieldInfosFiles)

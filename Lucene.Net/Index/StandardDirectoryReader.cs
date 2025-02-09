@@ -583,7 +583,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         internal ICollection<string> files;
         internal Lucene.Store.Directory dir;
         internal long generation;
-        internal readonly Dictionary<string, string> userData;
+        internal readonly IDictionary<string, string> userData;
         private readonly int segmentCount;
         private readonly StandardDirectoryReader reader;
         internal ReaderCommit(StandardDirectoryReader reader, SegmentInfos infos, Lucene.Store.Directory dir)
@@ -633,7 +633,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             return false;
         }
 
-        public override Dictionary<string, string> GetUserData()
+        public override IDictionary<string, string> GetUserData()
         {
             return userData;
         }

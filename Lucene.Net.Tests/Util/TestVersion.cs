@@ -196,7 +196,7 @@ public class TestVersion : LuceneTestCase
             {
                 atLeastOne = true;
                 Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
-                bool dep = field.IsAnnotationPresent(typeof(Deprecated));
+                bool dep = field.IsAnnotationPresent(typeof(ObsoleteAttribute));
                 if (v.Equals(Version.LATEST) && field.GetName().Equals("LUCENE_CURRENT") == false)
                 {
                     AssertFalse(field.GetName() + " should not be deprecated", dep);

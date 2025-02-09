@@ -1801,7 +1801,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         catch (Exception tragedy)
         {
             TragicEvent(tragedy, "deleteDocuments(Term..)");
-            throw tragedy;
+            throw;
         }
     }
 
@@ -2483,7 +2483,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// 
     /// <p>The Set is unmodifiable.
     /// </summary>
-    public virtual HashSet<SegmentCommitInfo> GetMergingSegments()
+    public virtual ISet<SegmentCommitInfo> GetMergingSegments()
     {
         lock (this)
         {
@@ -4525,7 +4525,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 TragicEvent(t, "finishCommit");
             }
 
-            throw t;
+            throw;
         }
 
         if (infoStream.IsEnabled("IW"))
@@ -5149,7 +5149,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // Important that tragicEvent is called after mergeFinish, else we hang
             // waiting for our merge thread to be removed from runningMerges:
             TragicEvent(t, "merge");
-            throw t;
+            throw;
         }
 
         if (merge.info != null && merge.IsAborted() == false)
@@ -6154,7 +6154,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                 }
 
-                throw t;
+                throw;
             }
             finally
             {

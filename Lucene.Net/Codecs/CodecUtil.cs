@@ -474,7 +474,7 @@ public sealed class CodecUtil
             catch (Lucene.Index.CorruptIndexException corruptException)
             {
                 corruptException.AddSuppressed(priorException);
-                throw corruptException;
+                throw;
             }
             catch (Exception t)
             {

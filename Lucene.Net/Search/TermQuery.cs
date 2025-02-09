@@ -35,6 +35,7 @@ public class TermQuery : Query
         private readonly ScoreMode scoreMode;
         public TermWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost, TermStates termStates, TermQuery pclass) : base(pclass)
         {
+            this.pclass = pclass;
             if (scoreMode.NeedsScores() && termStates == null)
             {
                 throw new InvalidOperationException("termStates are required when scores are needed");

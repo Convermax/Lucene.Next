@@ -256,7 +256,7 @@ public abstract class HnswGraph
             return numToCopy;
         }
 
-        public virtual int NextInt()
+        public override int NextInt()
         {
             if (HasNext() == false)
             {
@@ -266,7 +266,7 @@ public abstract class HnswGraph
             return cur++;
         }
 
-        public virtual bool HasNext()
+        public override bool HasNext()
         {
             return cur < size;
         }
@@ -302,7 +302,7 @@ public abstract class HnswGraph
             return destIndex;
         }
 
-        public virtual int NextInt()
+        public override int NextInt()
         {
             if (HasNext() == false)
             {
@@ -312,7 +312,7 @@ public abstract class HnswGraph
             return nodes.Next().value;
         }
 
-        public virtual bool HasNext()
+        public override bool HasNext()
         {
             return nodes.HasNext();
         }

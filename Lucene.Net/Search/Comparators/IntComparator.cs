@@ -28,7 +28,7 @@ public class IntComparator : NumericComparator<int>
     private readonly int[] values;
     protected int topValue;
     protected int bottom;
-    public IntComparator(int numHits, string field, int missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue : 0, reverse, pruning, sizeof(int))
+    public IntComparator(int numHits, string field, int? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0, reverse, pruning, sizeof(int))
     {
         values = new int[numHits];
     }
@@ -61,7 +61,7 @@ public class IntComparator : NumericComparator<int>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new IntLeafComparator(context);
+        return new IntLeafComparator(context, this);
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public class IntComparator : NumericComparator<int>
     /// </summary>
     public class IntLeafComparator : NumericLeafComparator
     {
-        public IntLeafComparator(LeafReaderContext context) : base(context)
+        public IntLeafComparator(LeafReaderContext context, NumericComparator<int> pclass) : base(context, pclass)
         {
         }
 

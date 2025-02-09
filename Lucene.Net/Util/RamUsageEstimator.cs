@@ -21,6 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Reflection;
+using System.Globalization;
+using System.Collections;
 
 namespace Lucene.Util;
 public sealed class RamUsageEstimator
@@ -78,7 +80,7 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Sizes of primitive classes.
     /// </summary>
-    public static Dictionary<Type, int> primitiveSizes;
+    public static IDictionary<Type, int> primitiveSizes;
     static void RamUsageEstimatorBase()
     {
         Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap<Type, int>();
@@ -261,7 +263,7 @@ public sealed class RamUsageEstimator
     /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED} when object type is not well known. This method
     /// recurses up to {@link #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfMap<TK,TV>(Dictionary<TK, TV> map)
+    public static long SizeOfMap(IDictionary map)
     {
         return SizeOfMap(map, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
     }
@@ -271,12 +273,12 @@ public sealed class RamUsageEstimator
     /// default object size when object type is not well known. This method recurses up to {@link
     /// #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfMap<TK, TV>(Dictionary<TK, TV> map, long defSize)
+    public static long SizeOfMap(IDictionary map, long defSize)
     {
         return SizeOfMap(map, 0, defSize);
     }
 
-    private static long SizeOfMap<TK, TV>(Dictionary<TK, TV> map, int depth, long defSize)
+    private static long SizeOfMap(IDictionary map, int depth, long defSize)
     {
         if (map == null)
         {
@@ -290,7 +292,7 @@ public sealed class RamUsageEstimator
         }
 
         long sizeOfEntry = -1;
-        foreach (KeyValuePair<TK, TV> entry in map.EntrySet())
+        foreach (DictionaryEntry entry in map)
         {
             if (sizeOfEntry == -1)
             {
@@ -298,8 +300,8 @@ public sealed class RamUsageEstimator
             }
 
             size += sizeOfEntry;
-            size += SizeOfObject(entry.GetKey(), depth, defSize);
-            size += SizeOfObject(entry.GetValue(), depth, defSize);
+            size += SizeOfObject(entry.Key, depth, defSize);
+            size += SizeOfObject(entry.Value, depth, defSize);
         }
 
         return AlignObjectSize(size);
@@ -310,7 +312,7 @@ public sealed class RamUsageEstimator
     /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED} when object type is not well known. This method
     /// recurses up to {@link #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfCollection(ICollection<object> collection)
+    public static long SizeOfCollection(IReadOnlyCollection<object> collection)
     {
         return SizeOfCollection(collection, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
     }
@@ -320,12 +322,12 @@ public sealed class RamUsageEstimator
     /// default object size when object type is not well known. This method recurses up to {@link
     /// #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfCollection(ICollection<object> collection, long defSize)
+    public static long SizeOfCollection(IReadOnlyCollection<object> collection, long defSize)
     {
         return SizeOfCollection(collection, 0, defSize);
     }
 
-    private static long SizeOfCollection(ICollection<object> collection, int depth, long defSize)
+    private static long SizeOfCollection(IReadOnlyCollection<object> collection, int depth, long defSize)
     {
         if (collection == null)
         {
@@ -645,6 +647,10 @@ public sealed class RamUsageEstimator
             return ShallowSizeOfInstance(clz);
         }
     }
+    public static long ShallowSizeOf(Type clz)
+    {
+        return ShallowSizeOfInstance(clz);
+    }
 
     /// <summary>
     /// Returns the shallow instance size in bytes an instance of the given class would occupy. This
@@ -666,6 +672,8 @@ public sealed class RamUsageEstimator
             Lucene.Document.Field[] fields = clazz.GetDeclaredFields();
             foreach (Lucene.Document.Field f in fields)
             {
+                if (f.DeclaringType != clazz)
+                    continue;
                 if (!f.IsStatic)
                 {
                     size = AdjustForField(size, f);
@@ -708,7 +716,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long AdjustForField(long sizeSoFar, System.Reflection.FieldInfo f)
     {
-        Type type = f.GetType();
+        Type type = f.FieldType ;
         int fsize = type.IsPrimitive ? primitiveSizes[type] : NUM_BYTES_OBJECT_REF;
         // TODO: No alignments based on field type/ subclass fields alignments?
         return sizeSoFar + fsize;
@@ -719,25 +727,25 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static string HumanReadableUnits(long bytes)
     {
-        return HumanReadableUnits(bytes, new DecimalFormat("0.#", DecimalFormatSymbols.GetInstance(Locale.ROOT)));
+        return HumanReadableUnits(bytes, "F1", Locale.ROOT);
     }
 
     /// <summary>
     /// Returns <code>size</code> in human-readable units (GB, MB, KB or bytes).
     /// </summary>
-    public static string HumanReadableUnits(long bytes, DecimalFormat df)
+    public static string HumanReadableUnits(long bytes, string format, CultureInfo df)
     {
         if (bytes / ONE_GB > 0)
         {
-            return df.Format((float)(bytes) / ONE_GB) + " GB";
+            return ((float)(bytes) / ONE_GB).ToString(format, df) + " GB";
         }
         else if (bytes / ONE_MB > 0)
         {
-            return df.Format((float)(bytes) / ONE_MB) + " MB";
+            return ((float)(bytes) / ONE_MB).ToString(format, df) + " MB";
         }
         else if (bytes / ONE_KB > 0)
         {
-            return df.Format((float)(bytes) / ONE_KB) + " KB";
+            return ((float)(bytes) / ONE_KB).ToString(format, df) + " KB";
         }
         else
         {

@@ -40,27 +40,27 @@ public sealed class Constants
     /// <summary>
     /// The value of <code>System.getProperty("os.name")</code>. *
     /// </summary>
-    public static readonly string OS_NAME = GetSysProp("os.name", UNKNOWN);
+    public static readonly string OS_NAME = Environment.OSVersion.VersionString;
     /// <summary>
     /// True iff running on Linux.
     /// </summary>
-    public static readonly bool LINUX = OS_NAME.StartsWith("Linux");
+    public static readonly bool LINUX = OS_NAME.Contains("Linux");
     /// <summary>
     /// True iff running on Windows.
     /// </summary>
-    public static readonly bool WINDOWS = OS_NAME.StartsWith("Windows");
+    public static readonly bool WINDOWS = OS_NAME.Contains("Windows");
     /// <summary>
     /// True iff running on SunOS.
     /// </summary>
-    public static readonly bool SUN_OS = OS_NAME.StartsWith("SunOS");
+    public static readonly bool SUN_OS = OS_NAME.Contains("SunOS");
     /// <summary>
     /// True iff running on Mac OS X
     /// </summary>
-    public static readonly bool MAC_OS_X = OS_NAME.StartsWith("Mac OS X");
+    public static readonly bool MAC_OS_X = OS_NAME.Contains("Mac OS X");
     /// <summary>
     /// True iff running on FreeBSD
     /// </summary>
-    public static readonly bool FREE_BSD = OS_NAME.StartsWith("FreeBSD");
+    public static readonly bool FREE_BSD = OS_NAME.Contains("FreeBSD");
     /// <summary>
     /// The value of <code>System.getProperty("os.arch")</code>.
     /// </summary>

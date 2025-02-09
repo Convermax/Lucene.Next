@@ -51,7 +51,7 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
 
     void ICollection<T>.Add(T item)
     {
-        throw new NotImplementedException();
+        Add(item);
     }
 
     public bool Contains(T item)

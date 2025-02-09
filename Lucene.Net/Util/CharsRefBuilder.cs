@@ -204,12 +204,12 @@ public class CharsRefBuilder : IAppendable
 
     public J2N.Text.IAppendable Append(string? value)
     {
-        throw new NotImplementedException();
+        return this.Append(CharBuffer.Wrap(value));
     }
 
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
+    public J2N.Text.IAppendable Append(string? value, int startIndex, int end)
     {
-        throw new NotImplementedException();
+        return this.Append(CharBuffer.Wrap(value), startIndex, end);
     }
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)

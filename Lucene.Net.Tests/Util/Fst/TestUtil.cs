@@ -112,7 +112,7 @@ public class TestUtil : LuceneTestCase
     private FST<object> BuildFST(IList<string> words, bool allowArrayArcs, bool allowDirectAddressing)
     {
         Outputs<object> outputs = NoOutputs.GetSingleton();
-        FSTCompiler<object>.Builder<object> builder = new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, outputs).AllowFixedLengthArcs(allowArrayArcs);
+        FSTCompiler<object>.Builder<object> builder = new FSTCompiler<object>.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).AllowFixedLengthArcs(allowArrayArcs);
         if (!allowDirectAddressing)
         {
             builder.DirectAddressingMaxOversizingFactor(-1F);
@@ -124,6 +124,6 @@ public class TestUtil : LuceneTestCase
             fstCompiler.Add(Util.ToIntsRef(new BytesRef(word), new IntsRefBuilder()), outputs.GetNoOutput());
         }
 
-        return FST<object>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
     }
 }

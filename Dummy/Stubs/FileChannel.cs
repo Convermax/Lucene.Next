@@ -1,28 +1,34 @@
 
 using J2N.IO;
+using J2N.IO.MemoryMappedFiles;
+using System.IO;
+using System.IO.MemoryMappedFiles;
 
 namespace System;
 public abstract class FileChannel: IDisposable
 {
-    public static FileChannel Open(DirectoryInfo path, params OpenOption[]  rEAD)
+    protected FileChannel()
     {
-        throw new NotImplementedException();
+    }
+
+    public static FileChannel Open(DirectoryInfo path, params OpenOption[]  options)
+    {
+        return new FileChannelImpl(Files.NewOutputStream(path, options));
     }
 
     public abstract long Count();
 
-    public void Dispose()
+    public virtual void Dispose()
     {
-        throw new NotImplementedException();
     }
 
     public abstract void Force(bool v);
 
     public abstract FileLock Lock(long position, long size, bool shared);
 
-    public MemorySegment Map(MapMode rEAD_ONLY, long startOffset, long segSize, Arena arena)
+    public virtual MemorySegment Map(MapMode rEAD_ONLY, long startOffset, long segSize, Arena arena)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public abstract MappedByteBuffer Map(MapMode mode, long position, long size);
@@ -36,7 +42,7 @@ public abstract class FileChannel: IDisposable
     public abstract long TransferTo(long position, long count, WritableByteChannel target);
     public abstract FileChannel Truncate(long size);
 
-    public FileLock TryLock()
+    public virtual FileLock TryLock()
     {
         throw new NotImplementedException();
     }
@@ -47,4 +53,126 @@ public abstract class FileChannel: IDisposable
     protected abstract void ImplCloseChannel();
     public abstract int Write(ByteBuffer src, long position);
     public abstract FileChannel Position(long newPosition);
+}
+
+internal class FileChannelImpl : FileChannel
+{
+
+    private FileStream stream;
+
+    public FileChannelImpl(FileStream stream)
+    {
+        this.stream = stream;
+
+    }
+
+    public override long Count()
+    {
+        return stream.Length;
+    }
+
+    public override void Force(bool v)
+    {
+        stream.Flush();
+    }
+
+    public override FileLock Lock(long position, long size, bool shared)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override MappedByteBuffer Map(MapMode mode, long position, long size)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override long Position()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override FileChannel Position(long newPosition)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override int Read(ByteBuffer b, long pos)
+    {
+        var oldPos = stream.Position;
+        stream.Position = pos;
+        var content = new byte[b.Limit - b.Position];
+        var result = stream.Read(content);
+        b.Put(content, 0, result);
+        stream.Position = oldPos;
+        return result;
+    }
+
+    public override long Read(ByteBuffer[] dsts, int offset, int length)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override int Read(ByteBuffer dst)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override long TransferFrom(ReadableByteChannel src, long position, long count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override long TransferTo(long position, long count, WritableByteChannel target)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override FileChannel Truncate(long size)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override FileLock TryLock(long position, long size, bool shared)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override int Write(ByteBuffer src)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override long Write(ByteBuffer[] srcs, int offset, int length)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override int Write(ByteBuffer src, long position)
+    {
+        throw new NotImplementedException();
+    }
+
+    protected override void ImplCloseChannel()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override void Dispose()
+    {
+        stream.Dispose();
+    }
+
+    public override FileLock TryLock()
+    {
+        stream.Lock(0, stream.Length);
+        return new FileLock(() => stream.Unlock(0, stream.Length));
+    }
+
+    public override MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
+    {
+        var accMode = mode == MapMode.READ_ONLY ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
+        var file = MemoryMappedFile.CreateFromFile(stream, null, segSize, accMode, HandleInheritability.None, true);
+        var vStream = file.CreateViewStream(startOffset, segSize, accMode);
+        return new MemorySegment(vStream, arena);
+    }
 }

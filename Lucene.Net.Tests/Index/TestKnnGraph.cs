@@ -42,8 +42,7 @@ public class TestKnnGraph : LuceneTestCase
     private Codec float32Codec;
     private VectorEncoding vectorEncoding;
     private VectorSimilarityFunction similarityFunction;
-    [Before]
-    public virtual void Setup()
+    public override void SetUp()
     {
         randSeed = Random().NextLong();
         if (Random().NextBoolean())

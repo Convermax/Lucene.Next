@@ -23,6 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
+using System.Globalization;
 
 namespace Lucene.Document;
 public class Field : IndexableField
@@ -498,6 +499,18 @@ public class Field : IndexableField
         else if(fieldsData is long l)
         {
             return (Number)l;
+        }
+        else if(fieldsData is int i)
+        {
+            return (Number)i;
+        }
+        else if (fieldsData is float f)
+        {
+            return (Number)f;
+        }
+        else if (fieldsData is double d)
+        {
+            return (Number)d;
         }
         else
         {

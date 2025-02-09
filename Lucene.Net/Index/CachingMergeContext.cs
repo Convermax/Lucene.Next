@@ -53,7 +53,7 @@ internal class CachingMergeContext : MergePolicy.MergeContext
         return mergeContext.GetInfoStream();
     }
 
-    public HashSet<SegmentCommitInfo> GetMergingSegments()
+    public ISet<SegmentCommitInfo> GetMergingSegments()
     {
         return mergeContext.GetMergingSegments();
     }

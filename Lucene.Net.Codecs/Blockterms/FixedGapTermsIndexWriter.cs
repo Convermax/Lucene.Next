@@ -70,7 +70,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
     public override FieldWriter AddField(FieldInfo field, long termsFilePointer)
     {
         // System.out.println("FGW: addFfield=" + field.name);
-        SimpleFieldWriter writer = new SimpleFieldWriter(field, termsFilePointer);
+        SimpleFieldWriter writer = new SimpleFieldWriter(field, termsFilePointer, this);
         fields.Add(writer);
         return writer;
     }
@@ -102,8 +102,9 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         private ByteBuffersDataOutput addressBuffer = ByteBuffersDataOutput.NewResettableInstance();
         private MonotonicBlockPackedWriter termAddresses;
         private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
-        internal SimpleFieldWriter(FieldInfo fieldInfo, long termsFilePointer)
+        internal SimpleFieldWriter(FieldInfo fieldInfo, long termsFilePointer, FixedGapTermsIndexWriter pclass)
         {
+            this.pclass = pclass;
             termOffsets = new MonotonicBlockPackedWriter(offsetsBuffer, BLOCKSIZE);
             termAddresses = new MonotonicBlockPackedWriter(addressBuffer, BLOCKSIZE);
             this.fieldInfo = fieldInfo;

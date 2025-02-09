@@ -58,8 +58,8 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 
     protected override void WriteSkipData(int level, Lucene.Store.DataOutput skipBuffer)
     {
-        bool wroteHeader = wroteHeaderPerLevelMap[level];
-        if (wroteHeader == null || !wroteHeader)
+        bool? wroteHeader = wroteHeaderPerLevelMap.GetValueOrDefault(level, null);
+        if ((wroteHeader == null) || !wroteHeader.Value)
         {
             SimpleTextUtil.Write(skipBuffer, LEVEL);
             SimpleTextUtil.Write(skipBuffer, level + "", scratch);

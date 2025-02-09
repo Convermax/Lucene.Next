@@ -134,13 +134,13 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
         @delegate.CopyBytes(input, numBytes);
     }
 
-    public override void WriteMapOfStrings(Dictionary<string, string> map)
+    public override void WriteMapOfStrings(IDictionary<string, string> map)
     {
         EnsureOpen();
         @delegate.WriteMapOfStrings(map);
     }
 
-    public override void WriteSetOfStrings(HashSet<string> set)
+    public override void WriteSetOfStrings(ISet<string> set)
     {
         EnsureOpen();
         @delegate.WriteSetOfStrings(set);

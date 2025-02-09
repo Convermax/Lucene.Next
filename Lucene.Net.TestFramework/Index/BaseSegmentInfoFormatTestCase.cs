@@ -83,7 +83,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         HashSet<string> originalFiles = Collections.Singleton("_123.a");
         info.SetFiles(originalFiles);
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        HashSet<string> modifiedFiles = info.Files();
+        ISet<string> modifiedFiles = info.Files();
         AssertTrue(modifiedFiles.ContainsAll(originalFiles));
         AssertTrue("did you forget to add yourself to files()", modifiedFiles.Count > originalFiles.Count);
         Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);

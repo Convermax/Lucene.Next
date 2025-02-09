@@ -108,7 +108,7 @@ public class BlockTermsWriter : FieldsConsumer
             Debug.Fail("currentField==null||currentField.name.CompareTo(field.name)<0");
         currentField = field;
         TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.GetFilePointer());
-        return new TermsWriter(fieldIndexWriter, field, postingsWriter);
+        return new TermsWriter(fieldIndexWriter, field, postingsWriter, this);
     }
 
     public override void Dispose()
@@ -168,8 +168,9 @@ public class BlockTermsWriter : FieldsConsumer
         internal int docCount;
         private TermEntry[] pendingTerms;
         private int pendingCount;
-        internal TermsWriter(TermsIndexWriterBase.FieldWriter fieldIndexWriter, FieldInfo fieldInfo, PostingsWriterBase postingsWriter)
+        internal TermsWriter(TermsIndexWriterBase.FieldWriter fieldIndexWriter, FieldInfo fieldInfo, PostingsWriterBase postingsWriter, BlockTermsWriter pclass)
         {
+            this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             this.fieldIndexWriter = fieldIndexWriter;
             this.docsSeen = new FixedBitSet(this.pclass.maxDoc);

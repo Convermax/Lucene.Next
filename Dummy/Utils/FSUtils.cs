@@ -10,7 +10,7 @@ public static class FSUtils
 {
     public static DirectoryInfo GetFileName(this DirectoryInfo di)
     {
-        throw new NotImplementedException();
+        return di;
     }
     public static DirectoryInfo Resolve(this DirectoryInfo di, string name)
     {

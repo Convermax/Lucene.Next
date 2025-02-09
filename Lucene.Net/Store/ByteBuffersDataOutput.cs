@@ -481,7 +481,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
     }
 
-    public override void WriteMapOfStrings(Dictionary<string, string> map)
+    public override void WriteMapOfStrings(IDictionary<string, string> map)
     {
         try
         {
@@ -493,7 +493,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
     }
 
-    public override void WriteSetOfStrings(HashSet<string> set)
+    public override void WriteSetOfStrings(ISet<string> set)
     {
         try
         {

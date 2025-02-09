@@ -25,7 +25,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using LongPair = Lucene.Util.Fst.PairOutputs<long, long>.Pair<long, long>;
+using LongPair = Lucene.Util.Fst.PairOutputs<J2N.Numerics.Int64, J2N.Numerics.Int64>.Pair<J2N.Numerics.Int64, J2N.Numerics.Int64>;
+using Int64 = J2N.Numerics.Int64;
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextFieldsReader : FieldsProducer
 {
@@ -691,10 +692,10 @@ internal class SimpleTextFieldsReader : FieldsProducer
         {
             PositiveIntOutputs posIntOutputs = PositiveIntOutputs.GetSingleton();
             FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstCompiler;
-            PairOutputs<long, long> outputsOuter = new PairOutputs<long, long>(posIntOutputs, posIntOutputs);
-            PairOutputs<long, long> outputsInner = new PairOutputs<long, long>(posIntOutputs, posIntOutputs);
+            PairOutputs<Int64, Int64> outputsOuter = new PairOutputs<Int64, Int64>(posIntOutputs, posIntOutputs);
+            PairOutputs<Int64, Int64> outputsInner = new PairOutputs<Int64, Int64>(posIntOutputs, posIntOutputs);
             PairOutputs<LongPair, LongPair> outputs = new PairOutputs<LongPair, LongPair>(outputsOuter, outputsInner); 
-            fstCompiler = new FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.INPUT_TYPE.BYTE1, outputs).Build();
+            fstCompiler = new FSTCompiler.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
             IndexInput @in = this.pclass.@in.Clone();
             @in.Seek(termsStart);
             BytesRefBuilder lastTerm = new BytesRefBuilder();
@@ -759,12 +760,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             docCount = visitedDocs.Cardinality();
-            fst = FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-      PrintStream ps = new PrintStream("out.dot");
-      fst.toDot(ps);
-      ps.close();
-      System.out.println("SAVED out.dot");
-      */ // System.out.println("FST " + fst.sizeInBytes());
+            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         }
 
         public override string ToString()
