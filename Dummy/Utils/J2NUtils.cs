@@ -64,7 +64,7 @@ public static class J2NUtils
     }
     public static void PutLong(this ByteBuffer buf, long val)
     {
-        throw new NotImplementedException();
+        buf.PutInt64(val);
     }
     public static void PutShort(this ByteBuffer buf, short val)
     {

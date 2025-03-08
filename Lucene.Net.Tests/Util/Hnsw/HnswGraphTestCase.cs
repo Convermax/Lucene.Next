@@ -349,7 +349,6 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 IndexSearcher searcher2 = new IndexSearcher(reader2);
-                OUTER:
                     for (int i = 0; i < 10; i++)
                     {
                         // ask to explore a lot of candidates to ensure the same returned hits,
@@ -371,7 +370,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                             if (scoreDoc.score == lastScore)
                             {
                                 // if we have repeated score this test is invalid
-                                continue;
+                                goto OUTER;
                             }
                             else
                             {
@@ -398,6 +397,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                         AssertEquals(ids1, ids2);
                         // doc IDs are not equal, as in the second sorted index docs are organized differently
                         AssertNotEquals(docs1, docs2);
+                OUTER:;
+
                     }
             }
         }

@@ -298,6 +298,22 @@ public class Field : IndexableField
         {
             return fieldsData.ToString();
         }
+        else if (fieldsData is long l)
+        {
+            return l.ToString();
+        }
+        else if (fieldsData is int i)
+        {
+            return i.ToString();
+        }
+        else if (fieldsData is float f)
+        {
+            return f.ToString();
+        }
+        else if (fieldsData is double d)
+        {
+            return d.ToString();
+        }
         else
         {
             return null;

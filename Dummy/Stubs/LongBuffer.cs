@@ -26,7 +26,7 @@ public class LongBuffer: IComparable<LongBuffer>
 
     public void Get(long[] dst, int v, int cnt)
     {
-        throw new NotImplementedException();
+        int64Buffer.Get(dst, v, cnt);
     }
 
     public void Put(long[] blocks)

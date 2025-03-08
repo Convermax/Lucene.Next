@@ -156,7 +156,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         int delCount;
         using (Lucene.Store.IndexOutput output = dir.CreateOutput(name, context))
         {
-            CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MaxRadix));
+            CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
             delCount = WriteBits(output, bits);
             CodecUtil.WriteFooter(output);
         }
