@@ -340,8 +340,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         internal readonly string[] fieldNames;
         internal readonly FieldType[] fieldTypes;
         internal readonly RandomTokenStream[] tokenStreams;
-        public RandomDocument(int fieldCount, int maxTermCount, Options options, string[] fieldNames, string[] sampleTerms, BytesRef[] sampleTermBytes)
+        public RandomDocument(BaseTermVectorsFormatTestCase pclass, int fieldCount, int maxTermCount, Options options, string[] fieldNames, string[] sampleTerms, BytesRef[] sampleTermBytes)
         {
+            this.pclass = pclass;
             if (fieldCount > fieldNames.Length)
             {
                 throw new ArgumentException();
@@ -388,6 +389,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         private readonly BytesRef[] termBytes;
         protected RandomDocumentFactory(int distinctFieldNames, int distinctTerms)
         {
+            this.pclass = pclass;
             HashSet<string> fieldNames = new HashSet<string>();
             while (fieldNames.Count < distinctFieldNames)
             {
@@ -407,8 +409,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
         public virtual RandomDocument NewDocument(int fieldCount, int maxTermCount, Options options)
         {
-            return new RandomDocument(fieldCount, maxTermCount, options, fieldNames, terms, termBytes);
+            return new RandomDocument(this.pclass, fieldCount, maxTermCount, options, fieldNames, terms, termBytes);
         }
+
+        private readonly BaseTermVectorsFormatTestCase pclass;
     }
 
     protected virtual void AssertEquals(RandomDocument doc, Fields fields)
@@ -591,7 +595,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     // only one doc with vectors
     public virtual void TestRareVectors()
     {
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(10, 20);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 10, 20);
         foreach (Options options in ValidOptions())
         {
             int numDocs = AtLeast(200);
@@ -639,7 +643,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestHighFreqs()
     {
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(3, 5);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 3, 5);
         foreach (Options options in ValidOptions())
         {
             if (options == Options.NONE)
@@ -662,7 +666,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     public virtual void TestLotsOfFields()
     {
         int fieldCount = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(fieldCount, 10);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, fieldCount, 10);
         foreach (Options options in ValidOptions())
         {
             Lucene.Store.Directory dir = NewDirectory();
@@ -681,7 +685,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     public virtual void TestMixedOptions()
     {
         int numFields = TestUtil.NextInt(Random(), 1, 3);
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(numFields, 10);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, numFields, 10);
         foreach (Options options1 in ValidOptions())
         {
             foreach (Options options2 in ValidOptions())
@@ -711,7 +715,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestRandom()
     {
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(5, 20);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 5, 20);
         int numDocs = AtLeast(50);
         RandomDocument[] docs = new RandomDocument[numDocs];
         for (int i = 0; i < numDocs; ++i)
@@ -741,7 +745,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     private void DoTestMerge(Sort indexSort, bool allowDeletes)
     {
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(5, 20);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 5, 20);
         int numDocs = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
         foreach (Options options in ValidOptions())
         {
@@ -879,7 +883,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     // don't share mutable data
     public virtual void TestClone()
     {
-        RandomDocumentFactory docFactory = new RandomDocumentFactory(5, 20);
+        RandomDocumentFactory docFactory = new RandomDocumentFactory(this, 5, 20);
         int numDocs = AtLeast(50);
         foreach (Options options in ValidOptions())
         {

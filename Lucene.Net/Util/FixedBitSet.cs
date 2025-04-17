@@ -219,7 +219,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         if ((numBits & 0x3f) == 0)
             return true;
         long mask = -1L << numBits;
-        return (bits[numWords - 1] & mask) == 0;
+        return (bits[numWords - 1] & mask) == 0L;
     }
 
     public override int Length()

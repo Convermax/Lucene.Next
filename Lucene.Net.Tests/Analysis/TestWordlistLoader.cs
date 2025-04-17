@@ -28,7 +28,7 @@ public class TestWordlistLoader : LuceneTestCase
         string s = "ONE\n  two \nthree\n\n";
         CharArraySet wordSet1 = WordlistLoader.GetWordSet(new System.IO.StringReader(s));
         CheckSet(wordSet1);
-        CharArraySet wordSet2 = WordlistLoader.GetWordSet(new System.IO.StreamReader(s));
+        CharArraySet wordSet2 = WordlistLoader.GetWordSet(new System.IO.MemoryStream(Encoding.UTF8.GetBytes(s)));
         CheckSet(wordSet2);
     }
 

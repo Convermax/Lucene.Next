@@ -21,6 +21,7 @@ public class RunnableFuture<T1>: Future<T1>
         {
             val = this.callback();
         }
+        complete = true;
         isRun = true;
     }
 }

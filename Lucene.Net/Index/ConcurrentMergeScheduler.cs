@@ -291,7 +291,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            ThreadWrapper currentThread = new ThreadWrapper(Thread.CurrentThread);
+            ThreadWrapper currentThread = ThreadWrapper.Create(Thread.CurrentThread);
             // Paranoia: don't trust Thread.equals:
             for (int i = 0; i < mergeThreads.Count; i++)
             {
@@ -322,7 +322,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
     {
-        ThreadWrapper mergeThread = new ThreadWrapper(Thread.CurrentThread);
+        ThreadWrapper mergeThread = ThreadWrapper.Create(Thread.CurrentThread);
         if (!typeof(MergeThread).IsInstance(mergeThread))
         {
             throw new InvalidOperationException("wrapForMerge should be called from MergeThread. Current thread: " + mergeThread);
@@ -611,7 +611,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            ThreadWrapper currentThread = new ThreadWrapper(Thread.CurrentThread);
+            ThreadWrapper currentThread = ThreadWrapper.Create(Thread.CurrentThread);
             int count = 0;
             foreach (MergeThread mergeThread in mergeThreads)
             {
@@ -777,7 +777,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            MergeThread thread = new MergeThread(mergeSource, merge);
+            MergeThread thread = new MergeThread(this, mergeSource, merge);
             thread.SetDaemon(true);
             thread.SetName("Lucene Merge Thread #" + mergeThreadCounter++);
             return thread;
@@ -795,7 +795,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // the merge call as well as the merge thread handling in the finally
             // block must be sync'd on CMS otherwise stalling decisions might cause
             // us to miss pending merges
-            if (!(mergeThreads.Contains(new ThreadWrapper(Thread.CurrentThread))))
+            if (!(mergeThreads.Contains(ThreadWrapper.Create(Thread.CurrentThread))))
                 Debug.Fail("caller is not a merge thread");
             // Let CMS run new merges if necessary:
             try
@@ -831,8 +831,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public MergeThread(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
+        public MergeThread(ConcurrentMergeScheduler pclass, MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
         {
+            this.pclass = pclass;
             this.mergeSource = mergeSource;
             this.merge = merge;
             this.rateLimiter = new MergeRateLimiter(merge.GetMergeProgress());
@@ -844,7 +845,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             return other.merge.estimatedMergeBytes.CompareTo(merge.estimatedMergeBytes);
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

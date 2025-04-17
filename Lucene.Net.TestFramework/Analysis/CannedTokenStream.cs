@@ -32,8 +32,6 @@ public sealed class CannedTokenStream : TokenStream
     private readonly int finalPosInc;
     public CannedTokenStream(params Token[] tokens) : this(0, 0, tokens)
     {
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>
@@ -44,6 +42,8 @@ public sealed class CannedTokenStream : TokenStream
         this.tokens = tokens;
         this.finalOffset = finalOffset;
         this.finalPosInc = finalPosInc;
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     public override void End()

@@ -294,7 +294,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 AssertTrue("got f=" + f, f is StoredField);
                 AssertEquals(docID, ids.NextDoc());
                 AssertEquals(answers[(int)(ids.LongValue())], f.NumericValue());
-                AssertEquals(typeAnswers[(int)(ids.LongValue())], f.NumericValue().GetType());
+                AssertEquals(typeAnswers[(int)(ids.LongValue())], f.NumericValue().GetUnderlyingType());
             }
         }
 

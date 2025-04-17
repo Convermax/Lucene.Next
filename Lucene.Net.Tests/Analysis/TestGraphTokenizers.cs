@@ -103,9 +103,8 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
             while (true)
             {
                 int count = input.Read(buffer);
-                if (count < buffer.Length)
+                if (count == 0)
                 {
-                    sb.Append(buffer, 0, count);
                     break;
                 }
 
@@ -550,7 +549,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1, 0, 4) });
         System.IO.StringWriter w = new System.IO.StringWriter();
-        new TokenStreamToDot("abcd", ts, new PrintWriter(w)).ToDot();
+        new TokenStreamToDot("abcd", ts, w).ToDot();
         AssertTrue(w.ToString().IndexOf("abc / abcd") != -1);
     }
 

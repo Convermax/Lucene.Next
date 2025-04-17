@@ -1,5 +1,6 @@
 
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 namespace System;
@@ -7,31 +8,32 @@ public class ThreadWrapper:IComparable<Thread>
 {
     private Action? action;
     private Thread thread;
+    static ConditionalWeakTable<Thread, ThreadWrapper> threads = new ConditionalWeakTable<Thread, ThreadWrapper>();
 
     public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
     {
         this.action = () => r();
         this.thread = new Thread(Run, stackSize);
         this.thread.Name = name;
+        threads.Add(this.thread, this);
     }
     public ThreadWrapper()
     {
         this.thread = new Thread(Run);
+        threads.Add(this.thread, this);
     }
     public ThreadWrapper(string name)
     {
         this.thread = new Thread(Run);
         this.thread.Name = name;
+        threads.Add(this.thread, this);
     }
 
-    public ThreadWrapper(Thread currentThread)
-    {
-        this.thread = currentThread;
-    }
     public ThreadWrapper(Runnable r)
     {
         this.action = () => r();
         this.thread = new Thread(Run);
+        threads.Add(this.thread, this);
     }
     public ThreadWrapper(Runnable r, string name): this(r)
     {
@@ -108,6 +110,10 @@ public class ThreadWrapper:IComparable<Thread>
 
     public static bool operator ==(ThreadWrapper l, Thread r)
     {
+        if (l is null && r is null)
+            return true;
+        if (l is null || r is null)
+            return false;
         throw new NotImplementedException();
     }
     public static bool operator !=(ThreadWrapper l, Thread r)
@@ -121,11 +127,29 @@ public class ThreadWrapper:IComparable<Thread>
     }
     public static bool operator ==(Thread l, ThreadWrapper r)
     {
-        throw new NotImplementedException();
+        if (l is null && r is null)
+            return false;
+        if (l is null || r is null)
+            return true;
+
+        return l.ManagedThreadId == r.thread.ManagedThreadId;
     }
     public static bool operator !=(Thread l,  ThreadWrapper r)
     {
         throw new NotImplementedException();
     }
-    public static implicit operator ThreadWrapper(Thread b) => new ThreadWrapper(b);
+    public static implicit operator ThreadWrapper(Thread b) => ThreadWrapper.Create(b);
+
+    public static ThreadWrapper Create(Thread b)
+    {
+        if (threads.TryGetValue(b, out var val))
+            return val;
+        return new ThreadWrapper(b);
+    }
+
+    private ThreadWrapper(Thread th)
+    {
+        this.thread = th;
+        threads.Add(this.thread, this);
+    }
 }

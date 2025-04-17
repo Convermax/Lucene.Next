@@ -56,6 +56,11 @@ public class MemorySegment
     }
     public byte Get(ValueLayout layout, long i)
     {
+        if (layout is ValueLayout.OfByte bl)
+        {
+            vStream.Position = i;
+            return (byte)vStream.ReadByte();
+        }
         throw new NotImplementedException();
     }
 

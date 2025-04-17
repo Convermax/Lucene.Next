@@ -623,7 +623,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             MergeStrategy mergeStrategy = GetMergeStrategy(mergeState, matchingReaders, i);
             if (mergeStrategy == MergeStrategy.VISITOR)
             {
-                visitors[i] = new MergeVisitor(mergeState, i);
+                visitors[i] = new MergeVisitor(this, mergeState, i);
             }
 
             subs.Add(new CompressingStoredFieldsMergeSub(mergeState, mergeStrategy, i));

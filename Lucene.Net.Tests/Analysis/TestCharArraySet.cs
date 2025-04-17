@@ -432,7 +432,7 @@ public class TestCharArraySet : LuceneTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains(null, 0, 10)));
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains((ICharSequence)(null))));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains((string)(null))));
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains((object)(null))));
     }
 

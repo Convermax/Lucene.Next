@@ -96,10 +96,12 @@ public sealed class Term : IComparable<Term>, Accountable
     public static string ToString(BytesRef termText)
     {
         // the term might not be text, but usually is. so we make a best effort
+        var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+
         //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
         try
         {
-            return Encoding.UTF8.GetString(termText.bytes, termText.offset, termText.length);
+            return decoder.GetString(termText.bytes, termText.offset, termText.length);
             //return decoder.Decode(ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
         }
         catch (CharacterCodingException _)

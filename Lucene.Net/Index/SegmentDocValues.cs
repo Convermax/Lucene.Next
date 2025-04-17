@@ -61,6 +61,7 @@ internal sealed class SegmentDocValues
         public AnonymousRefCount(object arg1, SegmentDocValues pclass, long gen) : base(arg1)
         {
             this.pclass = pclass;
+            this.@object = @object;
             this.gen = gen;
         }
     }

@@ -173,7 +173,7 @@ public sealed class IndexFileNames
         // segment_gen_codec_suffix.ext
         if (parts.Length == 2 || parts.Length == 4)
         {
-            return Convert.ToInt64(parts[1], Character.MaxRadix);
+            return LongUtils.ToInt64(parts[1], Character.MaxRadix);
         }
         else
         {

@@ -301,7 +301,7 @@ internal sealed class FieldUpdatesBuffer
             throw new InvalidOperationException("buffer is not finished yet");
         }
 
-        return new BufferedUpdateIterator();
+        return new BufferedUpdateIterator(this);
     }
 
     internal bool IsNumeric()
@@ -381,8 +381,9 @@ internal sealed class FieldUpdatesBuffer
         private readonly BytesRefIterator byteValuesIterator;
         private readonly BufferedUpdate bufferedUpdate = new BufferedUpdate();
         private readonly Bits updatesWithValue;
-        internal BufferedUpdateIterator()
+        internal BufferedUpdateIterator(FieldUpdatesBuffer pclass)
         {
+            this.pclass = pclass;
             this.termValuesIterator = this.pclass.termValues.GetEnumerator(this.pclass.termSortState);
             this.lookAheadTermIterator = this.pclass.termSortState != null ? this.pclass.termValues.GetEnumerator(this.pclass.termSortState) : null;
             this.byteValuesIterator = this.pclass.isNumeric ? null : this.pclass.byteValues.GetEnumerator();

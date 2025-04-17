@@ -30,12 +30,12 @@ public class TokenStreamToDot
     private readonly PositionLengthAttribute posLengthAtt;
     private readonly OffsetAttribute offsetAtt;
     private readonly string inputText;
-    protected readonly PrintWriter @out;
+    protected readonly TextWriter @out;
     /// <summary>
     /// If inputText is non-null, and the TokenStream has offsets, we include the surface form in each
     /// arc's label.
     /// </summary>
-    public TokenStreamToDot(string inputText, TokenStream @in, PrintWriter @out)
+    public TokenStreamToDot(string inputText, TokenStream @in, TextWriter @out)
     {
         this.@in = @in;
         this.@out = @out;

@@ -44,22 +44,18 @@ public class TestSearchForDuplicates : LuceneTestCase
     public virtual void TestRun()
     {
         System.IO.StringWriter sw = new System.IO.StringWriter();
-        PrintWriter pw = new PrintWriter(sw, true);
         int MAX_DOCS = AtLeast(225);
-        DoTest(Random(), pw, false, MAX_DOCS);
-        pw.Dispose();
+        DoTest(Random(), sw, false, MAX_DOCS);
         sw.Dispose();
         string multiFileOutput = sw.ToString();
         sw = new System.IO.StringWriter();
-        pw = new PrintWriter(sw, true);
-        DoTest(Random(), pw, true, MAX_DOCS);
-        pw.Dispose();
+        DoTest(Random(), sw, true, MAX_DOCS);
         sw.Dispose();
         string singleFileOutput = sw.ToString();
         AssertEquals(multiFileOutput, singleFileOutput);
     }
 
-    private void DoTest(Random random, PrintWriter @out, bool useCompoundFiles, int MAX_DOCS)
+    private void DoTest(Random random, TextWriter @out, bool useCompoundFiles, int MAX_DOCS)
     {
         Lucene.Store.Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
@@ -109,7 +105,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         directory.Dispose();
     }
 
-    private void PrintHits(PrintWriter @out, ScoreDoc[] hits, IndexSearcher searcher)
+    private void PrintHits(TextWriter @out, ScoreDoc[] hits, IndexSearcher searcher)
     {
         @out.Println(hits.Length + " total results\n");
         StoredFields storedFields = searcher.StoredFields();

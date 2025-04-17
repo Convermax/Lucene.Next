@@ -127,7 +127,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
         {
             StoredFieldsReader storedFieldsReader = mergeState.storedFieldsReaders[i];
             storedFieldsReader.CheckIntegrity();
-            subs.Add(new StoredFieldsMergeSub(new MergeVisitor(mergeState, i), mergeState.docMaps[i], storedFieldsReader, mergeState.maxDocs[i]));
+            subs.Add(new StoredFieldsMergeSub(new MergeVisitor(this, mergeState, i), mergeState.docMaps[i], storedFieldsReader, mergeState.maxDocs[i]));
         }
 
         DocIDMerger<StoredFieldsMergeSub> docIDMerger = DocIDMerger<StoredFieldsMergeSub>.Of(subs, mergeState.needsIndexSort);
@@ -174,10 +174,11 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
         /// <summary>
         /// Create new merge visitor.
         /// </summary>
-        public MergeVisitor(MergeState mergeState, int readerIndex)
+        public MergeVisitor(StoredFieldsWriter pclass, MergeState mergeState, int readerIndex)
         {
             // if field numbers are aligned, we can save hash lookups
             // on every field access. Otherwise, we need to lookup
+            this.pclass = pclass;
             // fieldname each time, and remap to a new number.
             foreach (FieldInfo fi in mergeState.fieldInfos[readerIndex])
             {

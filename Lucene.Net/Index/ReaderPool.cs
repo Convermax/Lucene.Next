@@ -97,7 +97,7 @@ internal sealed class ReaderPool : IDisposable
     {
         lock (this)
         {
-            ReadersAndUpdates rld = readerMap[info];
+            ReadersAndUpdates? rld = readerMap.GetValueOrDefault(info);
             if (rld != null)
             {
                 if (!(info == rld.info))

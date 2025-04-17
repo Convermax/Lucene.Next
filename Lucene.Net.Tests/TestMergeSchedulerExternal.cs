@@ -39,8 +39,9 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     {
         private class MyMergeThread : ConcurrentMergeScheduler.MergeThread
         {
-            public MyMergeThread(MergeSource mergeSource, MergePolicy.OneMerge merge) : base(mergeSource, merge)
+            public MyMergeThread(MyMergeScheduler pclass, MergeSource mergeSource, MergePolicy.OneMerge merge) : base(pclass, mergeSource, merge)
             {
+                this.pclass = pclass;
                 this.pclass.pclass.mergeThreadCreated = true;
             }
 
@@ -49,7 +50,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
 
         protected override MergeThread GetMergeThread(MergeSource mergeSource, MergePolicy.OneMerge merge)
         {
-            MergeThread thread = new MyMergeThread(mergeSource, merge);
+            MergeThread thread = new MyMergeThread(this, mergeSource, merge);
             thread.SetDaemon(true);
             thread.SetName("MyMergeThread");
             return thread;

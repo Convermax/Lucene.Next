@@ -18,9 +18,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Analysis;
-public class CharArraySet : AbstractSet<object>
+public class CharArraySet : AbstractSet<object>, IEnumerable<object>
 {
     /// <summary>
     /// An empty {@code CharArraySet}.
@@ -78,17 +79,17 @@ public class CharArraySet : AbstractSet<object>
     /// <summary>
     /// true if the <code>CharSequence</code> is in the set
     /// </summary>
-    public virtual bool Contains(ICharSequence cs)
+    public virtual bool Contains(string cs)
     {
         return map.ContainsKey(cs);
     }
 
-    public virtual bool Contains(object o)
+    public override bool Contains(object o)
     {
         return map.ContainsKey(o);
     }
 
-    public virtual bool Add(object o)
+    public override bool Add(object o)
     {
         return map.Put(o, PLACEHOLDER) == null;
     }
@@ -118,9 +119,9 @@ public class CharArraySet : AbstractSet<object>
         return map.Put(text, PLACEHOLDER) == null;
     }
 
-    public virtual int Size()
+    public override int Size()
     {
-        return map.Count();
+        return map.Size();
     }
 
     /// <summary>
@@ -164,7 +165,7 @@ public class CharArraySet : AbstractSet<object>
     /// <summary>
     /// Returns an {@link Iterator} for {@code char[]} instances in this set.
     /// </summary>
-    public virtual IEnumerator<object> GetEnumerator()
+    public override IEnumerator<object> GetEnumerator()
     {
         // use the AbstractSet#keySet()'s iterator (to not produce endless recursion)
         return map.OriginalKeySet().GetEnumerator();

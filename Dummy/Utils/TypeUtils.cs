@@ -103,9 +103,9 @@ public static class TypeUtils
         return new ClassLoader(type.Assembly);
 
     }
-    public static Constructor<T> GetConstructor<T>(this Type type, Type arg)
+    public static ConstructorInfo GetConstructor<T>(this Type type, Type arg)
     {
-        throw new NotImplementedException();
+        return type.GetConstructor(new Type[] { arg });
     }
     public static T? GetAnnotation<T>(this Type type, Type arg)
         where T: Attribute

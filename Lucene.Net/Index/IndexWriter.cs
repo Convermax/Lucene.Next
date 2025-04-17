@@ -3481,7 +3481,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         catch (Exception tragedy)
         {
             TragicEvent(tragedy, "addIndexes(CodecReader...)");
-            throw tragedy;
+            throw;
         }
 
         MaybeMerge();
@@ -3495,6 +3495,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         public AddIndexesMergeSource(Lucene.Index.IndexWriter writer)
         {
             this.writer = writer;
+            this.pclass = writer;
         }
 
         public virtual void RegisterMerge(MergePolicy.OneMerge merge)
@@ -5112,7 +5113,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
                 catch (Exception t)
                 {
-                    HandleMergeException(t, merge);
+                   HandleMergeException(t, merge);
                 }
             }
             finally
@@ -7015,7 +7016,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 t.AddSuppressed(t1);
             }
 
-            throw t;
+            throw;
         }
 
         return segStates.ToArray<BufferedUpdatesStream.SegmentState[]>();

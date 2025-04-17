@@ -8,7 +8,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace System;
 
-public class DummyNumber
+public class DummyNumber: IComparable<DummyNumber>
 {
     private readonly object b;
 
@@ -35,9 +35,13 @@ public class DummyNumber
     }
     public long LongValue()
     {
-        if(b is long l)
+        if (b is long l)
         {
             return l;
+        }
+        if(b is int i)
+        {
+            return i;
         }
         throw new NotImplementedException();
     }
@@ -61,11 +65,38 @@ public class DummyNumber
         }
         throw new NotImplementedException();
     }
-    public static implicit operator int(DummyNumber f) => throw new NotImplementedException();
+
+
+    public static implicit operator int(DummyNumber f) => f.IntValue();
     public static implicit operator DummyNumber(int f) => new DummyNumber(f);
     public static implicit operator DummyNumber(long f) => new DummyNumber(f);
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
     public static implicit operator DummyNumber(BigInteger b) => new DummyNumber(b);
+   
+    public int CompareTo(DummyNumber? other)
+    {
+        if (b is int li && other.b is int ri)
+        {
+            return li - ri;
+        }
+        if (b is long ll && other.b is long rl)
+        {
+            return (int)Math.Min(Math.Max(ll - rl, int.MinValue), int.MaxValue);
+        }
+        if (b is float ls && other.b is float rs)
+        {
+            return (int)Math.Min(Math.Max(ls - rs, int.MinValue), int.MaxValue);
+        }
+        if (b is double ld && other.b is double rd)
+        {
+            return (int)Math.Min(Math.Max(ld - rd, int.MinValue), int.MaxValue);
+        }
+        throw new NotImplementedException(other.b.GetType().Name);
+    }
 
+    public Type GetUnderlyingType()
+    {
+        return b.GetType();
+    }
 }

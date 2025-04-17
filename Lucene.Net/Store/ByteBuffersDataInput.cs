@@ -88,7 +88,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             pos++;
             return v;
         }
-        catch (IndexOutOfRangeException e)
+        catch (ArgumentOutOfRangeException e)
         {
             if (pos >= Length())
             {
@@ -97,7 +97,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             else
             {
                 // Something is wrong.
-                throw e;
+                throw;
             }
         }
     }

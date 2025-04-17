@@ -5,13 +5,30 @@ using Int64 = J2N.Numerics.Int64;
 namespace System;
 public class DummyAssert
 {
-    public static void AssertEquals<T>(IComparable<T> a, IComparable<T> b)
+    public static void AssertEquals<T>(IComparable<T> a, T b)
         where T: class
     {
+        if (a is null && b is null)
+            return;
+        if (a is null || b is null)
+            Assert.Fail();
+        Assert.True(a.CompareTo(b) == 0);
+    }
+    public static void AssertEquals<T>(IEquatable<T> a, T b, IEquatable<T> dummy = default)
+        where T : class
+    {
+        if (a is null && b is null)
+            return;
+        if (a is null || b is null)
+            Assert.Fail();
         Assert.True(a.Equals(b));
     }
     public static void AssertEquals(object a, object b)
     {
+        if (a is null && b is null)
+            return;
+        if (a is null || b is null)
+            Assert.Fail();
         Assert.True(a.Equals(b));
     }
     public static void AssertEquals<T>(IList<T> a, IList<T> b)
@@ -52,19 +69,6 @@ public class DummyAssert
         where T: struct
     {
         Assert.Equal<T>(a, b);
-    }
-
-    public static void AssertEquals(long a, long b)
-    {
-        Assert.Equal(a, b);
-    }
-    public static void AssertEquals(J2N.Numerics.Int64 a, J2N.Numerics.Int64 b)
-    {
-        Assert.Equal(a, b);
-    }
-    public static void AssertEquals(int a, int b)
-    {
-        Assert.Equal(a, b);
     }
 
 

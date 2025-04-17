@@ -69,12 +69,13 @@ public class WrapperUtils
 
         public IEnumerator<T> GetEnumerator()
         {
-            throw new NotImplementedException();
+            return action();
+            //throw new NotImplementedException();
         }
 
         IEnumerator IEnumerable.GetEnumerator()
         {
-            throw new NotImplementedException();
+            return GetEnumerator();
         }
     }
 }

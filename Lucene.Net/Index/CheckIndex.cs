@@ -629,7 +629,7 @@ public sealed class CheckIndex : IDisposable
     {
         if (@out != null)
         {
-            @out.Println(msg.ToString(StandardCharsets.UTF_8));
+            @out.Println(msg.ToString(Encoding.UTF8));
         }
     }
 
@@ -976,7 +976,7 @@ public sealed class CheckIndex : IDisposable
                 }
                 catch (ExecutionException e)
                 {
-                    Msg(infoStream, output.ToString(StandardCharsets.UTF_8));
+                    Msg(infoStream, output.ToString(Encoding.UTF8));
                     if (!(failFast))
                         Debug.Fail("failFast");
                     throw new CheckIndexException("Segment " + info.info.name + " check failed.", e.GetCause());

@@ -61,7 +61,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     ///     <code>true</code>.</param>
     public CharArrayMap(Dictionary<object, V> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
-        PutAll(c);
+        foreach(var kv in c)
+        {
+            char[] key = kv.Key is char[] chArr ? chArr : kv.Key.ToString().ToCharArray();
+            this.TryPut(key, kv.Value, out V dummy);
+        }
     }
 
     /// <summary>
@@ -98,46 +102,62 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// true if the <code>CharSequence</code> is in the {@link #keySet()}
     /// </summary>
-    public virtual bool ContainsKey(ICharSequence cs)
+    public virtual bool ContainsKey(string cs)
     {
         return keys[GetSlot(cs)] != null;
     }
 
-    public virtual bool ContainsKey(object o)
+    public override bool ContainsKey(object o)
     {
         if (o is char[] text)
         {
             return ContainsKey(text, 0, text.Length);
         }
 
-        return ContainsKey(CharBuffer.Wrap(o.ToString()));
+        return ContainsKey(o.ToString());
     }
 
     /// <summary>
     /// returns the value of the mapping of <code>len</code> chars of <code>text</code> starting at
     /// <code>off</code>
     /// </summary>
-    public virtual V Get(char[] text, int off, int len)
+    public virtual bool TryGetValue(char[] text, int off, int len, out V? val)
     {
-        return values[GetSlot(text, off, len)];
+        var slotId = GetSlot(text, off, len);
+        var hasSlot = keys[slotId] != null;
+        if (!hasSlot)
+        {
+            val = default;
+            return false;
+        }
+        val = values[slotId];
+        return true;
     }
 
     /// <summary>
     /// returns the value of the mapping of the chars inside this {@code CharSequence}
     /// </summary>
-    public virtual V Get(ICharSequence cs)
+    public virtual bool TryGetValue(string cs, out V? val)
     {
-        return values[GetSlot(cs)];
+        var slotId = GetSlot(cs);
+        var hasSlot = keys[slotId] != null;
+        if (!hasSlot)
+        {
+            val = default;
+            return false;
+        }
+        val = values[slotId];
+        return true;
     }
 
-    public virtual V Get(object o)
+    public override bool TryGetValue(object o, out V? val)
     {
         if (o is char[] text)
         {
             return Get(text, 0, text.Length);
         }
 
-        return Get(o.ToString());
+        return TryGetValue(o.ToString(), out val);
     }
 
     private int GetSlot(char[] text, int off, int len)
@@ -163,7 +183,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Returns true if the String is in the set
     /// </summary>
-    private int GetSlot(ICharSequence text)
+    private int GetSlot(string text)
     {
         int code = GetHashCode(text);
         int pos = code & (keys.Length - 1);
@@ -186,35 +206,81 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Add the given mapping.
     /// </summary>
-    public virtual V Put(ICharSequence text, V value)
+    public virtual K? Put<K>(ICharSequence text, K value, K? def = null)
+        where K : struct, V
+    {
+        // could be more efficient
+        return Put(text.ToString(), value);
+    }
+    public virtual K? Put<K>(ICharSequence text, K value)
+        where K : class, V
     {
         // could be more efficient
         return Put(text.ToString(), value);
     }
 
-    public virtual V Put(object o, V value)
+    public override K? Put<K>(object o, K value, K? def = null)
+        where K : struct
     {
         if (o is char[])
         {
-            return Put((char[])(o), value);
+            return Put<K>((char[])(o), value);
         }
 
-        return Put(o.ToString(), value);
+        return Put<K>(o.ToString(), value);
+    }
+    public override K? Put<K>(object o, K value)
+        where K : class
+    {
+        if (o is char[])
+        {
+            return Put<K>((char[])(o), value);
+        }
+
+        return Put<K>(o.ToString(), value);
     }
 
     /// <summary>
     /// Add the given mapping.
     /// </summary>
-    public virtual V Put(string text, V value)
+    public virtual K? Put<K>(string text, K value, K? def = null)
+        where K : struct, V
     {
-        return Put(text.ToCharArray(), value);
+        return Put<K>(text.ToCharArray(), value);
+    }
+    public virtual K? Put<K>(string text, K value)
+        where K : class, V
+    {
+        return Put<K>(text.ToCharArray(), value);
     }
 
     /// <summary>
     /// Add the given mapping. If ignoreCase is true for this Set, the text array will be directly
     /// modified. The user should never modify this text array after calling this method.
     /// </summary>
-    public virtual V Put(char[] text, V value)
+    public virtual K? Put<K>(char[] text, K value, K? def = null)
+        where K: struct, V
+    {
+        if(!TryPut(text, value, out V old))
+        {
+            return null;
+        }
+
+        return (K)old;
+    }
+    public virtual K? Put<K>(char[] text, K value, K? def = null)
+        where K : class, V
+    {
+        if (!TryPut(text, value, out V old))
+        {
+            return null;
+        }
+
+        return (K)old;
+    }
+
+
+    private bool TryPut(char[] text, V value, out V oldValye)
     {
         if (ignoreCase)
         {
@@ -226,7 +292,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             V oldValue = values[slot];
             values[slot] = value;
-            return oldValue;
+            oldValye = oldValue;
+            return true;
         }
 
         keys[slot] = text;
@@ -237,7 +304,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             Rehash();
         }
 
-        return default;
+        oldValye = default;
+        return false;
     }
 
     private void Rehash()
@@ -289,7 +357,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return true;
     }
 
-    private bool Equals(ICharSequence text1, char[] text2)
+    private bool Equals(string text1, char[] text2)
     {
         int len = text1.Length;
         if (len != text2.Length)
@@ -337,7 +405,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return CharsRef.StringHashCode(text, offset, len);
     }
 
-    private int GetHashCode(ICharSequence text)
+    private int GetHashCode(string text)
     {
         if (text == null)
             throw new NullReferenceException();
@@ -368,7 +436,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         throw new NotSupportedException();
     }
 
-    public virtual int Size()
+    public override int Size()
     {
         return count;
     }
@@ -389,6 +457,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     private EntrySetClass entrySet = null;
     //private CharArraySet keySet = null;
     private ICollection<object> keySet = null;
+
+
     internal virtual EntrySetClass CreateEntrySet()
     {
         return new EntrySetClass(true, this);
@@ -405,9 +475,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     // helper for CharArraySet to not produce endless recursion
-    internal Dictionary<object, V>.KeyCollection OriginalKeySet()
+    internal IEnumerable<object> OriginalKeySet()
     {
-        return base.KeySet();
+        return Keys;
     }
 
     /// <summary>
@@ -506,13 +576,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public iterator class so efficient methods are exposed to users
     /// </summary>
-    public class EntryIterator : IEnumerator<MapEntry/*KeyValuePair<object, V>*/>
+    public class EntryIterator : Java2CSAdapterIterator<MapEntry/*KeyValuePair<object, V>*/>
     {
         private int pos = -1;
         private int lastPos;
         private readonly bool allowModify;
-        internal EntryIterator(bool allowModify)
+        internal EntryIterator(bool allowModify, CharArrayMap<V> pclass)
         {
+            this.pclass = pclass;
             this.allowModify = allowModify;
             GoNext();
         }
@@ -525,7 +596,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
                 pos++;
         }
 
-        public virtual bool HasNext()
+        public override bool HasNext()
         {
             return pos < this.pclass.keys.Length;
         }
@@ -570,46 +641,15 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         /// <summary>
         /// use nextCharArray() + currentValue() for better efficiency.
         /// </summary>
-        public virtual MapEntry Next()
+        public override MapEntry Next()
         {
             GoNext();
-            return new MapEntry(lastPos, allowModify);
+            return new MapEntry(lastPos, allowModify, pclass);
         }
 
         public virtual void Remove()
         {
             throw new NotSupportedException();
-        }
-
-        public MapEntry Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly CharArrayMap<V> pclass;
@@ -619,8 +659,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         private readonly int pos;
         private readonly bool allowModify;
-        internal MapEntry(int pos, bool allowModify)
+        internal MapEntry(int pos, bool allowModify, CharArrayMap<V> pclass)
         {
+            this.pclass = pclass;
             this.pos = pos;
             this.allowModify = allowModify;
         }
@@ -657,7 +698,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySetClass : AbstractSet<MapEntry>
+    public sealed class EntrySetClass/* : AbstractSet<MapEntry>*/
     {
         private readonly bool allowModify;
         internal EntrySetClass(bool allowModify, CharArrayMap<V> pclass)
@@ -668,7 +709,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public EntryIterator GetEnumerator()
         {
-            return new EntryIterator(allowModify);
+            return new EntryIterator(allowModify, pclass);
         }
 
         public bool Contains(object o)
@@ -678,8 +719,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             KeyValuePair<object, V> e = (KeyValuePair<object, V>)(o);
             object key = e.GetKey();
             V val = e.GetValue();
-            object v = this.pclass.Get(key);
-            return v == null ? val == null : v.Equals(val);
+            bool result = this.pclass.TryGetValue(key,out V v);
+            return !result ? val == null : v.Equals(val);
         }
 
         public bool Remove(object o)
@@ -728,7 +769,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <returns>a copy of the given map as a {@link CharArrayMap}. If the given map is a {@link
     ///     CharArrayMap} the ignoreCase property as well as the matchVersion will be of the given map
     ///     will be preserved.</returns>
-    public static CharArrayMap<V> Copy<V>(Dictionary<object, V> map)
+    public static CharArrayMap<V> Copy<V>(CharArrayMap<V> map)
         where V : class
     {
         if (Object.Equals(map, EMPTY_MAP))
@@ -748,7 +789,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return m;
         }
 
-        return new CharArrayMap<V>(map, false);
+        throw new NotImplementedException();
+        //return new CharArrayMap<V>(map, false);
     }
 
     /// <summary>
@@ -770,23 +812,46 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotSupportedException();
         }
-
-        public override V Put(object o, V val)
+        public override K? Put<K>(ICharSequence text, K value, K? def = null)
+            where K : struct
+        {
+            throw new NotSupportedException();
+        }
+        public override K? Put<K>(ICharSequence text, K value)
+            where K : class
         {
             throw new NotSupportedException();
         }
 
-        public override V Put(char[] text, V val)
+        public override K? Put<K>(object o, K value, K? def = null)
+            where K : struct
+        {
+            throw new NotSupportedException();
+        }
+        public override K? Put<K>(object o, K value)
+            where K : class
         {
             throw new NotSupportedException();
         }
 
-        public override V Put(ICharSequence text, V val)
+        public override K? Put<K>(string text, K value, K? def = null)
+            where K : struct
+        {
+            throw new NotSupportedException();
+        }
+        public override K? Put<K>(string text, K value)
+            where K : class
+        {
+            throw new NotSupportedException();
+        }
+        public override K? Put<K>(char[] text, K value, K? def = null)
+            where K : struct
         {
             throw new NotSupportedException();
         }
 
-        public override V Put(string text, V val)
+        public override K? Put<K>(char[] text, K value, K? def = null)
+            where K : class
         {
             throw new NotSupportedException();
         }
@@ -819,7 +884,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return false;
         }
 
-        public override bool ContainsKey(ICharSequence cs)
+        public override bool ContainsKey(string cs)
         {
             if (cs == null)
                 throw new NullReferenceException();
@@ -833,33 +898,39 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return false;
         }
 
-        public override V Get(char[] text, int off, int len)
+        public override bool TryGetValue(char[] text, int off, int len, out V val)
         {
             if (text == null)
                 throw new NullReferenceException();
-            return default;
+            val = default;
+            return false;
         }
 
-        public override V Get(ICharSequence cs)
+        public override bool TryGetValue(string cs,out V val)
         {
             if (cs == null)
                 throw new NullReferenceException();
-            return default;
+            val = default;
+            return false;
         }
 
-        public override V Get(object o)
+        public override bool TryGetValue(object o, out V val)
         {
             if (o == null)
                 throw new NullReferenceException();
-            return default;
+            val = default;
+            return false;
         }
     }
 
-    public V this[ICharSequence cs]
+    public override IEnumerator<KeyValuePair<object, V>> GetEnumerator()
     {
-        get
+        foreach(var item in EntrySet())
         {
-            return Get(cs);
+            yield return new KeyValuePair<object, V>(item.GetKey(), item.GetValue());
         }
     }
+    public override IEnumerable<V> Values => this.AsEnumerable().Select(kv=>kv.Value);
+    public override IEnumerable<object> Keys => this.AsEnumerable().Select(kv=>kv.Key);
+
 }

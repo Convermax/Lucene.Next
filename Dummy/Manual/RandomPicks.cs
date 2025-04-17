@@ -10,7 +10,7 @@ public class RandomPicks
 {
     public static T RandomFrom<T>(Random random, IList<T> values)
     {
-        return values[random.Next(0, values.Count - 1)];
+        return values[random.Next(0, values.Count)];
     }
     public static T RandomFrom<T>(Random random, ISet<T> values)
     {

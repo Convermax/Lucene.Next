@@ -51,6 +51,10 @@ public class Objects
         {
             return Hash(coll.Cast<object>().ToArray());
         }
+        if(next is null)
+        {
+            return 0;
+        }
         return next.GetHashCode();
     }
 

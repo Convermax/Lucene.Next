@@ -1,9 +1,16 @@
+using System.Runtime.CompilerServices;
+
 namespace System;
 public class EnumSet<T1>:HashSet<T1>
+    where T1: struct, Enum
 {
+    public EnumSet(IEnumerable<T1> collection) : base(collection)
+    {
+    }
+
     public static EnumSet<T1> AllOf(Type type)
     {
-        throw new NotImplementedException();
+        return new EnumSet<T1>(Enum.GetValues<T1>());
     }
 
     public static EnumSet<T1> ComplementOf(EnumSet<T1> options)

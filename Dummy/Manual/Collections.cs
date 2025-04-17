@@ -114,7 +114,7 @@ public class Collections
 
     public static ConcurrentHashSet<T> SynchronizedSet<T>(HashSet<T> value)
     {
-        return new ConcurrentHashSet<T>();
+        return new ConcurrentHashSet<T>(value);
     }
 
     public static ConcurrentHashSet<T> SynchronizedSet<T>(LinkedHashSet<T> value)

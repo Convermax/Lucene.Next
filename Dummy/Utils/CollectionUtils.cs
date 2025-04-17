@@ -1,4 +1,5 @@
-﻿using J2N.IO;
+﻿using J2N.Collections.Generic;
+using J2N.IO;
 using J2N.Text;
 using Nito.Collections;
 using System;
@@ -80,7 +81,10 @@ public static class CollectionUtils
     }
     public static void Merge<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value, Func<TV,TV,TV> merge)
     {
-        throw new NotImplementedException();
+        if(!dic.TryAdd(key, value))
+        {
+            dic[key] = merge(dic[key], value);
+        }
     }
 
 
@@ -157,7 +161,7 @@ public static class CollectionUtils
     }
     public static TK Dequeue<TK>(this Deque<TK> list)
     {
-        throw new NotImplementedException();
+        return list.RemoveFirst();
     }
     public static TK? PollFirst<TK>(this Deque<TK> list)
     {
@@ -227,7 +231,10 @@ public static class CollectionUtils
     }
     public static void PutAll<TK,TV>(this IDictionary<TK,TV> current, IEnumerable<KeyValuePair<TK, TV>> another)
     {
-        throw new NotImplementedException();
+        foreach (var item in another)
+        {
+            current[item.Key] = item.Value;
+        }
     }
     public static TV PutIfAbsent<TK, TV>(this IDictionary<TK, TV> current, TK key, TV val)
     {
@@ -258,9 +265,13 @@ public static class CollectionUtils
     {
         return new Stream<TK>(list);
     }
-    public static bool ContainsAll<TK>(this HashSet<TK> list, HashSet<TK> other)
+    public static bool ContainsAll<TK>(this ISet<TK> list, HashSet<TK> other)
     {
-        throw new NotImplementedException();
+        return list.IsSupersetOf(other);
+    }
+    public static bool ContainsAll<TK>(this ISet<TK> list, IEnumerable<TK> other)
+    {
+        return list.IsSupersetOf(other);
     }
     public static bool ContainsAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
@@ -268,7 +279,12 @@ public static class CollectionUtils
     }
     public static bool RetainAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
-        throw new NotImplementedException();
+        var removed = false;
+        foreach(var element in other)
+        {
+            removed =  list.Remove(element) || removed;
+        }
+        return removed;
     }
     public static bool RemoveAll<TK>(this IList<TK> list, IEnumerable<TK> other)
     {
@@ -340,9 +356,14 @@ public static class CollectionUtils
         dic.Remove(val);
         return val;
     }
-    public static bool RemoveAll<TK>(this HashSet<TK> set, IEnumerable<TK> vals)
+    public static bool RemoveAll<TK>(this ISet<TK> set, IEnumerable<TK> vals)
     {
-        throw new NotImplementedException();
+        var removed = false;
+        foreach(var item in vals)
+        {
+            removed = set.Remove(item) || removed;
+        }
+        return removed;
     }
     public static void RetainAll<TK>(this HashSet<TK> set, IEnumerable<TK> vals)
     {

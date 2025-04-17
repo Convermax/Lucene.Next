@@ -25,17 +25,13 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
-    public static string ToString(this MemoryStream stream, Charset val)
-    {
-        throw new NotImplementedException();
-    }
     public static void Println(this Stream stream)
     {
         throw new NotImplementedException();
     }
     public static void Println(this TextWriter stream)
     {
-        throw new NotImplementedException();
+        stream.WriteLine();
     }
     public static string ToString(this MemoryStream stream, Encoding enc)
     {

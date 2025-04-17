@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Util;
-public sealed class MergedIterator<T> : IPeekableEnumerator<T>
+public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnumerator<T>
     where T: IComparable<T>
 {
     private T current;
@@ -29,10 +29,6 @@ public sealed class MergedIterator<T> : IPeekableEnumerator<T>
     private readonly SubIterator<T>[] top;
     private readonly bool removeDuplicates;
     private int numTop;
-
-    public T Current => throw new NotImplementedException();
-
-    object IEnumerator.Current => throw new NotImplementedException();
 
     public MergedIterator(params IPeekableEnumerator<T>[] iterators) : this(true, iterators)
     {
@@ -57,7 +53,7 @@ public sealed class MergedIterator<T> : IPeekableEnumerator<T>
         }
     }
 
-    public bool HasNext()
+    public override bool HasNext()
     {
         if (queue.Count() > 0)
         {
@@ -75,7 +71,7 @@ public sealed class MergedIterator<T> : IPeekableEnumerator<T>
         return false;
     }
 
-    public T Next()
+    public override T Next()
     {
         // restore queue
         PushTop();
@@ -139,20 +135,6 @@ public sealed class MergedIterator<T> : IPeekableEnumerator<T>
         numTop = 0;
     }
 
-    public bool MoveNext()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Reset()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Dispose()
-    {
-        throw new NotImplementedException();
-    }
 
     private class SubIterator<I>
     {

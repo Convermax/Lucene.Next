@@ -43,7 +43,8 @@ public class ThreadPoolExecutor:ExecutorService
 
     public override bool AwaitTermination(long v, TimeUnit sECONDS)
     {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
+        return true;
     }
 
     public override void Dispose()

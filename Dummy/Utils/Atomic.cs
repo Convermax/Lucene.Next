@@ -45,9 +45,16 @@ public static class AtomicUtils
     {
         return abool.Value;
     }
-    public static bool UpdateAndGet(this AtomicInt64 abool, Func<long, long> cb)
+    public static long UpdateAndGet(this AtomicInt64 abool, Func<long, long> cb)
     {
-        throw new NotImplementedException();
+        long oldValue;
+        long newValue;
+        do
+        {
+            oldValue = abool.Value;
+            newValue = cb(oldValue);
+        } while (!abool.CompareAndSet(oldValue, newValue));
+        return newValue;
     }
     public static bool Set(this AtomicBoolean aint, bool val)
     {

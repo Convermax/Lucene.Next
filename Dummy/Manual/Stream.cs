@@ -28,16 +28,16 @@ public class Stream<T>
 
     public Optional<T> FindAny()
     {
-        throw new NotImplementedException();
+        return new Optional<T>(enumerable.FirstOrDefault());
     }
     public Stream<T> Distinct()
     {
         throw new NotImplementedException();
     }
 
-    public Stream<TOut> FlatMap<TOut>(Func<T, Stream<TOut>> value)
+    public Stream<TOut> FlatMap<TOut>(Func<T, Stream<TOut>> map)
     {
-        throw new NotImplementedException();
+        return new Stream<TOut>(enumerable.SelectMany(v => map(v).enumerable));
     }
 
     public void ForEachOrdered(Action<T> value)
@@ -56,7 +56,7 @@ public class Stream<T>
     }
     public bool AnyMatch(Func<T, bool> value)
     {
-        throw new NotImplementedException();
+        return enumerable.Any(value);
     }
     public bool AllMatch(Func<T, bool> value)
     {

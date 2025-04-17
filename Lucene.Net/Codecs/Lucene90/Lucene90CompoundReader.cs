@@ -134,7 +134,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     {
         EnsureOpen();
         string id = IndexFileNames.StripSegmentName(name);
-        FileEntry entry = entries[id];
+        FileEntry? entry = entries.GetOrDefault(id, null);
         if (entry == null)
         {
             string datFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);

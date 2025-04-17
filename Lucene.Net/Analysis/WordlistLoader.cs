@@ -172,6 +172,7 @@ public class WordlistLoader
         return GetWordSet(IOUtils.GetDecodingReader(stream, charset), comment);
     }
 
+    private static Regex SplitRegex = new Regex("\\s+", RegexOptions.Compiled);
     /// <summary>
     /// Reads stopwords from a stopword list in Snowball format.
     /// 
@@ -196,7 +197,7 @@ public class WordlistLoader
                 int comment = line.IndexOf('|');
                 if (comment >= 0)
                     line = line.SubstringFromTo(0, comment);
-                string[] words = line.Split("\\s+");
+                string[] words = SplitRegex.Split(line);
                 for (int i = 0; i < words.Length; i++)
                 {
                     if (words[i].Length > 0)

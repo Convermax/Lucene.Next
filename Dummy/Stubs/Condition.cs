@@ -40,6 +40,9 @@ public class Condition: IDisposable
 
     public void SignalAll()
     {
-        sem.Release(int.MaxValue);
+        while (sem.CurrentCount > 0)
+        {
+            sem.Release(sem.CurrentCount);
+        }
     }
 }

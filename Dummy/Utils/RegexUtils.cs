@@ -16,11 +16,11 @@ public static class RegexUtils
     }
     public static bool Matches(this string val, string regex)
     {
-        throw new NotImplementedException();
+        return new Regex(regex).IsMatch(val);
     }
-    public static bool Matches(this string val, ICharSequence regex)
+    public static bool Matches(this string regex, ICharSequence val)
     {
-        throw new NotImplementedException();
+        return new Regex(regex).IsMatch(val.ToString());
     }
     public static string Pattern(this Regex regex)
     {

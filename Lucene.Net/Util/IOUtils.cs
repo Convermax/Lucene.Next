@@ -198,9 +198,9 @@ public sealed class IOUtils
     /// <returns>a wrapping reader</returns>
     public static System.IO.StreamReader GetDecodingReader(System.IO.Stream stream, Encoding charSet)
     {
-        throw new NotImplementedException();
+        var resEncoding = Encoding.GetEncoding(charSet.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         //CharsetDecoder charSetDecoder = charSet.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-        return new System.IO.StreamReader(stream, charSet);
+        return new System.IO.StreamReader(stream, resEncoding);
     }
 
     /// <summary>

@@ -40,7 +40,7 @@ internal sealed class SegmentMerger
         }
 
         mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor);
-        mergeStateCreationThread = new ThreadWrapper(Thread.CurrentThread);
+        mergeStateCreationThread = ThreadWrapper.Create(Thread.CurrentThread);
         directory = dir;
         this.codec = segmentInfo.GetCodec();
         this.context = context;

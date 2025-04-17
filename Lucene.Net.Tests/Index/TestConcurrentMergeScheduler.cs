@@ -447,7 +447,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             int totalThreads = 4;
             for (int i = 0; i < totalThreads; i++)
             {
-                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeSource, merge, executor, threadsExecutedOnSelf, threadsExecutedOnPool));
+                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeScheduler, mergeSource, merge, executor, threadsExecutedOnSelf, threadsExecutedOnPool));
             }
 
             foreach (ConcurrentMergeScheduler.MergeThread thread in mergeScheduler.mergeThreads)

@@ -8,7 +8,7 @@ namespace System;
 
 public class FloatUtils
 {
-    public static float MIN_NORMAL { get{ throw new NotImplementedException(); } }
+    public static float MIN_NORMAL = J2N.Numerics.Single.MinNormal;
 
     public static int FloatToIntBits(float f)
     {

@@ -37,7 +37,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     int ICharSequence.Length => this.Length();
 
-    public char this[int index] => throw new NotImplementedException();
+    public char this[int index] => CharAt(index);
 
     /// <summary>
     /// Initialize this attribute with empty term text
@@ -330,7 +330,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public ICharSequence Subsequence(int startIndex, int length)
     {
-        throw new NotImplementedException();
+        return CharBuffer.Wrap(SubSequence(startIndex, startIndex + length));
     }
 
     IAppendable IAppendable.Append(ICharSequence? value)
@@ -340,6 +340,6 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     IAppendable IAppendable.Append(ICharSequence? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        return Append(value, startIndex, count);
     }
 }

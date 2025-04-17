@@ -186,7 +186,7 @@ public class DummyArrays
 
     public static LongStream Stream(long[] buffer, int v1, int v2)
     {
-        return new LongStream(buffer.Skip(v2).Take(v2));
+        return new LongStream(buffer.Skip(v1).Take(v2));
     }
 
     public static string? ToString<T>(T[] max)

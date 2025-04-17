@@ -63,7 +63,7 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
             var testMethod = new XunitTestMethod(testClass, method, []);
             try
             {
-                var isTest = (testMethod.Method.Name.StartsWith("Test") || testMethod.Method.Name.StartsWith("DoTest")) && !testMethod.Method.IsStatic && testMethod.Method.IsPublic && testMethod.Method.GetParameters().Count() == 0;
+                bool isTest = IsTestMethod(testMethod);
 
                 if (!isTest)
                     continue;
@@ -84,7 +84,7 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
                 var discoverer = GetDiscoverer(discovererType);
                 if (discoverer is null)
                     continue;
-                
+
                 foreach (ITestCase testCase in await discoverer.Discover(discoveryOptions, testMethod, defaultFactAttribute))
                     if (!await discoveryCallback(testCase))
                         return false;
@@ -105,5 +105,10 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
         }
 
         return true;
+    }
+
+    private static bool IsTestMethod(XunitTestMethod testMethod)
+    {
+        return (testMethod.Method.Name.StartsWith("Test") || testMethod.Method.Name.StartsWith("DoTest")) && !testMethod.Method.IsStatic && testMethod.Method.IsPublic && testMethod.Method.GetParameters().Count() == 0;
     }
 }

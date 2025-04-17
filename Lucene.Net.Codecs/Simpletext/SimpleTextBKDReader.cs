@@ -61,7 +61,7 @@ internal sealed class SimpleTextBKDReader : PointValues
 
     public override Lucene.Index.PointValues.PointTree GetPointTree()
     {
-        return new SimpleTextPointTree(@in.Clone(), 1, 1, minPackedValue, maxPackedValue);
+        return new SimpleTextPointTree(this, @in.Clone(), 1, 1, minPackedValue, maxPackedValue);
     }
 
     private class SimpleTextPointTree : Lucene.Index.PointValues.PointTree
@@ -78,9 +78,10 @@ internal sealed class SimpleTextBKDReader : PointValues
         // holds the splitDim for each level:
         private readonly int[] splitDims;
         private readonly IndexInput @in;
-        internal SimpleTextPointTree(IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
+        internal SimpleTextPointTree(SimpleTextBKDReader pclass,IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
         {
             this.@in = @in;
+            this.pclass = pclass;
             this.scratchDocIDs = new int[this.pclass.config.maxPointsInLeafNode];
             this.scratchPackedValue = new byte[this.pclass.config.PackedBytesLength()];
             this.nodeID = nodeID;
@@ -105,7 +106,7 @@ internal sealed class SimpleTextBKDReader : PointValues
 
         public virtual Lucene.Index.PointValues.PointTree Clone()
         {
-            SimpleTextPointTree index = new SimpleTextPointTree(@in.Clone(), nodeID, level, minPackedValue, maxPackedValue);
+            SimpleTextPointTree index = new SimpleTextPointTree(this.pclass, @in.Clone(), nodeID, level, minPackedValue, maxPackedValue);
             if (IsLeafNode() == false)
             {
                 // copy node data

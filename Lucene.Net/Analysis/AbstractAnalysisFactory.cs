@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.InteropServices;
 
 namespace Lucene.Analysis;
 public abstract class AbstractAnalysisFactory
@@ -352,8 +353,10 @@ public abstract class AbstractAnalysisFactory
             words = new CharArraySet(files.Count * 10, ignoreCase);
             foreach (string file in files)
             {
-                CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-                using (System.IO.StreamReader reader = new System.IO.StreamReader(loader.OpenResource(file.Trim()), decoder.ToEncoding()))
+                var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+
+                //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+                using (System.IO.StreamReader reader = new System.IO.StreamReader(loader.OpenResource(file.Trim()), decoder))
                 {
                     WordlistLoader.GetSnowballWordSet(reader, words);
                 }
@@ -386,7 +389,8 @@ public abstract class AbstractAnalysisFactory
         if (list == null)
             return Collections.EmptyList<string>();
         IList<string> result = new List<string>();
-        foreach (string item in list.Split("(?<!\\\\)[" + separator + "]"))
+        var regex = new Regex("(?<!\\\\)[" + separator + "]");
+        foreach (string item in regex.Split(list))
         {
             result.Add(item.ReplaceAll("\\\\(?=[" + separator + "])", ""));
         }

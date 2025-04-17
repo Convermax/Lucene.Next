@@ -108,7 +108,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
                 // merge should ignore current format for the fields being merged
                 DocValuesConsumer consumer = GetInstance(fi, true);
-                ICollection<string> fieldsForConsumer = consumersToField[consumer];
+                ICollection<string>? fieldsForConsumer = consumersToField.GetValueOrDefault(consumer);
                 if (fieldsForConsumer == null)
                 {
                     fieldsForConsumer = new List<string>();

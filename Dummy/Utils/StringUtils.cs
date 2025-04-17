@@ -19,7 +19,8 @@ public static class StringUtils
     }
     public static string ReplaceAll(this string str, string before, string after)
     {
-        return str.Replace(before, after);
+        var regex = new Regex(before);
+        return regex.Replace(str, after);
     }
     public static string ToLowerCase(this string str, CultureInfo culture)
     {

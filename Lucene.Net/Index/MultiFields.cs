@@ -48,7 +48,7 @@ public sealed class MultiFields : Fields
 
     public override Terms Terms(string field)
     {
-        Terms result = terms[field];
+        Terms? result = terms.GetValueOrDefault(field);
         if (result != null)
             return result;
         // Lazy init: first time this field is requested, we

@@ -1119,7 +1119,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         System.IO.StringWriter sw = new System.IO.StringWriter();
         TokenStream ts = a.TokenStream("field", inputText);
         ts.Reset();
-        new TokenStreamToDot(inputText, ts, new PrintWriter(sw)).ToDot();
+        new TokenStreamToDot(inputText, ts, sw).ToDot();
         return sw.ToString();
     }
 
@@ -1128,7 +1128,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         TextWriter w = Files.NewBufferedWriter(new DirectoryInfo(localFileName), Encoding.UTF8);
         TokenStream ts = a.TokenStream("field", inputText);
         ts.Reset();
-        new TokenStreamToDot(inputText, ts, new PrintWriter(w)).ToDot();
+        new TokenStreamToDot(inputText, ts, w).ToDot();
         w.Dispose();
     }
 

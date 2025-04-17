@@ -282,7 +282,7 @@ public abstract class MergePolicy
         /// </summary>
         public virtual void MergeInit()
         {
-            mergeProgress.SetMergeThread(new ThreadWrapper(Thread.CurrentThread));
+            mergeProgress.SetMergeThread(ThreadWrapper.Create(Thread.CurrentThread));
         }
 
         /// <summary>

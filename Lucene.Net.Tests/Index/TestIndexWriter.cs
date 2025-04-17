@@ -4383,10 +4383,7 @@ public class TestIndexWriter : LuceneTestCase
                 if (e != null)
                 {
                     System.IO.StringWriter writer = new System.IO.StringWriter();
-                    using (PrintWriter printWriter = new PrintWriter(writer))
-                    {
-                        e.PrintStackTrace(printWriter);
-                    }
+                    e.PrintStackTrace(writer);
 
                     return writer.ToString();
                 }

@@ -59,20 +59,16 @@ public class TestDoc : LuceneTestCase
     private System.IO.DirectoryInfo CreateOutput(string name, string text)
     {
         TextWriter fw = null;
-        PrintWriter pw = null;
         try
         {
             System.IO.DirectoryInfo path = workDir.Resolve(name);
             Files.DeleteIfExists(path);
             fw = new System.IO.StreamWriter(Files.NewOutputStream(path), Encoding.UTF8);
-            pw = new PrintWriter(fw);
-            pw.Println(text);
+            fw.Println(text);
             return path;
         }
         finally
         {
-            if (pw != null)
-                pw.Dispose();
             if (fw != null)
                 fw.Dispose();
         }
@@ -89,7 +85,7 @@ public class TestDoc : LuceneTestCase
     public virtual void TestIndexAndMerge()
     {
         System.IO.StringWriter sw = new System.IO.StringWriter();
-        PrintWriter @out = new PrintWriter(sw, true);
+        TextWriter @out = sw;
         Lucene.Store.Directory directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
         {
@@ -115,7 +111,7 @@ public class TestDoc : LuceneTestCase
         sw.Dispose();
         string multiFileOutput = sw.ToString();
         sw = new System.IO.StringWriter();
-        @out = new PrintWriter(sw, true);
+        @out = sw;
         directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
         {
@@ -183,7 +179,7 @@ public class TestDoc : LuceneTestCase
         return new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId());
     }
 
-    private void PrintSegment(PrintWriter @out, SegmentCommitInfo si)
+    private void PrintSegment(TextWriter @out, SegmentCommitInfo si)
     {
         SegmentReader reader = new SegmentReader(si, Version.LATEST.major, NewIOContext(Random()));
         StoredFields storedFields = reader.StoredFields();

@@ -185,7 +185,7 @@ public sealed class AnalysisSPILoader<S>
     {
         try
         {
-            return clazz.GetConstructor<T>(typeof(Dictionary<string, string>)).NewInstance(args);
+            return clazz.GetConstructor<T>(typeof(Dictionary<string, string>)).NewInstance<T>(args);
         }
         catch (TargetInvocationException ite)
         {

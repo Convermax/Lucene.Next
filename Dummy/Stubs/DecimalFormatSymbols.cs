@@ -8,6 +8,6 @@ public class DecimalFormatSymbols
 
     public static DecimalFormatSymbols GetInstance(IFormatProvider? rOOT)
     {
-        throw new NotImplementedException();
+        return new DecimalFormatSymbols(rOOT);
     }
 }

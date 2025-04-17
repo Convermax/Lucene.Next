@@ -46,7 +46,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             if (cardinality != BLOCK_SIZE)
             {
                 // all docs are set
-                if (denseRankPower != -1)
+                if (denseRankPower != 255)
                 {
                     byte[] rank = CreateRank(buffer, denseRankPower);
                     @out.WriteBytes(rank, rank.Length);
@@ -132,7 +132,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     {
         // All jumps are relative to the origo
         long origo = @out.GetFilePointer();
-        if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != -1)
+        if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
         {
             throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)(Math.Pow(2, denseRankPower)) + " docIDs)");
         }
@@ -254,7 +254,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <param name = "cost">normally the number of logical docIDs.</param>
     internal IndexedDISI(IndexInput blockSlice, RandomAccessInput jumpTable, int jumpTableEntryCount, byte denseRankPower, long cost)
     {
-        if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != -1)
+        if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
         {
             throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)(Math.Pow(2, denseRankPower)) + " docIDs). ");
         }
@@ -276,7 +276,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         this.jumpTableEntryCount = jumpTableEntryCount;
         this.denseRankPower = denseRankPower;
         int rankIndexShift = denseRankPower - 7;
-        this.denseRankTable = denseRankPower == -1 ? null : new byte[DENSE_BLOCK_LONGS >> rankIndexShift];
+        this.denseRankTable = denseRankPower == 255 ? null : new byte[DENSE_BLOCK_LONGS >> rankIndexShift];
         this.cost = cost;
     }
 
@@ -463,10 +463,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     private void ReadBlockHeader()
     {
-        block = (int)(uint)(slice.ReadShort()) << 16;
+        block = ShortUtils.ToUnsignedInt(slice.ReadShort()) << 16;
         if (!(block >= 0))
             Debug.Fail("block>=0");
-        int numValues = 1 + (int)(uint)(slice.ReadShort());
+        int numValues = 1 + ShortUtils.ToUnsignedInt(slice.ReadShort());
         index = nextBlockIndex;
         nextBlockIndex = index + numValues;
         if (numValues <= MAX_ARRAY_LENGTH)
@@ -497,7 +497,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             // advance means that subsequent advances will be small too.
             // Another alternative is to maintain an extra slice for DENSE rank, but IndexedDISI is
             // already slice-heavy.
-            if (denseRankPower != -1)
+            if (denseRankPower != 255)
             {
                 slice.ReadBytes(denseRankTable, 0, denseRankTable.Length);
             }
@@ -826,7 +826,7 @@ internal static class MethodUitls
                     // If possible, skip ahead using the rank cache
                     // If the distance between the current position and the target is < rank-longs
                     // there is no sense in using rank
-                    if (disi.denseRankPower != -1 && targetWordIndex - disi.wordIndex >= (1 << (disi.denseRankPower - 6)))
+                    if (disi.denseRankPower != 255 && targetWordIndex - disi.wordIndex >= (1 << (disi.denseRankPower - 6)))
                     {
                         IndexedDISI.RankSkip(disi, targetInBlock);
                     }
@@ -917,7 +917,7 @@ internal static class MethodUitls
                     // If possible, skip ahead using the rank cache
                     // If the distance between the current position and the target is < rank-longs
                     // there is no sense in using rank
-                    if (disi.denseRankPower != unchecked((byte)-1) && targetWordIndex - disi.wordIndex >= (1 << (disi.denseRankPower - 6)))
+                    if (disi.denseRankPower != 255 && targetWordIndex - disi.wordIndex >= (1 << (disi.denseRankPower - 6)))
                     {
                         IndexedDISI.RankSkip(disi, targetInBlock);
                     }

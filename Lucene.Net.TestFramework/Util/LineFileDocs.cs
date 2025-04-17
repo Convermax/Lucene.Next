@@ -189,9 +189,9 @@ public class LineFileDocs : IDisposable
                     }
                 }
             }
-
-            CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-            reader = new System.IO.StreamReader(@is, decoder.ToEncoding(),bufferSize: BUFFER_SIZE);
+            var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+            //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+            reader = new System.IO.StreamReader(@is, decoder,bufferSize: BUFFER_SIZE);
         }
     }
 
