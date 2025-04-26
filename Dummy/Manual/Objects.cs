@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Drawing;
+using System.Reflection;
 
 namespace System;
 public class Objects
@@ -31,9 +32,11 @@ public class Objects
         return index;
     }
 
-    public static long CheckIndex(long v1, long v2)
+    public static long CheckIndex(long index, long length)
     {
-        throw new NotImplementedException();
+        if (index < 0 || index >= length)
+            throw new IndexOutOfRangeException();
+        return index;
     }
 
     public static int Hash(params object[] objList)
@@ -60,7 +63,7 @@ public class Objects
 
     public static Func<object, bool> IsNull()
     {
-        throw new NotImplementedException();
+        return (x) => x is null;
     }
 
     public static bool NonNull<T>(T val)
@@ -83,9 +86,11 @@ public class Objects
         return @in;
     }
 
-    public static T RequireNonNullElseGet<T>(T? bulkScorer, Func<T> value)
+    public static T RequireNonNullElseGet<T>(T? @in, Func<T> value)
     {
-        throw new NotImplementedException();
+        if (@in is null)
+            return value();
+        return @in;
     }
 
     public static string ToString(object input)

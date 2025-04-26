@@ -81,17 +81,17 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
     public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
-        foreach (FieldWriter<object> fieldData in fields)
+        foreach (FieldWriter fieldData in fields)
         {
             switch (fieldData.fieldInfo.GetVectorEncoding())
             {
                 case VectorEncoding.FLOAT32:
-                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues((IList<float[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues((((FieldWriter<float[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.docsWithField, sortMap) : bufferedFloatVectorValues;
                     WriteField(fieldData.fieldInfo, floatVectorValues, maxDoc);
                     break;
                 case VectorEncoding.BYTE:
-                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues((IList<byte[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues((((FieldWriter<byte[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
                     WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
                     break;
@@ -180,7 +180,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     public override long RamBytesUsed()
     {
         long total = 0;
-        foreach (FieldWriter<object> field in fields)
+        foreach (FieldWriter field in fields)
         {
             total += field.RamBytesUsed();
         }
@@ -215,9 +215,9 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     protected abstract void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc);
     private abstract class FieldWriter<T> :  KnnFieldVectorsWriter<T>, FieldWriter
     {
-        internal readonly FieldInfo fieldInfo;
+        public FieldInfo fieldInfo { get; private set; }
         private readonly int dim;
-        internal readonly DocsWithFieldSet docsWithField;
+        public DocsWithFieldSet docsWithField { get; private set; }
         internal readonly IList<T> vectors;
         private int lastDocID = -1;
         internal FieldWriter(FieldInfo fieldInfo)
@@ -256,7 +256,9 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
     private interface FieldWriter: KnnFieldVectorsWriter
     {
-
+        FieldInfo fieldInfo { get; }
+        DocsWithFieldSet docsWithField { get; }
+        long RamBytesUsed();
     }
 
 

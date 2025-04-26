@@ -2100,7 +2100,7 @@ internal sealed class IndexingChain : Accountable
                         catch (Exception th)
                         {
                             this.pclass.OnAbortingException(th);
-                            throw th;
+                            throw;
                         }
                     }
 

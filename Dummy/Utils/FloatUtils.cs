@@ -12,11 +12,9 @@ public class FloatUtils
 
     public static int FloatToIntBits(float f)
     {
-        return BitConverter.ToInt32(BitConverter.GetBytes(f), 0);
-    }
-    public static int FloatToIntBits(float? v)
-    {
-        throw new NotImplementedException();
+        if (float.IsNaN(f))
+            return 0x7fc00000;
+        return FloatToRawIntBits(f);
     }
 
     public static int FloatToRawIntBits(float v)

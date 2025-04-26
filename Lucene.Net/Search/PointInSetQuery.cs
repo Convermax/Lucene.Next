@@ -331,6 +331,7 @@ public abstract class PointInSetQuery : Query, Accountable
         private DocIdSetBuilder.BulkAdder adder;
         public MergePointVisitor(Lucene.Index.PrefixCodedTerms.TermIterator iterator, DocIdSetBuilder result)
         {
+            this.pclass = pclass;
             this.result = result;
             this.comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
             this.iterator = iterator;
@@ -441,8 +442,9 @@ public abstract class PointInSetQuery : Query, Accountable
         private readonly DocIdSetBuilder result;
         private readonly byte[] pointBytes;
         private DocIdSetBuilder.BulkAdder adder;
-        public SinglePointVisitor(DocIdSetBuilder result)
+        public SinglePointVisitor(PointInSetQuery pclass, DocIdSetBuilder result)
         {
+            this.pclass = pclass;
             this.comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
             this.result = result;
             this.pointBytes = new byte[this.pclass.bytesPerDim * this.pclass.numDims];
@@ -541,12 +543,12 @@ public abstract class PointInSetQuery : Query, Accountable
     private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal int upto = 0;
-        public bool HasNext()
+        public override bool HasNext()
         {
             return upto < size;
         }
 
-        public byte[] Next()
+        public override byte[] Next()
         {
             if (upto == size)
             {

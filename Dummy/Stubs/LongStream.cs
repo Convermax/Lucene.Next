@@ -1,5 +1,8 @@
 
 
+using Xunit.Internal;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
 namespace System;
 public class LongStream
 {
@@ -17,7 +20,7 @@ public class LongStream
 
     public static LongStream Of(params long[] longs)
     {
-        throw new NotImplementedException();
+        return new LongStream(longs);
     }
 
     public Stream<T> MapToObj<T>(Func<long, T> toString)
@@ -26,7 +29,7 @@ public class LongStream
     }
     public LongStream Filter(Func<long, bool> value)
     {
-        throw new NotImplementedException();
+        return new LongStream(enumerable.Where(value));
     }
     public long Sum()
     {
@@ -47,9 +50,9 @@ public class LongStream
             : new OptionalLong(list.Max());
     }
 
-    public void ForEach(Func<long, long> insertWithOverflow)
+    public void ForEach(Action<long> insertWithOverflow)
     {
-        throw new NotImplementedException();
+        enumerable.ForEach(insertWithOverflow);
     }
 
     public Stream<long> Boxed()

@@ -80,14 +80,14 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         fsd.Dispose();
     }
 
-    private Lucene.Store.Directory NewFSSwitchDirectory(HashSet<string> primaryExtensions)
+    private Lucene.Store.Directory NewFSSwitchDirectory(ISet<string> primaryExtensions)
     {
         System.IO.DirectoryInfo primDir = CreateTempDir("foo");
         System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
         return NewFSSwitchDirectory(primDir, secondDir, primaryExtensions);
     }
 
-    private Lucene.Store.Directory NewFSSwitchDirectory(System.IO.DirectoryInfo aDir, System.IO.DirectoryInfo bDir, HashSet<string> primaryExtensions)
+    private Lucene.Store.Directory NewFSSwitchDirectory(System.IO.DirectoryInfo aDir, System.IO.DirectoryInfo bDir, ISet<string> primaryExtensions)
     {
         Lucene.Store.Directory a = new NIOFSDirectory(aDir);
         Lucene.Store.Directory b = new NIOFSDirectory(bDir);

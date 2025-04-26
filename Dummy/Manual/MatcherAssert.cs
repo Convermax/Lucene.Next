@@ -49,7 +49,7 @@ public class MatcherAssert
         }
         public static Matcher<T> AnyOf<T>(params Matcher<T>[] val)
         {
-            throw new NotImplementedException();
+            return new Matcher<T>(v => !val.Any(subv=> subv.Matches(v)));
         }
         public static Matcher<string> ContainsString(string val)
         {
@@ -61,7 +61,7 @@ public class MatcherAssert
         }
         public static Matcher<string> StartsWith(string val)
         {
-            throw new NotImplementedException();
+            return new Matcher<String>(v => v.StartsWith(val));
         }
         public static Matcher<int> GreaterThanOrEqualTo(int val)
         {
@@ -95,11 +95,11 @@ public class MatcherAssert
         }
         public static Matcher<T> OneOf<T>(params T[] val)
         {
-            throw new NotImplementedException();
+            return new Matcher<T>(v => val.Count(subv => EqualityComparer<T>.Default.Equals(subv, v)) == 1);
         }
         public static Matcher<object> InstanceOf(Type type)
         {
-            throw new NotImplementedException();
+            return new Matcher<object>(v => type.IsInstance(v));
         }
         public static string EmptyString()
         {

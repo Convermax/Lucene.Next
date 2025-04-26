@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit;
 
 namespace System;
 
@@ -49,7 +50,7 @@ public class MathUtils
         { // descending
             if (start != 0.0d)
             {
-                long transducer = BitConversion.DoubleToRawInt64Bits(start);
+                long transducer = DoubleUtils.DoubleToRawInt64Bits(start);
                 return BitConversion.Int64BitsToDouble(transducer + ((transducer > 0L) ? -1L : 1L));
             }
             else
@@ -61,7 +62,7 @@ public class MathUtils
         { // ascending
             // Add +0.0 to get rid of a -0.0 (+0.0 + -0.0 => +0.0)
             // then bitwise convert start to integer.
-            long transducer = BitConversion.DoubleToRawInt64Bits(start + 0.0d);
+            long transducer = DoubleUtils.DoubleToRawInt64Bits(start + 0.0d);
             return BitConversion.Int64BitsToDouble(transducer + ((transducer >= 0L) ? 1L : -1L));
         }
         else if (start == direction)
@@ -74,13 +75,18 @@ public class MathUtils
         }
     }
 
-    public static double NextDown(int v)
+    public static float NextDown(float d)
     {
-        throw new NotImplementedException();
-    }
-    public static float NextDown(float v)
-    {
-        throw new NotImplementedException();
+        if (float.IsNaN(d) || d == float.NegativeInfinity)
+            return d;
+        else
+        {
+            if (d == 0.0)
+                return -float.Epsilon;
+            else
+                return BitConversion.Int32BitsToSingle(BitConversion.SingleToRawInt32Bits(d) +
+                                               ((d > 0.0d) ? -1 : +1));
+        }
     }
 
     public static double NextDown(double d)
@@ -90,34 +96,89 @@ public class MathUtils
         else
         {
             if (d == 0.0)
-                return -Double.MinValue;
+                return -double.Epsilon;
             else
-                return BitConversion.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(d) +
+                return BitConversion.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(d) +
                                                ((d > 0.0d) ? -1L : +1L));
         }
     }
 
-    public static float NextUp(float d)
+    public static float NextUp(float f)
     {
-        throw new NotImplementedException();
+        if (f < float.PositiveInfinity)
+        {
+            int transducer = FloatUtils.FloatToRawIntBits(f + 0.0F);
+            return FloatUtils.IntBitsToFloat(transducer + ((transducer >= 0) ? 1 : -1));
+        }
+        else
+        {
+            return f;
+        }
     }
     public static double NextUp(double d)
     {
-        throw new NotImplementedException();
+        if (d < double.PositiveInfinity)
+        {
+            long transducer = DoubleUtils.DoubleToRawInt64Bits(d + 0.0D);
+            return DoubleUtils.LongBitsToDouble(transducer + ((transducer >= 0) ? 1L : -1L));
+        }
+        else
+        {
+            return d;
+        }
     }
 
-    public static double ToDegrees(double minLat)
+    public static double ToDegrees(double angrad)
     {
-        throw new NotImplementedException();
+        return angrad * ( 180d / Math.PI);
     }
 
     public static double ToRadians(double degrees)
     {
         return (Math.PI / 180d) * degrees;
     }
-
-    public static float Ulp(float dval)
+    public static int SIGNIFICAND_WIDTH = 24;
+    public static int EXP_BIAS = 127;
+    public static int EXP_BIT_MASK = 0x7F800000;
+    public static int MAX_EXPONENT = 127;
+    public static int MIN_EXPONENT = -126;
+    public static int GetExponent(float f)
     {
-        throw new NotImplementedException();
+        /*
+         * Bitwise convert f to integer, mask out exponent bits, shift
+         * to the right and then subtract out float's bias adjust to
+         * get true exponent value
+         */
+        return ((FloatUtils.FloatToRawIntBits(f) & EXP_BIT_MASK) >>
+                (SIGNIFICAND_WIDTH - 1)) - EXP_BIAS;
+    }
+    public static float Ulp(float f)
+    {
+        int exp = GetExponent(f);
+
+        switch (exp)
+        {
+            case 128: return Math.Abs(f);
+            case -127:  return float.Epsilon;
+            default: {
+                    exp = exp - (SIGNIFICAND_WIDTH - 1);
+                    if (exp >= MIN_EXPONENT)
+                    {
+                        return PowerOfTwoF(exp);
+                    }
+                    else
+                    {
+                        return FloatUtils.IntBitsToFloat(1 <<
+                                (exp - (MIN_EXPONENT - (SIGNIFICAND_WIDTH - 1))));
+                    }
+                }
+        }
+        ;
+    }
+    static float PowerOfTwoF(int n)
+    {
+        return FloatUtils.IntBitsToFloat(((n + EXP_BIAS) <<
+                                     (SIGNIFICAND_WIDTH - 1))
+                                    & EXP_BIT_MASK);
     }
 }

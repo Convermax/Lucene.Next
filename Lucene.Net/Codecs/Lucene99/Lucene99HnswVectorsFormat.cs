@@ -224,7 +224,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
         return 1024;
     }
 
-    public string ToString()
+    public override string ToString()
     {
         return "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=" + maxConn + ", beamWidth=" + beamWidth + ", tinySegmentsThreshold=" + tinySegmentsThreshold + ", flatVectorFormat=" + flatVectorsFormat + ")";
     }

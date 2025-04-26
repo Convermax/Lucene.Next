@@ -580,7 +580,7 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             bool done = false;
             while (!done)

@@ -227,8 +227,11 @@ internal class PointValuesWriter
     {
         internal readonly int[] ords;
         internal int[] temp;
-        AnonymousMutablePointTree()
+        public AnonymousMutablePointTree(PointValuesWriter pclass, PagedBytes.Reader bytesReader)
         {
+            this.pclass = pclass;
+            this.bytesReader = bytesReader;
+            ords = new int[this.pclass.numPoints];
             for (int i = 0; i < this.pclass.numPoints; ++i)
             {
                 ords[i] = i;
@@ -298,12 +301,6 @@ internal class PointValuesWriter
 
         private readonly PointValuesWriter pclass;
         private readonly PagedBytes.Reader bytesReader;
-        public AnonymousMutablePointTree(PointValuesWriter pclass, PagedBytes.Reader bytesReader)
-        {
-            this.pclass = pclass;
-            this.bytesReader = bytesReader;
-            ords = new int[this.pclass.numPoints];
-        }
     }
 
     private sealed class AnonymousPointValues : PointValues

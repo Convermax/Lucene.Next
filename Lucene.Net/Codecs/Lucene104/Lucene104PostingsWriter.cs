@@ -368,7 +368,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         }
         else
         {
-            @out.WriteShort((short)((0x8000 | (v & 0x7FFF))));
+            @out.WriteShort((short)((0x8000L | (v & 0x7FFFL))));
             @out.WriteVLong(v >> 15);
         }
     }
@@ -740,7 +740,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // encode the delta
             // between consecutive doc IDs to save space.
             long delta = (long)(state.singletonDocID) - lastState.singletonDocID;
-            @out.WriteVLong((BitUtil.ZigZagEncode(delta) << 1) | 0x01);
+            @out.WriteVLong((BitUtil.ZigZagEncode(delta) << 1) | 0x01L);
         }
         else
         {

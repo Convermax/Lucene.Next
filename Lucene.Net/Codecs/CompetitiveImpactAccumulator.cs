@@ -186,7 +186,7 @@ public sealed class CompetitiveImpactAccumulator
         }
         foreach(var item in toRemove)
         {
-            set.Remove(item);
+            freqNormPairs.Remove(item);
         }
     }
 

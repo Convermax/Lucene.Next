@@ -297,7 +297,7 @@ public sealed class TermStates
         foreach (TermState termState in states)
         {
             sb.Append("  state=");
-            sb.Append(termState);
+            sb.Append(termState is null ? "null" : termState);
             sb.Append('\n');
         }
 

@@ -37,7 +37,7 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
     }
     public bool IsEmpty()
     {
-        throw new NotImplementedException();
+        return Size() == 0;
     }
     public void AddAll(ICollection<T> coll)
     {
@@ -56,7 +56,7 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
 
     public bool Contains(T item)
     {
-        throw new NotImplementedException();
+        return Contains((object)item);
     }
 
     public void CopyTo(T[] array, int arrayIndex)

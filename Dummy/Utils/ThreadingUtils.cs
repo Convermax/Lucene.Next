@@ -22,7 +22,7 @@ public static class ThreadingUtils
     public static bool IsWriteLockHeldByCurrentThread(this ReaderWriterLockSlim @lock)
     {
         //TODO: find a way to check
-        return false;
+        return @lock.IsWriteLockHeld;
     }
     public static string GetName(this Thread th)
     {

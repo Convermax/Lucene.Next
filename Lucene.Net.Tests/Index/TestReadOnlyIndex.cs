@@ -27,13 +27,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public class TestReadOnlyIndex : LuceneTestCase
+public class TestReadOnlyIndex : LuceneTestCase, IDisposable
 {
     private static readonly string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
     private static readonly string text = "This is the text to be indexed. " + longTerm;
     private static System.IO.DirectoryInfo indexPath;
-    [BeforeClass]
-    public static void BuildIndex()
+    public TestReadOnlyIndex()
     {
         indexPath = Files.CreateTempDirectory("readonlyindex").ToAbsolutePath();
         // borrows from TestDemo, but not important to keep in sync with demo
@@ -48,8 +47,7 @@ public class TestReadOnlyIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public void Dispose()
     {
         indexPath = null;
     }

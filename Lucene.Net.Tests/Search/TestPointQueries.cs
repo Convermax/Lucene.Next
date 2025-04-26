@@ -239,7 +239,7 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new FloatPoint("point", +0.0F));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", float.MinValue));
+        doc.Add(new FloatPoint("point", float.Epsilon));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
         doc.Add(new FloatPoint("point", float.MaxValue));
@@ -500,7 +500,7 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -802,7 +802,7 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -1427,7 +1427,7 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper2 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -2323,7 +2323,7 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(double.PositiveInfinity.CompareTo(DoublePoint.NextUp(double.PositiveInfinity)) == 0);
         AssertTrue(-double.MaxValue.CompareTo(DoublePoint.NextUp(double.NegativeInfinity)) == 0);
         AssertTrue(0F.CompareTo(FloatPoint.NextUp(-0F)) == 0);
-        AssertTrue(float.MinValue.CompareTo(FloatPoint.NextUp(0F)) == 0);
+        AssertTrue(float.Epsilon.CompareTo(FloatPoint.NextUp(0F)) == 0);
         AssertTrue(float.PositiveInfinity.CompareTo(FloatPoint.NextUp(float.MaxValue)) == 0);
         AssertTrue(float.PositiveInfinity.CompareTo(FloatPoint.NextUp(float.PositiveInfinity)) == 0);
         AssertTrue(-float.MaxValue.CompareTo(FloatPoint.NextUp(float.NegativeInfinity)) == 0);
@@ -2337,7 +2337,7 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(double.NegativeInfinity.CompareTo(DoublePoint.NextDown(double.NegativeInfinity)) == 0);
         AssertTrue(double.MaxValue.CompareTo(DoublePoint.NextDown(double.PositiveInfinity)) == 0);
         AssertTrue(-0F.CompareTo(FloatPoint.NextDown(0F)) == 0);
-        AssertTrue(-float.MinValue.CompareTo(FloatPoint.NextDown(-0F)) == 0);
+        AssertTrue(-float.Epsilon.CompareTo(FloatPoint.NextDown(-0F)) == 0);
         AssertTrue(float.NegativeInfinity.CompareTo(FloatPoint.NextDown(-float.MaxValue)) == 0);
         AssertTrue(float.NegativeInfinity.CompareTo(FloatPoint.NextDown(float.NegativeInfinity)) == 0);
         AssertTrue(float.MaxValue.CompareTo(FloatPoint.NextDown(float.PositiveInfinity)) == 0);

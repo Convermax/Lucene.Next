@@ -37,6 +37,9 @@ public class BigDecimal
 
     public BigInteger ToBigIntegerExact()
     {
+        if (exponent == 0)
+            return mantissa;
+
         throw new NotImplementedException();
     }
     public BigInteger ToBigInteger()
@@ -49,5 +52,17 @@ public class BigDecimal
     {
         return new BigDecimal(left.mantissa * right.mantissa, left.exponent + right.exponent);
     }
-    public static explicit operator BigDecimal(DummyNumber b) => throw new NotImplementedException();
+    public static explicit operator BigDecimal(DummyNumber b) {
+
+        switch (b.Value)
+        {
+            case int i:
+                return new BigDecimal(i, 0);
+            case long l:
+                return new BigDecimal(l, 0);
+            case float f:
+                return new BigDecimal(f);
+        }
+        throw new NotImplementedException(b.Value.GetType().Name);
+    }
 }

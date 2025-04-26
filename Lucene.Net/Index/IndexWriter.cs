@@ -262,7 +262,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly Deque<MergePolicy.OneMerge> pendingMerges = new Deque<MergePolicy.OneMerge>();
     private readonly HashSet<MergePolicy.OneMerge> runningMerges = new HashSet<MergePolicy.OneMerge>();
     private readonly IList<MergePolicy.OneMerge> mergeExceptions = new List<MergePolicy.OneMerge>();
-    private readonly Merges merges = new Merges();
+    private readonly Merges merges;
     private long mergeGen;
     private bool didMessageState;
     private readonly AtomicInt32 flushCount = new AtomicInt32();
@@ -831,6 +831,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     ///     low-level IO error</exception>
     public IndexWriter(Lucene.Store.Directory d, Lucene.Index.IndexWriterConfig conf)
     {
+        merges = new Merges(this);
         eventQueue = new EventQueue(this);
         mergeSource = new IndexWriterMergeSource(this);
         addIndexesMergeSource = new AddIndexesMergeSource(this);
@@ -1106,7 +1107,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             return false;
         }
 
-        return DummyArrays.AsList(fields1).Equals(DummyArrays.AsList(fields2).SubList(0, fields1.Length));
+        return Enumerable.SequenceEqual(fields1, fields2);
     }
 
     // reads latest field infos for the commit
@@ -1119,7 +1120,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         if (si.HasFieldUpdates())
         {
             // there are updates, we read latest (always outside of CFS)
-            string segmentSuffix = Convert.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
+            string segmentSuffix = LongUtils.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
             return reader.Read(si.info.dir, si.info, segmentSuffix, IOContext.READONCE);
         }
         else if (si.info.GetUseCompoundFile())
@@ -3763,8 +3764,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw t;
         }
 
-        if (!(copiedFiles.Equals(newInfoPerCommit.Files())))
-            Debug.Fail("copiedFiles=" + copiedFiles + " vs " + newInfoPerCommit.Files());
+        if (!(copiedFiles.SetEquals(newInfoPerCommit.Files())))
+            Debug.Fail("copiedFiles=" + string.Join(',', copiedFiles) + " vs " + string.Join(',', newInfoPerCommit.Files()));
         return newInfoPerCommit;
     }
 
@@ -4174,7 +4175,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // Construct a OneMerge that applies to toCommit
                 MergePolicy.OneMerge applicableMerge = new MergePolicy.OneMerge(toCommitMergedAwaySegments);
                 applicableMerge.info = origInfo;
-                long segmentCounter = Convert.ToInt64(origInfo.info.name.Substring(1), Character.MaxRadix);
+                long segmentCounter = LongUtils.ToInt64(origInfo.info.name.Substring(1), Character.MaxRadix);
                 mergingSegmentInfos.counter = Math.Max(mergingSegmentInfos.counter, segmentCounter + 1);
                 mergingSegmentInfos.ApplyMergeChanges(applicableMerge, false);
             }
@@ -4742,7 +4743,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in mergingDVUpdates.EntrySet())
                 {
                     string field = ent.GetKey();
-                    LongObjectHashMap<DocValuesFieldUpdates> mappedField = mappedDVUpdates[field];
+                    LongObjectHashMap<DocValuesFieldUpdates>? mappedField = mappedDVUpdates.GetValueOrDefault(field);
                     if (mappedField == null)
                     {
                         mappedField = new LongObjectHashMap<DocValuesFieldUpdates>();
@@ -7138,6 +7139,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private class Merges
     {
         private bool mergesEnabled = true;
+        public Merges(IndexWriter pclass)
+        {
+            this.pclass = pclass;
+        }
         internal virtual bool AreEnabled()
         {
             if (!(ThreadingUtils.HoldsLock(this)))

@@ -28,7 +28,7 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// The original args, before any processing
     /// </summary>
-    private readonly Dictionary<string, string> originalArgs;
+    private readonly IDictionary<string, string> originalArgs;
     /// <summary>
     /// the luceneVersion arg
     /// </summary>
@@ -94,7 +94,7 @@ public abstract class AbstractAnalysisFactory
         args.Remove(SPI_NAME);
     }
 
-    public Dictionary<string, string> GetOriginalArgs()
+    public IDictionary<string, string> GetOriginalArgs()
     {
         return originalArgs;
     }

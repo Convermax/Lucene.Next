@@ -30,7 +30,7 @@ public static class FSUtils
     }
     public static DirectoryInfo ToAbsolutePath(this DirectoryInfo di)
     {
-        throw new NotImplementedException();
+        return di;
     }
     public static DirectoryInfo Normalize(this DirectoryInfo di)
     {
@@ -66,7 +66,7 @@ public static class FSUtils
     }
     public static FileSystem GetFileSystem(this DirectoryInfo di)
     {
-        throw new NotImplementedException();
+        return FileSystems.GetDefault();
     }
     public static Uri ToUri(this DirectoryInfo di)
     {

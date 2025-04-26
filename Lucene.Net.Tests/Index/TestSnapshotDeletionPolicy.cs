@@ -142,7 +142,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
         [SuppressForbidden(reason: "Thread sleep")]
-        public void Run()
+        public override void Run()
         {
             int iterations = 0;
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -306,7 +306,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         for (int i = 0; i < threads.Length; i++)
         {
             int finalI = i;
-            threads[i] = new AnonymousThreadWrapper1(this, startingGun, writer, finalI, sdp);
+            threads[i] = new AnonymousThreadWrapper1(this, snapshots, startingGun, writer, finalI, sdp);
             threads[i].SetName("t" + i);
         }
 
@@ -337,29 +337,31 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
                 startingGun.Await();
                 writer.AddDocument(new Lucene.Document.Document());
                 writer.Commit();
-                this.pclass.snapshots[finalI] = sdp.Snapshot();
+                snapshots[finalI] = sdp.Snapshot();
             }
             catch (Exception e)
             {
-                throw new Exception(nameof(Exception), e);
+                throw;
             }
         }
 
         private readonly TestSnapshotDeletionPolicy pclass;
+        private readonly IndexCommit[] snapshots;
         private readonly CountDownLatch startingGun;
         private readonly Lucene.Index.IndexWriter writer;
         private readonly int finalI;
         private readonly SnapshotDeletionPolicy sdp;
-        public AnonymousThreadWrapper1(TestSnapshotDeletionPolicy pclass, CountDownLatch startingGun, Lucene.Index.IndexWriter writer, int finalI, SnapshotDeletionPolicy sdp)
+        public AnonymousThreadWrapper1(TestSnapshotDeletionPolicy pclass, IndexCommit[] snapshots, CountDownLatch startingGun, Lucene.Index.IndexWriter writer, int finalI, SnapshotDeletionPolicy sdp)
         {
             this.pclass = pclass;
+            this.snapshots = snapshots;
             this.startingGun = startingGun;
             this.writer = writer;
             this.finalI = finalI;

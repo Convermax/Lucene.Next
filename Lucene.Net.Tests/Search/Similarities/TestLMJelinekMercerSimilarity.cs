@@ -31,7 +31,7 @@ public class TestLMJelinekMercerSimilarity : BaseSimilarityTestCase
         {
             case 0:
                 // tiny value
-                lambda = float.MinValue;
+                lambda = float.Epsilon;
                 break;
             case 1:
                 // maximum value

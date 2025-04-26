@@ -80,8 +80,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private long skipPointer;
         private bool ended;
         private readonly BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstEnum;
-        public SimpleTextTermsEnum(FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fst, IndexOptions indexOptions)
+        public SimpleTextTermsEnum(SimpleTextFieldsReader pclass, FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fst, IndexOptions indexOptions)
         {
+            this.pclass = pclass;
             this.indexOptions = indexOptions;
             fstEnum = new BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(fst);
         }
@@ -197,7 +198,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 }
                 else
                 {
-                    docsAndPositionsEnum = new SimpleTextPostingsEnum();
+                    docsAndPositionsEnum = new SimpleTextPostingsEnum(pclass);
                 }
 
                 return docsAndPositionsEnum.Reset(docsStart, indexOptions, docFreq, skipPointer);
@@ -210,7 +211,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
             else
             {
-                docsEnum = new SimpleTextDocsEnum();
+                docsEnum = new SimpleTextDocsEnum(pclass);
             }
 
             return docsEnum.Reset(docsStart, indexOptions == IndexOptions.DOCS, docFreq, skipPointer);
@@ -243,9 +244,10 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private SimpleTextSkipReader skipReader;
         private int nextSkipDoc = 0;
         private long seekTo = -1;
-        public SimpleTextDocsEnum()
+        public SimpleTextDocsEnum(SimpleTextFieldsReader pclass)
         {
-            this.inStart = this.@in;
+            this.pclass = pclass;
+            this.inStart = this.pclass.@in;
             this.@in = this.inStart.Clone();
             this.skipReader = new SimpleTextSkipReader(this.inStart.Clone());
         }
@@ -423,6 +425,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             AdvanceShallow(docID);
             return skipReader.GetImpacts();
         }
+        private SimpleTextFieldsReader pclass;
     }
 
     private class SimpleTextPostingsEnum : ImpactsEnum
@@ -447,9 +450,10 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private SimpleTextSkipReader skipReader;
         private int nextSkipDoc = 0;
         private long seekTo = -1;
-        public SimpleTextPostingsEnum()
+        public SimpleTextPostingsEnum(SimpleTextFieldsReader pclass)
         {
-            this.inStart = this.@in;
+            this.pclass = pclass;
+            this.inStart = this.pclass.@in;
             this.@in = inStart.Clone();
             this.skipReader = new SimpleTextSkipReader(this.inStart.Clone());
         }
@@ -666,6 +670,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             AdvanceShallow(docID);
             return skipReader.GetImpacts();
         }
+        private readonly SimpleTextFieldsReader pclass;
     }
 
     private class SimpleTextTerms : Terms
@@ -680,8 +685,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private int termCount;
         private readonly BytesRefBuilder scratch = new BytesRefBuilder();
         private readonly CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
-        public SimpleTextTerms(string field, long termsStart, int maxDoc)
+        public SimpleTextTerms(SimpleTextFieldsReader pclass, string field, long termsStart, int maxDoc)
         {
+            this.pclass = pclass;
             this.maxDoc = maxDoc;
             this.termsStart = termsStart;
             fieldInfo = this.pclass.fieldInfos.FieldInfo(field);
@@ -772,7 +778,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         {
             if (fst != null)
             {
-                return new SimpleTextTermsEnum(fst, fieldInfo.GetIndexOptions());
+                return new SimpleTextTermsEnum(pclass, fst, fieldInfo.GetIndexOptions());
             }
             else
             {
@@ -833,10 +839,10 @@ internal class SimpleTextFieldsReader : FieldsProducer
     {
         lock (this)
         {
-            SimpleTextTerms terms = termsCache[field];
+            SimpleTextTerms? terms = termsCache.GetValueOrDefault(field);
             if (terms == null)
             {
-                long fp = fields[field];
+                long? fp = fields.GetValueOrDefault(field);
                 if (fp == null)
                 {
                     return null;

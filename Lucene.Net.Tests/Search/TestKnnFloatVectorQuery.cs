@@ -222,7 +222,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 ScoreDoc[] scoreDocs = scoreDocsList.ToArray<ScoreDoc[]>();
                 int[] docs = new int[scoreDocs.Length];
                 float[] scores = new float[scoreDocs.Length];
-                float maxScore = float.MinValue;
+                float maxScore = float.Epsilon;
                 for (int i = 0; i < scoreDocs.Length; i++)
                 {
                     docs[i] = scoreDocs[i].doc;

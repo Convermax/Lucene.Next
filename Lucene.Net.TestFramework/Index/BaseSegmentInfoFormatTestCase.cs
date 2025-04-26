@@ -80,7 +80,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
         Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
-        HashSet<string> originalFiles = Collections.Singleton("_123.a");
+        ISet<string> originalFiles = Collections.Singleton("_123.a");
         info.SetFiles(originalFiles);
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         ISet<string> modifiedFiles = info.Files();
@@ -291,9 +291,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousFailure : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("createOutput"))
+            if (doFail && CallStackContainsAnyOf("CreateOutput"))
             {
                 throw new FakeIOException();
             }
@@ -324,9 +324,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousFailure1 : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("close"))
+            if (doFail && CallStackContainsAnyOf("Dispose"))
             {
                 throw new FakeIOException();
             }
@@ -358,9 +358,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousFailure2 : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("openInput"))
+            if (doFail && CallStackContainsAnyOf("OpenInput"))
             {
                 throw new FakeIOException();
             }
@@ -392,9 +392,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousFailure3 : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("close"))
+            if (doFail && CallStackContainsAnyOf("Dispose"))
             {
                 throw new FakeIOException();
             }
@@ -414,7 +414,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Util.Version version = versions[Random().NextInt(versions.Length)];
             long randomSegmentIndex = Math.Abs(Random().NextLong());
-            string name = "_" + Convert.ToString(randomSegmentIndex != long.MinValue ? randomSegmentIndex : Random().NextInt(int.MaxValue), Character.MaxRadix);
+            string name = "_" + LongUtils.ToString(randomSegmentIndex != long.MinValue ? randomSegmentIndex : Random().NextInt(int.MaxValue), Character.MaxRadix);
             int docCount = TestUtil.NextInt(Random(), 1, IndexWriter.MAX_DOCS);
             bool isCompoundFile = Random().NextBoolean();
             HashSet<string> files = new HashSet<string>();

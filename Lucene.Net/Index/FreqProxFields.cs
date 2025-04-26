@@ -41,7 +41,7 @@ internal class FreqProxFields : Fields
 
     public override Terms Terms(string field)
     {
-        FreqProxTermsWriterPerField perField = fields[field];
+        FreqProxTermsWriterPerField? perField = fields.GetValueOrDefault(field);
         return perField == null ? null : new FreqProxTerms(perField);
     }
 

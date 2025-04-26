@@ -128,7 +128,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             @in.Dispose();
         }
 
-        public override HashSet<string> GetPendingDeletions()
+        public override ISet<string> GetPendingDeletions()
         {
             return Collections.EmptySet<string>();
         }

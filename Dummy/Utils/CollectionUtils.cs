@@ -72,8 +72,42 @@ public static class CollectionUtils
     }
 
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK,TV,TV> remap)
+        where TV: class
     {
-        throw new NotImplementedException();
+        var existingValue = dic.GetValueOrDefault(key);
+        var val = remap(key, existingValue);
+        if(val is null)
+        {
+            if (existingValue is null)
+                return null;
+            dic.Remove(key);
+            return val;
+        }
+        dic[key] = val;
+        return val;
+    }
+    public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV> remap, TV dummy = default)
+        where TV : struct
+    {
+        var existingValue = dic.GetValueOrDefault(key, null);
+        var val = remap(key, existingValue);
+        dic[key] = val;
+        return val;
+    }
+    public static TV? Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV?> remap)
+        where TV : struct
+    {
+        var existingValue = dic.GetValueOrDefault(key, null);
+        var val = remap(key, existingValue);
+        if (val is null)
+        {
+            if (existingValue is null)
+                return null;
+            dic.Remove(key);
+            return val;
+        }
+        dic[key] = val.Value;
+        return val;
     }
     public static TV GetOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value)
     {
@@ -106,9 +140,9 @@ public static class CollectionUtils
     {
         return dic.GetOrAdd(key, func);
     }
-    public static HashSet<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
+    public static IEnumerable<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
     {
-        return dic.ToHashSet();
+        return dic;
     }
 
 
@@ -205,7 +239,10 @@ public static class CollectionUtils
     }
     public static void ToArray<TK>(this IList<TK> list, TK[] dest)
     {
-        throw new NotImplementedException();
+        for(var i = 0; i< list.Count; i++)
+        {
+            dest[i] = list[i];
+        }
     }
     public static TK? Poll<TK>(this Queue<TK> list)
     {
@@ -275,7 +312,12 @@ public static class CollectionUtils
     }
     public static bool ContainsAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
-        throw new NotImplementedException();
+        foreach(var item in other)
+        {
+            if (!list.Contains(item))
+                return false;
+        }
+        return true;
     }
     public static bool RetainAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
@@ -377,14 +419,59 @@ public static class CollectionUtils
     {
         return kv.Value;
     }
-    public static SortedDictionary<TK, TV> TailMap<TK, TV>(this SortedDictionary<TK, TV> kv, TK key)
+    public static SortedDictionary<TK, TV> TailMap<TK, TV>(this SortedDictionary<TK, TV> kv, TK key, bool inclusive = true)
+    {;
+        var binarySearchResult = kv.Keys.ToList().BinarySearch(key);
+        if (binarySearchResult < 0)
+            binarySearchResult = ~binarySearchResult;
+        else if (!inclusive)
+            binarySearchResult++;
+
+        var kvs = kv.Keys.Skip(binarySearchResult).Zip(kv.Values.Skip(binarySearchResult)).Select(i => new KeyValuePair<TK, TV>(i.First, i.Second));
+        var dic = new SortedDictionary<TK, TV>();
+        dic.AddAll(kvs);
+        return dic;
+    }
+    public static TV GetValueOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV def = default)
+        where TV : class
     {
-        throw new NotImplementedException();
+        if (dic.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+        return def;
     }
     public static Nullable<TV> GetValueOrDefault<TK, TV>(this IReadOnlyDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
         where TV: struct
     {
         if(dic.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+        return def;
+    }
+    public static Nullable<TV> GetValueOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
+        where TV : struct
+    {
+        if (dic.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+        return def;
+    }
+    public static Nullable<TV> GetValueOrDefault<TK, TV>(this Dictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
+        where TV : struct
+    {
+        if (dic.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+        return def;
+    }
+    public static Nullable<TV> GetValueOrDefault<TK, TV>(this TreeMap<TK, TV> dic, TK key, Nullable<TV> def = null)
+        where TV : struct
+    {
+        if (dic.TryGetValue(key, out var value))
         {
             return value;
         }
@@ -398,8 +485,10 @@ public static class CollectionUtils
     }
     public static TK Next<TK>(this IEnumerator<TK> enu)
     {
+        if (enu is IPeekableEnumerator<TK> pe)
+            return pe.Next();    
         if (!enu.MoveNext())
-           throw new Exception();
+           throw new NoSuchElementException();
         return enu.Current;
     }
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)

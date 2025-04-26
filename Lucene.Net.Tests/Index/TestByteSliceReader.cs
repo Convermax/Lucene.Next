@@ -22,13 +22,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public class TestByteSliceReader : LuceneTestCase
+public class TestByteSliceReader : LuceneTestCase,IDisposable
 {
     private static byte[] RANDOM_DATA;
     private static ByteBlockPool BLOCK_POOL;
     private static int BLOCK_POOL_END;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestByteSliceReader()
     {
         int len = AtLeast(100);
         RANDOM_DATA = new byte[len];
@@ -52,8 +51,7 @@ public class TestByteSliceReader : LuceneTestCase
         BLOCK_POOL_END = upto;
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public void Dispose()
     {
         RANDOM_DATA = null;
         BLOCK_POOL = null;

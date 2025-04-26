@@ -7,6 +7,44 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Util\europarl.lines.txt.gz" />
+    <None Remove="Util\europarl.lines.txt.seek" />
+    <None Remove="Util\github-11986-1.geojson.gz" />
+    <None Remove="Util\github-11986-2.geojson.gz" />
+    <None Remove="Util\github-12352-1.geojson.gz" />
+    <None Remove="Util\github-12352-2.geojson.gz" />
+    <None Remove="Util\lucene-10470-2.geojson.gz" />
+    <None Remove="Util\lucene-10470-3.geojson.gz" />
+    <None Remove="Util\lucene-10470.geojson.gz" />
+    <None Remove="Util\lucene-10470.wkt.gz" />
+    <None Remove="Util\lucene-10563-1.geojson.gz" />
+    <None Remove="Util\lucene-10563-2.geojson.gz" />
+    <None Remove="Util\lucene-10563-3.geojson.gz" />
+    <None Remove="Util\lucene-9251.wkt.gz" />
+    <None Remove="Util\lucene-9417.geojson.gz" />
+    <None Remove="Util\lucene-9538-invalid.geojson.gz" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Util\europarl.lines.txt.gz" />
+    <EmbeddedResource Include="Util\europarl.lines.txt.seek" />
+    <EmbeddedResource Include="Util\github-11986-1.geojson.gz" />
+    <EmbeddedResource Include="Util\github-11986-2.geojson.gz" />
+    <EmbeddedResource Include="Util\github-12352-1.geojson.gz" />
+    <EmbeddedResource Include="Util\github-12352-2.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-10470-2.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-10470-3.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-10470.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-10470.wkt.gz" />
+    <EmbeddedResource Include="Util\lucene-10563-1.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-10563-2.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-10563-3.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-9251.wkt.gz" />
+    <EmbeddedResource Include="Util\lucene-9417.geojson.gz" />
+    <EmbeddedResource Include="Util\lucene-9538-invalid.geojson.gz" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Lucene.Net.Codecs\Lucene.Net.Codecs.csproj" />
     <ProjectReference Include="..\Lucene.Net\Lucene.Net.csproj" />
   </ItemGroup>

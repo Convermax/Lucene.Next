@@ -32,7 +32,7 @@ public class DummyBufferedStream:Stream
 
     public virtual void Write(int b)
     {
-        var bytes = BitConverter.GetBytes(b);
+        var bytes = new byte[] { (byte)(uint)b };
         this.Write(bytes, 0, bytes.Length);
     }
 

@@ -137,7 +137,7 @@ public class TestStressNRT : LuceneTestCase
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
         internal Random rand = new Random(Random().NextInt());
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -401,7 +401,7 @@ public class TestStressNRT : LuceneTestCase
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
         internal Random rand = new Random(Random().NextInt());
-        public void Run()
+        public override void Run()
         {
             try
             {

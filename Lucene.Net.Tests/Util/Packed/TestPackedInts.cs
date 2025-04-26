@@ -926,7 +926,7 @@ public class TestPackedInts : LuceneTestCase
 
     private sealed class IgnoreNullReaderSingletonAccumulator : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
             {

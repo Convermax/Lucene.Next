@@ -143,7 +143,7 @@ public abstract class TFIDFSimilarity : Similarity
         }
 
         normTable[0] = 1F / normTable[255];
-        return new TFIDFScorer(boost, idf, normTable);
+        return new TFIDFScorer(this, boost, idf, normTable);
     }
 
     /// <summary>
@@ -158,8 +158,9 @@ public abstract class TFIDFSimilarity : Similarity
         private readonly float boost;
         private readonly float queryWeight;
         internal readonly float[] normTable;
-        public TFIDFScorer(float boost, Explanation idf, float[] normTable)
+        public TFIDFScorer(TFIDFSimilarity pclass, float boost, Explanation idf, float[] normTable)
         {
+            this.pclass = pclass;
             // TODO: Validate?
             this.idf = idf;
             this.boost = boost;

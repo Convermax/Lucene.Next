@@ -54,7 +54,7 @@ public sealed class Lucene99FlatVectorsFormat : FlatVectorsFormat
         return new Lucene99FlatVectorsReader(state, vectorsScorer);
     }
 
-    public string ToString()
+    public override string ToString()
     {
         return "Lucene99FlatVectorsFormat(" + "vectorsScorer=" + vectorsScorer + ')';
     }

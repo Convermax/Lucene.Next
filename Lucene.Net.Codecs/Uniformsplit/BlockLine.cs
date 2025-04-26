@@ -166,7 +166,7 @@ public class BlockLine : Accountable
             int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
             if (!(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
                 Debug.Fail("NumBitsToEncode(termBytes.GetMdpLength()-1)<=numMdpBits");
-            long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1);
+            long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1L);
             if (!(mdpAndSuffixLengths != 0))
                 Debug.Fail("mdpAndSuffixLengths!=0");
             blockOutput.WriteVLong(mdpAndSuffixLengths);

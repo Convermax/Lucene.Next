@@ -39,7 +39,7 @@ internal sealed class FrozenBufferedUpdates
     /// </summary>
     public readonly CountDownLatch applied = new CountDownLatch(1);
     private readonly System.Threading.Lock applyLock = new System.Threading.Lock();
-    private readonly Dictionary<string, FieldUpdatesBuffer> fieldUpdates;
+    private readonly IDictionary<string, FieldUpdatesBuffer> fieldUpdates;
     /// <summary>
     /// How many total documents were deleted/updated.
     /// </summary>
@@ -191,7 +191,7 @@ internal sealed class FrozenBufferedUpdates
         return updateCount;
     }
 
-    private static long ApplyDocValuesUpdates(BufferedUpdatesStream.SegmentState segState, Dictionary<string, FieldUpdatesBuffer> updates, long delGen, bool segmentPrivateDeletes)
+    private static long ApplyDocValuesUpdates(BufferedUpdatesStream.SegmentState segState, IDictionary<string, FieldUpdatesBuffer> updates, long delGen, bool segmentPrivateDeletes)
     {
         long updateCount = 0;
         // We first write all our updates private, and only in the end publish to the ReadersAndUpdates

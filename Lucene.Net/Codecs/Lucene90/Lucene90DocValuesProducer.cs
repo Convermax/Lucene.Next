@@ -787,7 +787,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 if (entry.blockShift >= 0)
                 {
                     // dense but split into blocks of different bits per value
-                    return new AnonymousDenseNumericDocValues1(maxDoc, entry, slice);
+                    return new AnonymousDenseNumericDocValues1(this, maxDoc, entry, slice);
                 }
                 else
                 {
@@ -832,7 +832,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 if (entry.blockShift >= 0)
                 {
                     // sparse and split into blocks of different bits per value
-                    return new AnonymousSparseNumericDocValues1(disi, entry, slice);
+                    return new AnonymousSparseNumericDocValues1(this, disi, entry, slice);
                 }
                 else
                 {
@@ -900,9 +900,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly int maxDoc;
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
-        public AnonymousDenseNumericDocValues1(int maxDoc, NumericEntry entry, RandomAccessInput slice) : base(maxDoc)
+        public AnonymousDenseNumericDocValues1(Lucene90DocValuesProducer pclass, int maxDoc, NumericEntry entry, RandomAccessInput slice) : base(maxDoc)
         {
-            vBPVReader = new VaryingBPVReader(entry, slice);
+            vBPVReader = new VaryingBPVReader(pclass, entry, slice);
             this.maxDoc = maxDoc;
             this.entry = entry;
             this.slice = slice;
@@ -1078,12 +1078,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
-        public AnonymousSparseNumericDocValues1(Lucene.Codecs.Lucene90.IndexedDISI disi, NumericEntry entry, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNumericDocValues1(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.IndexedDISI disi, NumericEntry entry, RandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.entry = entry;
             this.slice = slice;
-            vBPVReader = new VaryingBPVReader(entry, slice);
+            vBPVReader = new VaryingBPVReader(pclass, entry, slice);
         }
     }
 
@@ -1159,7 +1159,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             if (entry.blockShift >= 0)
             {
-                return new AnonymousLuceneUtilLongValues1(entry, slice);
+                return new AnonymousLuceneUtilLongValues1(this, entry, slice);
             }
             else
             {
@@ -1219,9 +1219,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
-        public AnonymousLuceneUtilLongValues1(NumericEntry entry, RandomAccessInput slice)
+        public AnonymousLuceneUtilLongValues1(Lucene90DocValuesProducer pclass, NumericEntry entry, RandomAccessInput slice)
         {
-            vBPVReader = new VaryingBPVReader(entry, slice);
+            vBPVReader = new VaryingBPVReader(pclass, entry, slice);
             this.entry = entry;
             this.slice = slice;
         }
@@ -2734,8 +2734,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal long offset;
         internal long blockEndOffset;
         internal Lucene.Util.LongValues values;
-        internal VaryingBPVReader(NumericEntry entry, RandomAccessInput slice)
+        internal VaryingBPVReader(Lucene90DocValuesProducer pclass, NumericEntry entry, RandomAccessInput slice)
         {
+            this.pclass = pclass;
             this.entry = entry;
             this.slice = slice;
             this.rankSlice = entry.valueJumpTableOffset == -1 ? null : this.pclass.data.RandomAccessSlice(entry.valueJumpTableOffset, this.pclass.data.Length() - entry.valueJumpTableOffset);
@@ -2924,7 +2925,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly DocValuesSkipperEntry entry;
         private readonly IndexInput input;
-        public AnonymousDocValuesSkipper(DocValuesSkipperEntry entry, IndexInput input)
+        public AnonymousDocValuesSkipper(DocValuesSkipperEntry entry, IndexInput input):this()
         {
             this.entry = entry;
             this.input = input;

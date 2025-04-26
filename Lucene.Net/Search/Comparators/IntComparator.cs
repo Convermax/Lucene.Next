@@ -69,8 +69,9 @@ public class IntComparator : NumericComparator<int>
     /// </summary>
     public class IntLeafComparator : NumericLeafComparator
     {
-        public IntLeafComparator(LeafReaderContext context, NumericComparator<int> pclass) : base(context, pclass)
+        public IntLeafComparator(LeafReaderContext context, IntComparator pclass) : base(context, pclass)
         {
+            this.pclass = pclass;
         }
 
         private int GetValueForDoc(int doc)

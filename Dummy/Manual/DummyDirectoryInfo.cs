@@ -8,9 +8,9 @@ namespace System;
 public abstract class DummyDirectoryInfo
 {
     public  static implicit operator DirectoryInfo(DummyDirectoryInfo d) =>
-        throw new NotImplementedException();
+        (d as ReallyDummyDirInfo).d;
     public  static implicit operator DummyDirectoryInfo(DirectoryInfo d) =>
-        throw new NotImplementedException();
+        new ReallyDummyDirInfo(d);
     public abstract bool IsAbsolute();
     public virtual DirectoryInfo Resolve(string name)
     {
@@ -48,4 +48,119 @@ public abstract class DummyDirectoryInfo
     public abstract FileInfo ToFile();
     public abstract DirectoryInfo ToRealPath(LinkOption[] options);
     public abstract DirectoryInfo ToAbsolutePath();
+}
+
+internal class ReallyDummyDirInfo : DummyDirectoryInfo
+{
+    internal DirectoryInfo d;
+
+    public ReallyDummyDirInfo(DirectoryInfo d)
+    {
+        this.d = d;
+    }
+
+    public override int CompareTo(DirectoryInfo other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override bool EndsWith(DirectoryInfo other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override IEnumerator<DirectoryInfo> GetEnumerator()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo GetFileName()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo GetName(int index)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override int GetNameCount()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo GetParent()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo GetRoot()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override bool IsAbsolute()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo Normalize()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override WatchKey Register(WatchService watcher, Kind<object>[] events, params Modifier[] modifiers)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override WatchKey Register(WatchService watcher, params Kind<object>[] events)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo Relativize(DirectoryInfo other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo Resolve(DirectoryInfo name)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo ResolveSibling(DirectoryInfo other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override bool StartsWith(DirectoryInfo other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo Subpath(int start, int end)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo ToAbsolutePath()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override FileInfo ToFile()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override DirectoryInfo ToRealPath(LinkOption[] options)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override Uri ToUri()
+    {
+        throw new NotImplementedException();
+    }
 }

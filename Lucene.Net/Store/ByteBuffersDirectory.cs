@@ -164,7 +164,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
-        FileEntry e = files[name];
+        FileEntry? e = files.GetValueOrDefault(name);
         if (e == null)
         {
             throw new System.IO.FileNotFoundException(name);
@@ -181,7 +181,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         files.Clear();
     }
 
-    public override HashSet<string> GetPendingDeletions()
+    public override ISet<string> GetPendingDeletions()
     {
         return Collections.EmptySet<string>();
     }
@@ -222,7 +222,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             }
 
             string clazzName = nameof(ByteBuffersDirectory);
-            string outputName = String.Format(Locale.ROOT, "%s output (file=%s)", clazzName, fileName);
+            string outputName = String.Format(Locale.ROOT, "{0} output (file={1})", clazzName, fileName);
             return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), ((output) =>
             {
                 content = outputToInput.Apply(fileName, output);

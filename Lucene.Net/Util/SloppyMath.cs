@@ -63,7 +63,7 @@ public class SloppyMath
         double h2 = 1d - Cos(MathUtils.ToRadians(lon1 - lon2));
         double h = h1 + Cos(x1) * Cos(x2) * h2;
         // clobber crazy precision so subsequent rounding does not create ties.
-        return BitConverter.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
+        return BitConverter.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
     }
 
     /// <summary>

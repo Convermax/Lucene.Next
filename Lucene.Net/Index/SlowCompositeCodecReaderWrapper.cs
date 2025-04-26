@@ -213,15 +213,16 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     public override TermVectorsReader GetTermVectorsReader()
     {
         TermVectorsReader[] readers = DummyArrays.Stream(codecReaders).Map(v=>v.GetTermVectorsReader()).ToArray();
-        return new SlowCompositeTermVectorsReaderWrapper(readers, docStarts);
+        return new SlowCompositeTermVectorsReaderWrapper(this, readers, docStarts);
     }
 
     private class SlowCompositeTermVectorsReaderWrapper : TermVectorsReader
     {
         private readonly TermVectorsReader[] readers;
         private readonly int[] docStarts;
-        internal SlowCompositeTermVectorsReaderWrapper(TermVectorsReader[] readers, int[] docStarts)
+        internal SlowCompositeTermVectorsReaderWrapper(SlowCompositeCodecReaderWrapper pclass, TermVectorsReader[] readers, int[] docStarts)
         {
+            this.pclass = pclass;
             this.readers = readers;
             this.docStarts = docStarts;
         }
@@ -233,7 +234,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override TermVectorsReader Clone()
         {
-            return new SlowCompositeTermVectorsReaderWrapper(DummyArrays.Stream(readers).Map(v=>v.Clone()).ToArray(), docStarts);
+            return new SlowCompositeTermVectorsReaderWrapper(pclass, DummyArrays.Stream(readers).Map(v=>v.Clone()).ToArray(), docStarts);
         }
 
         public override void CheckIntegrity()
@@ -274,15 +275,16 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override NormsProducer GetNormsReader()
     {
-        return new SlowCompositeNormsProducer(codecReaders);
+        return new SlowCompositeNormsProducer(this, codecReaders);
     }
 
     private class SlowCompositeNormsProducer : NormsProducer
     {
         private readonly CodecReader[] codecReaders;
         private readonly NormsProducer[] producers;
-        internal SlowCompositeNormsProducer(CodecReader[] codecReaders)
+        internal SlowCompositeNormsProducer(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders)
         {
+            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.producers = DummyArrays.Stream(codecReaders).Map(v=>v.GetNormsReader()).ToArray();
         }
@@ -396,7 +398,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override DocValuesProducer GetDocValuesReader()
     {
-        return new SlowCompositeDocValuesProducerWrapper(codecReaders, docStarts);
+        return new SlowCompositeDocValuesProducerWrapper(this, codecReaders, docStarts);
     }
 
     private class SlowCompositeDocValuesProducerWrapper : DocValuesProducer
@@ -405,8 +407,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly DocValuesProducer[] producers;
         private readonly int[] docStarts;
         private readonly Dictionary<string, OrdinalMap> cachedOrdMaps = new Dictionary<string, OrdinalMap>();
-        internal SlowCompositeDocValuesProducerWrapper(CodecReader[] codecReaders, int[] docStarts)
+        internal SlowCompositeDocValuesProducerWrapper(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders, int[] docStarts)
         {
+            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.producers = DummyArrays.Stream(codecReaders).Map(v=>v.GetDocValuesReader()).ToArray();
             this.docStarts = docStarts;
@@ -595,7 +598,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override PointsReader GetPointsReader()
     {
-        return new SlowCompositePointsReaderWrapper(codecReaders, docStarts);
+        return new SlowCompositePointsReaderWrapper(this, codecReaders, docStarts);
     }
 
     private record PointValuesSub(PointValues sub, int docBase):ValidatedRecord
@@ -611,8 +614,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly CodecReader[] codecReaders;
         private readonly PointsReader[] readers;
         private readonly int[] docStarts;
-        internal SlowCompositePointsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
+        internal SlowCompositePointsReaderWrapper(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders, int[] docStarts)
         {
+            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.readers = DummyArrays.Stream(codecReaders).Map(v=>v.GetPointsReader()).ToArray();
             this.docStarts = docStarts;
@@ -890,7 +894,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override KnnVectorsReader GetVectorReader()
     {
-        return new SlowCompositeKnnVectorsReaderWrapper(codecReaders, docStarts);
+        return new SlowCompositeKnnVectorsReaderWrapper(this, codecReaders, docStarts);
     }
 
     private class SlowCompositeKnnVectorsReaderWrapper : KnnVectorsReader
@@ -898,8 +902,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly CodecReader[] codecReaders;
         private readonly KnnVectorsReader[] readers;
         private readonly int[] docStarts;
-        internal SlowCompositeKnnVectorsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
+        internal SlowCompositeKnnVectorsReaderWrapper(SlowCompositeCodecReaderWrapper pclass, CodecReader[] codecReaders, int[] docStarts)
         {
+            this.pclass = pclass;
             this.codecReaders = codecReaders;
             this.readers = DummyArrays.Stream(codecReaders).Map(v=>v.GetVectorReader()).ToArray();
             this.docStarts = docStarts;

@@ -647,7 +647,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(nameof(IOException), e);
+                    throw;
                 }
                 finally
                 {
@@ -658,7 +658,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 try
                 {
-                    Random rnd = new Random(RandomizedTest.RandomLong());
+                    Random rnd = new Random(RandomizedTest.RandomInt());
                     while (!stop.Get())
                     {
                         string[] files = DummyArrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray();
@@ -679,9 +679,9 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                 catch (UnauthorizedAccessException _)
                                 {
                                 }
-                                catch (System.IO.IOException e)
+                                catch (System.IO.IOException oe)
                                 {
-                                    throw new System.IO.IOException("Something went wrong when opening: " + file, e);
+                                    throw;
                                 }
                             }
                             while (rnd.NextInt(3) != 0); // Sometimes break and list files again.
@@ -690,7 +690,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(nameof(IOException), e);
+                    throw;
                 }
             }));
             reader.Start();

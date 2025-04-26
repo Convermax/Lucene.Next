@@ -63,7 +63,7 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// returns a list of all available tokenfilter names from context classpath
     /// </summary>
-    public static HashSet<string> AvailableTokenFilters()
+    public static ISet<string> AvailableTokenFilters()
     {
         return Holder.GetLoader().AvailableServices();
     }

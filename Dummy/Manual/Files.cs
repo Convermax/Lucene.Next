@@ -50,9 +50,13 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static void Delete(DirectoryInfo directoryInfo)
+    public static void Delete(DirectoryInfo file)
     {
-        File.Delete(directoryInfo.FullName);
+        if (!File.Exists(file.FullName))
+        {
+            throw new FileNotFoundException(file.FullName);
+        }
+        File.Delete(file.FullName);
     }
 
     public static void DeleteIfExists(DirectoryInfo file)
@@ -132,9 +136,19 @@ public static class Files
 
     public static FileStream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)
     {
-        if (options.Length == 0)
-            return NewOutputStream(directoryInfo);
-       return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options));
+        try
+        {
+            if (options.Length == 0)
+                return NewOutputStream(directoryInfo);
+            return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options));
+        } 
+        catch(IOException ioe) when (ioe.HResult == unchecked((int)0x80070050))
+        {
+            throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe)
+            {
+                HResult = ioe.HResult
+            };
+        }
     }
 
     private static FileAccess ToAccess(OpenOption[] options)

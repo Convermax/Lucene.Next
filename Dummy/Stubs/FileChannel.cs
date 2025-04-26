@@ -173,6 +173,6 @@ internal class FileChannelImpl : FileChannel
         var accMode = mode == MapMode.READ_ONLY ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
         var file = MemoryMappedFile.CreateFromFile(stream, null, segSize, accMode, HandleInheritability.None, true);
         var vStream = file.CreateViewStream(startOffset, segSize, accMode);
-        return new MemorySegment(vStream, arena);
+        return new MemorySegment(vStream, arena, 0, segSize);
     }
 }

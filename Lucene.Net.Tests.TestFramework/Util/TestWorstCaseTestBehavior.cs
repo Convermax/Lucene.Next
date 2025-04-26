@@ -37,7 +37,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
         [SuppressForbidden(reason: "Thread sleep")]
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -89,7 +89,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             throw new Exception("foobar");
         }

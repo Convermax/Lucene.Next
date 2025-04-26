@@ -45,6 +45,10 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// <param name = "c">a collection whose elements to be placed into the set</param>
     /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
     ///     <code>true</code>.</param>
+    public CharArraySet(ISet<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
+    {
+        AddAll(c);
+    }
     public CharArraySet(IReadOnlyCollection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         AddAll(c);
@@ -62,7 +66,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// Clears all entries in this set. This method is supported for reusing, but not {@link
     /// Set#remove}.
     /// </summary>
-    public virtual void Clear()
+    public override void Clear()
     {
         map.Clear();
     }
@@ -146,20 +150,25 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// Returns a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
     /// CharArraySet} the ignoreCase property will be preserved.
     /// </summary>
-    /// <param name = "set">a set to copy</param>
+    /// <param name = "en">a set to copy</param>
     /// <returns>a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
     ///     CharArraySet} the ignoreCase property as well as the matchVersion will be of the given set
     ///     will be preserved.</returns>
-    public static CharArraySet Copy(IReadOnlyCollection<object> set)
+    public static CharArraySet Copy(IEnumerable<object> en)
     {
-        if (set == EMPTY_SET)
+        if (en == EMPTY_SET)
             return EMPTY_SET;
-        if (set is CharArraySet source)
+        switch (en)
         {
-            return new CharArraySet(CharArrayMap.Copy(source.map));
+            case CharArraySet csa:
+                {
+                    return new CharArraySet(CharArrayMap<object>.Copy(csa.map));
+                }
+            case IReadOnlyCollection<object> roColl:
+                return new CharArraySet(roColl, false);
+            default:
+                throw new NotImplementedException();
         }
-
-        return new CharArraySet(set, false);
     }
 
     /// <summary>

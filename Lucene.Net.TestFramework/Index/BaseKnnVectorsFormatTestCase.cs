@@ -105,8 +105,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField(null, new float[1])));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", null)));
-        //ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(null))));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(-1))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction?)(null))));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[0])));
     }
 
@@ -1290,7 +1289,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(2, vectorValues.Dimension());
                 AssertEquals(3, vectorValues.Size());
                 AssertEquals("1", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
-                AssertEquals(-1, vectorValues.VectorValue(0)[0], 0);
+                AssertEquals(unchecked((byte)-1), vectorValues.VectorValue(0)[0], 0);
                 AssertEquals("2", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
                 AssertEquals(1, vectorValues.VectorValue(1)[0], 0);
                 AssertEquals("4", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);

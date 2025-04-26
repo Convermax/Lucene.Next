@@ -14,6 +14,11 @@ public class DummyAssert
             Assert.Fail();
         Assert.True(a.CompareTo(b) == 0);
     }
+    public static void AssertEquals<T>(IComparable<T> a, T b, T dummy = default)
+        where T : struct
+    {
+        Assert.True(a.CompareTo(b) == 0);
+    }
     public static void AssertEquals<T>(IEquatable<T> a, T b, IEquatable<T> dummy = default)
         where T : class
     {
@@ -22,6 +27,10 @@ public class DummyAssert
         if (a is null || b is null)
             Assert.Fail();
         Assert.True(a.Equals(b));
+    }
+    public static void AssertEquals(string a, string b)
+    {
+        Assert.Equal(a, b);
     }
     public static void AssertEquals(object a, object b)
     {
@@ -52,6 +61,16 @@ public class DummyAssert
         }
     }
     public static void AssertEquals<TK, TV>(IReadOnlyDictionary<TK, TV> a, IReadOnlyDictionary<TK, TV> b)
+    {
+        Assert.Equal(a.Count, b.Count);
+        Assert.Empty(a.Keys.Except(b.Keys));
+        
+        foreach (var key in a.Keys)
+        {
+            Assert.True(EqualityComparer<TV>.Default.Equals(a[key], b[key]));
+        }
+    }
+    public static void AssertEquals<TK, TV>(IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
     {
         Assert.Equal(a.Count, b.Count);
         Assert.Empty(a.Keys.Except(b.Keys));
@@ -107,6 +126,22 @@ public class DummyAssert
     {
         Assert.Equal(a, b);
     }
+
+    public static void AssertEquals<T>(string message, ICollection<T> a, ICollection<T> b)
+        where T : class
+    {
+        Assert.Equal(a.Count, b.Count);
+        var alist = a.ToList();
+        var blist = b.ToList();
+        for (var i = 0; i < a.Count; i++)
+        {
+            Assert.True(alist[i].Equals(blist[i]));
+        }
+    }
+    public static void AssertEquals(string message, int a, int b)
+    {
+        Assert.True(a.Equals(b));
+    }
     public static void AssertEquals(string message, float a, float b, float precision)
     {
         Assert.Equal(a, b, precision);
@@ -132,6 +167,17 @@ public class DummyAssert
     public static void AssertEquals(double a, double b, double precision)
     {
         Assert.Equal(a, b, precision);
+    }
+    public static void AssertNotEquals<T>(T[] a, T[] b)
+        where T : struct
+    {
+        Assert.Equal(a.Length, b.Length);
+        var alist = a.ToList();
+        var blist = b.ToList();
+        for (var i = 0; i < a.Length; i++)
+        {
+            Assert.True(alist[i].Equals(blist[i]));
+        }
     }
     public static void AssertNotEquals<T>(T a, T b)
     {
@@ -179,9 +225,21 @@ public class DummyAssert
             Assert.Equal(0, a[i].CompareTo(b[i]));
         }
     }
-    public static void AssertArrayEquals<T>(string message, T[] a, T[] b, T precision)
+    public static void AssertArrayEquals(string message, double[] a, double[] b, double precision)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a.Length, b.Length);
+        for (var i = 0; i < a.Length; i++)
+        {
+            Assert.Equal(a[i], b[i], precision);
+        }
+    }
+    public static void AssertArrayEquals(string message, float[] a, float[] b, float precision)
+    {
+        Assert.Equal(a.Length, b.Length);
+        for (var i = 0; i < a.Length; i++)
+        {
+            Assert.Equal(a[i], b[i], precision);
+        }
     }
 
 
@@ -254,7 +312,7 @@ public class DummyAssert
 
     public static bool Frequently()
     {
-        throw new NotImplementedException();
+        return new Random().Next(0, 10) != 0;
 
     }
 

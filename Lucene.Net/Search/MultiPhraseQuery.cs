@@ -228,7 +228,7 @@ public class MultiPhraseQuery : Query
             {
                 foreach (Term term in terms)
                 {
-                    TermStates ts = termStates[term];
+                    TermStates ts = termStates.GetValueOrDefault(term);
                     if (ts == null)
                     {
                         ts = TermStates.Build(searcher, term, scoreMode.NeedsScores());

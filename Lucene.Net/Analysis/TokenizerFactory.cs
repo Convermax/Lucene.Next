@@ -64,7 +64,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// <summary>
     /// returns a list of all available tokenizer names from context classpath
     /// </summary>
-    public static HashSet<string> AvailableTokenizers()
+    public static ISet<string> AvailableTokenizers()
     {
         return Holder.GetLoader().AvailableServices();
     }

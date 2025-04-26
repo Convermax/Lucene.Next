@@ -188,9 +188,9 @@ public abstract class DataOutput
     /// <remarks>@seeDataInput#readVInt()</remarks>
     public void WriteVInt(int i)
     {
-        while ((i & ~0x7FL) != 0)
+        while ((i & ~0x7F) != 0)
         {
-            WriteByte((byte)(((i & 0x7FL) | 0x80)));
+            WriteByte((byte)(((i & 0x7F) | 0x80)));
             i >>>= 7;
         }
 

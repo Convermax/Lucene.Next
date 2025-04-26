@@ -209,10 +209,11 @@ public sealed class SynonymQuery : Query
         private readonly Similarity similarity;
         private readonly Similarity.SimScorer simWeight;
         private readonly ScoreMode scoreMode;
-        internal SynonymWeight(Query query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
+        internal SynonymWeight(SynonymQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             if (!(scoreMode.NeedsScores()))
                 Debug.Fail("scoreMode.NeedsScores()");
+            this.pclass = query;
             this.scoreMode = scoreMode;
             FieldStats fieldStats = searcher.FieldStats(this.pclass.field);
             long docFreq = 0;

@@ -253,7 +253,7 @@ public class RandomCodec : AssertingCodec
     {
     }
 
-    private void Add(HashSet<string> avoidCodecs, params PostingsFormat[] postings)
+    private void Add(ISet<string> avoidCodecs, params PostingsFormat[] postings)
     {
         foreach (PostingsFormat p in postings)
         {
@@ -265,7 +265,7 @@ public class RandomCodec : AssertingCodec
         }
     }
 
-    private void AddDocValues(HashSet<string> avoidCodecs, params DocValuesFormat[] docvalues)
+    private void AddDocValues(ISet<string> avoidCodecs, params DocValuesFormat[] docvalues)
     {
         foreach (DocValuesFormat d in docvalues)
         {

@@ -48,7 +48,7 @@ public class TestTermsEnum : LuceneTestCase
 
         IndexReader r = w.GetReader();
         w.Dispose();
-        IList<BytesRef> terms = new List<BytesRef>();
+        List<BytesRef> terms = new List<BytesRef>();
         Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "body").GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)

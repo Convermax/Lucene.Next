@@ -234,7 +234,7 @@ public class TestWeakIdentityMap : LuceneTestCase
             this.map = map;
         }
 
-        public void Run()
+        public override void Run()
         {
             int count = AtLeast(rnd, 10000);
             for (int i = 0; i < count; i++)

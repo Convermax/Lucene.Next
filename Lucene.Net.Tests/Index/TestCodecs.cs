@@ -304,7 +304,7 @@ public class TestCodecs : LuceneTestCase
             this.termsDict = termsDict;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

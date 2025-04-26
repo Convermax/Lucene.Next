@@ -36,16 +36,16 @@ public class TestWANDScorer : LuceneTestCase
         DoTestScalingFactor(2);
         DoTestScalingFactor(MathUtils.NextDown(1F));
         DoTestScalingFactor(MathUtils.NextUp(1F));
-        DoTestScalingFactor(float.MinValue);
-        DoTestScalingFactor(MathUtils.NextUp(float.MinValue));
+        DoTestScalingFactor(float.Epsilon);
+        DoTestScalingFactor(MathUtils.NextUp(float.Epsilon));
         DoTestScalingFactor(float.MaxValue);
         DoTestScalingFactor(MathUtils.NextDown(float.MaxValue));
-        AssertEquals(WANDScorer.ScalingFactor(float.MinValue) + 1, WANDScorer.ScalingFactor(0));
+        AssertEquals(WANDScorer.ScalingFactor(float.Epsilon) + 1, WANDScorer.ScalingFactor(0));
         AssertEquals(WANDScorer.ScalingFactor(float.MaxValue) - 1, WANDScorer.ScalingFactor(float.PositiveInfinity));
         // Greater scores produce lower scaling factors
         AssertTrue(WANDScorer.ScalingFactor(1F) > WANDScorer.ScalingFactor(10F));
         AssertTrue(WANDScorer.ScalingFactor(float.MaxValue) > WANDScorer.ScalingFactor(float.PositiveInfinity));
-        AssertTrue(WANDScorer.ScalingFactor(0F) > WANDScorer.ScalingFactor(float.MinValue));
+        AssertTrue(WANDScorer.ScalingFactor(0F) > WANDScorer.ScalingFactor(float.Epsilon));
     }
 
     private void DoTestScalingFactor(float f)

@@ -144,7 +144,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             int prime = 31;
             int result = 1;
             long temp;
-            temp = BitConverter.DoubleToInt64Bits(distance);
+            temp = DoubleUtils.DoubleToInt64Bits(distance);
             result = prime * result + (int)((temp ^ (temp >>> 32)));
             result = prime * result + id;
             return result;
@@ -159,7 +159,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             if (GetType() != obj.GetType())
                 return false;
             Result other = (Result)(obj);
-            if (BitConverter.DoubleToInt64Bits(distance) != BitConverter.DoubleToInt64Bits(other.distance))
+            if (DoubleUtils.DoubleToInt64Bits(distance) != DoubleUtils.DoubleToInt64Bits(other.distance))
                 return false;
             if (id != other.id)
                 return false;

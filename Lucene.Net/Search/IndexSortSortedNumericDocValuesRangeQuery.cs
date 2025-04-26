@@ -685,7 +685,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
     {
-        FieldComparator<Number> fieldComparator = (FieldComparator<Number>)(sortField.GetComparator(1, Pruning.NONE));
+        FieldComparator fieldComparator = (FieldComparator)(sortField.GetComparator(1, Pruning.NONE));
         if (type == SortField.Type.INT)
         {
             fieldComparator.SetTopValue((int)(topValue));

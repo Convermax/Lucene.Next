@@ -117,7 +117,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -300,7 +300,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -539,7 +539,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper2 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -744,7 +744,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper3 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

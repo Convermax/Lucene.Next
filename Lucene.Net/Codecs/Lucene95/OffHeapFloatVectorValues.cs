@@ -227,7 +227,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
 
             public int Length()
             {
-                return this.pclass.pclass.size;
+                return this.pclass.size;
             }
 
             private readonly SparseOffHeapVectorValues pclass;
@@ -278,7 +278,6 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
             }
         }
 
-        private readonly OffHeapFloatVectorValues pclass;
     }
 
     private class EmptyOffHeapVectorValues : OffHeapFloatVectorValues

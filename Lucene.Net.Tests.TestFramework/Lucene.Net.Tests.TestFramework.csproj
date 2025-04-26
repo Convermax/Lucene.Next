@@ -9,10 +9,47 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Util\TestBeforeAfterOverrides.cs" />
+    <Compile Remove="Util\TestCodecReported.cs" />
+    <Compile Remove="Util\TestExceptionInBeforeClassHooks.cs" />
+    <Compile Remove="Util\TestFailIfDirectoryNotClosed.cs" />
+    <Compile Remove="Util\TestFailIfUnreferencedFiles.cs" />
+    <Compile Remove="Util\TestJUnitRuleOrder.cs" />
+    <Compile Remove="Util\TestMaxFailuresRule.cs" />
+    <Compile Remove="Util\TestReproduceMessage.cs" />
+    <Compile Remove="Util\TestReproduceMessageWithRepeated.cs" />
+    <Compile Remove="Util\TestRunWithRestrictedPermissions.cs" />
+    <Compile Remove="Util\TestSeedFromUncaught.cs" />
+    <Compile Remove="Util\TestSetupTeardownChaining.cs" />
+    <Compile Remove="Util\TestSysoutsLimits.cs" />
     <Compile Remove="Util\TestWorstCaseTestBehavior.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\Lucene.Net.Tests\xunit.runner.json" Link="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Util\TestRunWithRestrictedPermissions.cs" />
+    <None Include="Util\TestSeedFromUncaught.cs" />
+    <None Include="Util\TestSetupTeardownChaining.cs" />
+    <None Include="Util\TestSysoutsLimits.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Util\TestBeforeAfterOverrides.cs" />
+    <None Include="Util\TestCodecReported.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Include="Util\TestExceptionInBeforeClassHooks.cs" />
+    <None Include="Util\TestFailIfDirectoryNotClosed.cs" />
+    <None Include="Util\TestFailIfUnreferencedFiles.cs" />
+    <None Include="Util\TestJUnitRuleOrder.cs" />
+    <None Include="Util\TestMaxFailuresRule.cs" />
+    <None Include="Util\TestReproduceMessage.cs" />
+    <None Include="Util\TestReproduceMessageWithRepeated.cs" />
     <None Include="Util\TestWorstCaseTestBehavior.cs" />
   </ItemGroup>
 

@@ -54,7 +54,7 @@ public class TestAssertingLeafReader : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             foreach (LeafReaderContext context in r2.Leaves())
             {

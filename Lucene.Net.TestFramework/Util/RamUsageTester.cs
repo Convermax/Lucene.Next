@@ -34,7 +34,7 @@ public sealed class RamUsageTester
         /// Accumulate transitive references for the provided fields of the given object into <code>queue
         /// </code> and return the shallow size of this object.
         /// </summary>
-        public virtual long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
+        public virtual long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             queue.AddAll(fieldValues.Values());
             return shallowSize;

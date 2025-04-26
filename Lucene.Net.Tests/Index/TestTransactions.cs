@@ -57,7 +57,7 @@ public class TestTransactions : LuceneTestCase
             this.allThreads = threads;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

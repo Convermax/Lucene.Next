@@ -35,7 +35,7 @@ public abstract class AxiomaticTestCase : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                s = float.MinValue;
+                s = float.Epsilon;
                 break;
             case 2:
                 // maximum value
@@ -79,7 +79,7 @@ public abstract class AxiomaticTestCase : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                k = float.MinValue;
+                k = float.Epsilon;
                 break;
             case 2:
                 // maximum value

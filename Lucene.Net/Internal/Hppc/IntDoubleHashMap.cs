@@ -490,7 +490,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         foreach (IntDoubleCursor c in other)
         {
             int key = c.key;
-            if (!ContainsKey(key) || !(BitConverter.DoubleToInt64Bits(c.value) == BitConverter.DoubleToInt64Bits(Get(key))))
+            if (!ContainsKey(key) || !(DoubleUtils.DoubleToInt64Bits(c.value) == DoubleUtils.DoubleToInt64Bits(Get(key))))
             {
                 return false;
             }

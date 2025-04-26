@@ -80,7 +80,7 @@ public abstract class StoredFields
     /// Like {@link #document(int)} but only loads the specified fields. Note that this is simply sugar
     /// for {@link DocumentStoredFieldVisitor#DocumentStoredFieldVisitor(Set)}.
     /// </summary>
-    public Lucene.Document.Document Document(int docID, HashSet<string> fieldsToLoad)
+    public Lucene.Document.Document Document(int docID, ISet<string> fieldsToLoad)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(fieldsToLoad);
         Document(docID, visitor);

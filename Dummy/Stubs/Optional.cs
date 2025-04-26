@@ -18,9 +18,15 @@ public class Optional<T>
         return value is null ? Empty() : new Optional<T>(value);
     }
 
-    public static Optional<T> OfNullable(T value)
+    public static Optional<TArg> OfNullable<TArg>(TArg value)
+        where TArg : class
     {
-        return value is null ? Empty() : new Optional<T>(value);
+        return value is null ? Optional<TArg>.Empty() : new Optional<TArg>(value);
+    }
+    public static Optional<TArg> OfNullable<TArg>(TArg? value, TArg dummy = default)
+        where TArg : struct
+    {
+        return value is null ? Optional<TArg>.Empty() : new Optional<TArg>(value.Value);
     }
 
     public bool IsPresent()

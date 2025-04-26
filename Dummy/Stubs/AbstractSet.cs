@@ -19,7 +19,7 @@ public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
         }
     }
 
-    public void Clear()
+    public virtual void Clear()
     {
         throw new NotImplementedException();
     }

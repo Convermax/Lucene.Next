@@ -138,7 +138,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         if (entry == null)
         {
             string datFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);
-            throw new FileNotFoundException("No sub-file with id " + id + " found in compound file \"" + datFileName + "\" (fileName=" + name + " files: " + entries.KeySet() + ")");
+            throw new FileNotFoundException("No sub-file with id " + id + " found in compound file \"" + datFileName + "\" (fileName=" + name + " files: " + string.Join(',', entries.KeySet()) + ")");
         }
 
         return handle.Slice(name, entry.offset, entry.length, context);
@@ -178,7 +178,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         return "CompoundFileDirectory(segment=\"" + segmentName + "\" in dir=" + directory + ")";
     }
 
-    public override HashSet<string> GetPendingDeletions()
+    public override ISet<string> GetPendingDeletions()
     {
         return Collections.EmptySet<string>();
     }

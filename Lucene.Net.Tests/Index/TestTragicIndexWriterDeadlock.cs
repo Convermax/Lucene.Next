@@ -63,7 +63,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -94,7 +94,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             Lucene.Index.DirectoryReader r = r0;
             try

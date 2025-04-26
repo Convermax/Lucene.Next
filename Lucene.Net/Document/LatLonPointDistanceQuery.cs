@@ -435,11 +435,11 @@ internal sealed class LatLonPointDistanceQuery : Query
         int result = ClassHash();
         result = prime * result + field.GetHashCode();
         long temp;
-        temp = BitConverter.DoubleToInt64Bits(latitude);
+        temp = DoubleUtils.DoubleToInt64Bits(latitude);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
-        temp = BitConverter.DoubleToInt64Bits(longitude);
+        temp = DoubleUtils.DoubleToInt64Bits(longitude);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
-        temp = BitConverter.DoubleToInt64Bits(radiusMeters);
+        temp = DoubleUtils.DoubleToInt64Bits(radiusMeters);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
         return result;
     }
@@ -451,7 +451,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
     private bool EqualsTo(LatLonPointDistanceQuery other)
     {
-        return field.Equals(other.field) && BitConverter.DoubleToInt64Bits(latitude) == BitConverter.DoubleToInt64Bits(other.latitude) && BitConverter.DoubleToInt64Bits(longitude) == BitConverter.DoubleToInt64Bits(other.longitude) && BitConverter.DoubleToInt64Bits(radiusMeters) == BitConverter.DoubleToInt64Bits(other.radiusMeters);
+        return field.Equals(other.field) && DoubleUtils.DoubleToInt64Bits(latitude) == DoubleUtils.DoubleToInt64Bits(other.latitude) && DoubleUtils.DoubleToInt64Bits(longitude) == DoubleUtils.DoubleToInt64Bits(other.longitude) && DoubleUtils.DoubleToInt64Bits(radiusMeters) == DoubleUtils.DoubleToInt64Bits(other.radiusMeters);
     }
 
     public override string ToString(string field)

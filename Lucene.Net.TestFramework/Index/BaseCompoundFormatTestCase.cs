@@ -861,7 +861,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         ReadBytesDirectoryWrapper readTrackingDir = new ReadBytesDirectoryWrapper(dir);
         CompoundDirectory compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(readTrackingDir, si);
         compoundDir.CheckIntegrity();
-        Dictionary<string, FixedBitSet> readBytes = readTrackingDir.GetReadBytes();
+        IDictionary<string, FixedBitSet> readBytes = readTrackingDir.GetReadBytes();
         AssertEquals(createdFiles, readBytes.KeySet());
         foreach (KeyValuePair<string, FixedBitSet> entry in readBytes.EntrySet())
         {

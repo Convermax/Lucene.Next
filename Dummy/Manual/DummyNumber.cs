@@ -11,7 +11,7 @@ namespace System;
 public class DummyNumber: IComparable<DummyNumber>
 {
     private readonly object b;
-
+    internal object Value => b;
     private DummyNumber(object b)
     {
         this.b = b;
@@ -23,6 +23,14 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return f;
         }
+        if(b is long l)
+        {
+            return l;
+        }
+        if(b is double d)
+        {
+            return (float)d;
+        }
         throw new NotImplementedException();
     }
     public double DoubleValue()
@@ -30,6 +38,10 @@ public class DummyNumber: IComparable<DummyNumber>
         if (b is double d)
         {
             return d;
+        }
+        if (b is float f)
+        {
+            return f;
         }
         throw new NotImplementedException();
     }

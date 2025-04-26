@@ -400,7 +400,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -436,7 +436,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

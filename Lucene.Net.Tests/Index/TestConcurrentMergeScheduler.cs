@@ -780,7 +780,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

@@ -137,7 +137,7 @@ public class SegmentWriteState
             }
             else if (numParts == 1)
             {
-                Convert.ToInt64(segmentSuffix, Character.MaxRadix);
+                LongUtils.ToInt64(segmentSuffix, Character.MaxRadix);
                 return true;
             }
 

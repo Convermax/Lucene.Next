@@ -126,7 +126,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -199,7 +199,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         AddDoc(w);
         w.Dispose();
         int numIterations = AtLeast(20);
-        WriterThread writer = new WriterThread(numIterations, dir);
+        WriterThread writer = new WriterThread(this, numIterations, dir);
         SearcherThread searcher = new SearcherThread(numIterations, dir);
         writer.Start();
         searcher.Start();
@@ -222,8 +222,9 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         private Lucene.Store.Directory dir;
         private int numIteration;
         public bool hitException = false;
-        public WriterThread(int numIteration, Lucene.Store.Directory dir)
+        public WriterThread(BaseLockFactoryTestCase pclass, int numIteration, Lucene.Store.Directory dir)
         {
+            this.pclass = pclass;
             this.numIteration = numIteration;
             this.dir = dir;
         }
@@ -241,7 +242,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
             }
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             Lucene.Index.IndexWriter writer = null;
             System.IO.MemoryStream baos = new System.IO.MemoryStream();
@@ -338,7 +339,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
             this.dir = dir;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             IndexReader reader = null;
             IndexSearcher searcher = null;

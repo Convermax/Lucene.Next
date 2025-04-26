@@ -2,23 +2,30 @@
 namespace System;
 public class DateTimeFormatterBuilder
 {
+    private bool strict;
+    private bool caseInsensitive;
+    private string format;
+
     public DateTimeFormatterBuilder AppendPattern(string v)
     {
-        throw new NotImplementedException();
+        this.format = v;
+        return this;
     }
 
     public DateTimeFormatterBuilder ParseCaseInsensitive()
     {
-        throw new NotImplementedException();
+        this.caseInsensitive = true;
+        return this;
     }
 
     public DateTimeFormatterBuilder ParseStrict()
     {
-        throw new NotImplementedException();
+        this.strict = true;
+        return this;
     }
 
     public DateTimeFormatter ToFormatter(IFormatProvider? rOOT)
     {
-        throw new NotImplementedException();
+        return new DateTimeFormatter(rOOT, strict, caseInsensitive, format);
     }
 }

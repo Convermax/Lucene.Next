@@ -129,7 +129,7 @@ public sealed class MathUtil
     {
         double sign;
         // check the sign bit of the raw representation to handle -0
-        if (BitConversion.DoubleToRawInt64Bits(a) < 0)
+        if (DoubleUtils.DoubleToRawInt64Bits(a) < 0)
         {
             a = Math.Abs(a);
             sign = -1.0D;
@@ -176,7 +176,7 @@ public sealed class MathUtil
     {
         double mult;
         // check the sign bit of the raw representation to handle -0
-        if (BitConversion.DoubleToRawInt64Bits(a) < 0)
+        if (DoubleUtils.DoubleToRawInt64Bits(a) < 0)
         {
             a = Math.Abs(a);
             mult = -0.5D;

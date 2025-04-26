@@ -38,11 +38,11 @@ public class LineFileDocs : IDisposable
         {
             if (s.Matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
             {
-                return euroParl.Parse(s, LocalDate.From()).AtStartOfDay();
+                return euroParl.Parse(s, LocalDate.From).AtStartOfDay();
             }
             else
             {
-                return enwiki.Parse(s, LocalDateTime.From());
+                return enwiki.Parse(s, LocalDateTime.From);
             }
         }
     }

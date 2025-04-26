@@ -410,7 +410,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             if (VERBOSE)
             {
@@ -431,7 +431,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         foreach (LeafReaderContext sub in s.GetIndexReader().Leaves())
                         {
                             SegmentReader segReader = (SegmentReader)(sub.Reader());
-                            Dictionary<string, string> diagnostics = segReader.GetSegmentInfo().info.GetDiagnostics();
+                            IDictionary<string, string> diagnostics = segReader.GetSegmentInfo().info.GetDiagnostics();
                             AssertNotNull(diagnostics);
                             string source = diagnostics["source"];
                             AssertNotNull(source);

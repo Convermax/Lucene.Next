@@ -298,6 +298,10 @@ public abstract class PointValues
         /// </summary>
         void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
+            DefaultVisit(iterator, packedValue);
+        }
+        void DefaultVisit(DocIdSetIterator iterator, byte[] packedValue)
+        {
             int docID;
             while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
             {

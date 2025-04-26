@@ -181,7 +181,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         return false;
     }
 
-    internal bool Remove(object o)
+    internal bool Remove(T o)
     {
         for (int i = 0; i < concurrency; ++i)
         {

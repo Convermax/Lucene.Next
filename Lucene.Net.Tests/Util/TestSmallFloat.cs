@@ -115,11 +115,11 @@ public class TestSmallFloat : LuceneTestCase
         AssertEquals(1, SmallFloat.FloatToByte315(5.8123817E-10F));
         // test some constants
         AssertEquals(0, SmallFloat.FloatToByte315(0));
-        AssertEquals(1, SmallFloat.FloatToByte315(float.MinValue)); // underflow rounds up to smallest positive
-        AssertEquals(255, SmallFloat.FloatToByte315(float.MaxValue) & ((byte) 0xff)); // overflow rounds down to largest positive
+        AssertEquals(1, SmallFloat.FloatToByte315(float.Epsilon)); // underflow rounds up to smallest positive
+        AssertEquals(255, SmallFloat.FloatToByte315(float.MaxValue) & ((byte) 0xff));// overflow rounds down to largest positive
         AssertEquals(255, SmallFloat.FloatToByte315(float.PositiveInfinity) & 0xff);
         // all negatives map to 0
-        AssertEquals(0, SmallFloat.FloatToByte315(-float.MinValue));
+        AssertEquals(0, SmallFloat.FloatToByte315(-float.Epsilon));
         AssertEquals(0, SmallFloat.FloatToByte315(-float.MaxValue));
         AssertEquals(0, SmallFloat.FloatToByte315(float.NegativeInfinity));
         // up iterations for more exhaustive test after changing something

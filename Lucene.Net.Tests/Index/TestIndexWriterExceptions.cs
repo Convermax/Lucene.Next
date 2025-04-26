@@ -107,7 +107,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             this.writer = writer;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField(r, "content1", "aaa bbb ccc ddd", Field.Store.YES));
@@ -878,7 +878,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

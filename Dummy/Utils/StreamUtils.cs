@@ -39,7 +39,7 @@ public static class StreamUtils
     }
     public static long Skip(this Stream stream, long toSkip)
     {
-        throw new NotImplementedException();
+        return stream.Position += toSkip;
     }
     public static void Printf(this Stream stream, string val, params object[] args)
     {
@@ -94,7 +94,13 @@ public static class StreamUtils
     }
     public static List<string> Lines(this TextReader stream)
     {
-        throw new NotImplementedException();
+        var result = new List<string>();
+        string line = null;
+        while((line = stream.ReadLine()) != null)
+        {
+            result.Add(line);
+        }
+        return result;
     }
     public static int Read(this Stream stream)
     {
@@ -102,7 +108,12 @@ public static class StreamUtils
     }
     public static int Available(this Stream stream)
     {
-        throw new NotImplementedException();
+        return (int)stream.Length;
+    }
+    public static StreamWriter WithFlush(this StreamWriter stream)
+    {
+        stream.AutoFlush = true;
+        return stream;
     }
     public static long ReadLong(this DataInputStream stream)
     {

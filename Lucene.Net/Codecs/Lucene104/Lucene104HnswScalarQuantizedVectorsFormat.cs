@@ -156,7 +156,7 @@ public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
         return 1024;
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return "Lucene104HnswScalarQuantizedVectorsFormat(name=Lucene104HnswScalarQuantizedVectorsFormat, maxConn=" + maxConn + ", beamWidth=" + beamWidth + ", tinySegmentsThreshold=" + tinySegmentsThreshold + ", flatVectorFormat=" + flatVectorsFormat + ")";
     }

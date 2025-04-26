@@ -552,7 +552,7 @@ public sealed class FieldInfo
     {
         lock (this)
         {
-            return attributes[key];
+            return attributes.GetValueOrDefault(key);
         }
     }
 

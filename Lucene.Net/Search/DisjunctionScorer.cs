@@ -63,7 +63,7 @@ internal abstract class DisjunctionScorer : Scorer
         else
         {
             float matchCost = sumMatchCost / sumApproxCost;
-            twoPhase = new TwoPhase(approximation, matchCost, subScorers);
+            twoPhase = new TwoPhase(this, approximation, matchCost, subScorers);
         }
     }
 
@@ -93,8 +93,9 @@ internal abstract class DisjunctionScorer : Scorer
         internal DisiWrapper verifiedMatches;
         // priority queue of approximations on the current doc that have not been verified yet
         internal readonly PriorityQueue<DisiWrapper> unverifiedMatches;
-        internal TwoPhase(DocIdSetIterator approximation, float matchCost, IList<Scorer> subScorers) : base(approximation)
+        internal TwoPhase(DisjunctionScorer pclass, DocIdSetIterator approximation, float matchCost, IList<Scorer> subScorers) : base(approximation)
         {
+            this.pclass = pclass;
             this.matchCost = matchCost;
             unverifiedMatches = PriorityQueue.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing(((d) => d.matchCost)));
         }

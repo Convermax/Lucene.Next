@@ -61,7 +61,7 @@ internal sealed class PostingsUtil
         {
             for (int i = 0; i < num; i++)
             {
-                docBuffer[i] = (docBuffer[i] << 1) | (freqBuffer[i] == 1 ? 1 : 0);
+                docBuffer[i] = (docBuffer[i] << 1) | (freqBuffer[i] == 1 ? 1L : 0L);
             }
         }
 

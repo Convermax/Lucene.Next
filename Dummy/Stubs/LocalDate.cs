@@ -2,13 +2,20 @@
 namespace System;
 public class LocalDate
 {
-    public static LocalDate From()
+    private DateTime dateTime;
+
+    public LocalDate(DateTime dateTime)
     {
-        throw new NotImplementedException();
+        this.dateTime = dateTime;
+    }
+
+    public static LocalDate From(DateTime dt)
+    {
+        return new LocalDate(DateTime.SpecifyKind(dt, DateTimeKind.Local));
     }
 
     public LocalDateTime AtStartOfDay()
     {
-        throw new NotImplementedException();
+        return new LocalDateTime(dateTime.Date);
     }
 }

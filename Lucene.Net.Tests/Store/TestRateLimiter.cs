@@ -37,7 +37,7 @@ public sealed class TestRateLimiter : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             ExpectThrows<Util.ThreadInterruptedException>(typeof(Util.ThreadInterruptedException), (() =>
             {
@@ -79,7 +79,7 @@ public sealed class TestRateLimiter : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

@@ -117,7 +117,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
             this.reader = reader;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

@@ -38,7 +38,12 @@ public sealed class NumericUtils
     /// <remarks>@see#sortableLongToDouble</remarks>
     public static long DoubleToSortableLong(double value)
     {
-        return SortableDoubleBits(BitConverter.DoubleToInt64Bits(value));
+        return SortableDoubleBits(DoubleUtils.DoubleToInt64Bits(value));
+    }
+
+    private static long SortableDoubleBits(object value)
+    {
+        throw new NotImplementedException();
     }
 
     /// <summary>
@@ -78,7 +83,7 @@ public sealed class NumericUtils
     /// </summary>
     public static long SortableDoubleBits(long bits)
     {
-        return bits ^ (bits >> 63) & 0x7fffffffffffffffL;
+        return bits ^ ((bits >> 63) & 0x7fffffffffffffffL);
     }
 
     /// <summary>
@@ -86,7 +91,7 @@ public sealed class NumericUtils
     /// </summary>
     public static int SortableFloatBits(int bits)
     {
-        return bits ^ (bits >> 31) & 0x7fffffff;
+        return bits ^ ((bits >> 31) & 0x7fffffff);
     }
 
     /// <summary>
@@ -206,7 +211,7 @@ public sealed class NumericUtils
     {
         int x = (int)(BitUtil.VH_BE_INT.Get(encoded, offset));
         // Re-flip the sign bit to restore the original value:
-        return unchecked((int)(x ^ 0x80000000));
+        return unchecked((int)(x ^ unchecked((int)0x80000000)));
     }
 
     /// <summary>

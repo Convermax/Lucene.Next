@@ -133,7 +133,7 @@ internal sealed class ApproximatePriorityQueue<T>
         return usedSlots == 0 && slots.Count == (sizeof(long) * 8);
     }
 
-    internal bool Remove(object o)
+    internal bool Remove(T o)
     {
         if (o == null)
         {

@@ -118,9 +118,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFailure : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("createOutput"))
+            if (doFail && CallStackContainsAnyOf("CreateOutput"))
             {
                 throw new FakeIOException();
             }
@@ -152,9 +152,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFailure1 : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("close"))
+            if (doFail && CallStackContainsAnyOf("Dispose"))
             {
                 throw new FakeIOException();
             }
@@ -187,9 +187,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFailure2 : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("openInput"))
+            if (doFail && CallStackContainsAnyOf("OpenInput"))
             {
                 throw new FakeIOException();
             }
@@ -222,9 +222,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFailure3 : Failure
     {
-        public void Eval(MockDirectoryWrapper dir)
+        public override void Eval(MockDirectoryWrapper dir)
         {
-            if (doFail && CallStackContainsAnyOf("close"))
+            if (doFail && CallStackContainsAnyOf("Dispose"))
             {
                 throw new FakeIOException();
             }

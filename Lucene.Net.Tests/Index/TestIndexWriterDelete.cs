@@ -351,7 +351,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             int id = offset * 1000;
             int value = 100;
@@ -1331,7 +1331,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.Dispose();
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        checker.SetInfoStream(new System.IO.StreamWriter(bos, Encoding.UTF8), false);
+        checker.SetInfoStream(new System.IO.StreamWriter(bos, Encoding.UTF8).WithFlush(), false);
         CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
         AssertTrue(indexStatus.clean);
         checker.Dispose();

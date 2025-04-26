@@ -205,7 +205,7 @@ public sealed class SegmentReader : CodecReader
         {
             // updates always outside of CFS
             FieldInfosFormat fisFormat = si.info.GetCodec().FieldInfosFormat();
-            string segmentSuffix = Convert.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
+            string segmentSuffix = LongUtils.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
             return fisFormat.Read(si.info.dir, si.info, segmentSuffix, IOContext.READONCE);
         }
     }

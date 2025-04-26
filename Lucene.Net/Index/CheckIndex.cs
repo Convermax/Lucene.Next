@@ -168,7 +168,7 @@ public sealed class CheckIndex : IDisposable
             /// Map that includes certain debugging details that IndexWriter records into each segment it
             /// creates
             /// </summary>
-            public Dictionary<string, string> diagnostics;
+            public IDictionary<string, string> diagnostics;
             /// <summary>
             /// Status for testing of livedocs
             /// </summary>
@@ -801,11 +801,11 @@ public sealed class CheckIndex : IDisposable
             int delCount = 0;
             foreach (SegmentCommitInfo info in lastCommit)
             {
-                maxDoc += info.info.MaxDoc();
+                maxDoc += info.info.MaxDoc() + info.GetDelCount();
                 delCount += info.GetDelCount();
             }
 
-            infoStream.Printf(Locale.ROOT, "%.2f%% total deletions; %d documents; %d deletions%n", 100. * delCount / maxDoc, maxDoc, delCount);
+            infoStream.Printf(Locale.ROOT, "%.2f%% total deletions; %d documents; %d deletions%n", maxDoc == 0 ? 0 : 100. * delCount / maxDoc, maxDoc, delCount);
         }
 
         // find the oldest and newest segment versions
@@ -1095,7 +1095,7 @@ public sealed class CheckIndex : IDisposable
                 Msg(infoStream, "    size (MB)=" + nf.Format(segInfoStat.sizeMB));
             }
 
-            Dictionary<string, string> diagnostics = info.info.GetDiagnostics();
+            IDictionary<string, string> diagnostics = info.info.GetDiagnostics();
             segInfoStat.diagnostics = diagnostics;
             if (diagnostics.Count > 0)
             {
@@ -1250,6 +1250,7 @@ public sealed class CheckIndex : IDisposable
         {
             if (failFast)
             {
+                throw;
                 throw IOUtils.RethrowAlways(t);
             }
 
@@ -4172,6 +4173,7 @@ public sealed class CheckIndex : IDisposable
         {
             if (failFast)
             {
+                throw;
                 throw IOUtils.RethrowAlways(e);
             }
 

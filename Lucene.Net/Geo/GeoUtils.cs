@@ -105,7 +105,7 @@ public sealed class GeoUtils
 
         // this is a search through non-negative long space only
         long lo = 0;
-        long hi = BitConversion.DoubleToRawInt64Bits(double.MaxValue);
+        long hi = DoubleUtils.DoubleToRawInt64Bits(double.MaxValue);
         while (lo <= hi)
         {
             long mid = (lo + hi) >>> 1;
@@ -247,11 +247,11 @@ public sealed class GeoUtils
     public enum WindingOrder
     {
         // CW(-1)
-        CW,
-        // COLLINEAR(0)
-        COLLINEAR,
+        CW = -1,
+        // COLINEAR(0)
+        COLINEAR = 0,
         // CCW(1)
-        CCW
+        CCW = 1
     // --------------------
     // TODO enum body members
     // private final int sign;

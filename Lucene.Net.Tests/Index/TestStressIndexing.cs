@@ -39,7 +39,7 @@ public class TestStressIndexing : LuceneTestCase
             this.allThreads = threads;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             int iterations = 0;
             try

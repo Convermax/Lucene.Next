@@ -314,7 +314,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
         public override Terms Terms(string field)
         {
-            FieldsProducer fieldsProducer = fields[field];
+            FieldsProducer? fieldsProducer = fields.GetOrDefault(field, null);
             return fieldsProducer == null ? null : fieldsProducer.Terms(field);
         }
 

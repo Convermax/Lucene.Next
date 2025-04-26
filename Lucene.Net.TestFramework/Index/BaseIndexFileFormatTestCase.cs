@@ -67,7 +67,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             this.root = root;
         }
 
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             for (Type clazz = o.GetType(); clazz != null; clazz = clazz.GetSuperclass())
             {
@@ -845,7 +845,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         /// <summary>
         /// Get information about which bytes have been read.
         /// </summary>
-        public virtual Dictionary<string, FixedBitSet> GetReadBytes()
+        public virtual IDictionary<string, FixedBitSet> GetReadBytes()
         {
             return Map.CopyOf(readBytes);
         }
@@ -967,7 +967,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(readBytesWrapperDir);
         LeafReader leafReader = GetOnlyLeafReader(reader);
         leafReader.CheckIntegrity();
-        Dictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
+        IDictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
         HashSet<string> unreadFiles = new HashSet<string>(dir.GetFiles());
         DummySystem.@out.Println(DummyArrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());

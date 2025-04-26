@@ -58,7 +58,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
     /// <summary>
     /// Remove an entry from the queue.
     /// </summary>
-    internal bool Remove(object o)
+    internal bool Remove(T o)
     {
         return queue.Remove(o);
     }

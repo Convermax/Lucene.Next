@@ -128,9 +128,9 @@ public class TestMathUtil : LuceneTestCase
         // acosh(NaN) == NaN
         AssertTrue(Double.IsNaN(MathUtil.Acosh(double.NaN)));
         // acosh(1) == +0
-        AssertEquals(0, BitConverter.DoubleToInt64Bits(MathUtil.Acosh(1D)));
+        AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Acosh(1D)));
         // acosh(POSITIVE_INFINITY) == POSITIVE_INFINITY
-        AssertEquals(BitConverter.DoubleToInt64Bits(double.PositiveInfinity), BitConverter.DoubleToInt64Bits(MathUtil.Acosh(double.PositiveInfinity)));
+        AssertEquals(DoubleUtils.DoubleToInt64Bits(double.PositiveInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Acosh(double.PositiveInfinity)));
         // acosh(x) : x < 1 == NaN
         // x < 1
         AssertTrue(double.IsNaN(MathUtil.Acosh(0.9D)));
@@ -157,11 +157,11 @@ public class TestMathUtil : LuceneTestCase
         // asinh(NaN) == NaN
         AssertTrue(Double.IsNaN(MathUtil.Asinh(double.NaN)));
         // asinh(+0) == +0
-        AssertEquals(0, BitConverter.DoubleToInt64Bits(MathUtil.Asinh(0D)));
+        AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(0D)));
         // asinh(-0) == -0
-        AssertEquals(BitConverter.DoubleToInt64Bits(-0D), BitConverter.DoubleToInt64Bits(MathUtil.Asinh(-0D)));
+        AssertEquals(DoubleUtils.DoubleToInt64Bits(-0D), DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(-0D)));
         // asinh(POSITIVE_INFINITY) == POSITIVE_INFINITY
-        AssertEquals(BitConverter.DoubleToInt64Bits(double.PositiveInfinity), BitConverter.DoubleToInt64Bits(MathUtil.Asinh(double.PositiveInfinity)));
+        AssertEquals(DoubleUtils.DoubleToInt64Bits(double.PositiveInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(double.PositiveInfinity)));
         // asinh(NEGATIVE_INFINITY) == NEGATIVE_INFINITY
         AssertEquals(BitConverter.DoubleToInt64Bits(double.NegativeInfinity), BitConverter.DoubleToInt64Bits(MathUtil.Asinh(double.NegativeInfinity)));
         double epsilon = 0.000001;
@@ -179,13 +179,13 @@ public class TestMathUtil : LuceneTestCase
         // atanh(NaN) == NaN
         AssertTrue(Double.IsNaN(MathUtil.Atanh(double.NaN)));
         // atanh(+0) == +0
-        AssertEquals(0, BitConverter.DoubleToInt64Bits(MathUtil.Atanh(0D)));
+        AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(0D)));
         // atanh(-0) == -0
-        AssertEquals(BitConverter.DoubleToInt64Bits(-0D), BitConverter.DoubleToInt64Bits(MathUtil.Atanh(-0D)));
+        AssertEquals(DoubleUtils.DoubleToInt64Bits(-0D), DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(-0D)));
         // atanh(1) == POSITIVE_INFINITY
-        AssertEquals(BitConverter.DoubleToInt64Bits(double.PositiveInfinity), BitConverter.DoubleToInt64Bits(MathUtil.Atanh(1D)));
+        AssertEquals(DoubleUtils.DoubleToInt64Bits(double.PositiveInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(1D)));
         // atanh(-1) == NEGATIVE_INFINITY
-        AssertEquals(BitConverter.DoubleToInt64Bits(double.NegativeInfinity), BitConverter.DoubleToInt64Bits(MathUtil.Atanh(-1D)));
+        AssertEquals(DoubleUtils.DoubleToInt64Bits(double.NegativeInfinity), DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(-1D)));
         // atanh(x) : Math.abs(x) > 1 == NaN
         // x > 1
         AssertTrue(double.IsNaN(MathUtil.Atanh(1.1D)));

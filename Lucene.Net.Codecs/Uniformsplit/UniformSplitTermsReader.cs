@@ -165,7 +165,7 @@ public class UniformSplitTermsReader : FieldsProducer
 
     public override Terms Terms(string field)
     {
-        return fieldToTermsMap[field];
+        return fieldToTermsMap.GetValueOrDefault(field);
     }
 
     public override int Size()

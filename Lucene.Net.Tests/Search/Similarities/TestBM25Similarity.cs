@@ -110,7 +110,7 @@ public class TestBM25Similarity : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                k1 = float.MinValue;
+                k1 = float.Epsilon;
                 break;
             case 2:
                 // maximum value
@@ -134,7 +134,7 @@ public class TestBM25Similarity : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                b = float.MinValue;
+                b = float.Epsilon;
                 break;
             case 2:
                 // maximum value

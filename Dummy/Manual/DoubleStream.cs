@@ -8,9 +8,16 @@ namespace System;
 
 public class DoubleStream
 {
+    private IEnumerable<double> enumerable;
+
+    public DoubleStream(IEnumerable<double> enumerable)
+    {
+        this.enumerable = enumerable;
+    }
+
     public double[] ToArray()
     {
-        throw new NotImplementedException();
+        return enumerable.ToArray();
     }
     public double Sum()
     {

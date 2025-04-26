@@ -8,9 +8,13 @@ namespace System;
 
 public class StrictMath
 {
-    public static int Abs(float v)
+    public static float Abs(float v)
     {
-        throw new NotImplementedException();
+        if (float.IsNaN(v))
+            return float.NaN;
+        if (float.IsInfinity(v))
+            return float.PositiveInfinity;
+        return float.Abs(v);
     }
     public static int Abs(double v)
     {
@@ -36,9 +40,15 @@ public class StrictMath
     {
         throw new NotImplementedException();
     }
-    public static double Max(double aX, double bX)
+    public static double Max(double aY, double bY)
     {
-        throw new NotImplementedException();
+        if (double.IsNaN(aY) || double.IsNaN(bY))
+            return double.NaN;
+        if (double.NegativeZero == aY && bY == 0)
+            return 0;
+        if (double.NegativeZero == bY && aY == 0)
+            return 0;
+        return Math.Max(aY, bY);
     }
 
     public static int Min(int aY, int bY)
@@ -47,13 +57,25 @@ public class StrictMath
     }
     public static float Min(float aY, float bY)
     {
-        throw new NotImplementedException();
+        if (float.IsNaN(aY) || float.IsNaN(bY))
+            return float.NaN;
+        if (float.NegativeZero == aY && bY == 0)
+            return float.NegativeZero;
+        if (float.NegativeZero == bY && aY == 0)
+            return float.NegativeZero;
+        return Math.Min(aY, bY);
     }
 
 
     public static double Min(double aY, double bY)
     {
-        throw new NotImplementedException();
+        if (double.IsNaN(aY) || double.IsNaN(bY))
+            return double.NaN;
+        if (double.NegativeZero == aY && bY == 0)
+            return double.NegativeZero;
+        if (double.NegativeZero == bY && aY == 0)
+            return double.NegativeZero;
+        return Math.Min(aY, bY);
     }
 
     public static double Sin(double angle)

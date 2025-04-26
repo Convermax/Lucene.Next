@@ -24,8 +24,8 @@ using System.Reflection;
 namespace Lucene.Analysis;
 public sealed class AnalysisSPILoader<S>
 {
-    private volatile Dictionary<string, Type> services = Collections.EmptyMap<string, Type>();
-    private volatile HashSet<string> originalNames = Collections.EmptySet<string>();
+    private volatile IDictionary<string, Type> services = Collections.EmptyMap<string, Type>();
+    private volatile ISet<string> originalNames = Collections.EmptySet<string>();
     private readonly Type clazz;
     private static readonly Regex SERVICE_NAME_PATTERN = new Regex("^[a-zA-Z][a-zA-Z0-9_]+$", RegexOptions.Compiled);
     public AnalysisSPILoader(Type clazz) : this(clazz, null)
@@ -152,7 +152,7 @@ public sealed class AnalysisSPILoader<S>
         }
     }
 
-    public HashSet<string> AvailableServices()
+    public ISet<string> AvailableServices()
     {
         return originalNames;
     }

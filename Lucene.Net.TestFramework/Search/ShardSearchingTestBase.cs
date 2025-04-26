@@ -189,11 +189,12 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             // Version for the node searchers we search:
             public readonly long[] nodeVersions;
             public readonly int myNodeID;
-            public ShardIndexSearcher(long[] nodeVersions, IndexReader localReader, int nodeID) : base(localReader)
+            public ShardIndexSearcher(NodeState pclass, long[] nodeVersions, IndexReader localReader, int nodeID) : base(localReader)
             {
+                this.pclass = pclass;
                 this.nodeVersions = nodeVersions;
                 myNodeID = nodeID;
-                if (!(myNodeID == this.myNodeID))
+                if (!(myNodeID == this.pclass.myNodeID))
                     Debug.Fail("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
             }
 
@@ -467,8 +468,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
 
         private volatile ShardIndexSearcher currentShardSearcher;
-        public NodeState(Random random, int nodeID, int numNodes)
+        public NodeState(ShardSearchingTestBase pclass, Random random, int nodeID, int numNodes)
         {
+            this.pclass = pclass;
             myNodeID = nodeID;
             dir = NewFSDirectory(CreateTempDir("ShardSearchingTestBase"));
             // TODO: set warmer
@@ -494,7 +496,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             if (!(currentShardSearcher == null))
                 Debug.Fail("currentShardSearcher==null");
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
-            currentShardSearcher = new ShardIndexSearcher((long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
+            currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
 
         public void UpdateNodeVersion(int nodeID, long version)
@@ -505,7 +507,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 currentShardSearcher.GetIndexReader().DecRef();
             }
 
-            currentShardSearcher = new ShardIndexSearcher((long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
+            currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
 
         // Get the current (fresh) searcher for this node
@@ -540,7 +542,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 throw new SearcherExpiredException("nodeID=" + myNodeID + " version=" + nodeVersions[myNodeID]);
             }
 
-            return new ShardIndexSearcher(nodeVersions, s.GetIndexReader(), myNodeID);
+            return new ShardIndexSearcher(this, nodeVersions, s.GetIndexReader(), myNodeID);
         }
 
         // Reopen local reader
@@ -587,7 +589,11 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     // concurrency
     private sealed class ChangeIndices : ThreadWrapper
     {
-        public void Run()
+        public ChangeIndices(ShardSearchingTestBase pclass)
+        {
+            this.pclass = pclass;
+        }
+        public override void Run()
         {
             try
             {
@@ -647,7 +653,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         nodes = new NodeState[numNodes];
         for (int nodeID = 0; nodeID < numNodes; nodeID++)
         {
-            nodes[nodeID] = new NodeState(Random(), nodeID, numNodes);
+            nodes[nodeID] = new NodeState(this, Random(), nodeID, numNodes);
         }
 
         long[] nodeVersions = new long[nodes.Length];
@@ -681,7 +687,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             }
         }
 
-        changeIndicesThread = new ChangeIndices();
+        changeIndicesThread = new ChangeIndices(this);
         changeIndicesThread.Start();
     }
 

@@ -224,7 +224,7 @@ public class TestRollingUpdates : LuceneTestCase
             this.num = num;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

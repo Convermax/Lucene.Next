@@ -49,7 +49,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             AssertEquals(Integer.ValueOf(10), pq.Poll(((_) => true)));
             AssertEquals(Integer.ValueOf(7), pq.Poll(((_) => true)));
@@ -84,7 +84,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             int queueIndex = -1;
             for (int i = 0; i < pq.queues.Length; ++i)

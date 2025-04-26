@@ -30,9 +30,9 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Lucene90;
 public class TestLucene90PointsFormat : BasePointsFormatTestCase
 {
-    private readonly Codec codec;
-    private readonly int maxPointsInLeafNode;
-    public TestLucene90PointsFormat()
+    private Codec codec;
+    private int maxPointsInLeafNode;
+    public override void SetUp()
     {
         // standard issue
         Codec defaultCodec = TestUtil.GetDefaultCodec();
@@ -47,7 +47,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             }
 
             // sneaky impersonation!
-            codec = new AnonymousFilterCodec(defaultCodec.GetName(), defaultCodec, maxMBSortInHeap);
+            codec = new AnonymousFilterCodec(this, defaultCodec.GetName(), defaultCodec, maxMBSortInHeap);
         }
         else
         {
@@ -84,8 +84,9 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
     {
         private readonly double maxMBSortInHeap;
         private readonly TestLucene90PointsFormat pclass;
-        public AnonymousFilterCodec(string name, Codec @delegate, double maxMBSortInHeap) : base(name, @delegate)
+        public AnonymousFilterCodec(TestLucene90PointsFormat pclass, string name, Codec @delegate, double maxMBSortInHeap) : base(name, @delegate)
         {
+            this.pclass = pclass;
             this.maxMBSortInHeap = maxMBSortInHeap;
         }
 

@@ -44,7 +44,7 @@ internal sealed class WANDScorer : Scorer
         }
         else if (f == 0)
         {
-            return ScalingFactor(float.MinValue) + 1;
+            return ScalingFactor(float.Epsilon) + 1;
         }
         else if (float.IsInfinity(f))
         {

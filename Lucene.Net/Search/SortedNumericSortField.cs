@@ -253,16 +253,16 @@ public class SortedNumericSortField : SortField
         switch (type)
         {
             case SortField.Type.INT:
-                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.FLOAT:
-                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.LONG:
-                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.DOUBLE:
-                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.CUSTOM:
             case SortField.Type.DOC:
@@ -292,7 +292,7 @@ public class SortedNumericSortField : SortField
 
         private readonly object context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, NumericComparator<int> aclass) : base(context, aclass)
+        public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, IntComparator aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;
@@ -303,7 +303,7 @@ public class SortedNumericSortField : SortField
     {
         private readonly SortedNumericSortField pclass;
 
-        public AnonymousIntComparator(int numHits, string field, int missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
+        public AnonymousIntComparator(int numHits, string field, int? missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
         {
             this.pclass = pclass;
         }
@@ -358,7 +358,7 @@ public class SortedNumericSortField : SortField
     {
         private readonly SortedNumericSortField pclass;
 
-        public AnonymousLongComparator(int numHits, string field, long missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
+        public AnonymousLongComparator(int numHits, string field, long? missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
         {
             this.pclass = pclass;
         }
@@ -389,7 +389,7 @@ public class SortedNumericSortField : SortField
     {
         private readonly SortedNumericSortField pclass;
 
-        public AnonymousDoubleComparator(int numHits, string field, double missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
+        public AnonymousDoubleComparator(int numHits, string field, double? missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
         {
             this.pclass = pclass;
         }
@@ -410,13 +410,13 @@ public class SortedNumericSortField : SortField
         switch (type)
         {
             case SortField.Type.INT:
-                return new IndexSorter.IntSorter(Provider.NAME, (int)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.IntSorter(Provider.NAME, (int?)(missingValue), reverse, this.GetValue);
             case SortField.Type.LONG:
-                return new IndexSorter.LongSorter(Provider.NAME, (long)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.LongSorter(Provider.NAME, (long?)(missingValue), reverse, this.GetValue);
             case SortField.Type.DOUBLE:
-                return new IndexSorter.DoubleSorter(Provider.NAME, (double)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.DoubleSorter(Provider.NAME, (double?)(missingValue), reverse, this.GetValue);
             case SortField.Type.FLOAT:
-                return new IndexSorter.FloatSorter(Provider.NAME, (float)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.FloatSorter(Provider.NAME, (float?)(missingValue), reverse, this.GetValue);
             case SortField.Type.CUSTOM:
             case SortField.Type.DOC:
             case SortField.Type.REWRITEABLE:

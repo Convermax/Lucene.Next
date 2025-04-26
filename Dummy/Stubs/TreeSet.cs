@@ -2,27 +2,16 @@
 namespace System;
 public class TreeSet<T1>: SortedSet<T1>
 {
-    private IComparer<T1> comparator;
-    private TreeSet<T1> otherFreqNormPairs;
-    private ICollection<T1> collection;
-
     public TreeSet()
     {
     }
 
     public TreeSet(IComparer<T1> comparator): base(comparator)
     {
-        this.comparator = comparator;
     }
 
-    public TreeSet(TreeSet<T1> otherFreqNormPairs)
+    public TreeSet(IEnumerable<T1> collection)
     {
-        this.otherFreqNormPairs = otherFreqNormPairs;
-    }
-
-    public TreeSet(ICollection<T1> collection)
-    {
-        this.collection = collection;
         foreach(var item in collection)
         {
             Add(item);
@@ -36,12 +25,26 @@ public class TreeSet<T1>: SortedSet<T1>
 
     public T1 Ceiling(T1 newEntry)
     {
-        throw new NotImplementedException();
+        var res = this.SkipWhile(v => this.Comparer.Compare(v, newEntry) < 0).FirstOrDefault();
+        return res;
     }
 
-    public SortedSet<T1> HeadSet(T1 newEntry, bool v)
+    public IReadOnlySet<T1> HeadSet(T1 newEntry, bool inclusive)
     {
-        throw new NotImplementedException();
+        var res = new SortedSet<T1>(this.TakeWhile(v =>
+        {
+
+            var result = this.Comparer.Compare(v, newEntry);
+            if (inclusive)
+            {
+                return result <= 0;
+            }
+            else
+            {
+                return result < 0;
+            }
+        }));
+        return res;
     }
 
     public bool IsEmpty()

@@ -66,7 +66,7 @@ public static class TypeUtils
     }
     public static Stream GetResourceAsStream(this Type type, string res)
     {
-        throw new NotImplementedException();
+        return type.Assembly.GetManifestResourceStream(res);
     }
     public static Type GetSuperclass(this Type type)
     {

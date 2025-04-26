@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 namespace System;
 
-public abstract class Java2CSAdapterIterator<T> : IEnumerator<T>
+public abstract class Java2CSAdapterIterator<T> : IPeekableEnumerator<T>, IEnumerator<T>
 {
     public T Current { get; internal set; }
 

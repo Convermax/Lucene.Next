@@ -24,12 +24,12 @@ namespace Lucene.Document;
 public class DocumentStoredFieldVisitor : StoredFieldVisitor
 {
     private readonly Lucene.Document.Document doc = new Lucene.Document.Document();
-    private readonly HashSet<string> fieldsToAdd;
+    private readonly ISet<string> fieldsToAdd;
     /// <summary>
     /// Load only fields named in the provided <code>Set&lt;String&gt;</code>.
     /// </summary>
     /// <param name = "fieldsToAdd">Set of fields to load, or <code>null</code> (all fields).</param>
-    public DocumentStoredFieldVisitor(HashSet<string> fieldsToAdd)
+    public DocumentStoredFieldVisitor(ISet<string> fieldsToAdd)
     {
         this.fieldsToAdd = fieldsToAdd;
     }

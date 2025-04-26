@@ -85,7 +85,7 @@ internal class SimpleTextUtil
         // Pad with zeros so different checksum values use the
         // same number of bytes
         // (BaseIndexFileFormatTestCase.testMergeStability cares):
-        string checksum = String.Format(Locale.ROOT, "%020d", @out.GetChecksum());
+        string checksum = String.Format(Locale.ROOT, "{0:D20}", @out.GetChecksum());
         Write(@out, CHECKSUM);
         Write(@out, checksum, scratch);
         WriteNewline(@out);
@@ -94,7 +94,7 @@ internal class SimpleTextUtil
     public static void CheckFooter(Lucene.Store.ChecksumIndexInput input)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
-        string expectedChecksum = String.Format(Locale.ROOT, "%020d", input.GetChecksum());
+        string expectedChecksum = String.Format(Locale.ROOT, "{0:D20}", input.GetChecksum());
         ReadLine(input, scratch);
         if (StringHelper.StartsWith(scratch.Get(), CHECKSUM) == false)
         {

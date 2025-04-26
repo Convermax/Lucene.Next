@@ -53,7 +53,7 @@ public sealed class SegmentInfo
     /// </summary>
     private readonly byte[] id;
     private Codec codec;
-    private Dictionary<string, string> diagnostics;
+    private IDictionary<string, string> diagnostics;
     private IDictionary<string, string> attributes;
     private readonly Sort indexSort;
     // Tracks the Lucene version this segment was created with, since 3.1. Null
@@ -91,7 +91,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Returns diagnostics saved into the segment when it was written. The map is immutable.
     /// </summary>
-    public Dictionary<string, string> GetDiagnostics()
+    public IDictionary<string, string> GetDiagnostics()
     {
         return diagnostics;
     }

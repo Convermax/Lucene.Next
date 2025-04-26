@@ -2,47 +2,82 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using Xunit;
+using Xunit.v3;
 
 namespace System;
-public class ThreadWrapper:IComparable<Thread>
+public class ThreadWrapper:IComparable<Thread>, IDisposable
 {
     private Action? action;
     private Thread thread;
     static ConditionalWeakTable<Thread, ThreadWrapper> threads = new ConditionalWeakTable<Thread, ThreadWrapper>();
+    private Exception catched;
+    private bool finished;
+    private Task WaitTask;
 
     public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
     {
         this.action = () => r();
-        this.thread = new Thread(Run, stackSize);
+        this.thread = new Thread(RunWrapper, stackSize);
         this.thread.Name = name;
         threads.Add(this.thread, this);
+        Abort();
     }
     public ThreadWrapper()
     {
-        this.thread = new Thread(Run);
+        if (this.GetType().GetMethod("Run") == typeof(ThreadWrapper).GetMethod("Run"))
+            Assert.Fail();
+        this.thread = new Thread(RunWrapper);
         threads.Add(this.thread, this);
+        Abort();
     }
     public ThreadWrapper(string name)
     {
-        this.thread = new Thread(Run);
+        this.thread = new Thread(RunWrapper);
         this.thread.Name = name;
         threads.Add(this.thread, this);
+        Abort();
     }
 
     public ThreadWrapper(Runnable r)
     {
         this.action = () => r();
-        this.thread = new Thread(Run);
+        this.thread = new Thread(RunWrapper);
         threads.Add(this.thread, this);
+        Abort();
     }
+
+    private void Abort()
+    {
+        WaitTask = Task.Delay(5000).ContinueWith((arg) => { if (!finished) thread.Interrupt(); });
+    }
+
     public ThreadWrapper(Runnable r, string name): this(r)
     {
         this.thread.Name = name;
     }
     public virtual void Run()
     {
-        if(this.action is not null)
-        this.action();
+        if (this.action is not null)
+            this.action();
+        else
+            throw new NotImplementedException();
+    }
+
+    public void RunWrapper()
+    {
+        try
+        {
+            Run();
+        }
+        catch (Exception ex) when(!System.Diagnostics.Debugger.IsAttached)
+        {
+            this.catched = ex;
+        }
+        finally
+        {
+            finished = true;
+        }
     }
     public void Interrupt()
     {
@@ -68,10 +103,14 @@ public class ThreadWrapper:IComparable<Thread>
     public void Start()
     {
         thread.Start();
+
     }
+    static int i = 0;
     public void Join()
     {
         thread.Join();
+        if (this.catched is not null)
+            throw new Exception(catched.Message, catched);
     }
     public void Join(int v)
     {
@@ -114,7 +153,7 @@ public class ThreadWrapper:IComparable<Thread>
             return true;
         if (l is null || r is null)
             return false;
-        throw new NotImplementedException();
+        return l.thread.ManagedThreadId == r.ManagedThreadId;
     }
     public static bool operator !=(ThreadWrapper l, Thread r)
     {
@@ -145,6 +184,11 @@ public class ThreadWrapper:IComparable<Thread>
         if (threads.TryGetValue(b, out var val))
             return val;
         return new ThreadWrapper(b);
+    }
+
+    public void Dispose()
+    {
+        WaitTask.Dispose();
     }
 
     private ThreadWrapper(Thread th)

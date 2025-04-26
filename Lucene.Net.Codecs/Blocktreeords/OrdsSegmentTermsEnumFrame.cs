@@ -728,6 +728,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             }
         }
 
+        breakNextTerm:
         // It is possible (and OK) that terms index pointed us
         // at this block, but, we scanned the entire block and
         // did not find the term to position to.  This happens

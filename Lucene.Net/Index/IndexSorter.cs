@@ -432,7 +432,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue.Value : 0F);
+            long missingValueBits = DoubleUtils.DoubleToInt64Bits(missingValue != null ? missingValue.Value : 0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);

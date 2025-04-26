@@ -135,7 +135,7 @@ internal sealed class LongDistanceFeatureQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new DistanceScorer(context.Reader().MaxDoc(), leadCost, boost, pointValues, docValues);
+            return new DistanceScorer(pclass, context.Reader().MaxDoc(), leadCost, boost, pointValues, docValues);
         }
 
         public override long Cost()
@@ -148,13 +148,15 @@ internal sealed class LongDistanceFeatureQuery : Query
         private readonly NumericDocValues docValues;
         private readonly float boost;
 
-        public AnonymousScorerSupplier(LeafReaderContext context, PointValues pointValues, NumericDocValues docValues, float boost)
+        public AnonymousScorerSupplier(LongDistanceFeatureQuery pclass, LeafReaderContext context, PointValues pointValues, NumericDocValues docValues, float boost)
         {
+            this.pclass = pclass;
             this.context = context;
             this.pointValues = pointValues;
             this.docValues = docValues;
             this.boost = boost;
         }
+        private readonly LongDistanceFeatureQuery pclass;
     }
 
     private sealed class AnonymousWeight : Weight
@@ -240,7 +242,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
             SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
             NumericDocValues docValues = SelectValues(multiDocValues);
-            return new AnonymousScorerSupplier(context, pointValues, docValues, boost);
+            return new AnonymousScorerSupplier(pclass, context, pointValues, docValues, boost);
         }
 
         private readonly Lucene.Search.Query query;

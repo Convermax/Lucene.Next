@@ -1,9 +1,30 @@
 
+using System.Globalization;
+
 namespace System;
 public class DateTimeFormatter
 {
-    public T Parse<T>(string s, T value)
+    private IFormatProvider? rOOT;
+    private bool strict;
+    private bool caseInsensitive;
+    private readonly string format;
+
+    public DateTimeFormatter(IFormatProvider? rOOT, bool strict, bool caseInsensitive, string format)
     {
-        throw new NotImplementedException();
+        this.rOOT = rOOT;
+        this.strict = strict;
+        this.caseInsensitive = caseInsensitive;
+        this.format = format.Replace("u", "y").Replace("S", "F").Replace("[", string.Empty).Replace("]", string.Empty);
+    }
+
+    public T Parse<T>(string s, Func<DateTime, T> value)
+    {
+        if(!strict)
+            throw new NotImplementedException();
+        if (!caseInsensitive)
+            throw new NotImplementedException();
+        var style = DateTimeStyles.AssumeLocal;
+        var date = DateTime.ParseExact(s, format, rOOT, style);
+        return value(date);
     }
 }

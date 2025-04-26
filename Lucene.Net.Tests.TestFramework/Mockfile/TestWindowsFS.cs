@@ -122,7 +122,7 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

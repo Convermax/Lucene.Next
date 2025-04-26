@@ -208,13 +208,14 @@ public class TestTermVectors : LuceneTestCase
 
         public virtual TokenStream NewTokenStream()
         {
-            return new OptionalNullPayloadTokenStream(TestUtil.NextInt(Random(), 1, 5), terms, termBytes);
+            return new OptionalNullPayloadTokenStream(this, TestUtil.NextInt(Random(), 1, 5), terms, termBytes);
         }
 
         private class OptionalNullPayloadTokenStream : BaseTermVectorsFormatTestCase.RandomTokenStream
         {
-            public OptionalNullPayloadTokenStream(int len, string[] sampleTerms, BytesRef[] sampleTermBytes) : base(len, sampleTerms, sampleTermBytes)
+            public OptionalNullPayloadTokenStream(TokenStreamGenerator pclass, int len, string[] sampleTerms, BytesRef[] sampleTermBytes) : base(len, sampleTerms, sampleTermBytes)
             {
+                this.pclass = pclass;
             }
 
             protected override BytesRef RandomPayload()

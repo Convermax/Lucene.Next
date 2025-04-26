@@ -444,7 +444,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             this.task.Stop();
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

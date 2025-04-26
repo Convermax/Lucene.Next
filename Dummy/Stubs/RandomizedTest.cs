@@ -1,4 +1,6 @@
 
+using J2N.Text;
+using System.Text;
 using Xunit;
 
 namespace System;
@@ -33,10 +35,18 @@ public class RandomizedTest:DummyAssert
     {
         return new Random();
     }
-
+    private static char[] JavaAsciiLetter =
+      [.. ("abcdefghijklmnopqrstuvwxyz" +
+       "ABCDEFGHIJKLMNOPQRSTUVWXYZ")];
     public static string RandomAsciiLettersOfLength(int v)
     {
-        throw new NotImplementedException();
+        var random = GetRandom();
+        var sb = new StringBuilder(v);
+        for(var i = 0; i< v; i++)
+        {
+            sb.Append(JavaAsciiLetter[random.NextInt(0, JavaAsciiLetter.Length)]);
+        }
+        return sb.ToString();
     }
 
     public static T RandomFrom<T>(T[] value)
@@ -57,14 +67,14 @@ public class RandomizedTest:DummyAssert
         throw new NotImplementedException();
     }
 
-    public static int RandomLong()
+    public static long RandomLong()
     {
-        throw new NotImplementedException();
+        return RandomLongBetween(long.MinValue, long.MaxValue);
     }
 
     public static float RandomFloat()
     {
-        throw new NotImplementedException();
+        return GetRandom().NextFloat(float.MinValue, float.MaxValue);
     }
 
     public static double RandomDouble()
@@ -73,7 +83,7 @@ public class RandomizedTest:DummyAssert
     }
     public static int RandomInt()
     {
-        throw new NotImplementedException();
+        return RandomIntBetween(int.MinValue, int.MaxValue);
     }
 
     public static void Sleep(int v)

@@ -82,7 +82,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             int iters = AtLeast(100);
             for (int j = 0; j < iters; j++)
@@ -236,7 +236,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             this.exceptions = exceptions;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {
@@ -283,7 +283,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             this.exceptions = exceptions;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {
@@ -372,7 +372,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             ctrl.WaitIfStalled();
         }

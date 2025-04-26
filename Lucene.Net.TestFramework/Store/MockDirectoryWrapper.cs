@@ -991,7 +991,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
                     // RuntimeException instead of IOException because
                     // super() does not throw IOException currently:
-                    throw new Exception("MockDirectoryWrapper: cannot close: there are still " + openFiles.Count + " open files: " + openFiles, cause);
+                    throw new Exception("MockDirectoryWrapper: cannot close: there are still " + openFiles.Count + " open files: " + string.Join(",", openFiles.Keys), cause);
                 }
 
                 if (openLocks.Count > 0)

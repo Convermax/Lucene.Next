@@ -432,7 +432,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return null;
             }
 
-            return new ExitableFloatVectorValues(vectorValues);
+            return new ExitableFloatVectorValues(this, vectorValues);
         }
 
         public override ByteVectorValues GetByteVectorValues(string field)
@@ -443,7 +443,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return null;
             }
 
-            return new ExitableByteVectorValues(vectorValues);
+            return new ExitableByteVectorValues(this, vectorValues);
         }
 
         private class ExitableAcceptDocs : AcceptDocs
@@ -593,8 +593,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         private class ExitableFloatVectorValues : FloatVectorValues
         {
             private readonly FloatVectorValues vectorValues;
-            public ExitableFloatVectorValues(FloatVectorValues vectorValues)
+            public ExitableFloatVectorValues(ExitableFilterAtomicReader pclass, FloatVectorValues vectorValues)
             {
+                this.pclass = pclass;
                 this.vectorValues = vectorValues;
             }
 
@@ -639,8 +640,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         private class ExitableByteVectorValues : ByteVectorValues
         {
             private readonly ByteVectorValues vectorValues;
-            public ExitableByteVectorValues(ByteVectorValues vectorValues)
+            public ExitableByteVectorValues(ExitableFilterAtomicReader pclass, ByteVectorValues vectorValues)
             {
+                this.pclass = pclass;
                 this.vectorValues = vectorValues;
             }
 

@@ -102,7 +102,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// The field names involved in the index sort
     /// </summary>
-    protected HashSet<string> indexSortFields = Collections.EmptySet<string>();
+    protected ISet<string> indexSortFields = Collections.EmptySet<string>();
     /// <summary>
     /// parent document field
     /// </summary>
@@ -453,7 +453,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the field names involved in the index sort
     /// </summary>
-    public virtual HashSet<string> GetIndexSortFields()
+    public virtual ISet<string> GetIndexSortFields()
     {
         return indexSortFields;
     }

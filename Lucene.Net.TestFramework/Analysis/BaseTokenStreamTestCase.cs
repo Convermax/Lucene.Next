@@ -661,7 +661,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             this.latch = latch;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             bool success = false;
             try

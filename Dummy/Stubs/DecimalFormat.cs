@@ -1,10 +1,12 @@
 
 using System.Globalization;
+using System.Numerics;
 
 namespace System;
 public class DecimalFormat:NumberFormat
 {
     private string format;
+    private bool parseBigDecimal;
 
     public DecimalFormat(string v, object value)
     {
@@ -13,11 +15,11 @@ public class DecimalFormat:NumberFormat
 
     public string Format(float v)
     {
-        throw new NotImplementedException();
+        return v.ToString(format);
     }
     public string Format(int v)
     {
-        throw new NotImplementedException();
+        return v.ToString(format);
     }
     public string Format(long v)
     {
@@ -28,7 +30,14 @@ public class DecimalFormat:NumberFormat
 
     public string Format(DummyNumber delta)
     {
-        throw new NotImplementedException();
+        switch(delta.Value)
+        {
+            case long l:
+                return l.ToString(format);
+            case BigInteger bi:
+                return bi.ToString(format);
+        }
+        throw new NotImplementedException(delta.Value.GetType().Name);
     }
 
     public DummyNumber Parse(string v)
@@ -50,6 +59,6 @@ public class DecimalFormat:NumberFormat
 
     public void SetParseBigDecimal(bool v)
     {
-        throw new NotImplementedException();
+        this.parseBigDecimal = v;
     }
 }

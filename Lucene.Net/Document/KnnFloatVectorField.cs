@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public class KnnFloatVectorField : Lucene.Document.Field
 {
-    private static FieldType CreateType(float[] v, VectorSimilarityFunction similarityFunction)
+    private static FieldType CreateType(float[] v, VectorSimilarityFunction? similarityFunction)
     {
         if (v == null)
         {
@@ -49,7 +49,7 @@ public class KnnFloatVectorField : Lucene.Document.Field
         }
 
         FieldType type = new FieldType();
-        type.SetVectorAttributes(dimension, VectorEncoding.FLOAT32, similarityFunction);
+        type.SetVectorAttributes(dimension, VectorEncoding.FLOAT32, similarityFunction.Value);
         type.Freeze();
         return type;
     }
@@ -91,7 +91,7 @@ public class KnnFloatVectorField : Lucene.Document.Field
     /// <param name = "similarityFunction">a function defining vector proximity.</param>
     /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
     ///     dimension &gt; 1024.</exception>
-    public KnnFloatVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction) : base(name, CreateType(vector, similarityFunction))
+    public KnnFloatVectorField(string name, float[] vector, VectorSimilarityFunction? similarityFunction) : base(name, CreateType(vector, similarityFunction))
     {
         // null check done above
         fieldsData = VectorUtil.CheckFinite(vector);

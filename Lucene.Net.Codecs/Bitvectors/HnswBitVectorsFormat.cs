@@ -120,7 +120,7 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
         return 1024;
     }
 
-    public string ToString()
+    public override string ToString()
     {
         return "HnswBitVectorsFormat(name=HnswBitVectorsFormat, maxConn=" + maxConn + ", beamWidth=" + beamWidth + ", flatVectorFormat=" + flatVectorsFormat + ")";
     }

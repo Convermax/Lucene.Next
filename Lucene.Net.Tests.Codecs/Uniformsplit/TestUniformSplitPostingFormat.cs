@@ -26,10 +26,10 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Uniformsplit;
 public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
 {
-    protected readonly bool checkEncoding;
-    protected readonly Codec codec;
+    protected bool checkEncoding;
+    protected Codec codec;
     private bool shouldCheckDecoderWasCalled = true;
-    public TestUniformSplitPostingFormat()
+    public override void SetUp()
     {
         checkEncoding = Random().NextBoolean();
         codec = TestUtil.AlwaysPostingsFormat(GetPostingsFormat());

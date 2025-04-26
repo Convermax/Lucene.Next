@@ -159,8 +159,9 @@ public class TestTermVectorsReader : LuceneTestCase
         private readonly CharTermAttribute termAtt;
         private readonly PositionIncrementAttribute posIncrAtt;
         private readonly OffsetAttribute offsetAtt;
-        public MyTokenizer() : base()
+        public MyTokenizer(TestTermVectorsReader pclass) : base()
         {
+            this.pclass = pclass;
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
             offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
@@ -204,7 +205,13 @@ public class TestTermVectorsReader : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(new MyTokenizer());
+            return new TokenStreamComponents(new MyTokenizer(pclass));
+        }
+        private readonly TestTermVectorsReader pclass;
+
+        public MyAnalyzer(TestTermVectorsReader pclass)
+        {
+            this.pclass = pclass;
         }
     }
 

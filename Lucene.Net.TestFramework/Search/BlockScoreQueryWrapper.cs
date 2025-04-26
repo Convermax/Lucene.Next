@@ -252,12 +252,12 @@ public sealed class BlockScoreQueryWrapper : Query
             return inWeight.Explain(context, doc);
         }
 
-        private readonly Lucene.Search.Query query;
         private readonly Weight inWeight;
         private readonly BlockScoreQueryWrapper pclass;
-        public AnonymousWeight(Lucene.Search.Query query, Weight inWeight) : base(query)
+        public AnonymousWeight(BlockScoreQueryWrapper pclass,  Weight inWeight) : base(pclass)
         {
             this.inWeight = inWeight;
+            this.pclass = pclass;
         }
     }
 }

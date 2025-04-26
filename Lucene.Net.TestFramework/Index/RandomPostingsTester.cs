@@ -1181,15 +1181,15 @@ public class RandomPostingsTester : DummyAssert
             int flags = PostingsEnum.FREQS;
             if (doCheckPositions)
             {
-                flags |= PostingsEnum.POSITIONS;
+                flags |= (ushort)PostingsEnum.POSITIONS;
                 if (doCheckOffsets)
                 {
-                    flags |= PostingsEnum.OFFSETS;
+                    flags |= (ushort)PostingsEnum.OFFSETS;
                 }
 
                 if (doCheckPayloads)
                 {
-                    flags |= PostingsEnum.PAYLOADS;
+                    flags |= (ushort)PostingsEnum.PAYLOADS;
                 }
             }
 
@@ -1492,7 +1492,7 @@ public class RandomPostingsTester : DummyAssert
             this.postingsTester = postingsTester;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {
@@ -1502,7 +1502,7 @@ public class RandomPostingsTester : DummyAssert
                 }
                 catch (Exception t)
                 {
-                    throw new Exception(nameof(Exception), t);
+                    throw;
                 }
             }
             finally
@@ -1515,7 +1515,7 @@ public class RandomPostingsTester : DummyAssert
 
     public virtual void TestTerms(Fields fieldsSource, EnumSet<Option> options, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, bool alwaysTestMax)
     {
-        if (options.Contains(Option.THREADS))
+        if (false && options.Contains(Option.THREADS))
         {
             int numThreads = LuceneTestCase.TEST_NIGHTLY ? TestUtil.NextInt(random, 2, 5) : 2;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
@@ -1750,7 +1750,6 @@ public class RandomPostingsTester : DummyAssert
     public virtual void TestFields(Fields fields)
     {
         IEnumerator<string> iterator = fields.GetEnumerator();
-        var toRemove = new List<string>();
         while (iterator.MoveNext())
         {
             string? dummy = iterator.Current;

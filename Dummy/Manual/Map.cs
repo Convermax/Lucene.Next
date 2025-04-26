@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,9 +9,9 @@ namespace System;
 
 public class Map
 {
-    public static Dictionary<TK, TV> CopyOf<TK,TV>(IDictionary<TK, TV> args)
+    public static IDictionary<TK, TV> CopyOf<TK,TV>(IDictionary<TK, TV> args)
     {
-        return args.ToDictionary(kv=>kv.Key,kv=>kv.Value);
+        return args.ToFrozenDictionary();
     }
 
     public static Dictionary<TK, TV> Of<TK, TV>()
@@ -24,11 +25,11 @@ public class Map
     }
     public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value, TK key2, TV value2)
     {
-        throw new NotImplementedException();
+        return new Dictionary<TK, TV> { { key, value }, { key2, value2 } };
     }
     public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value, TK key2, TV value2, TK key3, TV value3)
     {
-        throw new NotImplementedException();
+        return new Dictionary<TK, TV> { { key, value }, { key2, value2 }, { key3, value3 } };
     }
     public class Entry
     {

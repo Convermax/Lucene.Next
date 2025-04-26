@@ -254,7 +254,7 @@ public class TestSTBlockReader : LuceneTestCase
 
         protected override BlockTermState ReadTermState()
         {
-            return termState = lines[lineIndexInBlock - 1].termStates[fieldMetadata.GetFieldInfo().name];
+            return termState = lines[lineIndexInBlock - 1].termStates.GetValueOrDefault(fieldMetadata.GetFieldInfo().name);
         }
 
         protected override int CompareToMiddleAndJump(BytesRef searchedTerm)

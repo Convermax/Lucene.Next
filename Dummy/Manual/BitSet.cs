@@ -190,8 +190,11 @@ public class BitSet: ICloneable
         return -1;
     }
 
-    public void Set(int v1, int v2, bool v3)
+    public void Set(int min, int max, bool v)
     {
-        throw new NotImplementedException();
+        for (var i = min; i < max; i++)
+        {
+            array[i] = v;
+        }
     }
 }

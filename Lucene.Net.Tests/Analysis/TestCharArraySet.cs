@@ -372,7 +372,7 @@ public class TestCharArraySet : LuceneTestCase
             stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
         }
 
-        HashSet<string> set = new HashSet<string>(DummyArrays.AsList(TEST_STOP_WORDS));
+        ISet<string> set = new HashSet<string>(DummyArrays.AsList(TEST_STOP_WORDS));
         CharArraySet copy = CharArraySet.Copy(set);
         AssertEquals(set.Count, copy.Count);
         AssertEquals(set.Count, copy.Count);

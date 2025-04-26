@@ -157,7 +157,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
         }
 
-        private HashSet<SegmentCommitInfo> mergingSegments = Collections.EmptySet<SegmentCommitInfo>();
+        private ISet<SegmentCommitInfo> mergingSegments = Collections.EmptySet<SegmentCommitInfo>();
         public MockMergeContext(ToIntFunction<SegmentCommitInfo> numDeletesFunc)
         {
             this.numDeletesFunc = numDeletesFunc;
@@ -183,7 +183,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             return mergingSegments;
         }
 
-        public void SetMergingSegments(HashSet<SegmentCommitInfo> mergingSegments)
+        public void SetMergingSegments(ISet<SegmentCommitInfo> mergingSegments)
         {
             this.mergingSegments = mergingSegments;
         }

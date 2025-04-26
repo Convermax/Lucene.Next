@@ -16,6 +16,18 @@ public class DummyArrays
     {
         return Enumerable.SequenceEqual(a, b);
     }
+    public static bool Equals<T>(T[][] a, T[][] b)
+    {
+        if (a.Length != b.Length)
+            return false;
+        for(var i = 0; i < a.Length; i++)
+        {
+            if (!Enumerable.SequenceEqual(a[i], b[i]))
+                return false;
+        }
+
+        return true;
+    }
     public static T[] AsArray<T>(params T[] args)
     {
         return args;
@@ -167,7 +179,7 @@ public class DummyArrays
 
     public static LongStream Stream(long[] parentSplits)
     {
-        throw new NotImplementedException();
+        return new LongStream(parentSplits);
     }
 
     public static Stream<T> Stream<T>(IEnumerable<T> parentSplits)
@@ -191,7 +203,7 @@ public class DummyArrays
 
     public static string? ToString<T>(T[] max)
     {
-        return string.Join(',', max.Select(v=>Convert.ToString(v)));
+        return $"[{string.Join(',', max.Select(v=>Convert.ToString(v)))}]";
     }
     public static string? ToString(Array arr)
     {

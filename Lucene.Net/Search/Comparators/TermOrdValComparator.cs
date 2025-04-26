@@ -152,7 +152,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         currentReaderGen++;
-        return new TermOrdValLeafComparator(context, GetSortedDocValues(context, field));
+        return new TermOrdValLeafComparator(this, context, GetSortedDocValues(context, field));
     }
 
     public override void SetTopValue(BytesRef value)
@@ -202,8 +202,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         internal readonly int missingOrd;
         private readonly CompetitiveState competitiveState;
         private readonly bool dense;
-        internal TermOrdValLeafComparator(LeafReaderContext context, SortedDocValues values)
+        internal TermOrdValLeafComparator(TermOrdValComparator pclass, LeafReaderContext context, SortedDocValues values)
         {
+            this.pclass = pclass;
             termsIndex = values;
             if (this.pclass.sortMissingLast)
             {

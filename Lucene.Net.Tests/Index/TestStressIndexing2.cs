@@ -917,7 +917,7 @@ public class TestStressIndexing2 : LuceneTestCase
             docs.Remove(idString);
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

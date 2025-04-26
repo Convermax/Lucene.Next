@@ -51,7 +51,7 @@ public class LuceneXunitFramework : XunitTestFramework
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
 
-    static readonly FactAttribute defaultFactAttribute = new FactAttribute();
+    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = 5000 };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
     {
     }

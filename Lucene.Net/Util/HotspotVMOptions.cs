@@ -46,7 +46,7 @@ internal sealed class HotspotVMOptions
     private static readonly Func<string, Optional<string>> ACCESSOR;
     static HotspotVMOptions()
     {
-        bool isHotspot = false;
+        bool isHotspot = true;
         Func<string, Optional<string>> accessor = ((name) => Optional<string>.Empty());
         //try
         //{

@@ -84,7 +84,7 @@ public class MockCharFilter : CharFilter
             numRead++;
         }
 
-        return numRead == 0 ? -1 : numRead;
+        return numRead;
     }
 
     protected override int Correct(int currentOff)

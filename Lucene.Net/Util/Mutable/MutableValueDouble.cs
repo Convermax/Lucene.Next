@@ -70,7 +70,7 @@ public class MutableValueDouble : MutableValue
     {
         if (!(exists || 0.0D == value))
             Debug.Fail("exists||0.0D==value");
-        long x = BitConverter.DoubleToInt64Bits(value);
+        long x = DoubleUtils.DoubleToInt64Bits(value);
         return (int)(x) + (int)((x >>> 32));
     }
 }

@@ -35,7 +35,7 @@ public class TestSetOnce : LuceneTestCase
         }
 
         [SuppressForbidden(reason: "Thread sleep")]
-        public void Run()
+        public override void Run()
         {
             try
             {

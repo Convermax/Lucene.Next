@@ -125,7 +125,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             StringField f = new StringField("color", "", Field.Store.NO);
@@ -213,7 +213,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             while (indexing.Get())
             {
@@ -426,7 +426,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousAccumulator : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o is DocIdSet)
             {
@@ -571,7 +571,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousAccumulator1 : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o is DocIdSet)
             {
@@ -2143,6 +2143,7 @@ public class TestLRUQueryCache : LuceneTestCase
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight3(Lucene.Search.Query query, float boost, float boost, ScoreMode scoreMode) : base(query, boost)
             {
+                this.pclass = query;
                 this.boost = boost;
                 this.scoreMode = scoreMode;
             }

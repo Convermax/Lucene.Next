@@ -346,7 +346,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                                 {
                                     case 0:
                                         // smallest freq
-                                        freqCandidate = float.MinValue;
+                                        freqCandidate = float.Epsilon;
                                         break;
                                     default:
                                         // random freq
@@ -358,9 +358,9 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                                 // MIN_VALUE in this case.
                                 // this avoids testing frequencies of 0 which seem wrong to allow (we should enforce
                                 // computeSlopFactor etc)
-                                if (freqCandidate <= float.MinValue)
+                                if (freqCandidate <= float.Epsilon)
                                 {
-                                    freqCandidate = MathUtils.NextUp(float.MinValue);
+                                    freqCandidate = MathUtils.NextUp(float.Epsilon);
                                 }
 
                                 freq = freqCandidate;
@@ -381,7 +381,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                                 break;
                             case 1:
                                 // tiny value
-                                boost = float.MinValue;
+                                boost = float.Epsilon;
                                 break;
                             case 2:
                                 // no-op value (sometimes treated special in explanations)

@@ -550,7 +550,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             this.syncStart = syncStart;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {
@@ -606,7 +606,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             for (int iter = 0; iter < iters && !failed.Get(); iter++)
             {

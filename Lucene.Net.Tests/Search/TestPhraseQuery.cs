@@ -35,7 +35,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestPhraseQuery : LuceneTestCase
+public class TestPhraseQuery : LuceneTestCase, IDisposable
 {
     /// <summary>
     /// threshold for comparing floats
@@ -45,8 +45,7 @@ public class TestPhraseQuery : LuceneTestCase
     private static IndexReader reader;
     private PhraseQuery query;
     private static Lucene.Store.Directory directory;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestPhraseQuery()
     {
         directory = NewDirectory();
         Analyzer analyzer = new AnonymousAnalyzer();
@@ -87,9 +86,9 @@ public class TestPhraseQuery : LuceneTestCase
         base.SetUp();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         searcher = null;
         reader.Dispose();
         reader = null;

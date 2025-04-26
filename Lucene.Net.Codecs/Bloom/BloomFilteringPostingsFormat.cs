@@ -135,7 +135,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
         public override Terms Terms(string field)
         {
-            FuzzySet filter = bloomsByFieldName[field];
+            FuzzySet? filter = bloomsByFieldName.GetValueOrDefault(field);
             if (filter == null)
             {
                 return delegateFieldsProducer.Terms(field);

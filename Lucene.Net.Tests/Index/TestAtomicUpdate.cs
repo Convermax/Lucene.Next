@@ -38,7 +38,7 @@ public class TestAtomicUpdate : LuceneTestCase
             this.numIterations = numIterations;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

@@ -280,7 +280,7 @@ public sealed class TestUtil
         {
             checker.SetLevel(level);
             checker.SetFailFast(failFast);
-            checker.SetInfoStream(new System.IO.StreamWriter(output, Encoding.UTF8), false);
+            checker.SetInfoStream(new System.IO.StreamWriter(output, Encoding.UTF8).WithFlush(), false);
             if (concurrent)
             {
                 checker.SetThreadCount(RandomNumbers.RandomIntBetween(LuceneTestCase.Random(), 2, 5));
@@ -486,8 +486,8 @@ public sealed class TestUtil
     ///     {@code x} and {@code y}.</returns>
     public static bool DoubleUlpEquals(double x, double y, int maxUlps)
     {
-        long xInt = BitConversion.DoubleToRawInt64Bits(x);
-        long yInt = BitConversion.DoubleToRawInt64Bits(y);
+        long xInt = DoubleUtils.DoubleToRawInt64Bits(x);
+        long yInt = DoubleUtils.DoubleToRawInt64Bits(y);
         if ((xInt ^ yInt) < 0)
         {
             // Numbers have opposite signs, take care of overflow.

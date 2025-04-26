@@ -1220,7 +1220,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             AssertEquals(i, ord);
         }
 
-        HashSet<KeyValuePair<string, string>> entrySet = docToString.EntrySet();
+        IEnumerable<KeyValuePair<string, string>> entrySet = docToString.EntrySet();
         foreach (KeyValuePair<string, string> entry in entrySet)
         {
             // pk lookup
@@ -2911,7 +2911,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -3066,7 +3066,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -3218,7 +3218,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private sealed class AnonymousThreadWrapper2 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {

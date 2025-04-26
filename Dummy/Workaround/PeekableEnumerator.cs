@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace System;
-public interface IPeekableEnumerator<T>: IEnumerator<T>
+public interface IPeekableEnumerator<out T>: IEnumerator<T>
 {
     bool HasNext();
     T Next();

@@ -2,20 +2,21 @@
 namespace System;
 public class LongAdder
 {
+    private long value;
     public void Increment()
     {
-        throw new NotImplementedException();
+        Interlocked.Increment(ref value);
     }
     public long LongValue()
     {
-        throw new NotImplementedException();
+        return Sum();
     }
     public void Add(long val)
     {
-        throw new NotImplementedException();
+        Interlocked.Add(ref value, val);
     }
     public long Sum()
     {
-        throw new NotImplementedException();
+        return Interlocked.Read(ref value);
     }
 }

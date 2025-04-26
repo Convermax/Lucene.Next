@@ -63,7 +63,7 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// returns a list of all available charfilter names
     /// </summary>
-    public static HashSet<string> AvailableCharFilters()
+    public static ISet<string> AvailableCharFilters()
     {
         return Holder.GetLoader().AvailableServices();
     }

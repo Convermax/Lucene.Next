@@ -195,6 +195,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         private readonly AssertingLeafCollector pclass;
         public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, AssertingLeafCollector pclass) : base(@in)
         {
+            this.pclass = pclass;
             this.@in = @in;
             this.pclass = pclass;
         }
@@ -216,6 +217,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         internal AssertingDocIdStream(DocIdStream stream)
         {
             this.stream = stream;
+            this.pclass = pclass;
         }
 
         public override void ForEach(IOIntConsumer consumer)

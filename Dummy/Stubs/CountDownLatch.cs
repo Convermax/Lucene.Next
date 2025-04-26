@@ -18,7 +18,7 @@ public class CountDownLatch
 
     public bool Await(int v, TimeUnit mILLISECONDS)
     {
-        throw new NotImplementedException();
+        return m_event.WaitOne(TimeSpan.FromMilliseconds(mILLISECONDS.ToMillis(v)));
     }
 
     public void CountDown()

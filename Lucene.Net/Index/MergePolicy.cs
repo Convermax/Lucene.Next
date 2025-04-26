@@ -165,7 +165,7 @@ public abstract class MergePolicy
         /// </summary>
         public virtual Dictionary<PauseReason, long> GetPauseTimes()
         {
-            HashSet<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
+            IEnumerable<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
             return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv=>kv.GetKey(), ((e) => e.GetValue().Get())));
         }
 
@@ -526,7 +526,7 @@ public abstract class MergePolicy
         /// </summary>
         internal virtual Optional<bool> HasCompletedSuccessfully()
         {
-            return Optional<bool>.OfNullable(mergeCompleted.GetNow(null));
+            return Optional<bool>.OfNullable(mergeCompleted.GetNow((bool?)null));
         }
 
         /// <summary>

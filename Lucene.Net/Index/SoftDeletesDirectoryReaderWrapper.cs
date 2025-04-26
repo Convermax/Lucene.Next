@@ -69,9 +69,9 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
     private class SoftDeletesSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
     {
-        private readonly Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> mapping;
+        private readonly IDictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> mapping;
         internal readonly string field;
-        public SoftDeletesSubReaderWrapper(Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
+        public SoftDeletesSubReaderWrapper(IDictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
         {
             Objects.RequireNonNull(field, "Field must not be null");
             if (!(oldReadersCache != null))

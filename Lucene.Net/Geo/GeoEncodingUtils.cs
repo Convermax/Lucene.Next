@@ -29,10 +29,10 @@ public sealed class GeoEncodingUtils
     /// number of bits used for quantizing latitude and longitude values
     /// </summary>
     public static readonly short BITS = 32;
-    private static readonly double LAT_SCALE = (0x1L << BITS) / 180.0D;
+    private static readonly double LAT_SCALE = (0x1L << BITS) / 180d;
     private static readonly double LAT_DECODE = 1D / LAT_SCALE;
-    private static readonly double LON_SCALE = (0x1L << BITS) / 360.0D;
-    private static readonly double LON_DECODE = 1D / LON_SCALE;
+    private static readonly double LON_SCALE = (0x1L << BITS) / 360d;
+    private static readonly double LON_DECODE = 1d / LON_SCALE;
     public static readonly int MIN_LON_ENCODED = EncodeLongitude(MIN_LON_INCL);
     public static readonly int MAX_LON_ENCODED = EncodeLongitude(MAX_LON_INCL);
     // No instance:

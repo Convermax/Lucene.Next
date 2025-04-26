@@ -168,7 +168,7 @@ public abstract class ShapeDocValues
             // dfs order serialization
             IList<TreeNode> dfsSerialized = new List<TreeNode>(tessellation.Count);
             BuildTree(tessellation, dfsSerialized);
-            Writer w = new Writer(dfsSerialized);
+            Writer w = new Writer(this, dfsSerialized);
             return w.GetBytesRef();
         }
         catch (System.IO.IOException e)
@@ -530,8 +530,9 @@ public abstract class ShapeDocValues
     {
         private readonly ByteBuffersDataOutput output;
         private BytesRef bytesRef;
-        internal Writer(IList<TreeNode> dfsSerialized)
+        internal Writer(ShapeDocValues pclass, IList<TreeNode> dfsSerialized)
         {
+            this.pclass = pclass;
             this.output = new ByteBuffersDataOutput();
             WriteTree(dfsSerialized);
             this.bytesRef = new BytesRef(output.ToArrayCopy(), 0, checked((int)(output.Size())));

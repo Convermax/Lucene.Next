@@ -88,7 +88,7 @@ public class IntersectBlockReader : BlockReader
         finite = compiled.finite;
         commonSuffix = compiled.commonSuffixRef;
         minTermLength = GetMinTermLength();
-        nextStringCalculator = new AutomatonNextTermCalculator(compiled);
+        nextStringCalculator = new AutomatonNextTermCalculator(this, compiled);
         seekTerm = startTerm;
     }
 
@@ -426,8 +426,9 @@ public class IntersectBlockReader : BlockReader
         protected readonly BytesRef linearUpperBound = new BytesRef();
         protected readonly Transition transition = new Transition();
         protected readonly IntsRefBuilder savedStates = new IntsRefBuilder();
-        internal AutomatonNextTermCalculator(CompiledAutomaton compiled)
+        internal AutomatonNextTermCalculator(IntersectBlockReader pclass, CompiledAutomaton compiled)
         {
+            this.pclass = pclass;
             visited = compiled.finite ? null : new short[this.pclass.byteRunnable.GetSize()];
         }
 

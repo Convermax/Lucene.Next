@@ -45,7 +45,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                c = float.MinValue;
+                c = float.Epsilon;
                 break;
             case 2:
                 // maximum value
@@ -64,7 +64,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
         {
             case 0:
                 // minimum value
-                z = float.MinValue;
+                z = float.Epsilon;
                 break;
             case 1:
                 // maximum value
@@ -96,7 +96,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                mu = float.MinValue;
+                mu = float.Epsilon;
                 break;
             case 2:
                 // maximum value

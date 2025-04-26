@@ -1017,7 +1017,7 @@ public class TestBKD : LuceneTestCase
             if (Random().NextBoolean())
             {
                 // check the default method is correct
-                ((IntersectVisitor)this).Visit(iterator, packedValue);
+                ((IntersectVisitor)this).DefaultVisit(iterator, packedValue);
             }
             else
             {

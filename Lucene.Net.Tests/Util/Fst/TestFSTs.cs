@@ -955,7 +955,7 @@ public class TestFSTs : LuceneTestCase
                 if (cycle == 0)
                 {
                     // PKs are assigned sequentially
-                    idString = String.Format(Locale.ROOT, "%07d", id);
+                    idString = String.Format(Locale.ROOT, "{0:D7}", id);
                 }
                 else
                 {
@@ -990,7 +990,7 @@ public class TestFSTs : LuceneTestCase
                 string idString;
                 if (cycle == 0)
                 {
-                    idString = String.Format(Locale.ROOT, "%07d", (NUM_IDS + idx));
+                    idString = String.Format(Locale.ROOT, "{0:D7}", (NUM_IDS + idx));
                 }
                 else
                 {
@@ -1042,8 +1042,8 @@ public class TestFSTs : LuceneTestCase
                     int idv = Random().NextInt(NUM_IDS - 1);
                     if (cycle == 0)
                     {
-                        id = String.Format(Locale.ROOT, "%07da", idv);
-                        nextID = String.Format(Locale.ROOT, "%07d", idv + 1);
+                        id = String.Format(Locale.ROOT, "{0:D7}a", idv);
+                        nextID = String.Format(Locale.ROOT, "{0:D7}", idv + 1);
                     }
                     else
                     {

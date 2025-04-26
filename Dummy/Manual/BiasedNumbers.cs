@@ -10,6 +10,6 @@ public class BiasedNumbers
 {
     public static float RandomFloatBetween(Random random, float v, float maxValue)
     {
-        throw new NotImplementedException();
+        return random.NextFloat(v, ((long)maxValue) + 1);
     }
 }

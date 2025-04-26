@@ -177,7 +177,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         }
     }
 
-    public virtual void Run()
+    public override void Run()
     {
         long lastReopenStartNS = DummySystem.NanoTime();
         while (!finish)

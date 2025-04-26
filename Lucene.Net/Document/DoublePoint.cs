@@ -34,7 +34,7 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// </summary>
     public static double NextUp(double d)
     {
-        if (BitConverter.DoubleToInt64Bits(d) == 0x8000000000000000L)
+        if (DoubleUtils.DoubleToInt64Bits(d) == unchecked((long)0x8000000000000000))
         {
             // -0d
             return +0D;
@@ -50,7 +50,7 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// </summary>
     public static double NextDown(double d)
     {
-        if (BitConverter.DoubleToInt64Bits(d) == 0L)
+        if (DoubleUtils.DoubleToInt64Bits(d) == 0)
         {
             // +0d
             return -0F;

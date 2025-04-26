@@ -232,7 +232,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 
             public int Length()
             {
-                return this.pclass.pclass.size;
+                return this.pclass.size;
             }
 
             private readonly SparseOffHeapVectorValues pclass;
@@ -280,7 +280,6 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             }
         }
 
-        private readonly OffHeapByteVectorValues pclass;
     }
 
     private class EmptyOffHeapVectorValues : OffHeapByteVectorValues

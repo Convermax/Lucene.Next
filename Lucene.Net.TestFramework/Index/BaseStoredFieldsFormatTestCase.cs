@@ -474,7 +474,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        public void Run()
+        public override void Run()
         {
             foreach (int q in queries)
             {

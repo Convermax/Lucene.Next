@@ -155,7 +155,7 @@ public class TestBaseRangeFilter : LuceneTestCase
                 longIdField.SetLongValue(d);
                 longDVField.SetLongValue(d);
                 doubleIdField.SetDoubleValue(d);
-                doubleDVField.SetLongValue(BitConversion.DoubleToRawInt64Bits(d));
+                doubleDVField.SetLongValue(DoubleUtils.DoubleToRawInt64Bits(d));
                 int r = index.allowNegativeRandomInts ? random.NextInt() : random.NextInt(int.MaxValue);
                 if (index.maxR < r)
                 {

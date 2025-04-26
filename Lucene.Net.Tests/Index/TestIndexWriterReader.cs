@@ -450,7 +450,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
         private sealed class AnonymousThreadWrapper : ThreadWrapper
         {
-            public void Run()
+            public override void Run()
             {
                 try
                 {
@@ -756,7 +756,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             int count = 0;
             do
@@ -871,7 +871,7 @@ public class TestIndexWriterReader : LuceneTestCase
     private sealed class AnonymousThreadWrapper2 : ThreadWrapper
     {
         internal readonly Random r = new Random(Random().NextInt());
-        public void Run()
+        public override void Run()
         {
             int count = 0;
             do

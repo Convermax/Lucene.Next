@@ -25,10 +25,10 @@ public class FileSwitchDirectory : Lucene.Store.Directory
 {
     private readonly Lucene.Store.Directory secondaryDir;
     private readonly Lucene.Store.Directory primaryDir;
-    private readonly HashSet<string> primaryExtensions;
+    private readonly ISet<string> primaryExtensions;
     private bool doClose;
     private static readonly Regex EXT_PATTERN = new Regex("\\.([a-zA-Z]+)", RegexOptions.Compiled);
-    public FileSwitchDirectory(HashSet<string> primaryExtensions, Lucene.Store.Directory primaryDir, Lucene.Store.Directory secondaryDir, bool doClose)
+    public FileSwitchDirectory(ISet<string> primaryExtensions, Lucene.Store.Directory primaryDir, Lucene.Store.Directory secondaryDir, bool doClose)
     {
         if (primaryExtensions.Contains("tmp"))
         {

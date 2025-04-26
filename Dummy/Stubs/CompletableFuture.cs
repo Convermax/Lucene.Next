@@ -1,21 +1,19 @@
 namespace System;
 public class CompletableFuture<T1>:Future<T1>
 {
-
-    public CompletableFuture(T1 r):base(r)
+    TaskCompletionSource<T1> tcs = new TaskCompletionSource<T1>();
+    public CompletableFuture(T1 r)
     {
+        tcs.SetResult(r);
     }
-    public CompletableFuture() : base()
+    public CompletableFuture()
     {
     }
 
 
     public static CompletableFuture<DummyVoid> AllOf<T>(params CompletableFuture<T>[] completableFutures)
     {
-        foreach(var future in completableFutures)
-        {
-            future.Get();
-        }
+        Task.WaitAll(completableFutures.Select(f => f.tcs.Task));
         return new CompletableFuture<DummyVoid>(new DummyVoid());
     }
 
@@ -26,24 +24,45 @@ public class CompletableFuture<T1>:Future<T1>
 
     public bool Complete(T1 success)
     {
-        var res = this.complete;
-        this.complete = true;
-        this.val = success;
+        var res = this.tcs.Task.IsCompleted;
+        tcs.SetResult(success);
         return !res;
     }
 
     public void Get(long timeout, TimeUnit unit)
     {
-        throw new NotImplementedException();
+        var result = this.tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(unit.ToMillis(timeout))).Result;
     }
 
-    public T1 GetNow(object value)
+    public T? GetNow<T>(T? value)
+        where T: struct, T1
     {
-        throw new NotImplementedException();
+        if (this.tcs.Task.IsCompletedSuccessfully)
+            return (T)this.tcs.Task.Result;
+        if (this.tcs.Task.IsCanceled)
+            throw new TaskCanceledException();
+        if (this.tcs.Task.IsFaulted)
+            throw new CompletionException("Faulted", null);
+        return value;
     }
 
     public bool IsDone()
     {
-        return complete;
+        return this.tcs.Task.IsCompleted;
+    }
+
+    public virtual bool Cancel(bool v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public T1 Get()
+    {
+        return this.tcs.Task.Result;
+    }
+
+    public T1 Get(int v, TimeUnit sECONDS)
+    {
+        throw new NotImplementedException();
     }
 }

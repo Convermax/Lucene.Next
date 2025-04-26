@@ -48,7 +48,7 @@ public class TimeLimitingKnnCollectorManager /*: KnnCollectorManager*/
             return collector;
         }
 
-        return new TimeLimitingKnnCollector(collector);
+        return new TimeLimitingKnnCollector(this, collector);
     }
 
     internal class TimeLimitingKnnCollector : KnnCollector.Decorator

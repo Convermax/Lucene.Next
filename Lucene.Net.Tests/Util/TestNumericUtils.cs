@@ -490,7 +490,7 @@ public class TestNumericUtils : LuceneTestCase
             double value = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
             NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(value), encoded, 0);
             double actual = NumericUtils.SortableLongToDouble(NumericUtils.SortableBytesToLong(encoded, 0));
-            AssertEquals(BitConverter.DoubleToInt64Bits(value), BitConverter.DoubleToInt64Bits(actual));
+            AssertEquals(DoubleUtils.DoubleToInt64Bits(value), DoubleUtils.DoubleToInt64Bits(actual));
         }
     }
 

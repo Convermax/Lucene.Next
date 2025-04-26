@@ -3,7 +3,7 @@ using J2N.IO;
 namespace System;
 public class ValueLayout
 {
-    private ByteOrder order;
+    public ByteOrder order;
 
     public static OfByte JAVA_BYTE { get; set; } = new OfByte();
     public static OfShort JAVA_SHORT_UNALIGNED { get; set; } = new OfShort();

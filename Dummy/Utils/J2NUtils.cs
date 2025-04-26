@@ -21,7 +21,7 @@ public static class J2NUtils
     }
     public static IntBuffer AsIntBuffer(this ByteBuffer buffer)
     {
-        throw new NotImplementedException();
+        return new IntBuffer(buffer.AsInt32Buffer());
     }
     public static ByteBuffer PutFloat(this ByteBuffer buffer, float val)
     {
@@ -43,7 +43,7 @@ public static class J2NUtils
 
     public static long LongValue(this Number number)
     {
-        throw new NotImplementedException();
+        return number.ToInt64();
     }
     public static int IntValue(this Number number)
     {

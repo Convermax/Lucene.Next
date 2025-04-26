@@ -825,7 +825,7 @@ public class TestIndexWriter : LuceneTestCase
             }
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             // LUCENE-2239: won't work with NIOFS/MMAP
             MockDirectoryWrapper dir = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
@@ -2248,12 +2248,12 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousIEnumerator : IEnumerator
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return true;
         }
 
-        public Lucene.Document.Document Next()
+        public override Lucene.Document.Document Next()
         {
             throw new Exception("boom");
         }
@@ -2686,7 +2686,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             try
             {
@@ -2793,7 +2793,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("foo", "bar", Field.Store.NO));

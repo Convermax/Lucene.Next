@@ -92,6 +92,7 @@ public class SerialIOCountingDirectory : FilterDirectory
 
         public SerializedIOCountingIndexInput(IndexInput @in, Lucene.Store.IOContext context, long offset, long length) : base(@in.ToString())
         {
+            this.pclass = pclass;
             this.@in = @in;
             this.sliceOffset = offset;
             this.sliceLength = length;
@@ -155,7 +156,7 @@ public class SerialIOCountingDirectory : FilterDirectory
                 // single increment as these I/O requests can be performed in parallel.
                 counter.Increment();
                 pendingPages.Clear();
-                this.pclass.pendingFetch.Set(new Lazy<bool>(true));
+                this.pclass.pendingFetch.Set(new Lazy<bool>(() => true));
             }
 
             for (long page = firstPage; page <= lastPage; ++page)

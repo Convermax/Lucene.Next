@@ -84,7 +84,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
                 t.AddSuppressed(t1);
             }
 
-            throw t;
+            throw;
         }
     }
 

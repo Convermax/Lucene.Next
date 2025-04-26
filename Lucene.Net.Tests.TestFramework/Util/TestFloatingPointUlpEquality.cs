@@ -63,7 +63,7 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertFalse(DoubleUlpEquals(double.NaN, double.NegativeInfinity, 0));
         // Create a NaN representation 1 ulp above infinity.
         // This hits not equal coverage for binary representations within the ulp but using NaN.
-        double nan = BitConverter.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(double.PositiveInfinity) + 1);
+        double nan = BitConverter.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(double.PositiveInfinity) + 1);
         AssertFalse(DoubleUlpEquals(nan, double.PositiveInfinity, 1));
         AssertFalse(DoubleUlpEquals(double.PositiveInfinity, nan, 1));
         AssertFalse(DoubleUlpEquals(double.NegativeInfinity, double.PositiveInfinity, int.MaxValue));

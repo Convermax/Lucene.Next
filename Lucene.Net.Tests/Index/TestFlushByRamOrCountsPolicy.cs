@@ -299,7 +299,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             this.doRandomCommit = doRandomCommit;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

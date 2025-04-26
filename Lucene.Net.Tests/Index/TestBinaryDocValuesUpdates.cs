@@ -1153,7 +1153,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
-        public void Run()
+        public override void Run()
         {
             Lucene.Index.DirectoryReader reader = null;
             bool success = false;

@@ -4,7 +4,7 @@ using J2N.IO;
 namespace System;
 public abstract class AsynchronousFileChannel :IDisposable
 {
-    public static AsynchronousFileChannel Open(DirectoryInfo directoryInfo, HashSet<OpenOption> opts, ExecutorService? executorService)
+    public static AsynchronousFileChannel Open(DirectoryInfo directoryInfo, ISet<OpenOption> opts, ExecutorService? executorService)
     {
         throw new NotImplementedException();
     }

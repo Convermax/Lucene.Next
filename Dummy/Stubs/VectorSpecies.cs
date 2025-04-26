@@ -4,7 +4,7 @@ public class VectorSpecies<T1>: VectorSpecies
 {
     public int Length { get; set; }
 
-    public int LoopBound(int length)
+    public int LoopBound(long length)
     {
         throw new NotImplementedException();
     }

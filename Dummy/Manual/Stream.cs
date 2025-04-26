@@ -68,7 +68,7 @@ public class Stream<T>
 
     public DoubleStream MapToDouble(Func<T, double> value)
     {
-        throw new NotImplementedException();
+        return new DoubleStream(enumerable.Select(value));
     }
 
     public LongStream MapToLong(Func<T, long> value)
@@ -157,7 +157,7 @@ public class Stream<T>
 
     public Stream<T> Sorted(IComparer<T> comparer)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Order(comparer));
     }
 
     public Stream<T> Filter(Predicate<T> evenPredicate)

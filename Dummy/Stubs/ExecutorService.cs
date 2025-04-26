@@ -25,7 +25,9 @@ public abstract class ExecutorService : Executor, IDisposable
         if (shut)
             throw new RejectedExecutionException("Already shutdown");
 
-        return new Future<T>(call());
+        var future = new RunnableFuture<T>(call);
+        future.Run();
+        return future;
 
     }
 }

@@ -12,7 +12,9 @@ public class OptionalLong
 
     public long GetAsLong()
     {
-        throw new NotImplementedException();
+        if (v is null)
+            throw new NoSuchElementException();
+        return v.Value;
     }
 
     public bool IsPresent()
@@ -22,7 +24,7 @@ public class OptionalLong
 
     public long OrElse(long maxValue)
     {
-        throw new NotImplementedException();
+        return v is long lv ? lv : maxValue;
     }
 
     public long OrElseGet(Func<long> value)

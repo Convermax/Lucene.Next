@@ -234,7 +234,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             SimpleTextUtil.Write(output, SI_HAS_BLOCKS);
             SimpleTextUtil.Write(output, Convert.ToString(si.GetHasBlocks()), scratch);
             SimpleTextUtil.WriteNewline(output);
-            Dictionary<string, string> diagnostics = si.GetDiagnostics();
+            IDictionary<string, string> diagnostics = si.GetDiagnostics();
             int numDiagnostics = diagnostics == null ? 0 : diagnostics.Count;
             SimpleTextUtil.Write(output, SI_NUM_DIAG);
             SimpleTextUtil.Write(output, Convert.ToString(numDiagnostics), scratch);

@@ -1060,7 +1060,7 @@ public class TestDirectoryReader : LuceneTestCase
             this.random = random;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             try
             {

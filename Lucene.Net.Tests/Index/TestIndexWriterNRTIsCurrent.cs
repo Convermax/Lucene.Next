@@ -85,7 +85,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
             this.latch = latch;
         }
 
-        public virtual void Run()
+        public override void Run()
         {
             Lucene.Index.DirectoryReader currentReader = null;
             Random random = LuceneTestCase.Random();
@@ -183,7 +183,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
             this.latch = latch;
         }
 
-        public void Run()
+        public override void Run()
         {
             try
             {

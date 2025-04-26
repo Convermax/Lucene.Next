@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using ConcurrentCollections;
 using J2N.Collections.Generic;
 using System.Diagnostics.Tracing;
+using System.Collections.Frozen;
 
 namespace System.Collections.Generic;
 public class Collections
@@ -24,19 +25,19 @@ public class Collections
         return new List<T>();
     }
 
-    public static Dictionary<TK, TV> EmptyMap<TK,TV>()
+    public static IDictionary<TK, TV> EmptyMap<TK,TV>()
     {
-        return new Dictionary<TK, TV>();
+        return FrozenDictionary<TK, TV>.Empty;
     }
 
-    public static HashSet<TK> EmptySet<TK>()
+    public static ISet<TK> EmptySet<TK>()
     {
-        return new HashSet<TK>();
+        return FrozenSet<TK>.Empty;
     }
 
     public static IComparer<T> ReverseOrder<T>(IComparer<T> order)
     {
-        throw new NotImplementedException();
+        return WrapperUtils.Create((T l, T r) => - order.Compare(r, l));
     }
 
     public static void Shuffle<T>(IList<T> list, Random rng)
@@ -52,14 +53,19 @@ public class Collections
         }
     }
 
-    public static HashSet<T> Singleton<T>(T freq)
+    public static ISet<T> Singleton<T>(T freq)
     {
-        return new HashSet<T> { freq };
+        return new HashSet<T> { freq }.ToFrozenSet();
     }
 
     public static void Sort<T>(IList<T> wordList)
     {
-        if(wordList is List<T> list)
+        if(wordList is List<string> strList)
+        {
+            strList.Sort(StringComparer.Ordinal);
+            return;
+        }
+        if (wordList is List<T> list)
         {
             list.Sort();
             return;
@@ -91,13 +97,12 @@ public class Collections
 
     public static IDictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
     {
-        //TODO: make unmodifiable
-        return mapping;
+        return new FrozenViewMap<TK, TV>(mapping);
     }
 
     public static ISet<T> UnmodifiableSet<T>(ISet<T> hashSet)
     {
-        return hashSet;
+        return new FrozenViewSet<T>(hashSet);
     }
 
     public static List<T> UnmodifiableList<T>(List<T> fields)
@@ -141,7 +146,10 @@ public class Collections
     }
     public static void AddAll<T>(IList<T> completeReaderSet, T[] readers)
     {
-        throw new NotImplementedException();
+        foreach (var reader in readers)
+        {
+            completeReaderSet.Add(reader);
+        }
     }
 
     public static IEnumerator<T> EmptyIterator<T>()
@@ -169,8 +177,8 @@ public class Collections
         return WrapperUtils.Create((T l, T r) => Comparer<T>.Default.Compare(r, l));
     }
 
-    public static int BinarySearch<T>(IList<T> terms, T target)
+    public static int BinarySearch<T>(List<T> terms, T target)
     {
-        throw new NotImplementedException();
+        return terms.BinarySearch(target);
     }
 }

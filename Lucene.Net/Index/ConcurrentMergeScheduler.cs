@@ -631,7 +631,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         InitDynamicDefaults(directory);
         if (intraMergeExecutor == null)
         {
-            intraMergeExecutor = new CachedExecutor();
+            intraMergeExecutor = new CachedExecutor(this);
         }
     }
 
@@ -1094,7 +1094,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         private readonly AtomicInt32 activeCount = new AtomicInt32(0);
         private readonly ThreadPoolExecutor executor;
-        public CachedExecutor()
+        public CachedExecutor(ConcurrentMergeScheduler pclass)
         {
             this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
         }

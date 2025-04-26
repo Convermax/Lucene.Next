@@ -35,7 +35,7 @@ public class TestLMDirichletSimilarity : BaseSimilarityTestCase
                 break;
             case 1:
                 // tiny value
-                mu = float.MinValue;
+                mu = float.Epsilon;
                 break;
             case 2:
                 // maximum value

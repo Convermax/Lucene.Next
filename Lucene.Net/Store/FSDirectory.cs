@@ -393,7 +393,7 @@ public abstract class FSDirectory : BaseDirectory
         private readonly FSDirectory pclass;
     }
 
-    public override HashSet<string> GetPendingDeletions()
+    public override ISet<string> GetPendingDeletions()
     {
         lock (this)
         {

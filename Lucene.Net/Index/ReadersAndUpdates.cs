@@ -142,7 +142,7 @@ internal sealed class ReadersAndUpdates
             fieldUpdates.Add(update);
             if (isMerging)
             {
-                fieldUpdates = mergingDVUpdates[update.field];
+                fieldUpdates = mergingDVUpdates.GetValueOrDefault(update.field);
                 if (fieldUpdates == null)
                 {
                     fieldUpdates = new List<DocValuesFieldUpdates>();
@@ -729,7 +729,7 @@ internal sealed class ReadersAndUpdates
         lock (this)
         {
             long nextFieldInfosGen = info.GetNextFieldInfosGen();
-            string segmentSuffix = Convert.ToString(nextFieldInfosGen, Character.MaxRadix);
+            string segmentSuffix = LongUtils.ToString(nextFieldInfosGen, Character.MaxRadix);
             // we write approximately that many bytes (based on Lucene46DVF):
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)

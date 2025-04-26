@@ -33,18 +33,17 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Index;
-public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
+public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, IDisposable
 {
     internal static RandomPostingsTester postingsTester;
-    [BeforeClass]
-    public static void CreatePostings()
+    public BasePostingsFormatTestCase()
     {
         postingsTester = new RandomPostingsTester(Random());
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         postingsTester = null;
     }
 
@@ -548,7 +547,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (addOnSecondPass == false)
                     {
-                        TermFreqs tf = termFreqs[termString];
+                        TermFreqs? tf = termFreqs.GetValueOrDefault(termString);
                         if (tf == null)
                         {
                             tf = new TermFreqs();

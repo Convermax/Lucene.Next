@@ -1,11 +1,11 @@
 
-namespace System;
-public class GZIPInputStream:MemoryStream
-{
-    private Stream @is;
+using System.IO.Compression;
 
-    public GZIPInputStream(Stream @is)
+namespace System;
+public class GZIPInputStream: GZipStream
+{
+
+    public GZIPInputStream(Stream @is): base(@is, CompressionMode.Decompress)
     {
-        this.@is = @is;
     }
 }
