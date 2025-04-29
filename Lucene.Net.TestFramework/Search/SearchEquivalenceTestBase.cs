@@ -32,7 +32,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Tests.Search;
 [SuppressCodecs("SimpleText")]
-public abstract class SearchEquivalenceTestBase : LuceneTestCase
+public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
 {
     protected static IndexSearcher s1, s2;
     protected static Lucene.Store.Directory directory;
@@ -40,8 +40,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
     protected static Analyzer analyzer;
     // we always pick a character as a stopword
     protected static string stopword;
-    [BeforeClass]
-    public static void BeforeClass()
+    public SearchEquivalenceTestBase()
     {
         Random random = Random();
         directory = NewDirectory();
@@ -88,9 +87,9 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
         iw.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         directory.Dispose();
         analyzer.Dispose();

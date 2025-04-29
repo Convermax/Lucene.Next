@@ -218,6 +218,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             }
         }
 
+        public TestPoint1(TestIndexWriterExceptions pclass)
+        {
+            this.pclass = pclass;
+        }
+
         private readonly TestIndexWriterExceptions pclass;
     }
 
@@ -232,8 +237,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
-        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.1).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1().Apply);
+        analyzer.SetEnableChecks(false);// disable workflow checking as we forcefully close() in exceptional cases.
+        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.1).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1(this).Apply);
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
         if (VERBOSE)
@@ -280,7 +285,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
+        analyzer.SetEnableChecks(false);// disable workflow checking as we forcefully close() in exceptional cases.
         Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.2).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1().Apply);
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
@@ -380,7 +385,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         AtomicBoolean doCrash = new AtomicBoolean();
         Analyzer analyzer = new AnonymousAnalyzer(Analyzer.PER_FIELD_REUSE_STRATEGY, doCrash);
-        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2), new TestPoint1().Apply);
+        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2), new TestPoint1(this).Apply);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a field", Field.Store.YES));
         w.AddDocument(doc);

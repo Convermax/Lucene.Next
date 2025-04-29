@@ -152,7 +152,7 @@ public class Stream<T>
 
     public void ForEach(Action<T> action)
     {
-        throw new NotImplementedException();
+        enumerable.ForEach(action);
     }
 
     public Stream<T> Sorted(IComparer<T> comparer)

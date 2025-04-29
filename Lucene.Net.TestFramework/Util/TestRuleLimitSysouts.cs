@@ -92,7 +92,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         Encoding csn = Encoding.Default;
         try
         {
-            delegateOutStream = new DelegateStream(sout, bytesWritten, limitCheck);
+            delegateOutStream = new DelegateStream(Stream.Null, bytesWritten, limitCheck);
             var writer = new System.IO.StreamWriter(delegateOutStream, csn);
             writer.AutoFlush = true;
             capturedSystemOut = TextWriter.Synchronized(writer);
@@ -204,7 +204,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         {
             set
             {
-                return @delegate.CanSeek;
+                return @delegate.Position;
             }
         }
 
@@ -212,7 +212,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         {
             get
             {
-                return @delegate.CanWrite;
+                return @delegate.Length;
             }
             set
             {
@@ -275,7 +275,10 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         public void AttachTestCapture(ITestOutputHelper testOutput)
         {
             this.testOutput = testOutput;
-            testOutput.Write(sb.ToString());
+            if (testOutput is not null)
+            {
+                testOutput.Write(sb.ToString());
+            }
         }
     }
 
@@ -387,5 +390,11 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     {
         delegateOutStream.AttachTestCapture(testOutput);
         delegateErrStream.AttachTestCapture(testOutput);
+    }
+
+    internal static void DetachTestCapture()
+    {
+        delegateOutStream.AttachTestCapture(null);
+        delegateErrStream.AttachTestCapture(null);
     }
 }

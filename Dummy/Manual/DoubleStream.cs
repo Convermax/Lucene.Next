@@ -21,6 +21,6 @@ public class DoubleStream
     }
     public double Sum()
     {
-        throw new NotImplementedException();
+        return enumerable.Sum();
     }
 }

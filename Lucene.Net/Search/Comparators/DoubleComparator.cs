@@ -69,8 +69,9 @@ public class DoubleComparator : NumericComparator<double>
     /// </summary>
     public class DoubleLeafComparator : NumericLeafComparator
     {
-        public DoubleLeafComparator(LeafReaderContext context, NumericComparator<double> pclass) : base(context, pclass)
+        public DoubleLeafComparator(LeafReaderContext context, DoubleComparator pclass) : base(context, pclass)
         {
+            this.pclass = pclass;
         }
 
         private double GetValueForDoc(int doc)

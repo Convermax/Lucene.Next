@@ -106,9 +106,9 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // collect matches into a bitset and save the overhead of rebalancing the priority queue on
         // every match.
         int outerWindowMin = min;
-        outer:
             while (outerWindowMin < max)
             {
+            outer:
                 int outerWindowMax = ComputeOuterWindowMax(outerWindowMin);
                 outerWindowMax = Math.Min(outerWindowMax, max);
                 while (true)
@@ -118,7 +118,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                     {
                         // No matches in this window
                         outerWindowMin = outerWindowMax;
-                        continue;
+                        goto outer;
                     }
 
                     int newOuterWindowMax = ComputeOuterWindowMax(outerWindowMin);

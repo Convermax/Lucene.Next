@@ -27,18 +27,17 @@ using Xunit.Abstractions;
 using static Xunit.Sdk.TestOptionsNames;
 
 namespace Lucene.Search;
-public class TestTaskExecutor : LuceneTestCase
+public class TestTaskExecutor : LuceneTestCase, IDisposable
 {
     private static ExecutorService executorService;
-    [BeforeClass]
-    public static void CreateExecutor()
+    public TestTaskExecutor()
     {
         executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
     }
 
-    [AfterClass]
-    public static void ShutdownExecutor()
+    public override void Dispose()
     {
+        base.Dispose();
         executorService.Shutdown();
     }
 

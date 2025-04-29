@@ -49,7 +49,6 @@ public class ThreadPoolExecutor:ExecutorService
 
     public override void Dispose()
     {
-        throw new NotImplementedException();
     }
 
     public override void Execute(Runnable value)

@@ -1,23 +1,25 @@
 
+using J2N.Threading.Atomic;
+
 namespace System;
 public class LongAccumulator
 {
     private Func<long, long, long> maxEncode;
-    private long minValue;
+    private AtomicInt64 minValue;
 
     public LongAccumulator(Func<long, long, long> maxEncode, long minValue)
     {
         this.maxEncode = maxEncode;
-        this.minValue = minValue;
+        this.minValue = new AtomicInt64(minValue);
     }
 
     public void Accumulate(long encode)
     {
-        throw new NotImplementedException();
+        minValue.UpdateAndGet(v => maxEncode(v, encode));
     }
 
     public long Get()
     {
-        throw new NotImplementedException();
+        return minValue.Value;
     }
 }

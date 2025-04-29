@@ -568,8 +568,9 @@ public class TestAddIndexes : LuceneTestCase
         internal readonly int ADDED_DOCS_PER_READER = 15;
         internal readonly int INIT_DOCS = 25;
         internal readonly int NUM_READERS = 15;
-        public AddIndexesWithReadersSetup(MergeScheduler ms, MergePolicy mp)
+        public AddIndexesWithReadersSetup(TestAddIndexes pclass, MergeScheduler ms, MergePolicy mp)
         {
+            this.pclass = pclass;
             dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
             for (int i = 0; i < ADDED_DOCS_PER_READER; i++)
@@ -603,7 +604,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexesWithConcurrentMerges()
     {
         ConcurrentAddIndexesMergePolicy mp = new ConcurrentAddIndexesMergePolicy();
-        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(new ConcurrentMergeScheduler(), mp);
+        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(this, new ConcurrentMergeScheduler(), mp);
         TestUtil.AddIndexesSlowly(c.destWriter, c.readers);
         c.destWriter.Commit();
         using (IndexReader reader = DirectoryReader.Open(c.destDir))
@@ -661,7 +662,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         IList<MergePolicy.OneMerge> merges = new List<MergePolicy.OneMerge>();
         ConcurrentAddIndexesMergePolicy mp = new AnonymousConcurrentAddIndexesMergePolicy(merges);
-        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(new PartialMergeScheduler(2), mp);
+        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(this, new PartialMergeScheduler(2), mp);
         AssertThrows(typeof(Exception), (() => TestUtil.AddIndexesSlowly(c.destWriter, c.readers)));
         c.destWriter.Commit();
         // verify no docs got added and all interim files from successful merges have been deleted
@@ -700,7 +701,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexesWithNullMergeSpec()
     {
         MergePolicy mp = new AnonymousTieredMergePolicy();
-        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(new ConcurrentMergeScheduler(), mp);
+        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(this, new ConcurrentMergeScheduler(), mp);
         TestUtil.AddIndexesSlowly(c.destWriter, c.readers);
         c.destWriter.Commit();
         using (IndexReader reader = DirectoryReader.Open(c.destDir))
@@ -722,7 +723,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexesWithEmptyMergeSpec()
     {
         MergePolicy mp = new AnonymousTieredMergePolicy1();
-        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(new ConcurrentMergeScheduler(), mp);
+        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(this, new ConcurrentMergeScheduler(), mp);
         TestUtil.AddIndexesSlowly(c.destWriter, c.readers);
         c.destWriter.Commit();
         using (IndexReader reader = DirectoryReader.Open(c.destDir))
@@ -814,7 +815,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         ConcurrentAddIndexesMergePolicy mp = new ConcurrentAddIndexesMergePolicy();
         CountingSerialMergeScheduler ms = new CountingSerialMergeScheduler();
-        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(ms, mp);
+        AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(this, ms, mp);
         TestUtil.AddIndexesSlowly(c.destWriter, c.readers);
         AssertTrue(ms.explicitMerges > 0);
         c.CloseAll();
@@ -880,8 +881,9 @@ public class TestAddIndexes : LuceneTestCase
         internal readonly Lucene.Index.DirectoryReader[] readers;
         internal readonly int NUM_COPY;
         internal readonly ThreadWrapper[] threads;
-        public RunAddIndexesThreads(int numCopy)
+        public RunAddIndexesThreads(TestAddIndexes pclass, int numCopy)
         {
+            this.pclass = pclass;
             NUM_COPY = numCopy;
             dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
@@ -982,7 +984,7 @@ public class TestAddIndexes : LuceneTestCase
 
     private class CommitAndAddIndexes : RunAddIndexesThreads
     {
-        public CommitAndAddIndexes(int numCopy) : base(numCopy)
+        public CommitAndAddIndexes(TestAddIndexes pclass, int numCopy) : base(pclass, numCopy)
         {
         }
 
@@ -1065,7 +1067,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         int NUM_ITER = TEST_NIGHTLY ? 15 : 5;
         int NUM_COPY = 3;
-        CommitAndAddIndexes c = new CommitAndAddIndexes(NUM_COPY);
+        CommitAndAddIndexes c = new CommitAndAddIndexes(this, NUM_COPY);
         c.LaunchThreads(NUM_ITER);
         for (int i = 0; i < 100; i++)
             AddDoc(c.writer2);
@@ -1082,7 +1084,7 @@ public class TestAddIndexes : LuceneTestCase
 
     private class CommitAndAddIndexes2 : CommitAndAddIndexes
     {
-        public CommitAndAddIndexes2(int numCopy) : base(numCopy)
+        public CommitAndAddIndexes2(TestAddIndexes pclass, int numCopy) : base(pclass, numCopy)
         {
         }
 
@@ -1103,7 +1105,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexesWithClose()
     {
         int NUM_COPY = 3;
-        CommitAndAddIndexes2 c = new CommitAndAddIndexes2(NUM_COPY);
+        CommitAndAddIndexes2 c = new CommitAndAddIndexes2(this, NUM_COPY);
         // c.writer2.setInfoStream(System.out);
         c.LaunchThreads(-1);
         // Close w/o first stopping/joining the threads
@@ -1115,7 +1117,7 @@ public class TestAddIndexes : LuceneTestCase
 
     private class CommitAndAddIndexes3 : RunAddIndexesThreads
     {
-        public CommitAndAddIndexes3(int numCopy) : base(numCopy)
+        public CommitAndAddIndexes3(TestAddIndexes pclass, int numCopy) : base(pclass, numCopy)
         {
         }
 
@@ -1203,7 +1205,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexesWithCloseNoWait()
     {
         int NUM_COPY = 50;
-        CommitAndAddIndexes3 c = new CommitAndAddIndexes3(NUM_COPY);
+        CommitAndAddIndexes3 c = new CommitAndAddIndexes3(this, NUM_COPY);
         c.LaunchThreads(-1);
         Thread.Sleep(TestUtil.NextInt(Random(), 10, 500));
         // Close w/o first stopping/joining the threads
@@ -1228,7 +1230,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexesWithRollback()
     {
         int NUM_COPY = TEST_NIGHTLY ? 50 : 5;
-        CommitAndAddIndexes3 c = new CommitAndAddIndexes3(NUM_COPY);
+        CommitAndAddIndexes3 c = new CommitAndAddIndexes3(this, NUM_COPY);
         c.LaunchThreads(-1);
         Thread.Sleep(TestUtil.NextInt(Random(), 10, 500));
         // Close w/o first stopping/joining the threads

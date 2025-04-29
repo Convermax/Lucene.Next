@@ -31,6 +31,11 @@ namespace Lucene.Index;
 [Monster("uses lots of space and takes a few minutes")]
 public class Test2BPositions : LuceneTestCase
 {
+    public Test2BPositions(ITestOutputHelper output): base(output)
+    {
+
+    }
+
     public virtual void Test()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BPositions"));

@@ -231,7 +231,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
-        return new SetEnum(terms.GetEnumerator());
+        return new SetEnum(this, terms.GetEnumerator());
     }
 
     /// <summary>
@@ -242,8 +242,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
         private readonly Lucene.Index.PrefixCodedTerms.TermIterator iterator;
         private BytesRef seekTerm;
-        internal SetEnum(Lucene.Index.TermsEnum termsEnum) : base(termsEnum)
+        internal SetEnum(TermInSetQuery pclass, Lucene.Index.TermsEnum termsEnum) : base(termsEnum)
         {
+            this.pclass = pclass;
             iterator = this.pclass.termData.GetEnumerator();
             seekTerm = iterator.Next();
         }

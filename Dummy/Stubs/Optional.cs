@@ -57,7 +57,7 @@ public class Optional<T>
     }
     public T OrElseThrow()
     {
-        throw new NotImplementedException();
+        return HasValue() ? _value : throw new InvalidOperationException();
     }
     
     public Optional<T> Filter(Func<T, bool> filter)

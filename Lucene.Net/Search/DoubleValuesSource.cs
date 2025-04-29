@@ -640,7 +640,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly DoubleValuesComparatorSource pclass;
             private readonly DoubleValuesHolder holder;
-            public AnonymousDoubleLeafComparator(Lucene.Index.LeafReaderContext context, DoubleValuesComparatorSource pclass, DoubleValuesHolder holder, NumericComparator<double> aclass) : base(context, aclass)
+            public AnonymousDoubleLeafComparator(Lucene.Index.LeafReaderContext context, DoubleValuesComparatorSource pclass, DoubleValuesHolder holder, DoubleComparator aclass) : base(context, aclass)
             {
                 this.context = context;
                 this.pclass = pclass;

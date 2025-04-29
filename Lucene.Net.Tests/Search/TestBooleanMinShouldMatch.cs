@@ -32,8 +32,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     private static Lucene.Store.Directory index;
     private static IndexReader r;
     private static IndexSearcher s;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestBooleanMinShouldMatch()
     {
         string[] data = new string[]
         {
@@ -68,9 +67,9 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         w.Dispose(); // System.out.println("Set up " + getName());
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         s = null;
         r.Dispose();
         r = null;

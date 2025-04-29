@@ -45,7 +45,7 @@ public class DummyArrays
 
     public static int BinarySearch<T>(T[] docs, T val, IComparer<T> comparer)
     {
-        throw new NotImplementedException();
+        return Array.BinarySearch(docs, val, comparer);
     }
     public static int BinarySearch<T>(T[] docs, T v)
     {
@@ -53,7 +53,7 @@ public class DummyArrays
     }
 
     public static int Compare<T>(T[] a, int aFromIndex, int aToIndex, T[] b, int bFromIndex, int bToIndex)
-        where T: IComparable<T>
+        where T: struct, IComparable<T>
     {
         int aLength = aToIndex - aFromIndex;
         int bLength = bToIndex - bFromIndex;
@@ -64,8 +64,6 @@ public class DummyArrays
             T ob = b[bFromIndex++];
             if (!oa.Equals(ob))
             {
-                if (oa == null || ob == null)
-                    return oa == null ? -1 : 1;
                 int v = oa.CompareTo(ob);
                 if (v != 0)
                 {
@@ -94,7 +92,7 @@ public class DummyArrays
     }
 
     public static bool Equals<T>(T[] ints1, int offset1, int v1, T[] ints2, int offset2, int length)
-        where T : IComparable<T>
+        where T : struct, IComparable<T>
     {
         return Compare<T>(ints1, offset1, v1, ints2, offset2, length) == 0;
     }

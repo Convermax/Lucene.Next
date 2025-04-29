@@ -41,8 +41,9 @@ public abstract class BaseExplanationTestCase : LuceneTestCase, IDisposable
     // same contents, but no field boost
     public static readonly string ALTFIELD = "alt";
     ConcurrentDictionary<Type, AtomicInt32> initOnce = new ConcurrentDictionary<Type, AtomicInt32>();
-    public virtual void Dispose()
+    public override void Dispose()
     {
+        base.Dispose();
         var val = initOnce[this.GetType()];
         if(val.DecrementAndGet() != 0)
         {

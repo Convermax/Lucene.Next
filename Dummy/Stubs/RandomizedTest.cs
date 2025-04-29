@@ -69,7 +69,7 @@ public class RandomizedTest:DummyAssert
 
     public static long RandomLong()
     {
-        return RandomLongBetween(long.MinValue, long.MaxValue);
+        return GetRandom().NextLong();
     }
 
     public static float RandomFloat()
@@ -79,7 +79,7 @@ public class RandomizedTest:DummyAssert
 
     public static double RandomDouble()
     {
-        throw new NotImplementedException();
+        return GetRandom().NextDouble();
     }
     public static int RandomInt()
     {

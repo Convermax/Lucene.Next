@@ -69,8 +69,9 @@ public class FloatComparator : NumericComparator<float>
     /// </summary>
     public class FloatLeafComparator : NumericLeafComparator
     {
-        public FloatLeafComparator(LeafReaderContext context, NumericComparator<float> pclass) : base(context, pclass)
+        public FloatLeafComparator(LeafReaderContext context, FloatComparator pclass) : base(context, pclass)
         {
+            this.pclass = pclass;
         }
 
         private float GetValueForDoc(int doc)

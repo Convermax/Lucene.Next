@@ -25,14 +25,13 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestPrefixInBooleanQuery : LuceneTestCase
+public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
 {
     private static readonly string FIELD = "name";
     private static Lucene.Store.Directory directory;
     private static IndexReader reader;
     private static IndexSearcher searcher;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestPrefixInBooleanQuery()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
@@ -59,9 +58,9 @@ public class TestPrefixInBooleanQuery : LuceneTestCase
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         searcher = null;
         reader.Dispose();
         reader = null;

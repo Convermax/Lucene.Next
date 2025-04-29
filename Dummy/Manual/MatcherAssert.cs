@@ -53,7 +53,7 @@ public class MatcherAssert
         }
         public static Matcher<string> ContainsString(string val)
         {
-            throw new NotImplementedException();
+            return new Matcher<String>(v => v.Contains(val));
         }
         public static Matcher<string> Contains(string val)
         {

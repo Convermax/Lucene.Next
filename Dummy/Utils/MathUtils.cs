@@ -46,7 +46,7 @@ public class MathUtils
 
     public static double Hypot(double v1, double v2)
     {
-        throw new NotImplementedException();
+        return Double.Hypot(v1, v2);
     }
 
     public static double NextAfter(double start, double direction)

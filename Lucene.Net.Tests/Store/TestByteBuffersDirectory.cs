@@ -26,10 +26,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Store;
-public class TestByteBuffersDirectory : BaseDirectoryTestCase
+public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
 {
     private Func<ByteBuffersDirectory> implSupplier;
-    public TestByteBuffersDirectory(Func<ByteBuffersDirectory> implSupplier, string name)
+    public TestByteBuffersDirectoryBase(Func<ByteBuffersDirectory> implSupplier, string name)
     {
         this.implSupplier = implSupplier;
     }
@@ -56,10 +56,26 @@ public class TestByteBuffersDirectory : BaseDirectoryTestCase
             AssertEquals(docs, writer.GetDocStats().numDocs);
         }
     }
-
-    [ParametersFactory(argumentFormatting: "impl=%2$s")]
-    public static IEnumerable<object[]> ParametersWithCustomName()
+}
+public class TestByteBuffersDirectoryByteArray: TestByteBuffersDirectoryBase
+{
+    public TestByteBuffersDirectoryByteArray() : base((Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_BYTE_ARRAY))), "byte array (heap)")
     {
-        return DummyArrays.AsList(new object[][] { new object[] { (Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS))), "many buffers (heap)" }, new object[] { (Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () =>new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_ONE_BUFFER))), "one buffer (heap)" }, new object[] { (Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), ()=> new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_BYTE_ARRAY))), "byte array (heap)" } });
+
+    }
+}
+public class TestByteBuffersDirectoryOneBuffer: TestByteBuffersDirectoryBase
+{
+    public TestByteBuffersDirectoryOneBuffer() : base((Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_ONE_BUFFER))), "one buffer (heap)")
+    {
+
+    }
+}
+public class TestByteBuffersDirectoryManyBuffers : TestByteBuffersDirectoryBase
+{
+
+    public TestByteBuffersDirectoryManyBuffers() : base((Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS))), "many buffers (heap)")
+    {
+
     }
 }

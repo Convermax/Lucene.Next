@@ -31,7 +31,11 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return (float)d;
         }
-        throw new NotImplementedException();
+        if (b is int i)
+        {
+            return i;
+        }
+        throw new NotImplementedException(b.GetType().Name);
     }
     public double DoubleValue()
     {

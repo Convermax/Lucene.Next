@@ -323,7 +323,7 @@ public class SortedNumericSortField : SortField
 
         private readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, NumericComparator<float> aclass) : base(context, aclass)
+        public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, FloatComparator aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;
@@ -378,7 +378,7 @@ public class SortedNumericSortField : SortField
 
         private readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
-        public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, NumericComparator<double> aclass) : base(context, aclass)
+        public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, DoubleComparator aclass) : base(context, aclass)
         {
             this.context = context;
             this.pclass = pclass;

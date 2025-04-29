@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,9 +17,13 @@ public class StrictMath
             return float.PositiveInfinity;
         return float.Abs(v);
     }
-    public static int Abs(double v)
+    public static double Abs(double v)
     {
-        throw new NotImplementedException();
+        if (double.IsNaN(v))
+            return double.NaN;
+        if (double.IsInfinity(v))
+            return double.PositiveInfinity;
+        return double.Abs(v);
     }
 
     public static double Asin(double x)

@@ -651,9 +651,10 @@ public class GeoTestUtil
     private static Polygon SurpriseMePolygon()
     {
         // repeat until we get a poly that doesn't cross dateline:
-        newPoly:
+        
             while (true)
             {
+            newPoly:
                 // System.out.println("\nPOLY ITER");
                 double centerLat = NextLatitude();
                 double centerLon = NextLongitude();
@@ -678,7 +679,7 @@ public class GeoTestUtil
                     if (lon <= GeoUtils.MIN_LON_INCL || lon >= GeoUtils.MAX_LON_INCL || lat > 90 || lat < -90)
                     {
                         // cannot cross dateline or pole: try again!
-                        continue;
+                        goto newPoly;
                     }
 
                     lats.Add(lat);

@@ -53,7 +53,7 @@ public class DocComparator : FieldComparator<int>
         // TODO: can we "map" our docIDs to the current
         // reader? saves having to then subtract on every
         // compare call
-        return new DocLeafComparator(context);
+        return new DocLeafComparator(this, context);
     }
 
     public override void SetTopValue(int value)
@@ -81,6 +81,7 @@ public class DocComparator : FieldComparator<int>
         private readonly UpdateableDocIdSetIterator competitiveIterator; // iterator that starts from topValue
         public DocLeafComparator(LeafReaderContext context)
         {
+            this.pclass = pclass;
             this.docBase = context.docBase;
             if (this.pclass.enableSkipping)
             {

@@ -270,6 +270,7 @@ internal sealed class LongDistanceFeatureQuery : Query
         private int tryUpdateFailCount = 0;
         protected DistanceScorer(int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
         {
+            this.pclass = pclass;
             this.maxDoc = maxDoc;
             this.leadCost = leadCost;
             this.boost = boost;

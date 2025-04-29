@@ -30,11 +30,11 @@ public static class NumberUtils
     }
     public static int IntValue(this long num)
     {
-        throw new NotImplementedException();
+        return (int)num;
     }
     public static float FloatValue(this double num)
     {
-        throw new NotImplementedException();
+        return (float)num;
     }
     public static int IntValue(this int? num)
     {

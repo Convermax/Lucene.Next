@@ -98,7 +98,7 @@ public sealed class ConstantScoreScorer : Scorer
             // TODO: Only wrap when it is the top-level scoring clause? See
             // ScorerSupplier#setTopLevelScoringClause
             this.approximation = new DocIdSetIteratorWrapper(twoPhaseIterator.Approximation());
-            this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this.approximation, this);
+            this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this.approximation, twoPhaseIterator);
         }
         else
         {
@@ -113,19 +113,19 @@ public sealed class ConstantScoreScorer : Scorer
     {
         public override bool Matches()
         {
-            return this.pclass.twoPhaseIterator.Matches();
+            return this.twoPhaseIterator.Matches();
         }
 
         public override float MatchCost()
         {
-            return this.pclass.twoPhaseIterator.MatchCost();
+            return this.twoPhaseIterator.MatchCost();
         }
 
         private readonly Lucene.Search.DocIdSetIterator approximation;
-        private readonly ConstantScoreScorer pclass;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, ConstantScoreScorer pclass) : base(approximation)
+        private readonly TwoPhaseIterator twoPhaseIterator;
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, TwoPhaseIterator twoPhaseIterator) : base(approximation)
         {
-            this.pclass = pclass;
+            this.twoPhaseIterator = twoPhaseIterator;
         }
     }
 

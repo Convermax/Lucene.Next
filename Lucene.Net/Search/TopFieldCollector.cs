@@ -306,9 +306,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 if (topCmp > 0 || (topCmp == 0 && doc <= afterDoc))
                 {
                     // Already collected on a previous page
-                    if (this.pclass.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
+                    if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                     {
-                        this.pclass.pclass.// check if totalHitsThreshold is reached and we can update competitive score
+                        this.pclass.// check if totalHitsThreshold is reached and we can update competitive score
                         // necessary to account for possible update to global min competitive score
                         UpdateMinCompetitiveScore(scorer);
                     }
@@ -316,7 +316,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                     return;
                 }
 
-                if (this.pclass.pclass.queueFull)
+                if (this.pclass.queueFull)
                 {
                     CollectCompetitiveHit(doc);
                 }
@@ -342,7 +342,6 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             }
         }
 
-        private readonly TopFieldCollector pclass;
     }
 
     private static readonly ScoreDoc[] EMPTY_SCOREDOCS = new ScoreDoc[0];

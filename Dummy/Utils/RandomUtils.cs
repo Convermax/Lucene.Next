@@ -30,7 +30,7 @@ public static class RandomUtils
     }
     public static long NextLong(this Random random, long num)
     {
-        throw new NotImplementedException();
+        return random.NextInt64(num);
     }
     public static long NextLong(this Random random, long min, long max)
     {

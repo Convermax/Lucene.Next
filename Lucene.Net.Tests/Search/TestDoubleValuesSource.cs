@@ -35,8 +35,7 @@ public class TestDoubleValuesSource : LuceneTestCase
     private static Lucene.Store.Directory dir;
     private static IndexReader reader;
     private static IndexSearcher searcher;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestDoubleValuesSource()
     {
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
@@ -69,9 +68,9 @@ public class TestDoubleValuesSource : LuceneTestCase
         searcher = NewSearcher(reader);
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         dir.Dispose();
         searcher = null;

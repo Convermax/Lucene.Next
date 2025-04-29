@@ -127,7 +127,7 @@ public class MemorySegment
     }
     public bool IsAccessibleBy(Thread currentThread)
     {
-        throw new NotImplementedException();
+        return true;
     }
 
     public bool IsLoaded()

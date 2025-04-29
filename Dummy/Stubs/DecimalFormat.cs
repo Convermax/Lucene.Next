@@ -34,6 +34,8 @@ public class DecimalFormat:NumberFormat
         {
             case long l:
                 return l.ToString(format);
+            case double d:
+                return d.ToString(format);
             case BigInteger bi:
                 return bi.ToString(format);
         }

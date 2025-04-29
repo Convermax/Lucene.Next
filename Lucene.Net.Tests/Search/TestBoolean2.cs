@@ -71,8 +71,7 @@ public class TestBoolean2 : LuceneTestCase
         return copy;
     }
 
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestBoolean2()
     {
         // in some runs, test immediate adjacency of matches - in others, force a full bucket gap
         // between docs
@@ -210,9 +209,9 @@ public class TestBoolean2 : LuceneTestCase
         w.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         littleReader.Dispose();
         singleSegmentReader.Dispose();

@@ -46,8 +46,7 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     /// docs. {@link #qtest} will account for these extra filler docs.
     /// </summary>
     /// <remarks>@see#qtest</remarks>
-    [BeforeClass]
-    public static void ReplaceIndex()
+    public TestSimpleExplanationsWithFillerDocs()
     {
         EXTRA = Random().NextBoolean() ? null : "extra";
         PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, (NUM_FILLER_DOCS / 2));

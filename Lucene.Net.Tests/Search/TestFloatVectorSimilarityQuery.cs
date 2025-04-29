@@ -26,8 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<float[], KnnFloatVectorField, FloatVectorSimilarityQuery>
 {
-    [Before]
-    public virtual void Setup()
+    public TestFloatVectorSimilarityQuery()
     {
         vectorField = GetType().GetSimpleName() + ":VectorField";
         idField = GetType().GetSimpleName() + ":IdField";

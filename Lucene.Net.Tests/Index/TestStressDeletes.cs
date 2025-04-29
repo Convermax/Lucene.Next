@@ -93,7 +93,7 @@ public class TestStressDeletes : LuceneTestCase
                     int id = Random().NextInt(numIDs);
                     lock (locks[id])
                     {
-                        bool v = exists[id];
+                        bool? v = exists.GetValueOrDefault(id);
                         if (v == null || v == false)
                         {
                             Lucene.Document.Document doc = new Lucene.Document.Document();

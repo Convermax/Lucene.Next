@@ -26,14 +26,13 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestNeedsScores : LuceneTestCase
+public class TestNeedsScores : LuceneTestCase, IDisposable
 {
     internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     internal IndexSearcher searcher;
-    public override void SetUp()
+    public TestNeedsScores()
     {
-        base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 5; i++)

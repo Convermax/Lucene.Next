@@ -239,7 +239,7 @@ public class ParallelLeafReader : LeafReader
     public override Terms Terms(string field)
     {
         EnsureOpen();
-        LeafReader leafReader = termsFieldToReader[field];
+        LeafReader? leafReader = termsFieldToReader.GetValueOrDefault(field);
         return leafReader == null ? null : leafReader.Terms(field);
     }
 

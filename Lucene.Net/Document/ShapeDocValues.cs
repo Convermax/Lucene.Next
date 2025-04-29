@@ -58,7 +58,7 @@ public abstract class ShapeDocValues
         this.data = ComputeBinaryValue(tessellation);
         try
         {
-            this.shapeComparator = new ShapeComparator(this.data);
+            this.shapeComparator = new ShapeComparator(this, this.data);
         }
         catch (System.IO.IOException e)
         {
@@ -77,7 +77,7 @@ public abstract class ShapeDocValues
         this.data = binaryValue;
         try
         {
-            this.shapeComparator = new ShapeComparator(this.data);
+            this.shapeComparator = new ShapeComparator(this, this.data);
         }
         catch (System.IO.IOException e)
         {
@@ -212,7 +212,7 @@ public abstract class ShapeDocValues
         if (tessellation.Count == 1)
         {
             ShapeField.DecodedTriangle t = tessellation[0];
-            TreeNode node = new TreeNode(t);
+            TreeNode node = new TreeNode(this, t);
             if (t.type == TYPE.LINE)
             {
                 if (node.length != 0)
@@ -253,7 +253,7 @@ public abstract class ShapeDocValues
         Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType = TYPE.POINT;
         foreach (ShapeField.DecodedTriangle t in tessellation)
         {
-            TreeNode node = new TreeNode(t);
+            TreeNode node = new TreeNode(this, t);
             triangles[i++] = node;
             // compute the bbox values up front
             minY = Math.Min(minY, node.minY);
@@ -469,7 +469,7 @@ public abstract class ShapeDocValues
         internal TreeNode parent;
         // header size is one byte; remaining is accumulated on construction
         internal int byteSize = 1;
-        internal TreeNode(ShapeField.DecodedTriangle t)
+        internal TreeNode(ShapeDocValues pclass, ShapeField.DecodedTriangle t)
         {
             this.minX = StrictMath.Min(StrictMath.Min(t.aX, t.bX), t.cX);
             this.minY = StrictMath.Min(StrictMath.Min(t.aY, t.bY), t.cY);
@@ -478,6 +478,7 @@ public abstract class ShapeDocValues
             this.triangle = t;
             this.left = null;
             this.right = null;
+            this.pclass = pclass;
             // compute the component level centroid, encoded area, or length based on type
             Encoder encoder = this.pclass.GetEncoder();
             double ax = encoder.DecodeX(t.aX);
@@ -712,7 +713,7 @@ public abstract class ShapeDocValues
         /// </summary>
         internal SpatialQuery.EncodedRectangle ReadBBox()
         {
-            return bbox.Reset(checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue));
+            return bbox.Reset(checked((int)(data.ReadVLong() + int.MinValue)), checked((int)(data.ReadVLong() + int.MinValue)), checked((int)(data.ReadVLong() + int.MinValue)), checked((int)(data.ReadVLong() + int.MinValue)));
         }
 
         /// <summary>
@@ -817,8 +818,9 @@ public abstract class ShapeDocValues
         private readonly int centroidX;
         private readonly int centroidY;
         private readonly Lucene.Document.ShapeField.DecodedTriangle.TYPE highestDimension;
-        internal ShapeComparator(BytesRef binaryValue)
+        internal ShapeComparator(ShapeDocValues pclass, BytesRef binaryValue)
         {
+            this.pclass = pclass;
             this.dvReader = new Reader(this.pclass, binaryValue);
             this.encoder = this.pclass.GetEncoder();
             this.version = dvReader.ReadByte();
