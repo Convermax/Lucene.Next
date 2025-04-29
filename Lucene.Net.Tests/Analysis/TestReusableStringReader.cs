@@ -27,8 +27,10 @@ public class TestReusableStringReader : LuceneTestCase
     {
         ReusableStringReader reader = new ReusableStringReader();
         AssertEquals(-1, reader.Read());
-        AssertEquals(-1, reader.Read(new char[1]));
-        AssertEquals(-1, reader.Read(new char[2], 1, 1));
+        //intentionally changed to 0 to make compatible with .NET
+        AssertEquals(0, reader.Read(new char[1]));
+        //intentionally changed to 0 to make compatible with .NET
+        AssertEquals(0, reader.Read(new char[2], 1, 1));
         //AssertEquals(-1, reader.Read(CharBuffer.Wrap(new char[2])));
         reader.SetValue("foobar");
         char[] buf = new char[4];
@@ -36,16 +38,18 @@ public class TestReusableStringReader : LuceneTestCase
         AssertEquals("foob", new string (buf));
         AssertEquals(2, reader.Read(buf));
         AssertEquals("ar", new string (buf, 0, 2));
-        AssertEquals(-1, reader.Read(buf));
+        //intentionally changed to 0 to make compatible with .NET
+        AssertEquals(0, reader.Read(buf));
         reader.Dispose();
         reader.SetValue("foobar");
         AssertEquals(0, reader.Read(buf, 1, 0));
         AssertEquals(3, reader.Read(buf, 1, 3));
         AssertEquals("foo", new string (buf, 1, 3));
-        //AssertEquals(2, reader.Read(CharBuffer.Wrap(buf, 2, 2)));
+        AssertEquals(2, reader.Read(buf, 2, 2));
         AssertEquals("ba", new string (buf, 2, 2));
         AssertEquals('r', (char)(reader.Read()));
-        AssertEquals(-1, reader.Read(buf));
+        //intentionally changed to 0 to make compatible with .NET
+        AssertEquals(0, reader.Read(buf));
         reader.Dispose();
         reader.SetValue("foobar");
         StringBuilder sb = new StringBuilder();

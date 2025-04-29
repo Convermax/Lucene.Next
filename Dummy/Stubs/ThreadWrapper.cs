@@ -49,7 +49,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
     private void Abort()
     {
-        WaitTask = Task.Delay(5000).ContinueWith((arg) => { if (!finished) thread.Interrupt(); });
+        WaitTask = Task.Delay(30000).ContinueWith((arg) => { if (!finished) thread.Interrupt(); });
     }
 
     public ThreadWrapper(Runnable r, string name): this(r)

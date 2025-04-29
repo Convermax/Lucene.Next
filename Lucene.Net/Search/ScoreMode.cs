@@ -95,7 +95,7 @@ public enum ScoreMode
 
 public static class ScoreModeUtils
 {
-    private static Dictionary<ScoreMode, (bool needsScores, bool isExhaustive)> PropMap = new Dictionary<ScoreMode, (bool needsScores, bool isExhaustive)>
+    private static Dictionary<ScoreMode, (bool isExhaustive, bool needsScores)> PropMap = new Dictionary<ScoreMode, (bool isExhaustive, bool needsScores)>
     {
          { ScoreMode.COMPLETE, (true, true) },
          { ScoreMode.COMPLETE_NO_SCORES, (true, false) },

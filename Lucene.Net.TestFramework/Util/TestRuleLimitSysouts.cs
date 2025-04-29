@@ -57,6 +57,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
     private static readonly AtomicInt64 bytesWritten = new AtomicInt64();
     private static readonly System.IO.TextWriter capturedSystemOut;
+    private static readonly DelegateStream delegateErrStream;
     private static readonly System.IO.TextWriter capturedSystemErr;
     private static readonly AtomicInt64 hardLimit;
     /*
@@ -91,10 +92,13 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         Encoding csn = Encoding.Default;
         try
         {
-            var writer = new System.IO.StreamWriter(new DelegateStream(sout, bytesWritten, limitCheck), csn);
+            delegateOutStream = new DelegateStream(sout, bytesWritten, limitCheck);
+            var writer = new System.IO.StreamWriter(delegateOutStream, csn);
             writer.AutoFlush = true;
             capturedSystemOut = TextWriter.Synchronized(writer);
-            var errWriter = new System.IO.StreamWriter(new DelegateStream(serr, bytesWritten, limitCheck), csn);
+
+            delegateErrStream = new DelegateStream(serr, bytesWritten, limitCheck);
+            var errWriter = new System.IO.StreamWriter(delegateErrStream, csn);
             errWriter.AutoFlush = true;
             capturedSystemErr = TextWriter.Synchronized(errWriter);
         }
@@ -125,6 +129,9 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         private readonly System.IO.Stream @delegate;
         private readonly LimitPredicate limitPredicate;
         private readonly AtomicInt64 bytesCounter;
+        private StringBuilder sb = new StringBuilder();
+        private ITestOutputHelper testOutput;
+
         public DelegateStream(System.IO.Stream @delegate, AtomicInt64 bytesCounter, LimitPredicate limitPredicate)
         {
             this.@delegate = @delegate;
@@ -134,6 +141,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
         public void Write(byte[] b)
         {
+            if(testOutput is not null)
+            {
+                testOutput.Write(Encoding.UTF8.GetString(b));
+            }
+            else
+            {
+                sb.Append(Encoding.UTF8.GetString(b));
+            }
             this.Write(b, 0, b.Length);
         }
 
@@ -143,13 +158,28 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             {
                 CheckLimit(len);
             }
-
+            if (testOutput is not null)
+            {
+                testOutput.Write(Encoding.UTF8.GetString(b, off, len));
+            }
+            else
+            {
+                sb.Append(Encoding.UTF8.GetString(b, off, len));
+            }
             @delegate.Write(b, off, len);
         }
 
         public void Write(int b)
         {
             CheckLimit(1);
+            if (testOutput is not null)
+            {
+                testOutput.Write(b.ToString());
+            }
+            else
+            {
+                sb.Append(b);
+            }
             @delegate.Write(b);
         }
 
@@ -240,6 +270,12 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         public override void SetLength(long value)
         {
             throw new NotImplementedException();
+        }
+
+        public void AttachTestCapture(ITestOutputHelper testOutput)
+        {
+            this.testOutput = testOutput;
+            testOutput.Write(sb.ToString());
         }
     }
 
@@ -345,5 +381,11 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         capturedSystemErr.Flush();
         bytesWritten.Set(0);
         hardLimit.Set(int.MaxValue);
+    }
+
+    public static void AttachTestCapture(ITestOutputHelper testOutput)
+    {
+        delegateOutStream.AttachTestCapture(testOutput);
+        delegateErrStream.AttachTestCapture(testOutput);
     }
 }

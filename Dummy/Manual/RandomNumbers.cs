@@ -10,7 +10,8 @@ public class RandomNumbers
 {
     public static int RandomIntBetween(Random random, int v1, int v2)
     {
-        return  (int)random.NextLong(v1, ((long)v2) + 1);
+        //TODO: make it work correctly
+        return random.Next(v1, (int)Math.Min(v2 + 1L, int.MaxValue));
     }
 
     public static long RandomLongBetween(Random random, long minInclusive, long maxInclusive)

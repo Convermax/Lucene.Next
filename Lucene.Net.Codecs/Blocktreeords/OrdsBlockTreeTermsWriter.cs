@@ -155,7 +155,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     {
         if (!(fp < (1L << 62)))
             Debug.Fail("fp<(1L<<62)");
-        return (fp << 2) | (hasTerms ? OUTPUT_FLAG_HAS_TERMS : 0) | (isFloor ? OUTPUT_FLAG_IS_FLOOR : 0);
+        return (fp << 2) | (hasTerms ? OUTPUT_FLAG_HAS_TERMS : 0L) | (isFloor ? OUTPUT_FLAG_IS_FLOOR : 0L);
     }
 
     private class PendingEntry

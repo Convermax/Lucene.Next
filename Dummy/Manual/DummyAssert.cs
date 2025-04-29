@@ -111,7 +111,10 @@ public class DummyAssert
     {
         Assert.Same(a, b);
     }
-
+    public static void AssertEquals(J2N.Numerics.Int64 a, J2N.Numerics.Int64 b)
+    {
+        Assert.Equal(a, b);
+    }
     public static void AssertNotSame<T>(T a, T b)
     {
         Assert.NotSame(a, b);

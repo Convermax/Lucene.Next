@@ -108,7 +108,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     /// <summary>
     /// returns a list of all available format names
     /// </summary>
-    public static HashSet<string> AvailablePostingsFormats()
+    public static ISet<string> AvailablePostingsFormats()
     {
         return Holder.GetLoader().AvailableServices();
     }

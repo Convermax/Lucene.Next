@@ -129,18 +129,20 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static Stream NewInputStream(DirectoryInfo path)
+    public static FileStream NewInputStream(DirectoryInfo path, params OpenOption[] options)
     {
-        return File.OpenRead(path.FullName);
-    }
+        if (options.Length == 0)
+            return File.Open(path.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
+        return File.Open(path.FullName, ToMode(options), ToAccess(options), FileShare.ReadWrite);
+    }
     public static FileStream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)
     {
         try
         {
             if (options.Length == 0)
                 return NewOutputStream(directoryInfo);
-            return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options));
+            return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options), FileShare.Read);
         } 
         catch(IOException ioe) when (ioe.HResult == unchecked((int)0x80070050))
         {
@@ -189,7 +191,7 @@ public static class Files
 
     public static FileStream NewOutputStream(DirectoryInfo path)
     {
-        return File.Open(path.FullName, FileMode.Create, FileAccess.Write);
+        return File.Open(path.FullName, FileMode.Create, FileAccess.Write, FileShare.Read);
     }
 
     public static byte[] ReadAllBytes(DirectoryInfo output)

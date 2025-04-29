@@ -26,13 +26,13 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = ((fileName, output) =>
     {
         ByteBuffersDataInput dataInput = output.ToDataInput();
-        string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
+        string inputName = String.Format(Locale.ROOT, "{0} (file={1}, buffers={2})", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_ONE_BUFFER = ((fileName, output) =>
     {
         ByteBuffersDataInput dataInput = new ByteBuffersDataInput(DummyArrays.AsList(ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LittleEndian)));
-        string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
+        string inputName = String.Format(Locale.ROOT, "{0} (file={1}, buffers={2})", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_BYTE_ARRAY = OUTPUT_AS_ONE_BUFFER;

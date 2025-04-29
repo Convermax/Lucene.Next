@@ -687,8 +687,9 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         private readonly NormsProducer @delegate;
         private readonly SortingCodecReader pclass;
-        public AnonymousNormsProducer(NormsProducer @delegate)
+        public AnonymousNormsProducer(SortingCodecReader pclass, NormsProducer @delegate)
         {
+            this.pclass = pclass;
             this.@delegate = @delegate;
         }
     }
@@ -764,8 +765,9 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         private readonly DocValuesProducer @delegate;
         private readonly SortingCodecReader pclass;
-        public AnonymousDocValuesProducer(DocValuesProducer @delegate)
+        public AnonymousDocValuesProducer(SortingCodecReader pclass, DocValuesProducer @delegate)
         {
+            this.pclass = pclass;
             this.@delegate = @delegate;
         }
     }

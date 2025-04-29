@@ -126,7 +126,7 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     /// <summary>
     /// returns a list of all available codec names
     /// </summary>
-    public static HashSet<string> AvailableCodecs()
+    public static ISet<string> AvailableCodecs()
     {
         return Holder.GetLoader().AvailableServices();
     }
@@ -169,7 +169,7 @@ public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
     /// <summary>
     /// returns the codec's name. Subclasses can override to provide more detail (such as parameters).
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         return name;
     }

@@ -60,4 +60,12 @@ public abstract class CharFilter : System.IO.TextReader
         int corrected = Correct(currentOff);
         return (input is CharFilter charFilter) ? charFilter.CorrectOffset(corrected) : corrected;
     }
+    public abstract override int Read(char[] buffer, int index, int count);
+
+    public override int Read()
+    {
+        var buffer = new char[1];
+        int count = Read(buffer, 0, 1);
+        return (count < 1) ? -1 : buffer[0];
+    }
 }

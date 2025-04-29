@@ -58,7 +58,7 @@ public class Integer
 
     public static string ToBinaryString(int v)
     {
-        throw new NotImplementedException();
+        return Convert.ToString(v, 2);
     }
 
     public static string ToHexString(int v)

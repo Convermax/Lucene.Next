@@ -148,7 +148,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                     return null;
                 }
 
-                return new BloomFilteredTerms(result, filter);
+                return new BloomFilteredTerms(this, result, filter);
             }
         }
 
@@ -161,7 +161,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         {
             private Terms delegateTerms;
             private FuzzySet filter;
-            public BloomFilteredTerms(Terms terms, FuzzySet filter)
+            public BloomFilteredTerms(BloomFilteredFieldsProducer pclass, Terms terms, FuzzySet filter)
             {
                 this.delegateTerms = terms;
                 this.filter = filter;
@@ -174,7 +174,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
-                return new BloomFilteredTermsEnum(delegateTerms, filter);
+                return new BloomFilteredTermsEnum(pclass, delegateTerms, filter);
             }
 
             public override long Size()
@@ -226,6 +226,8 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             {
                 return delegateTerms.GetMax();
             }
+
+            private readonly BloomFilteredFieldsProducer pclass;
         }
 
         internal sealed class BloomFilteredTermsEnum : BaseTermsEnum
@@ -233,8 +235,9 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             private Terms delegateTerms;
             private Lucene.Index.TermsEnum delegateTermsEnum;
             private readonly FuzzySet filter;
-            public BloomFilteredTermsEnum(Terms delegateTerms, FuzzySet filter)
+            public BloomFilteredTermsEnum(BloomFilteredFieldsProducer pclass, Terms delegateTerms, FuzzySet filter)
             {
+                this.pclass = pclass;
                 this.delegateTerms = delegateTerms;
                 this.filter = filter;
             }

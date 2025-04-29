@@ -34,7 +34,7 @@ public class VerboseFS : FilterFileSystemProvider
     public VerboseFS(FileSystem @delegate, InfoStream infoStream) : base("verbose://", @delegate)
     {
         this.infoStream = infoStream;
-        this.root = this.GetFileSystem(null).GetPath(".").ToAbsolutePath().Normalize();
+        //this.root = this.GetFileSystem(null).GetPath(".").ToAbsolutePath().Normalize();
     }
 
     /// <summary>

@@ -100,7 +100,7 @@ internal class DirectPackedReader : PackedInts.ReaderImpl
         }
     }
 
-    public virtual long RamBytesUsed()
+    public override long RamBytesUsed()
     {
         return 0;
     }

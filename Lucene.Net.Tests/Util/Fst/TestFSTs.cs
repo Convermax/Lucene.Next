@@ -43,6 +43,11 @@ namespace Lucene.Util.Fst;
 public class TestFSTs : LuceneTestCase
 {
     private MockDirectoryWrapper dir;
+    public TestFSTs(ITestOutputHelper output): base(output)
+    {
+
+    }
+
     public override void SetUp()
     {
         base.SetUp();
@@ -525,12 +530,12 @@ public class TestFSTs : LuceneTestCase
             if (storeOrd)
             {
                 // fst stored the ord
-                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), ((long)(object)(fstEnum.Current().output)));
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), (long)((J2N.Numerics.Int64)(object)(fstEnum.Current().output)));
             }
             else
             {
                 // fst stored the docFreq
-                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((long)(object)(fstEnum.Current().output)))));
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((J2N.Numerics.Int64)(object)(fstEnum.Current().output)))));
             }
         }
     }

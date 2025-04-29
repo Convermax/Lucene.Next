@@ -50,7 +50,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// <summary>
     /// Lists all available SortFieldProviders
     /// </summary>
-    public static HashSet<string> AvailableSortFieldProviders()
+    public static ISet<string> AvailableSortFieldProviders()
     {
         return Holder.GetLoader().AvailableServices();
     }

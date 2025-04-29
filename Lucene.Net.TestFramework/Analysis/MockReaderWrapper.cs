@@ -50,10 +50,23 @@ public class MockReaderWrapper : System.IO.TextReader, IDisposable
         throwExcNext = true;
     }
 
-    public virtual void Dispose()
+    public new virtual void Dispose()
     {
+        base.Dispose();
         @in.Dispose();
     }
+    public override int Read()
+    {
+        if (throwExcNext || (excAtChar != -1 && readSoFar >= excAtChar))
+        {
+            throw new Exception("fake exception now!");
+        }
+
+        var c = @in.Read();
+        readSoFar += 1;
+        return c;
+    }
+
 
     public override int Read(char[] cbuf, int off, int len)
     {

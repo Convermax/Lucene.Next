@@ -110,9 +110,9 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
             // jump from previous level
             SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] = SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level - 1];
             // nodes added by new level
-            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] += (1 << (level * SKIP_INDEX_LEVEL_SHIFT)) * SKIP_INDEX_INTERVAL_BYTES;
+            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] += (1L << (level * SKIP_INDEX_LEVEL_SHIFT)) * SKIP_INDEX_INTERVAL_BYTES;
             // remove the byte levels added in the previous level
-            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] -= (1 << ((level - 1) * SKIP_INDEX_LEVEL_SHIFT));
+            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] -= (1L << ((level - 1) * SKIP_INDEX_LEVEL_SHIFT));
         }
     }
 }

@@ -26,9 +26,8 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestComplexExplanations : BaseExplanationTestCase
 {
-    public override void SetUp()
+    public TestComplexExplanations()
     {
-        base.SetUp();
         // TODO: switch to BM25?
         searcher.SetSimilarity(new ClassicSimilarity());
     }

@@ -27,7 +27,11 @@ public class RunnableFuture<T1>: Future<T1>
 
     public T1 Get(int v, TimeUnit sECONDS)
     {
-        throw new NotImplementedException();
+        if (!isRun)
+        {
+            throw new NotImplementedException();
+        }
+        return val;
     }
 
     public bool IsDone()

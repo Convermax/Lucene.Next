@@ -43,8 +43,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private VectorEncoding vectorEncoding;
     private VectorSimilarityFunction similarityFunction;
-    [Before]
-    public virtual void Init()
+    public BaseKnnVectorsFormatTestCase()
     {
         vectorEncoding = RandomVectorEncoding();
         similarityFunction = RandomSimilarity();

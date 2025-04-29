@@ -110,13 +110,9 @@ public abstract class Tokenizer : TokenStream
     private static readonly System.IO.TextReader ILLEGAL_STATE_READER = new AnonymousSystemIOTextReader();
     private sealed class AnonymousSystemIOTextReader : System.IO.TextReader
     {
-        public override int Read(char[] cbuf, int off, int len)
+        public override int Read()
         {
             throw new InvalidOperationException("TokenStream contract violation: reset()/close() call missing, " + "reset() called multiple times, or subclass does not call super.reset(). " + "Please see Javadocs of TokenStream class for more information about the correct consuming workflow.");
-        }
-
-        public void Dispose()
-        {
         }
     }
 }

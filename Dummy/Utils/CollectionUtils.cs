@@ -128,9 +128,9 @@ public static class CollectionUtils
         return dic.Values;
     }
 
-    public static HashSet<TK> KeySet<TK, TV>(this IDictionary<TK, TV> dic)
+    public static ISet<TK> KeySet<TK, TV>(this IDictionary<TK, TV> dic)
     {
-        return dic.Keys.ToHashSet();
+        return new KeySetView<TK, TV>(dic);
     }
     public static TV ComputeIfAbsent<TK, TV>(this Dictionary<TK, TV> dic,TK key, Func<TK, TV> func)
     {

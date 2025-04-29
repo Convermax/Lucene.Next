@@ -526,9 +526,9 @@ public class FSTTermsReader : FieldsProducer
                 }
 
                 decoded = false;
-                DFS:
                     while (level > 0)
                     {
+                    continueDFS:
                         Frame frame = NewFrame();
                         if (LoadExpandFrame(TopFrame(), frame) != null)
                         {
@@ -554,11 +554,11 @@ public class FSTTermsReader : FieldsProducer
                                 if (IsAccept(frame))
                                 {
                                     // gotcha
-                                    break;
+                                    goto breakDFS;
                                 }
 
                                 // check next target
-                                continue;
+                                goto continueDFS;
                             }
 
                             frame = PopFrame();
@@ -566,6 +566,7 @@ public class FSTTermsReader : FieldsProducer
 
                         return null;
                     }
+                breakDFS:
 
                 LoadMetaData();
                 return Term();

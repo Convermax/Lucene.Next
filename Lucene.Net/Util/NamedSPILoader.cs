@@ -113,7 +113,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
         throw new ArgumentException("An SPI class of type " + clazz.GetName() + " with name '" + name + "' does not exist." + "  You need to add the corresponding JAR file supporting this SPI to your classpath." + "  The current classpath supports the following names: " + AvailableServices());
     }
 
-    public HashSet<string> AvailableServices()
+    public ISet<string> AvailableServices()
     {
         return services.KeySet();
     }

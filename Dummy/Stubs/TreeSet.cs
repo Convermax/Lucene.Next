@@ -17,6 +17,13 @@ public class TreeSet<T1>: SortedSet<T1>
             Add(item);
         }
     }
+    public TreeSet(TreeSet<T1> collection): base(collection.Comparer)
+    {
+        foreach (var item in collection)
+        {
+            Add(item);
+        }
+    }
 
     public void AddAll(TreeSet<T1> otherFreqNormPairs)
     {
@@ -43,7 +50,7 @@ public class TreeSet<T1>: SortedSet<T1>
             {
                 return result < 0;
             }
-        }));
+        }), this.Comparer);
         return res;
     }
 

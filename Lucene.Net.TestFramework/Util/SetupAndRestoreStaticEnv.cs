@@ -108,8 +108,8 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         // if verbose: print some debugging stuff about which codecs are loaded.
         if (VERBOSE)
         {
-            DummySystem.@out.Println("Loaded codecs: " + Codec.AvailableCodecs());
-            DummySystem.@out.Println("Loaded postingsFormats: " + PostingsFormat.AvailablePostingsFormats());
+            DummySystem.@out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
+            DummySystem.@out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
         }
 
         savedInfoStream = InfoStream.GetDefault();

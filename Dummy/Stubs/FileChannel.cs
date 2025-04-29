@@ -13,7 +13,18 @@ public abstract class FileChannel: IDisposable
 
     public static FileChannel Open(DirectoryInfo path, params OpenOption[]  options)
     {
-        return new FileChannelImpl(Files.NewOutputStream(path, options));
+        if (options.Contains(OpenOption.READ) && !options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.CREATE))
+        {
+            return new FileChannelImpl(Files.NewInputStream(path, options));
+        }
+        else if (options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.READ) )
+        {
+            return new FileChannelImpl(Files.NewOutputStream(path, options));
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public abstract long Count();

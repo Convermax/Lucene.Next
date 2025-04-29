@@ -16,7 +16,7 @@ public class MatcherAssert
     }
     public static void AssertThat<T>(IEnumerable<T> v, Matcher<T> value)
     {
-        throw new NotImplementedException();
+        Assert.True(v.Any(value.Matches));
     }
     public static void AssertThat<T>(string description, T v, Matcher<T> value)
     {
@@ -57,7 +57,7 @@ public class MatcherAssert
         }
         public static Matcher<string> Contains(string val)
         {
-            throw new NotImplementedException();
+            return new Matcher<String>(v => v.Contains(val));
         }
         public static Matcher<string> StartsWith(string val)
         {

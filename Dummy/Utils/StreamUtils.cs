@@ -15,11 +15,15 @@ public static class StreamUtils
 {
     public static void Println(this TextWriter stream, string val)
     {
-        stream.Write(val);
+        stream.WriteLine(val);
     }
     public static void Println(this TextWriter stream, object val)
     {
-        throw new NotImplementedException();
+        stream.WriteLine(val.ToString());
+    }
+    public static void Println(this TextWriter stream, int val)
+    {
+        stream.WriteLine(val);
     }
     public static void Println(this Stream stream, string val)
     {

@@ -34,9 +34,14 @@ public class MathUtils
         return q;
     }
 
-    public static int FloorMod(long v, long gcd)
+    public static long FloorMod(long x, long y)
     {
-        throw new NotImplementedException();
+        long r = x % y;
+        if ((x ^ y) < 0 && r != 0)
+        {
+            return r + y;
+        }
+        return r;
     }
 
     public static double Hypot(double v1, double v2)

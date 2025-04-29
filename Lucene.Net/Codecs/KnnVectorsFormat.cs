@@ -91,7 +91,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
     /// <summary>
     /// returns a list of all available format names
     /// </summary>
-    public static HashSet<string> AvailableKnnVectorsFormats()
+    public static ISet<string> AvailableKnnVectorsFormats()
     {
         return Holder.GetLoader().AvailableServices();
     }

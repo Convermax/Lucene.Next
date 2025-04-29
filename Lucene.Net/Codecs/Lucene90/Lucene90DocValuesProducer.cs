@@ -2786,7 +2786,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     this.block++;
                 }
                 while (this.block != block);
-                int numValues = checked((int)Math.Min(1 << shift, entry.numValues - (block << shift)));
+                int numValues = checked((int)Math.Min(1L << shift, entry.numValues - (block << shift)));
                 values = bitsPerValue == 0 ? Util.LongValues.ZEROES : this.pclass.GetDirectReaderInstance(slice, bitsPerValue, offset, numValues);
             }
 

@@ -177,7 +177,7 @@ public class TestSTBlockReader : LuceneTestCase
             }
         }
 
-        internal virtual HashSet<string> GetFields()
+        internal virtual ISet<string> GetFields()
         {
             return termStates.KeySet();
         }

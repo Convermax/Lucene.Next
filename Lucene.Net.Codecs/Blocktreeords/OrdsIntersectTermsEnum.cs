@@ -328,9 +328,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
     public override BytesRef Next()
     {
-        nextTerm:
             while (true)
             {
+            nextTerm:
                 // Pop finished frames
                 while (currentFrame.nextEnt == currentFrame.entCount)
                 {
@@ -383,7 +383,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                             // sneaky!  forces a pop above
                             currentFrame.isLastInFloor = true;
                             currentFrame.nextEnt = currentFrame.entCount;
-                            continue;
+                            goto nextTerm;
                         }
 
                         currentFrame.transitionIndex++;
@@ -403,7 +403,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                         // if (DEBUG) {
                         //   System.out.println("      skip: common suffix length");
                         // }
-                        continue;
+                        goto nextTerm;
                     }
 
                     byte[] suffixBytes = currentFrame.suffixBytes;
@@ -430,7 +430,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                                 // if (DEBUG) {
                                 //   System.out.println("      skip: common suffix mismatch (in prefix)");
                                 // }
-                                continue;
+                                goto nextTerm;
                             }
                         }
 
@@ -450,7 +450,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                             // if (DEBUG) {
                             //   System.out.println("      skip: common suffix mismatch");
                             // }
-                            continue;
+                            goto nextTerm;
                         }
                     }
                 }
@@ -469,7 +469,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     {
                         // No match
                         // System.out.println("    no s=" + state);
-                        continue;
+                        goto nextTerm;
                     }
                     else
                     {

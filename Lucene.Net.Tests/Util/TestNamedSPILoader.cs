@@ -42,7 +42,7 @@ public class TestNamedSPILoader : LuceneTestCase
 
     public virtual void TestAvailableServices()
     {
-        HashSet<string> codecs = Codec.AvailableCodecs();
+        ISet<string> codecs = Codec.AvailableCodecs();
         AssertTrue(codecs.Contains(TestUtil.GetDefaultCodec().GetName()));
     }
 }

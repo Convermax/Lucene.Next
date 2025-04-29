@@ -544,6 +544,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             return GetEnumerator();
         }
+
+        public override string ToString()
+        {
+            return $"[{string.Join(", ", this.Select(v=> new string((char[])v)))}]";
+        }
     }
     //private sealed class AnonymousCharArraySet<T> : CharArraySet
     //    where T : class
@@ -698,7 +703,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySetClass/* : AbstractSet<MapEntry>*/
+    public sealed class EntrySetClass: IEnumerable<MapEntry> /* : AbstractSet<MapEntry>*/
     {
         private readonly bool allowModify;
         internal EntrySetClass(bool allowModify, CharArrayMap<V> pclass)
@@ -738,6 +743,21 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             if (!allowModify)
                 throw new NotSupportedException();
             this.pclass.Clear();
+        }
+
+        public override string ToString()
+        {
+            return $"[{string.Join(", ", this.Select(v => $"{new string((char[])v.GetKey())}={v.GetValue()}"))}]";
+        }
+
+        IEnumerator<MapEntry> IEnumerable<MapEntry>.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
 
         private readonly CharArrayMap<V> pclass;
@@ -930,7 +950,32 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             yield return new KeyValuePair<object, V>(item.GetKey(), item.GetValue());
         }
     }
-    public override IEnumerable<V> Values => this.AsEnumerable().Select(kv=>kv.Value);
+    public override IEnumerable<V> Values => new DebuggableValues(this.AsEnumerable().Select(kv=>kv.Value));
     public override IEnumerable<object> Keys => this.AsEnumerable().Select(kv=>kv.Key);
+
+    private class DebuggableValues : IEnumerable<V>
+    {
+        private IEnumerable<V> enumerable;
+
+        public DebuggableValues(IEnumerable<V> enumerable)
+        {
+            this.enumerable = enumerable;
+        }
+
+        public IEnumerator<V> GetEnumerator()
+        {
+            return enumerable.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        public override string ToString()
+        {
+            return $"[{string.Join(", ", this.Select(v => v.ToString()))}]";
+        }
+    }
 
 }

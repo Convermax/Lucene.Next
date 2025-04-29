@@ -54,7 +54,7 @@ internal sealed class DirectPacked64SingleBlockReader : PackedInts.ReaderImpl
         }
     }
 
-    public long RamBytesUsed()
+    public override long RamBytesUsed()
     {
         return 0;
     }

@@ -452,7 +452,7 @@ public class PackedInts
     /// A simple base for Readers that keeps track of valueCount and bitsPerValue.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    internal abstract class ReaderImpl : System.IO.TextReader
+    internal abstract class ReaderImpl : Reader
     {
         protected readonly int valueCount;
         protected ReaderImpl(int valueCount)
@@ -460,8 +460,8 @@ public class PackedInts
             this.valueCount = valueCount;
         }
 
-        public abstract long Get(int index);
-        public virtual int Size()
+        public override abstract long Get(int index);
+        public override int Size()
         {
             return valueCount;
         }

@@ -25,7 +25,7 @@ public class MemorySegment
         if (curSegment.segSize - curPosition < curAvail)
             throw new IndexOutOfRangeException();
         curSegment.vStream.Position = curPosition + curSegment.startOffset;
-        curSegment.vStream.Read(b, offset, curAvail);
+        curSegment.vStream.ReadExactly(b, offset, curAvail);
     }
     public static void Copy(MemorySegment curSegment, ValueLayout.OfInt lAYOUT_BYTE, long curPosition, int[] b, int offset, int curAvail)
     {
@@ -45,7 +45,7 @@ public class MemorySegment
             throw new IndexOutOfRangeException();
         curSegment.vStream.Position = curPosition + curSegment.startOffset;
         var tmp = new byte[curAvail * sizeOf];
-        curSegment.vStream.Read(tmp, 0, tmp.Length);
+        curSegment.vStream.ReadExactly(tmp, 0, tmp.Length);
 
         if (order == ByteOrder.LittleEndian)
         {
@@ -70,7 +70,7 @@ public class MemorySegment
 
     public MemorySegment AsSlice(long offset, long length)
     {
-        return new MemorySegment(vStream, arena, offset, length);
+        return new MemorySegment(vStream, arena, offset + startOffset, length);
         throw new NotImplementedException();
     }
 

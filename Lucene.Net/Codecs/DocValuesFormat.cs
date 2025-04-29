@@ -100,7 +100,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
     /// <summary>
     /// returns a list of all available format names
     /// </summary>
-    public static HashSet<string> AvailableDocValuesFormats()
+    public static ISet<string> AvailableDocValuesFormats()
     {
         return Holder.GetLoader().AvailableServices();
     }

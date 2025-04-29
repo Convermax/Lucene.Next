@@ -755,6 +755,11 @@ internal class SpoonFeedMaxCharsReaderWrapper : System.IO.TextReader, IDisposabl
         @in.Dispose();
     }
 
+    public override int Read()
+    {
+        return @in.Read();
+    }
+
     /// <summary>
     /// Returns the configured number of chars if available
     /// </summary>

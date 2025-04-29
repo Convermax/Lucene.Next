@@ -165,7 +165,7 @@ internal sealed class SegmentTermsEnumFrame
         long startSuffixFP = ste.@in.GetFilePointer();
         // term suffixes:
         long codeL = ste.@in.ReadVLong();
-        isLeafBlock = (codeL & 0x04) != 0;
+        isLeafBlock = (codeL & 0x04L) != 0;
         int numSuffixBytes = (int)((codeL >>> 3));
         if (suffixBytes == null || suffixBytes.Length < numSuffixBytes)
         {
@@ -427,7 +427,7 @@ internal sealed class SegmentTermsEnumFrame
         {
             long code = floorDataReader.ReadVLong();
             newFP = fpOrig + (code >>> 1);
-            hasTerms = (code & 1) != 0;
+            hasTerms = (code & 1L) != 0;
             isLastInFloor = numFollowFloorBlocks == 1;
             numFollowFloorBlocks--;
             if (isLastInFloor)

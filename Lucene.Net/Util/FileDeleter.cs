@@ -158,7 +158,7 @@ public sealed class FileDeleter
     /// <summary>
     /// get all files, some of them may have ref count 0
     /// </summary>
-    public HashSet<string> GetAllFiles()
+    public ISet<string> GetAllFiles()
     {
         return refCounts.KeySet();
     }

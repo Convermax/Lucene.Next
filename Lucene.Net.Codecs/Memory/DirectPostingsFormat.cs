@@ -95,7 +95,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override Terms Terms(string field)
         {
-            return fields[field];
+            return fields.GetValueOrDefault(field);
         }
 
         public override int Size()
@@ -1248,9 +1248,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     termOrd++;
                 }
 
-                nextTerm:
                     while (true)
                     {
+                        nextTerm:
                         // if (DEBUG) {
                         //   System.out.println("  cycle termOrd=" + termOrd + " stateUpto=" + stateUpto + "
                         // skipUpto=" + skipUpto);
@@ -1312,7 +1312,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     stateUpto--;
                                 }
 
-                                continue;
+                                goto nextTerm;
                             }
 
                             transitionAccessor.GetNextTransition(state.transition);
@@ -1350,7 +1350,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     // }
                                     // System.out.println("  jump " + (termOrd - startTermOrd));
                                     skipUpto = 0;
-                                    continue;
+                                    goto nextTerm;
                                 }
 
                                 int mid = (low + high) >>> 1;
@@ -1382,7 +1382,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     // }
                                     // System.out.println("  jump " + (termOrd - startTermOrd));
                                     skipUpto = 0;
-                                    continue;
+                                    goto nextTerm;
                                 }
                             }
                         }
@@ -1457,7 +1457,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 {
                                     termOrd++;
                                     skipUpto = 0;
-                                    continue;
+                                    goto nextTerm;
                                 }
 
                                 int offset = termOffset + termLength - commonSuffixRef.length;
@@ -1467,7 +1467,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     {
                                         termOrd++;
                                         skipUpto = 0;
-                                        continue;
+                                        goto nextTerm;
                                     }
                                 }
                             }
@@ -1483,7 +1483,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     // if (DEBUG) {
                                     //   System.out.println("  nomatch tail; next term");
                                     // }
-                                    continue;
+                                    goto nextTerm;
                                 }
 
                                 upto++;
