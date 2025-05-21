@@ -62,7 +62,7 @@ public static class StreamUtils
     }
     public static void Write(this Stream stream, int val)
     {
-        throw new NotImplementedException();
+        stream.WriteByte((byte)val);
     }
     public static void Mark(this Stream stream, int readlimit)
     {
@@ -82,7 +82,7 @@ public static class StreamUtils
     }
     public static void Print(this TextWriter stream, int val)
     {
-        throw new NotImplementedException();
+        stream.Print(val.ToString());
     }
     public static long ReadVLong(this TextReader stream)
     {

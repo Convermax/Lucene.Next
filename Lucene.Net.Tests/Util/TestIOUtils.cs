@@ -26,8 +26,8 @@ public class TestIOUtils : LuceneTestCase
 {
     public virtual void TestDeleteFileIgnoringExceptions()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
-        System.IO.DirectoryInfo file1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo file1 = dir.Resolve("file1");
         Files.CreateFile(file1);
         IOUtils.DeleteFilesIgnoringExceptions(file1);
         AssertFalse(Files.Exists(file1)); // actually deletes
@@ -35,16 +35,16 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestDontDeleteFileIgnoringExceptions()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
-        System.IO.DirectoryInfo file1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo file1 = dir.Resolve("file1");
         IOUtils.DeleteFilesIgnoringExceptions(file1); // no exception
     }
 
     public virtual void TestDeleteTwoFilesIgnoringExceptions()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
-        System.IO.DirectoryInfo file1 = dir.Resolve("file1");
-        System.IO.DirectoryInfo file2 = dir.Resolve("file2");
+        System.IO.FileSystemInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo file1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo file2 = dir.Resolve("file2");
         // only create file2
         Files.CreateFile(file2);
         IOUtils.DeleteFilesIgnoringExceptions(file1, file2);
@@ -78,8 +78,8 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestDeleteFileIfExists()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
-        System.IO.DirectoryInfo file1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo file1 = dir.Resolve("file1");
         Files.CreateFile(file1);
         IOUtils.DeleteFilesIfExist(file1);
         AssertFalse(Files.Exists(file1)); // actually deletes
@@ -87,16 +87,16 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestDontDeleteDoesntExist()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
-        System.IO.DirectoryInfo file1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo file1 = dir.Resolve("file1");
         IOUtils.DeleteFilesIfExist(file1); // no exception
     }
 
     public virtual void TestDeleteTwoFilesIfExist()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
-        System.IO.DirectoryInfo file1 = dir.Resolve("file1");
-        System.IO.DirectoryInfo file2 = dir.Resolve("file2");
+        System.IO.FileSystemInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo file1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo file2 = dir.Resolve("file2");
         // only create file2
         Files.CreateFile(file2);
         IOUtils.DeleteFilesIfExist(file1, file2);
@@ -106,9 +106,9 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestFsyncDirectory()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo dir = CreateTempDir();
         dir = FilterPath.Unwrap(dir).ToRealPath();
-        System.IO.DirectoryInfo devdir = dir.Resolve("dev");
+        System.IO.FileSystemInfo devdir = dir.Resolve("dev");
         Files.CreateDirectories(devdir);
         IOUtils.Fsync(devdir, true); // no exception
     }
@@ -119,7 +119,7 @@ public class TestIOUtils : LuceneTestCase
         {
         }
 
-        public override FileChannel NewFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+        public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
         {
             if (Files.IsDirectory(path))
             {
@@ -132,9 +132,9 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestFsyncAccessDeniedOpeningDirectory()
     {
-        System.IO.DirectoryInfo path = CreateTempDir().ToRealPath();
+        System.IO.FileSystemInfo path = CreateTempDir().ToRealPath();
         FilterFileSystemProvider provider = new AccessDeniedWhileOpeningDirectoryFileSystem(path.GetFileSystem());
-        System.IO.DirectoryInfo wrapped = provider.WrapPath(path);
+        System.IO.FileSystemInfo wrapped = provider.WrapPath(path);
         if (Constants.WINDOWS)
         {
             // no exception, we early return and do not even try to open the directory
@@ -148,18 +148,18 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestFsyncNonExistentDirectory()
     {
-        System.IO.DirectoryInfo dir = FilterPath.Unwrap(CreateTempDir()).ToRealPath();
-        System.IO.DirectoryInfo nonExistentDir = dir.Resolve("non-existent");
+        System.IO.FileSystemInfo dir = FilterPath.Unwrap(CreateTempDir()).ToRealPath();
+        System.IO.FileSystemInfo nonExistentDir = dir.Resolve("non-existent");
         ExpectThrows<System.IO.FileNotFoundException>(typeof(System.IO.FileNotFoundException), (() => IOUtils.Fsync(nonExistentDir, true)));
     }
 
     public virtual void TestFsyncFile()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir();
+        System.IO.FileSystemInfo dir = CreateTempDir();
         dir = FilterPath.Unwrap(dir).ToRealPath();
-        System.IO.DirectoryInfo devdir = dir.Resolve("dev");
+        System.IO.FileSystemInfo devdir = dir.Resolve("dev");
         Files.CreateDirectories(devdir);
-        System.IO.DirectoryInfo somefile = devdir.Resolve("somefile");
+        System.IO.FileSystemInfo somefile = devdir.Resolve("somefile");
         using (System.IO.Stream o = Files.NewOutputStream(somefile))
         {
             o.Write("0\n".GetBytes(Encoding.ASCII));

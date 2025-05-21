@@ -60,7 +60,7 @@ public class MathUtils
             }
             else
             { // start == 0.0d && direction < 0.0d
-                return -double.MinValue;
+                return -double.Epsilon;
             }
         }
         else if (start < direction)

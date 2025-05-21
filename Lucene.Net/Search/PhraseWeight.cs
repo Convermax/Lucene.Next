@@ -122,7 +122,7 @@ public abstract class PhraseWeight : Weight
                 return null;
             }
 
-            return new AnonymousMatchesIterator(matcher);
+            return new AnonymousMatchesIterator(this, matcher);
         }));
     }
 
@@ -171,9 +171,10 @@ public abstract class PhraseWeight : Weight
         }
 
         private readonly PhraseMatcher matcher;
-        public AnonymousMatchesIterator(PhraseMatcher matcher)
+        public AnonymousMatchesIterator(PhraseWeight pclass, PhraseMatcher matcher)
         {
             this.matcher = matcher;
+            this.pclass = pclass;
         }
         private readonly PhraseWeight pclass;
     }

@@ -249,7 +249,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                         {
                             AssertTrue(sync.Await());
                         }
-                        catch (InterruptedException e)
+                        catch (System.Threading.ThreadInterruptedException e)
                         {
                             DummySystem.@out.Println("[Waiter] got interrupted - wait count: " + sync.waiter.GetCount());
                             throw new Util.ThreadInterruptedException(e);
@@ -302,7 +302,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                         {
                             AssertTrue(sync.Await());
                         }
-                        catch (InterruptedException e)
+                        catch (System.Threading.ThreadInterruptedException e)
                         {
                             DummySystem.@out.Println("[Updater] got interrupted - wait count: " + sync.waiter.GetCount());
                             throw new Util.ThreadInterruptedException(e);

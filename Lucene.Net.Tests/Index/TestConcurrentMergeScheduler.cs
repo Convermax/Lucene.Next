@@ -34,6 +34,10 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 {
     private class FailOnlyOnFlush : MockDirectoryWrapper.Failure
     {
+        public FailOnlyOnFlush(TestConcurrentMergeScheduler pclass)
+        {
+            this.pclass = pclass;
+        }
         internal bool doFail;
         internal bool hitExc;
         public override void SetDoFail()
@@ -67,7 +71,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestFlushExceptions()
     {
         MockDirectoryWrapper directory = NewMockDirectory();
-        FailOnlyOnFlush failure = new FailOnlyOnFlush();
+        FailOnlyOnFlush failure = new FailOnlyOnFlush(this);
         directory.FailOn(failure);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2);
         if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
@@ -511,9 +515,9 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 {
                     latch.Await();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new Exception(nameof(InterruptedException), e);
+                    throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                 }
             }));
         }
@@ -761,9 +765,9 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 mergeFinish.Await();
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
-                throw new Exception(nameof(InterruptedException), ie);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), ie);
             }
 
             base.DoMerge(mergeSource, merge);
@@ -1120,9 +1124,9 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 {
                     mergeThreadsStartAfterWait.Await();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new InvalidOperationException(nameof(InterruptedException), e);
+                    throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                 }
             }
             else if ("TP".Equals(component) && "forceMergeBeforeWait".Equals(message))

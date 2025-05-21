@@ -22,14 +22,14 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 public class TestRuleAssertionsRequired : TestRule
 {
-    public virtual Statement Apply(Statement @base, Description description)
+    public override Statement Apply(Statement @base, Description description)
     {
         return new AnonymousStatement(@base);
     }
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             CheckAssertionStatus();
             @base.Evaluate();

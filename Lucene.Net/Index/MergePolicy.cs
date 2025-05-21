@@ -496,7 +496,7 @@ public abstract class MergePolicy
                 mergeCompleted.Get(timeout, timeUnit);
                 return true;
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
             }
@@ -639,7 +639,7 @@ public abstract class MergePolicy
                 future.Get();
                 return true;
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
             }
@@ -664,7 +664,7 @@ public abstract class MergePolicy
                 future.Get(timeout, unit);
                 return true;
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
             }

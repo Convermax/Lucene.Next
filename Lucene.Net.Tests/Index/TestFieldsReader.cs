@@ -31,8 +31,7 @@ public class TestFieldsReader : LuceneTestCase
     private static Lucene.Store.Directory dir;
     private static Lucene.Document.Document testDoc;
     private static FieldInfos.Builder fieldInfos = null;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFieldsReader()
     {
         testDoc = new Lucene.Document.Document();
         fieldInfos = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
@@ -51,9 +50,9 @@ public class TestFieldsReader : LuceneTestCase
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         dir.Dispose();
         dir = null;
         fieldInfos = null;
@@ -176,7 +175,7 @@ public class TestFieldsReader : LuceneTestCase
     // LUCENE-1262
     public virtual void TestExceptions()
     {
-        System.IO.DirectoryInfo indexDir = CreateTempDir("testfieldswriterexceptions");
+        System.IO.FileSystemInfo indexDir = CreateTempDir("testfieldswriterexceptions");
         Lucene.Store.Directory fsDir = NewFSDirectory(indexDir);
         FaultyFSDirectory dir = new FaultyFSDirectory(fsDir);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE);

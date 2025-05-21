@@ -172,7 +172,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
     {
         if (!(field != null))
             Debug.Fail("field!=null");
-        return fields[field];
+        return fields.GetValueOrDefault(field);
     }
 
     public override int Size()

@@ -36,8 +36,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
     private static Analyzer analyzer;
     private static IndexReader reader;
     private static IndexSearcher searcher;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestVectorSimilarityValuesSource()
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
@@ -100,6 +99,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
     [AfterClass]
     public static void AfterClass()
     {
+        base.Dispose();
         searcher = null;
         IOUtils.Dispose(reader, dir, analyzer);
     }

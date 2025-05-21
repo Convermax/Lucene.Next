@@ -60,9 +60,9 @@ public class VocabularyAssert
     /// <summary>
     /// Run a vocabulary test against two data files inside a zip file
     /// </summary>
-    public static void AssertVocabulary(Analyzer a, System.IO.DirectoryInfo zipFile, string voc, string @out)
+    public static void AssertVocabulary(Analyzer a, System.IO.FileSystemInfo zipFile, string voc, string @out)
     {
-        System.IO.DirectoryInfo tmp = LuceneTestCase.CreateTempDir();
+        System.IO.FileSystemInfo tmp = LuceneTestCase.CreateTempDir();
         using (System.IO.Stream @in = Files.NewInputStream(zipFile))
         {
             TestUtil.Unzip(@in, tmp);
@@ -78,9 +78,9 @@ public class VocabularyAssert
     /// <summary>
     /// Run a vocabulary test against a tab-separated data file inside a zip file
     /// </summary>
-    public static void AssertVocabulary(Analyzer a, System.IO.DirectoryInfo zipFile, string vocOut)
+    public static void AssertVocabulary(Analyzer a, System.IO.FileSystemInfo zipFile, string vocOut)
     {
-        System.IO.DirectoryInfo tmp = LuceneTestCase.CreateTempDir();
+        System.IO.FileSystemInfo tmp = LuceneTestCase.CreateTempDir();
         using (System.IO.Stream @in = Files.NewInputStream(zipFile))
         {
             TestUtil.Unzip(@in, tmp);

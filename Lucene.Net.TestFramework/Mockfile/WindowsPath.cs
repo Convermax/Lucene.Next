@@ -28,13 +28,13 @@ internal class WindowsPath : FilterPath
     {
     }
 
-    public override System.IO.DirectoryInfo Resolve(System.IO.DirectoryInfo other)
+    public override System.IO.FileSystemInfo Resolve(System.IO.FileSystemInfo other)
     {
         CheckInvalidPath(other);
         return Wrap(@delegate.Resolve(ToDelegate(other)));
     }
 
-    private void CheckInvalidPath(System.IO.DirectoryInfo other)
+    private void CheckInvalidPath(System.IO.FileSystemInfo other)
     {
         string fileName = other.GetFileName().ToString();
         if (RESERVED_NAMES.Contains(fileName))

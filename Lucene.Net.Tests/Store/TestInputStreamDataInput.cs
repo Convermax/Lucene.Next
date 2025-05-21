@@ -32,21 +32,15 @@ public class TestInputStreamDataInput : LuceneTestCase
         Random().NextBytes(RANDOM_DATA);
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public TestInputStreamDataInput()
     {
         RANDOM_DATA = null;
-    }
-
-    [Before]
-    public virtual void Before()
-    {
         @in = new NoReadInputStreamDataInput(new System.IO.MemoryStream(RANDOM_DATA));
     }
 
-    [After]
-    public virtual void After()
+    public override void Dispose()
     {
+        base.Dispose();
         @in.Dispose();
         @in = null;
     }

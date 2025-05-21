@@ -27,7 +27,7 @@ namespace Lucene.Store;
 public class TestStressLockFactories : LuceneTestCase
 {
     [SuppressForbidden(reason: "ProcessBuilder only allows to redirect to java.io.File")]
-    private static ProcessBuilder ApplyRedirection(ProcessBuilder pb, int client, System.IO.DirectoryInfo dir)
+    private static ProcessBuilder ApplyRedirection(ProcessBuilder pb, int client, System.IO.FileSystemInfo dir)
     {
         if (VERBOSE)
         {
@@ -39,7 +39,7 @@ public class TestStressLockFactories : LuceneTestCase
         }
     }
 
-    private string ReadIfExists(System.IO.DirectoryInfo path)
+    private string ReadIfExists(System.IO.FileSystemInfo path)
     {
         if (Files.Exists(path))
         {
@@ -51,12 +51,12 @@ public class TestStressLockFactories : LuceneTestCase
         }
     }
 
-    private string ReadClientStdout(System.IO.DirectoryInfo dir, int client)
+    private string ReadClientStdout(System.IO.FileSystemInfo dir, int client)
     {
         return ReadIfExists(dir.Resolve("out-" + client + ".txt"));
     }
 
-    private string ReadClientStderr(System.IO.DirectoryInfo dir, int client)
+    private string ReadClientStderr(System.IO.FileSystemInfo dir, int client)
     {
         return ReadIfExists(dir.Resolve("err-" + client + ".txt"));
     }
@@ -67,7 +67,7 @@ public class TestStressLockFactories : LuceneTestCase
         string host = "127.0.0.1";
         int delay = 1;
         int rounds = (TEST_NIGHTLY ? 30000 : 500) * RANDOM_MULTIPLIER;
-        System.IO.DirectoryInfo dir = CreateTempDir(impl.GetSimpleName());
+        System.IO.FileSystemInfo dir = CreateTempDir(impl.GetSimpleName());
         IList<Process> processes = new List<Process>(clients);
         try
         {

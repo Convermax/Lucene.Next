@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,9 +9,9 @@ namespace System;
 
 public class Set
 {
-    public static HashSet<TK> CopyOf<TK>(IEnumerable<TK> args)
+    public static ISet<TK> CopyOf<TK>(IEnumerable<TK> args)
     {
-        return args.AsEnumerable().ToHashSet();
+        return args.AsEnumerable().ToHashSet().ToFrozenSet();
     }
 
     public static HashSet<T> Of<T>(params T[] val)

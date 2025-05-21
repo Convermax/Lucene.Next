@@ -80,8 +80,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         DOC_VALUES
     }
 
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestMinShouldMatch2()
     {
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
@@ -116,9 +115,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
         searcher.SetSimilarity(new ClassicSimilarity());
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         dir.Dispose();
         searcher = null;

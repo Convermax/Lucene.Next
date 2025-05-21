@@ -29,7 +29,7 @@ internal sealed class TestRuleDelegate<T> : TestRule
         this.@delegate = @delegate;
     }
 
-    public Statement Apply(Statement s, Description d)
+    public override Statement Apply(Statement s, Description d)
     {
         return @delegate.Get().Apply(s, d);
     }

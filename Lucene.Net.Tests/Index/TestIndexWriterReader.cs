@@ -400,7 +400,7 @@ public class TestIndexWriterReader : LuceneTestCase
                 {
                     threads[i].Join();
                 }
-                catch (InterruptedException ie)
+                catch (System.Threading.ThreadInterruptedException ie)
                 {
                     throw new Util.ThreadInterruptedException(ie);
                 }

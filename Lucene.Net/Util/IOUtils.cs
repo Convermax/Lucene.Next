@@ -161,14 +161,14 @@ public sealed class IOUtils
             {
                 throw;
             }
-            catch (Exception e)
+            catch (Exception e) when (e.IsBad())
             {
                 firstError = UseOrSuppress(firstError, e);
             }
-            //catch (Exception t)
-            //{
-            //    firstThrowable = UseOrSuppress(firstThrowable, t);
-            //}
+            catch (Exception t)
+            {
+                firstThrowable = UseOrSuppress(firstThrowable, t);
+            }
         }
 
         if (firstError != null)
@@ -176,10 +176,10 @@ public sealed class IOUtils
             // we ensure that we bubble up any errors. We can't recover from these but need to make sure
             // they are
             //// bubbled up. if a non-Error is thrown we also add the suppressed exceptions to it.
-            //if (firstThrowable != null)
-            //{
-            //    firstError.AddSuppressed(firstThrowable);
-            //}
+            if (firstThrowable != null)
+            {
+                firstError.AddSuppressed(firstThrowable);
+            }
 
             throw firstError;
         }
@@ -332,7 +332,7 @@ public sealed class IOUtils
     /// 
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
-    public static void DeleteFilesIgnoringExceptions(params System.IO.DirectoryInfo[] files)
+    public static void DeleteFilesIgnoringExceptions(params System.IO.FileSystemInfo[] files)
     {
         DeleteFilesIgnoringExceptions(DummyArrays.AsList(files));
     }
@@ -342,9 +342,9 @@ public sealed class IOUtils
     /// 
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
-    public static void DeleteFilesIgnoringExceptions(ICollection<System.IO.DirectoryInfo> files)
+    public static void DeleteFilesIgnoringExceptions(ICollection<System.IO.FileSystemInfo> files)
     {
-        foreach (System.IO.DirectoryInfo name in files)
+        foreach (System.IO.FileSystemInfo name in files)
         {
             if (name != null)
             {
@@ -398,7 +398,7 @@ public sealed class IOUtils
     /// exception it hit while deleting, or completes normally if there were no exceptions.
     /// </summary>
     /// <param name = "files">files to delete</param>
-    public static void DeleteFilesIfExist(params System.IO.DirectoryInfo[] files)
+    public static void DeleteFilesIfExist(params System.IO.FileSystemInfo[] files)
     {
         DeleteFilesIfExist(DummyArrays.AsList(files));
     }
@@ -409,10 +409,10 @@ public sealed class IOUtils
     /// exception it hit while deleting, or completes normally if there were no exceptions.
     /// </summary>
     /// <param name = "files">files to delete</param>
-    public static void DeleteFilesIfExist(ICollection<System.IO.DirectoryInfo> files)
+    public static void DeleteFilesIfExist(ICollection<System.IO.FileSystemInfo> files)
     {
         Exception th = null;
-        foreach (System.IO.DirectoryInfo file in files)
+        foreach (System.IO.FileSystemInfo file in files)
         {
             try
             {
@@ -438,13 +438,13 @@ public sealed class IOUtils
     /// </summary>
     /// <exception cref = "IOException">if any of the given files (or their subhierarchy files in case of
     ///     directories) cannot be removed.</exception>
-    public static void Rm(params System.IO.DirectoryInfo[] locations)
+    public static void Rm(params System.IO.FileSystemInfo[] locations)
     {
         LinkedHashMap<System.IO.DirectoryInfo, Exception> unremoved = Rm(new LinkedHashMap(), locations);
         if (!unremoved.IsEmpty())
         {
             StringBuilder b = new StringBuilder("Could not remove the following files (in the order of attempts):\n");
-            foreach (KeyValuePair<System.IO.DirectoryInfo, Exception> kv in unremoved.EntrySet())
+            foreach (KeyValuePair<System.IO.FileSystemInfo, Exception> kv in unremoved.EntrySet())
             {
                 b.Append("   ").Append(kv.GetKey().ToAbsolutePath()).Append(": ").Append(kv.GetValue()).Append("\n");
             }
@@ -453,11 +453,11 @@ public sealed class IOUtils
         }
     }
 
-    private static LinkedHashMap<System.IO.DirectoryInfo, Exception> Rm(LinkedHashMap<System.IO.DirectoryInfo, Exception> unremoved, params System.IO.DirectoryInfo[] locations)
+    private static LinkedHashMap<System.IO.FileSystemInfo, Exception> Rm(LinkedHashMap<System.IO.FileSystemInfo, Exception> unremoved, params System.IO.FileSystemInfo[] locations)
     {
         if (locations != null)
         {
-            foreach (System.IO.DirectoryInfo location in locations)
+            foreach (System.IO.FileSystemInfo location in locations)
             {
                 // TODO: remove this leniency!
                 if (location != null && Files.Exists(location))
@@ -477,21 +477,21 @@ public sealed class IOUtils
         return unremoved;
     }
 
-    private sealed class AnonymousFileVisitor : FileVisitor<System.IO.DirectoryInfo>
+    private sealed class AnonymousFileVisitor : FileVisitor<System.IO.FileSystemInfo>
     {
-        private LinkedHashMap<DirectoryInfo, Exception> unremoved;
+        private LinkedHashMap<FileSystemInfo, Exception> unremoved;
 
-        public AnonymousFileVisitor(LinkedHashMap<DirectoryInfo, Exception> unremoved)
+        public AnonymousFileVisitor(LinkedHashMap<FileSystemInfo, Exception> unremoved)
         {
             this.unremoved = unremoved;
         }
 
-        public override FileVisitResult PreVisitDirectory(System.IO.DirectoryInfo dir, BasicFileAttributes attrs)
+        public override FileVisitResult PreVisitDirectory(System.IO.FileSystemInfo dir, BasicFileAttributes attrs)
         {
             return FileVisitResult.CONTINUE;
         }
 
-        public override FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dir, System.IO.IOException impossible)
+        public override FileVisitResult PostVisitDirectory(System.IO.FileSystemInfo dir, System.IO.IOException impossible)
         {
             if (!(impossible == null))
                 Debug.Fail("impossible==null");
@@ -507,7 +507,7 @@ public sealed class IOUtils
             return FileVisitResult.CONTINUE;
         }
 
-        public override FileVisitResult VisitFile(System.IO.DirectoryInfo file, BasicFileAttributes attrs)
+        public override FileVisitResult VisitFile(System.IO.FileSystemInfo file, BasicFileAttributes attrs)
         {
             try
             {
@@ -521,7 +521,7 @@ public sealed class IOUtils
             return FileVisitResult.CONTINUE;
         }
 
-        public override FileVisitResult VisitFileFailed(System.IO.DirectoryInfo file, System.IO.IOException exc)
+        public override FileVisitResult VisitFileFailed(System.IO.FileSystemInfo file, System.IO.IOException exc)
         {
             if (exc != null)
             {
@@ -565,7 +565,7 @@ public sealed class IOUtils
             throw (System.IO.IOException)(th);
         }
 
-        if (th.GetType() == typeof(Exception))
+        if (!th.IsBad())
         {
             throw (Exception)(th);
         }
@@ -579,7 +579,7 @@ public sealed class IOUtils
     /// <param name = "fileToSync">the file to fsync</param>
     /// <param name = "isDir">if true, the given file is a directory (we open for read and ignore IOExceptions,
     ///     because not all file systems and operating systems allow to fsync on a directory)</param>
-    public static void Fsync(System.IO.DirectoryInfo fileToSync, bool isDir)
+    public static void Fsync(System.IO.FileSystemInfo fileToSync, bool isDir)
     {
         // If the file is a directory we have to open read-only, for regular files we must open r/w for
         // the fsync to have an effect.

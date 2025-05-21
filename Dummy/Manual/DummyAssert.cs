@@ -32,6 +32,10 @@ public class DummyAssert
     {
         Assert.Equal(a, b);
     }
+    public static void AssertEquals(FileSystemInfo a, FileSystemInfo b)
+    {
+        Assert.Equal(a.FullName, b.FullName);
+    }
     public static void AssertEquals(object a, object b)
     {
         if (a is null && b is null)
@@ -48,6 +52,11 @@ public class DummyAssert
         {
             Assert.True(a[i].Equals(b[i]));
         }
+    }
+    public static void AssertEquals<T>(HashSet<T> a, HashSet<T> b)
+        where T : struct
+    {
+        Assert.True(a.SetEquals(b));
     }
     public static void AssertEquals<T>(ICollection<T> a, ICollection<T> b)
         where T: class
@@ -69,6 +78,10 @@ public class DummyAssert
         {
             Assert.True(EqualityComparer<TV>.Default.Equals(a[key], b[key]));
         }
+    }
+    public static void AssertEquals<TK, TV>(string message, IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
+    {
+        AssertEquals(a, b, dummy);
     }
     public static void AssertEquals<TK, TV>(IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
     {
@@ -174,13 +187,16 @@ public class DummyAssert
     public static void AssertNotEquals<T>(T[] a, T[] b)
         where T : struct
     {
-        Assert.Equal(a.Length, b.Length);
+        if (a.Length != b.Length)
+            return;
         var alist = a.ToList();
         var blist = b.ToList();
         for (var i = 0; i < a.Length; i++)
         {
-            Assert.True(alist[i].Equals(blist[i]));
+            if (alist[i].Equals(blist[i]))
+                continue;
         }
+        Assert.Fail("Arrays are equal");
     }
     public static void AssertNotEquals<T>(T a, T b)
     {
@@ -199,7 +215,7 @@ public class DummyAssert
 
     public static void AssertArrayEquals(Array a, Array b)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a, b);
     }
 
 
@@ -297,7 +313,7 @@ public class DummyAssert
 
     public static void Fail()
     {
-        throw new NotImplementedException();
+        Assert.Fail();
     }
     public static void Fail(string reason)
     {
@@ -321,6 +337,6 @@ public class DummyAssert
 
     public static void AssertArrayEquals(string descrption, Array fields1, Array fields2)
     {
-        throw new NotImplementedException();
+        Assert.Equal(fields1, fields2);
     }
 }

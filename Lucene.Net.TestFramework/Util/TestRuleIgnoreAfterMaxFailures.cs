@@ -36,7 +36,7 @@ public sealed class TestRuleIgnoreAfterMaxFailures : TestRule
         this.maxFailures = maxFailures;
     }
 
-    public Statement Apply(Statement s, Description d)
+    public override Statement Apply(Statement s, Description d)
     {
         return new AnonymousStatement(this, s);
     }

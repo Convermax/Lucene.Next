@@ -49,7 +49,7 @@ public static class ExceptionUtils
     public static void PrintStackTrace<T>(this T ex)
         where T : Exception
     {
-        throw new NotImplementedException();
+        DummySystem.@err.Print(ex.ToString());
     }
     public static void InitCause(this Exception ex, Exception suppressed)
     {

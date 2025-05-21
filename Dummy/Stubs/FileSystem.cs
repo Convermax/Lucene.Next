@@ -7,10 +7,10 @@ public abstract class FileSystem : IDisposable
 
     public abstract IEnumerable<FileStore> GetFileStores();
 
-    public abstract DirectoryInfo GetPath(string first, params string[] more);
+    public abstract FileSystemInfo GetPath(string first, params string[] more);
     public abstract PathMatcher GetPathMatcher(string syntaxAndPattern);
 
-    public abstract IEnumerable<DummyDirectoryInfo> GetRootDirectories();
+    public abstract IEnumerable<FileSystemInfo> GetRootDirectories();
 
     public abstract string GetSeparator();
 

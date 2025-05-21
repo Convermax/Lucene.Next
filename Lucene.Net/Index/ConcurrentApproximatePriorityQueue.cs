@@ -100,7 +100,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         }
     }
 
-    internal T Poll(Predicate<T> predicate)
+    internal object Poll(Predicate<T> predicate)
     {
         int threadHash = Thread.CurrentThread.GetHashCode() & 0xFFFF;
         for (int i = 0; i < concurrency; ++i)
@@ -112,7 +112,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
             {
                 try
                 {
-                    T entry = queue.Poll(predicate);
+                    object? entry = queue.Poll(predicate);
                     if (entry != null)
                     {
                         return entry;
@@ -133,7 +133,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
             @lock.Lock();
             try
             {
-                T entry = queue.Poll(predicate);
+                object? entry = queue.Poll(predicate);
                 if (entry != null)
                 {
                     return entry;

@@ -47,7 +47,14 @@ public class Matcher
 
     public bool Matches()
     {
-        return regex.IsMatch(val);
+        var match = regex.Match(val, 0);
+        if (!match.Success)
+            return false;
+        if (match.Index != 0)
+            return false;
+        if (match.Length != val.Length)
+            return false;
+        return true;
     }
     public string ReplaceAll(string v)
     {

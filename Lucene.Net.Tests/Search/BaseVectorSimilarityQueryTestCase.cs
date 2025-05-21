@@ -237,7 +237,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             Query query = GetVectorQuery(vectorField, GetRandomVector(newDim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
             // Check that an exception for differing dimensions is thrown
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => searcher.Count(query)));
-            AssertEquals(String.Format(Locale.ROOT, "vector query dimension: %d differs from field dimension: %d", newDim, dim), e.GetMessage());
+            AssertEquals(String.Format(Locale.ROOT, "vector query dimension: {0} differs from field dimension: {1}", newDim, dim), e.GetMessage());
         }
     }
 

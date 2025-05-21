@@ -25,9 +25,12 @@ public class TreeSet<T1>: SortedSet<T1>
         }
     }
 
-    public void AddAll(TreeSet<T1> otherFreqNormPairs)
+    public void AddAll(TreeSet<T1> collection)
     {
-        throw new NotImplementedException();
+        foreach (var item in collection)
+        {
+            Add(item);
+        }
     }
 
     public T1 Ceiling(T1 newEntry)

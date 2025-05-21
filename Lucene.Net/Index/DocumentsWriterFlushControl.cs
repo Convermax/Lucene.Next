@@ -367,7 +367,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 {
                     this.Wait();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
                     throw new Util.ThreadInterruptedException(e);
                 }

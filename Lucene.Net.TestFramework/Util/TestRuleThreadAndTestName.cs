@@ -31,14 +31,14 @@ internal sealed class TestRuleThreadAndTestName : TestRule
     /// Test method name.
     /// </summary>
     public volatile string testMethodName = "<unknown>";
-    public Statement Apply(Statement @base, Description description)
+    public override Statement Apply(Statement @base, Description description)
     {
         return new AnonymousStatement(this, description, @base);
     }
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             try
             {
@@ -49,8 +49,8 @@ internal sealed class TestRuleThreadAndTestName : TestRule
             }
             finally
             {
-                this.pclass.testCaseThread = null;
-                this.pclass.testMethodName = null;
+                //this.pclass.testCaseThread = null;
+                //this.pclass.testMethodName = null;
             }
         }
 

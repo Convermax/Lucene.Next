@@ -82,24 +82,24 @@ public class FilterFileSystem : FileSystem
         return @delegate.GetSeparator();
     }
 
-    public override IEnumerable<DummyDirectoryInfo> GetRootDirectories()
+    public override IEnumerable<FileSystemInfo> GetRootDirectories()
     {
-        IEnumerable<DummyDirectoryInfo> roots = @delegate.GetRootDirectories();
+        IEnumerable<FileSystemInfo> roots = @delegate.GetRootDirectories();
         return WrapperUtils.Create(() =>
         {
-            IEnumerator<DummyDirectoryInfo> iterator = roots.GetEnumerator();
+            IEnumerator<FileSystemInfo> iterator = roots.GetEnumerator();
             return new AnonymousIEnumerator(this, iterator);
         });
     }
 
-    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<DummyDirectoryInfo>, IEnumerator<DummyDirectoryInfo>
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<FileSystemInfo>, IEnumerator<FileSystemInfo>
     {
         public override bool HasNext()
         {
             return iterator.HasNext();
         }
 
-        public override DummyDirectoryInfo Next()
+        public override FileSystemInfo Next()
         {
             return this.pclass.parent.WrapPath(iterator.Next());
         }
@@ -110,8 +110,8 @@ public class FilterFileSystem : FileSystem
         //}
 
         private readonly FilterFileSystem pclass;
-        private readonly IPeekableEnumerator<DummyDirectoryInfo> iterator;
-        public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<DummyDirectoryInfo> iterator)
+        private readonly IPeekableEnumerator<FileSystemInfo> iterator;
+        public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<FileSystemInfo> iterator)
         {
             this.pclass = pclass;
             this.iterator = iterator.AsPeekable();
@@ -159,7 +159,7 @@ public class FilterFileSystem : FileSystem
         return @delegate.SupportedFileAttributeViews();
     }
 
-    public override System.IO.DirectoryInfo GetPath(string first, params string[] more)
+    public override System.IO.FileSystemInfo GetPath(string first, params string[] more)
     {
         return parent.WrapPath(@delegate.GetPath(first, more));
     }

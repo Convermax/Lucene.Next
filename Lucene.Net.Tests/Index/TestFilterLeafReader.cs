@@ -207,7 +207,7 @@ public class TestFilterLeafReader : LuceneTestCase
         Type superClazz = clazz.GetSuperclass();
         foreach (MethodInfo m in superClazz.GetMethods())
         {
-            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.Name.Equals("attributes") || m.Name.Equals("getStats"))
+            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.Name.Equals("attributes") || m.Name.Equals("GetStats"))
             {
                 continue;
             }

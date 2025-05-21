@@ -952,7 +952,7 @@ public class TestIndexWriter : LuceneTestCase
                     log.Println("TEST thread " + id + ": got interrupt");
                     re.PrintStackTrace(log);
                     Exception e = re.GetCause();
-                    AssertTrue(e is InterruptedException);
+                    AssertTrue(e is System.Threading.ThreadInterruptedException);
                     if (finish)
                     {
                         break;
@@ -1214,7 +1214,7 @@ public class TestIndexWriter : LuceneTestCase
         for (int iter = 0; iter < 2; iter++)
         {
             // relies on Windows semantics
-            System.IO.DirectoryInfo path = CreateTempDir();
+            System.IO.FileSystemInfo path = CreateTempDir();
             WindowsFS provider = new WindowsFS(path.GetFileSystem());
             System.IO.DirectoryInfo indexPath = provider.WrapPath(path);
             // NOTE: We cannot use MMapDir, because WindowsFS doesn't see/think it keeps file
@@ -2629,10 +2629,10 @@ public class TestIndexWriter : LuceneTestCase
             {
                 closeStarted.Await();
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new Exception(nameof(InterruptedException), ie);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), ie);
             }
 
             base.DoMerge(mergeSource, merge);
@@ -2663,7 +2663,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     Thread.Sleep(10);
                 }
-                catch (InterruptedException ie)
+                catch (System.Threading.ThreadInterruptedException ie)
                 {
                     throw new Util.ThreadInterruptedException(ie);
                 }
@@ -2926,7 +2926,7 @@ public class TestIndexWriter : LuceneTestCase
         System.IO.DirectoryInfo path = CreateTempDir();
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        System.IO.DirectoryInfo root = provider.WrapPath(path);
+        System.IO.FileSystemInfo root = provider.WrapPath(path);
         // MMapDirectory doesn't work because it closes its file handles after mapping!
         IList<IDisposable> toClose = new List<IDisposable>();
         using (FSDirectory dir = new NIOFSDirectory(root))
@@ -2990,7 +2990,7 @@ public class TestIndexWriter : LuceneTestCase
         System.IO.DirectoryInfo path = CreateTempDir();
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        System.IO.DirectoryInfo root = provider.WrapPath(path);
+        System.IO.FileSystemInfo root = provider.WrapPath(path);
         using (FSDirectory _dir = new NIOFSDirectory(root))
         {
             Lucene.Store.Directory dir = new AnonymousFilterDirectory1(_dir);
@@ -3030,7 +3030,7 @@ public class TestIndexWriter : LuceneTestCase
         System.IO.DirectoryInfo path = CreateTempDir();
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        System.IO.DirectoryInfo root = provider.WrapPath(path);
+        System.IO.FileSystemInfo root = provider.WrapPath(path);
         IndexCommit indexCommit;
         Lucene.Index.DirectoryReader reader;
         // MMapDirectory doesn't work because it closes its file handles after mapping!
@@ -3069,9 +3069,11 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestPendingDeletesAlreadyWrittenFiles()
     {
         System.IO.DirectoryInfo path = CreateTempDir();
+        // irony: currently we don't emulate Windows well enough to work on Windows!
+        AssumeFalse("Windows is not supported", Constants.WINDOWS);
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        System.IO.DirectoryInfo root = provider.WrapPath(path);
+        System.IO.FileSystemInfo root = provider.WrapPath(path);
         // MMapDirectory doesn't work because it closes its file handles after mapping!
         using (FSDirectory dir = new NIOFSDirectory(root))
         {
@@ -3366,9 +3368,9 @@ public class TestIndexWriter : LuceneTestCase
                 locked.CountDown();
                 wait.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new InvalidOperationException(nameof(InterruptedException), e);
+                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
             }
             finally
             {
@@ -3459,7 +3461,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 WaitForDocsInBuffers(w, Math.Min(2, threads.Length));
                 w.Commit();
-                AssertTrue(flushingThreads.ToString(), flushingThreads.Contains(Thread.CurrentThread.GetName()));
+                AssertTrue(string.Join(", ", flushingThreads), flushingThreads.Contains(Thread.CurrentThread.GetName()));
                 flushingThreads.RetainAll(indexingThreads);
                 AssertTrue(flushingThreads.ToString(), flushingThreads.IsEmpty());
             }
@@ -3682,9 +3684,9 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new InvalidOperationException(nameof(InterruptedException), e);
+                    throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                 }
             }));
             threads[i].Start();
@@ -3905,9 +3907,9 @@ public class TestIndexWriter : LuceneTestCase
                     inFlush.CountDown();
                     latch.Await();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new InvalidOperationException(nameof(InterruptedException), e);
+                    throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                 }
             }
 
@@ -4775,9 +4777,9 @@ public class TestIndexWriter : LuceneTestCase
                     arrivedRef.Get().CountDown();
                     waitRef.Get().Await();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new InvalidOperationException(nameof(InterruptedException), e);
+                    throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                 }
             }
         }
@@ -5087,7 +5089,7 @@ public class TestIndexWriter : LuceneTestCase
         AddDocWithField(writer, "f1");
         AssertEquals(Set.Of("f1"), writer.GetFieldNames());
         // should be unmodifiable:
-        HashSet<string> fieldSet = writer.GetFieldNames();
+        ISet<string> fieldSet = writer.GetFieldNames();
         AssertThrows(typeof(NotSupportedException), (() => fieldSet.Add("cannot modify")));
         AssertThrows(typeof(NotSupportedException), (() => fieldSet.Remove("f1")));
         AddDocWithField(writer, "f2");

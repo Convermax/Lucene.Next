@@ -544,8 +544,9 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         private readonly IntLongHashMap pclass;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(IntLongHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntLongCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -584,7 +585,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public virtual IEnumerator<IntLongCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     /// <summary>
@@ -592,7 +593,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// </summary>
     public virtual KeysContainer Keys()
     {
-        return new KeysContainer();
+        return new KeysContainer(this);
     }
 
     /// <summary>
@@ -600,9 +601,13 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// </summary>
     public sealed class KeysContainer : IEnumerable<IntCursor>
     {
+        public KeysContainer(IntLongHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
         public IEnumerator<IntCursor> GetEnumerator()
         {
-            return new KeysIterator();
+            return new KeysIterator(pclass);
         }
 
         public int Size()
@@ -639,8 +644,9 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         private readonly IntLongHashMap pclass;
         private int index;
         private int slot;
-        public KeysIterator()
+        public KeysIterator(IntLongHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -679,7 +685,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// <returns>Returns a container with all values stored in this map.</returns>
     public virtual ValuesContainer Values()
     {
-        return new ValuesContainer();
+        return new ValuesContainer(this);
     }
 
     /// <summary>
@@ -687,9 +693,13 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// </summary>
     public sealed class ValuesContainer : IEnumerable<LongCursor>
     {
+        public ValuesContainer(IntLongHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
         public IEnumerator<LongCursor> GetEnumerator()
         {
-            return new ValuesIterator();
+            return new ValuesIterator(pclass);
         }
 
         public long[] ToArray()
@@ -722,8 +732,9 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         private readonly IntLongHashMap pclass;
         private int index;
         private int slot;
-        public ValuesIterator()
+        public ValuesIterator(IntLongHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new LongCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);

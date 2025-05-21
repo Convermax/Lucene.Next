@@ -83,7 +83,11 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             }
 
             string name;
-            if (Thread.CurrentThread.GetName().StartsWith("TEST-"))
+            if (Thread.CurrentThread.GetName() is null)
+            {
+                name = "<no name>";
+            } 
+            else if (Thread.CurrentThread.GetName().StartsWith("TEST-"))
             {
                 // The name of the main thread is way too
                 // long when looking at IW verbose output...

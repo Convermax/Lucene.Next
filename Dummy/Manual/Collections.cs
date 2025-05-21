@@ -87,7 +87,7 @@ public class Collections
     public static Dictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
     {
         //TODO: make syncronized
-        return dictionary.ToDictionary();
+        return dictionary;
     }
 
     public static List<T> SingletonList<T>(T val)
@@ -117,14 +117,16 @@ public class Collections
         return collection;
     }
 
-    public static ConcurrentHashSet<T> SynchronizedSet<T>(HashSet<T> value)
+    public static ISet<T> SynchronizedSet<T>(HashSet<T> value)
     {
-        return new ConcurrentHashSet<T>(value);
+        //TODO: make syncronized
+        return value;
     }
 
-    public static ConcurrentHashSet<T> SynchronizedSet<T>(LinkedHashSet<T> value)
+    public static ISet<T> SynchronizedSet<T>(LinkedHashSet<T> value)
     {
-        return new ConcurrentHashSet<T>(value);
+        //TODO: make syncronized
+        return value;
     }
 
 
@@ -157,14 +159,15 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static Dictionary<T1, T2> SingletonMap<T1, T2>(T1 v1, T2 v2)
+    public static IDictionary<T1, T2> SingletonMap<T1, T2>(T1 v1, T2 v2)
     {
-        return new Dictionary<T1, T2> { { v1, v2 } };
+        return new FrozenViewMap<T1, T2>(new Dictionary<T1, T2> { { v1, v2 } });
     }
 
     public static IList<T> SynchronizedList<T>(List<T> subDocs)
     {
-        throw new NotImplementedException();
+        //TODO: make syncronized
+        return subDocs;
     }
 
     public static void Reverse<T>(IList<T> cleanupQueue)

@@ -368,7 +368,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             private readonly Lucene.Search.DocIdSetIterator conjunction;
             private readonly float[] cachedScore;
-            private readonly VectorSimilarityScorerSupplier pclass;
             private readonly DocIdSetIterator vectorIterator;
             private readonly VectorScorer scorer;
             private readonly float boost;
@@ -377,7 +376,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
             {
                 this.conjunction = conjunction;
                 this.cachedScore = cachedScore;
-                this.pclass = pclass;
                 this.vectorIterator = vectorIterator;
                 this.scorer = scorer;
                 this.boost = boost;

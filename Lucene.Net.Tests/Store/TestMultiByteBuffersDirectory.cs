@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestMultiByteBuffersDirectory : BaseChunkedDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path, int maxChunkSize)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path, int maxChunkSize)
     {
         // round down huge values (above 20) to keep RAM usage low in tests (especially in nightly)
         int bitsPerBlock = Math.Min(20, Math.Max(ByteBuffersDataOutput.LIMIT_MIN_BITS_PER_BLOCK, Integer.NumberOfTrailingZeros(BitUtil.NextHighestPowerOfTwo(maxChunkSize))));

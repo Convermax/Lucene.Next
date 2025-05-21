@@ -25,12 +25,11 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public class TestDefaultCodecParallelizesIO : LuceneTestCase
+public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
 {
     private static SerialIOCountingDirectory dir;
     private static IndexReader reader;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestDefaultCodecParallelizesIO()
     {
         Lucene.Store.Directory bbDir = new ByteBuffersDirectory();
         using (LineFileDocs docs = new LineFileDocs(Random()))
@@ -51,9 +50,9 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase
         reader = DirectoryReader.Open(dir);
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public void Dispose()
     {
+        base.Dispose();
         IOUtils.Dispose(reader, dir);
     }
 

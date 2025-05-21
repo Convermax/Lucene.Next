@@ -470,7 +470,7 @@ public class RandomIndexWriter : IDisposable
                     // and the IW won't be fully closed in the case of a fatal exception
                     thread.Join();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
                     throwableList.Add(e);
                 }

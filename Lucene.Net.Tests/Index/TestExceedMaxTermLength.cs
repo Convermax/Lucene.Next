@@ -30,18 +30,18 @@ public class TestExceedMaxTermLength : LuceneTestCase
     private static readonly int minTestTermLength = IndexWriter.MAX_TERM_LENGTH + 1;
     private static readonly int maxTestTermLength = IndexWriter.MAX_TERM_LENGTH * 2;
     internal Lucene.Store.Directory dir = null;
-    [Before]
-    public virtual void CreateDir()
+    public TestExceedMaxTermLength()
     {
         dir = NewDirectory();
     }
 
-    [After]
-    public virtual void DestroyDir()
+    public override void Dispose()
     {
+        base.Dispose();
         dir.Dispose();
         dir = null;
     }
+
 
     public virtual void TestTokenStream()
     {

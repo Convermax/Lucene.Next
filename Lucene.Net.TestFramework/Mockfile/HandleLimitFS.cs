@@ -50,7 +50,7 @@ public class HandleLimitFS : HandleTrackingFS
         this.limit = limit;
     }
 
-    protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
+    protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
     {
         if (count.IncrementAndGet() > limit)
         {
@@ -59,7 +59,7 @@ public class HandleLimitFS : HandleTrackingFS
         }
     }
 
-    protected override void OnClose(System.IO.DirectoryInfo path, object stream)
+    protected override void OnClose(System.IO.FileSystemInfo path, object stream)
     {
         count.DecrementAndGet();
     }

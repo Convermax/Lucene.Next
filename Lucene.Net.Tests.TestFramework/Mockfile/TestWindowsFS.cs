@@ -28,7 +28,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         base.SetUp();
     }
 
-    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
     {
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         return provider.WrapPath(path);
@@ -39,7 +39,7 @@ public class TestWindowsFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestDeleteOpenFile()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
@@ -54,7 +54,7 @@ public class TestWindowsFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestDeleteIfExistsOpenFile()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
@@ -70,7 +70,7 @@ public class TestWindowsFS : MockFileSystemTestCase
      // TODO: what does windows do here?
     public virtual void TestRenameOpenFile()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
@@ -82,8 +82,8 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     public virtual void TestOpenDeleteConcurrently()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
-        System.IO.DirectoryInfo file = dir.Resolve("thefile");
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo file = dir.Resolve("thefile");
         CyclicBarrier barrier = new CyclicBarrier(2);
         AtomicBoolean stopped = new AtomicBoolean(false);
         ThreadWrapper t = new AnonymousThreadWrapper(barrier, stopped, file);
@@ -147,7 +147,7 @@ public class TestWindowsFS : MockFileSystemTestCase
                     }
                     else
                     {
-                        System.IO.DirectoryInfo target = file.ResolveSibling("other");
+                        System.IO.FileSystemInfo target = file.ResolveSibling("other");
                         Files.Move(file, target);
                         Files.Delete(target);
                     }
@@ -160,8 +160,8 @@ public class TestWindowsFS : MockFileSystemTestCase
 
         private readonly CyclicBarrier barrier;
         private readonly AtomicBoolean stopped;
-        private readonly System.IO.DirectoryInfo file;
-        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean stopped, System.IO.DirectoryInfo file)
+        private readonly System.IO.FileSystemInfo file;
+        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean stopped, System.IO.FileSystemInfo file)
         {
             this.barrier = barrier;
             this.stopped = stopped;
@@ -171,7 +171,7 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     public virtual void TestMove()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("file"));
         file.Write(1);
         file.Dispose();
@@ -201,7 +201,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         string[] reservedNames = WindowsPath.RESERVED_NAMES.Stream().Sorted().ToArray<String[]>();
         string fileName;
         Random r = Random();
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         if (r.NextBoolean())
         {
             // We need at least one char after the special char

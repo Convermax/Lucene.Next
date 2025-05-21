@@ -196,7 +196,7 @@ public class TestCodecs : LuceneTestCase
             {
                 i
             };
-            string text = Convert.ToString(i, Character.MaxRadix);
+            string text = LongUtils.ToString(i, Character.MaxRadix);
             terms[i] = new TermData(text, docs, null);
         }
 
@@ -573,12 +573,12 @@ public class TestCodecs : LuceneTestCase
         private sealed class AnonymousIEnumerator : IEnumerator
         {
             internal int upto = -1;
-            public bool HasNext()
+            public override bool HasNext()
             {
                 return upto + 1 < this.pclass.fields.Length;
             }
 
-            public string Next()
+            public override string Next()
             {
                 upto++;
                 return this.pclass.fields[upto].fieldInfo.name;

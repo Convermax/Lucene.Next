@@ -47,7 +47,7 @@ public class TestIndexSorting : LuceneTestCase
         public override PointsFormat PointsFormat()
         {
             PointsFormat pf = @delegate.PointsFormat();
-            return new AnonymousPointsFormat(pf);
+            return new AnonymousPointsFormat(this, pf);
         }
 
         private sealed class AnonymousPointsWriter : PointsWriter
@@ -103,8 +103,9 @@ public class TestIndexSorting : LuceneTestCase
 
             private readonly PointsFormat pf;
             private readonly AssertingNeedsIndexSortCodec pclass;
-            public AnonymousPointsFormat(PointsFormat pf)
+            public AnonymousPointsFormat(AssertingNeedsIndexSortCodec pclass, PointsFormat pf)
             {
+                this.pclass = pclass;
                 this.pf = pf;
             }
         }
@@ -2047,9 +2048,9 @@ public class TestIndexSorting : LuceneTestCase
             {
                 throw new Exception(nameof(IOException), e);
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new Exception(nameof(InterruptedException), e);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
             }
         }
     }
@@ -2180,9 +2181,9 @@ public class TestIndexSorting : LuceneTestCase
             {
                 throw new Exception(nameof(IOException), e);
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new Exception(nameof(InterruptedException), e);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
             }
         }
     }

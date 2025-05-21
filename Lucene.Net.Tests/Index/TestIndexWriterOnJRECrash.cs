@@ -26,7 +26,7 @@ using System.Diagnostics;
 namespace Lucene.Index;
 public class TestIndexWriterOnJRECrash : TestNRTThreads
 {
-    private System.IO.DirectoryInfo tempDir;
+    private System.IO.FileSystemInfo tempDir;
     public override void SetUp()
     {
         base.SetUp();
@@ -70,7 +70,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public virtual void ForkTest(int crashDelayMs)
     {
         IList<string> cmd = new List<string>();
-        cmd.Add(new DirectoryInfo(Path.Join(DummySystem.GetProperty("java.home"), "bin", "java")).ToString());
+        cmd.Add(new FileSystemInfo(Path.Join(DummySystem.GetProperty("java.home"), "bin", "java")).ToString());
         cmd.Add("-Xmx512m");
         cmd.Add("-Dtests.crashmode=true");
         // passing NIGHTLY to this test makes it run for much longer, easier to catch it in the act...
@@ -157,14 +157,14 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     /// Recursively looks for indexes underneath <code>file</code>, and runs checkindex on them.
     /// returns true if it found any indexes.
     /// </summary>
-    public virtual bool CheckIndexes(System.IO.DirectoryInfo path)
+    public virtual bool CheckIndexes(System.IO.FileSystemInfo path)
     {
         AtomicBoolean found = new AtomicBoolean();
         Files.WalkFileTree(path, new AnonymousSimpleFileVisitor(found));
         return found.Get();
     }
 
-    private sealed class AnonymousSimpleFileVisitor : SimpleFileVisitor<System.IO.DirectoryInfo>
+    private sealed class AnonymousSimpleFileVisitor : SimpleFileVisitor<System.IO.FileSystemInfo>
     {
         private AtomicBoolean found;
 
@@ -173,7 +173,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
             this.found = found;
         }
 
-        public FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dirPath, System.IO.IOException exc)
+        public FileVisitResult PostVisitDirectory(System.IO.FileSystemInfo dirPath, System.IO.IOException exc)
         {
             if (exc != null)
             {

@@ -29,7 +29,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Store;
 public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return GetDirectory(path, 1 << TestUtil.NextInt(Random(), 10, 20));
     }
@@ -37,7 +37,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     /// <summary>
     /// Creates a new directory with the specified max chunk size
     /// </summary>
-    protected abstract Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path, int maxChunkSize);
+    protected abstract Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path, int maxChunkSize);
     public virtual void TestGroupVIntMultiBlocks()
     {
         int maxChunkSize = Random().NextInt(64, 512);
@@ -316,7 +316,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     private void AssertChunking(Random random, int chunkSize)
     {
-        System.IO.DirectoryInfo path = CreateTempDir("mmap" + chunkSize);
+        System.IO.FileSystemInfo path = CreateTempDir("mmap" + chunkSize);
         Lucene.Store.Directory chunkedDir = GetDirectory(path, chunkSize);
         MockDirectoryWrapper dir = new MockDirectoryWrapper(random, chunkedDir);
         RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));

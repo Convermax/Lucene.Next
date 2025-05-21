@@ -24,12 +24,12 @@ using StandardOpenOption = System.OpenOption;
 namespace Lucene.Tests.Mockfile;
 public class TestVerboseFS : MockFileSystemTestCase
 {
-    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
     {
         return Wrap(path, InfoStream.NO_OUTPUT);
     }
 
-    internal virtual System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path, InfoStream stream)
+    internal virtual System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path, InfoStream stream)
     {
         VerboseFS provider = new VerboseFS(path.GetFileSystem(), stream);
         return provider.WrapPath(path);
@@ -82,7 +82,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestCreateDirectory()
     {
         InfoStreamListener stream = new InfoStreamListener("createDirectory");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         Files.CreateDirectory(dir.Resolve("subdir"));
         AssertTrue(stream.SawMessage());
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.CreateDirectory(dir.Resolve("subdir"))));
@@ -94,7 +94,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestDelete()
     {
         InfoStreamListener stream = new InfoStreamListener("delete");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         Files.CreateFile(dir.Resolve("foobar"));
         Files.Delete(dir.Resolve("foobar"));
         AssertTrue(stream.SawMessage());
@@ -107,7 +107,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestDeleteIfExists()
     {
         InfoStreamListener stream = new InfoStreamListener("deleteIfExists");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         Files.CreateFile(dir.Resolve("foobar"));
         Files.DeleteIfExists(dir.Resolve("foobar"));
         AssertTrue(stream.SawMessage());
@@ -121,7 +121,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestCopy()
     {
         InfoStreamListener stream = new InfoStreamListener("copy");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         Files.CreateFile(dir.Resolve("foobar"));
         Files.Copy(dir.Resolve("foobar"), dir.Resolve("baz"));
         AssertTrue(stream.SawMessage());
@@ -134,7 +134,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestMove()
     {
         InfoStreamListener stream = new InfoStreamListener("move");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         Files.CreateFile(dir.Resolve("foobar"));
         Files.Move(dir.Resolve("foobar"), dir.Resolve("baz"));
         AssertTrue(stream.SawMessage());
@@ -147,7 +147,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestNewOutputStream()
     {
         InfoStreamListener stream = new InfoStreamListener("newOutputStream");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("output"));
         AssertTrue(stream.SawMessage());
         file.Dispose();
@@ -160,7 +160,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestFileChannel()
     {
         InfoStreamListener stream = new InfoStreamListener("newFileChannel");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         FileChannel channel = FileChannel.Open(dir.Resolve("foobar"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
         AssertTrue(stream.SawMessage());
         channel.Dispose();
@@ -173,7 +173,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestAsyncFileChannel()
     {
         InfoStreamListener stream = new InfoStreamListener("newAsynchronousFileChannel");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         ExecutorService executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory("async-io"));
         try
         {
@@ -197,7 +197,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     public virtual void TestByteChannel()
     {
         InfoStreamListener stream = new InfoStreamListener("newByteChannel");
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), stream);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), stream);
         SeekableByteChannel channel = Files.NewByteChannel(dir.Resolve("foobar"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
         AssertTrue(stream.SawMessage());
         channel.Dispose();
@@ -209,7 +209,7 @@ public class TestVerboseFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestVerboseFSNoSuchFileException()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         ExpectThrows<System.IO.FileNotFoundException>(typeof(System.IO.FileNotFoundException), (() => FileChannel.Open(dir.Resolve("doesNotExist.rip"))));
         ExpectThrows<System.IO.FileNotFoundException>(typeof(System.IO.FileNotFoundException), (() => Files.NewByteChannel(dir.Resolve("stillopen"))));
     }

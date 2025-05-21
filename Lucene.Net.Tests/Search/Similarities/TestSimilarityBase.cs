@@ -493,8 +493,8 @@ public class TestSimilarityBase : LuceneTestCase
     {
         SimilarityBase sim = new DFRSimilarity(new BasicModelIF(), new AfterEffectB(), new Normalization.NoNormalization());
         // 0.8875
-        float B = (TOTAL_TERM_FREQ + 1 + 1) / ((DOC_FREQ + 1) * (FREQ + 1));
-        float IF = (float)((FREQ * SimilarityBase.Log2(1 + (NUMBER_OF_DOCUMENTS + 1) / (TOTAL_TERM_FREQ + 0.5))));
+        float B = (TOTAL_TERM_FREQ + 1f + 1f) / ((DOC_FREQ + 1f) * (FREQ + 1f));
+        float IF = (float)((FREQ * SimilarityBase.Log2(1 + (NUMBER_OF_DOCUMENTS + 1f) / (TOTAL_TERM_FREQ + 0.5))));
         // 7.96761458307
         float gold = B * IF;
         CorrectnessTestCore(sim, gold);

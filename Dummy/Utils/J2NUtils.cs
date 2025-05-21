@@ -3,6 +3,7 @@ using J2N.Numerics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
@@ -88,8 +89,12 @@ public static class J2NUtils
     }
 
 
-    public static long Get(this ByteBuffer buf, int pos, byte[] buffer, int offset, int length)
+    public static void Get(this ByteBuffer buf, int index, byte[] dst, int offset, int length)
     {
-        throw new NotImplementedException();
+        for (int i = offset, j = index; i < offset + length; i++, j++)
+        {
+            var res = buf.Get(j);
+            dst[i] = res;
+        }
     }
 }

@@ -33,14 +33,14 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     /// A boolean system property indicating nested suites should be executed normally.
     /// </summary>
     public static readonly string PROPERTY_RUN_NESTED = "tests.runnested";
-    public Statement Apply(Statement s, Description d)
+    public override Statement Apply(Statement s, Description d)
     {
         return new AnonymousStatement(d, s);
     }
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             if (typeof(NestedTestSuite).IsAssignableFrom(d.GetTestClass()))
             {

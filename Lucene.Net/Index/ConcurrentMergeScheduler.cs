@@ -460,7 +460,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     }
 
                     message.Append('\n');
-                    message.Append(String.Format(Locale.ROOT, "merge thread %s estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s\n", mergeThread.GetName(), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(now - mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    message.Append(String.Format(Locale.ROOT, "merge thread {0} estSize={1:f1} MB (written={2:f1} MB) runTime={3:f1}s (stopped={4:f1}s, paused={5:f1}s) rate={6}\n", mergeThread.GetName(), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(now - mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                     if (newMBPerSec != curMBPerSec)
                     {
                         if (newMBPerSec == 0.0)
@@ -754,7 +754,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 // Defensively wait for only .25 seconds in case we are missing a .notify/All somewhere:
                 this.Wait(250);
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 throw new Util.ThreadInterruptedException(ie);
             }
@@ -851,19 +851,19 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s start", this.GetName()));
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} start", this.GetName()));
                 }
 
                 this.pclass.DoMerge(mergeSource, merge);
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s merge segment [%s] done estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(DummySystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} merge segment [{1}] done estSize={2:f1} MB (written={3:f1} MB) runTime={4:f1}s (stopped={5:f1}s, paused={6:f1}s) rate={7}", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(DummySystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                 }
 
                 this.pclass.RunOnMergeFinished(mergeSource, merge, rateLimiter);
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s end", this.GetName()));
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread {0} end", this.GetName()));
                 }
             }
             catch (Exception exc)

@@ -120,9 +120,9 @@ public class TestMergePolicy : LuceneTestCase
                     {
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
-                    catch (InterruptedException e)
+                    catch (System.Threading.ThreadInterruptedException e)
                     {
-                        throw new InvalidOperationException(nameof(InterruptedException), e);
+                        throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                     }
                 }
             }));

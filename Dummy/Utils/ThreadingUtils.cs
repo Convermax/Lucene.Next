@@ -99,7 +99,7 @@ public static class ThreadingUtils
 
     public static bool Interrupted()
     {
-        throw new NotImplementedException();
+        return ThreadWrapper.Create(Thread.CurrentThread).IsInterrupted;
     }
 
     public static bool HoldsLock(object writer, bool workaroundExpected = true)
@@ -113,6 +113,6 @@ public static class ThreadingUtils
     }
     public static void Set<T>(this ThreadLocal<T> th, T val)
     {
-        throw new NotImplementedException();
+        th.Value = val;
     }
 }

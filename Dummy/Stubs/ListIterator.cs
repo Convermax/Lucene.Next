@@ -1,18 +1,18 @@
 
 
 namespace System;
-public class ListIterator<T1>
+public class ListIterator
 {
-    private IList<T1> list;
+    private System.Collections.IList list;
     private int index;
 
-    public ListIterator(IList<T1> list, int index)
+    public ListIterator(System.Collections.IList list, int index)
     {
         this.list = list;
         this.index = index;
     }
 
-    public T1 Previous()
+    public object? Previous()
     {
         return list[(index--) - 1];
     }

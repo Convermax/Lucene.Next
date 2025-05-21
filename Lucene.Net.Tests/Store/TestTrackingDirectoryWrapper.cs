@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestTrackingDirectoryWrapper : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new TrackingDirectoryWrapper(new ByteBuffersDirectory());
     }

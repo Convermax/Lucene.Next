@@ -684,7 +684,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     executorService.AwaitTermination(5, TimeUnit.SECONDS);
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
                     Msg(infoStream, "ERROR: Interrupted exception occurred when shutting down executor service");
                     if (infoStream != null)
@@ -965,7 +965,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     segmentInfoStatus = futures[i].Get();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
                     // the segment test output should come before interrupted exception message that follows,
                     // hence it's not emitted from finally clause
@@ -4329,7 +4329,7 @@ public sealed class CheckIndex : IDisposable
 
         DummySystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
         Lucene.Store.Directory directory;
-        System.IO.DirectoryInfo path = new DirectoryInfo(opts.indexPath);
+        System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
         try
         {
             if (opts.dirImpl == null)

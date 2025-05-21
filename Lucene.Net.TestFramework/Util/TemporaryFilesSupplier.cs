@@ -34,11 +34,11 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// Writable temporary base folder.
     /// </summary>
-    private System.IO.DirectoryInfo javaTempDir;
+    private System.IO.FileSystemInfo javaTempDir;
     /// <summary>
     /// Per-test class temporary folder.
     /// </summary>
-    private System.IO.DirectoryInfo tempDirBase;
+    private System.IO.FileSystemInfo tempDirBase;
     /// <summary>
     /// Per-test filesystem
     /// </summary>
@@ -196,9 +196,9 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         return fs.Provider().GetFileSystem(new Uri("file:///"));
     }
 
-    private System.IO.DirectoryInfo InitializeJavaTempDir()
+    private System.IO.FileSystemInfo InitializeJavaTempDir()
     {
-        System.IO.DirectoryInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("TEMP")));
+        System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("TEMP")));
         Files.CreateDirectories(javaTempDir);
         if (!(Files.IsDirectory(javaTempDir)))
             Debug.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
@@ -259,7 +259,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         IOUtils.Dispose(toClose);
     }
 
-    internal System.IO.DirectoryInfo GetPerTestClassTempDir()
+    internal System.IO.FileSystemInfo GetPerTestClassTempDir()
     {
         if (tempDirBase == null)
         {
@@ -267,7 +267,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
             string prefix = clazz.GetName();
             prefix = prefix.ReplaceFirst("^Org.Apache.Lucene.", "Lucene.");
             int attempt = 0;
-            System.IO.DirectoryInfo f;
+            System.IO.FileSystemInfo f;
             bool success = false;
             do
             {
@@ -297,11 +297,11 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// </summary>
     /// <remarks>@seeLuceneTestCase#createTempDir()</remarks>
-    public System.IO.DirectoryInfo CreateTempDir(string prefix)
+    public System.IO.FileSystemInfo CreateTempDir(string prefix)
     {
-        System.IO.DirectoryInfo @base = GetPerTestClassTempDir();
+        System.IO.FileSystemInfo @base = GetPerTestClassTempDir();
         int attempt = 0;
-        System.IO.DirectoryInfo f;
+        System.IO.FileSystemInfo f;
         bool success = false;
         do
         {
@@ -328,11 +328,11 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// </summary>
     /// <remarks>@seeLuceneTestCase#createTempFile()</remarks>
-    public System.IO.DirectoryInfo CreateTempFile(string prefix, string suffix)
+    public System.IO.FileSystemInfo CreateTempFile(string prefix, string suffix)
     {
-        System.IO.DirectoryInfo @base = GetPerTestClassTempDir();
+        System.IO.FileSystemInfo @base = GetPerTestClassTempDir();
         int attempt = 0;
-        System.IO.DirectoryInfo f;
+        System.IO.FileSystemInfo f;
         bool success = false;
         do
         {

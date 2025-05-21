@@ -30,14 +30,14 @@ internal class TestRuleSetupTeardownChained : TestRule
     /// </summary>
     /// <remarks>@seeTestRuleSetupTeardownChained</remarks>
     public bool teardownCalled;
-    public virtual Statement Apply(Statement @base, Description description)
+    public override Statement Apply(Statement @base, Description description)
     {
         return new AnonymousStatement(this, @base);
     }
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             this.pclass.setupCalled = false;
             this.pclass.teardownCalled = false;

@@ -63,6 +63,10 @@ public class Integer
 
     public static string ToHexString(int v)
     {
-        return v.ToString("X4");
+        if((v & 0xff) == v)
+            return v.ToString("x2");
+        if ((v & 0xffff) == v)
+            return v.ToString("x4");
+        return v.ToString("x8");
     }
 }

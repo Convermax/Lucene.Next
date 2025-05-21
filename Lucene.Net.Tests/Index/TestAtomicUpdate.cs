@@ -166,7 +166,7 @@ public class TestAtomicUpdate : LuceneTestCase
         RunTest(directory);
         directory.Dispose();
         // then against an FSDirectory.
-        System.IO.DirectoryInfo dirPath = CreateTempDir("lucene.test.atomic");
+        System.IO.FileSystemInfo dirPath = CreateTempDir("lucene.test.atomic");
         directory = NewFSDirectory(dirPath);
         RunTest(directory);
         directory.Dispose();

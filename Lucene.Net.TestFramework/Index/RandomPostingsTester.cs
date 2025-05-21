@@ -1774,7 +1774,7 @@ public class RandomPostingsTester : DummyAssert
     /// <summary>
     /// Indexes all fields/terms at the specified IndexOptions, and fully tests at that IndexOptions.
     /// </summary>
-    public virtual void TestFull(Codec codec, System.IO.DirectoryInfo path, IndexOptions options, bool withPayloads)
+    public virtual void TestFull(Codec codec, System.IO.FileSystemInfo path, IndexOptions options, bool withPayloads)
     {
         Lucene.Store.Directory dir = LuceneTestCase.NewFSDirectory(path);
         // TODO test thread safety of buildIndex too

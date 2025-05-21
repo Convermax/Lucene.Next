@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Geo;
 public sealed class XYCircle : XYGeometry
@@ -42,12 +43,12 @@ public sealed class XYCircle : XYGeometry
     {
         if (radius <= 0)
         {
-            throw new ArgumentException("radius must be bigger than 0, got " + radius);
+            throw new ArgumentException("radius must be bigger than 0, got " + radius.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         if (float.IsFinite(radius) == false)
         {
-            throw new ArgumentException("radius must be finite, got " + radius);
+            throw new ArgumentException("radius must be finite, got " + radius.ToString(CultureInfo.InvariantCulture));
         }
 
         this.x = CheckVal(x);

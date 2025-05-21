@@ -222,7 +222,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
         {
             // Clear so refs to terms index is GCable even if
             // app hangs onto us:
-            fieldMap.Clear();
+            fieldMap?.Clear();
         }
     }
 

@@ -17,7 +17,6 @@ public class FileSystems
     {
         public override void Dispose()
         {
-            throw new NotImplementedException();
         }
 
         public override IEnumerable<FileStore> GetFileStores()
@@ -25,7 +24,7 @@ public class FileSystems
             throw new NotImplementedException();
         }
 
-        public override DirectoryInfo GetPath(string first, params string[] more)
+        public override FileSystemInfo GetPath(string first, params string[] more)
         {
             if (more.Length == 0)
                 return new DirectoryInfo(first);
@@ -37,7 +36,7 @@ public class FileSystems
             throw new NotImplementedException();
         }
 
-        public override IEnumerable<DummyDirectoryInfo> GetRootDirectories()
+        public override IEnumerable<FileSystemInfo> GetRootDirectories()
         {
             throw new NotImplementedException();
         }

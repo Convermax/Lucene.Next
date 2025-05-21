@@ -34,7 +34,7 @@ public class AfterEffectB : AfterEffect
     {
         long F = stats.GetTotalTermFreq() + 1;
         long n = stats.GetDocFreq() + 1;
-        return (F + 1.0) / n;
+        return (F + 1.0D) / n;
     }
 
     public override Explanation Explain(BasicStats stats, double tfn)

@@ -351,10 +351,10 @@ public class TestBytesRefHash : LuceneTestCase
                     {
                         latch.Await();
                     }
-                    catch (InterruptedException e)
+                    catch (System.Threading.ThreadInterruptedException e)
                     {
                         Thread.CurrentThread.Interrupt();
-                        throw new Exception(nameof(InterruptedException), e);
+                        throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                     }
 
                     for (int k = 0; k < loops; k++)

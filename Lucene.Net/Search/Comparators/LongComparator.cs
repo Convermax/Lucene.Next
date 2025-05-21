@@ -61,7 +61,7 @@ public class LongComparator : NumericComparator<long>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new LongLeafComparator(context, this);
+        return new LongLeafComparator(context, this, false);
     }
 
     /// <summary>
@@ -69,9 +69,11 @@ public class LongComparator : NumericComparator<long>
     /// </summary>
     public class LongLeafComparator : NumericLeafComparator
     {
-        public LongLeafComparator(LeafReaderContext context, LongComparator pclass) : base(context, pclass)
+        public LongLeafComparator(LeafReaderContext context, LongComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
+            if(!delayInit)
+                workaroundInit();
         }
 
         private long GetValueForDoc(int doc)

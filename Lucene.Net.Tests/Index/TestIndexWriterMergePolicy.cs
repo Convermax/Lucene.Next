@@ -456,9 +456,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             {
                 waitForUpdate.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new InvalidOperationException(nameof(InterruptedException), e);
+                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
             base.Merge(merge);
@@ -564,9 +564,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 {
                     waitForDeleteAll.Await();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new InvalidOperationException(nameof(InterruptedException), e);
+                    throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                 }
 
                 base.Merge(mergeSource, trigger);
@@ -633,9 +633,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             {
                 waitForForceMergeCalled.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new InvalidOperationException(nameof(InterruptedException), e);
+                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
             base.Merge(mergeSource, trigger);
@@ -937,8 +937,8 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     {
         private readonly string name;
         private readonly IndexInput @delegate;
-        private readonly System.IO.DirectoryInfo filePath;
-        public MockAssertFileExistIndexInput(string name, IndexInput @delegate, System.IO.DirectoryInfo filePath) : base("MockAssertFileExistIndexInput(name=" + name + " delegate=" + @delegate + ")")
+        private readonly System.IO.FileSystemInfo filePath;
+        public MockAssertFileExistIndexInput(string name, IndexInput @delegate, System.IO.FileSystemInfo filePath) : base("MockAssertFileExistIndexInput(name=" + name + " delegate=" + @delegate + ")")
         {
             this.name = name;
             this.@delegate = @delegate;
@@ -1004,7 +1004,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         CountDownLatch waitForInitMergeReader = new CountDownLatch(1);
         CountDownLatch waitForDVUpdate = new CountDownLatch(1);
         CountDownLatch waitForMergeFinished = new CountDownLatch(1);
-        System.IO.DirectoryInfo path = CreateTempDir("testForceMergeDVUpdateFileWithConcurrentFlush");
+        System.IO.FileSystemInfo path = CreateTempDir("testForceMergeDVUpdateFileWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory(NewFSDirectory(path), path);
         MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), new AnonymousLogDocMergePolicy()), ((merge) => new AnonymousLuceneIndexMergePolicyOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate)));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy).SetSoftDeletesField("soft_delete"));
@@ -1061,8 +1061,8 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly Lucene.Store.Directory @in;
-        private readonly System.IO.DirectoryInfo path;
-        public AnonymousFilterDirectory(Lucene.Store.Directory @in, System.IO.DirectoryInfo path) : base(@in)
+        private readonly System.IO.FileSystemInfo path;
+        public AnonymousFilterDirectory(Lucene.Store.Directory @in, System.IO.FileSystemInfo path) : base(@in)
         {
             this.path = path;
         }
@@ -1091,9 +1091,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             {
                 waitForDVUpdate.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new InvalidOperationException(nameof(InterruptedException), e);
+                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
             return base.WrapForMerge(reader);
@@ -1112,7 +1112,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     {
         CountDownLatch waitForInitMergeReader = new CountDownLatch(1);
         CountDownLatch waitForDVUpdate = new CountDownLatch(1);
-        System.IO.DirectoryInfo path = CreateTempDir("testMergeDVUpdateFileOnGetReaderWithConcurrentFlush");
+        System.IO.FileSystemInfo path = CreateTempDir("testMergeDVUpdateFileOnGetReaderWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory1(NewFSDirectory(path), path);
         Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1175,8 +1175,8 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly Lucene.Store.Directory @in;
-        private readonly System.IO.DirectoryInfo path;
-        public AnonymousFilterDirectory1(Lucene.Store.Directory @in, System.IO.DirectoryInfo path) : base(@in)
+        private readonly System.IO.FileSystemInfo path;
+        public AnonymousFilterDirectory1(Lucene.Store.Directory @in, System.IO.FileSystemInfo path) : base(@in)
         {
             this.path = path;
         }
@@ -1191,9 +1191,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             {
                 waitForDVUpdate.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new InvalidOperationException(nameof(InterruptedException), e);
+                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
             base.Merge(mergeSource, trigger);
@@ -1212,7 +1212,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     {
         CountDownLatch waitForInitMergeReader = new CountDownLatch(1);
         CountDownLatch waitForDVUpdate = new CountDownLatch(1);
-        System.IO.DirectoryInfo path = CreateTempDir("testMergeDVUpdateFileOnCommitWithConcurrentFlush");
+        System.IO.FileSystemInfo path = CreateTempDir("testMergeDVUpdateFileOnCommitWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory2(NewFSDirectory(path), path);
         Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1272,8 +1272,8 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly Lucene.Store.Directory @in;
-        private readonly System.IO.DirectoryInfo path;
-        public AnonymousFilterDirectory2(Lucene.Store.Directory @in, System.IO.DirectoryInfo path) : base(@in)
+        private readonly System.IO.FileSystemInfo path;
+        public AnonymousFilterDirectory2(Lucene.Store.Directory @in, System.IO.FileSystemInfo path) : base(@in)
         {
             this.path = path;
         }
@@ -1288,9 +1288,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             {
                 waitForDVUpdate.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                throw new InvalidOperationException(nameof(InterruptedException), e);
+                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
             base.Merge(mergeSource, trigger);
@@ -1307,7 +1307,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     public virtual void TestForceMergeWithPendingHardAndSoftDeleteFile()
     {
-        System.IO.DirectoryInfo path = CreateTempDir("testForceMergeWithPendingHardAndSoftDeleteFile");
+        System.IO.FileSystemInfo path = CreateTempDir("testForceMergeWithPendingHardAndSoftDeleteFile");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory3(NewFSDirectory(path), path);
         MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new AnonymousTieredMergePolicy(), ((merge) => new MergePolicy.OneMerge(merge.segments)));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy));
@@ -1364,8 +1364,8 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly Lucene.Store.Directory @in;
-        private readonly System.IO.DirectoryInfo path;
-        public AnonymousFilterDirectory3(Lucene.Store.Directory @in, System.IO.DirectoryInfo path) : base(@in)
+        private readonly System.IO.FileSystemInfo path;
+        public AnonymousFilterDirectory3(Lucene.Store.Directory @in, System.IO.FileSystemInfo path) : base(@in)
         {
             this.path = path;
         }

@@ -11,7 +11,7 @@ public abstract class FileChannel: IDisposable
     {
     }
 
-    public static FileChannel Open(DirectoryInfo path, params OpenOption[]  options)
+    public static FileChannel Open(FileSystemInfo path, params OpenOption[]  options)
     {
         if (options.Contains(OpenOption.READ) && !options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.CREATE))
         {
@@ -19,11 +19,11 @@ public abstract class FileChannel: IDisposable
         }
         else if (options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.READ) )
         {
-            return new FileChannelImpl(Files.NewOutputStream(path, options));
+            return new FileChannelImpl((FileStream)Files.NewOutputStream(path, options));
         }
         else
         {
-            throw new NotImplementedException();
+            return new FileChannelImpl(Files.NewInputStream(path));
         }
     }
 
@@ -182,8 +182,11 @@ internal class FileChannelImpl : FileChannel
     public override MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
     {
         var accMode = mode == MapMode.READ_ONLY ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
-        var file = MemoryMappedFile.CreateFromFile(stream, null, segSize, accMode, HandleInheritability.None, true);
+
+        if (segSize == 0)
+            return new NullMemorySegment(arena);
+        var file = MemoryMappedFile.CreateFromFile(stream, null, stream.Length, accMode, HandleInheritability.None, true);
         var vStream = file.CreateViewStream(startOffset, segSize, accMode);
-        return new MemorySegment(vStream, arena, 0, segSize);
+        return new MemorySegmentImpl(vStream, arena, 0, segSize);
     }
 }

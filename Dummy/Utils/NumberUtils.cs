@@ -12,7 +12,7 @@ public static class NumberUtils
 {
     public static string ToString(this BigInteger num, int radix)
     {
-        return num.ToString($"X{radix}");
+        return num.ToString($"x{radix}");
     }
     public static long LongValue(this BigInteger num)
     {

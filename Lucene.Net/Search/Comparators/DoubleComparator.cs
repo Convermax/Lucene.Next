@@ -61,7 +61,7 @@ public class DoubleComparator : NumericComparator<double>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new DoubleLeafComparator(context, this);
+        return new DoubleLeafComparator(context, this, false);
     }
 
     /// <summary>
@@ -69,9 +69,11 @@ public class DoubleComparator : NumericComparator<double>
     /// </summary>
     public class DoubleLeafComparator : NumericLeafComparator
     {
-        public DoubleLeafComparator(LeafReaderContext context, DoubleComparator pclass) : base(context, pclass)
+        public DoubleLeafComparator(LeafReaderContext context, DoubleComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
+            if(!delayInit)
+                workaroundInit();
         }
 
         private double GetValueForDoc(int doc)

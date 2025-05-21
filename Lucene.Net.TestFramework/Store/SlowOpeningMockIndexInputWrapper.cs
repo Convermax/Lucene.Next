@@ -36,7 +36,7 @@ internal class SlowOpeningMockIndexInputWrapper : MockIndexInputWrapper
         {
             Thread.Sleep(50);
         }
-        catch (InterruptedException ie)
+        catch (System.Threading.ThreadInterruptedException ie)
         {
             try
             {

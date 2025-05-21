@@ -172,7 +172,7 @@ public class Stream<T>
 
     public Optional<T> FindFirst()
     {
-        throw new NotImplementedException();
+        return new Optional<T>(enumerable.FirstOrDefault());
     }
 
     public RRes Reduce<RRes>(RRes initial, Func<RRes, T, RRes> value)

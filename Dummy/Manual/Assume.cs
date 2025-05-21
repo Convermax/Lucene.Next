@@ -16,6 +16,6 @@ public class Assume
 
     public static void AssumeTrue(bool v)
     {
-        throw new NotImplementedException();
+        Assert.True(v);
     }
 }

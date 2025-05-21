@@ -34,7 +34,7 @@ public class TestDemo : LuceneTestCase
     {
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        System.IO.DirectoryInfo indexPath = Files.CreateTempDirectory("tempIndex");
+        System.IO.FileSystemInfo indexPath = Files.CreateTempDirectory("tempIndex");
         using (Lucene.Store.Directory dir = FSDirectory.Open(indexPath))
         {
             Analyzer analyzer = new StandardAnalyzer();

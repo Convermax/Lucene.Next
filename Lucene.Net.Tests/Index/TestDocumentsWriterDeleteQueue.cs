@@ -303,7 +303,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             {
                 latch.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
             }

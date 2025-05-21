@@ -82,12 +82,12 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
 
     private Lucene.Store.Directory NewFSSwitchDirectory(ISet<string> primaryExtensions)
     {
-        System.IO.DirectoryInfo primDir = CreateTempDir("foo");
-        System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
+        System.IO.FileSystemInfo primDir = CreateTempDir("foo");
+        System.IO.FileSystemInfo secondDir = CreateTempDir("bar");
         return NewFSSwitchDirectory(primDir, secondDir, primaryExtensions);
     }
 
-    private Lucene.Store.Directory NewFSSwitchDirectory(System.IO.DirectoryInfo aDir, System.IO.DirectoryInfo bDir, ISet<string> primaryExtensions)
+    private Lucene.Store.Directory NewFSSwitchDirectory(System.IO.FileSystemInfo aDir, System.IO.FileSystemInfo bDir, ISet<string> primaryExtensions)
     {
         Lucene.Store.Directory a = new NIOFSDirectory(aDir);
         Lucene.Store.Directory b = new NIOFSDirectory(bDir);
@@ -97,8 +97,8 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     // LUCENE-3380 -- make sure we get exception if the directory really does not exist.
     public override void TestNoDir()
     {
-        System.IO.DirectoryInfo primDir = CreateTempDir("foo");
-        System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
+        System.IO.FileSystemInfo primDir = CreateTempDir("foo");
+        System.IO.FileSystemInfo secondDir = CreateTempDir("bar");
         Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet<string>());
         ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
@@ -136,7 +136,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         }
     }
 
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         HashSet<string> extensions = new HashSet<string>();
         if (Random().NextBoolean())
@@ -177,7 +177,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         // relies on windows semantics
         System.IO.DirectoryInfo path = CreateTempDir();
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        System.IO.DirectoryInfo indexPath = provider.WrapPath(path);
+        System.IO.FileSystemInfo indexPath = provider.WrapPath(path);
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))
         {
             dir.CreateOutput("foo.tim", IOContext.DEFAULT).Dispose();

@@ -25,7 +25,7 @@ namespace Lucene.Store;
 public abstract class FSDirectory : BaseDirectory
 {
     // The underlying filesystem directory
-    protected readonly System.IO.DirectoryInfo directory;
+    protected readonly System.IO.FileSystemInfo directory;
     /// <summary>
     /// Maps files that we are trying to delete (or we tried already but failed) before attempting to
     /// delete that key.
@@ -49,7 +49,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <param name = "lockFactory">the lock factory to use, or null for the default ({@link
     ///     NativeFSLockFactory});</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    protected FSDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory) : base(lockFactory)
+    protected FSDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory) : base(lockFactory)
     {
         // If only read access is permitted, createDirectories fails even if the directory already
         // exists.
@@ -84,7 +84,7 @@ public abstract class FSDirectory : BaseDirectory
     /// 
     /// <p>See <a href="#subclasses">above</a>
     /// </summary>
-    public static FSDirectory Open(System.IO.DirectoryInfo path)
+    public static FSDirectory Open(System.IO.FileSystemInfo path)
     {
         return Open(path, FSLockFactory.GetDefault());
     }
@@ -92,7 +92,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <summary>
     /// Just like {@link #open(Path)}, but allows you to also specify a custom {@link LockFactory}.
     /// </summary>
-    public static FSDirectory Open(System.IO.DirectoryInfo path, LockFactory lockFactory)
+    public static FSDirectory Open(System.IO.FileSystemInfo path, LockFactory lockFactory)
     {
         if (Constants.JRE_IS_64BIT)
         {
@@ -108,17 +108,17 @@ public abstract class FSDirectory : BaseDirectory
     /// Lists all files (including subdirectories) in the directory.
     /// </summary>
     /// <exception cref = "IOException">if there was an I/O error during listing</exception>
-    public static string[] ListAll(System.IO.DirectoryInfo dir)
+    public static string[] ListAll(System.IO.FileSystemInfo dir)
     {
         return ListAll(dir, null);
     }
 
-    private static string[] ListAll(System.IO.DirectoryInfo dir, IReadOnlyCollection<string> skipNames)
+    private static string[] ListAll(System.IO.FileSystemInfo dir, IReadOnlyCollection<string> skipNames)
     {
         IList<string> entries = new List<string>();
-        using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
+        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir))
         {
-            foreach (System.IO.DirectoryInfo path in stream)
+            foreach (System.IO.FileSystemInfo path in stream)
             {
                 string name = path.GetFileName().ToString();
                 if (skipNames == null || skipNames.Contains(name) == false)
@@ -249,7 +249,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <summary>
     /// </summary>
     /// <returns>the underlying filesystem directory</returns>
-    public virtual System.IO.DirectoryInfo GetDirectory()
+    public virtual System.IO.FileSystemInfo GetDirectory()
     {
         EnsureOpen();
         return directory;

@@ -102,7 +102,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
             {
                 releaseLock.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
             }

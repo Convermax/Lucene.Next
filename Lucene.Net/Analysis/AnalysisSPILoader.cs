@@ -86,10 +86,6 @@ public sealed class AnalysisSPILoader<S>
                 {
                     cause = e;
                 }
-                catch (IllegalAccessException e)
-                {
-                    cause = e;
-                }
                 catch (System.InvalidOperationException e)
                 {
                     cause = e;
@@ -163,7 +159,6 @@ public sealed class AnalysisSPILoader<S>
     /// </summary>
     /// <returns>the SPI name</returns>
     /// <exception cref = "NoSuchFieldException">- if the "NAME" field is not defined.</exception>
-    /// <exception cref = "IllegalAccessException">- if the "NAME" field is inaccessible.</exception>
     /// <exception cref = "IllegalStateException">- if the "NAME" field does not have appropriate modifiers or
     ///     isn't a String field.</exception>
     public static string LookupSPIName(Type service)

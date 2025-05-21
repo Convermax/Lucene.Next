@@ -81,10 +81,6 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
         {
             throw new InvalidOperationException(nameof(NoSuchFieldException), e);
         }
-        catch (IllegalAccessException e)
-        {
-            throw new InvalidOperationException(nameof(IllegalAccessException), e);
-        }
         catch (InvalidOperationException e)
         {
             throw new InvalidOperationException(nameof(InvalidOperationException), e);

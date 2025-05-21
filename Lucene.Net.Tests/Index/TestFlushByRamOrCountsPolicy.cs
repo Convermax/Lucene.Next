@@ -28,8 +28,7 @@ namespace Lucene.Index;
 public class TestFlushByRamOrCountsPolicy : LuceneTestCase
 {
     private static LineFileDocs lineDocFile;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFlushByRamOrCountsPolicy()
     {
         lineDocFile = new LineFileDocs(Random());
     }

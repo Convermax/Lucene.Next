@@ -35,7 +35,7 @@ public sealed class CommandLineUtil
     /// <param name = "clazzName">The name of the FSDirectory class to load</param>
     /// <param name = "path">The path to be used as parameter constructor</param>
     /// <returns>the new FSDirectory instance</returns>
-    public static FSDirectory NewFSDirectory(string clazzName, System.IO.DirectoryInfo path)
+    public static FSDirectory NewFSDirectory(string clazzName, System.IO.FileSystemInfo path)
     {
         return NewFSDirectory(clazzName, path, FSLockFactory.GetDefault());
     }
@@ -47,7 +47,7 @@ public sealed class CommandLineUtil
     /// <param name = "path">The path to be used as parameter constructor</param>
     /// <param name = "lf">The lock factory to be used</param>
     /// <returns>the new FSDirectory instance</returns>
-    public static FSDirectory NewFSDirectory(string clazzName, System.IO.DirectoryInfo path, LockFactory lf)
+    public static FSDirectory NewFSDirectory(string clazzName, System.IO.FileSystemInfo path, LockFactory lf)
     {
         try
         {
@@ -64,7 +64,7 @@ public sealed class CommandLineUtil
         }
         catch (NoSuchMethodException e)
         {
-            throw new ArgumentException(clazzName + " constructor with " + typeof(System.IO.DirectoryInfo).GetSimpleName() + " as parameter not found", e);
+            throw new ArgumentException(clazzName + " constructor with " + typeof(System.IO.FileSystemInfo).GetSimpleName() + " as parameter not found", e);
         }
         catch (Exception e)
         {
@@ -119,9 +119,8 @@ public sealed class CommandLineUtil
     /// <exception cref = "NoSuchMethodException">If the Directory does not have a constructor that takes <code>
     ///     Path</code>.</exception>
     /// <exception cref = "InstantiationException">If the class is abstract or an interface.</exception>
-    /// <exception cref = "IllegalAccessException">If the constructor does not have public visibility.</exception>
     /// <exception cref = "System.TargetInvocationException">If the constructor throws an exception</exception>
-    public static FSDirectory NewFSDirectory(Type clazz, System.IO.DirectoryInfo path)
+    public static FSDirectory NewFSDirectory(Type clazz, System.IO.FileSystemInfo path)
     {
         return NewFSDirectory(clazz, path, FSLockFactory.GetDefault());
     }
@@ -136,12 +135,11 @@ public sealed class CommandLineUtil
     /// <exception cref = "NoSuchMethodException">If the Directory does not have a constructor that takes <code>
     ///     Path</code>.</exception>
     /// <exception cref = "InstantiationException">If the class is abstract or an interface.</exception>
-    /// <exception cref = "IllegalAccessException">If the constructor does not have public visibility.</exception>
     /// <exception cref = "System.TargetInvocationException">If the constructor throws an exception</exception>
-    public static FSDirectory NewFSDirectory(Type clazz, System.IO.DirectoryInfo path, LockFactory lf)
+    public static FSDirectory NewFSDirectory(Type clazz, System.IO.FileSystemInfo path, LockFactory lf)
     {
         // Assuming every FSDirectory has a ctor(Path):
-        ConstructorInfo ctor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
+        ConstructorInfo ctor = clazz.GetConstructor(typeof(System.IO.FileSystemInfo), typeof(LockFactory));
         return (FSDirectory)ctor.Invoke(new object[] { path, lf });
     }
 }

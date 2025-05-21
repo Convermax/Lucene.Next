@@ -56,12 +56,12 @@ public class TestDoc : LuceneTestCase
         files.Add(CreateOutput("test2.txt", "This is the second test file"));
     }
 
-    private System.IO.DirectoryInfo CreateOutput(string name, string text)
+    private System.IO.FileSystemInfo CreateOutput(string name, string text)
     {
         TextWriter fw = null;
         try
         {
-            System.IO.DirectoryInfo path = workDir.Resolve(name);
+            System.IO.FileSystemInfo path = workDir.Resolve(name);
             Files.DeleteIfExists(path);
             fw = new System.IO.StreamWriter(Files.NewOutputStream(path), Encoding.UTF8);
             fw.Println(text);
@@ -141,7 +141,7 @@ public class TestDoc : LuceneTestCase
 
     private SegmentCommitInfo IndexDoc(Lucene.Index.IndexWriter writer, string fileName)
     {
-        System.IO.DirectoryInfo path = workDir.Resolve(fileName);
+        System.IO.FileSystemInfo path = workDir.Resolve(fileName);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         System.IO.StreamReader @is = new System.IO.StreamReader(Files.NewInputStream(path), Encoding.UTF8);
         doc.Add(new TextField("contents", @is));

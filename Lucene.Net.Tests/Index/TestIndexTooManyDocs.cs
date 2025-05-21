@@ -59,9 +59,9 @@ public class TestIndexTooManyDocs : LuceneTestCase
                             {
                                 latch.Await();
                             }
-                            catch (InterruptedException e)
+                            catch (System.Threading.ThreadInterruptedException e)
                             {
-                                throw new InvalidOperationException(nameof(InterruptedException), e);
+                                throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                             }
 
                             for (int d = 0; d < 100; d++)

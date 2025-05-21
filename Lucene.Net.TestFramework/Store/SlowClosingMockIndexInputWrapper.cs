@@ -41,7 +41,7 @@ internal class SlowClosingMockIndexInputWrapper : MockIndexInputWrapper
         {
             Thread.Sleep(50);
         }
-        catch (InterruptedException ie)
+        catch (System.Threading.ThreadInterruptedException ie)
         {
             throw new Lucene.Util.ThreadInterruptedException(ie);
         }

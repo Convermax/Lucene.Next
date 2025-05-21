@@ -23,7 +23,7 @@ namespace Lucene.Tests.Util;
 public class TestRuleStoreClassName : TestRule
 {
     private volatile Description description;
-    public virtual Statement Apply(Statement s, Description d)
+    public override Statement Apply(Statement s, Description d)
     {
         if (!d.IsSuite())
         {
@@ -35,7 +35,7 @@ public class TestRuleStoreClassName : TestRule
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             try
             {

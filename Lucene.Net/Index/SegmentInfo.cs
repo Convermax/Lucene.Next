@@ -80,7 +80,7 @@ public sealed class SegmentInfo
     /// Otherwise, existing entries are modified with the given map's value.
     /// </summary>
     /// <param name = "diagnostics">the additional diagnostics</param>
-    public void AddDiagnostics(Dictionary<string, string> diagnostics)
+    public void AddDiagnostics(IDictionary<string, string> diagnostics)
     {
         Objects.RequireNonNull(diagnostics);
         Dictionary<string, string> copy = new Dictionary<string, string>(this.diagnostics);

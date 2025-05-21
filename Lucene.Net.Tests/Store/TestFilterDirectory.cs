@@ -24,7 +24,7 @@ using System.Reflection;
 namespace Lucene.Store;
 public class TestFilterDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new AnonymousFilterDirectory(new ByteBuffersDirectory());
     }

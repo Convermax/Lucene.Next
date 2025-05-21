@@ -332,9 +332,9 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static ListIterator<TK> ListIterator<TK>(this IList<TK> list, int count)
+    public static ListIterator ListIterator(this System.Collections.IList list, int count)
     {
-        return new ListIterator<TK>(list, count);
+        return new ListIterator(list, count);
     }
     public static void Add<TK>(this IList<TK> list, int arg1, params TK[] args)
     {
@@ -498,10 +498,6 @@ public static class CollectionUtils
             int res = first.Compare(c1, c2);
             return (res != 0) ? res : second.Compare(c1, c2);
         });
-    }
-    public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparable<TK> second)
-    {
-        throw new NotImplementedException();
     }
     public static IComparer<TK> ThenComparingInt<TK>(this IComparer<TK> first, Func<TK, int> second)
     {

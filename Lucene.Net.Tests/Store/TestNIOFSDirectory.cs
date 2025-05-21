@@ -24,16 +24,16 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestNIOFSDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new NIOFSDirectory(path);
     }
 
     public virtual void TestHandleExceptionInConstructor()
     {
-        System.IO.DirectoryInfo path = CreateTempDir().ToRealPath();
+        System.IO.FileSystemInfo path = CreateTempDir().ToRealPath();
         LeakFS leakFS = new AnonymousLeakFS(path.GetFileSystem());
-        System.IO.DirectoryInfo wrapped = leakFS.WrapPath(path);
+        System.IO.FileSystemInfo wrapped = leakFS.WrapPath(path);
         using (Lucene.Store.Directory dir = new NIOFSDirectory(wrapped))
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test.bin", IOContext.DEFAULT))
@@ -64,7 +64,7 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
         {
         }
 
-        public override FileChannel NewFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+        public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
         {
             return new AnonymousFilterFileChannel(base.NewFileChannel(path, options, attrs));
         }

@@ -41,9 +41,15 @@ public class StrictMath
         return Math.Max(aY, bY);
     }
 
-    public static float Max(float aX, float bX)
+    public static float Max(float aY, float bY)
     {
-        throw new NotImplementedException();
+        if (float.IsNaN(aY) || float.IsNaN(bY))
+            return float.NaN;
+        if (float.NegativeZero == aY && bY == 0)
+            return 0;
+        if (float.NegativeZero == bY && aY == 0)
+            return 0;
+        return Math.Max(aY, bY);
     }
     public static double Max(double aY, double bY)
     {

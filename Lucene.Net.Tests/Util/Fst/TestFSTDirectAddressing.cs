@@ -254,7 +254,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         }
     }
 
-    private static System.IO.Stream NewInputStream(System.IO.DirectoryInfo path)
+    private static System.IO.Stream NewInputStream(System.IO.FileSystemInfo path)
     {
         System.IO.Stream @in = Files.NewInputStream(path);
         string fileName = path.GetFileName().ToString();

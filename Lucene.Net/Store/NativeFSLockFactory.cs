@@ -28,18 +28,18 @@ public sealed class NativeFSLockFactory : FSLockFactory
     /// Singleton instance
     /// </summary>
     public static readonly NativeFSLockFactory INSTANCE = new NativeFSLockFactory();
-    private static readonly ConcurrentHashSet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
+    private static readonly ISet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
     private NativeFSLockFactory()
     {
     }
 
     protected override Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
-        System.IO.DirectoryInfo lockDir = dir.GetDirectory();
+        System.IO.FileSystemInfo lockDir = dir.GetDirectory();
         // Ensure that lockDir exists and is a directory.
         // note: this will fail if lockDir is a symlink
         Files.CreateDirectories(lockDir);
-        System.IO.DirectoryInfo lockFile = lockDir.Resolve(lockName);
+        System.IO.FileSystemInfo lockFile = lockDir.Resolve(lockName);
         System.IO.IOException creationException = null;
         try
         {
@@ -53,7 +53,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
 
         // fails if the lock file does not exist
-        System.IO.DirectoryInfo realPath;
+        System.IO.FileSystemInfo realPath;
         try
         {
             realPath = lockFile.ToRealPath();
@@ -107,9 +107,9 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
     }
 
-    private static void ClearLockHeld(System.IO.DirectoryInfo path)
+    private static void ClearLockHeld(System.IO.FileSystemInfo path)
     {
-        bool remove = LOCK_HELD.TryRemove(path.ToString());
+        bool remove = LOCK_HELD.Remove(path.ToString());
         if (remove == false)
         {
             throw new ObjectDisposedException("Lock path was cleared but never marked as held: " + path);
@@ -120,10 +120,10 @@ public sealed class NativeFSLockFactory : FSLockFactory
     {
         internal readonly FileLock @lock;
         internal readonly FileChannel channel;
-        internal readonly System.IO.DirectoryInfo path;
+        internal readonly System.IO.FileSystemInfo path;
         internal readonly FileTime creationTime;
         internal volatile bool closed;
-        internal NativeFSLock(FileLock @lock, FileChannel channel, System.IO.DirectoryInfo path, FileTime creationTime)
+        internal NativeFSLock(FileLock @lock, FileChannel channel, System.IO.FileSystemInfo path, FileTime creationTime)
         {
             this.@lock = @lock;
             this.channel = channel;

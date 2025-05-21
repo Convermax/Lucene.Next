@@ -524,6 +524,7 @@ public static class ShapeTypeUtils
     {
         { SimpleWKTShapeParser.ShapeType.POINT, "point" },
         { SimpleWKTShapeParser.ShapeType.MULTIPOINT, "multipoint" },
+        { SimpleWKTShapeParser.ShapeType.LINESTRING, "linestring" },
         { SimpleWKTShapeParser.ShapeType.MULTILINESTRING, "multilinestring" },
         { SimpleWKTShapeParser.ShapeType.POLYGON, "polygon" },
         { SimpleWKTShapeParser.ShapeType.MULTIPOLYGON, "multipolygon" },

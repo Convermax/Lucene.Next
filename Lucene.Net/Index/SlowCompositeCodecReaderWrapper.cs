@@ -443,10 +443,10 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
-            OrdinalMap map = null;
+            OrdinalMap? map = null;
             lock (cachedOrdMaps)
             {
-                map = cachedOrdMaps[field.name];
+                map = cachedOrdMaps.GetValueOrDefault(field.name);
                 if (map == null)
                 {
                     // uncached, or not a multi dv

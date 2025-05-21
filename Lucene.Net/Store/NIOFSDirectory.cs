@@ -30,7 +30,7 @@ public class NIOFSDirectory : FSDirectory
     /// <param name = "path">the path of the directory</param>
     /// <param name = "lockFactory">the lock factory to use</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public NIOFSDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory) : base(path, lockFactory)
+    public NIOFSDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory) : base(path, lockFactory)
     {
     }
 
@@ -40,7 +40,7 @@ public class NIOFSDirectory : FSDirectory
     /// </summary>
     /// <param name = "path">the path of the directory</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public NIOFSDirectory(System.IO.DirectoryInfo path) : this(path, FSLockFactory.GetDefault())
+    public NIOFSDirectory(System.IO.FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
 

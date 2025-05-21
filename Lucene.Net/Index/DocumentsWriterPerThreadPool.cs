@@ -91,7 +91,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
                 {
                     this.Wait();
                 }
-                catch (InterruptedException ie)
+                catch (System.Threading.ThreadInterruptedException ie)
                 {
                     throw new Util.ThreadInterruptedException(ie);
                 }

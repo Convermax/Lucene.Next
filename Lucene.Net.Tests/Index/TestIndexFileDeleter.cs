@@ -210,7 +210,7 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     public virtual void TestVirusScannerDoesntCorruptIndex()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         Lucene.Store.Directory dir = NewFSDirectory(AddVirusChecker(path));
         TestUtil.DisableVirusChecker(dir);
         // add empty commit

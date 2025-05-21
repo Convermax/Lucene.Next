@@ -857,7 +857,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         si.SetFiles(Collections.SingletonList(subFile));
         FileTrackingDirectoryWrapper writeTrackingDir = new FileTrackingDirectoryWrapper(dir);
         si.GetCodec().CompoundFormat().Write(writeTrackingDir, si, IOContext.DEFAULT);
-        HashSet<string> createdFiles = writeTrackingDir.GetFiles();
+        ISet<string> createdFiles = writeTrackingDir.GetFiles();
         ReadBytesDirectoryWrapper readTrackingDir = new ReadBytesDirectoryWrapper(dir);
         CompoundDirectory compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(readTrackingDir, si);
         compoundDir.CheckIntegrity();

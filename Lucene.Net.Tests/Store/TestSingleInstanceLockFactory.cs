@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return NewDirectory(Random(), new SingleInstanceLockFactory());
     }

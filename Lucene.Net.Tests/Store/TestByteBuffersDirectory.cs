@@ -34,7 +34,7 @@ public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
         this.implSupplier = implSupplier;
     }
 
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return implSupplier.Get();
     }

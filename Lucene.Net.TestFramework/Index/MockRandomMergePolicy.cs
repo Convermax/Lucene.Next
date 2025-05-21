@@ -267,7 +267,7 @@ public class MockRandomMergePolicy : MergePolicy
                 {
                     task.Get();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
                     throw new Lucene.Util.ThreadInterruptedException(e);
                 }

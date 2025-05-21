@@ -189,10 +189,10 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             {
                 done.Await();
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new Exception(nameof(InterruptedException), ie);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), ie);
             }
 
             base.DoMerge(mergeSource, merge);

@@ -24,6 +24,6 @@ public class CyclicBarrier
 
     public void Await(int v, TimeUnit sECONDS)
     {
-        throw new NotImplementedException();
+        this.barrier.SignalAndWait(TimeSpan.FromMilliseconds(sECONDS.ToMillis(v)));
     }
 }

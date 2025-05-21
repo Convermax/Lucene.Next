@@ -18,6 +18,7 @@ public class Arena
     public void Dispose()
     {
         IsDisposed = true;
+        this.OnDispose?.Invoke(this, null);
     }
 
     public MemorySegment.SegmentScope Scope()
@@ -28,4 +29,6 @@ public class Arena
         }
         return scope;
     }
+    public event EventHandler OnDispose;
+
 }

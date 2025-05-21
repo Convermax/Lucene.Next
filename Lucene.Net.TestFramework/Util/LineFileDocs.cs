@@ -99,7 +99,7 @@ public class LineFileDocs : IDisposable
             if (@is == null)
             {
                 // if it's not in classpath, we load it as absolute filesystem path (e.g. Jenkins' home dir)
-                System.IO.DirectoryInfo file = new DirectoryInfo(path);
+                System.IO.FileSystemInfo file = new DirectoryInfo(path);
                 size = Files.Size(file);
                 if (path.EndsWith(".gz"))
                 {

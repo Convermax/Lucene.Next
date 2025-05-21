@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Geo;
 public sealed class Circle : LatLonGeometry
@@ -43,7 +44,10 @@ public sealed class Circle : LatLonGeometry
         GeoUtils.CheckLongitude(lon);
         if (double.IsFinite(radiusMeters) == false || radiusMeters < 0)
         {
-            throw new ArgumentException("radiusMeters: '" + radiusMeters + "' is invalid");
+            var radius = double.IsFinite(radiusMeters)
+                ? radiusMeters.ToString("F1")
+                : radiusMeters.ToString(CultureInfo.InvariantCulture);
+            throw new ArgumentException("radiusMeters: '" + radius + "' is invalid");
         }
 
         this.lat = lat;

@@ -136,7 +136,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "path">the path of the directory</param>
     /// <param name = "lockFactory">the lock factory to use</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory) : this(path, lockFactory, DEFAULT_MAX_CHUNK_SIZE)
+    public MMapDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory) : this(path, lockFactory, DEFAULT_MAX_CHUNK_SIZE)
     {
     }
 
@@ -146,7 +146,7 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     /// <param name = "path">the path of the directory</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.DirectoryInfo path) : this(path, FSLockFactory.GetDefault())
+    public MMapDirectory(System.IO.FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
 
@@ -158,7 +158,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "maxChunkSize">maximum chunk size (for default see {@link #DEFAULT_MAX_CHUNK_SIZE}) used
     ///     for memory mapping.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.DirectoryInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
+    public MMapDirectory(System.IO.FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
     {
     }
 
@@ -182,7 +182,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "maxChunkSize">maximum chunk size (for default see {@link #DEFAULT_MAX_CHUNK_SIZE}) used
     ///     for memory mapping.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
+    public MMapDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
     {
         if (maxChunkSize <= 0L)
         {

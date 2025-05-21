@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestOfflineSorter : LuceneTestCase
 {
-    private System.IO.DirectoryInfo tempDir;
+    private System.IO.FileSystemInfo tempDir;
     public override void SetUp()
     {
         base.SetUp();

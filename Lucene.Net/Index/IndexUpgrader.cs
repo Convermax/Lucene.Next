@@ -98,7 +98,7 @@ public sealed class IndexUpgrader
             PrintUsage();
         }
 
-        System.IO.DirectoryInfo p = new DirectoryInfo(path);
+        System.IO.FileSystemInfo p = new DirectoryInfo(path);
         Lucene.Store.Directory dir = null;
         if (dirImpl == null)
         {

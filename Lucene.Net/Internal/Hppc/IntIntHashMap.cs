@@ -678,6 +678,10 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     public abstract class IntContainer : IEnumerable<IntCursor>
     {
+        public IntContainer(IntIntHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
         public abstract IEnumerator<IntCursor> GetEnumerator();
 
         public virtual int Size()
@@ -701,7 +705,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         {
             throw new NotImplementedException();
         }
-        private readonly IntContainer pclass;
+        private readonly IntIntHashMap pclass;
     }
 
     /// <summary>

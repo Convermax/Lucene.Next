@@ -59,10 +59,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 error = e;
                 throw new Exception(nameof(BrokenBarrierException), e);
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 error = e;
-                throw new Exception(nameof(InterruptedException), e);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -415,7 +415,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             dir.SetAssertNoUnrefencedFilesOnClose(false);
             if (doFail)
             {
-                if (CallStackContainsAnyOf("abort", "finishDocument") && false == CallStackContainsAnyOf("merge", "close"))
+                if (CallStackContainsAnyOf("Abort", "FinishDocument") && false == CallStackContainsAnyOf("Merge", "Close", "Dispose"))
                 {
                     if (onlyOnce)
                     {

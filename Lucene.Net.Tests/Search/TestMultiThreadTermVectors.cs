@@ -72,7 +72,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         MultiThreadTermVectorsReader[] mtr = new MultiThreadTermVectorsReader[threadCount];
         for (int i = 0; i < threadCount; i++)
         {
-            mtr[i] = new MultiThreadTermVectorsReader();
+            mtr[i] = new MultiThreadTermVectorsReader(this);
             mtr[i].Init(reader);
         }
 
@@ -112,6 +112,11 @@ public class TestMultiThreadTermVectors : LuceneTestCase
     internal class MultiThreadTermVectorsReader : ThreadWrapper
     {
         private IndexReader reader = null;
+
+        public MultiThreadTermVectorsReader(TestMultiThreadTermVectors pclass)
+        {
+            this.pclass = pclass;
+        }
         public virtual void Init(IndexReader reader)
         {
             this.reader = reader;

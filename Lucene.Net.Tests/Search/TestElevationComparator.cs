@@ -143,7 +143,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
     public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
     {
-        return new AnonymousFieldComparator(numHits, fieldname);
+        return new AnonymousFieldComparator(this, numHits, fieldname);
     }
 
     private sealed class AnonymousLeafFieldComparator : LeafFieldComparator
@@ -164,8 +164,8 @@ internal class ElevationComparatorSource : FieldComparatorSource
             if (idIndex.Advance(doc) == doc)
             {
                 BytesRef term = idIndex.LookupOrd(idIndex.OrdValue());
-                int prio = this.pclass.priority[term];
-                return prio == null ? 0 : prio;
+                int? prio = this.pclass.priority.GetValueOrDefault(term);
+                return prio == null ? 0 : prio.Value;
             }
             else
             {
@@ -188,9 +188,9 @@ internal class ElevationComparatorSource : FieldComparatorSource
         }
 
         private readonly AnonymousFieldComparator aclass;
-        private readonly TestElevationComparator pclass;
+        private readonly ElevationComparatorSource pclass;
         private readonly LeafReaderContext context;
-        public AnonymousLeafFieldComparator(TestElevationComparator pclass, AnonymousFieldComparator aclass, LeafReaderContext context)
+        public AnonymousLeafFieldComparator(ElevationComparatorSource pclass, AnonymousFieldComparator aclass, LeafReaderContext context)
         {
             this.aclass = aclass;
             this.pclass = pclass;
@@ -230,11 +230,12 @@ internal class ElevationComparatorSource : FieldComparatorSource
         }
 
         private readonly int numHits;
-        private readonly TestElevationComparator pclass;
+        private readonly ElevationComparatorSource pclass;
         internal readonly string fieldname;
 
-        public AnonymousFieldComparator(int numHits, string fieldname)
+        public AnonymousFieldComparator(ElevationComparatorSource pclass, int numHits, string fieldname)
         {
+            this.pclass = pclass;
             this.numHits = numHits;
             this.fieldname = fieldname;
             values = new int[numHits];

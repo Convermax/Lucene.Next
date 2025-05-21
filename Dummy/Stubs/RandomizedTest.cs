@@ -97,6 +97,6 @@ public class RandomizedTest:DummyAssert
     }
     public static int AtMost(int val)
     {
-        throw new NotImplementedException();
+        return RandomIntBetween(0, val);
     }
 }

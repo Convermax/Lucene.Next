@@ -34,6 +34,11 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestAddIndexes : LuceneTestCase
 {
+    public TestAddIndexes(ITestOutputHelper helper): base(helper)
+    {
+
+    }
+
     public virtual void TestSimpleCase()
     {
         // main directory

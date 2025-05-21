@@ -32,7 +32,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     /// A subclass returns the Directory to be tested; if it's an FS-based directory it should point to
     /// the specified path, else it can ignore it.
     /// </summary>
-    protected abstract Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path);
+    protected abstract Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path);
     public virtual void TestCopyFrom()
     {
         using (Lucene.Store.Directory source = GetDirectory(CreateTempDir("testCopy")))
@@ -806,7 +806,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     // LUCENE-3382 -- make sure we get exception if the directory really does not exist.
     public virtual void TestNoDir()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir("doesnotexist");
+        System.IO.FileSystemInfo tempDir = CreateTempDir("doesnotexist");
         IOUtils.Rm(tempDir);
         using (Lucene.Store.Directory dir = GetDirectory(tempDir))
         {
@@ -959,7 +959,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     // TODO: somehow change this test to
     public virtual void TestFsyncDoesntCreateNewFiles()
     {
-        System.IO.DirectoryInfo path = CreateTempDir("nocreate");
+        System.IO.FileSystemInfo path = CreateTempDir("nocreate");
         using (Lucene.Store.Directory fsdir = GetDirectory(path))
         {
             // this test backdoors the directory via the filesystem. so it must be an FSDir (for now)

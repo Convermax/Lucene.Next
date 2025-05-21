@@ -38,7 +38,7 @@ public class LockStressTest
         string verifierHost = args[arg++];
         int verifierPort = int.Parse(args[arg++]);
         string lockFactoryClassName = args[arg++];
-        System.IO.DirectoryInfo lockDirPath = Paths[args[arg++]];
+        System.IO.FileSystemInfo lockDirPath = Paths[args[arg++]];
         int sleepTimeMS = int.Parse(args[arg++]);
         int count = int.Parse(args[arg++]);
         int exitCode = Run(myID, verifierHost, verifierPort, lockFactoryClassName, lockDirPath, sleepTimeMS, count);
@@ -46,7 +46,7 @@ public class LockStressTest
     }
 
     [SuppressForbidden(reason: "System.out required: command line tool")]
-    private static int Run(int myID, string verifierHost, int verifierPort, string lockFactoryClassName, System.IO.DirectoryInfo lockDirPath, int sleepTimeMS, int count)
+    private static int Run(int myID, string verifierHost, int verifierPort, string lockFactoryClassName, System.IO.FileSystemInfo lockDirPath, int sleepTimeMS, int count)
     {
         if (myID < 0 || myID > 255)
         {

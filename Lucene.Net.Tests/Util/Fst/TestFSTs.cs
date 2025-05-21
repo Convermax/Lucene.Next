@@ -337,7 +337,7 @@ public class TestFSTs : LuceneTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(Tests.Util.TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
-        System.IO.DirectoryInfo tempDir = CreateTempDir("fstlines");
+        System.IO.FileSystemInfo tempDir = CreateTempDir("fstlines");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc;
@@ -543,12 +543,12 @@ public class TestFSTs : LuceneTestCase
     private abstract class VisitTerms<T>
         where T : class
     {
-        private readonly System.IO.DirectoryInfo dirOut;
-        private readonly System.IO.DirectoryInfo wordsFileIn;
+        private readonly System.IO.FileSystemInfo dirOut;
+        private readonly System.IO.FileSystemInfo wordsFileIn;
         private readonly int inputMode;
         internal readonly Outputs<T> outputs;
         private readonly FSTCompiler<T> fstCompiler;
-        public VisitTerms(System.IO.DirectoryInfo dirOut, System.IO.DirectoryInfo wordsFileIn, int inputMode, Outputs<T> outputs, bool noArcArrays)
+        public VisitTerms(System.IO.FileSystemInfo dirOut, System.IO.FileSystemInfo wordsFileIn, int inputMode, Outputs<T> outputs, bool noArcArrays)
         {
             this.dirOut = dirOut;
             this.wordsFileIn = wordsFileIn;
@@ -682,8 +682,8 @@ public class TestFSTs : LuceneTestCase
         bool storeDocFreqs = false;
         bool verify = true;
         bool noArcArrays = false;
-        System.IO.DirectoryInfo wordsFileIn = null;
-        System.IO.DirectoryInfo dirOut = null;
+        System.IO.FileSystemInfo wordsFileIn = null;
+        System.IO.FileSystemInfo dirOut = null;
         int idx = 0;
         while (idx < args.Length)
         {
@@ -808,7 +808,7 @@ public class TestFSTs : LuceneTestCase
 
     private sealed class AnonymousVisitTerms1 : VisitTerms
     {
-        public AnonymousVisitTerms1(DirectoryInfo dirOut, DirectoryInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        public AnonymousVisitTerms1(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
         }
 
@@ -822,7 +822,7 @@ public class TestFSTs : LuceneTestCase
     {
         internal Random rand;
 
-        public AnonymousVisitTerms2(DirectoryInfo dirOut, DirectoryInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        public AnonymousVisitTerms2(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
         }
 

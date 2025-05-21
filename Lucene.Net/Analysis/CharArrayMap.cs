@@ -59,7 +59,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <param name = "c">a map whose mappings to be copied</param>
     /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
     ///     <code>true</code>.</param>
-    public CharArrayMap(Dictionary<object, V> c, bool ignoreCase) : this(c.Count, ignoreCase)
+    public CharArrayMap(IDictionary<object, V> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         foreach(var kv in c)
         {

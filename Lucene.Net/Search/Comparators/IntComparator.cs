@@ -61,7 +61,7 @@ public class IntComparator : NumericComparator<int>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        return new IntLeafComparator(context, this);
+        return new IntLeafComparator(context, this, false);
     }
 
     /// <summary>
@@ -69,9 +69,11 @@ public class IntComparator : NumericComparator<int>
     /// </summary>
     public class IntLeafComparator : NumericLeafComparator
     {
-        public IntLeafComparator(LeafReaderContext context, IntComparator pclass) : base(context, pclass)
+        public IntLeafComparator(LeafReaderContext context, IntComparator pclass, bool delayInit) : base(context, pclass, true)
         {
             this.pclass = pclass;
+            if(!delayInit)
+                workaroundInit();
         }
 
         private int GetValueForDoc(int doc)

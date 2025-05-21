@@ -124,3 +124,23 @@ public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur
         return occur == Occur.MUST || occur == Occur.SHOULD;
     }
 }
+
+public static class OccurHelper
+{
+    public static string Name(this BooleanClause.Occur occur)
+    {
+        switch (occur)
+        {
+            case BooleanClause.Occur.MUST:
+                return "+";
+            case BooleanClause.Occur.FILTER:
+                return "#";
+            case BooleanClause.Occur.SHOULD:
+                return string.Empty;
+            case BooleanClause.Occur.MUST_NOT:
+                return "-";
+            default:
+                throw new NotImplementedException();
+        }
+    }
+}

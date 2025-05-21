@@ -575,8 +575,9 @@ public class TestQueryRescorer : LuceneTestCase
         {
             private readonly FixedScoreQuery pclass;
 
-            public AnonymousWeight(Query query) : base(query)
+            public AnonymousWeight(FixedScoreQuery query) : base(query)
             {
+                this.pclass = query;
             }
 
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)

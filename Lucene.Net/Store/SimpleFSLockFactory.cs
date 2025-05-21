@@ -32,11 +32,11 @@ public sealed class SimpleFSLockFactory : FSLockFactory
 
     protected override Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
-        System.IO.DirectoryInfo lockDir = dir.GetDirectory();
+        System.IO.FileSystemInfo lockDir = dir.GetDirectory();
         // Ensure that lockDir exists and is a directory.
         // note: this will fail if lockDir is a symlink
         Files.CreateDirectories(lockDir);
-        System.IO.DirectoryInfo lockFile = lockDir.Resolve(lockName);
+        System.IO.FileSystemInfo lockFile = lockDir.Resolve(lockName);
         // create the file: this will fail if it already exists
         try
         {
@@ -60,10 +60,10 @@ public sealed class SimpleFSLockFactory : FSLockFactory
 
     internal sealed class SimpleFSLock : Lucene.Store.Lock
     {
-        private readonly System.IO.DirectoryInfo path;
+        private readonly System.IO.FileSystemInfo path;
         private readonly FileTime creationTime;
         private volatile bool closed;
-        internal SimpleFSLock(System.IO.DirectoryInfo path, FileTime creationTime)
+        internal SimpleFSLock(System.IO.FileSystemInfo path, FileTime creationTime)
         {
             this.path = path;
             this.creationTime = creationTime;

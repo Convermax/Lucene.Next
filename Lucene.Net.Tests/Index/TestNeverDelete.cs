@@ -31,7 +31,7 @@ public class TestNeverDelete : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestIndexing()
     {
-        System.IO.DirectoryInfo tmpDir = CreateTempDir("TestNeverDelete");
+        System.IO.FileSystemInfo tmpDir = CreateTempDir("TestNeverDelete");
         BaseDirectoryWrapper d = NewFSDirectory(tmpDir);
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
         w.w.GetConfig().SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 30));

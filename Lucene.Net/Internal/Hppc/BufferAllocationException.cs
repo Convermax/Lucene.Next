@@ -40,7 +40,7 @@ public class BufferAllocationException : Exception
         {
             return String.Format(Locale.ROOT, message, args);
         }
-        catch (IllegalFormatException e)
+        catch (FormatException e)
         {
             BufferAllocationException substitute = new BufferAllocationException(message + " [ILLEGAL FORMAT, ARGS SUPPRESSED]");
             if (t != null)

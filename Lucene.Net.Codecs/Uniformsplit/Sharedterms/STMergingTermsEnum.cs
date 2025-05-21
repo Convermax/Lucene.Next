@@ -33,7 +33,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
     internal STMergingTermsEnum(string fieldName, int numSegments)
     {
         this.fieldName = fieldName;
-        multiPostingsEnum = new MultiSegmentsPostingsEnum(numSegments);
+        multiPostingsEnum = new MultiSegmentsPostingsEnum(this, numSegments);
     }
 
     /// <summary>
@@ -126,8 +126,9 @@ internal class STMergingTermsEnum : BaseTermsEnum
         protected MergeState.DocMap docMap;
         protected int docId;
         protected int postingsFlags;
-        internal MultiSegmentsPostingsEnum(int numSegments)
+        internal MultiSegmentsPostingsEnum(STMergingTermsEnum pclass, int numSegments)
         {
+            this.pclass = pclass;
             reusablePostingsEnums = new PostingsEnum[numSegments];
         }
 
@@ -137,7 +138,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         /// <param name = "segmentPostingsList">List of segment postings ordered by segment index.</param>
         internal virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
         {
-            if (!(segmentPostingsList is RandomAccess))
+            if (!(segmentPostingsList is List<STUniformSplitTermsWriter.SegmentPostings>))
                 Debug.Fail("We optimize by accessing the list elements instead of creating an Iterator");
             this.segmentPostingsList = segmentPostingsList;
             segmentIndex = -1;

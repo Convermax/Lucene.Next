@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Geo;
 public sealed class XYEncodingUtils
@@ -37,7 +38,7 @@ public sealed class XYEncodingUtils
     {
         if (float.IsFinite(x) == false)
         {
-            throw new ArgumentException("invalid value " + x + "; must be between " + MIN_VAL_INCL + " and " + MAX_VAL_INCL);
+            throw new ArgumentException("invalid value " + x.ToString(CultureInfo.InvariantCulture) + "; must be between " + MIN_VAL_INCL.ToString("F1") + " and " + MAX_VAL_INCL.ToString("F1"));
         }
 
         return x;

@@ -6,7 +6,7 @@ public class Filter<T1>
     {
     }
 
-    public Filter(Filter<DirectoryInfo> arg1)
+    public Filter(Filter<FileSystemInfo> arg1)
     {
     }
 

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -19,7 +20,7 @@ public static class TypeUtils
     }
     public static bool IsSynthetic(this MethodInfo field)
     {
-        throw new NotImplementedException();
+        return Attribute.IsDefined(field, typeof(CompilerGeneratedAttribute));
     }
     public static bool IsAnnotationPresent(this FieldInfo field, Type type)
     {

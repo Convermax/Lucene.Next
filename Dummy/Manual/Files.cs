@@ -7,19 +7,23 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Threading.Tasks;
+using Xunit.Internal;
 
 namespace System;
 
 public static class Files
 {
-    public static void Copy(DirectoryInfo directoryInfo1, DirectoryInfo directoryInfo2)
+    public static void Copy(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2)
     {
         throw new NotImplementedException();
     }
 
-    public static void CreateDirectories(DirectoryInfo path)
+    public static void CreateDirectories(FileSystemInfo path)
     {
-        path.Create();
+        if (path is DirectoryInfo di)
+            di.Create();
+        else
+            new DirectoryInfo(path.ToAbsolutePath().ToString()).Create();
     }
 
     public static void CreateDirectories(object value)
@@ -27,116 +31,129 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static void CreateDirectory(DirectoryInfo f)
+    public static void CreateDirectory(FileSystemInfo f)
     {
         if (f.Exists)
             throw new System.IO.IOException("Directory already exists " + f.FullName);
-        f.Create();
+
+		if (f is DirectoryInfo di)
+            di.Create();
+        else
+            new DirectoryInfo(f.ToAbsolutePath().ToString()).Create();
     }
 
-    public static DirectoryInfo CreateFile(DirectoryInfo lockFile)
+    public static FileSystemInfo CreateFile(FileSystemInfo lockFile)
     {
         File.Create(lockFile.FullName).Dispose();
         return lockFile;
     }
 
-    public static DirectoryInfo CreateTempDirectory(string v)
+    public static FileSystemInfo CreateTempDirectory(string v)
     {
         return Directory.CreateTempSubdirectory(v);
     }
 
-    public static DirectoryInfo CreateTempFile(DirectoryInfo dir, object value1, object value2)
+    public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object value1, object value2)
     {
         throw new NotImplementedException();
     }
 
-    public static void Delete(DirectoryInfo file)
+    public static void Delete(FileSystemInfo file)
     {
-        if (!File.Exists(file.FullName))
+        if (File.Exists(file.FullName))
+        {
+            File.Delete(file.FullName);
+        }
+        else if (Directory.Exists(file.FullName))
+        {
+            Directory.Delete(file.FullName);
+        }
+        else
         {
             throw new FileNotFoundException(file.FullName);
         }
-        File.Delete(file.FullName);
     }
 
-    public static void DeleteIfExists(DirectoryInfo file)
+    public static void DeleteIfExists(FileSystemInfo file)
     {
         if (!File.Exists(file.FullName))
             return;
         File.Delete(file.FullName);
     }
 
-    public static bool Exists(DirectoryInfo location)
+    public static bool Exists(FileSystemInfo location)
     {
         return File.Exists(location.FullName) || Directory.Exists(location.FullName);
     }
 
-    public static BasicFileAttributeView GetFileAttributeView(DirectoryInfo existing, Type type)
+    public static BasicFileAttributeView GetFileAttributeView(FileSystemInfo existing, Type type)
     {
         throw new NotImplementedException();
     }
 
-    public static bool IsDirectory(DirectoryInfo path)
+    public static bool IsDirectory(FileSystemInfo path)
     {
+        if (!Directory.Exists(path.FullName))
+            return false;
         return File.GetAttributes(path.FullName).HasFlag(FileAttributes.Directory);
     }
 
-    public static bool IsRegularFile(DirectoryInfo directoryInfo)
+    public static bool IsRegularFile(FileSystemInfo directoryInfo)
     {
         throw new NotImplementedException();
     }
 
-    public static void Move(DirectoryInfo v1, DirectoryInfo v2, object aTOMIC_MOVE)
+    public static void Move(FileSystemInfo v1, FileSystemInfo v2, object aTOMIC_MOVE)
     {
         File.Move(v1.FullName, v2.FullName);
     }
 
-    public static void Move(DirectoryInfo file, DirectoryInfo target)
+    public static void Move(FileSystemInfo file, FileSystemInfo target)
     {
         throw new NotImplementedException();
     }
 
-    public static StreamReader NewBufferedReader(DirectoryInfo stopwords, Encoding uTF_8)
+    public static StreamReader NewBufferedReader(FileSystemInfo stopwords, Encoding uTF_8)
     {
         throw new NotImplementedException();
     }
 
-    public static StreamReader NewBufferedReader(DirectoryInfo directoryInfo)
+    public static StreamReader NewBufferedReader(FileSystemInfo directoryInfo)
     {
         throw new NotImplementedException();
     }
 
-    public static TextWriter NewBufferedWriter(DirectoryInfo directoryInfo, Encoding uTF_8)
+    public static TextWriter NewBufferedWriter(FileSystemInfo directoryInfo, Encoding uTF_8)
     {
         throw new NotImplementedException();
     }
 
-    public static SeekableByteChannel NewByteChannel(DirectoryInfo file, params OpenOption[] options)
+    public static SeekableByteChannel NewByteChannel(FileSystemInfo file, params OpenOption[] options)
     {
         throw new NotImplementedException();
     }
 
-    public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir)
+    public static DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir)
     {
-        var entries = Directory.GetFileSystemEntries(dir.FullName)
-            .Select(v => new DirectoryInfo(Path.GetRelativePath(dir.FullName, v)))
+        return NewDirectoryStream(dir, "*");
+    }
+
+    public static DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir, string v)
+    {
+        var entries = new DirectoryInfo(dir.ToUri().LocalPath).GetFileSystemInfos(v)
+            .Select(v => (FileSystemInfo)v)
             .ToList();
-        return new DirectoryStream<DirectoryInfo>(entries);
+        return new DirectoryStream<FileSystemInfo>(entries);
     }
 
-    public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir, string v)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static FileStream NewInputStream(DirectoryInfo path, params OpenOption[] options)
+    public static FileStream NewInputStream(FileSystemInfo path, params OpenOption[] options)
     {
         if (options.Length == 0)
             return File.Open(path.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
         return File.Open(path.FullName, ToMode(options), ToAccess(options), FileShare.ReadWrite);
     }
-    public static FileStream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)
+    public static Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
     {
         try
         {
@@ -189,43 +206,47 @@ public static class Files
         }
     }
 
-    public static FileStream NewOutputStream(DirectoryInfo path)
+    public static Stream NewOutputStream(FileSystemInfo path)
     {
+        if (path is DummyFileSystemInfo dfi)
+            return dfi.GetFileSystem().Provider().NewOutputStream(path);
         return File.Open(path.FullName, FileMode.Create, FileAccess.Write, FileShare.Read);
     }
 
-    public static byte[] ReadAllBytes(DirectoryInfo output)
+    public static byte[] ReadAllBytes(FileSystemInfo output)
     {
         throw new NotImplementedException();
     }
 
-    public static IList<string> ReadAllLines(DirectoryInfo forkArgsPath, Charset uTF_8)
+    public static IList<string> ReadAllLines(FileSystemInfo forkArgsPath, Charset uTF_8)
     {
         throw new NotImplementedException();
     }
 
-    public static BasicFileAttributes ReadAttributes(DirectoryInfo realPath, Type type)
+    public static BasicFileAttributes ReadAttributes(FileSystemInfo realPath, Type type)
     {
         return new BasicFileAttributes(new FileInfo(realPath.FullName));
     }
 
-    public static long Size(DirectoryInfo value)
+    public static long Size(FileSystemInfo value)
     {
         return new FileInfo(value.FullName).Length;
     }
 
-    public static void WalkFileTree<T>(DirectoryInfo location, FileVisitor<T> visitor)
+    public static void WalkFileTree<T>(FileSystemInfo location, FileVisitor<T> visitor)
     {
-        foreach(var dir in Directory.GetDirectories(location.FullName))
+        if(location is DirectoryInfo preDir)
+            visitor.PreVisitDirectory(preDir, new BasicFileAttributes(new FileInfo(location.FullName)));
+        foreach (var dir in Directory.GetDirectories(location.FullName))
         {
             var res = new DirectoryInfo(dir);
-            visitor.PreVisitDirectory(res, new BasicFileAttributes(new FileInfo(dir)));
             WalkFileTree<T>(res, visitor);
-            visitor.PostVisitDirectory(res, null);
         }
         foreach (var dir in Directory.GetFiles(location.FullName))
         {
             visitor.VisitFile(new DirectoryInfo(dir), new BasicFileAttributes(new FileInfo(dir)));
         }
+        if (location is DirectoryInfo postDir)
+            visitor.PostVisitDirectory(postDir, null);
     }
 }

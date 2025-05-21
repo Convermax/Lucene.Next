@@ -34,13 +34,13 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// Subclass returns the Directory to be tested; if it's an FS-based directory it should point to
     /// the specified path, else it can ignore it.
     /// </summary>
-    protected abstract Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path);
+    protected abstract Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path);
     /// <summary>
     /// Test obtaining and releasing locks, checking validity
     /// </summary>
     public virtual void TestBasics()
     {
-        System.IO.DirectoryInfo tempPath = CreateTempDir();
+        System.IO.FileSystemInfo tempPath = CreateTempDir();
         Lucene.Store.Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         // shouldn't be able to get the lock twice
@@ -60,7 +60,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDoubleClose()
     {
-        System.IO.DirectoryInfo tempPath = CreateTempDir();
+        System.IO.FileSystemInfo tempPath = CreateTempDir();
         Lucene.Store.Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
@@ -74,7 +74,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestValidAfterAcquire()
     {
-        System.IO.DirectoryInfo tempPath = CreateTempDir();
+        System.IO.FileSystemInfo tempPath = CreateTempDir();
         Lucene.Store.Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         // no exception
@@ -88,7 +88,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestInvalidAfterClose()
     {
-        System.IO.DirectoryInfo tempPath = CreateTempDir();
+        System.IO.FileSystemInfo tempPath = CreateTempDir();
         Lucene.Store.Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
@@ -101,7 +101,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
     public virtual void TestObtainConcurrently()
     {
-        System.IO.DirectoryInfo tempPath = CreateTempDir();
+        System.IO.FileSystemInfo tempPath = CreateTempDir();
         Lucene.Store.Directory directory = GetDirectory(tempPath);
         AtomicBoolean running = new AtomicBoolean(true);
         AtomicInt32 atomicCounter = new AtomicInt32(0);
@@ -191,7 +191,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     // no unexpected exceptions are raised:
     public virtual void TestStressLocks()
     {
-        System.IO.DirectoryInfo tempPath = CreateTempDir();
+        System.IO.FileSystemInfo tempPath = CreateTempDir();
         AssumeFalse("cannot handle buggy Files.delete", TestUtil.HasWindowsFS(tempPath));
         Lucene.Store.Directory dir = GetDirectory(tempPath);
         // First create a 1 doc index:

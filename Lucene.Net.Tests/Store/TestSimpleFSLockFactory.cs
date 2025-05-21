@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return NewFSDirectory(path, SimpleFSLockFactory.INSTANCE);
     }

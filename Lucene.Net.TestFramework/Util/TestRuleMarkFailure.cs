@@ -41,7 +41,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             this.pclass.Reset();
             try

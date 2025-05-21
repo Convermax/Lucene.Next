@@ -31,19 +31,19 @@ public class ShuffleFS : FilterFileSystemProvider
         this.seed = seed;
     }
 
-    public override DirectoryStream<System.IO.DirectoryInfo> NewDirectoryStream(System.IO.DirectoryInfo dir, Filter<System.IO.DirectoryInfo> filter)
+    public override DirectoryStream<System.IO.FileSystemInfo> NewDirectoryStream(System.IO.FileSystemInfo dir, Filter<System.IO.FileSystemInfo> filter)
     {
-        using (DirectoryStream<System.IO.DirectoryInfo> stream = base.NewDirectoryStream(dir, filter))
+        using (DirectoryStream<System.IO.FileSystemInfo> stream = base.NewDirectoryStream(dir, filter))
         {
             // read complete directory listing
-            IList<System.IO.DirectoryInfo> contents = new List<System.IO.DirectoryInfo>();
-            foreach (System.IO.DirectoryInfo path in stream)
+            IList<System.IO.FileSystemInfo> contents = new List<System.IO.FileSystemInfo>();
+            foreach (System.IO.FileSystemInfo path in stream)
             {
                 contents.Add(path);
             }
 
             // sort first based only on filename
-            Collections.Sort(contents,WrapperUtils.Create<DirectoryInfo>((path1, path2) => path1.GetFileName().ToString().CompareTo(path2.GetFileName().ToString())));
+            Collections.Sort(contents,WrapperUtils.Create<FileSystemInfo>((path1, path2) => path1.GetFileName().ToString().CompareTo(path2.GetFileName().ToString())));
             // sort based on current class seed
             Collections.Shuffle(contents, new Random(seed));
             return new AnonymousDirectoryStream(contents);
@@ -52,7 +52,7 @@ public class ShuffleFS : FilterFileSystemProvider
 
     private sealed class AnonymousDirectoryStream : DirectoryStream
     {
-        public IEnumerator<System.IO.DirectoryInfo> GetEnumerator()
+        public IEnumerator<System.IO.FileSystemInfo> GetEnumerator()
         {
             return contents.GetEnumerator();
         }
@@ -62,9 +62,9 @@ public class ShuffleFS : FilterFileSystemProvider
         }
 
         private readonly // read complete directory listing
-        IList<System.IO.DirectoryInfo> contents;
+        IList<System.IO.FileSystemInfo> contents;
         public AnonymousDirectoryStream(// read complete directory listing
-        IList<System.IO.DirectoryInfo> contents)
+        IList<System.IO.FileSystemInfo> contents)
         {
             this.contents = contents;
         }

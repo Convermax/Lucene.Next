@@ -730,9 +730,9 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 {
                     threads[i].Join();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new Exception(nameof(InterruptedException), e);
+                    throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                 }
             }
 

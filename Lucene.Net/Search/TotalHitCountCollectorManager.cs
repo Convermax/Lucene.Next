@@ -138,7 +138,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
                     throw new CollectionTerminatedException();
                 }
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 Thread.CurrentThread.Interrupt();
                 throw new Util.ThreadInterruptedException(e);

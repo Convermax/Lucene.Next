@@ -190,7 +190,7 @@ internal class SimpleTextPointsReader : PointsReader
             throw new ArgumentException("field=\"" + fieldName + "\" did not index points");
         }
 
-        return readers[fieldName];
+        return readers.GetValueOrDefault(fieldName);
     }
 
     public override void CheckIntegrity()

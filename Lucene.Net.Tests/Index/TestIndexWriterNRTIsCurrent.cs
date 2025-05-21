@@ -189,7 +189,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
             {
                 latch.Await();
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 failed = e;
                 return;

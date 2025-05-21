@@ -32,12 +32,12 @@ public class LeakFS : HandleTrackingFS
     {
     }
 
-    protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
+    protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
     {
         openHandles.Put(stream, new Exception());
     }
 
-    protected override void OnClose(System.IO.DirectoryInfo path, object stream)
+    protected override void OnClose(System.IO.FileSystemInfo path, object stream)
     {
         openHandles.Remove(stream);
     }

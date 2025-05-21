@@ -238,7 +238,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             ReaderThreadTask task;
             if (i < 4 || (i >= 10 && i < 14) || i > 18)
             {
-                task = new AnonymousReaderThreadTask(index, r, test, readersToClose, readers);
+                task = new AnonymousReaderThreadTask(this, index, r, test, readersToClose, readers);
             }
             else
             {
@@ -368,8 +368,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         private readonly TestReopen test;
         private readonly ICollection<Lucene.Index.DirectoryReader> readersToClose;
         private readonly IList<ReaderCouple> readers;
-        public AnonymousReaderThreadTask(int index, Lucene.Index.DirectoryReader r, TestReopen test, ICollection<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers)
+        public AnonymousReaderThreadTask(TestDirectoryReaderReopen pclass, int index, Lucene.Index.DirectoryReader r, TestReopen test, ICollection<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers)
         {
+            this.pclass = pclass;
             this.index = index;
             this.r = r;
             this.test = test;
@@ -788,7 +789,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
             // System.out.println("failOn: ");
             // new Throwable().printStackTrace(System.out);
-            if (CallStackContainsAnyOf("readLiveDocs"))
+            if (CallStackContainsAnyOf("ReadLiveDocs"))
             {
                 if (VERBOSE)
                 {

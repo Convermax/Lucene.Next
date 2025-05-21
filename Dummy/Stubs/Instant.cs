@@ -18,7 +18,7 @@ public class Instant
 
     public Instant Minus(TimeSpan value)
     {
-        throw new NotImplementedException();
+        return new Instant(now.Subtract(value));
     }
 
     public long ToEpochMilli()

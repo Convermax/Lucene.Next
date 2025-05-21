@@ -15,7 +15,7 @@ public class LongStream
 
     public static LongStream Concat(params LongStream[] longStream)
     {
-        throw new NotImplementedException();
+        return new LongStream(longStream.SelectMany(v => v.enumerable));
     }
 
     public static LongStream Of(params long[] longs)
@@ -57,16 +57,16 @@ public class LongStream
 
     public Stream<long> Boxed()
     {
-        throw new NotImplementedException();
+        return new Stream<long>(enumerable);
     }
 
     public LongStream Sorted()
     {
-        throw new NotImplementedException();
+        return new LongStream(enumerable.Order());
     }
 
     public long[] ToArray()
     {
-        throw new NotImplementedException();
+        return enumerable.ToArray();
     }
 }

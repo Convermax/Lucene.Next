@@ -53,9 +53,9 @@ public class NamedThreadFactory : ThreadFactory
     /// <remarks>@seejava.util.concurrent.ThreadFactory#newThread(java.lang.Runnable)</remarks>
     public virtual ThreadWrapper NewThread(Runnable r)
     {
-        ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.ROOT, "%s-%d", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
+        ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.ROOT, "{0}-{1}", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
         t.SetDaemon(false);
-        t.SetPriority(ThreadingUtils.NORM_PRIORITY);
+        t.SetPriority(ThreadPriority.Normal);
         return t;
     }
 }

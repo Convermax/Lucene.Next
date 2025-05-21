@@ -182,7 +182,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
                 {
                     Thread.Sleep(1);
                 }
-                catch (InterruptedException ie)
+                catch (System.Threading.ThreadInterruptedException ie)
                 {
                     throw new Util.ThreadInterruptedException(ie);
                 }

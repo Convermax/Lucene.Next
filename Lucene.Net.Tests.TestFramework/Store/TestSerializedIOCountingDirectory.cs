@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Store;
 public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new SerialIOCountingDirectory(NewDirectory());
     }

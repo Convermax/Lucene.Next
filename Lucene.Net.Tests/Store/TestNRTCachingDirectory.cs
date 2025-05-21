@@ -34,7 +34,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     // TODO: RAMDir used here, because it's still too slow to use e.g. SimpleFS
     // for the threads tests... maybe because of the synchronization in listAll?
     // would be good to investigate further...
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new NRTCachingDirectory(new ByteBuffersDirectory(), .1 + 2.0 * Random().NextDouble(), .1 + 5.0 * Random().NextDouble());
     }

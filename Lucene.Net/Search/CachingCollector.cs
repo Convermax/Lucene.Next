@@ -155,6 +155,7 @@ public abstract class CachingCollector : FilterCollector
         internal int docCount;
         internal NoScoreCachingLeafCollector(LeafCollector @in, int maxDocsToCache, NoScoreCachingCollector collector) : base(@in)
         {
+            this.pclass = collector;
             this.maxDocsToCache = maxDocsToCache;
             this.collector = collector;
             docs = new int[Math.Min(maxDocsToCache, INITIAL_ARRAY_SIZE)];
@@ -339,7 +340,7 @@ public abstract class CachingCollector : FilterCollector
         return cacheScores ? new ScoreCachingCollector(other, maxDocsToCache) : new NoScoreCachingCollector(other, maxDocsToCache);
     }
 
-    private bool cached;
+    protected bool cached;
     private CachingCollector(Collector @in) : base(@in)
     {
         cached = true;

@@ -90,7 +90,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
             {
                 Thread.Sleep(TimeSpan.FromMilliseconds(pollInterval));
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 throw new Util.ThreadInterruptedException(ie);
             }

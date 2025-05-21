@@ -31,7 +31,7 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
 {
     private static readonly string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
     private static readonly string text = "This is the text to be indexed. " + longTerm;
-    private static System.IO.DirectoryInfo indexPath;
+    private static System.IO.FileSystemInfo indexPath;
     public TestReadOnlyIndex()
     {
         indexPath = Files.CreateTempDirectory("readonlyindex").ToAbsolutePath();

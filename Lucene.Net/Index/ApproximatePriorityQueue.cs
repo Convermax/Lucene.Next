@@ -26,7 +26,7 @@ internal sealed class ApproximatePriorityQueue<T>
     // greater than or equal to 64 are densely populated
     // Items close to the beginning of this list are more likely to have a
     // higher weight.
-    private readonly IList<T> slots = new List<T>((sizeof(long) * 8));
+    private readonly System.Collections.IList slots = new System.Collections.ArrayList((sizeof(long) * 8));
     // A bitset where ones indicate that the corresponding index in `slots` is taken.
     private long usedSlots = 0L;
     internal ApproximatePriorityQueue()
@@ -57,7 +57,7 @@ internal sealed class ApproximatePriorityQueue<T>
         if (destinationSlot < (sizeof(long) * 8))
         {
             usedSlots |= 1L << destinationSlot;
-            T previous = slots[destinationSlot];
+            object? previous = slots[destinationSlot];
             slots[destinationSlot] = entry;
             if (!(previous == null))
                 Debug.Fail("previous==null");
@@ -73,7 +73,7 @@ internal sealed class ApproximatePriorityQueue<T>
     /// have the highest weight, though this is not guaranteed. This method returns {@code null} if no
     /// free entries are available.
     /// </summary>
-    internal T Poll(Predicate<T> predicate)
+    internal object Poll(Predicate<T> predicate)
     {
         // Look at indexes 0..63 first, which are sparsely populated.
         int nextSlot = 0;
@@ -85,8 +85,8 @@ internal sealed class ApproximatePriorityQueue<T>
                 break;
             }
 
-            T entry = slots[nextUsedSlot];
-            if (predicate.Test(entry))
+            object entry = slots[nextUsedSlot];
+            if (predicate.Test((T)entry))
             {
                 usedSlots &= ~(1L << nextUsedSlot);
                 slots[nextUsedSlot] = default;
@@ -103,10 +103,10 @@ internal sealed class ApproximatePriorityQueue<T>
         // decreases, we keep using the same entry over and over again.
         // Resizing operations are also less costly on lists when items are closer
         // to the end of the list.
-        for (ListIterator<T> lit = slots.ListIterator(slots.Count); lit.PreviousIndex() >= (sizeof(long) * 8);)
+        for (ListIterator lit = slots.ListIterator(slots.Count); lit.PreviousIndex() >= (sizeof(long) * 8);)
         {
-            T entry = lit.Previous();
-            if (predicate.Test(entry))
+            object? entry = lit.Previous();
+            if (predicate.Test((T)entry))
             {
                 lit.Remove();
                 return entry;

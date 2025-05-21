@@ -22,14 +22,14 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 public abstract class AbstractBeforeAfterRule : TestRule
 {
-    public virtual Statement Apply(Statement s, Description d)
+    public override Statement Apply(Statement s, Description d)
     {
         return new AnonymousStatement(this, s);
     }
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
             List<Exception> errors = new List<Exception>();
             try

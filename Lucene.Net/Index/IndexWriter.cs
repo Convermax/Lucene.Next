@@ -227,7 +227,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         permits.Acquire(short.MaxValue);
                     }
-                    catch (InterruptedException e)
+                    catch (System.Threading.ThreadInterruptedException e)
                     {
                         throw new Util.ThreadInterruptedException(e);
                     }
@@ -1973,7 +1973,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         catch (Exception tragedy)
         {
             TragicEvent(tragedy, "updateDocValues");
-            throw tragedy;
+            throw;
         }
     }
 
@@ -2006,7 +2006,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             switch (dvType)
             {
                 case DocValuesType.NUMERIC:
-                    long value = (long)(f.NumericValue().LongValue());
+                    long? value = (long?)(f.NumericValue()?.LongValue());
                     dvUpdates[i] = new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, f.Name(), value);
                     break;
                 case DocValuesType.BINARY:
@@ -2030,7 +2030,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// segments of the index.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual HashSet<string> GetFieldNames()
+    public virtual ISet<string> GetFieldNames()
     {
         // FieldNumbers#getFieldNames() returns an unmodifiableSet
         return globalFieldNumberMap.GetFieldNames();
@@ -3479,7 +3479,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 throw new Exception("failed to successfully merge all provided readers in addIndexes(CodecReader...)");
             }
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "addIndexes(CodecReader...)");
             throw;
@@ -4532,7 +4532,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", String.Format(Locale.ROOT, "commit: took %.1f msec", (DummySystem.NanoTime() - startCommitTime) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("IW", String.Format(Locale.ROOT, "commit: took {0:f1} msec", (DummySystem.NanoTime() - startCommitTime) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
             infoStream.Message("IW", "commit: done");
         }
     }
@@ -5972,7 +5972,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 this.Wait(1000);
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 throw new Util.ThreadInterruptedException(ie);
             }

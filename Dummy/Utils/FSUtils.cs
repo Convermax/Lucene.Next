@@ -8,115 +8,130 @@ namespace System;
 
 public static class FSUtils
 {
-    public static DirectoryInfo GetFileName(this DirectoryInfo di)
+    public static FileSystemInfo GetFileName(this FileSystemInfo di)
     {
-        return di;
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.GetFileName();
+        return new DirectoryInfo(di.Name);
     }
-    public static DirectoryInfo Resolve(this DirectoryInfo di, string name)
+    public static FileSystemInfo Resolve(this FileSystemInfo di, string name)
     {
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.Resolve(name);
         return new DirectoryInfo(Path.Join( di.FullName, name));
     }
-    public static DirectoryInfo Resolve(this DirectoryInfo di, DirectoryInfo name)
+    public static FileSystemInfo Resolve(this FileSystemInfo di, FileSystemInfo name)
     {
-        throw new NotImplementedException();
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.Resolve(name);
+
+        return Resolve(di, name.ToString());
     }
-    public static DirectoryInfo ToRealPath(this DirectoryInfo di)
+    
+    public static FileSystemInfo ToRealPath(this FileSystemInfo di, params LinkOption[] options)
     {
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.ToRealPath(options);
         return di;
     }
-    public static DirectoryInfo ToRealPath(this DirectoryInfo di, LinkOption[] options)
+    public static FileSystemInfo ToAbsolutePath(this FileSystemInfo di)
+    {
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.ToAbsolutePath();
+        return new DirectoryInfo(di.FullName);
+    }
+    public static bool IsAbsolute(this FileSystemInfo di)
+    {
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.IsAbsolute();
+
+        return di.ToString() == di.FullName;
+    }
+    public static FileSystemInfo Normalize(this FileSystemInfo di)
+    {
+        return new DirectoryInfo(di.ToUri().LocalPath);
+    }
+    public static FileSystemInfo Relativize(this FileSystemInfo di, FileSystemInfo other)
+    {
+        return new DirectoryInfo(Path.GetRelativePath(di.FullName, di.FullName));
+    }
+    public static int CompareTo(this FileSystemInfo di, FileSystemInfo other)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo ToAbsolutePath(this DirectoryInfo di)
-    {
-        return di;
-    }
-    public static DirectoryInfo Normalize(this DirectoryInfo di)
+    public static FileInfo ToFile(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo Relativize(this DirectoryInfo di)
+    public static IEnumerator<System.IO.FileSystemInfo> GetEnumerator(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo Relativize(this DirectoryInfo di, DirectoryInfo other)
+    public static WatchKey Register(this FileSystemInfo di, WatchService watcher, Kind<object>[] events, params Modifier[] modifiers)
     {
         throw new NotImplementedException();
     }
-    public static int CompareTo(this DirectoryInfo di, DirectoryInfo other)
+    public static WatchKey Register(this FileSystemInfo di, WatchService watcher, params Kind<object>[] events)
     {
         throw new NotImplementedException();
     }
-    public static FileInfo ToFile(this DirectoryInfo di)
+    public static FileSystem GetFileSystem(this FileSystemInfo di)
     {
-        throw new NotImplementedException();
-    }
-    public static IEnumerator<System.IO.DirectoryInfo> GetEnumerator(this DirectoryInfo di)
-    {
-        throw new NotImplementedException();
-    }
-    public static WatchKey Register(this DirectoryInfo di, WatchService watcher, Kind<object>[] events, params Modifier[] modifiers)
-    {
-        throw new NotImplementedException();
-    }
-    public static WatchKey Register(this DirectoryInfo di, WatchService watcher, params Kind<object>[] events)
-    {
-        throw new NotImplementedException();
-    }
-    public static FileSystem GetFileSystem(this DirectoryInfo di)
-    {
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.GetFileSystem();
         return FileSystems.GetDefault();
     }
-    public static Uri ToUri(this DirectoryInfo di)
+    public static Uri ToUri(this FileSystemInfo di)
+    {
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.ToUri();
+        return new Uri(new Uri("file://"), di.FullName);
+    }
+    public static bool EndsWith(this FileSystemInfo di, string other)
     {
         throw new NotImplementedException();
     }
-    public static bool EndsWith(this DirectoryInfo di, string other)
+    public static bool EndsWith(this FileSystemInfo di, FileSystemInfo other)
     {
         throw new NotImplementedException();
     }
-    public static bool EndsWith(this DirectoryInfo di, DirectoryInfo other)
+    public static bool StartsWith(this FileSystemInfo di, string other)
     {
         throw new NotImplementedException();
     }
-    public static bool StartsWith(this DirectoryInfo di, string other)
+    public static bool StartsWith(this FileSystemInfo di, FileSystemInfo other)
     {
         throw new NotImplementedException();
     }
-    public static bool StartsWith(this DirectoryInfo di, DirectoryInfo other)
+    public static FileSystemInfo GetName(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo GetName(this DirectoryInfo di)
+    public static FileSystemInfo GetName(this FileSystemInfo di, int index)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo GetName(this DirectoryInfo di, int index)
+    public static FileSystemInfo Subpath(this FileSystemInfo di, int start, int end)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo Subpath(this DirectoryInfo di, int start, int end)
+    public static FileSystemInfo ResolveSibling(this FileSystemInfo di, string other)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo ResolveSibling(this DirectoryInfo di, string other)
+    public static FileSystemInfo ResolveSibling(this FileSystemInfo di, FileSystemInfo other)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo ResolveSibling(this DirectoryInfo di, DirectoryInfo other)
+    public static int GetNameCount(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }
-    public static int GetNameCount(this DirectoryInfo di)
+    public static FileSystemInfo GetParent(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }
-    public static DirectoryInfo GetParent(this DirectoryInfo di)
-    {
-        throw new NotImplementedException();
-    }
-    public static DirectoryInfo GetRoot(this DirectoryInfo di)
+    public static FileSystemInfo GetRoot(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }

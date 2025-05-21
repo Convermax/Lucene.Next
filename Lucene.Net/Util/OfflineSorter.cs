@@ -359,7 +359,7 @@ public class OfflineSorter
                 return result;
             }
         }
-        catch (InterruptedException ie)
+        catch (System.Threading.ThreadInterruptedException ie)
         {
             IOUtils.DeleteFilesSuppressingExceptions(ie, trackingDir, trackingDir.GetCreatedFiles());
             throw new ThreadInterruptedException(ie);
@@ -735,7 +735,7 @@ public class OfflineSorter
         {
             return future.Get();
         }
-        catch (InterruptedException ie)
+        catch (System.Threading.ThreadInterruptedException ie)
         {
             throw new ThreadInterruptedException(ie);
         }

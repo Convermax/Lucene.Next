@@ -82,7 +82,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         int iters = 5;
         for (int iter = 0; iter < iters; iter++)
         {
-            System.IO.DirectoryInfo path = CreateTempDir("testPostingsFormat");
+            System.IO.FileSystemInfo path = CreateTempDir("testPostingsFormat");
             Lucene.Store.Directory dir = NewFSDirectory(path);
             bool indexPayloads = Random().NextBoolean();
             // TODO test thread safety of buildIndex too
@@ -104,7 +104,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumReuse()
     {
-        System.IO.DirectoryInfo path = CreateTempDir("testPostingsEnumReuse");
+        System.IO.FileSystemInfo path = CreateTempDir("testPostingsEnumReuse");
         Lucene.Store.Directory dir = NewFSDirectory(path);
         FieldsProducer fieldsProducer = postingsTester.BuildIndex(GetCodec(), dir, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, Random().NextBoolean(), true);
         Collections.Shuffle(postingsTester.allTerms, Random());

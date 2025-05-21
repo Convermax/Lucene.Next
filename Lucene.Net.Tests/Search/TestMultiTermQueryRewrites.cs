@@ -32,8 +32,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     internal static Lucene.Store.Directory dir, sdir1, sdir2;
     internal static IndexReader reader, multiReader, multiReaderDupls;
     internal static IndexSearcher searcher, multiSearcher, multiSearcherDupls;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestMultiTermQueryRewrites()
     {
         dir = NewDirectory();
         sdir1 = NewDirectory();
@@ -63,9 +62,9 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         multiSearcherDupls = NewSearcher(multiReaderDupls);
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         multiReader.Dispose();
         multiReaderDupls.Dispose();

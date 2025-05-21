@@ -641,7 +641,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
             return new FieldInfo(fieldName, newFieldNumber, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, isSoftDeletesField, isParentField);
         }
 
-        internal HashSet<string> GetFieldNames()
+        internal ISet<string> GetFieldNames()
         {
             lock (this)
             {

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -30,9 +31,11 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
-    public static bool GetBoolean(string pROPERTY_RUN_NESTED)
+    public static bool GetBoolean(string name)
     {
-        throw new NotImplementedException();
+        return bool.TryParse(Environment.GetEnvironmentVariable(name), out var val)
+            ? val
+            : false;
     }
 
     public static Properties GetProperties()
@@ -61,7 +64,7 @@ public class DummySystem
 
     public static int IdentityHashCode(object anonymousFilterInputStream2)
     {
-        throw new NotImplementedException();
+        return RuntimeHelpers.GetHashCode(anonymousFilterInputStream2);
     }
 
     public static bool LineSeparator()

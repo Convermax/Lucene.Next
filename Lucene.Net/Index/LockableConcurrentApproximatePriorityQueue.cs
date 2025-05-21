@@ -45,7 +45,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
         do
         {
             addAndUnlockCount = addAndUnlockCounter.Get();
-            T entry = queue.Poll(v=>v.TryLock());
+            T? entry = (T?)queue.Poll(v=>v.TryLock());
             if (entry != null)
             {
                 return entry;

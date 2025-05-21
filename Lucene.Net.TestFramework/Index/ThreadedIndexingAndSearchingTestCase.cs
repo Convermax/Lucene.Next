@@ -540,7 +540,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         long t0 = DummySystem.NanoTime();
         Random random = new Random(Random().NextInt());
         LineFileDocs docs = new LineFileDocs(random);
-        System.IO.DirectoryInfo tempDir = CreateTempDir(testName);
+        System.IO.FileSystemInfo tempDir = CreateTempDir(testName);
         // some subclasses rely on this being MDW
         dir = GetDirectory(NewMockFSDirectory(tempDir));
         if (dir is BaseDirectoryWrapper)

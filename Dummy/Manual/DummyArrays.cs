@@ -157,7 +157,10 @@ public class DummyArrays
 
     public static void SetAll<T>(T[] friendsCopy, Func<int, T> value)
     {
-        throw new NotImplementedException();
+        for (int i = 0; i < friendsCopy.Length; i++)
+        {
+            friendsCopy[i] = value(i);
+        }
     }
 
     public static void Sort<T>(T[] scoreDocs, IComparer<T> value)

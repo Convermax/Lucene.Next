@@ -767,7 +767,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         /// <summary>
         /// Get the set of created files.
         /// </summary>
-        public virtual HashSet<string> GetFiles()
+        public virtual ISet<string> GetFiles()
         {
             return Set.CopyOf(files);
         }

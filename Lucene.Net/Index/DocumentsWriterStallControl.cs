@@ -75,7 +75,7 @@ public sealed class DocumentsWriterStallControl
                         this.Wait(1000);
                         DecrWaiters();
                     }
-                    catch (InterruptedException e)
+                    catch (System.Threading.ThreadInterruptedException e)
                     {
                         throw new Util.ThreadInterruptedException(e);
                     }

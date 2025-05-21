@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Store;
 public class TestMockDirectoryWrapper : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         MockDirectoryWrapper dir;
         if (Random().NextBoolean())
@@ -111,7 +111,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
 
     public virtual void TestCorruptOnCloseIsWorkingFSDir()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         using (Lucene.Store.Directory dir = NewFSDirectory(path))
         {
             TestCorruptOnCloseIsWorking(dir);

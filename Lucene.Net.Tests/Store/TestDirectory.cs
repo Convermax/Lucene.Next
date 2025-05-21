@@ -28,7 +28,7 @@ public class TestDirectory : LuceneTestCase
     // path, can read, write, and lock files.
     public virtual void TestDirectInstantiation()
     {
-        System.IO.DirectoryInfo path = CreateTempDir("testDirectInstantiation");
+        System.IO.FileSystemInfo path = CreateTempDir("testDirectInstantiation");
         byte[] largeBuffer = new byte[Random().NextInt(256 * 1024)], largeReadBuffer = new byte[largeBuffer.Length];
         for (int i = 0; i < largeBuffer.Length; i++)
         {
@@ -99,7 +99,7 @@ public class TestDirectory : LuceneTestCase
     // LUCENE-1468
     public virtual void TestNotDirectory()
     {
-        System.IO.DirectoryInfo path = CreateTempDir("testnotdir");
+        System.IO.FileSystemInfo path = CreateTempDir("testnotdir");
         using (Lucene.Store.Directory fsDir = new NIOFSDirectory(path))
         {
             Lucene.Store.IndexOutput @out = fsDir.CreateOutput("afile", NewIOContext(Random()));
@@ -111,10 +111,10 @@ public class TestDirectory : LuceneTestCase
 
     public virtual void TestListAll()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir("testdir");
+        System.IO.FileSystemInfo dir = CreateTempDir("testdir");
         AssumeFalse("this test does not expect extra files", dir.GetFileSystem().Provider() is ExtrasFS);
-        System.IO.DirectoryInfo file1 = Files.CreateFile(dir.Resolve("tempfile1"));
-        System.IO.DirectoryInfo file2 = Files.CreateFile(dir.Resolve("tempfile2"));
+        System.IO.FileSystemInfo file1 = Files.CreateFile(dir.Resolve("tempfile1"));
+        System.IO.FileSystemInfo file2 = Files.CreateFile(dir.Resolve("tempfile2"));
         HashSet<string> files = new HashSet<string>(DummyArrays.AsList(FSDirectory.ListAll(dir)));
         AssertTrue(files.Count == 2);
         AssertTrue(files.Contains(file1.GetFileName().ToString()));

@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestCrashCausesCorruptIndex : LuceneTestCase
 {
-    internal System.IO.DirectoryInfo path;
+    internal System.IO.FileSystemInfo path;
     /// <summary>
     /// LUCENE-3627: This test fails.
     /// </summary>

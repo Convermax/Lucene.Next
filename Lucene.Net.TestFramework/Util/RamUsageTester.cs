@@ -146,8 +146,8 @@ public sealed class RamUsageTester
          * Consider an object. Push any references it has to the processing stack
          * and accumulate this object's shallow size.
          */
-        try
-        {
+        //try
+        //{
             long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
             Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System."));
             // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
@@ -191,12 +191,12 @@ public sealed class RamUsageTester
             }
 
             return accumulator.AccumulateObject(ob, cachedInfo.alignedShallowInstanceSize, fieldValues, stack);
-        }
-        catch (IllegalAccessException e)
-        {
-            // this should never happen as we enabled setAccessible().
-            throw new Exception("Reflective field access failed?", e);
-        }
+        //}
+        //catch (IllegalAccessException e)
+        //{
+        //    // this should never happen as we enabled setAccessible().
+        //    throw new Exception("Reflective field access failed?", e);
+        //}
     }
 
     private static long HandleArray(Accumulator accumulator, List<object> stack, Array ob, Type obClazz)
@@ -271,7 +271,7 @@ public sealed class RamUsageTester
 
             //A<File>(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
             A<FileStream>(typeof(FileStream), ((v) => v.Length / (sizeof(byte) * 8)));
-            A<DirectoryInfo>(typeof(System.IO.DirectoryInfo), ((v) => CharArraySize(v.ToString().Length)));
+            A<FileSystemInfo>(typeof(System.IO.FileSystemInfo), ((v) => CharArraySize(v.ToString().Length)));
             // Ignorable JDK classes.
             A(typeof(ByteOrder), ((_) => 0));
             // For LongAdder, assume it has the size of a single long, as we can't access its

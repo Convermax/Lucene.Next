@@ -244,17 +244,17 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         }
 
         genWriter = writer;
-        SearcherFactory sf = new AnonymousSearcherFactory(es);
+        SearcherFactory sf = new AnonymousSearcherFactory(this, es);
         nrtNoDeletes = new SearcherManager(writer, false, false, sf);
         nrtDeletes = new SearcherManager(writer, sf);
         nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtDeletes, maxReopenSec, minReopenSec);
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
-        nrtDeletesThread.SetPriority(Math.Min(((int)Thread.CurrentThread.Priority) + 2, (int)ThreadPriority.Highest));
+        nrtDeletesThread.SetPriority((ThreadPriority)Math.Min(((int)Thread.CurrentThread.Priority) + 2, (int)ThreadPriority.Highest));
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
         nrtNoDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtNoDeletes, maxReopenSec, minReopenSec);
         nrtNoDeletesThread.SetName("NRTNoDeletes Reopen Thread");
-        nrtNoDeletesThread.SetPriority(Math.Min(((int)Thread.CurrentThread.Priority + 2), (int)ThreadPriority.Highest));
+        nrtNoDeletesThread.SetPriority((ThreadPriority)Math.Min(((int)Thread.CurrentThread.Priority + 2), (int)ThreadPriority.Highest));
         nrtNoDeletesThread.SetDaemon(true);
         nrtNoDeletesThread.Start();
     }
@@ -271,8 +271,9 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
         private readonly ExecutorService es;
         private readonly TestControlledRealTimeReopenThread pclass;
-        public AnonymousSearcherFactory(ExecutorService es)
+        public AnonymousSearcherFactory(TestControlledRealTimeReopenThread pclass, ExecutorService es)
         {
+            this.pclass = pclass;
             this.es = es;
         }
     }
@@ -442,10 +443,10 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             {
                 thread.WaitForGeneration(lastGen);
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new Exception(nameof(InterruptedException), ie);
+                throw new Exception(nameof(System.Threading.ThreadInterruptedException), ie);
             }
 
             finished.Set(true);
@@ -484,7 +485,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                     latch.Await();
                 }
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
             }

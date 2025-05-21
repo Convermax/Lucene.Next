@@ -59,7 +59,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <param name = "stopwords">the stopwords file to load</param>
     /// <returns>a CharArraySet containing the distinct stopwords from the given file</returns>
     /// <exception cref = "IOException">if loading the stopwords throws an {@link IOException}</exception>
-    protected static CharArraySet LoadStopwordSet(System.IO.DirectoryInfo stopwords)
+    protected static CharArraySet LoadStopwordSet(System.IO.FileSystemInfo stopwords)
     {
         using (System.IO.StreamReader reader = Files.NewBufferedReader(stopwords, Encoding.UTF8))
         {

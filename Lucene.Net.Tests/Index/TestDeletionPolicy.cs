@@ -55,8 +55,9 @@ public class TestDeletionPolicy : LuceneTestCase
         internal int numOnInit;
         internal int numOnCommit;
         internal Lucene.Store.Directory dir;
-        internal KeepAllDeletionPolicy(Lucene.Store.Directory dir)
+        internal KeepAllDeletionPolicy(TestDeletionPolicy pclass, Lucene.Store.Directory dir)
         {
+            this.pclass = pclass;
             this.dir = dir;
         }
 
@@ -86,6 +87,11 @@ public class TestDeletionPolicy : LuceneTestCase
     {
         internal int numOnInit;
         internal int numOnCommit;
+
+        public KeepNoneOnInitDeletionPolicy(TestDeletionPolicy pclass)
+        {
+            this.pclass = pclass;
+        }
         public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             this.pclass.VerifyCommitOrder(commits);
@@ -121,8 +127,9 @@ public class TestDeletionPolicy : LuceneTestCase
         internal int numToKeep;
         internal int numDelete;
         internal HashSet<string> seen = new HashSet<string>();
-        public KeepLastNDeletionPolicy(int numToKeep)
+        public KeepLastNDeletionPolicy(TestDeletionPolicy pclass, int numToKeep)
         {
+            this.pclass = pclass;
             this.numToKeep = numToKeep;
         }
 
@@ -191,8 +198,9 @@ public class TestDeletionPolicy : LuceneTestCase
         internal Lucene.Store.Directory dir;
         internal double expirationTimeSeconds;
         internal int numDelete;
-        public ExpirationTimeDeletionPolicy(Lucene.Store.Directory dir, double seconds)
+        public ExpirationTimeDeletionPolicy(TestDeletionPolicy pclass, Lucene.Store.Directory dir, double seconds)
         {
+            this.pclass = pclass;
             this.dir = dir;
             this.expirationTimeSeconds = seconds;
         }
@@ -403,7 +411,7 @@ public class TestDeletionPolicy : LuceneTestCase
     public virtual void TestOpenPriorSnapshot()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new KeepAllDeletionPolicy(dir)).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new KeepAllDeletionPolicy(this, dir)).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
         KeepAllDeletionPolicy policy = (KeepAllDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         for (int i = 0; i < 10; i++)
         {
@@ -527,7 +535,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             bool useCompoundFile = (pass % 2) != 0;
             Lucene.Store.Directory dir = NewDirectory();
-            KeepLastNDeletionPolicy policy = new KeepLastNDeletionPolicy(N);
+            KeepLastNDeletionPolicy policy = new KeepLastNDeletionPolicy(this, N);
             for (int j = 0; j < N + 1; j++)
             {
                 Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetIndexDeletionPolicy(policy).SetMaxBufferedDocs(10);

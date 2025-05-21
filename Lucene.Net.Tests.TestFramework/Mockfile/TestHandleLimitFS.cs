@@ -23,12 +23,12 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Mockfile;
 public class TestHandleLimitFS : MockFileSystemTestCase
 {
-    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
     {
         return Wrap(path, 4096);
     }
 
-    internal virtual System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path, int limit)
+    internal virtual System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path, int limit)
     {
         HandleLimitFS provider = new HandleLimitFS(path.GetFileSystem(), limit);
         return provider.WrapPath(path);
@@ -40,12 +40,12 @@ public class TestHandleLimitFS : MockFileSystemTestCase
     public virtual void TestTooManyOpenFiles()
     {
         int n = 60;
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), n);
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), n);
         // create open files to exact limit
         IList<IDisposable> toClose = new List<IDisposable>();
         for (int i = 0; i < n; i++)
         {
-            System.IO.DirectoryInfo p = Files.CreateTempFile(dir, null, null);
+            System.IO.FileSystemInfo p = Files.CreateTempFile(dir, null, null);
             toClose.Add(Files.NewOutputStream(p));
         }
 

@@ -100,7 +100,7 @@ public class GeoTestUtil
         else if (surpriseMe == 4)
         {
             // divide up space into block of 360
-            double delta = (high - low) / 360;
+            double delta = (high - low) / 360d;
             int block = Random().NextInt(360);
             baseValue = low + delta * block;
         }

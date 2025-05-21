@@ -8,41 +8,42 @@ namespace Special;
 
 public class PriorityQueue<T>
 {
+    private System.Collections.Generic.PriorityQueue<T, T> holder;
     private int n;
     private IComparer<T> anonymousIComparer;
 
     public PriorityQueue()
     {
+        holder = new PriorityQueue<T, T>();
     }
 
     public PriorityQueue(int n, IComparer<T> anonymousIComparer)
     {
-        this.n = n;
-        this.anonymousIComparer = anonymousIComparer;
+        holder = new PriorityQueue<T, T>(n, anonymousIComparer);
     }
 
     public int Count()
     {
-        throw new NotImplementedException();
+        return holder.Count;
     }
 
     public void Offer(T cell)
     {
-        throw new NotImplementedException();
+        holder.Enqueue(cell,cell);
     }
 
     public T Peek()
     {
-        throw new NotImplementedException();
+        return holder.Peek();
     }
 
     public T Poll()
     {
-        throw new NotImplementedException();
+        return holder.Dequeue();
     }
 
     public T[] ToArray()
     {
-        throw new NotImplementedException();
+        return holder.UnorderedItems.Select(v=>v.Element).ToArray();
     }
 }

@@ -101,8 +101,9 @@ public class TestIndexWriterExceptions : LuceneTestCase
         internal Lucene.Index.IndexWriter writer;
         internal readonly Random r = new Random(Random().NextInt());
         internal volatile Exception failure;
-        public IndexerThread(int i, Lucene.Index.IndexWriter writer)
+        public IndexerThread(TestIndexWriterExceptions pclass, int i, Lucene.Index.IndexWriter writer)
         {
+            this.pclass = pclass;
             SetName("Indexer " + i);
             this.writer = writer;
         }
@@ -247,7 +248,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
 
         writer.Commit();
-        IndexerThread thread = new IndexerThread(0, writer);
+        IndexerThread thread = new IndexerThread(this, 0, writer);
         thread.Run();
         if (thread.failure != null)
         {
@@ -294,7 +295,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         IndexerThread[] threads = new IndexerThread[NUM_THREADS];
         for (int i = 0; i < NUM_THREADS; i++)
         {
-            threads[i] = new IndexerThread(i, writer);
+            threads[i] = new IndexerThread(this, i, writer);
             threads[i].Start();
         }
 
@@ -2403,11 +2404,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (CallStackContains(typeof(MockDirectoryWrapper), "syncMetaData") && CallStackContains(typeof(SegmentInfos), "finishCommit"))
+            if (CallStackContains(typeof(MockDirectoryWrapper), "SyncMetaData") && CallStackContains(typeof(SegmentInfos), "FinishCommit"))
             {
                 throw new Exception("boom");
             }
-            else if (failDelete() && CallStackContains(typeof(Lucene.Index.IndexWriter), "rollbackInternalNoCommit") && CallStackContains(typeof(IndexFileDeleter), "deleteFiles"))
+            else if (failDelete() && CallStackContains(typeof(Lucene.Index.IndexWriter), "RollbackInternalNoCommit") && CallStackContains(typeof(IndexFileDeleter), "DeleteFiles"))
             {
                 throw new Exception("bang");
             }

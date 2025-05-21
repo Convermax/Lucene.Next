@@ -40,8 +40,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         DummyAssert.AssertEquals(m, e, a);
     }
 
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestMultiTermConstantScore()
     {
         string[] data = new string[]
         {
@@ -77,9 +76,9 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         small.Dispose();
         reader = null;

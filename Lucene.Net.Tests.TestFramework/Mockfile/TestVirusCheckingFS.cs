@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Mockfile;
 public class TestVirusCheckingFS : MockFileSystemTestCase
 {
-    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
     {
         VirusCheckingFS provider = new VirusCheckingFS(path.GetFileSystem(), Random().NextLong());
         return provider.WrapPath(path);
@@ -33,11 +33,11 @@ public class TestVirusCheckingFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestDeleteSometimesFails()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         int counter = 0;
         while (true)
         {
-            System.IO.DirectoryInfo path = dir.Resolve("file" + counter);
+            System.IO.FileSystemInfo path = dir.Resolve("file" + counter);
             counter++;
             System.IO.Stream file = Files.NewOutputStream(path);
             file.Write(5);

@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestMMapDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         MMapDirectory m = new MMapDirectory(path);
         m.SetPreload(((_, _) => Random().NextBoolean()));
@@ -66,9 +66,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                     catch (ObjectDisposedException _)
                     {
                     }
-                    catch (InterruptedException e)
+                    catch (System.Threading.ThreadInterruptedException e)
                     {
-                        throw new Exception(nameof(InterruptedException), e);
+                        throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                     }
                     catch (System.IO.IOException e)
                     {

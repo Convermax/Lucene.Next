@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestNativeFSLockFactory : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return NewFSDirectory(path, NativeFSLockFactory.INSTANCE);
     }
@@ -36,8 +36,8 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestLockFileExists()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir();
-        System.IO.DirectoryInfo lockFile = tempDir.Resolve("test.lock");
+        System.IO.FileSystemInfo tempDir = CreateTempDir();
+        System.IO.FileSystemInfo lockFile = tempDir.Resolve("test.lock");
         Files.CreateFile(lockFile);
         Lucene.Store.Directory dir = GetDirectory(tempDir);
         Lucene.Store.Lock l = dir.ObtainLock("test.lock");
@@ -107,7 +107,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
         }
 
-        public override SeekableByteChannel NewByteChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+        public override SeekableByteChannel NewByteChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
         {
             if (path.GetFileName().ToString().Equals("test.lock"))
             {
@@ -121,10 +121,10 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     public virtual void TestBadPermissions()
     {
         // create a mock filesystem that will throw exc on creating test.lock
-        System.IO.DirectoryInfo tmpDir = CreateTempDir();
+        System.IO.FileSystemInfo tmpDir = CreateTempDir();
         tmpDir = FilterPath.Unwrap(tmpDir).ToRealPath();
         FileSystem mock = new MockBadPermissionsFileSystem(tmpDir.GetFileSystem()).GetFileSystem(null);
-        System.IO.DirectoryInfo mockPath = mock.GetPath(tmpDir.ToString());
+        System.IO.FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
         // we should get an IOException (typically NoSuchFileException but no guarantee) with
         // our fake AccessDenied added as suppressed.
         Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));

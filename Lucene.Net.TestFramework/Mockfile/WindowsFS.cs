@@ -27,7 +27,7 @@ public class WindowsFS : HandleTrackingFS
     // in the rename case we have to transfer ownership but need to make sure we only transfer
     // ownership for
     // the path we rename ie. hardlinks will still resolve to the same key
-    internal readonly Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>> openFiles = new Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>>();
+    internal readonly Dictionary<object, Dictionary<System.IO.FileSystemInfo, int>> openFiles = new Dictionary<object, Dictionary<System.IO.FileSystemInfo, int>>();
     // TODO: try to make this as realistic as possible... it depends e.g. how you
     // open files, if you map them, etc, if you can delete them (Uwe knows the rules)
     // TODO: add case-insensitivity
@@ -42,14 +42,14 @@ public class WindowsFS : HandleTrackingFS
     /// <summary>
     /// Returns file "key" (e.g. inode) for the specified path
     /// </summary>
-    private object GetKey(System.IO.DirectoryInfo existing)
+    private object GetKey(System.IO.FileSystemInfo existing)
     {
         // the key may be null, e.g. on real Windows!
         // in that case we fallback to the file path as key.
         return Optional.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey()).OrElse(existing);
     }
 
-    protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
+    protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
     {
         lock (openFiles)
         {
@@ -61,7 +61,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    protected override void OnClose(System.IO.DirectoryInfo path, object stream)
+    protected override void OnClose(System.IO.FileSystemInfo path, object stream)
     {
         lock (openFiles)
         {
@@ -94,7 +94,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    private object GetKeyOrNull(System.IO.DirectoryInfo path)
+    private object GetKeyOrNull(System.IO.FileSystemInfo path)
     {
         try
         {
@@ -111,7 +111,7 @@ public class WindowsFS : HandleTrackingFS
     /// Checks that it's ok to delete {@code Path}. If the file is still open, it throws
     /// IOException("access denied").
     /// </summary>
-    private void CheckDeleteAccess(System.IO.DirectoryInfo path)
+    private void CheckDeleteAccess(System.IO.FileSystemInfo path)
     {
         object key = GetKeyOrNull(path);
         if (key != null)
@@ -126,7 +126,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override void Delete(System.IO.DirectoryInfo path)
+    public override void Delete(System.IO.FileSystemInfo path)
     {
         lock (openFiles)
         {
@@ -135,7 +135,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override void Move(System.IO.DirectoryInfo source, System.IO.DirectoryInfo target, params CopyOption[] options)
+    public override void Move(System.IO.FileSystemInfo source, System.IO.FileSystemInfo target, params CopyOption[] options)
     {
         lock (openFiles)
         {
@@ -152,7 +152,7 @@ public class WindowsFS : HandleTrackingFS
                     // return a different i-node next time we call it with the target path and our onClose
                     // method will
                     // trip an assert
-                    Dictionary<System.IO.DirectoryInfo, int> map = openFiles[key];
+                    Dictionary<System.IO.FileSystemInfo, int> map = openFiles[key];
                     if (map != null)
                     {
                         int v = map.RemoveAt(target);
@@ -173,7 +173,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override bool DeleteIfExists(System.IO.DirectoryInfo path)
+    public override bool DeleteIfExists(System.IO.FileSystemInfo path)
     {
         lock (openFiles)
         {
@@ -182,7 +182,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override FilterPath WrapPath(System.IO.DirectoryInfo path)
+    public override FilterPath WrapPath(System.IO.FileSystemInfo path)
     {
         return new WindowsPath(path, fileSystem);
     }

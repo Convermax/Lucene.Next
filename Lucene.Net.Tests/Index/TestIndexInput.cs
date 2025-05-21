@@ -143,8 +143,7 @@ public class TestIndexInput : LuceneTestCase
     internal static int[] INTS;
     internal static long[] LONGS;
     internal static byte[] RANDOM_TEST_BYTES;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestIndexInput()
     {
         Random random = Random();
         INTS = new int[COUNT];
@@ -172,9 +171,9 @@ public class TestIndexInput : LuceneTestCase
         }
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         INTS = null;
         LONGS = null;
         RANDOM_TEST_BYTES = null;

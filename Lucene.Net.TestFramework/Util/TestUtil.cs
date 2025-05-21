@@ -71,7 +71,7 @@ public sealed class TestUtil
     /// 
     /// <p>Closes the given InputStream after extracting!
     /// </summary>
-    public static void Unzip(System.IO.Stream @in, System.IO.DirectoryInfo destDir)
+    public static void Unzip(System.IO.Stream @in, System.IO.FileSystemInfo destDir)
     {
         @in = new System.IO.BufferedStream(@in);
         using (ZipInputStream zipInput = new ZipInputStream(@in))
@@ -80,7 +80,7 @@ public sealed class TestUtil
             byte[] buffer = new byte[8192];
             while ((entry = zipInput.GetNextEntry()) != null)
             {
-                System.IO.DirectoryInfo targetFile = destDir.Resolve(entry.GetName());
+                System.IO.FileSystemInfo targetFile = destDir.Resolve(entry.GetName());
                 // be on the safe side: do not rely on that directories are always extracted
                 // before their children (although this makes sense, but is it guaranteed?)
                 Files.CreateDirectories(targetFile.GetParent());
@@ -1960,22 +1960,22 @@ public sealed class TestUtil
     /// Checks some basic behaviour of an AttributeImpl
     /// </summary>
     /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
-    public static void AssertAttributeReflection<T>(AttributeImpl att, Dictionary<string, T> reflectedValues)
+    public static void AssertAttributeReflection<T>(AttributeImpl att, IDictionary<string, T> reflectedValues)
         where T: class
     {
-        Dictionary<string, T> map = new Dictionary<string, T>();
+        IDictionary<string, T> map = new Dictionary<string, T>();
         att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key,(T) value)));
-        DummyAssert.AssertEquals<Dictionary<string, T>>("Reflection does not produce same map", reflectedValues, map);
+        DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }  /// <summary>
        /// Checks some basic behaviour of an AttributeImpl
        /// </summary>
        /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
-    public static void AssertAttributeReflection<T>(AttributeImpl att, Dictionary<string, T> reflectedValues, T? dummy = null)
+    public static void AssertAttributeReflection<T>(AttributeImpl att, IDictionary<string, T> reflectedValues, T? dummy = null)
         where T : struct
     {
-        Dictionary<string, T> map = new Dictionary<string, T>();
+        IDictionary<string, T> map = new Dictionary<string, T>();
         att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
-        DummyAssert.AssertEquals<Dictionary<string, T>>("Reflection does not produce same map", reflectedValues, map);
+        DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }
 
     /// <summary>
@@ -2167,7 +2167,7 @@ public sealed class TestUtil
                 ex.Shutdown();
                 ex.AwaitTermination(1, TimeUnit.SECONDS);
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
                 // Just report it on the syserr.
                 DummySystem.err.Println("Could not properly close executor service.");
@@ -2372,7 +2372,7 @@ public sealed class TestUtil
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
         {
-            System.IO.DirectoryInfo path = ((FSDirectory)(dir)).GetDirectory();
+            System.IO.FileSystemInfo path = ((FSDirectory)(dir)).GetDirectory();
             FileSystem fs = path.GetFileSystem();
             while (fs is FilterFileSystem)
             {
@@ -2389,7 +2389,7 @@ public sealed class TestUtil
         return false;
     }
 
-    public static bool HasWindowsFS(System.IO.DirectoryInfo path)
+    public static bool HasWindowsFS(System.IO.FileSystemInfo path)
     {
         FileSystem fs = path.GetFileSystem();
         while (fs is FilterFileSystem)
@@ -2419,7 +2419,7 @@ public sealed class TestUtil
         }
     }
 
-    public static bool HasVirusChecker(System.IO.DirectoryInfo path)
+    public static bool HasVirusChecker(System.IO.FileSystemInfo path)
     {
         FileSystem fs = path.GetFileSystem();
         while (fs is FilterFileSystem)

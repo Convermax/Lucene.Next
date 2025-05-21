@@ -75,9 +75,9 @@ public class MatcherAssert
         {
             return new Matcher<long>(v => v < val);
         }
-        public static Matcher<T> GreaterThan<T>(T val)
+        public static Matcher<long> GreaterThan(long val)
         {
-            throw new NotImplementedException();
+            return new Matcher<long>(v => v > val);
         }
         public static Matcher<HashSet<T>> EqualTo<T>(HashSet<T> val)
             where T : IComparable<T>

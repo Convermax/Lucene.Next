@@ -171,7 +171,7 @@ public class MergeRateLimiter : RateLimiter
         {
             mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == Volatile.Read(ref mbPerSec)));
         }
-        catch (InterruptedException ie)
+        catch (System.Threading.ThreadInterruptedException ie)
         {
             throw new Util.ThreadInterruptedException(ie);
         }

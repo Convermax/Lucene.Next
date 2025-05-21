@@ -25,9 +25,9 @@ public class WrapperUtils
     {
         return new CompClass<T>(func);
     }
-    public static IComparable<T> Create<T>(Func<T, long> func)
+    public static IComparer<T> Create<T>(Func<T, long> func)
     {
-        throw new NotImplementedException();
+        return new ComparableClass<T>(func);
     }
 
     private class DispClass : IDisposable
@@ -77,5 +77,20 @@ public class WrapperUtils
         {
             return GetEnumerator();
         }
+    }
+    internal class ComparableClass<T> : IComparer<T>
+    {
+        private Func<T, long> func;
+
+        public ComparableClass(Func<T, long> func)
+        {
+            this.func = func;
+        }
+
+        public int Compare(T? x, T? y)
+        {
+            return func(x).CompareTo(func(y));
+        }
+
     }
 }

@@ -35,6 +35,8 @@ public class ServiceLoader
             {
                 if(!type.GetConstructors().Any(c=>c.GetParameters().Length == 0))
                     continue;
+                if (type.IsNestedPrivate)
+                    continue;
                 yield return (T)Activator.CreateInstance(type);
             }
         }

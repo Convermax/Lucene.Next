@@ -81,7 +81,8 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     }
     public void Interrupt()
     {
-        throw new NotImplementedException();
+        this.IsInterrupted = true;
+        this.thread.Interrupt();
     }
 
     public string GetName()
@@ -106,6 +107,9 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
     }
     static int i = 0;
+
+    public bool IsInterrupted { get; internal set; }
+
     public void Join()
     {
         thread.Join();
@@ -114,12 +118,14 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     }
     public void Join(int v)
     {
-        throw new NotImplementedException();
+        thread.Join(v);
+        if (this.catched is not null)
+            throw new Exception(catched.Message, catched);
     }
 
-    public void SetPriority(object nORM_PRIORITY)
+    public void SetPriority(ThreadPriority priority)
     {
-        throw new NotImplementedException();
+        thread.Priority = priority;
     }
 
     public static void OnSpinWait()
@@ -139,7 +145,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
     public ThreadState GetState()
     {
-        throw new NotImplementedException();
+        return thread.ThreadState;
     }
 
     public void Sleep(int v)

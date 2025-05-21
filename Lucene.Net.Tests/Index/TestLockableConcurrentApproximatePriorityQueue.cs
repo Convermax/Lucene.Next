@@ -77,7 +77,7 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
                     {
                         startingGun.Await();
                     }
-                    catch (InterruptedException e)
+                    catch (System.Threading.ThreadInterruptedException e)
                     {
                         throw new Util.ThreadInterruptedException(e);
                     }

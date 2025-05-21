@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Mockfile;
 public class TestLeakFS : MockFileSystemTestCase
 {
-    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
     {
         LeakFS provider = new LeakFS(path.GetFileSystem());
         return provider.WrapPath(path);
@@ -34,7 +34,7 @@ public class TestLeakFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestLeakInputStream()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
@@ -49,7 +49,7 @@ public class TestLeakFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestLeakOutputStream()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream leak = Files.NewOutputStream(dir.Resolve("leaky"));
         Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
         AssertTrue(e.GetMessage().Contains("file handle leaks"));
@@ -61,7 +61,7 @@ public class TestLeakFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestLeakFileChannel()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
@@ -76,7 +76,7 @@ public class TestLeakFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestLeakAsyncFileChannel()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
@@ -100,7 +100,7 @@ public class TestLeakFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestLeakByteChannel()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();

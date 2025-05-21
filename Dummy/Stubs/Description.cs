@@ -4,7 +4,8 @@ public class Description
 {
     public string GetMethodName()
     {
-        throw new NotImplementedException();
+        //TODO: maybe we need something better
+        return "dummy";
     }
 
     public Type? GetTestClass()
@@ -14,6 +15,6 @@ public class Description
 
     public bool IsSuite()
     {
-        throw new NotImplementedException();
+        return true;
     }
 }

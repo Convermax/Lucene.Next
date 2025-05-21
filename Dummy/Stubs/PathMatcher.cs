@@ -1,2 +1,2 @@
 namespace System;
-public delegate bool PathMatcher(DirectoryInfo di);
+public delegate bool PathMatcher(FileSystemInfo di);

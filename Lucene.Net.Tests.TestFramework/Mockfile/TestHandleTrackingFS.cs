@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Mockfile;
 public class TestHandleTrackingFS : MockFileSystemTestCase
 {
-    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
     {
         LeakFS provider = new LeakFS(path.GetFileSystem());
         return provider.WrapPath(path);
@@ -33,10 +33,10 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestOnCloseThrowsException()
     {
-        System.IO.DirectoryInfo path = Wrap(CreateTempDir()); // we are using LeakFS under the hood if we don't get closed the test
+        System.IO.FileSystemInfo path = Wrap(CreateTempDir()); // we are using LeakFS under the hood if we don't get closed the test
         // fails
         HandleTrackingFS provider = new AnonymousHandleTrackingFS("test://", path.GetFileSystem());
-        System.IO.DirectoryInfo dir = provider.WrapPath(path);
+        System.IO.FileSystemInfo dir = provider.WrapPath(path);
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("somefile"));
         file.Write(5);
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), file.Dispose);
@@ -44,7 +44,7 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), channel.Dispose);
         System.IO.Stream stream = Files.NewInputStream(dir.Resolve("somefile"));
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), stream.Dispose);
-        DirectoryStream<System.IO.DirectoryInfo> dirStream = Files.NewDirectoryStream(dir);
+        DirectoryStream<System.IO.FileSystemInfo> dirStream = Files.NewDirectoryStream(dir);
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), dirStream.Dispose);
     }
 
@@ -54,12 +54,12 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         {
         }
 
-        protected override void OnClose(System.IO.DirectoryInfo path, object stream)
+        protected override void OnClose(System.IO.FileSystemInfo path, object stream)
         {
             throw new System.IO.IOException("boom");
         }
 
-        protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
+        protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
         {
         }
     }
@@ -69,10 +69,10 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestOnOpenThrowsException()
     {
-        System.IO.DirectoryInfo path = Wrap(CreateTempDir()); // we are using LeakFS under the hood if we don't get closed the test
+        System.IO.FileSystemInfo path = Wrap(CreateTempDir()); // we are using LeakFS under the hood if we don't get closed the test
         // fails
         HandleTrackingFS provider = new AnonymousHandleTrackingFS1("test://", path.GetFileSystem());
-        System.IO.DirectoryInfo dir = provider.WrapPath(path);
+        System.IO.FileSystemInfo dir = provider.WrapPath(path);
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewOutputStream(dir.Resolve("somefile"))));
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewByteChannel(dir.Resolve("somefile"))));
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewInputStream(dir.Resolve("somefile"))));
@@ -85,11 +85,11 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         {
         }
 
-        protected override void OnClose(System.IO.DirectoryInfo path, object stream)
+        protected override void OnClose(System.IO.FileSystemInfo path, object stream)
         {
         }
 
-        protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
+        protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
         {
             throw new System.IO.IOException("boom");
         }

@@ -43,10 +43,6 @@ public abstract class AttributeFactory
         {
             throw new ArgumentException("Cannot lookup accessible no-arg constructor for: " + clazz.GetName(), e);
         }
-        catch (IllegalAccessException e)
-        {
-            throw new ArgumentException("Cannot lookup accessible no-arg constructor for: " + clazz.GetName(), e);
-        }
     }
 
     //private static readonly MethodHandles.Lookup lookup = MethodHandles.PublicLookup();

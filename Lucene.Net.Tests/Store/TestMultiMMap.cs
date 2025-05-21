@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class TestMultiMMap : BaseChunkedDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path, int maxChunkSize)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path, int maxChunkSize)
     {
         return new MMapDirectory(path, maxChunkSize);
     }
@@ -50,14 +50,14 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
                 AssertTrue("does not mention negative position", e.GetMessage().Contains("negative position"));
                 long posAfterEOF = size + 123;
                 var eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.Seek(posAfterEOF)));
-                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos=%d)", posAfterEOF)));
+                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
                 // this test verifies that the invalid position is transformed back to original one for
                 // exception by slicing:
                 IndexInput slice = @in.Slice("slice", 33, sliceSize + 15);
                 // ensure that the slice uses multi-mmap:
                 AssertCorrectImpl(false, slice);
                 eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => slice.Seek(posAfterEOF)));
-                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos=%d)", posAfterEOF)));
+                AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
             }
         }
     }

@@ -565,7 +565,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// <summary>
     /// Writes an automaton to a file.
     /// </summary>
-    public void Save(System.IO.DirectoryInfo path)
+    public void Save(System.IO.FileSystemInfo path)
     {
         using (System.IO.Stream os = new System.IO.BufferedStream(Files.NewOutputStream(path)))
         {
@@ -577,7 +577,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// <summary>
     /// Reads an automaton from a file.
     /// </summary>
-    public static FST<T> Read<T>(System.IO.DirectoryInfo path, Outputs<T> outputs)
+    public static FST<T> Read<T>(System.IO.FileSystemInfo path, Outputs<T> outputs)
         where T : class
     {
         using (System.IO.Stream @is = Files.NewInputStream(path))

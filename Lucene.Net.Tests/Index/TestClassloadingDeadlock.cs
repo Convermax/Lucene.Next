@@ -39,11 +39,11 @@ public class TestClassloadingDeadlock : DummyAssert
         string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
         DummySystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
-        args.Add(ListUtils.Of(DummySystem.GetProperty("java.home"), "bin", "java").Select(v=>new DirectoryInfo(v)).ToString());
+        args.Add(ListUtils.Of(DummySystem.GetProperty("java.home"), "bin", "java").Select(v=>new FileSystemInfo(v)).ToString());
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
         args.AddAll(ListUtils.Of(GetType().GetName(), codecName, pfName, dvfName));
         // Fork a separate JVM to reinitialize classes.
-        System.IO.DirectoryInfo output = RandomizedTest.NewTempFile(LifecycleScope.TEST);
+        System.IO.FileSystemInfo output = RandomizedTest.NewTempFile(LifecycleScope.TEST);
         System.Diagnostics.Process p = new ProcessBuilder(args).RedirectErrorStream(true).RedirectOutput(output.ToFile()).Start();
         bool success = false;
         try

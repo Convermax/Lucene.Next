@@ -21,7 +21,7 @@ public class Collectors
 
     public static Collector<string, string, string> Joining(string middle, string left, string right)
     {
-        throw new NotImplementedException();
+        return new StringCollector(middle, left, right);
     }
 
     public static Collector<List<T>, T, List<T>> ToList<T>()

@@ -219,6 +219,6 @@ public class PrefixCodedTerms : Accountable
         }
 
         PrefixCodedTerms other = (PrefixCodedTerms)(obj);
-        return Size() == other.Count() && this.content.Equals(other.content);
+        return Size() == other.Size() && Enumerable.SequenceEqual(this.content, other.content);
     }
 }

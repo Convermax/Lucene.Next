@@ -16,11 +16,18 @@ public class StringCollector: Collector<string, string, string>
 {
     StringBuilder result = new StringBuilder();
     private string? separator;
+    private string right;
     private bool first = true;
 
-    public StringCollector(string separator)
+    public StringCollector(string separator, string left = null, string right = null)
     {
         this.separator = separator;
+        this.right = right;
+        if(left is not null)
+        {
+            result.Append(left);
+        }
+            
     }
     public StringCollector()
     {
@@ -31,16 +38,24 @@ public class StringCollector: Collector<string, string, string>
         if (first)
         {
             result.Append(el);
+            first = false;
         }
         else if(separator is string str)
         {
             result.Append(separator);
-            result.Append(str);
+            result.Append(el);
+        }
+        else
+        {
+            result.Append(el);
         }
     }
 
     public string Done()
     {
+        if (right is not null)
+            result.Append(right);
+        right = null;
         return result.ToString();
     }
 

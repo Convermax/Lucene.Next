@@ -46,7 +46,7 @@ public class IntStream:IEnumerable<int>
 
     public static IntStream Concat(params IntStream[] streams)
     {
-        throw new NotImplementedException();
+        return new IntStream(streams.SelectMany(s => s.enumerable));
     }
 
     public IntStream Sorted()
@@ -56,7 +56,7 @@ public class IntStream:IEnumerable<int>
 
     public static IntStream Of(params int[] counts)
     {
-        throw new NotImplementedException();
+        return new IntStream(counts);
     }
 
     public void ForEach(Action<int> value)

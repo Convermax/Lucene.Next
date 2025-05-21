@@ -240,7 +240,7 @@ public class TestFeatureField : LuceneTestCase
         searcher = LuceneTestCase.NewSearcher(reader);
         pivot = FeatureField.ComputePivotFeatureValue(searcher, "features", "pagerank");
         // geometric mean
-        double expected = Math.Pow(10 * 100 * 1 * 42, 1 / 4.);
+        double expected = Math.Pow(10 * 100 * 1 * 42, 1D / 4.);
         AssertEquals(expected, pivot, 0.1);
         IOUtils.Dispose(reader, dir);
     }

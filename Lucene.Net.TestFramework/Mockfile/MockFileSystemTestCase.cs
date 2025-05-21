@@ -29,16 +29,16 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
     /// <summary>
     /// wraps Path with custom behavior
     /// </summary>
-    protected abstract System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path);
+    protected abstract System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path);
     /// <summary>
     /// Test that Path.hashcode/equals are sane
     /// </summary>
     public virtual void TestHashCodeEquals()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
-        System.IO.DirectoryInfo f1 = dir.Resolve("file1");
-        System.IO.DirectoryInfo f1Again = dir.Resolve("file1");
-        System.IO.DirectoryInfo f2 = dir.Resolve("file2");
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo f1 = dir.Resolve("file1");
+        System.IO.FileSystemInfo f1Again = dir.Resolve("file1");
+        System.IO.FileSystemInfo f2 = dir.Resolve("file2");
         AssertEquals(f1, f1);
         AssertFalse(f1.Equals(null));
         AssertEquals(f1, f1Again);
@@ -71,8 +71,8 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
     private void ImplTestURI(string fileName)
     {
         AssumeFalse("broken on J9: see https://issues.apache.org/jira/browse/LUCENE-6517", Constants.JAVA_VENDOR.StartsWith("IBM"));
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
-        System.IO.DirectoryInfo f1 = null;
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo f1 = null;
         try
         {
             f1 = dir.Resolve(fileName);
@@ -83,7 +83,7 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
         }
 
         Uri uri = f1.ToUri();
-        System.IO.DirectoryInfo f2 = dir.GetFileSystem().Provider().GetPath(uri);
+        System.IO.FileSystemInfo f2 = dir.GetFileSystem().Provider().GetPath(uri);
         AssertEquals(f1, f2);
         dir.GetFileSystem().Dispose();
     }
@@ -93,14 +93,14 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDirectoryStreamFiltered()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("file1"));
         file.Write(5);
         file.Dispose();
-        using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
+        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir))
         {
             int count = 0;
-            foreach (System.IO.DirectoryInfo path in stream)
+            foreach (System.IO.FileSystemInfo path in stream)
             {
                 AssertTrue(path is FilterPath);
                 if (!path.GetFileName().ToString().StartsWith("extra"))
@@ -120,17 +120,17 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDirectoryStreamGlobFiltered()
     {
-        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("foo"));
         file.Write(5);
         file.Dispose();
         file = Files.NewOutputStream(dir.Resolve("bar"));
         file.Write(5);
         file.Dispose();
-        using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir, "f*"))
+        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir, "f*"))
         {
             int count = 0;
-            foreach (System.IO.DirectoryInfo path in stream)
+            foreach (System.IO.FileSystemInfo path in stream)
             {
                 AssertTrue(path is FilterPath);
                 ++count;

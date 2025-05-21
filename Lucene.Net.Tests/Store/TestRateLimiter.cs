@@ -85,7 +85,7 @@ public sealed class TestRateLimiter : LuceneTestCase
             {
                 startingGun.Await();
             }
-            catch (InterruptedException ie)
+            catch (System.Threading.ThreadInterruptedException ie)
             {
                 throw new Util.ThreadInterruptedException(ie);
             }

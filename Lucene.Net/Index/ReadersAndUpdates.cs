@@ -864,13 +864,16 @@ internal sealed class ReadersAndUpdates
             {
                 KeyValuePair<string, IList<DocValuesFieldUpdates>> ent = it.Current;
                 int upto = 0;
+                IList<DocValuesFieldUpdates> newUpdates = new List<DocValuesFieldUpdates>();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
+
                 foreach (DocValuesFieldUpdates update in updates)
                 {
                     if (update.delGen > maxDelGen)
                     {
                         // not yet applied
-                        updates[upto] = update;
+                        newUpdates.Add(update);
+                        //updates[upto] = update;
                         upto++;
                     }
                     else
@@ -886,15 +889,18 @@ internal sealed class ReadersAndUpdates
                 }
                 else
                 {
+                    for (int i = 0; i < newUpdates.Count; i++)
+                    {
+                        updates[i] = newUpdates[i];
+                    }
                     updates.SubList(upto, updates.Count).Clear();
                 }
             }
 
-            foreach (var item in toRemove)
+            foreach(var item in toRemove)
             {
                 pendingDVUpdates.Remove(item);
             }
-
             long bytes = ramBytesUsed.AddAndGet(-bytesFreed);
             if (!(bytes >= 0))
                 Debug.Fail("bytes>=0");

@@ -436,7 +436,7 @@ public class TestDirectoryReader : LuceneTestCase
     public virtual void TestFilesOpenClose()
     {
         // Create initial data set
-        System.IO.DirectoryInfo dirFile = CreateTempDir("TestIndexReader.testFilesOpenClose");
+        System.IO.FileSystemInfo dirFile = CreateTempDir("TestIndexReader.testFilesOpenClose");
         Lucene.Store.Directory dir = NewFSDirectory(dirFile);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         AddDoc(writer, "test");
@@ -462,7 +462,7 @@ public class TestDirectoryReader : LuceneTestCase
 
     public virtual void TestOpenReaderAfterDelete()
     {
-        System.IO.DirectoryInfo dirFile = CreateTempDir("deletetest");
+        System.IO.FileSystemInfo dirFile = CreateTempDir("deletetest");
         BaseDirectoryWrapper dir = NewFSDirectory(dirFile);
         // we will hit NoSuchFileException in MDW since we nuked it!
         dir.SetCheckIndexOnClose(false);
@@ -738,7 +738,7 @@ public class TestDirectoryReader : LuceneTestCase
     // good exception
     public virtual void TestNoDir()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir("doesnotexist");
+        System.IO.FileSystemInfo tempDir = CreateTempDir("doesnotexist");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
         ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
@@ -1101,7 +1101,7 @@ public class TestDirectoryReader : LuceneTestCase
 
     public virtual void TestIndexExistsOnNonExistentDirectory()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir("testIndexExistsOnNonExistentDirectory");
+        System.IO.FileSystemInfo tempDir = CreateTempDir("testIndexExistsOnNonExistentDirectory");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
         AssertFalse(DirectoryReader.IndexExists(dir));
         dir.Dispose();

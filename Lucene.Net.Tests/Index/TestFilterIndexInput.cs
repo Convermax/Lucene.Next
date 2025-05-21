@@ -70,6 +70,8 @@ public class TestFilterIndexInput : TestIndexInput
                 try
                 {
                     indexInputMethod = typeof(IndexInput).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
+                    if (indexInputMethod is null)
+                        continue;
                     AssertTrue("Non-abstract method " + m.Name+ " is overridden", indexInputMethod.IsAbstract);
                 }
                 catch (Exception e)
