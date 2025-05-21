@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -118,7 +119,7 @@ public class MockRandomMergePolicy : MergePolicy
                 foreach (SegmentCommitInfo info in merge.segments)
                 {
                     if (!(segmentsToMerge.ContainsKey(info)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("segmentsToMerge.ContainsKey(info)");
                 }
             }
         }

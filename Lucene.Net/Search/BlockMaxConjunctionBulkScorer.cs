@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -151,7 +152,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                 }
 
                 if (!(lead2.DocID() == doc))
-                    throw new InvalidOperationException();
+                    Debug.Fail("lead2.DocID()==doc");
                 if (hasMinCompetitiveScore)
                 {
                     currentScore += scorer2.Score();
@@ -178,7 +179,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                     }
 
                     if (!(iterators[i].DocID() == doc))
-                        throw new InvalidOperationException();
+                        Debug.Fail("iterators[i].DocID()==doc");
                     if (hasMinCompetitiveScore)
                     {
                         currentScore += scorers[i].Score();

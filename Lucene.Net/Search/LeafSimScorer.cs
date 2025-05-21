@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -48,7 +49,7 @@ public sealed class LeafSimScorer
         {
             bool found = norms.AdvanceExact(doc);
             if (!(found))
-                throw new InvalidOperationException();
+                Debug.Fail("found");
             return norms.LongValue();
         }
         else

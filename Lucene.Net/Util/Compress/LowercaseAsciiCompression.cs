@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -69,11 +70,11 @@ public sealed class LowercaseAsciiCompression
         }
 
         if (!(numExceptions <= maxExceptions))
-            throw new InvalidOperationException();
+            Debug.Fail("numExceptions<=maxExceptions");
         // ignores exceptions
         int compressedLen = len - (len >>> 2);
         if (!(compressedLen < len))
-            throw new InvalidOperationException();
+            Debug.Fail("compressedLen<len");
         for (int i = 0; i < len; ++i)
         {
             int b = (@in[i] & 0xFF) + 1;
@@ -101,7 +102,7 @@ public sealed class LowercaseAsciiCompression
         }
 
         if (!(o <= compressedLen))
-            throw new InvalidOperationException();
+            Debug.Fail("o<=compressedLen");
         @out.WriteBytes(tmp, 0, compressedLen);
         // 4. Finally record exceptions
         @out.WriteVInt(numExceptions);

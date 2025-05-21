@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -49,7 +50,7 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
         {
             // verify term and increment
             if (!(offset < terms.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("offset<terms.length");
             AssertEquals(terms[offset], termAtt.ToString());
             AssertEquals(increments[offset], incrAtt.GetPositionIncrement());
             // we always output linear token streams

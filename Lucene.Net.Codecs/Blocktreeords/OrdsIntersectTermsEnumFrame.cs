@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -83,7 +84,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal void LoadNextFloorBlock()
     {
         if (!(numFollowFloorBlocks > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numFollowFloorBlocks>0");
         do
         {
             fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
@@ -144,7 +145,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
                 {
                     // Maybe skip floor blocks:
                     if (!(transitionIndex == 0))
-                        throw new InvalidOperationException("transitionIndex=" + transitionIndex);
+                        Debug.Fail("transitionIndex=" + transitionIndex);
                     while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.min)
                     {
                         fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
@@ -168,7 +169,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         int code = ite.@in.ReadVInt();
         entCount = code >>> 1;
         if (!(entCount > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("entCount>0");
         isLastInFloor = (code & 1) != 0;
         // term suffixes:
         code = ite.@in.ReadVInt();
@@ -225,7 +226,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     {
         // entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
-            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
+            Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         suffix = suffixesReader.ReadVInt();
         startBytePos = suffixesReader.GetPosition();
@@ -237,7 +238,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     {
         // entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
-            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
+            Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixesReader.ReadVInt();
         suffix = code >>> 1;
@@ -270,7 +271,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
         if (!(limit > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("limit>0");
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {

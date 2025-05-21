@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -204,9 +205,9 @@ public sealed class BlendedTermQuery : Query
     private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
     {
         if (!(terms.Length == boosts.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("terms.length==boosts.length");
         if (!(terms.Length == contexts.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("terms.length==contexts.length");
         this.terms = terms;
         this.boosts = boosts;
         this.contexts = contexts;

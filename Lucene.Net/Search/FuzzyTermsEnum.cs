@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -118,7 +119,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     private Org.Apache.Lucene.Index.TermsEnum GetAutomatonEnum(int editDistance, BytesRef lastTerm)
     {
         if (!(editDistance < automata.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("editDistance<automata.length");
         CompiledAutomaton compiled = automata[editDistance];
         BytesRef initialSeekTerm;
         if (lastTerm == null)

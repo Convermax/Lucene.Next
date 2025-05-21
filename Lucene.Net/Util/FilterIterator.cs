@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -46,7 +47,7 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
         }
 
         if (!(nextIsSet))
-            throw new InvalidOperationException();
+            Debug.Fail("nextIsSet");
         try
         {
             return next;

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -383,7 +384,7 @@ public class SegmentCommitInfo
         }
 
         if (!(softDelCount + delCount <= info.MaxDoc()))
-            throw new InvalidOperationException("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
+            Debug.Fail("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
         this.delCount = delCount;
     }
 
@@ -395,7 +396,7 @@ public class SegmentCommitInfo
         }
 
         if (!(softDelCount + delCount <= info.MaxDoc()))
-            throw new InvalidOperationException("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
+            Debug.Fail("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
         this.softDelCount = softDelCount;
     }
 

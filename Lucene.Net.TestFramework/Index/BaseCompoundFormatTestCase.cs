@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -224,7 +225,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
                         using (IndexInput cfsIn = cfsDir.OpenInput(cfsFile, IOContext.DEFAULT))
                         {
                             if (!(cfsIn != null))
-                                throw new InvalidOperationException();
+                                Debug.Fail("cfsIn!=null");
                         }
                     }
                 }

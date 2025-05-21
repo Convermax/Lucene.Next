@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -62,7 +63,7 @@ public sealed class XYEncodingUtils
     {
         float result = NumericUtils.SortableIntToFloat(encoded);
         if (!(result >= MIN_VAL_INCL && result <= MAX_VAL_INCL))
-            throw new InvalidOperationException();
+            Debug.Fail("result>=MIN_VAL_INCL&&result<=MAX_VAL_INCL");
         return result;
     }
 

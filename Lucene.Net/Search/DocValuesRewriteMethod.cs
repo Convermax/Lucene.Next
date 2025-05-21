@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -197,7 +198,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 // query with the values present in the doc values:
                 Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
                 if (!(termsEnum != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("termsEnum!=null");
                 if (termsEnum.Next() == null)
                 {
                     // no matching terms
@@ -210,13 +211,13 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 LongBitSet termSet = new LongBitSet(values.GetValueCount());
                 long minOrd = termsEnum.Ord();
                 if (!(minOrd >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("minOrd>=0");
                 long maxOrd = -1;
                 do
                 {
                     long ord = termsEnum.Ord();
                     if (!(ord >= 0 && ord > maxOrd))
-                        throw new InvalidOperationException();
+                        Debug.Fail("ord>=0&&ord>maxOrd");
                     maxOrd = ord;
                     termSet.Set(ord);
                 }

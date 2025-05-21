@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,7 +30,7 @@ public class BitSetIterator : DocIdSetIterator
         {
             Org.Apache.Lucene.Util.BitSet bits = ((BitSetIterator)(iterator)).bits;
             if (!(bits != null))
-                throw new InvalidOperationException();
+                Debug.Fail("bits!=null");
             if (clazz.IsInstance(bits))
             {
                 return clazz.Cast(bits);

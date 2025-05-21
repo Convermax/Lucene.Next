@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -83,7 +84,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     {
         int numBytes = source.length - (@in.GetPosition() - source.offset);
         if (!(numBytes > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numBytes>0");
         if (numBytes > floorData.Length)
         {
             floorData = new byte[ArrayUtil.Oversize(numBytes, 1)];
@@ -105,7 +106,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     {
         // }
         if (!(arc == null || isFloor))
-            throw new InvalidOperationException("arc=" + arc + " isFloor=" + isFloor);
+            Debug.Fail("arc=" + arc + " isFloor=" + isFloor);
         // NOTE: we don't need to touch termOrd here, because we fully scanned this current frame
         fp = fpEnd;
         nextEnt = -1;
@@ -135,10 +136,10 @@ internal sealed class OrdsSegmentTermsEnumFrame
         int code = ste.@in.ReadVInt();
         entCount = code >>> 1;
         if (!(entCount > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("entCount>0");
         isLastInFloor = (code & 1) != 0;
         if (!(arc == null || (isLastInFloor || isFloor)))
-            throw new InvalidOperationException();
+            Debug.Fail("arc==null||(isLastInFloor||isFloor)");
         // term suffixes:
         code = ste.@in.ReadVInt();
         isLeafBlock = (code & 1) != 0;
@@ -194,7 +195,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             floorDataReader.Rewind();
             numFollowFloorBlocks = floorDataReader.ReadVInt();
             if (!(numFollowFloorBlocks > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numFollowFloorBlocks>0");
             nextFloorLabel = floorDataReader.ReadByte() & 0xff;
             nextFloorTermOrd = termOrdOrig + floorDataReader.ReadVLong();
         }
@@ -210,7 +211,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     {
         // " entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
-            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp + " termOrd=" + termOrd);
+            Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp + " termOrd=" + termOrd);
         nextEnt++;
         termOrd++;
         suffix = suffixesReader.ReadVInt();
@@ -227,7 +228,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     {
         // " entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
-            throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
+            Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixesReader.ReadVInt();
         suffix = code >>> 1;
@@ -273,7 +274,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(numFollowFloorBlocks != 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numFollowFloorBlocks!=0");
         long newFP = fpOrig;
         long lastFloorTermOrd = nextFloorTermOrd;
         while (true)
@@ -325,7 +326,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(numFollowFloorBlocks != 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numFollowFloorBlocks!=0");
         long lastFloorTermOrd = nextFloorTermOrd;
         long newFP = fpOrig;
         while (true)
@@ -370,12 +371,12 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public void DecodeMetaData()
     {
         if (!(nextEnt >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("nextEnt>=0");
         // lazily catch up on metadata decode:
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
         if (!(limit > 0))
-            throw new InvalidOperationException("limit=" + limit + " isLeafBlock=" + isLeafBlock + " nextEnt=" + nextEnt);
+            Debug.Fail("limit=" + limit + " isLeafBlock=" + isLeafBlock + " nextEnt=" + nextEnt);
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {
@@ -419,7 +420,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public void ScanToSubBlock(long subFP)
     {
         if (!(!isLeafBlock))
-            throw new InvalidOperationException();
+            Debug.Fail("!isLeafBlock");
         // assert nextEnt == 0;
         if (lastSubFP == subFP)
         {
@@ -428,13 +429,13 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(subFP < fp))
-            throw new InvalidOperationException("fp=" + fp + " subFP=" + subFP);
+            Debug.Fail("fp=" + fp + " subFP=" + subFP);
         long targetSubCode = fp - subFP;
         // if (DEBUG) System.out.println("    targetSubCode=" + targetSubCode);
         while (true)
         {
             if (!(nextEnt < entCount))
-                throw new InvalidOperationException();
+                Debug.Fail("nextEnt<entCount");
             nextEnt++;
             int code = suffixesReader.ReadVInt();
             suffixesReader.SkipBytes(isLeafBlock ? code : code >>> 1);
@@ -472,7 +473,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
-            throw new InvalidOperationException();
+            Debug.Fail("nextEnt!=-1");
         ste.termExists = true;
         subCode = 0;
         if (nextEnt == entCount)
@@ -486,7 +487,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(PrefixMatches(target)))
-            throw new InvalidOperationException();
+            Debug.Fail("PrefixMatches(target)");
         // nextTerm: while(nextEnt < entCount) {
         nextTerm:
             while (true)
@@ -513,7 +514,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     else
                     {
                         if (!(targetPos == targetLimit))
-                            throw new InvalidOperationException();
+                            Debug.Fail("targetPos==targetLimit");
                         cmp = termLen - target.length;
                         stop = true;
                     }
@@ -545,7 +546,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     else if (stop)
                     {
                         if (!(ste.termExists))
-                            throw new InvalidOperationException();
+                            Debug.Fail("ste.termExists");
                         FillTerm();
                         // if (DEBUG) System.out.println("        found!");
                         return SeekStatus.FOUND;
@@ -567,7 +568,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
-            throw new InvalidOperationException();
+            Debug.Fail("nextEnt!=-1");
         if (nextEnt == entCount)
         {
             if (exactOnly)
@@ -580,7 +581,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(PrefixMatches(target)))
-            throw new InvalidOperationException();
+            Debug.Fail("PrefixMatches(target)");
         // nextTerm: while(nextEnt < entCount) {
         nextTerm:
             while (true)
@@ -623,7 +624,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     else
                     {
                         if (!(targetPos == targetLimit))
-                            throw new InvalidOperationException();
+                            Debug.Fail("targetPos==targetLimit");
                         cmp = termLen - target.length;
                         stop = true;
                     }
@@ -667,7 +668,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     else if (stop)
                     {
                         if (!(ste.termExists))
-                            throw new InvalidOperationException();
+                            Debug.Fail("ste.termExists");
                         FillTerm();
                         // if (DEBUG) System.out.println("        found!");
                         return SeekStatus.FOUND;

@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -25,7 +26,7 @@ public class MutableValueLong : MutableValue
     public override object ToObject()
     {
         if (!(exists || 0 == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0==value");
         return exists ? value : null;
     }
 
@@ -47,7 +48,7 @@ public class MutableValueLong : MutableValue
     public override bool EqualsSameType(object other)
     {
         if (!(exists || 0 == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0==value");
         MutableValueLong b = (MutableValueLong)(other);
         return value == b.value && exists == b.exists;
     }
@@ -55,7 +56,7 @@ public class MutableValueLong : MutableValue
     public override int CompareSameType(object other)
     {
         if (!(exists || 0 == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0==value");
         MutableValueLong b = (MutableValueLong)(other);
         long bv = b.value;
         if (value < bv)
@@ -70,7 +71,7 @@ public class MutableValueLong : MutableValue
     public override int GetHashCode()
     {
         if (!(exists || 0 == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0==value");
         return (int)(value) + (int)((value >> 32));
     }
 }

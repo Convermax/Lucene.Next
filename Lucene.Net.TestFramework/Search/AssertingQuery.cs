@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -44,7 +45,7 @@ public sealed class AssertingQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         if (!(boost >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("boost>=0");
         return new AssertingWeight(new Random(random.NextLong()), @in.CreateWeight(searcher, scoreMode, boost), scoreMode);
     }
 

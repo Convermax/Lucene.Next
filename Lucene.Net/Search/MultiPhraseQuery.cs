@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -255,7 +256,7 @@ public class MultiPhraseQuery : Query
         protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
         {
             if (!(this.pclass.termArrays.length != 0))
-                throw new InvalidOperationException();
+                Debug.Fail("termArrays.length!=0");
             LeafReader reader = context.Reader();
             PhraseQuery.PostingsAndFreq[] postingsFreqs = new PhraseQuery.PostingsAndFreq[this.pclass.termArrays.length];
             Terms fieldTerms = reader.Terms(field);

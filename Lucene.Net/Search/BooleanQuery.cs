@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -788,11 +789,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         {
             hashCode = ComputeHashCode();
             if (!(hashCode != 0))
-                throw new InvalidOperationException();
+                Debug.Fail("hashCode!=0");
         }
 
         if (!(hashCode == ComputeHashCode()))
-            throw new InvalidOperationException();
+            Debug.Fail("hashCode==ComputeHashCode()");
         return hashCode;
     }
 

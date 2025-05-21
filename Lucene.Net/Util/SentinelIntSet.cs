@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -82,7 +83,7 @@ public class SentinelIntSet
     public virtual int GetSlot(int key)
     {
         if (!(key != emptyVal))
-            throw new InvalidOperationException();
+            Debug.Fail("key!=emptyVal");
         int h = Hash(key);
         int s = h & (keys.Length - 1);
         if (keys[s] == key || keys[s] == emptyVal)
@@ -102,7 +103,7 @@ public class SentinelIntSet
     public virtual int Find(int key)
     {
         if (!(key != emptyVal))
-            throw new InvalidOperationException();
+            Debug.Fail("key!=emptyVal");
         int h = Hash(key);
         int s = h & (keys.Length - 1);
         if (keys[s] == key)

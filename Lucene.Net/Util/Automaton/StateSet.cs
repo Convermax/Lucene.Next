@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -52,7 +53,7 @@ internal sealed class StateSet : IntSet
     internal void Decr(int state)
     {
         if (!(inner.ContainsKey(state)))
-            throw new InvalidOperationException();
+            Debug.Fail("inner.ContainsKey(state)");
         int keyIndex = inner.IndexOf(state);
         int count = inner.IndexGet(keyIndex) - 1;
         if (count == 0)

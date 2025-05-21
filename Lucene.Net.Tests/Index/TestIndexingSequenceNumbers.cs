@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -475,7 +476,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     {
                         seqNos[op.id] = op.seqNo;
                         if (!(op.what == 0))
-                            throw new InvalidOperationException();
+                            Debug.Fail("op.what==0");
                         expectedThreadIDs[op.id] = threadID;
                     }
 
@@ -493,7 +494,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 NumericDocValues docValues = MultiDocValues.GetNumericValues(r, "thread");
                 // We pre-add all ids up front:
                 if (!(expectedThreadIDs[id] != -1))
-                    throw new InvalidOperationException();
+                    Debug.Fail("expectedThreadIDs[id]!=-1");
                 AssertEquals(1, hits.totalHits.Value());
                 int hitDoc = hits.scoreDocs[0].doc;
                 AssertEquals(hitDoc, docValues.Advance(hitDoc));

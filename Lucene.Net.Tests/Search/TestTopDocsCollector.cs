@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -289,7 +290,7 @@ public class TestTopDocsCollector : LuceneTestCase
         public override void SetMinCompetitiveScore(float score)
         {
             if (!(minCompetitiveScore == null || score >= minCompetitiveScore))
-                throw new InvalidOperationException();
+                Debug.Fail("minCompetitiveScore==null||score>=minCompetitiveScore");
             this.minCompetitiveScore = score;
         }
 

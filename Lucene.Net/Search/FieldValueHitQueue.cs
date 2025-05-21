@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -51,7 +52,7 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         public OneComparatorFieldValueHitQueue(SortField[] fields, int size) : base(fields, size)
         {
             if (!(fields.Length == 1))
-                throw new InvalidOperationException();
+                Debug.Fail("fields.length==1");
             oneComparator = comparators[0];
             oneReverseMul = reverseMul[0];
         }
@@ -66,9 +67,9 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         protected override bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
-                throw new InvalidOperationException();
+                Debug.Fail("hitA!=hitB");
             if (!(hitA.slot != hitB.slot))
-                throw new InvalidOperationException();
+                Debug.Fail("hitA.slot!=hitB.slot");
             int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
             if (c != 0)
             {
@@ -98,9 +99,9 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         protected override bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
-                throw new InvalidOperationException();
+                Debug.Fail("hitA!=hitB");
             if (!(hitA.slot != hitB.slot))
-                throw new InvalidOperationException();
+                Debug.Fail("hitA.slot!=hitB.slot");
             int numComparators = comparators.Length;
             for (int i = 0; i < numComparators; ++i)
             {

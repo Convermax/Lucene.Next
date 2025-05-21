@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -50,7 +51,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         {
             // point
             if (!(takenWriterPermits >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("takenWriterPermits>=0");
             takenWriterPermits++;
         }
     }
@@ -60,7 +61,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         lock (this)
         {
             if (!(takenWriterPermits > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("takenWriterPermits>0");
             takenWriterPermits--;
             if (takenWriterPermits == 0)
             {
@@ -78,7 +79,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         lock (this)
         {
             if (!(takenWriterPermits >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("takenWriterPermits>=0");
             while (takenWriterPermits > 0)
             {
                 // we can't create new DWPTs while not all permits are available
@@ -139,9 +140,9 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         long ramBytesUsed = state.RamBytesUsed();
         if (!(state.IsFlushPending() == false && state.IsAborted() == false && state.IsQueueAdvanced() == false))
-            throw new InvalidOperationException("DWPT has pending flush: " + state.IsFlushPending() + " aborted=" + state.IsAborted() + " queueAdvanced=" + state.IsQueueAdvanced());
+            Debug.Fail("DWPT has pending flush: " + state.IsFlushPending() + " aborted=" + state.IsAborted() + " queueAdvanced=" + state.IsQueueAdvanced());
         if (!(Contains(state)))
-            throw new InvalidOperationException("we tried to add a DWPT back to the pool but the pool doesn't know about this DWPT");
+            Debug.Fail("we tried to add a DWPT back to the pool but the pool doesn't know about this DWPT");
         freeList.AddAndUnlock(state, ramBytesUsed);
     }
 
@@ -193,7 +194,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         {
             // check if the DWPT is available.
             if (!(perThread.IsHeldByCurrentThread()))
-                throw new InvalidOperationException();
+                Debug.Fail("perThread.IsHeldByCurrentThread()");
             if (dwpts.Remove(perThread))
             {
                 freeList.Remove(perThread);
@@ -201,7 +202,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
             else
             {
                 if (!(freeList.Contains(perThread) == false))
-                    throw new InvalidOperationException();
+                    Debug.Fail("freeList.Contains(perThread)==false");
                 return false;
             }
 

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -70,7 +71,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         }
 
         if (!(nonSurrogateCount > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("nonSurrogateCount>0");
         for (int iter = 0; iter < iters; iter++)
         {
             int code = startCode + r.NextInt(nonSurrogateCount);
@@ -87,9 +88,9 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             }
 
             if (!(code >= startCode && code <= endCode))
-                throw new InvalidOperationException("code=" + code + " start=" + startCode + " end=" + endCode);
+                Debug.Fail("code=" + code + " start=" + startCode + " end=" + endCode);
             if (!(!IsSurrogate(code)))
-                throw new InvalidOperationException();
+                Debug.Fail("!IsSurrogate(code)");
             AssertTrue("DFA for range " + startCode + "-" + endCode + " failed to match code=" + code, Matches(a, code));
         }
 

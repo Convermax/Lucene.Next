@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -148,7 +149,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
     {
         bool assertionsAreEnabled = false;
         if (!(assertionsAreEnabled = true))
-            throw new InvalidOperationException();
+            Debug.Fail("assertionsAreEnabled=true");
         if (assertionsAreEnabled == false)
         {
             throw new InvalidOperationException("contains should only be used for assertions");

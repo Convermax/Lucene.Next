@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -53,7 +54,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
     public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, Org.Apache.Lucene.Store.IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
     {
         if (!(bytesPerSecond > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("bytesPerSecond>0");
         this.bytesPerSecond = bytesPerSecond;
         this.flushDelayMillis = flushDelayMillis;
         this.closeDelayMillis = closeDelayMillis;

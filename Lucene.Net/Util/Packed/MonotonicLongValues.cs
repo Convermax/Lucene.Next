@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,7 +30,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
     internal MonotonicLongValues(int pageShift, int pageMask, System.IO.TextReader[] values, long[] mins, float[] averages, long size, long ramBytesUsed) : base(pageShift, pageMask, values, mins, size, ramBytesUsed)
     {
         if (!(values.Length == averages.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("values.length==averages.length");
         this.averages = averages;
     }
 

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -504,7 +505,7 @@ public class QueryUtils
 
             lastReader[0] = context.Reader();
             if (!(readerContextArray[leafPtr].Reader() == context.Reader()))
-                throw new InvalidOperationException();
+                Debug.Fail("readerContextArray[leafPtr].Reader()==context.Reader()");
             this.scorer = null;
             lastDoc[0] = -1;
         }
@@ -662,7 +663,7 @@ public class QueryUtils
             {
                 // ensure scorer is exhausted (it just didnt return null)
                 if (!(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS))
-                    throw new InvalidOperationException();
+                    Debug.Fail("scorer.GetEnumerator().NextDoc()==DocIdSetIterator.NO_MORE_DOCS");
                 continue;
             }
 
@@ -679,9 +680,9 @@ public class QueryUtils
 
                 int next = bulkScorer.Score(new AnonymousLeafCollector(), null, min, max);
                 if (!(max <= next))
-                    throw new InvalidOperationException();
+                    Debug.Fail("max<=next");
                 if (!(next <= scorer.DocID()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("next<=scorer.DocID()");
                 upTo = max;
                 if (scorer.DocID() == DocIdSetIterator.NO_MORE_DOCS)
                 {
@@ -703,9 +704,9 @@ public class QueryUtils
         public void Collect(int doc)
         {
             if (!(doc >= min))
-                throw new InvalidOperationException();
+                Debug.Fail("doc>=min");
             if (!(doc < max))
-                throw new InvalidOperationException();
+                Debug.Fail("doc<max");
             AssertEquals(scorer.DocID(), doc);
             AssertEquals(scorer.Score(), scorer2.Score(), 0.01F);
             iterator.NextDoc();
@@ -722,7 +723,7 @@ public class QueryUtils
         {
             // no more matches
             if (!(false))
-                throw new InvalidOperationException();
+                Debug.Fail("false");
         }
     }
 

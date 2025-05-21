@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -288,7 +289,7 @@ public class OfflineSorter
                         }
 
                         if (!(part.exhausted))
-                            throw new InvalidOperationException();
+                            Debug.Fail("part.exhausted");
                         break;
                     }
 
@@ -341,7 +342,7 @@ public class OfflineSorter
 
                 // exception:
                 if (!(trackingDir.GetCreatedFiles().Count == 1 && trackingDir.GetCreatedFiles().Contains(result)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("trackingDir.GetCreatedFiles().Count==1&&trackingDir.GetCreatedFiles().Contains(result)");
                 sortInfo.totalTimeMS = System.CurrentTimeMillis() - startMS;
                 CodecUtil.CheckFooter(@is.@in);
                 success = true;
@@ -563,7 +564,7 @@ public class OfflineSorter
         public void Write(BytesRef @ref)
         {
             if (!(@ref != null))
-                throw new InvalidOperationException();
+                Debug.Fail("@ref!=null");
             Write(@ref.bytes, @ref.offset, @ref.length);
         }
 
@@ -584,11 +585,11 @@ public class OfflineSorter
         public virtual void Write(byte[] bytes, int off, int len)
         {
             if (!(bytes != null))
-                throw new InvalidOperationException();
+                Debug.Fail("bytes!=null");
             if (!(off >= 0 && off + len <= bytes.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("off>=0&&off+len<=bytes.length");
             if (!(len >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("len>=0");
             if (len > short.MaxValue)
             {
                 throw new ArgumentException("len must be <= " + short.MaxValue + "; got " + len);
@@ -698,7 +699,7 @@ public class OfflineSorter
                     }
 
                     if (!(count == part.count))
-                        throw new InvalidOperationException();
+                        Debug.Fail("count==part.count");
                     CodecUtil.WriteFooter(@out.@out);
                     part.buffer.Clear();
                     return new Partition(tempFile.GetName(), part.count);
@@ -780,7 +781,7 @@ public class OfflineSorter
                         }
 
                         if (!(item != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("item!=null");
                         queue.InsertWithOverflow(new FileAndTop(i, item));
                     }
 

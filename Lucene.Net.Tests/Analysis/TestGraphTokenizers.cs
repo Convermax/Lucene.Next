@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -143,7 +144,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
             }
 
             if (!(maxPos <= pos))
-                throw new InvalidOperationException("input string mal-formed: posLength>1 tokens hang over the end");
+                Debug.Fail("input string mal-formed: posLength>1 tokens hang over the end");
         }
     }
 

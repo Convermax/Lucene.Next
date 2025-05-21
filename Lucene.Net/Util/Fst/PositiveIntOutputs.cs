@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,9 +38,9 @@ public sealed class PositiveIntOutputs : Outputs<long>
     public override long Common(long output1, long output2)
     {
         if (!(Valid(output1)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output1)");
         if (!(Valid(output2)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output2)");
         if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
         {
             return NO_OUTPUT;
@@ -47,9 +48,9 @@ public sealed class PositiveIntOutputs : Outputs<long>
         else
         {
             if (!(output1 > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("output1>0");
             if (!(output2 > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("output2>0");
             return Math.Min(output1, output2);
         }
     }
@@ -57,11 +58,11 @@ public sealed class PositiveIntOutputs : Outputs<long>
     public override long Subtract(long output, long inc)
     {
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         if (!(Valid(inc)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(inc)");
         if (!(output >= inc))
-            throw new InvalidOperationException();
+            Debug.Fail("output>=inc");
         if (inc == NO_OUTPUT)
         {
             return output;
@@ -79,9 +80,9 @@ public sealed class PositiveIntOutputs : Outputs<long>
     public override long Add(long prefix, long output)
     {
         if (!(Valid(prefix)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(prefix)");
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         if (prefix == NO_OUTPUT)
         {
             return output;
@@ -99,7 +100,7 @@ public sealed class PositiveIntOutputs : Outputs<long>
     public override void Write(long output, Org.Apache.Lucene.Store.DataOutput @out)
     {
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         @out.WriteVLong(output);
     }
 
@@ -119,9 +120,9 @@ public sealed class PositiveIntOutputs : Outputs<long>
     private bool Valid(long o)
     {
         if (!(o != null))
-            throw new InvalidOperationException();
+            Debug.Fail("o!=null");
         if (!(o == NO_OUTPUT || o > 0))
-            throw new InvalidOperationException("o=" + o);
+            Debug.Fail("o=" + o);
         return true;
     }
 

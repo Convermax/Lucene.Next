@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -210,7 +211,7 @@ public sealed class SynonymQuery : Query
         internal SynonymWeight(Query query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             if (!(scoreMode.NeedsScores()))
-                throw new InvalidOperationException();
+                Debug.Fail("scoreMode.NeedsScores()");
             this.scoreMode = scoreMode;
             CollectionStatistics collectionStats = searcher.CollectionStatistics(this.pclass.field);
             long docFreq = 0;
@@ -274,7 +275,7 @@ public sealed class SynonymQuery : Query
                     else
                     {
                         if (!(scorer is TermScorer))
-                            throw new InvalidOperationException();
+                            Debug.Fail("scorerisTermScorer");
                         freq = ((TermScorer)(scorer)).Freq();
                     }
 
@@ -447,7 +448,7 @@ public sealed class SynonymQuery : Query
     internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
     {
         if (!(impactsEnums.Length == boosts.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("impactsEnums.length==boosts.length");
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
 
@@ -532,7 +533,7 @@ public sealed class SynonymQuery : Query
             }
 
             if (!(toMerge.Count > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("toMerge.Count>0");
             if (toMerge.Count == 1)
             {
                 // common if one synonym is common and the other one is rare
@@ -567,7 +568,7 @@ public sealed class SynonymQuery : Query
                 {
                     Org.Apache.Lucene.Index.Impact prevImpact = mergedImpacts[mergedImpacts.Count - 1];
                     if (!(Long.CompareUnsigned(prevImpact.norm, norm) < 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("Long.CompareUnsigned(prevImpact.norm,norm)<0");
                     if (freqUpperBound > prevImpact.freq)
                     {
                         mergedImpacts.Add(new Org.Apache.Lucene.Index.Impact(freqUpperBound, norm));
@@ -750,7 +751,7 @@ public sealed class SynonymQuery : Query
         public override float Score()
         {
             if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
             return docScorer.Score(@in.DocID(), Freq());
         }
 

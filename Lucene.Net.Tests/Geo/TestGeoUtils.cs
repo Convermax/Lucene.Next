@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -268,9 +269,9 @@ public class TestGeoUtils : LuceneTestCase
                 int maxLonCol = maxLonMinCol + random.NextInt(4 - maxLonMinCol);
                 double lonMax = RandomInRange(random, Math.Max(lonBounds[maxLonCol], lonMin), lonBounds[maxLonCol + 1]);
                 if (!(latMax >= latMin))
-                    throw new InvalidOperationException();
+                    Debug.Fail("latMax>=latMin");
                 if (!(lonMax >= lonMin))
-                    throw new InvalidOperationException();
+                    Debug.Fail("lonMax>=lonMin");
                 if (IsDisjoint(centerLat, centerLon, radius, axisLat, latMin, latMax, lonMin, lonMax))
                 {
                     // intersects says false: test a ton of points

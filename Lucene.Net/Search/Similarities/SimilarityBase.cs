@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -77,9 +78,9 @@ public abstract class SimilarityBase : Similarity
     {
         // TODO: validate this for real, somewhere else
         if (!(termStats.TotalTermFreq() <= collectionStats.SumTotalTermFreq()))
-            throw new InvalidOperationException();
+            Debug.Fail("termStats.TotalTermFreq()<=collectionStats.SumTotalTermFreq()");
         if (!(termStats.DocFreq() <= collectionStats.SumDocFreq()))
-            throw new InvalidOperationException();
+            Debug.Fail("termStats.DocFreq()<=collectionStats.SumDocFreq()");
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
         stats.SetNumberOfDocuments(collectionStats.DocCount());
         stats.SetNumberOfFieldTokens(collectionStats.SumTotalTermFreq());

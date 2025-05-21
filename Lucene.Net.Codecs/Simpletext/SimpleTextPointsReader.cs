@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -90,23 +91,23 @@ internal class SimpleTextPointsReader : PointsReader
         int count = ParseInt(INDEX_COUNT);
         ReadLine(dataIn);
         if (!(StartsWith(MIN_VALUE)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(MIN_VALUE)");
         BytesRef minValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MIN_VALUE));
         if (!(minValue.length == numIndexDims * bytesPerDim))
-            throw new InvalidOperationException();
+            Debug.Fail("minValue.length==numIndexDims*bytesPerDim");
         ReadLine(dataIn);
         if (!(StartsWith(MAX_VALUE)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(MAX_VALUE)");
         BytesRef maxValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MAX_VALUE));
         if (!(maxValue.length == numIndexDims * bytesPerDim))
-            throw new InvalidOperationException();
+            Debug.Fail("maxValue.length==numIndexDims*bytesPerDim");
         ReadLine(dataIn);
         if (!(StartsWith(POINT_COUNT)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(POINT_COUNT)");
         long pointCount = ParseLong(POINT_COUNT);
         ReadLine(dataIn);
         if (!(StartsWith(DOC_COUNT)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(DOC_COUNT)");
         int docCount = ParseInt(DOC_COUNT);
         long[] leafBlockFPs = new long[count];
         for (int i = 0; i < count; i++)
@@ -141,10 +142,10 @@ internal class SimpleTextPointsReader : PointsReader
 
             ReadLine(dataIn);
             if (!(StartsWith(SPLIT_VALUE)))
-                throw new InvalidOperationException();
+                Debug.Fail("StartsWith(SPLIT_VALUE)");
             BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(SPLIT_VALUE));
             if (!(br.length == bytesPerDim))
-                throw new InvalidOperationException();
+                Debug.Fail("br.length==bytesPerDim");
             Array.Copy(br.bytes, br.offset, splitPackedValues, address, bytesPerDim);
         }
 
@@ -164,14 +165,14 @@ internal class SimpleTextPointsReader : PointsReader
     private int ParseInt(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(prefix)");
         return int.Parse(StripPrefix(prefix));
     }
 
     private long ParseLong(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(prefix)");
         return long.Parse(StripPrefix(prefix));
     }
 

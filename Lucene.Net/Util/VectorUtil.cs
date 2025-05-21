@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public sealed class VectorUtil
 
         float r = IMPL.DotProduct(a, b);
         if (!(Float.IsFinite(r)))
-            throw new InvalidOperationException();
+            Debug.Fail("Float.IsFinite(r)");
         return r;
     }
 
@@ -58,7 +59,7 @@ public sealed class VectorUtil
 
         float r = IMPL.Cosine(a, b);
         if (!(Float.IsFinite(r)))
-            throw new InvalidOperationException();
+            Debug.Fail("Float.IsFinite(r)");
         return r;
     }
 
@@ -88,7 +89,7 @@ public sealed class VectorUtil
 
         float r = IMPL.SquareDistance(a, b);
         if (!(Float.IsFinite(r)))
-            throw new InvalidOperationException();
+            Debug.Fail("Float.IsFinite(r)");
         return r;
     }
 

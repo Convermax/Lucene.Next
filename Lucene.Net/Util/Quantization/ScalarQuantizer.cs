@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -45,9 +46,9 @@ public class ScalarQuantizer
         }
 
         if (!(maxQuantile >= minQuantile))
-            throw new InvalidOperationException();
+            Debug.Fail("maxQuantile>=minQuantile");
         if (!(bits > 0 && bits <= 8))
-            throw new InvalidOperationException();
+            Debug.Fail("bits>0&&bits<=8");
         this.minQuantile = minQuantile;
         this.maxQuantile = maxQuantile;
         this.bits = bits;
@@ -66,9 +67,9 @@ public class ScalarQuantizer
     public virtual float Quantize(float[] src, byte[] dest, VectorSimilarityFunction similarityFunction)
     {
         if (!(src.Length == dest.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("src.length==dest.length");
         if (!(similarityFunction != VectorSimilarityFunction.COSINE || VectorUtil.IsUnitVector(src)))
-            throw new InvalidOperationException();
+            Debug.Fail("similarityFunction!=VectorSimilarityFunction.COSINE||VectorUtil.IsUnitVector(src)");
         float correction = 0;
         for (int i = 0; i < src.Length; i++)
         {
@@ -86,7 +87,7 @@ public class ScalarQuantizer
     private float QuantizeFloat(float v, byte[] dest, int destIndex)
     {
         if (!(dest == null || destIndex < dest.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("dest==null||destIndex<dest.length");
         // minQuantile)
         float dx = v - minQuantile;
         float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
@@ -136,7 +137,7 @@ public class ScalarQuantizer
     internal virtual void DeQuantize(byte[] src, float[] dest)
     {
         if (!(src.Length == dest.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("src.length==dest.length");
         for (int i = 0; i < src.Length; i++)
         {
             dest[i] = (alpha * src[i]) + minQuantile;
@@ -207,9 +208,9 @@ public class ScalarQuantizer
     internal static ScalarQuantizer FromVectors(FloatVectorValues floatVectorValues, float confidenceInterval, int totalVectorCount, byte bits, int quantizationSampleSize)
     {
         if (!(0.9F <= confidenceInterval && confidenceInterval <= 1F))
-            throw new InvalidOperationException();
+            Debug.Fail("0.9F<=confidenceInterval&&confidenceInterval<=1F");
         if (!(quantizationSampleSize > SCRATCH_SIZE))
-            throw new InvalidOperationException();
+            Debug.Fail("quantizationSampleSize>SCRATCH_SIZE");
         if (totalVectorCount == 0)
         {
             return new ScalarQuantizer(0F, 0F, bits);
@@ -274,7 +275,7 @@ public class ScalarQuantizer
             }
 
             if (!(iterator.DocID() != NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("iterator.DocID()!=NO_MORE_DOCS");
             float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
             Array.Copy(vectorValue, 0, quantileGatheringScratch, idx * vectorValue.Length, vectorValue.Length);
             idx++;
@@ -292,7 +293,7 @@ public class ScalarQuantizer
     public static ScalarQuantizer FromVectorsAutoInterval(FloatVectorValues floatVectorValues, VectorSimilarityFunction function, int totalVectorCount, byte bits)
     {
         if (!(function != VectorSimilarityFunction.COSINE))
-            throw new InvalidOperationException();
+            Debug.Fail("function!=VectorSimilarityFunction.COSINE");
         if (totalVectorCount == 0)
         {
             return new ScalarQuantizer(0F, 0F, bits);
@@ -343,7 +344,7 @@ public class ScalarQuantizer
                 }
 
                 if (!(iterator.DocID() != NO_MORE_DOCS))
-                    throw new InvalidOperationException();
+                    Debug.Fail("iterator.DocID()!=NO_MORE_DOCS");
                 GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, idx);
                 idx++;
                 if (idx == SCRATCH_SIZE)
@@ -384,7 +385,7 @@ public class ScalarQuantizer
     private static void ExtractQuantiles(float[] confidenceIntervals, float[] quantileGatheringScratch, double[] upperSum, double[] lowerSum)
     {
         if (!(confidenceIntervals.Length == upperSum.Length && confidenceIntervals.Length == lowerSum.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("confidenceIntervals.length==upperSum.length&&confidenceIntervals.length==lowerSum.length");
         for (int i = 0; i < confidenceIntervals.Length; i++)
         {
             float[] upperAndLower = GetUpperAndLowerQuantile(quantileGatheringScratch, confidenceIntervals[i]);
@@ -416,7 +417,7 @@ public class ScalarQuantizer
             if (Float.IsNaN(lower) || Float.IsInfinite(lower))
             {
                 if (!(false))
-                    throw new InvalidOperationException("Lower candidate is NaN or infinite");
+                    Debug.Fail("Lower candidate is NaN or infinite");
                 continue;
             }
 
@@ -426,7 +427,7 @@ public class ScalarQuantizer
                 if (Float.IsNaN(upper) || Float.IsInfinite(upper))
                 {
                     if (!(false))
-                        throw new InvalidOperationException("Upper candidate is NaN or infinite");
+                        Debug.Fail("Upper candidate is NaN or infinite");
                     continue;
                 }
 
@@ -457,7 +458,7 @@ public class ScalarQuantizer
                 if (Float.IsNaN(lower) || Float.IsInfinite(lower) || Float.IsNaN(upper) || Float.IsInfinite(upper))
                 {
                     if (!(false))
-                        throw new InvalidOperationException("Lower or upper candidate is NaN or infinite");
+                        Debug.Fail("Lower or upper candidate is NaN or infinite");
                     continue;
                 }
 
@@ -521,7 +522,7 @@ public class ScalarQuantizer
             {
                 scoreDocs[j] = queue.Pop();
                 if (!(scoreDocs[j] != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("scoreDocs[j]!=null");
                 meanAndVar.Add(scoreDocs[j].score);
             }
 
@@ -544,7 +545,7 @@ public class ScalarQuantizer
     internal static float[] GetUpperAndLowerQuantile(float[] arr, float confidenceInterval)
     {
         if (!(arr.Length > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("arr.length>0");
         // If we have 1 or 2 values, we can't calculate the quantiles, simply return the min and max
         if (arr.Length <= 2)
         {

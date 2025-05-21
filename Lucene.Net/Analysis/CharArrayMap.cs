@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -242,7 +243,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     private void Rehash()
     {
         if (!(keys.Length == values.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("keys.length==values.length");
         int newSize = 2 * keys.Length;
         char[][] oldkeys = keys;
         V[] oldvalues = values;
@@ -554,6 +555,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotImplementedException();
         }
+
+        private readonly CharArrayMap pclass;
     }
 
     private sealed class MapEntry : KeyValuePair<object, V>

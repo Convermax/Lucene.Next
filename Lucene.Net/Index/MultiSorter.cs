@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -54,7 +55,7 @@ internal sealed class MultiSorter
                 {
                     NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
                     if (!(parentDocs != null))
-                        throw new InvalidOperationException("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
+                        Debug.Fail("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
                     Org.Apache.Lucene.Util.BitSet parents = BitSet.Of(parentDocs, codecReader.MaxDoc());
                     IndexSorter.ComparableProvider[] providers = comparables[i];
                     IndexSorter.ComparableProvider provider = providers[j];

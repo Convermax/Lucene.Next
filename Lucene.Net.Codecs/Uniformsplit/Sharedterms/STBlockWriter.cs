@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -81,7 +82,7 @@ public class STBlockWriter : BlockWriter
     protected override void UpdateFieldMetadata(long blockStartFP)
     {
         if (!(!fieldsInBlock.IsEmpty()))
-            throw new InvalidOperationException();
+            Debug.Fail("!fieldsInBlock.IsEmpty()");
         foreach (FieldMetadata fieldMetadata in fieldsInBlock)
         {
             if (fieldMetadata.GetFirstBlockStartFP() == -1)

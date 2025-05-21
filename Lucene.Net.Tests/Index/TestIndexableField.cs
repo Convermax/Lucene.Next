@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -299,7 +300,7 @@ public class TestIndexableField : LuceneTestCase
                     else
                     {
                         if (!(stringValue != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("stringValue!=null");
                         AssertEquals(stringValue, f.StringValue());
                     }
                 }
@@ -365,7 +366,7 @@ public class TestIndexableField : LuceneTestCase
         public IndexableField Next()
         {
             if (!(fieldUpto < fieldCount))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldUpto<fieldCount");
             if (fieldUpto == 0)
             {
                 fieldUpto = 1;

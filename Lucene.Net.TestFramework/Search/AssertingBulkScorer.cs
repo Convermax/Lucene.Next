@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -59,9 +60,9 @@ internal sealed class AssertingBulkScorer : BulkScorer
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
         if (!(min >= this.max))
-            throw new InvalidOperationException("Scoring backward: min=" + min + " while previous max was max=" + this.max);
+            Debug.Fail("Scoring backward: min=" + min + " while previous max was max=" + this.max);
         if (!(min <= max))
-            throw new InvalidOperationException("max must be greater than min, got min=" + min + ", and max=" + max);
+            Debug.Fail("max must be greater than min, got min=" + min + ", and max=" + max);
         this.max = max;
         collector = new AssertingLeafCollector(collector, min, max);
         int next = min;
@@ -93,7 +94,7 @@ internal sealed class AssertingBulkScorer : BulkScorer
         if (max >= maxDoc || next >= maxDoc)
         {
             if (!(next == DocIdSetIterator.NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("next==DocIdSetIterator.NO_MORE_DOCS");
             return DocIdSetIterator.NO_MORE_DOCS;
         }
         else

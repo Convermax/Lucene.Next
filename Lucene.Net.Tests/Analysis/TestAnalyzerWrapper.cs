@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,7 +32,7 @@ public class TestAnalyzerWrapper : LuceneTestCase
         using (TokenStream ts = wrapped.TokenStream("", "text"))
         {
             if (!(ts != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ts!=null");
             AssertTrue(sourceCalled.Get());
         }
     }

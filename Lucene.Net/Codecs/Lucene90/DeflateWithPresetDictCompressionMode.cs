@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -94,7 +95,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
-                throw new InvalidOperationException();
+                Debug.Fail("offset+length<=originalLength");
             if (length == 0)
             {
                 bytes.length = 0;
@@ -139,7 +140,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 bytes.offset = offsetInBytesRef;
                 bytes.length = length;
                 if (!(bytes.IsValid()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("bytes.IsValid()");
             }
             finally
             {
@@ -187,7 +188,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 int count = compressor.Deflate(compressed, totalCount, compressed.Length - totalCount);
                 totalCount += count;
                 if (!(totalCount <= compressed.Length))
-                    throw new InvalidOperationException();
+                    Debug.Fail("totalCount<=compressed.length");
                 if (compressor.Finished())
                 {
                     break;

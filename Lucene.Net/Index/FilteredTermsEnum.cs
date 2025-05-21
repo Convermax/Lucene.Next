@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -83,7 +84,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     protected FilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, bool startWithSeek)
     {
         if (!(tenum != null))
-            throw new InvalidOperationException();
+            Debug.Fail("tenum!=null");
         this.tenum = tenum;
         doSeek = startWithSeek;
     }
@@ -212,7 +213,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     public override TermState TermState()
     {
         if (!(tenum != null))
-            throw new InvalidOperationException();
+            Debug.Fail("tenum!=null");
         return tenum.TermState();
     }
 
@@ -228,7 +229,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
                 BytesRef t = NextSeekTerm(actualTerm);
                 // Make sure we always seek forward:
                 if (!(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
-                    throw new InvalidOperationException("curTerm=" + actualTerm + " seekTerm=" + t);
+                    Debug.Fail("curTerm=" + actualTerm + " seekTerm=" + t);
                 if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
                 {
                     // System.out.println("  return null");

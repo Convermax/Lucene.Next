@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -73,7 +74,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         {
             Objects.RequireNonNull(field, "Field must not be null");
             if (!(oldReadersCache != null))
-                throw new InvalidOperationException();
+                Debug.Fail("oldReadersCache!=null");
             this.mapping = oldReadersCache;
             this.field = field;
         }
@@ -85,7 +86,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             {
                 LeafReader wrap = Wrap(reader);
                 if (!(wrap != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("wrap!=null");
                 if (wrap.NumDocs() != 0)
                 {
                     wrapped.Add(wrap);
@@ -144,7 +145,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
         int numDocs = reader.MaxDoc() - numDeletes;
         if (!(AssertDocCounts(numDocs, numSoftDeletes, reader)))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertDocCounts(numDocs,numSoftDeletes,reader)");
         return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)(reader), bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
     }
 
@@ -158,7 +159,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             {
                 int numDocs = segmentInfo.info.MaxDoc() - segmentInfo.GetSoftDelCount() - segmentInfo.GetDelCount();
                 if (!(numDocs == expectedNumDocs))
-                    throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
+                    Debug.Fail("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
             }
         }
 

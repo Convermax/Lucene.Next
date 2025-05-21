@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -87,7 +88,7 @@ public abstract class ReferenceManager<G> : IDisposable
             if (GetRefCount(@ref) == 0 && current == @ref)
             {
                 if (!(@ref != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("@ref!=null");
                 /* if we can't increment the reader but we are
                  still the current reference the RM is in a
                  illegal states since we can't make any progress
@@ -157,7 +158,7 @@ public abstract class ReferenceManager<G> : IDisposable
                 if (newReference != null)
                 {
                     if (!(newReference != reference))
-                        throw new InvalidOperationException("refreshIfNeeded should return null if refresh wasn't needed");
+                        Debug.Fail("refreshIfNeeded should return null if refresh wasn't needed");
                     try
                     {
                         SwapReference(newReference);
@@ -266,7 +267,7 @@ public abstract class ReferenceManager<G> : IDisposable
     public void Release(G reference)
     {
         if (!(reference != null))
-            throw new InvalidOperationException();
+            Debug.Fail("reference!=null");
         DecRef(reference);
     }
 

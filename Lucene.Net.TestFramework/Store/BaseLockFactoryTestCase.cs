@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -154,7 +155,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
                         // stupid compiler
                         if (!(@lock != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("@lock!=null");
                     }
                 }
                 catch (System.IO.IOException ex)

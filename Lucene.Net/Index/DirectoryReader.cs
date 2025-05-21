@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -144,7 +145,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Org.Apache.Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged();
         if (!(newReader != oldReader))
-            throw new InvalidOperationException();
+            Debug.Fail("newReader!=oldReader");
         return newReader;
     }
 
@@ -157,7 +158,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Org.Apache.Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
         if (!(newReader != oldReader))
-            throw new InvalidOperationException();
+            Debug.Fail("newReader!=oldReader");
         return newReader;
     }
 
@@ -221,7 +222,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Org.Apache.Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
         if (!(newReader != oldReader))
-            throw new InvalidOperationException();
+            Debug.Fail("newReader!=oldReader");
         return newReader;
     }
 

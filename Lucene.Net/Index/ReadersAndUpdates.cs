@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -65,21 +66,21 @@ internal sealed class ReadersAndUpdates
     {
         int rc = refCount.IncrementAndGet();
         if (!(rc > 1))
-            throw new InvalidOperationException("seg=" + info);
+            Debug.Fail("seg=" + info);
     }
 
     public void DecRef()
     {
         int rc = refCount.DecrementAndGet();
         if (!(rc >= 0))
-            throw new InvalidOperationException("seg=" + info);
+            Debug.Fail("seg=" + info);
     }
 
     public int RefCount()
     {
         int rc = refCount.Get();
         if (!(rc >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("rc>=0");
         return rc;
     }
 
@@ -124,7 +125,7 @@ internal sealed class ReadersAndUpdates
 
             IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((key) => new List()));
             if (!(AssertNoDupGen(fieldUpdates, update)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertNoDupGen(fieldUpdates,update)");
             ramBytesUsed.AddAndGet(update.RamBytesUsed());
             fieldUpdates.Add(update);
             if (isMerging)
@@ -180,7 +181,7 @@ internal sealed class ReadersAndUpdates
         lock (this)
         {
             if (!(info == sr.GetOriginalSegmentInfo()))
-                throw new InvalidOperationException();
+                Debug.Fail("info==sr.GetOriginalSegmentInfo()");
             sr.DecRef();
         }
     }
@@ -233,7 +234,7 @@ internal sealed class ReadersAndUpdates
             {
                 GetReader(context).DecRef();
                 if (!(reader != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("reader!=null");
             }
 
             // force new liveDocs
@@ -246,7 +247,7 @@ internal sealed class ReadersAndUpdates
             {
                 // liveDocs == null and reader != null. That can only be if there are no deletes
                 if (!(reader.GetLiveDocs() == null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("reader.GetLiveDocs()==null");
                 reader.IncRef();
                 return reader;
             }
@@ -332,7 +333,7 @@ internal sealed class ReadersAndUpdates
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
                 DocValuesType type = updates[0].type;
                 if (!(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY))
-                    throw new InvalidOperationException("unsupported type: " + type);
+                    Debug.Fail("unsupported type: " + type);
                 IList<DocValuesFieldUpdates> updatesToApply = new List();
                 long bytes = 0;
                 foreach (DocValuesFieldUpdates update in updates)
@@ -361,7 +362,7 @@ internal sealed class ReadersAndUpdates
                 Org.Apache.Lucene.Store.IOContext updatesContext = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), bytes));
                 FieldInfo fieldInfo = infos.FieldInfo(field);
                 if (!(fieldInfo != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("fieldInfo!=null");
                 fieldInfo.SetDocValuesGen(nextDocValuesGen);
                 FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { fieldInfo });
                 // separately also track which files were created for this gen
@@ -398,7 +399,7 @@ internal sealed class ReadersAndUpdates
 
                 info.AdvanceDocValuesGen();
                 if (!(!fieldFiles.ContainsKey(fieldInfo.number)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("!fieldFiles.ContainsKey(fieldInfo.number)");
                 fieldFiles.Put(fieldInfo.number, trackingDir.GetCreatedFiles());
             }
         }
@@ -679,14 +680,14 @@ internal sealed class ReadersAndUpdates
                             // the field already exists in this segment
                             FieldInfo fi = byName[update.field];
                             if (!(fi.GetDocValuesType() == update.type))
-                                throw new InvalidOperationException();
+                                Debug.Fail("fi.GetDocValuesType()==update.type");
                         }
                         else
                         {
                             // (which is guaranteed to exist) and remaps its field number locally.
                             FieldInfo fi = fieldNumbers.ConstructFieldInfo(update.field, update.type, maxFieldNumber + 1);
                             if (!(fi != null))
-                                throw new InvalidOperationException();
+                                Debug.Fail("fi!=null");
                             maxFieldNumber++;
                             byName.Put(fi.name, fi);
                         }
@@ -756,14 +757,14 @@ internal sealed class ReadersAndUpdates
 
             long bytes = ramBytesUsed.AddAndGet(-bytesFreed);
             if (!(bytes >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("bytes>=0");
             // writing field updates succeeded
             if (!(fieldInfosFiles != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldInfosFiles!=null");
             info.SetFieldInfosFiles(fieldInfosFiles);
             // were updated now.
             if (!(newDVFiles.IsEmpty() == false))
-                throw new InvalidOperationException();
+                Debug.Fail("newDVFiles.IsEmpty()==false");
             foreach (Entry<int, HashSet<string>> e in info.GetDocValuesUpdatesFiles().EntrySet())
             {
                 if (newDVFiles.ContainsKey(e.GetKey()) == false)
@@ -796,9 +797,9 @@ internal sealed class ReadersAndUpdates
     private SegmentReader CreateNewReaderWithLatestLiveDocs(SegmentReader reader)
     {
         if (!(reader != null))
-            throw new InvalidOperationException();
+            Debug.Fail("reader!=null");
         if (!(Thread.HoldsLock(this)))
-            throw new InvalidOperationException(Thread.CurrentThread().GetName());
+            Debug.Fail(Thread.CurrentThread().GetName());
         SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
         bool success2 = false;
         try
@@ -832,7 +833,7 @@ internal sealed class ReadersAndUpdates
             {
                 isMerging = true;
                 if (!(mergingDVUpdates.IsEmpty()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("mergingDVUpdates.IsEmpty()");
             }
         }
     }
@@ -870,12 +871,12 @@ internal sealed class ReadersAndUpdates
             {
                 // beware of zombies:
                 if (!(pendingDeletes.GetLiveDocs() != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("pendingDeletes.GetLiveDocs()!=null");
                 reader = CreateNewReaderWithLatestLiveDocs(reader);
             }
 
             if (!(pendingDeletes.VerifyDocCounts(reader)))
-                throw new InvalidOperationException();
+                Debug.Fail("pendingDeletes.VerifyDocCounts(reader)");
             MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.GetHardLiveDocs());
             readerConsumer.Accept(mergeReader);
             return mergeReader;

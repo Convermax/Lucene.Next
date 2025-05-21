@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -165,7 +166,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate.Check(before, after);
         }
 
-        public override long Position
+        public override bool CanSeek
         {
             get
             {
@@ -173,9 +174,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override bool CanRead
+        public override long Seek(long offset, System.IO.SeekOrigin origin)
         {
-            get
+            throw new NotImplementedException();
+        }
+
+        public override long Position
+        {
+            set
             {
                 throw new NotImplementedException();
             }
@@ -189,7 +195,25 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override bool CanSeek
+        public override void SetLength(long value)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override long Position
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool CanRead
         {
             get
             {
@@ -203,29 +227,6 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             {
                 throw new NotImplementedException();
             }
-        }
-
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override long Position
-        {
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
         }
     }
 

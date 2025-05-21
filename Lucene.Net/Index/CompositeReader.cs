@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -47,7 +48,7 @@ public abstract class CompositeReader : IndexReader
         buffer.Append('(');
         IList<IndexReader> subReaders = GetSequentialSubReaders();
         if (!(subReaders != null))
-            throw new InvalidOperationException();
+            Debug.Fail("subReaders!=null");
         if (!subReaders.IsEmpty())
         {
             buffer.Append(subReaders[0]);
@@ -78,7 +79,7 @@ public abstract class CompositeReader : IndexReader
         if (readerContext == null)
         {
             if (!(GetSequentialSubReaders() != null))
-                throw new InvalidOperationException();
+                Debug.Fail("GetSequentialSubReaders()!=null");
             readerContext = CompositeReaderContext.Create(this);
         }
 

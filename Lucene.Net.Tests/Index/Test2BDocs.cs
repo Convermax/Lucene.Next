@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -111,6 +112,6 @@ public class Test2BDocs : LuceneTestCase
         long end = System.NanoTime();
         System.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
         if (!(skips > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("skips>0");
     }
 }

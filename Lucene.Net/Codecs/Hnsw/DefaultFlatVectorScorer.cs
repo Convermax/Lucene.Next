@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -45,7 +46,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         if (!(vectorValues is FloatVectorValues))
-            throw new InvalidOperationException();
+            Debug.Fail("vectorValuesisFloatVectorValues");
         if (target.Length != vectorValues.Dimension())
         {
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
@@ -57,7 +58,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         if (!(vectorValues is ByteVectorValues))
-            throw new InvalidOperationException();
+            Debug.Fail("vectorValuesisByteVectorValues");
         if (target.Length != vectorValues.Dimension())
         {
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());

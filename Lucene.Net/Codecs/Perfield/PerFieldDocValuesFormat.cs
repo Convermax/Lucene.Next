@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -205,7 +206,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             {
                 // we've already seen this format, so just grab its suffix
                 if (!(suffixes.ContainsKey(formatName)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("suffixes.ContainsKey(formatName)");
                 suffix = consumer.suffix;
             }
 
@@ -259,7 +260,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             {
                 DocValuesProducer producer = oldToNew[ent.GetValue()];
                 if (!(producer != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("producer!=null");
                 fields.Put(ent.GetKey(), producer);
             }
         }

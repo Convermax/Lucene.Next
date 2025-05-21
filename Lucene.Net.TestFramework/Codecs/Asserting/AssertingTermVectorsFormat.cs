@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -46,7 +47,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             this.@in = @in;
             // do a few simple checks on init
             if (!(ToString() != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ToString()!=null");
         }
 
         public override void Dispose()
@@ -108,9 +109,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void StartDocument(int numVectorFields)
         {
             if (!(fieldCount == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldCount==0");
             if (!(docStatus != Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus!=Status.STARTED");
             @in.StartDocument(numVectorFields);
             docStatus = Status.STARTED;
             fieldCount = numVectorFields;
@@ -120,9 +121,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void FinishDocument()
         {
             if (!(fieldCount == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldCount==0");
             if (!(docStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus==Status.STARTED");
             @in.FinishDocument();
             docStatus = Status.FINISHED;
         }
@@ -130,11 +131,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads)
         {
             if (!(termCount == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("termCount==0");
             if (!(docStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus != Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldStatus!=Status.STARTED");
             @in.StartField(info, numTerms, positions, offsets, payloads);
             fieldStatus = Status.STARTED;
             termCount = numTerms;
@@ -144,9 +145,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void FinishField()
         {
             if (!(termCount == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("termCount==0");
             if (!(fieldStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldStatus==Status.STARTED");
             @in.FinishField();
             fieldStatus = Status.FINISHED;
             --fieldCount;
@@ -155,11 +156,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void StartTerm(BytesRef term, int freq)
         {
             if (!(docStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldStatus==Status.STARTED");
             if (!(termStatus != Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("termStatus!=Status.STARTED");
             @in.StartTerm(term, freq);
             termStatus = Status.STARTED;
             positionCount = hasPositions ? freq : 0;
@@ -168,13 +169,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void FinishTerm()
         {
             if (!(positionCount == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("positionCount==0");
             if (!(docStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldStatus==Status.STARTED");
             if (!(termStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("termStatus==Status.STARTED");
             @in.FinishTerm();
             termStatus = Status.FINISHED;
             --termCount;
@@ -183,11 +184,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
         {
             if (!(docStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldStatus==Status.STARTED");
             if (!(termStatus == Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("termStatus==Status.STARTED");
             @in.AddPosition(position, startOffset, endOffset, payload);
             --positionCount;
         }
@@ -195,13 +196,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void Finish(int numDocs)
         {
             if (!(docCount == numDocs))
-                throw new InvalidOperationException();
+                Debug.Fail("docCount==numDocs");
             if (!(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
-                throw new InvalidOperationException();
+                Debug.Fail("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
             if (!(fieldStatus != Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldStatus!=Status.STARTED");
             if (!(termStatus != Status.STARTED))
-                throw new InvalidOperationException();
+                Debug.Fail("termStatus!=Status.STARTED");
             @in.Finish(numDocs);
         }
 

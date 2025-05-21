@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -57,7 +58,7 @@ public class SorterBenchmark
     public static void Main(string[] args)
     {
         if (!(false))
-            throw new InvalidOperationException("Disable assertions to run the benchmark");
+            Debug.Fail("Disable assertions to run the benchmark");
         Random random = new Random(System.NanoTime());
         long seed = random.NextLong();
         System.@out.Println("SEED: " + seed);

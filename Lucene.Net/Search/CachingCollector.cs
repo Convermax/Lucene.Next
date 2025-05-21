@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -95,7 +96,7 @@ public abstract class CachingCollector : FilterCollector
             }
 
             if (!(docs.Count == contexts.Count))
-                throw new InvalidOperationException();
+                Debug.Fail("docs.Count==contexts.Count");
             for (int i = 0; i < contexts.Count; ++i)
             {
                 LeafReaderContext context = contexts[i];
@@ -132,7 +133,7 @@ public abstract class CachingCollector : FilterCollector
             int[] docs = this.docs[i];
             float[] scores = this.scores[i];
             if (!(docs.Length == scores.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("docs.length==scores.length");
             CachedScorable scorer = new CachedScorable();
             collector.SetScorer(scorer);
             for (int j = 0; j < docs.Length; ++j)

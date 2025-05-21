@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -109,7 +110,7 @@ public sealed class RamUsageTester
             long obSize;
             Type obClazz = ob.GetType();
             if (!(obClazz != null))
-                throw new InvalidOperationException("jvm bug detected (Object.getClass() == null). please report this to your vendor");
+                Debug.Fail("jvm bug detected (Object.getClass() == null). please report this to your vendor");
             if (obClazz.IsArray())
             {
                 obSize = HandleArray(accumulator, stack, ob, obClazz);

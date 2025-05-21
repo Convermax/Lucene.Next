@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -93,7 +94,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         if (hasFreqs)
         {
             if (!(intTermState.totalTermFreq >= intTermState.docFreq))
-                throw new InvalidOperationException();
+                Debug.Fail("intTermState.totalTermFreq>=intTermState.docFreq");
             termStatesOutput.WriteVLong(intTermState.totalTermFreq - intTermState.docFreq);
         }
 
@@ -152,7 +153,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
         if (!(intTermState.totalTermFreq >= intTermState.docFreq))
-            throw new InvalidOperationException();
+            Debug.Fail("intTermState.totalTermFreq>=intTermState.docFreq");
         if (intTermState.docFreq == 1)
         {
             intTermState.singletonDocID = termStatesInput.ReadVInt();

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -118,7 +119,7 @@ internal sealed class StringsToAutomaton
         internal State NewState(int label)
         {
             if (!(Arrays.BinarySearch(labels, label) < 0))
-                throw new InvalidOperationException("State already has transition labeled: " + label);
+                Debug.Fail("State already has transition labeled: " + label);
             labels = ArrayUtil.GrowExact(labels, labels.Length + 1);
             states = ArrayUtil.GrowExact(states, states.Length + 1);
             labels[labels.Length - 1] = label;
@@ -131,7 +132,7 @@ internal sealed class StringsToAutomaton
         internal State LastChild()
         {
             if (!(HasChildren()))
-                throw new InvalidOperationException("No outgoing transitions.");
+                Debug.Fail("No outgoing transitions.");
             return states[states.Length - 1];
         }
 
@@ -148,7 +149,7 @@ internal sealed class StringsToAutomaton
             }
 
             if (!(s == GetState(label)))
-                throw new InvalidOperationException();
+                Debug.Fail("s==GetState(label)");
             return s;
         }
 
@@ -158,7 +159,7 @@ internal sealed class StringsToAutomaton
         internal void ReplaceLastChild(State state)
         {
             if (!(HasChildren()))
-                throw new InvalidOperationException("No outgoing transitions.");
+                Debug.Fail("No outgoing transitions.");
             states[states.Length - 1] = state;
         }
 
@@ -294,7 +295,7 @@ internal sealed class StringsToAutomaton
         }
 
         if (!(stateRegistry != null))
-            throw new InvalidOperationException("Automaton already built.");
+            Debug.Fail("Automaton already built.");
         if (previous != null && previous.Get().CompareTo(current) > 0)
         {
             throw new ArgumentException("Input must be in sorted UTF-8 order: " + previous.Get() + " >= " + current);

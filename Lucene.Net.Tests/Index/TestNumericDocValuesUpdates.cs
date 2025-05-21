@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -615,7 +616,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         // test relies on separate instances of the "same thing"
         if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
-            throw new InvalidOperationException();
+            Debug.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
@@ -886,7 +887,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 cmp = Integer.Compare(id, other.id);
                 if (!(cmp != 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("cmp!=0");
             }
 
             return cmp;

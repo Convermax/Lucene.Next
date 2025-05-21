@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -35,7 +36,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     protected TokenStream() : base(DEFAULT_TOKEN_ATTRIBUTE_FACTORY)
     {
         if (!(AssertFinal()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertFinal()");
     }
 
     /// <summary>
@@ -44,7 +45,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     protected TokenStream(AttributeSource input) : base(input)
     {
         if (!(AssertFinal()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertFinal()");
     }
 
     /// <summary>
@@ -53,7 +54,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     protected TokenStream(AttributeFactory factory) : base(factory)
     {
         if (!(AssertFinal()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertFinal()");
     }
 
     private bool AssertFinal()
@@ -64,7 +65,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
             if (!clazz.DesiredAssertionStatus())
                 return true;
             if (!(clazz.IsAnonymousClass() || (clazz.GetModifiers() & (Modifier.FINAL | Modifier.PRIVATE)) != 0 || Modifier.IsFinal(clazz.GetMethod("incrementToken").GetModifiers())))
-                throw new InvalidOperationException("TokenStream implementation classes or at least their incrementToken() implementation must be final");
+                Debug.Fail("TokenStream implementation classes or at least their incrementToken() implementation must be final");
             return true;
         }
         catch (NoSuchMethodException nsme)

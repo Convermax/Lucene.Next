@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -305,7 +306,7 @@ public class TestStressIndexing2 : LuceneTestCase
         if (r1.NumDocs() != r2.NumDocs())
         {
             if (!(false))
-                throw new InvalidOperationException("r1.numDocs()=" + r1.NumDocs() + " vs r2.numDocs()=" + r2.NumDocs());
+                Debug.Fail("r1.numDocs()=" + r1.NumDocs() + " vs r2.numDocs()=" + r2.NumDocs());
         }
 
         bool hasDeletes = !(r1.MaxDoc() == r2.MaxDoc() && r1.NumDocs() == r1.MaxDoc());
@@ -628,7 +629,7 @@ public class TestStressIndexing2 : LuceneTestCase
             if (f1.BinaryValue() != null)
             {
                 if (!((f2.BinaryValue() != null)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("(f2.BinaryValue()!=null)");
             }
             else
             {

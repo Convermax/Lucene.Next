@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -57,7 +58,7 @@ public class PrefixQuery : AutomatonQuery
         automaton.AddTransition(lastState, lastState, 0, 255);
         automaton.FinishState();
         if (!(automaton.IsDeterministic()))
-            throw new InvalidOperationException();
+            Debug.Fail("automaton.IsDeterministic()");
         return automaton;
     }
 

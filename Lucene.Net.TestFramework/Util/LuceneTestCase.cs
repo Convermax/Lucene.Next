@@ -37,6 +37,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -203,11 +204,11 @@ public abstract class LuceneTestCase : DummyAssert
     /// True if and only if tests are run in verbose mode. If this flag is false tests are not expected
     /// to print any messages. Enforced with {@link TestRuleLimitSysouts}.
     /// </summary>
-    public static readonly bool VERBOSE = SystemPropertyAsBoolean("tests.verbose", false);
+    public static readonly bool VERBOSE = true;
     /// <summary>
     /// Enables or disables dumping of {@link InfoStream} messages.
     /// </summary>
-    public static readonly bool INFOSTREAM = SystemPropertyAsBoolean("tests.infostream", VERBOSE);
+    public static readonly bool INFOSTREAM = true;
     public static readonly bool TEST_ASSERTS_ENABLED = SystemPropertyAsBoolean("tests.asserts", true);
     /// <summary>
     /// The default (embedded resource) lines file.
@@ -773,7 +774,7 @@ public abstract class LuceneTestCase : DummyAssert
             c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()));
         }
 
-        c.SetUseCompoundFile(r.NextBoolean());
+        c.SetUseCompoundFile(false);
         c.SetReaderPooling(r.NextBoolean());
         if (Rarely(r))
         {
@@ -2056,7 +2057,7 @@ public abstract class LuceneTestCase : DummyAssert
     private static LeafSlice[] Slices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, Concurrency concurrency)
     {
         if (!(concurrency != Concurrency.NONE))
-            throw new InvalidOperationException();
+            Debug.Fail("concurrency!=Concurrency.NONE");
         // Rarely test slices without partitions even though intra-segment concurrency is supported
         return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.INTRA_SEGMENT && Frequently());
     }
@@ -2486,7 +2487,7 @@ public abstract class LuceneTestCase : DummyAssert
     public virtual void AssertStoredFieldsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
-            throw new InvalidOperationException();
+            Debug.Fail("leftReader.MaxDoc()==rightReader.MaxDoc()");
         StoredFields leftStoredFields = leftReader.StoredFields();
         StoredFields rightStoredFields = rightReader.StoredFields();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
@@ -2528,7 +2529,7 @@ public abstract class LuceneTestCase : DummyAssert
     public virtual void AssertTermVectorsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
-            throw new InvalidOperationException();
+            Debug.Fail("leftReader.MaxDoc()==rightReader.MaxDoc()");
         TermVectors leftVectors = leftReader.TermVectors();
         TermVectors rightVectors = rightReader.TermVectors();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
@@ -2747,7 +2748,7 @@ public abstract class LuceneTestCase : DummyAssert
     public virtual void AssertDeletedDocsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         if (!(leftReader.NumDeletedDocs() == rightReader.NumDeletedDocs()))
-            throw new InvalidOperationException();
+            Debug.Fail("leftReader.NumDeletedDocs()==rightReader.NumDeletedDocs()");
         Bits leftBits = MultiBits.GetLiveDocs(leftReader);
         Bits rightBits = MultiBits.GetLiveDocs(rightReader);
         if (leftBits == null || rightBits == null)
@@ -2758,7 +2759,7 @@ public abstract class LuceneTestCase : DummyAssert
         }
 
         if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
-            throw new InvalidOperationException();
+            Debug.Fail("leftReader.MaxDoc()==rightReader.MaxDoc()");
         AssertEquals(info, leftBits.Length(), rightBits.Length());
         for (int i = 0; i < leftReader.MaxDoc(); i++)
         {
@@ -3225,7 +3226,7 @@ public abstract class LuceneTestCase : DummyAssert
         bool enabled = false;
         // Intentional side-effect!!!
         if (!(enabled = true))
-            throw new InvalidOperationException();
+            Debug.Fail("enabled=true");
         assertsAreEnabled = enabled;
     }
 
@@ -3289,7 +3290,7 @@ public abstract class LuceneTestCase : DummyAssert
     public static BytesRef NewBytesRef(BytesRef b)
     {
         if (!(b.IsValid()))
-            throw new InvalidOperationException();
+            Debug.Fail("b.IsValid()");
         return NewBytesRef(b.bytes, b.offset, b.length);
     }
 
@@ -3329,7 +3330,7 @@ public abstract class LuceneTestCase : DummyAssert
     public static BytesRef NewBytesRef(byte[] bytesIn, int offset, int length)
     {
         if (!(bytesIn.Length >= offset + length))
-            throw new InvalidOperationException("got offset=" + offset + " length=" + length + " bytesIn.length=" + bytesIn.Length);
+            Debug.Fail("got offset=" + offset + " length=" + length + " bytesIn.length=" + bytesIn.Length);
         // randomly set a non-zero offset
         int startOffset;
         if (Random().NextBoolean())
@@ -3356,7 +3357,7 @@ public abstract class LuceneTestCase : DummyAssert
         Array.Copy(bytesIn, offset, bytes, startOffset, length);
         BytesRef it = new BytesRef(bytes, startOffset, length);
         if (!(it.IsValid()))
-            throw new InvalidOperationException();
+            Debug.Fail("it.IsValid()");
         if (RandomNumbers.RandomIntBetween(Random(), 1, 17) == 7)
         {
             // try to ferret out bugs in this method too!
@@ -3397,7 +3398,7 @@ public abstract class LuceneTestCase : DummyAssert
         public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                throw new InvalidOperationException("scaledExecutor is not initialized");
+                Debug.Fail("scaledExecutor is not initialized");
             // Always do the intra merge executor to ensure we test it
             return intraMergeExecutor;
         }

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -96,7 +97,7 @@ public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlock
 
         bytesUsed.AddAndGet(-(end - stop) * ((long)(blockSize) * sizeof(int)));
         if (!(bytesUsed.Get() >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("bytesUsed.Get()>=0");
     }
 
     /// <summary>
@@ -131,7 +132,7 @@ public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlock
     public int FreeBlocks(int num)
     {
         if (!(num >= 0))
-            throw new InvalidOperationException("free blocks must be >= 0 but was: " + num);
+            Debug.Fail("free blocks must be >= 0 but was: " + num);
         int stop;
         int count;
         if (num > freeBlocks)
@@ -152,7 +153,7 @@ public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlock
 
         bytesUsed.AddAndGet(-count * (long)(blockSize) * sizeof(int));
         if (!(bytesUsed.Get() >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("bytesUsed.Get()>=0");
         return count;
     }
 }

@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -55,7 +56,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
             }
 
             if (!(remaining > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("remaining>0");
             remaining -= 1;
             return current;
         }

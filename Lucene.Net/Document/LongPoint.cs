@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -64,7 +65,7 @@ public sealed class LongPoint : Org.Apache.Lucene.Document.Field
 
         BytesRef bytes = (BytesRef)(fieldsData);
         if (!(bytes.length == sizeof(long) ))
-            throw new InvalidOperationException();
+            Debug.Fail("bytes.length==sizeof(long) ");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -249,7 +250,7 @@ public sealed class LongPoint : Org.Apache.Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(long) ))
-                throw new InvalidOperationException();
+                Debug.Fail("value.length==sizeof(long) ");
             return Convert.ToString(DecodeDimension(value, 0));
         }
     }

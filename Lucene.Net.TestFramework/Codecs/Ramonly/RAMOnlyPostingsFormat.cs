@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -323,9 +324,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public virtual void FinishTerm(BytesRef text, TermStats stats)
         {
             if (!(stats.DocFreq() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("stats.DocFreq()>0");
             if (!(stats.DocFreq() == current.docs.Count))
-                throw new InvalidOperationException();
+                Debug.Fail("stats.DocFreq()==current.docs.Count");
             current.totalTermFreq = stats.TotalTermFreq();
             field.termToDocs.Put(current.term, current);
         }
@@ -358,9 +359,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public virtual void AddPosition(int position, BytesRef payload, int startOffset, int endOffset)
         {
             if (!(startOffset == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("startOffset==-1");
             if (!(endOffset == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("endOffset==-1");
             current.positions[posUpto] = position;
             if (payload != null && payload.length > 0)
             {
@@ -379,7 +380,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public virtual void FinishDoc()
         {
             if (!(posUpto == current.positions.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("posUpto==current.positions.length");
         }
     }
 
@@ -521,7 +522,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public override int NextPosition()
         {
             if (!(posUpto < current.positions.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("posUpto<current.positions.length");
             return current.positions[posUpto++];
         }
 

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -75,7 +76,7 @@ public class SimpleMergedSegmentWarmer : Org.Apache.Lucene.Index.IndexWriter.Ind
                     default:
                         // unknown dv type
                         if (!(false))
-                            throw new InvalidOperationException();
+                            Debug.Fail("false");
                         break;
                 }
 

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -129,7 +130,7 @@ public sealed class MultiLeafKnnCollector : KnnCollector
                     }
 
                     if (!(updatesQueue.Count() == 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("updatesQueue.Count==0");
                     cachedGlobalMinSim = globalSimilarityQueue.Offer(updatesScratch, len);
                     globalSimUpdated = true;
                 }

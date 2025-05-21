@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -120,7 +121,7 @@ public sealed class MaxScoreCache
     private float GetMaxScoreForLevel(int level)
     {
         if (!(level >= 0))
-            throw new InvalidOperationException("level must not be a negative integer; got " + level);
+            Debug.Fail("level must not be a negative integer; got " + level);
         Impacts impacts = impactsSource.GetImpacts();
         EnsureCacheSize(level + 1);
         int levelUpTo = impacts.GetDocIdUpTo(level);

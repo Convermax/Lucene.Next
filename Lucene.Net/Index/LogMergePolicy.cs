@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -157,7 +158,7 @@ public abstract class LogMergePolicy : MergePolicy
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
             if (!(AssertDelCount(delCount, info)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertDelCount(delCount,info)");
             return (info.info.MaxDoc() - (long)(delCount));
         }
         else
@@ -327,7 +328,7 @@ public abstract class LogMergePolicy : MergePolicy
     public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (!(maxNumSegments > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("maxNumSegments>0");
         if (Verbose(mergeContext))
         {
             Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + segmentsToMerge, mergeContext);
@@ -415,13 +416,13 @@ public abstract class LogMergePolicy : MergePolicy
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
         int firstSegmentWithDeletions = -1;
         if (!(mergeContext != null))
-            throw new InvalidOperationException();
+            Debug.Fail("mergeContext!=null");
         for (int i = 0; i < numSegments; i++)
         {
             SegmentCommitInfo info = segmentInfos.Info(i);
             int delCount = mergeContext.NumDeletesToMerge(info);
             if (!(AssertDelCount(delCount, info)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertDelCount(delCount,info)");
             if (delCount > 0)
             {
                 if (Verbose(mergeContext))
@@ -634,7 +635,7 @@ public abstract class LogMergePolicy : MergePolicy
                     {
                         mergeInfos.Add(levels[i].info);
                         if (!(infos.Contains(levels[i].info)))
-                            throw new InvalidOperationException();
+                            Debug.Fail("infos.Contains(levels[i].info)");
                     }
 
                     if (Verbose(mergeContext))

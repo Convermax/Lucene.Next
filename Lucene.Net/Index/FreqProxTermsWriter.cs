@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -44,7 +45,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 if (postings != null)
                 {
                     if (!(docId < PostingsEnum.NO_MORE_DOCS))
-                        throw new InvalidOperationException();
+                        Debug.Fail("docId<PostingsEnum.NO_MORE_DOCS");
                     int doc;
                     while ((doc = postings.NextDoc()) < docId)
                     {
@@ -76,7 +77,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             {
                 perField.SortTerms();
                 if (!(perField.indexOptions != IndexOptions.NONE))
-                    throw new InvalidOperationException();
+                    Debug.Fail("perField.indexOptions!=IndexOptions.NONE");
                 allFields.Add(perField);
             }
         }
@@ -84,7 +85,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         if (!state.fieldInfos.HasPostings())
         {
             if (!(allFields.IsEmpty()))
-                throw new InvalidOperationException();
+                Debug.Fail("allFields.IsEmpty()");
             return;
         }
 

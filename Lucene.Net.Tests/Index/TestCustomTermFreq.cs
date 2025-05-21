@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -43,7 +44,7 @@ public class TestCustomTermFreq : LuceneTestCase
             this.terms = terms;
             this.termFreqs = termFreqs;
             if (!(terms.Length == termFreqs.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("terms.length==termFreqs.length");
         }
 
         public override bool IncrementToken()

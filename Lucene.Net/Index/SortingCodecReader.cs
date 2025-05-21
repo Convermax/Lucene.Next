@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -264,7 +265,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         public override int Index()
         {
             if (!(docBits[doc]))
-                throw new InvalidOperationException();
+                Debug.Fail("docBits[doc]");
             return docToOrd[doc];
         }
 
@@ -396,7 +397,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
 
         if (!(Sorter.IsConsistent(docMap)))
-            throw new InvalidOperationException();
+            Debug.Fail("Sorter.IsConsistent(docMap)");
         return new SortingCodecReader(reader, docMap, newMetaData);
     }
 
@@ -827,14 +828,14 @@ public sealed class SortingCodecReader : FilterCodecReader
             if ((field.Equals(cachedField) && cacheIsNorms == norms) == false)
             {
                 if (!(AssertCreatedOnlyOnce(field, norms)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("AssertCreatedOnlyOnce(field,norms)");
                 cachedObject = supplier.Get();
                 cachedField = field;
                 cacheIsNorms = norms;
             }
 
             if (!(cachedObject != null))
-                throw new InvalidOperationException();
+                Debug.Fail("cachedObject!=null");
             return (T)(cachedObject);
         }
     }
@@ -844,13 +845,13 @@ public sealed class SortingCodecReader : FilterCodecReader
     private bool AssertCreatedOnlyOnce(string field, bool norms)
     {
         if (!(Thread.HoldsLock(this)))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(this)");
         // this is mainly there to make sure we change anything in the way we merge we realize it early
         int timesCached = cacheStats.Compute(field + "N:" + norms, ((s, i) => i == null ? 1 : i + 1));
         if (timesCached > 1)
         {
             if (!(norms == false))
-                throw new InvalidOperationException("[" + field + "] norms must not be cached twice");
+                Debug.Fail("[" + field + "] norms must not be cached twice");
             bool isSortField = false;
             // In the event that we accidentally cache twice, its better not to throw an NPE
             if (metaData.Sort() != null)
@@ -866,9 +867,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             }
 
             if (!(timesCached == 2))
-                throw new InvalidOperationException("[" + field + "] must not be cached more than twice but was cached: " + timesCached + " times isSortField: " + isSortField);
+                Debug.Fail("[" + field + "] must not be cached more than twice but was cached: " + timesCached + " times isSortField: " + isSortField);
             if (!(isSortField))
-                throw new InvalidOperationException("only sort fields should be cached twice but [" + field + "] is not a sort field");
+                Debug.Fail("only sort fields should be cached twice but [" + field + "] is not a sort field");
         }
 
         return true;

@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -142,7 +143,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
                 if (paging)
                 {
                     if (!(searcher.GetIndexReader().NumDocs() > 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("searcher.GetIndexReader().NumDocs()>0");
                     TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
                     after = (FieldDoc)(td.scoreDocs[td.scoreDocs.Length - 1]);
                 }

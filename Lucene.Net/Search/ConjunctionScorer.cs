@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,7 +32,7 @@ internal class ConjunctionScorer : Scorer
     internal ConjunctionScorer(Collection<Scorer> required, Collection<Scorer> scorers)
     {
         if (!(required.ContainsAll(scorers)))
-            throw new InvalidOperationException();
+            Debug.Fail("required.ContainsAll(scorers)");
         this.disi = ConjunctionUtils.IntersectScorers(required);
         this.scorers = scorers.ToArray(new Scorer[scorers.Count]);
         this.required = required;

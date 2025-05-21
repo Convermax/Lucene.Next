@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -106,7 +107,7 @@ public sealed class OfflinePointReader : PointReader
             catch (System.IO.EndOfStreamException eofe)
             {
                 if (!(countLeft == -1))
-                    throw new InvalidOperationException();
+                    Debug.Fail("countLeft==-1");
                 return false;
             }
         }

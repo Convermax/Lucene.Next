@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -294,7 +295,7 @@ public class CompiledAutomaton : Accountable
         }
 
         if (!(maxIndex != -1))
-            throw new InvalidOperationException();
+            Debug.Fail("maxIndex!=-1");
         automaton.GetTransition(state, maxIndex, transition);
         // Append floorLabel
         int floorLabel;
@@ -322,7 +323,7 @@ public class CompiledAutomaton : Accountable
             {
                 // System.out.println("state=" + state + " 0 trans");
                 if (!(runAutomaton.IsAccept(state)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("runAutomaton.IsAccept(state)");
                 term.SetLength(idx);
                 // if (DEBUG) System.out.println("  return " + term.utf8ToString());
                 return term.Get();
@@ -442,7 +443,7 @@ public class CompiledAutomaton : Accountable
                     if (numTransitions == 0)
                     {
                         if (!(runAutomaton.IsAccept(state)))
-                            throw new InvalidOperationException();
+                            Debug.Fail("runAutomaton.IsAccept(state)");
                         output.SetLength(idx);
                         // if (DEBUG) System.out.println("  return " + output.utf8ToString());
                         return output.Get();
@@ -502,7 +503,7 @@ public class CompiledAutomaton : Accountable
     {
         // they can be both null but not both non-null
         if (!(nfaRunAutomaton == null || runAutomaton == null))
-            throw new InvalidOperationException();
+            Debug.Fail("nfaRunAutomaton==null||runAutomaton==null");
         if (nfaRunAutomaton == null)
         {
             return runAutomaton;
@@ -519,7 +520,7 @@ public class CompiledAutomaton : Accountable
     {
         // they can be both null but not both non-null
         if (!(nfaRunAutomaton == null || automaton == null))
-            throw new InvalidOperationException();
+            Debug.Fail("nfaRunAutomaton==null||automaton==null");
         if (nfaRunAutomaton == null)
         {
             return automaton;

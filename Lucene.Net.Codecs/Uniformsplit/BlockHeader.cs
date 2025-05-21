@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -137,7 +138,7 @@ public class BlockHeader : Accountable
         public virtual void Write(Org.Apache.Lucene.Store.DataOutput output, BlockHeader blockHeader)
         {
             if (!(blockHeader.linesCount > 0))
-                throw new InvalidOperationException("Block header is not initialized");
+                Debug.Fail("Block header is not initialized");
             output.WriteVInt(blockHeader.linesCount);
             output.WriteVLong(blockHeader.baseDocsFP);
             output.WriteVLong(blockHeader.basePositionsFP);

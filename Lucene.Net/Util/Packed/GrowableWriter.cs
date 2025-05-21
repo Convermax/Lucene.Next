@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -71,7 +72,7 @@ public class GrowableWriter : PackedInts.Mutable
 
         int bitsRequired = PackedInts.UnsignedBitsRequired(value);
         if (!(bitsRequired > current.GetBitsPerValue()))
-            throw new InvalidOperationException();
+            Debug.Fail("bitsRequired>current.GetBitsPerValue()");
         int valueCount = Size();
         PackedInts.Mutable next = PackedInts.GetMutable(valueCount, bitsRequired, acceptableOverheadRatio);
         PackedInts.Copy(current, 0, next, 0, valueCount, PackedInts.DEFAULT_BUFFER_SIZE);

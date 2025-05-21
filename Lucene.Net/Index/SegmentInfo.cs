@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -89,7 +90,7 @@ public sealed class SegmentInfo
     public SegmentInfo(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Util.Version version, Org.Apache.Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, Dictionary<string, string> diagnostics, byte[] id, Dictionary<string, string> attributes, Sort indexSort)
     {
         if (!(!(dir is TrackingDirectoryWrapper)))
-            throw new InvalidOperationException();
+            Debug.Fail("!(dirisTrackingDirectoryWrapper)");
         this.dir = Objects.RequireNonNull(dir);
         this.version = Objects.RequireNonNull(version);
         this.minVersion = minVersion;
@@ -149,7 +150,7 @@ public sealed class SegmentInfo
     public void SetCodec(Codec codec)
     {
         if (!(this.codec == null))
-            throw new InvalidOperationException();
+            Debug.Fail("this.codec==null");
         if (codec == null)
         {
             throw new ArgumentException("codec must be non-null");

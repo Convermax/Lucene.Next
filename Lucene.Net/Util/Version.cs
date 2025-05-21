@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -260,7 +261,7 @@ public sealed class Version
 
         encodedValue = major << 18 | minor << 10 | bugfix << 2 | prerelease;
         if (!(EncodedIsValid()))
-            throw new InvalidOperationException();
+            Debug.Fail("EncodedIsValid()");
     }
 
     /// <summary>
@@ -290,13 +291,13 @@ public sealed class Version
     private bool EncodedIsValid()
     {
         if (!(major == ((encodedValue >>> 18) & 0xFF)))
-            throw new InvalidOperationException();
+            Debug.Fail("major==((encodedValue>>>18)&0xFF)");
         if (!(minor == ((encodedValue >>> 10) & 0xFF)))
-            throw new InvalidOperationException();
+            Debug.Fail("minor==((encodedValue>>>10)&0xFF)");
         if (!(bugfix == ((encodedValue >>> 2) & 0xFF)))
-            throw new InvalidOperationException();
+            Debug.Fail("bugfix==((encodedValue>>>2)&0xFF)");
         if (!(prerelease == (encodedValue & 0x03)))
-            throw new InvalidOperationException();
+            Debug.Fail("prerelease==(encodedValue&0x03)");
         return true;
     }
 

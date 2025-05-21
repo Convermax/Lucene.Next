@@ -27,6 +27,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -453,7 +454,7 @@ public class TestKnnGraph : LuceneTestCase
                 if (vectorValues == null)
                 {
                     if (!(graphValues == null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("graphValues==null");
                     continue;
                 }
 
@@ -569,7 +570,7 @@ public class TestKnnGraph : LuceneTestCase
             if (ints != null)
             {
                 if (!((ints.Length <= maxConn)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("(ints.length<=maxConn)");
                 foreach (int k in ints)
                 {
                     AssertNotNull(graph[k]);

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -34,7 +35,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
     protected override void Flush()
     {
         if (!(off > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("off>0");
         long min = long.MaxValue, max = long.MinValue;
         for (int i = 0; i < off; ++i)
         {

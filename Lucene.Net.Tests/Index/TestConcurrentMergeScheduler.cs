@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -142,7 +143,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                throw new InvalidOperationException("intraMergeExecutor is not initialized");
+                Debug.Fail("intraMergeExecutor is not initialized");
             return intraMergeExecutor;
         }
     }
@@ -284,7 +285,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                throw new InvalidOperationException("scaledExecutor is not initialized");
+                Debug.Fail("scaledExecutor is not initialized");
             return intraMergeExecutor;
         }
     }

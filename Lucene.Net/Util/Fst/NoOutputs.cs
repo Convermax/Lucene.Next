@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -50,36 +51,36 @@ public sealed class NoOutputs : Outputs<object>
     public override object Common(object output1, object output2)
     {
         if (!(output1 == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("output1==NO_OUTPUT");
         if (!(output2 == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("output2==NO_OUTPUT");
         return NO_OUTPUT;
     }
 
     public override object Subtract(object output, object inc)
     {
         if (!(output == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("output==NO_OUTPUT");
         if (!(inc == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("inc==NO_OUTPUT");
         return NO_OUTPUT;
     }
 
     public override object Add(object prefix, object output)
     {
         if (!(prefix == NO_OUTPUT))
-            throw new InvalidOperationException("got " + prefix);
+            Debug.Fail("got " + prefix);
         if (!(output == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("output==NO_OUTPUT");
         return NO_OUTPUT;
     }
 
     public override object Merge(object first, object second)
     {
         if (!(first == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("first==NO_OUTPUT");
         if (!(second == NO_OUTPUT))
-            throw new InvalidOperationException();
+            Debug.Fail("second==NO_OUTPUT");
         return NO_OUTPUT;
     }
 

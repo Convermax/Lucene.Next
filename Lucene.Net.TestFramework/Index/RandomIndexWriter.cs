@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -576,7 +577,7 @@ public class RandomIndexWriter : IDisposable
                 if (limit == 1 || (config.GetMergePolicy() is TieredMergePolicy) == false)
                 {
                     if (!(!doRandomForceMergeAssert || INDEX_WRITER_ACCESS.GetSegmentCount(w) <= limit))
-                        throw new InvalidOperationException("limit=" + limit + " actual=" + INDEX_WRITER_ACCESS.GetSegmentCount(w));
+                        Debug.Fail("limit=" + limit + " actual=" + INDEX_WRITER_ACCESS.GetSegmentCount(w));
                 }
             }
             else

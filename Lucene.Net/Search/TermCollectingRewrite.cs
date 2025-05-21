@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -54,7 +55,7 @@ internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
 
             Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
             if (!(termsEnum != null))
-                throw new InvalidOperationException();
+                Debug.Fail("termsEnum!=null");
             if (termsEnum == TermsEnum.EMPTY)
                 continue;
             collector.SetReaderContext(topReaderContext, context);

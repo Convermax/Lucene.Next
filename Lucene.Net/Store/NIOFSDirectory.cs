@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -151,7 +152,7 @@ public class NIOFSDirectory : FSDirectory
                     int toRead = Math.Min(CHUNK_SIZE, readLength);
                     b.Limit(b.Position() + toRead);
                     if (!(b.Remaining() == toRead))
-                        throw new InvalidOperationException();
+                        Debug.Fail("b.Remaining()==toRead");
                     int i = channel.Read(b, pos);
                     if (i < 0)
                     {
@@ -160,13 +161,13 @@ public class NIOFSDirectory : FSDirectory
                     }
 
                     if (!(i > 0))
-                        throw new InvalidOperationException("FileChannel.read with non zero-length bb.remaining() must always read at least " + "one byte (FileChannel is in blocking mode, see spec of ReadableByteChannel)");
+                        Debug.Fail("FileChannel.read with non zero-length bb.remaining() must always read at least " + "one byte (FileChannel is in blocking mode, see spec of ReadableByteChannel)");
                     pos += i;
                     readLength -= i;
                 }
 
                 if (!(readLength == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("readLength==0");
             }
             catch (System.IO.IOException ioe)
             {

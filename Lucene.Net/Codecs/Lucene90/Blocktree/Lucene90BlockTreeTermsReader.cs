@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -134,7 +135,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                         if (numTerms == 1)
                         {
                             if (!(maxTerm.Equals(minTerm)))
-                                throw new InvalidOperationException();
+                                Debug.Fail("maxTerm.Equals(minTerm)");
                             // save heap for edge case of a single term only so min == max
                             maxTerm = minTerm;
                         }
@@ -250,7 +251,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
         return fieldInfo == null ? null : fieldMap[fieldInfo.number];
     }

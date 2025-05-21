@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -47,7 +48,7 @@ internal abstract class DocValuesUpdate
     protected DocValuesUpdate(DocValuesType type, Term term, string field, int docIDUpTo, bool hasValue)
     {
         if (!(docIDUpTo >= 0))
-            throw new InvalidOperationException(docIDUpTo + " must be >= 0");
+            Debug.Fail(docIDUpTo + " must be >= 0");
         this.type = type;
         this.term = term;
         this.field = field;
@@ -121,14 +122,14 @@ internal abstract class DocValuesUpdate
         internal BytesRef GetValue()
         {
             if (!(hasValue))
-                throw new InvalidOperationException("getValue should only be called if this update has a value");
+                Debug.Fail("getValue should only be called if this update has a value");
             return value;
         }
 
         internal override void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
         {
             if (!(hasValue))
-                throw new InvalidOperationException();
+                Debug.Fail("hasValue");
             @out.WriteVInt(value.length);
             @out.WriteBytes(value.bytes, value.offset, value.length);
         }
@@ -188,7 +189,7 @@ internal abstract class DocValuesUpdate
         internal override void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
         {
             if (!(hasValue))
-                throw new InvalidOperationException();
+                Debug.Fail("hasValue");
             @out.WriteZLong(value);
         }
 
@@ -200,7 +201,7 @@ internal abstract class DocValuesUpdate
         internal long GetValue()
         {
             if (!(hasValue))
-                throw new InvalidOperationException("getValue should only be called if this update has a value");
+                Debug.Fail("getValue should only be called if this update has a value");
             return value;
         }
     }

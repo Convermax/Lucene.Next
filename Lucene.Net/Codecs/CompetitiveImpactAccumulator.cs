@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -54,7 +55,7 @@ public sealed class CompetitiveImpactAccumulator
         DummyArrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
         if (!(AssertConsistent()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -74,7 +75,7 @@ public sealed class CompetitiveImpactAccumulator
         }
 
         if (!(AssertConsistent()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -95,7 +96,7 @@ public sealed class CompetitiveImpactAccumulator
         }
 
         if (!(AssertConsistent()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -109,7 +110,7 @@ public sealed class CompetitiveImpactAccumulator
         otherFreqNormPairs.Clear();
         otherFreqNormPairs.AddAll(acc.otherFreqNormPairs);
         if (!(AssertConsistent()))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -192,11 +193,11 @@ public sealed class CompetitiveImpactAccumulator
         foreach (Org.Apache.Lucene.Index.Impact impact in otherFreqNormPairs)
         {
             if (!(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
-                throw new InvalidOperationException();
+                Debug.Fail("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");
             if (!(previousFreq < impact.freq))
-                throw new InvalidOperationException();
+                Debug.Fail("previousFreq<impact.freq");
             if (!(Long.CompareUnsigned(previousNorm, impact.norm) < 0))
-                throw new InvalidOperationException();
+                Debug.Fail("Long.CompareUnsigned(previousNorm,impact.norm)<0");
             previousFreq = impact.freq;
             previousNorm = impact.norm;
         }

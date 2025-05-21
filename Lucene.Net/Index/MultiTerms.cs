@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public sealed class MultiTerms : Terms
         this.subs = subs;
         this.subSlices = subSlices;
         if (!(subs.Length > 0))
-            throw new InvalidOperationException("inefficient: don't use MultiTerms over one sub");
+            Debug.Fail("inefficient: don't use MultiTerms over one sub");
         bool _hasFreqs = true;
         bool _hasOffsets = true;
         bool _hasPositions = true;
@@ -113,9 +114,9 @@ public sealed class MultiTerms : Terms
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term, int flags)
     {
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         if (!(term != null))
-            throw new InvalidOperationException();
+            Debug.Fail("term!=null");
         Terms terms = GetTerms(r, field);
         if (terms != null)
         {
@@ -231,7 +232,7 @@ public sealed class MultiTerms : Terms
         {
             long v = terms.GetSumTotalTermFreq();
             if (!(v != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("v!=-1");
             sum += v;
         }
 
@@ -245,7 +246,7 @@ public sealed class MultiTerms : Terms
         {
             long v = terms.GetSumDocFreq();
             if (!(v != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("v!=-1");
             sum += v;
         }
 
@@ -259,7 +260,7 @@ public sealed class MultiTerms : Terms
         {
             int v = terms.GetDocCount();
             if (!(v != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("v!=-1");
             sum += v;
         }
 

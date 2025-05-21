@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -88,7 +89,7 @@ public abstract class QueryRescorer : Rescorer
                 {
                     // Query did not match this doc:
                     if (!(actualDoc > targetDoc))
-                        throw new InvalidOperationException();
+                        Debug.Fail("actualDoc>targetDoc");
                     hit.score = Combine(hit.score, false, 0F);
                 }
             }

@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -286,9 +287,9 @@ public abstract class StringHelper
         if (bits.Length > ID_LENGTH)
         {
             if (!(bits.Length == ID_LENGTH + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("bits.length==ID_LENGTH+1");
             if (!(bits[0] == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("bits[0]==0");
             return ArrayUtil.CopyOfSubArray(bits, 1, bits.Length);
         }
         else

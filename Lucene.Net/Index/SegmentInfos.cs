@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -594,7 +595,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 @out.WriteByte((byte)(1));
                 if (!(sciId.Length == StringHelper.ID_LENGTH))
-                    throw new InvalidOperationException("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
+                    Debug.Fail("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
                 @out.WriteBytes(sciId, 0, sciId.Length);
             }
             else
@@ -629,7 +630,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             foreach (SegmentCommitInfo info in this)
             {
                 if (!(info.info.GetCodec() != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("info.info.GetCodec()!=null");
                 // dont directly access segments, use add method!!!
                 sis.Add(info.Clone());
             }
@@ -1018,7 +1019,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
         // we should never hit this, checks should happen elsewhere...
         if (!(count <= IndexWriter.GetActualMaxDocs()))
-            throw new InvalidOperationException();
+            Debug.Fail("count<=IndexWriter.GetActualMaxDocs()");
         return Math.ToIntExact(count);
     }
 
@@ -1057,7 +1058,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         for (int segIdx = 0, cnt = segments.Count; segIdx < cnt; segIdx++)
         {
             if (!(segIdx >= newSegIdx))
-                throw new InvalidOperationException();
+                Debug.Fail("segIdx>=newSegIdx");
             SegmentCommitInfo info = segments[segIdx];
             if (mergedAway.Contains(info))
             {
@@ -1090,7 +1091,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         foreach (SegmentCommitInfo info in this)
         {
             if (!(info.info.GetCodec() != null))
-                throw new InvalidOperationException();
+                Debug.Fail("info.info.GetCodec()!=null");
             list.Add(info.Clone());
         }
 

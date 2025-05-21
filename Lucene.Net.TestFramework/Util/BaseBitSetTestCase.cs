@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -33,7 +34,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     internal static java.util.BitSet RandomSet(int numBits, int numBitsSet)
     {
         if (!(numBitsSet <= numBits))
-            throw new InvalidOperationException();
+            Debug.Fail("numBitsSet<=numBits");
         java.util.BitSet set = new java.util.BitSet(numBits);
         if (numBitsSet == numBits)
         {

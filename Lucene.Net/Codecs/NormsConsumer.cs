@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -71,7 +72,7 @@ public abstract class NormsConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -154,7 +155,7 @@ public abstract class NormsConsumer : IDisposable
 
             IList<NumericDocValuesSub> subs = new List();
             if (!(mergeState.docMaps.length == mergeState.docValuesProducers.length))
-                throw new InvalidOperationException();
+                Debug.Fail("mergeState.docMaps.length==mergeState.docValuesProducers.length");
             for (int i = 0; i < mergeState.docValuesProducers.length; i++)
             {
                 NumericDocValues norms = null;

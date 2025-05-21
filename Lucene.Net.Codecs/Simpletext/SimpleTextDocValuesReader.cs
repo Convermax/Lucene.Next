@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,41 +61,41 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
 
             if (!(StartsWith(FIELD)))
-                throw new InvalidOperationException(scratch.Get().Utf8ToString());
+                Debug.Fail(scratch.Get().Utf8ToString());
             string fieldName = StripPrefix(FIELD);
             OneField field = new OneField();
             fields.Put(fieldName, field);
             ReadLine();
             if (!(StartsWith(TYPE)))
-                throw new InvalidOperationException(scratch.Get().Utf8ToString());
+                Debug.Fail(scratch.Get().Utf8ToString());
             DocValuesType dvType = DocValuesType.ValueOf(StripPrefix(TYPE));
             if (!(dvType != DocValuesType.NONE))
-                throw new InvalidOperationException();
+                Debug.Fail("dvType!=DocValuesType.NONE");
             if (dvType == DocValuesType.NUMERIC || dvType == DocValuesType.SORTED_NUMERIC)
             {
                 ReadLine();
                 if (!(StartsWith(MINVALUE)))
-                    throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
+                    Debug.Fail("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
                 field.minValue = long.Parse(StripPrefix(MINVALUE));
                 ReadLine();
                 if (!(StartsWith(MAXVALUE)))
-                    throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
+                    Debug.Fail("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
                 field.maxValue = long.Parse(StripPrefix(MAXVALUE));
             }
 
             ReadLine();
             if (!(StartsWith(DOCCOUNT)))
-                throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
+                Debug.Fail("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
             field.docCount = int.Parse(StripPrefix(DOCCOUNT));
             if (dvType == DocValuesType.NUMERIC)
             {
                 ReadLine();
                 if (!(StartsWith(ORIGIN)))
-                    throw new InvalidOperationException("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
+                    Debug.Fail("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
                 field.origin = long.Parse(StripPrefix(ORIGIN));
                 ReadLine();
                 if (!(StartsWith(PATTERN)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(PATTERN)");
                 field.pattern = StripPrefix(PATTERN);
                 field.dataStartFilePointer = data.GetFilePointer();
                 data.Seek(data.GetFilePointer() + (1 + field.pattern.Length() + 2) * (long)(maxDoc));
@@ -103,11 +104,11 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             {
                 ReadLine();
                 if (!(StartsWith(MAXLENGTH)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(MAXLENGTH)");
                 field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
                 ReadLine();
                 if (!(StartsWith(PATTERN)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(PATTERN)");
                 field.pattern = StripPrefix(PATTERN);
                 field.dataStartFilePointer = data.GetFilePointer();
                 data.Seek(data.GetFilePointer() + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(maxDoc));
@@ -116,19 +117,19 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             {
                 ReadLine();
                 if (!(StartsWith(NUMVALUES)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(NUMVALUES)");
                 field.numValues = long.Parse(StripPrefix(NUMVALUES));
                 ReadLine();
                 if (!(StartsWith(MAXLENGTH)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(MAXLENGTH)");
                 field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
                 ReadLine();
                 if (!(StartsWith(PATTERN)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(PATTERN)");
                 field.pattern = StripPrefix(PATTERN);
                 ReadLine();
                 if (!(StartsWith(ORDPATTERN)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StartsWith(ORDPATTERN)");
                 field.ordPattern = StripPrefix(ORDPATTERN);
                 field.dataStartFilePointer = data.GetFilePointer();
                 data.Seek(data.GetFilePointer() + (9 + field.pattern.Length() + field.maxLength) * field.numValues + (1 + field.ordPattern.Length()) * (long)(maxDoc));
@@ -141,7 +142,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         // field has DVs:
         if (!(!fields.IsEmpty()))
-            throw new InvalidOperationException();
+            Debug.Fail("!fields.IsEmpty()");
     }
 
     public override NumericDocValues GetNumeric(FieldInfo fieldInfo)
@@ -203,10 +204,10 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     {
         OneField field = fields[fieldInfo.name];
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         // valid:
         if (!(field != null))
-            throw new InvalidOperationException("field=" + fieldInfo.name + " fields=" + fields);
+            Debug.Fail("field=" + fieldInfo.name + " fields=" + fields);
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
@@ -340,7 +341,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             OneField field = fields[fieldInfo.name];
             // valid:
             if (!(field != null))
-                throw new InvalidOperationException();
+                Debug.Fail("field!=null");
             IndexInput @in = data.Clone();
             BytesRefBuilder scratch = new BytesRefBuilder();
             DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
@@ -366,7 +367,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(docID));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),LENGTH)");
                 int len;
                 try
                 {
@@ -477,7 +478,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(i));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),LENGTH)");
                 int len;
                 try
                 {
@@ -510,7 +511,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(target));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),LENGTH)");
             int len;
             try
             {
@@ -549,7 +550,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         OneField field = fields[fieldInfo.name];
         // valid:
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
@@ -633,7 +634,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             @in.Seek(field.dataStartFilePointer + ord * (long)((9 + field.pattern.Length() + field.maxLength)));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
-                throw new InvalidOperationException("got " + this.pclass.scratch.Get().Utf8ToString() + " in=" + @in);
+                Debug.Fail("got " + this.pclass.scratch.Get().Utf8ToString() + " in=" + @in);
             int len;
             try
             {
@@ -762,7 +763,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         OneField field = fields[fieldInfo.name];
         // valid:
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
@@ -844,7 +845,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             @in.Seek(field.dataStartFilePointer + ord * (9 + field.pattern.Length() + field.maxLength));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
-                throw new InvalidOperationException("got " + this.pclass.scratch.Get().Utf8ToString() + " in=" + @in);
+                Debug.Fail("got " + this.pclass.scratch.Get().Utf8ToString() + " in=" + @in);
             int len;
             try
             {
@@ -944,7 +945,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         OneField field = fields[fieldInfo.name];
         // valid:
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         return new AnonymousDocValuesSkipper(this, numeric, field);
     }
 

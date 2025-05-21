@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,7 +61,7 @@ internal sealed class IndexingChain : Accountable
         IntBlockPool.Allocator intBlockAllocator = new IntBlockAllocator(bytesUsed);
         this.indexWriterConfig = indexWriterConfig;
         if (!(segmentInfo.GetIndexSort() == indexWriterConfig.GetIndexSort()))
-            throw new InvalidOperationException();
+            Debug.Fail("segmentInfo.GetIndexSort()==indexWriterConfig.GetIndexSort()");
         this.fieldInfos = fieldInfos;
         this.infoStream = indexWriterConfig.GetInfoStream();
         this.abortingExceptionConsumer = abortingExceptionConsumer;
@@ -83,7 +84,7 @@ internal sealed class IndexingChain : Accountable
     private void OnAbortingException(Exception th)
     {
         if (!(th != null))
-            throw new InvalidOperationException();
+            Debug.Fail("th!=null");
         this.hasHitAbortingException = true;
         abortingExceptionConsumer.Accept(th);
     }
@@ -463,18 +464,18 @@ internal sealed class IndexingChain : Accountable
             {
                 NormsFormat normsFormat = state.segmentInfo.GetCodec().NormsFormat();
                 if (!(normsFormat != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("normsFormat!=null");
                 normsConsumer = normsFormat.NormsConsumer(state);
                 foreach (FieldInfo fi in state.fieldInfos)
                 {
                     PerField perField = GetPerField(fi.name);
                     if (!(perField != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("perField!=null");
                     // changed for this field since the first time we added it.
                     if (fi.OmitsNorms() == false && fi.GetIndexOptions() != IndexOptions.NONE)
                     {
                         if (!(perField.norms != null))
-                            throw new InvalidOperationException("field=" + fi.name);
+                            Debug.Fail("field=" + fi.name);
                         perField.norms.Finish(state.segmentInfo.MaxDoc());
                         perField.norms.Flush(state, sortMap, normsConsumer);
                     }
@@ -517,7 +518,7 @@ internal sealed class IndexingChain : Accountable
     {
         int newHashSize = (fieldHash.Length * 2);
         if (!(newHashSize > fieldHash.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("newHashSize>fieldHash.length");
         PerField[] newHashArray = new PerField[newHashSize];
         // Rehash
         int newHashMask = newHashSize - 1;
@@ -1102,7 +1103,7 @@ internal sealed class IndexingChain : Accountable
         internal void SetFieldInfo(FieldInfo fieldInfo)
         {
             if (!(this.fieldInfo == null))
-                throw new InvalidOperationException();
+                Debug.Fail("this.fieldInfo==null");
             this.fieldInfo = fieldInfo;
         }
 
@@ -1113,7 +1114,7 @@ internal sealed class IndexingChain : Accountable
             if (fieldInfo.OmitsNorms() == false)
             {
                 if (!(norms == null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("norms==null");
                 // segment
                 norms = new NormValuesWriter(fieldInfo, this.pclass.bytesUsed);
             }
@@ -1161,7 +1162,7 @@ internal sealed class IndexingChain : Accountable
         public void Invert(int docID, IndexableField field, bool first)
         {
             if (!(field.FieldType().IndexOptions().CompareTo(IndexOptions.DOCS) >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("field.FieldType().IndexOptions().CompareTo(IndexOptions.DOCS)>=0");
             if (first)
             {
                 // First time we're seeing this field (indexed) in this document

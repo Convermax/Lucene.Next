@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -57,7 +58,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                     }
 
                     if (!(fieldEntries.ContainsKey(fieldName) == false))
-                        throw new InvalidOperationException();
+                        Debug.Fail("fieldEntries.ContainsKey(fieldName)==false");
                     fieldEntries.Put(fieldName, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
                     fieldNumber = ReadInt(@in, FIELD_NUMBER);
                 }
@@ -344,7 +345,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
             if (!(floatStrings.Length == value.Length))
-                throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
+                Debug.Fail(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
                 value[i] = Float.ParseFloat(floatStrings[i]);
@@ -463,7 +464,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
             if (!(floatStrings.Length == value.Length))
-                throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
+                Debug.Fail(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
                 value[i] = (byte)(Float.ParseFloat(floatStrings[i]));
@@ -502,14 +503,14 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     private int ParseInt(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(prefix)");
         return int.Parse(StripPrefix(prefix));
     }
 
     private long ParseLong(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
-            throw new InvalidOperationException();
+            Debug.Fail("StartsWith(prefix)");
         return long.Parse(StripPrefix(prefix));
     }
 

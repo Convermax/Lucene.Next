@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -67,7 +68,7 @@ public sealed class DocValues
         public override BytesRef BinaryValue()
         {
             if (!(false))
-                throw new InvalidOperationException();
+                Debug.Fail("false");
             return null;
         }
     }
@@ -112,7 +113,7 @@ public sealed class DocValues
         public override long LongValue()
         {
             if (!(false))
-                throw new InvalidOperationException();
+                Debug.Fail("false");
             return 0;
         }
     }
@@ -158,7 +159,7 @@ public sealed class DocValues
         public override int OrdValue()
         {
             if (!(false))
-                throw new InvalidOperationException();
+                Debug.Fail("false");
             return -1;
         }
 

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -117,7 +118,7 @@ public abstract class MultiLevelSkipListWriter
     public virtual void BufferSkip(int df)
     {
         if (!(df % skipInterval == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("df%skipInterval==0");
         int numLevels = 1;
         // catch that case
         if (df % windowLength == 0)

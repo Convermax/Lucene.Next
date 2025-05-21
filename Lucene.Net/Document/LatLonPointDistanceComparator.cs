@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -101,7 +102,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
         if (valuesDocID != currentDocs.DocID())
         {
             if (!(valuesDocID < currentDocs.DocID()))
-                throw new InvalidOperationException(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
+                Debug.Fail(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
             valuesDocID = currentDocs.DocID();
             int count = currentDocs.DocValueCount();
             if (count > currentValues.Length)

@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -171,7 +172,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             default:
                 // random repetition
                 if (!(sumDocFreq - 1 + lowerBound <= upperBound))
-                    throw new InvalidOperationException();
+                    Debug.Fail("sumDocFreq-1+lowerBound<=upperBound");
                 sumTotalTermFreq = TestUtil.NextLong(random, sumDocFreq - 1 + lowerBound, upperBound);
                 break;
         }

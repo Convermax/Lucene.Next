@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -65,7 +66,7 @@ public class InputStreamDataInput : Org.Apache.Lucene.Store.DataInput, IDisposab
 
         long skipped = @is.Skip(numBytes);
         if (!(skipped <= numBytes))
-            throw new InvalidOperationException();
+            Debug.Fail("skipped<=numBytes");
         if (skipped < numBytes)
         {
             throw new System.IO.EndOfStreamException();

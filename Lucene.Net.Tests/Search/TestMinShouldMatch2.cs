@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -385,9 +386,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
             foreach (BooleanClause clause in bq.Clauses())
             {
                 if (!(!clause.IsProhibited()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("!clause.IsProhibited()");
                 if (!(!clause.IsRequired()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("!clause.IsRequired()");
                 Term term = ((TermQuery)(clause.Query())).GetTerm();
                 long ord = dv.LookupTerm(term.Bytes());
                 if (ord >= 0)
@@ -395,7 +396,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     bool success = ords.Add(ord);
                     // no dups
                     if (!(success))
-                        throw new InvalidOperationException();
+                        Debug.Fail("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
                     Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer w = weight.similarity.Scorer(1F, searcher.CollectionStatistics("field"), searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
                     sims[(int)(ord)] = new LeafSimScorer(w, reader, "field", true);
@@ -406,7 +407,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         public override float Score()
         {
             if (!(score != 0))
-                throw new InvalidOperationException(currentMatched);
+                Debug.Fail(currentMatched);
             return (float)(score);
         }
 
@@ -430,7 +431,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             public override int NextDoc()
             {
                 if (!(this.pclass.currentDoc != NO_MORE_DOCS))
-                    throw new InvalidOperationException();
+                    Debug.Fail("currentDoc!=NO_MORE_DOCS");
                 for (this.pclass.currentDoc = this.pclass.currentDoc + 1; this.pclass.currentDoc < this.pclass.maxDoc; this.pclass.currentDoc++)
                 {
                     this.pclass.currentMatched = 0;

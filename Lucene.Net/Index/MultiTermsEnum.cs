@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -83,7 +84,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     public Org.Apache.Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
         if (!(termsEnumsIndex.Length <= top.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("termsEnumsIndex.length<=top.length");
         numSubs = 0;
         numTop = 0;
         queue.Clear();
@@ -91,7 +92,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             TermsEnumIndex termsEnumIndex = termsEnumsIndex[i];
             if (!(termsEnumIndex != null))
-                throw new InvalidOperationException();
+                Debug.Fail("termsEnumIndex!=null");
             BytesRef term = termsEnumIndex.Next();
             if (term != null)
             {
@@ -165,7 +166,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 top[numTop++] = currentSubs[i];
                 current = currentSubs[i].Term();
                 if (!(term.Equals(currentSubs[i].Term())))
-                    throw new InvalidOperationException();
+                    Debug.Fail("term.Equals(currentSubs[i].Term())");
             }
         }
 
@@ -230,13 +231,13 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 if (status == SeekStatus.NOT_FOUND)
                 {
                     if (!(currentSubs[i].Term() != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("currentSubs[i].Term()!=null");
                     queue.Add(currentSubs[i]);
                 }
                 else
                 {
                     if (!(status == SeekStatus.END))
-                        throw new InvalidOperationException();
+                        Debug.Fail("status==SeekStatus.END");
                 }
             }
         }
@@ -272,7 +273,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     {
         // top term
         if (!(numTop == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numTop==0");
         numTop = queue.FillTop(top);
         current = top[0].Term();
     }
@@ -303,7 +304,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // they are already on.
             Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
             if (!(status == SeekStatus.FOUND))
-                throw new InvalidOperationException();
+                Debug.Fail("status==SeekStatus.FOUND");
             lastSeekExact = false;
         }
 
@@ -342,7 +343,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             long v = top[i].termsEnum.TotalTermFreq();
             if (!(v != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("v!=-1");
             sum += v;
         }
 
@@ -373,10 +374,10 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             TermsEnumWithSlice entry = top[i];
             if (!(entry.subIndex < docsEnum.subPostingsEnums.Length))
-                throw new InvalidOperationException(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
+                Debug.Fail(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
             PostingsEnum subPostingsEnum = entry.termsEnum.Postings(docsEnum.subPostingsEnums[entry.subIndex], flags);
             if (!(subPostingsEnum != null))
-                throw new InvalidOperationException();
+                Debug.Fail("subPostingsEnum!=null");
             docsEnum.subPostingsEnums[entry.subIndex] = subPostingsEnum;
             subDocs[upto].postingsEnum = subPostingsEnum;
             subDocs[upto].slice = entry.subSlice;
@@ -399,7 +400,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             this.subSlice = subSlice;
             if (!(subSlice.length() >= 0))
-                throw new InvalidOperationException("length=" + subSlice.length());
+                Debug.Fail("length=" + subSlice.length());
         }
 
         public override string ToString()

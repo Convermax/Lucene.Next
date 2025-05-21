@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -290,7 +291,7 @@ public sealed class MinimizationOperations
         internal StateListNode Add(int q)
         {
             if (!(this != EMPTY))
-                throw new InvalidOperationException();
+                Debug.Fail("this!=EMPTY");
             return new StateListNode(q, this);
         }
     }

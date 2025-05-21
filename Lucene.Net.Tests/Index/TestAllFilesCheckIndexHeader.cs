@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -92,7 +93,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
             long victimLength = dir.FileLength(victim);
             int wrongBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
             if (!(victimLength > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("victimLength>0");
             if (VERBOSE)
             {
                 System.@out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);

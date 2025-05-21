@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -48,7 +49,7 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
         }
 
         if (!(frequencies.Frequency(sentinel) == maxSize))
-            throw new InvalidOperationException();
+            Debug.Fail("frequencies.Frequency(sentinel)==maxSize");
     }
 
     public long RamBytesUsed()
@@ -66,7 +67,7 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
         int removed = buffer[position];
         bool removedFromBag = frequencies.Remove(removed);
         if (!(removedFromBag))
-            throw new InvalidOperationException();
+            Debug.Fail("removedFromBag");
         // add the new value
         buffer[position] = i;
         frequencies.Add(i);
@@ -109,7 +110,7 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
             // round up to the next power of two
             capacity = Integer.HighestOneBit(capacity - 1) << 1;
             if (!(capacity > maxSize))
-                throw new InvalidOperationException();
+                Debug.Fail("capacity>maxSize");
             keys = new int[capacity];
             freqs = new int[capacity];
             mask = capacity - 1;

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,14 +42,14 @@ internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     public override void WriteByte(byte b)
     {
         if (!(frozen == false))
-            throw new InvalidOperationException();
+            Debug.Fail("frozen==false");
         dataOutput.WriteByte(b);
     }
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {
         if (!(frozen == false))
-            throw new InvalidOperationException();
+            Debug.Fail("frozen==false");
         dataOutput.WriteBytes(b, offset, length);
     }
 
@@ -64,14 +65,14 @@ internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         this.byteBuffers = dataOutput.ToWriteableBufferList();
         // would ensure that it is accessible.
         if (!(byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())))
-            throw new InvalidOperationException();
+            Debug.Fail("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");
     }
 
     public FST.BytesReader GetReverseBytesReader()
     {
         // freeze() must be called first
         if (!(byteBuffers != null))
-            throw new InvalidOperationException();
+            Debug.Fail("byteBuffers!=null");
         if (byteBuffers.Count == 1)
         {
             // use a faster implementation for single-block case
@@ -126,7 +127,7 @@ internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, 
 
             nextRead = (int)((pos & this.pclass.blockMask));
             if (!(GetPosition() == pos))
-                throw new InvalidOperationException("pos=" + pos + " getPos()=" + GetPosition());
+                Debug.Fail("pos=" + pos + " getPos()=" + GetPosition());
         }
 
         private readonly ReadWriteDataOutput pclass;

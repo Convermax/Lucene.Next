@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -139,7 +140,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             int dotProduct = VectorUtil.DotProduct(storedVector, targetBytes);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
@@ -172,7 +173,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             int dotProduct = VectorUtil.Int4DotProductPacked(targetBytes, compressedVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
@@ -201,7 +202,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             int dotProduct = VectorUtil.Int4DotProduct(storedVector, targetBytes);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }

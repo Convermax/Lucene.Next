@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,14 +61,14 @@ public class ByteArrayDataOutput : Org.Apache.Lucene.Store.DataOutput
     public override void WriteByte(byte b)
     {
         if (!(pos < limit))
-            throw new InvalidOperationException();
+            Debug.Fail("pos<limit");
         bytes[pos++] = b;
     }
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {
         if (!(pos + length <= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("pos+length<=limit");
         Array.Copy(b, offset, bytes, pos, length);
         pos += length;
     }
@@ -75,7 +76,7 @@ public class ByteArrayDataOutput : Org.Apache.Lucene.Store.DataOutput
     public override void WriteShort(short i)
     {
         if (!(pos + sizeof(short) <= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("pos+sizeof(short)<=limit");
         BitUtil.VH_LE_SHORT.Set(bytes, pos, i);
         pos += sizeof(short);
     }
@@ -83,7 +84,7 @@ public class ByteArrayDataOutput : Org.Apache.Lucene.Store.DataOutput
     public override void WriteInt(int i)
     {
         if (!(pos + sizeof(int) <= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("pos+sizeof(int)<=limit");
         BitUtil.VH_LE_INT.Set(bytes, pos, i);
         pos += sizeof(int);
     }
@@ -91,7 +92,7 @@ public class ByteArrayDataOutput : Org.Apache.Lucene.Store.DataOutput
     public override void WriteLong(long i)
     {
         if (!(pos + sizeof(long)  <= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("pos+sizeof(long) <=limit");
         BitUtil.VH_LE_LONG.Set(bytes, pos, i);
         pos += sizeof(long) ;
     }

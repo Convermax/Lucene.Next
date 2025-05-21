@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -50,9 +51,9 @@ internal sealed class BufferedUpdatesStream : Accountable
              */
             packet.SetDelGen(nextGen++);
             if (!(packet.Any()))
-                throw new InvalidOperationException();
+                Debug.Fail("packet.Any()");
             if (!(CheckDeleteStats()))
-                throw new InvalidOperationException();
+                Debug.Fail("CheckDeleteStats()");
             updates.Add(packet);
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
@@ -61,7 +62,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             }
 
             if (!(CheckDeleteStats()))
-                throw new InvalidOperationException();
+                Debug.Fail("CheckDeleteStats()");
             return packet.DelGen();
         }
     }
@@ -114,7 +115,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     internal void WaitApplyAll(Org.Apache.Lucene.Index.IndexWriter writer)
     {
         if (!(Thread.HoldsLock(writer) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(writer)==false");
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)
         {
@@ -148,7 +149,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         {
             // practice?
             if (!(packet.applied.GetCount() == 1))
-                throw new InvalidOperationException("packet=" + packet);
+                Debug.Fail("packet=" + packet);
             packet.applied.CountDown();
             updates.Remove(packet);
             bytesUsed.AddAndGet(-packet.bytesUsed);
@@ -293,7 +294,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         }
 
         if (!(bytesUsed2 == bytesUsed.Get()))
-            throw new InvalidOperationException("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
+            Debug.Fail("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
         return true;
     }
 

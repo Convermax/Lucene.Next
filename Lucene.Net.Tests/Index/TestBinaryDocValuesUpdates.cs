@@ -26,6 +26,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,7 +38,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         BytesRef term = bdv.BinaryValue();
         int idx = term.offset;
         if (!(term.length > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("term.length>0");
         byte b = term.bytes[idx++];
         long value = b & 0x7F;
         for (int shift = 7; (b & 0x80) != 0; shift += 7)
@@ -523,7 +524,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         // test relies on separate instances of "same thing"
         if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
-            throw new InvalidOperationException();
+            Debug.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
@@ -718,7 +719,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 cmp = Integer.Compare(id, other.id);
                 if (!(cmp != 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("cmp!=0");
             }
 
             return cmp;

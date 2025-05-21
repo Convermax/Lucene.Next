@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -113,7 +114,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                 // IndexWriter's segmentInfos:
                 SegmentCommitInfo info = infos.Info(i);
                 if (!(info.info.dir == dir))
-                    throw new InvalidOperationException();
+                    Debug.Fail("info.info.dir==dir");
                 SegmentReader reader = readerFunction.Apply(info);
                 if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
                 {
@@ -221,7 +222,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                         {
                             // Steal the ref returned by SegmentReader ctor:
                             if (!(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
-                                throw new InvalidOperationException();
+                                Debug.Fail("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
                             if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
                             {
                                 // only DV updates

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -43,7 +44,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
         if (!(StringHelper.StartsWith(scratch.Get(), TABLEPOS)))
-            throw new InvalidOperationException();
+            Debug.Fail("StringHelper.StartsWith(scratch.Get(),TABLEPOS)");
         long tablePos = -1;
         try
         {
@@ -58,7 +59,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         @in.Seek(tablePos);
         SimpleTextUtil.ReadLine(@in, scratch);
         if (!(StringHelper.StartsWith(scratch.Get(), TABLE)))
-            throw new InvalidOperationException();
+            Debug.Fail("StringHelper.StartsWith(scratch.Get(),TABLE)");
         int numEntries = int.Parse(StripPrefix(scratch, TABLE));
         string[] fileNames = new string[numEntries];
         long[] startOffsets = new long[numEntries];
@@ -67,22 +68,22 @@ public class SimpleTextCompoundFormat : CompoundFormat
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLENAME)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),TABLENAME)");
             fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, TABLENAME));
             if (i > 0)
             {
                 // files must be unique and in sorted order
                 if (!(fileNames[i].CompareTo(fileNames[i - 1]) > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("fileNames[i].CompareTo(fileNames[i-1])>0");
             }
 
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLESTART)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),TABLESTART)");
             startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART));
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLEEND)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),TABLEEND)");
             endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND));
         }
 

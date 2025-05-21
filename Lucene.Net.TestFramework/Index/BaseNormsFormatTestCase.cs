@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -671,7 +672,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         public override long ComputeNorm(FieldInvertState state)
         {
             if (!(state.GetLength() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("state.GetLength()>0");
             while (true)
             {
                 long norm = norms[index++];

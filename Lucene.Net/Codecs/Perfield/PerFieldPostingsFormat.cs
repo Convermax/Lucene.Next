@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -264,7 +265,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             {
                 FieldsProducer producer = oldToNew[ent.GetValue()];
                 if (!(producer != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("producer!=null");
                 fields.Put(ent.GetKey(), producer);
             }
 

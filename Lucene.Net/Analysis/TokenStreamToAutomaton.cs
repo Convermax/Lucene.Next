@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -126,14 +127,14 @@ public class TokenStreamToAutomaton
             }
 
             if (!(pos > -1 || posInc > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("pos>-1||posInc>0");
             if (posInc > 0)
             {
                 // New node:
                 pos += posInc;
                 posData = positions[pos];
                 if (!(posData.leaving == -1))
-                    throw new InvalidOperationException();
+                    Debug.Fail("posData.leaving==-1");
                 if (posData.arriving == -1)
                 {
                     // No token ever arrived to this position

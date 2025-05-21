@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -351,9 +352,9 @@ public class TieredMergePolicy : MergePolicy
         }
 
         if (!(totalMaxDoc >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("totalMaxDoc>=0");
         if (!(totalDelDocs >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("totalDelDocs>=0");
         double totalDelPct = 100 * (double)(totalDelDocs) / totalMaxDoc;
         int allowedDelCount = (int)((deletesPctAllowed * totalMaxDoc / 100));
         // If we're above certain thresholds of deleted docs, we can merge very large segments.
@@ -506,7 +507,7 @@ public class TieredMergePolicy : MergePolicy
 
                 // segments, and already pre-excluded the too-large segments:
                 if (!(candidate.Count > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("candidate.Count>0");
                 SegmentSizeAndDocs maxCandidateSegmentSize = segInfosSizes[candidate[0]];
                 if (hitTooLarge == false && mergeType == MERGE_TYPE.NATURAL && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
                 {
@@ -829,7 +830,7 @@ public class TieredMergePolicy : MergePolicy
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
             if (!(AssertDelCount(delCount, info)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertDelCount(delCount,info)");
             totalDelCount += delCount;
             double pctDeletes = 100 * ((double)(delCount)) / info.info.MaxDoc();
             haveWork = haveWork || (pctDeletes > forceMergeDeletesPctAllowed && !merging.Contains(info));

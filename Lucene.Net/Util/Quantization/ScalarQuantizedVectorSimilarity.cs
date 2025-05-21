@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -79,7 +80,7 @@ public interface ScalarQuantizedVectorSimilarity
             int dotProduct = comparator.Compare(storedVector, queryVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + queryOffset + vectorOffset;
             return Math.Max((1 + adjustedDistance) / 2, 0);
         }
@@ -103,7 +104,7 @@ public interface ScalarQuantizedVectorSimilarity
             int dotProduct = comparator.Compare(storedVector, queryVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + queryOffset + vectorOffset;
             return ScaleMaxInnerProductScore(adjustedDistance);
         }

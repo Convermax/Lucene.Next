@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,7 +30,7 @@ public class TestLongHeap : LuceneTestCase
         {
             int parent = i >>> 1;
             if (!(heapArray[parent] <= heapArray[i]))
-                throw new InvalidOperationException();
+                Debug.Fail("heapArray[parent]<=heapArray[i]");
         }
     }
 

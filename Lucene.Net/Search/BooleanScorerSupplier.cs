@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -138,7 +139,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         else
         {
             if (!(scoreMode.NeedsScores()))
-                throw new InvalidOperationException();
+                Debug.Fail("scoreMode.NeedsScores()");
             return new ReqOptSumScorer(Excl(Req(subs[Occur.FILTER], subs[Occur.MUST], leadCost, false), subs[Occur.MUST_NOT], leadCost), Opt(subs[Occur.SHOULD], minShouldMatch, scoreMode, leadCost, false), scoreMode);
         }
     }

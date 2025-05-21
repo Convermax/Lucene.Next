@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -53,7 +54,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
         {
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_VERSION)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_VERSION)");
             Org.Apache.Lucene.Util.Version version;
             try
             {
@@ -66,7 +67,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_MIN_VERSION)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_MIN_VERSION)");
             Org.Apache.Lucene.Util.Version minVersion;
             try
             {
@@ -87,69 +88,69 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_DOCCOUNT)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_DOCCOUNT)");
             int docCount = int.Parse(ReadString(SI_DOCCOUNT.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_USECOMPOUND)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_USECOMPOUND)");
             bool isCompoundFile = bool.Parse(ReadString(SI_USECOMPOUND.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_HAS_BLOCKS)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_HAS_BLOCKS)");
             bool hasBlocks = bool.Parse(ReadString(SI_HAS_BLOCKS.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_DIAG)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_DIAG)");
             int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch));
             Dictionary<string, string> diagnostics = CollectionUtil.NewHashMap(numDiag);
             for (int i = 0; i < numDiag; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_DIAG_KEY)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_DIAG_KEY)");
                 string key = ReadString(SI_DIAG_KEY.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_DIAG_VALUE)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_DIAG_VALUE)");
                 string value = ReadString(SI_DIAG_VALUE.length, scratch);
                 diagnostics.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_ATT)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_ATT)");
             int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch));
             Dictionary<string, string> attributes = CollectionUtil.NewHashMap(numAtt);
             for (int i = 0; i < numAtt; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_ATT_KEY)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ATT_KEY)");
                 string key = ReadString(SI_ATT_KEY.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_ATT_VALUE)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ATT_VALUE)");
                 string value = ReadString(SI_ATT_VALUE.length, scratch);
                 attributes.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_FILES)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_FILES)");
             int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch));
             HashSet<string> files = CollectionUtil.NewHashSet(numFiles);
             for (int i = 0; i < numFiles; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_FILE)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_FILE)");
                 string fileName = ReadString(SI_FILE.length, scratch);
                 files.Add(fileName);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_ID)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ID)");
             byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
             if (!Arrays.Equals(segmentID, id))
             {
@@ -158,26 +159,26 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT)");
             int numSortFields = int.Parse(ReadString(SI_SORT.length, scratch));
             SortField[] sortField = new SortField[numSortFields];
             for (int i = 0; i < numSortFields; ++i)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_NAME)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_NAME)");
                 string provider = ReadString(SI_SORT_NAME.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_TYPE)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_TYPE)");
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_BYTES)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_BYTES)");
                 BytesRef serializedSort = SimpleTextUtil.FromBytesRefString(ReadString(SI_SORT_BYTES.length, scratch));
                 ByteArrayDataInput bytes = new ByteArrayDataInput(serializedSort.bytes, serializedSort.offset, serializedSort.length);
                 sortField[i] = SortFieldProvider.ForName(provider).ReadSortField(bytes);
                 if (!(bytes.Eof()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("bytes.Eof()");
             }
 
             Sort indexSort;

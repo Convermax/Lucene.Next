@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -56,12 +57,12 @@ public class RoaringDocIdSet : DocIdSet
         private void Flush()
         {
             if (!(currentBlockCardinality <= BLOCK_SIZE))
-                throw new InvalidOperationException();
+                Debug.Fail("currentBlockCardinality<=BLOCK_SIZE");
             if (currentBlockCardinality <= MAX_ARRAY_LENGTH)
             {
                 // Use sparse encoding
                 if (!(denseBuffer == null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("denseBuffer==null");
                 if (currentBlockCardinality > 0)
                 {
                     sets[currentBlock] = new ShortArrayDocIdSet(ArrayUtil.CopyOfSubArray(buffer, 0, currentBlockCardinality));
@@ -70,9 +71,9 @@ public class RoaringDocIdSet : DocIdSet
             else
             {
                 if (!(denseBuffer != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("denseBuffer!=null");
                 if (!(denseBuffer.Cardinality() == currentBlockCardinality))
-                    throw new InvalidOperationException();
+                    Debug.Fail("denseBuffer.Cardinality()==currentBlockCardinality");
                 if (denseBuffer.Length() == BLOCK_SIZE && BLOCK_SIZE - currentBlockCardinality < MAX_ARRAY_LENGTH)
                 {
                     // Doc ids are very dense, inverse the encoding
@@ -83,12 +84,12 @@ public class RoaringDocIdSet : DocIdSet
                     {
                         excludedDoc = denseBuffer.NextSetBit(excludedDoc + 1);
                         if (!(excludedDoc != DocIdSetIterator.NO_MORE_DOCS))
-                            throw new InvalidOperationException();
+                            Debug.Fail("excludedDoc!=DocIdSetIterator.NO_MORE_DOCS");
                         excludedDocs[i] = (short)(excludedDoc);
                     }
 
                     if (!(excludedDoc + 1 == denseBuffer.Length() || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NO_MORE_DOCS))
-                        throw new InvalidOperationException();
+                        Debug.Fail("excludedDoc+1==denseBuffer.Length()||denseBuffer.NextSetBit(excludedDoc+1)==DocIdSetIterator.NO_MORE_DOCS");
                     sets[currentBlock] = new NotDocIdSet(BLOCK_SIZE, new ShortArrayDocIdSet(excludedDocs));
                 }
                 else
@@ -368,7 +369,7 @@ public class RoaringDocIdSet : DocIdSet
                     sub = this.pclass.docIdSets[block].GetEnumerator();
                     int subNext = sub.NextDoc();
                     if (!(subNext != NO_MORE_DOCS))
-                        throw new InvalidOperationException();
+                        Debug.Fail("subNext!=NO_MORE_DOCS");
                     return doc = (block << 16) | subNext;
                 }
             }

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -179,7 +180,7 @@ public abstract class DocIDMerger<T>
             protected bool LessThan(Sub a, Sub b)
             {
                 if (!(a.mappedDocID != b.mappedDocID))
-                    throw new InvalidOperationException();
+                    Debug.Fail("a.mappedDocID!=b.mappedDocID");
                 return a.mappedDocID < b.mappedDocID;
             }
 
@@ -248,9 +249,9 @@ public abstract class DocIDMerger<T>
             else if (queue.Count() > 0)
             {
                 if (!(queueMinDocID == queue.Top().mappedDocID))
-                    throw new InvalidOperationException();
+                    Debug.Fail("queueMinDocID==queue.Top().mappedDocID");
                 if (!(nextDoc > queueMinDocID))
-                    throw new InvalidOperationException();
+                    Debug.Fail("nextDoc>queueMinDocID");
                 T newCurrent = queue.Top();
                 queue.UpdateTop(current);
                 current = newCurrent;

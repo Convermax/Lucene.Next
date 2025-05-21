@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -57,7 +58,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
         if (!isTopLevel)
             throw new NotSupportedException("This is not a top-level context.");
         if (!(leaves != null))
-            throw new InvalidOperationException();
+            Debug.Fail("leaves!=null");
         return leaves;
     }
 
@@ -120,7 +121,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
                 }
 
                 if (!(newDocBase == cr.MaxDoc()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("newDocBase==cr.MaxDoc()");
                 return newParent;
             }
         }

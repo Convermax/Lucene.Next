@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -97,7 +98,7 @@ public class OrdinalMap : Accountable
             newToOld = Map(weights);
             oldToNew = Inverse(newToOld);
             if (!(Arrays.Equals(newToOld, Inverse(oldToNew))))
-                throw new InvalidOperationException();
+                Debug.Fail("Arrays.Equals(newToOld,Inverse(oldToNew))");
         }
 
         internal virtual int NewToOld(int segment)
@@ -285,7 +286,7 @@ public class OrdinalMap : Accountable
                 ordDeltaBits[segmentIndex] |= delta;
                 // are skipped), which can happen e.g. with a FilteredTermsEnum:
                 if (!(segmentOrds[segmentIndex] <= segmentOrd))
-                    throw new InvalidOperationException();
+                    Debug.Fail("segmentOrds[segmentIndex]<=segmentOrd");
                 // are compact)
                 do
                 {
@@ -366,7 +367,7 @@ public class OrdinalMap : Accountable
                     }
 
                     if (!(it.HasNext() == false))
-                        throw new InvalidOperationException();
+                        Debug.Fail("it.HasNext()==false");
                     segmentToGlobalOrds[i] = new AnonymousOrgApacheLuceneUtilLongValues(newDeltas);
                     ramBytesUsed += newDeltas.RamBytesUsed();
                 }

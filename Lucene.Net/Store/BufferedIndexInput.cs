@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -353,11 +354,11 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         ReadInternal(buffer);
         // Make sure sub classes don't mess up with the buffer.
         if (!(buffer.Order() == ByteOrder.LITTLE_ENDIAN))
-            throw new InvalidOperationException(buffer.Order());
+            Debug.Fail(buffer.Order());
         if (!(buffer.Remaining() == 0))
-            throw new InvalidOperationException("should have thrown EOFException");
+            Debug.Fail("should have thrown EOFException");
         if (!(buffer.Position() == newLength))
-            throw new InvalidOperationException();
+            Debug.Fail("buffer.Position()==newLength");
         buffer.Flip();
     }
 

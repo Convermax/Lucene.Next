@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -79,13 +80,13 @@ public class AssertingScorer : Scorer
     public override void SetMinCompetitiveScore(float score)
     {
         if (!(scoreMode == ScoreMode.TOP_SCORES))
-            throw new InvalidOperationException();
+            Debug.Fail("scoreMode==ScoreMode.TOP_SCORES");
         if (!(canCallMinCompetitiveScore))
-            throw new InvalidOperationException();
+            Debug.Fail("canCallMinCompetitiveScore");
         if (!(Float.IsNaN(score) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Float.IsNaN(score)==false");
         if (!(score >= minCompetitiveScore))
-            throw new InvalidOperationException();
+            Debug.Fail("score>=minCompetitiveScore");
         @in.SetMinCompetitiveScore(score);
         minCompetitiveScore = score;
     }
@@ -93,14 +94,14 @@ public class AssertingScorer : Scorer
     public override int AdvanceShallow(int target)
     {
         if (!(scoreMode.NeedsScores()))
-            throw new InvalidOperationException();
+            Debug.Fail("scoreMode.NeedsScores()");
         if (!(target >= lastShallowTarget))
-            throw new InvalidOperationException("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
+            Debug.Fail("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
         if (!(target >= DocID()))
-            throw new InvalidOperationException("target = " + target + " < docID = " + DocID());
+            Debug.Fail("target = " + target + " < docID = " + DocID());
         int upTo = @in.AdvanceShallow(target);
         if (!(upTo >= target))
-            throw new InvalidOperationException("upTo = " + upTo + " < target = " + target);
+            Debug.Fail("upTo = " + upTo + " < target = " + target);
         lastShallowTarget = target;
         state = target != doc ? IteratorState.SHALLOW_ADVANCING : state;
         return upTo;
@@ -109,11 +110,11 @@ public class AssertingScorer : Scorer
     public override float GetMaxScore(int upTo)
     {
         if (!(scoreMode.NeedsScores()))
-            throw new InvalidOperationException();
+            Debug.Fail("scoreMode.NeedsScores()");
         if (!(upTo >= lastShallowTarget))
-            throw new InvalidOperationException("uTo = " + upTo + " < last target = " + lastShallowTarget);
+            Debug.Fail("uTo = " + upTo + " < last target = " + lastShallowTarget);
         if (!(DocID() >= 0 || lastShallowTarget >= 0))
-            throw new InvalidOperationException("Cannot get max scores until the iterator is positioned or advanceShallow has been called");
+            Debug.Fail("Cannot get max scores until the iterator is positioned or advanceShallow has been called");
         float maxScore = @in.GetMaxScore(upTo);
         return maxScore;
     }
@@ -121,16 +122,16 @@ public class AssertingScorer : Scorer
     public override float Score()
     {
         if (!(scoreMode.NeedsScores()))
-            throw new InvalidOperationException();
+            Debug.Fail("scoreMode.NeedsScores()");
         if (!(Iterating()))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         float score = @in.Score();
         if (!(!Float.IsNaN(score)))
-            throw new InvalidOperationException("NaN score for in=" + @in);
+            Debug.Fail("NaN score for in=" + @in);
         if (!(lastShallowTarget == -1 || score <= GetMaxScore(DocID())))
-            throw new InvalidOperationException();
+            Debug.Fail("lastShallowTarget==-1||score<=GetMaxScore(DocID())");
         if (!(Float.Compare(score, 0F) >= 0))
-            throw new InvalidOperationException(score);
+            Debug.Fail(score);
         return score;
     }
 
@@ -154,7 +155,7 @@ public class AssertingScorer : Scorer
     {
         DocIdSetIterator @in = this.@in.GetEnumerator();
         if (!(@in != null))
-            throw new InvalidOperationException();
+            Debug.Fail("@in!=null");
         return new AnonymousDocIdSetIterator(this);
     }
 
@@ -163,19 +164,19 @@ public class AssertingScorer : Scorer
         public override int DocID()
         {
             if (!(this.@in.DocID() == this.pclass.@in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("this.@in.DocID()==@in.DocID()");
             return this.pclass.@in.DocID();
         }
 
         public override int NextDoc()
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                throw new InvalidOperationException("nextDoc() called after NO_MORE_DOCS");
+                Debug.Fail("nextDoc() called after NO_MORE_DOCS");
             if (!(DocID() + 1 >= this.pclass.lastShallowTarget))
-                throw new InvalidOperationException();
+                Debug.Fail("DocID()+1>=lastShallowTarget");
             int nextDoc = this.pclass.@in.NextDoc();
             if (!(nextDoc > this.pclass.doc))
-                throw new InvalidOperationException("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + " " + this.pclass.@in);
+                Debug.Fail("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + " " + this.pclass.@in);
             if (nextDoc == DocIdSetIterator.NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -186,23 +187,23 @@ public class AssertingScorer : Scorer
             }
 
             if (!(this.pclass.@in.DocID() == nextDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==nextDoc");
             if (!(this.@in.DocID() == this.pclass.@in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("this.@in.DocID()==@in.DocID()");
             return this.pclass.doc = nextDoc;
         }
 
         public override int Advance(int target)
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                throw new InvalidOperationException("advance() called after NO_MORE_DOCS");
+                Debug.Fail("advance() called after NO_MORE_DOCS");
             if (!(target > this.pclass.doc))
-                throw new InvalidOperationException("target must be > docID(), got " + target + " <= " + this.pclass.doc);
+                Debug.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
             if (!(target >= this.pclass.lastShallowTarget))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=lastShallowTarget");
             int advanced = this.pclass.@in.Advance(target);
             if (!(advanced >= target))
-                throw new InvalidOperationException("backwards advance from: " + target + " to: " + advanced);
+                Debug.Fail("backwards advance from: " + target + " to: " + advanced);
             if (advanced == DocIdSetIterator.NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -213,9 +214,9 @@ public class AssertingScorer : Scorer
             }
 
             if (!(this.pclass.@in.DocID() == advanced))
-                throw new InvalidOperationException(this.pclass.@in.DocID() + " != " + advanced + " in " + this.pclass.@in);
+                Debug.Fail(this.pclass.@in.DocID() + " != " + advanced + " in " + this.pclass.@in);
             if (!(this.@in.DocID() == this.pclass.@in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("this.@in.DocID()==@in.DocID()");
             return this.pclass.doc = advanced;
         }
 
@@ -241,7 +242,7 @@ public class AssertingScorer : Scorer
 
         DocIdSetIterator inApproximation = @in.Approximation();
         if (!(inApproximation.DocID() == doc))
-            throw new InvalidOperationException();
+            Debug.Fail("inApproximation.DocID()==doc");
         DocIdSetIterator assertingApproximation = new AnonymousDocIdSetIterator1(this, inApproximation);
         return new AnonymousTwoPhaseIterator(assertingApproximation, this, inApproximation);
     }
@@ -256,12 +257,12 @@ public class AssertingScorer : Scorer
         public override int NextDoc()
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                throw new InvalidOperationException("advance() called after NO_MORE_DOCS");
+                Debug.Fail("advance() called after NO_MORE_DOCS");
             if (!(DocID() + 1 >= this.pclass.lastShallowTarget))
-                throw new InvalidOperationException();
+                Debug.Fail("DocID()+1>=lastShallowTarget");
             int nextDoc = inApproximation.NextDoc();
             if (!(nextDoc > this.pclass.doc))
-                throw new InvalidOperationException("backwards advance from: " + this.pclass.doc + " to: " + nextDoc);
+                Debug.Fail("backwards advance from: " + this.pclass.doc + " to: " + nextDoc);
             if (nextDoc == NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -272,21 +273,21 @@ public class AssertingScorer : Scorer
             }
 
             if (!(inApproximation.DocID() == nextDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("inApproximation.DocID()==nextDoc");
             return this.pclass.doc = nextDoc;
         }
 
         public override int Advance(int target)
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                throw new InvalidOperationException("advance() called after NO_MORE_DOCS");
+                Debug.Fail("advance() called after NO_MORE_DOCS");
             if (!(target > this.pclass.doc))
-                throw new InvalidOperationException("target must be > docID(), got " + target + " <= " + this.pclass.doc);
+                Debug.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
             if (!(target >= this.pclass.lastShallowTarget))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=lastShallowTarget");
             int advanced = inApproximation.Advance(target);
             if (!(advanced >= target))
-                throw new InvalidOperationException("backwards advance from: " + target + " to: " + advanced);
+                Debug.Fail("backwards advance from: " + target + " to: " + advanced);
             if (advanced == NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -297,7 +298,7 @@ public class AssertingScorer : Scorer
             }
 
             if (!(inApproximation.DocID() == advanced))
-                throw new InvalidOperationException();
+                Debug.Fail("inApproximation.DocID()==advanced");
             return this.pclass.doc = advanced;
         }
 
@@ -320,12 +321,12 @@ public class AssertingScorer : Scorer
         public override bool Matches()
         {
             if (!(this.pclass.state == IteratorState.APPROXIMATING))
-                throw new InvalidOperationException(this.pclass.state);
+                Debug.Fail(this.pclass.state);
             bool matches = this.pclass.@in.Matches();
             if (matches)
             {
                 if (!(this.@in.GetEnumerator().DocID() == inApproximation.DocID()))
-                    throw new InvalidOperationException("Approximation and scorer don't advance synchronously");
+                    Debug.Fail("Approximation and scorer don't advance synchronously");
                 this.pclass.doc = inApproximation.DocID();
                 this.pclass.state = IteratorState.ITERATING;
             }
@@ -337,9 +338,9 @@ public class AssertingScorer : Scorer
         {
             float matchCost = this.pclass.@in.MatchCost();
             if (!(!Float.IsNaN(matchCost)))
-                throw new InvalidOperationException();
+                Debug.Fail("!Float.IsNaN(matchCost)");
             if (!(matchCost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("matchCost>=0");
             return matchCost;
         }
 

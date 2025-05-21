@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -76,7 +77,7 @@ internal sealed class SegmentDocValues
             {
                 dvp = NewDocValuesProducer(si, dir, gen, infos);
                 if (!(dvp != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("dvp!=null");
                 genDVProducers.Put(gen, dvp);
             }
             else
@@ -99,7 +100,7 @@ internal sealed class SegmentDocValues
             {
                 RefCount<DocValuesProducer> dvp = genDVProducers[gen];
                 if (!(dvp != null))
-                    throw new InvalidOperationException("gen=" + gen);
+                    Debug.Fail("gen=" + gen);
                 dvp.DecRef();
             }));
         }

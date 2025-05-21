@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -143,9 +144,9 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     public virtual void OnUse(Query query)
     {
         if (!(query is BoostQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("queryisConstantScoreQuery==false");
         if (ShouldNeverCache(query))
         {
             return;
@@ -163,9 +164,9 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     internal virtual int Frequency(Query query)
     {
         if (!(query is BoostQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("queryisConstantScoreQuery==false");
         // in case it's somewhat expensive:
         int hashCode = query.GetHashCode();
         lock (this)

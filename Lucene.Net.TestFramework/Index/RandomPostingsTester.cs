@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -331,7 +332,7 @@ public class RandomPostingsTester
             }
 
             if (!(posUpto < freq))
-                throw new InvalidOperationException();
+                Debug.Fail("posUpto<freq");
             if (posUpto == 0 && random.NextBoolean())
             {
             }

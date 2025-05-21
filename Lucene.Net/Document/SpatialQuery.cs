@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -378,7 +379,7 @@ internal abstract class SpatialQuery : Query
                 };
                 values.Intersect(GetIntersectsDenseVisitor(spatialVisitor, queryRelation, result, cost));
                 if (!(cost[0] > 0 || result.Cardinality() == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("cost[0]>0||result.Cardinality()==0");
                 DocIdSetIterator iterator = cost[0] == 0 ? DocIdSetIterator.Empty() : new BitSetIterator(result, cost[0]);
                 return new ConstantScoreScorer(boost, scoreMode, iterator);
             }
@@ -424,7 +425,7 @@ internal abstract class SpatialQuery : Query
             }
 
             if (!(cost[0] > 0 || result.Cardinality() == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost[0]>0||result.Cardinality()==0");
             DocIdSetIterator iterator = cost[0] == 0 ? DocIdSetIterator.Empty() : new BitSetIterator(result, cost[0]);
             return new ConstantScoreScorer(boost, scoreMode, iterator);
         }
@@ -441,7 +442,7 @@ internal abstract class SpatialQuery : Query
             values.Intersect(GetContainsDenseVisitor(spatialVisitor, queryRelation, result, excluded, cost));
             result.AndNot(excluded);
             if (!(cost[0] > 0 || result.Cardinality() == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost[0]>0||result.Cardinality()==0");
             DocIdSetIterator iterator = cost[0] == 0 ? DocIdSetIterator.Empty() : new BitSetIterator(result, cost[0]);
             return new ConstantScoreScorer(boost, scoreMode, iterator);
         }
@@ -453,7 +454,7 @@ internal abstract class SpatialQuery : Query
                 // Computing the cost may be expensive, so only do it if necessary
                 cost = values.EstimateDocCount(GetEstimateVisitor(spatialVisitor, queryRelation));
                 if (!(cost >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("cost>=0");
             }
 
             return cost;

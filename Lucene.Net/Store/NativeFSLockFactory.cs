@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -175,9 +176,9 @@ public sealed class NativeFSLockFactory : FSLockFactory
                     using (FileLock @lock = this.@lock)
                     {
                         if (!(@lock != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("@lock!=null");
                         if (!(channel != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("channel!=null");
                     }
                 }
                 finally

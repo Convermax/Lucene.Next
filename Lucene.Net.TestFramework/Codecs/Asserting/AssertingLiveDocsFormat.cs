@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,7 +32,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
     {
         Bits raw = @in.ReadLiveDocs(dir, info, context);
         if (!(raw != null))
-            throw new InvalidOperationException();
+            Debug.Fail("raw!=null");
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
         return new AssertingBits(raw);
     }
@@ -45,7 +46,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
     private void Check(Bits bits, int expectedLength, int expectedDeleteCount)
     {
         if (!(bits.Length() == expectedLength))
-            throw new InvalidOperationException();
+            Debug.Fail("bits.Length()==expectedLength");
         int deletedCount = 0;
         for (int i = 0; i < bits.Length(); i++)
         {
@@ -56,7 +57,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         }
 
         if (!(deletedCount == expectedDeleteCount))
-            throw new InvalidOperationException("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
+            Debug.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
     }
 
     public override void Files(SegmentCommitInfo info, Collection<string> files)
@@ -76,15 +77,15 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         {
             this.@in = @in;
             if (!(@in.Length() >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.Length()>=0");
         }
 
         public virtual bool Get(int index)
         {
             if (!(index >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("index>=0");
             if (!(index < @in.Length()))
-                throw new InvalidOperationException("index=" + index + " vs in.length()=" + @in.Length());
+                Debug.Fail("index=" + index + " vs in.length()=" + @in.Length());
             return @in[index];
         }
 

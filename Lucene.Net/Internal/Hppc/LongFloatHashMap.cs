@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -99,7 +100,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     public virtual float Put(long key, float value)
     {
         if (!(assigned < mask + 1))
-            throw new InvalidOperationException();
+            Debug.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
         {
@@ -188,7 +189,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     public virtual float PutOrAdd(long key, float putValue, float incrementValue)
     {
         if (!(assigned < mask + 1))
-            throw new InvalidOperationException();
+            Debug.Fail("assigned<mask+1");
         int keyIndex = IndexOf(key);
         if (IndexExists(keyIndex))
         {
@@ -358,25 +359,25 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     public virtual bool IndexExists(int index)
     {
         if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<0||index<=mask||(index==mask+1&&hasEmptyKey)");
         return index >= 0;
     }
 
     public virtual float IndexGet(int index)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         return values[index];
     }
 
     public virtual float IndexReplace(int index, float newValue)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         float previousValue = values[index];
         values[index] = newValue;
         return previousValue;
@@ -385,19 +386,19 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     public virtual void IndexInsert(int index, long key, float value)
     {
         if (!(index < 0))
-            throw new InvalidOperationException("The index must not point at an existing key.");
+            Debug.Fail("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
             if (!(index == mask + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("index==mask+1");
             values[index] = value;
             hasEmptyKey = true;
         }
         else
         {
             if (!(((keys[index]) == 0)))
-                throw new InvalidOperationException();
+                Debug.Fail("((keys[index])==0)");
             if (assigned == resizeAt)
             {
                 AllocateThenInsertThenRehash(index, key, value);
@@ -415,14 +416,14 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     public virtual float IndexRemove(int index)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         float previousValue = values[index];
         if (index > mask)
         {
             if (!(index == mask + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("index==mask+1");
             hasEmptyKey = false;
             values[index] = 0;
         }
@@ -577,12 +578,12 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -682,12 +683,12 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -781,12 +782,12 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -868,7 +869,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     {
         // Handled as a special case (empty slot marker).
         if (!(!((key) == 0)))
-            throw new InvalidOperationException();
+            Debug.Fail("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
 
@@ -888,7 +889,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     protected virtual void Rehash(long[] fromKeys, float[] fromValues)
     {
         if (!(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
-            throw new InvalidOperationException();
+            Debug.Fail("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored key/value pairs into the new buffers.
         long[] keys = this.keys;
         float[] values = this.values;
@@ -921,7 +922,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     protected virtual void AllocateBuffers(int arraySize)
     {
         if (!(Integer.BitCount(arraySize) == 1))
-            throw new InvalidOperationException();
+            Debug.Fail("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         long[] prevKeys = this.keys;
         float[] prevValues = this.values;
@@ -953,13 +954,13 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     protected virtual void AllocateThenInsertThenRehash(int slot, long pendingKey, float pendingValue)
     {
         if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
-            throw new InvalidOperationException();
+            Debug.Fail("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         long[] prevKeys = this.keys;
         float[] prevValues = this.values;
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
         if (!(this.keys.Length > prevKeys.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("this.keys.length>prevKeys.length");
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;
         prevValues[slot] = pendingValue;

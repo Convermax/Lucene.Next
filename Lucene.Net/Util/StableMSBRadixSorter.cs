@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -156,7 +157,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
         private void Merge(int from, int to, int mid)
         {
             if (!(to > mid && mid > from))
-                throw new InvalidOperationException();
+                Debug.Fail("to>mid&&mid>from");
             if (this.pclass.Compare(mid - 1, mid) <= 0)
             {
                 // already sorted.
@@ -175,7 +176,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
                     if (left == mid)
                     {
                         if (!(index == right))
-                            throw new InvalidOperationException();
+                            Debug.Fail("index==right");
                         BulkSave(right, index, to - right);
                         break;
                     }
@@ -186,7 +187,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
                     if (right == to)
                     {
                         if (!(to - index == mid - left))
-                            throw new InvalidOperationException();
+                            Debug.Fail("to-index==mid-left");
                         BulkSave(left, index, mid - left);
                         break;
                     }

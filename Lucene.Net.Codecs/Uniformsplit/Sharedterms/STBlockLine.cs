@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -32,7 +33,7 @@ public class STBlockLine : BlockLine
     public STBlockLine(TermBytes termBytes, IList<FieldMetadataTermState> termStates) : base(termBytes, null)
     {
         if (!(!termStates.IsEmpty()))
-            throw new InvalidOperationException();
+            Debug.Fail("!termStates.IsEmpty()");
         this.termStates = new List(termStates);
     }
 
@@ -65,7 +66,7 @@ public class STBlockLine : BlockLine
             FieldMetadataTermState fieldMetadataTermState;
             int size = line.termStates.Count;
             if (!(size > 0))
-                throw new InvalidOperationException("not valid block line with :" + size + " lines.");
+                Debug.Fail("not valid block line with :" + size + " lines.");
             if (size == 1)
             {
                 // When there is only 1 field, write its id as negative, followed by the field TermState.
@@ -104,7 +105,7 @@ public class STBlockLine : BlockLine
         public virtual BlockTermState ReadTermStateForField(int fieldId, Org.Apache.Lucene.Store.DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, BlockTermState reuse)
         {
             if (!(fieldId >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldId>=0");
             int numFields = termStatesInput.ReadZInt();
             if (numFields <= 0)
             {

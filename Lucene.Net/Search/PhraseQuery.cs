@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -460,7 +461,7 @@ public class PhraseQuery : Query
     {
         int docFreq = termsEnum.DocFreq();
         if (!(docFreq > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
         return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
@@ -517,7 +518,7 @@ public class PhraseQuery : Query
         protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
         {
             if (!(this.pclass.terms.length > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("terms.length>0");
             LeafReader reader = context.Reader();
             PostingsAndFreq[] postingsFreqs = new PostingsAndFreq[this.pclass.terms.length];
             Terms fieldTerms = reader.Terms(field);
@@ -543,7 +544,7 @@ public class PhraseQuery : Query
                 {
                     /* term doesnt exist in this segment */
                     if (!(TermNotInReader(reader, t)))
-                        throw new InvalidOperationException("no termstate found but term exists in reader");
+                        Debug.Fail("no termstate found but term exists in reader");
                     return null;
                 }
 

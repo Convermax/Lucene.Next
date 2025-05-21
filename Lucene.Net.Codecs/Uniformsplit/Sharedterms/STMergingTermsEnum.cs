@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -137,7 +138,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         protected virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
         {
             if (!(segmentPostingsList is RandomAccess))
-                throw new InvalidOperationException("We optimize by accessing the list elements instead of creating an Iterator");
+                Debug.Fail("We optimize by accessing the list elements instead of creating an Iterator");
             this.segmentPostingsList = segmentPostingsList;
             segmentIndex = -1;
             postingsEnumExhausted = true;
@@ -182,7 +183,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         public override int NextDoc()
         {
             if (!(segmentPostingsList != null))
-                throw new InvalidOperationException("reset not called");
+                Debug.Fail("reset not called");
             while (true)
             {
                 if (postingsEnumExhausted)
@@ -212,7 +213,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                     if (docId != -1)
                     {
                         if (!(docId > this.docId))
-                            throw new InvalidOperationException("next docId=" + docId + ", current docId=" + this.docId);
+                            Debug.Fail("next docId=" + docId + ", current docId=" + this.docId);
                         return this.docId = docId;
                     }
                 }

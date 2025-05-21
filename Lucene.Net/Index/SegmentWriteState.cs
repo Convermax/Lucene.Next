@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -98,7 +99,7 @@ public class SegmentWriteState
         this.segmentInfo = segmentInfo;
         this.fieldInfos = fieldInfos;
         if (!(AssertSegmentSuffix(segmentSuffix)))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertSegmentSuffix(segmentSuffix)");
         this.segmentSuffix = segmentSuffix;
         this.context = context;
     }
@@ -123,7 +124,7 @@ public class SegmentWriteState
     private bool AssertSegmentSuffix(string segmentSuffix)
     {
         if (!(segmentSuffix != null))
-            throw new InvalidOperationException();
+            Debug.Fail("segmentSuffix!=null");
         if (!segmentSuffix.IsEmpty())
         {
             int numParts = segmentSuffix.Split("_").Length;

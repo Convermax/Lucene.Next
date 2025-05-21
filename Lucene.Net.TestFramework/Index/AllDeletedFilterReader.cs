@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -28,7 +29,7 @@ public class AllDeletedFilterReader : FilterLeafReader
     {
         liveDocs = new Bits.MatchNoBits(@in.MaxDoc());
         if (!(MaxDoc() == 0 || HasDeletions()))
-            throw new InvalidOperationException();
+            Debug.Fail("MaxDoc()==0||HasDeletions()");
     }
 
     public override Bits GetLiveDocs()

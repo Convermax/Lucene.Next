@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -117,7 +118,7 @@ public abstract class RollingBuffer<T>
         }
 
         if (!(InBounds(pos)))
-            throw new InvalidOperationException("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
+            Debug.Fail("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
         int index = GetIndex(pos);
         // assert buffer[index].pos == pos;
         return buffer[index];
@@ -144,9 +145,9 @@ public abstract class RollingBuffer<T>
     {
         int toFree = count - (nextPos - pos);
         if (!(toFree >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("toFree>=0");
         if (!(toFree <= count))
-            throw new InvalidOperationException("toFree=" + toFree + " count=" + count);
+            Debug.Fail("toFree=" + toFree + " count=" + count);
         int index = nextWrite - count;
         if (index < 0)
         {

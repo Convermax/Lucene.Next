@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -291,7 +292,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     public static int DotProduct(MemorySegment a, MemorySegment b)
     {
         if (!(a.ByteSize() == b.ByteSize()))
-            throw new InvalidOperationException();
+            Debug.Fail("a.ByteSize()==b.ByteSize()");
         int i = 0;
         int res = 0;
         // vectors (256-bit on intel to dodge performance landmines)
@@ -395,7 +396,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     public int Int4DotProduct(byte[] a, bool apacked, byte[] b, bool bpacked)
     {
         if (!((apacked && bpacked) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("(apacked&&bpacked)==false");
         int i = 0;
         int res = 0;
         if (apacked || bpacked)
@@ -756,7 +757,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     public static int SquareDistance(MemorySegment a, MemorySegment b)
     {
         if (!(a.ByteSize() == b.ByteSize()))
-            throw new InvalidOperationException();
+            Debug.Fail("a.ByteSize()==b.ByteSize()");
         int i = 0;
         int res = 0;
         // vectors (256-bit on intel to dodge performance landmines)

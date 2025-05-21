@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -123,7 +124,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 lastDocFilePointer = -1;
                 postingsEnum = termsEnum.Postings(postingsEnum, flags);
                 if (!(postingsEnum != null))
-                    throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
+                    Debug.Fail("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
                 bool wroteTerm = false;
                 // for each doc in field+term
                 while (true)
@@ -182,9 +183,9 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                     int startOffset = postingsEnum.StartOffset();
                                     int endOffset = postingsEnum.EndOffset();
                                     if (!(endOffset >= startOffset))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("endOffset>=startOffset");
                                     if (!(startOffset >= lastStartOffset))
-                                        throw new InvalidOperationException("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
+                                        Debug.Fail("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
                                     lastStartOffset = startOffset;
                                     Write(START_OFFSET);
                                     Write(Convert.ToString(startOffset));
@@ -198,7 +199,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 if (payload != null && payload.length > 0)
                                 {
                                     if (!(payload.length != 0))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("payload.length!=0");
                                     Write(PAYLOAD);
                                     Write(payload);
                                     Newline();

@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -35,7 +36,7 @@ public class OrdTermState : TermState
     public override void CopyFrom(TermState other)
     {
         if (!(other is OrdTermState))
-            throw new InvalidOperationException("can not copy from " + other.GetType().GetName());
+            Debug.Fail("can not copy from " + other.GetType().GetName());
         this.ord = ((OrdTermState)(other)).ord;
     }
 

@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public class Lucene90PointsWriter : PointsWriter
     public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap)
     {
         if (!(writeState.fieldInfos.HasPointValues()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeState.fieldInfos.HasPointValues()");
         this.writeState = writeState;
         this.maxPointsInLeafNode = maxPointsInLeafNode;
         this.maxMBSortInHeap = maxMBSortInHeap;
@@ -187,7 +188,7 @@ public class Lucene90PointsWriter : PointsWriter
                             {
                                 // we confirmed this up above
                                 if (!(reader is Lucene90PointsReader))
-                                    throw new InvalidOperationException();
+                                    Debug.Fail("readerisLucene90PointsReader");
                                 Lucene90PointsReader reader90 = (Lucene90PointsReader)(reader);
                                 FieldInfos readerFieldInfos = mergeState.fieldInfos[i];
                                 FieldInfo readerFieldInfo = readerFieldInfos.FieldInfo(fieldInfo.name);

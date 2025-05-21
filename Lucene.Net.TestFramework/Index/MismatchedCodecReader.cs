@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -121,7 +122,7 @@ public class MismatchedCodecReader : FilterCodecReader
         {
             FieldInfo fi = shuffled.FieldInfo(field.name);
             if (!(fi != null && fi.number == field.number))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.number==field.number");
             return orig.FieldInfo(field.name);
         }
 
@@ -193,7 +194,7 @@ public class MismatchedCodecReader : FilterCodecReader
         {
             FieldInfo fi = shuffled.FieldInfo(field.name);
             if (!(fi != null && fi.number == field.number))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.number==field.number");
             return orig.FieldInfo(field.name);
         }
 

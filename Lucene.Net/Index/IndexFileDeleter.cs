@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -224,7 +225,7 @@ internal sealed class IndexFileDeleter : IDisposable
             {
                 string segmentName = IndexFileNames.ParseSegmentName(fileName);
                 if (!(segmentName.StartsWith("_")))
-                    throw new InvalidOperationException("wtf? file=" + fileName);
+                    Debug.Fail("wtf? file=" + fileName);
                 if (fileName.ToLowerCase(Locale.ROOT).EndsWith(".tmp"))
                 {
                     // A temp file: don't try to look at its gen
@@ -266,7 +267,7 @@ internal sealed class IndexFileDeleter : IDisposable
         {
             long gen = maxPerSegmentGen[info.info.name];
             if (!(gen != null))
-                throw new InvalidOperationException();
+                Debug.Fail("gen!=null");
             long genLong = gen;
             if (info.GetNextWriteDelGen() < genLong + 1)
             {
@@ -395,7 +396,7 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void Refresh()
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         HashSet<string> toDelete = new HashSet();
         string[] files = directory.ListAll();
         Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
@@ -422,7 +423,7 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         // DecRef old files from the last checkpoint, if any:
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         if (!lastFiles.IsEmpty())
         {
             try
@@ -441,7 +442,7 @@ internal sealed class IndexFileDeleter : IDisposable
         foreach (CommitPoint commit in commits)
         {
             if (!(commit.IsDeleted() == false))
-                throw new InvalidOperationException("Commit [" + commit + "] was deleted already");
+                Debug.Fail("Commit [" + commit + "] was deleted already");
         }
 
         return true;
@@ -457,7 +458,7 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void RevisitPolicy()
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         if (infoStream.IsEnabled("IFD"))
         {
             infoStream.Message("IFD", "now revisitPolicy");
@@ -466,7 +467,7 @@ internal sealed class IndexFileDeleter : IDisposable
         if (commits.Count > 0)
         {
             if (!(AssertCommitsAreNotDeleted(commits)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertCommitsAreNotDeleted(commits)");
             policy.OnCommit(commits);
             DeleteCommits();
         }
@@ -490,9 +491,9 @@ internal sealed class IndexFileDeleter : IDisposable
     public void Checkpoint(SegmentInfos segmentInfos, bool isCommit)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         if (!(Thread.HoldsLock(writer)))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(writer)");
         long t0 = System.NanoTime();
         if (infoStream.IsEnabled("IFD"))
         {
@@ -507,7 +508,7 @@ internal sealed class IndexFileDeleter : IDisposable
             commits.Add(new CommitPoint(commitsToDelete, directoryOrig, segmentInfos));
             // Tell policy so it can remove commits:
             if (!(AssertCommitsAreNotDeleted(commits)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertCommitsAreNotDeleted(commits)");
             policy.OnCommit(commits);
             // Decref files for commits that were deleted by the policy:
             DeleteCommits();
@@ -552,7 +553,7 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void IncRef(SegmentInfos segmentInfos, bool isCommit)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         // segments_N file:
         foreach (string fileName in segmentInfos.Files(isCommit))
         {
@@ -563,7 +564,7 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void IncRef(Collection<string> files)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         fileDeleter.IncRef(files);
     }
 
@@ -573,21 +574,21 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void DecRef(Collection<string> files)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         fileDeleter.DecRef(files);
     }
 
     internal void DecRef(SegmentInfos segmentInfos)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         DecRef(segmentInfos.Files(false));
     }
 
     public bool Exists(string fileName)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         return fileDeleter.Exists(fileName);
     }
 
@@ -597,7 +598,7 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void DeleteNewFiles(Collection<string> files)
     {
         if (!(Locked()))
-            throw new InvalidOperationException();
+            Debug.Fail("Locked()");
         fileDeleter.DeleteFilesIfNoRef(files);
     }
 

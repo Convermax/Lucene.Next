@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -213,9 +214,9 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         else
         {
             if (!(absolute == false))
-                throw new InvalidOperationException();
+                Debug.Fail("absolute==false");
             if (!(termState.singletonDocID != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("termState.singletonDocID!=-1");
             termState.singletonDocID += BitUtil.ZigZagDecode(l >>> 1);
         }
 
@@ -437,7 +438,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         private void RefillFullBlock()
         {
             if (!(docFreq - docCountUpto >= BLOCK_SIZE))
-                throw new InvalidOperationException();
+                Debug.Fail("docFreq-docCountUpto>=BLOCK_SIZE");
             forDeltaUtil.DecodeAndPrefixSum(docInUtil, prevDocID, docBuffer);
             if (indexHasFreq)
             {
@@ -453,16 +454,16 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             prevDocID = docBuffer[BLOCK_SIZE - 1];
             docBufferUpto = 0;
             if (!(docBuffer[BLOCK_SIZE] == NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("docBuffer[BLOCK_SIZE]==NO_MORE_DOCS");
         }
 
         private void RefillRemainder()
         {
             int left = docFreq - docCountUpto;
             if (!(left >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("left>=0");
             if (!(left < BLOCK_SIZE))
-                throw new InvalidOperationException();
+                Debug.Fail("left<BLOCK_SIZE");
             if (docFreq == 1)
             {
                 docBuffer[0] = singletonDocID;
@@ -830,7 +831,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         {
             int left = docFreq - docCountUpto;
             if (!(left >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("left>=0");
             if (left >= BLOCK_SIZE)
             {
                 forDeltaUtil.DecodeAndPrefixSum(docInUtil, prevDocID, docBuffer);
@@ -856,7 +857,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             prevDocID = docBuffer[BLOCK_SIZE - 1];
             docBufferUpto = 0;
             if (!(docBuffer[BLOCK_SIZE] == NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("docBuffer[BLOCK_SIZE]==NO_MORE_DOCS");
         }
 
         private void SkipLevel1To(int target)
@@ -897,7 +898,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 }
 
                 if (!(docIn.GetFilePointer() == skip1EndFP))
-                    throw new InvalidOperationException();
+                    Debug.Fail("docIn.GetFilePointer()==skip1EndFP");
                 if (level1LastDocID >= target)
                 {
                     break;
@@ -916,7 +917,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             // Now advance level 0 skip data
             prevDocID = level0LastDocID;
             if (!(docBufferUpto == BLOCK_SIZE))
-                throw new InvalidOperationException();
+                Debug.Fail("docBufferUpto==BLOCK_SIZE");
             if (level0PosEndFP >= posIn.GetFilePointer())
             {
                 posIn.Seek(level0PosEndFP);
@@ -924,7 +925,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 if (indexHasOffsetsOrPayloads)
                 {
                     if (!(level0PayEndFP >= payIn.GetFilePointer()))
-                        throw new InvalidOperationException();
+                        Debug.Fail("level0PayEndFP>=payIn.GetFilePointer()");
                     payIn.Seek(level0PayEndFP);
                     payloadByteUpto = level0BlockPayUpto;
                 }
@@ -988,7 +989,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     if (indexHasOffsetsOrPayloads)
                     {
                         if (!(level0PayEndFP >= payIn.GetFilePointer()))
-                            throw new InvalidOperationException();
+                            Debug.Fail("level0PayEndFP>=payIn.GetFilePointer()");
                         payIn.Seek(level0PayEndFP);
                         payloadByteUpto = level0BlockPayUpto;
                     }
@@ -1088,7 +1089,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 while (toSkip >= BLOCK_SIZE)
                 {
                     if (!(posIn.GetFilePointer() != lastPosBlockFP))
-                        throw new InvalidOperationException();
+                        Debug.Fail("posIn.GetFilePointer()!=lastPosBlockFP");
                     pforUtil.Skip(posIn);
                     if (indexHasPayloads)
                     {
@@ -1228,7 +1229,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         public override int NextPosition()
         {
             if (!(posPendingCount > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("posPendingCount>0");
             if (posPendingCount > freq)
             {
                 SkipPositions();
@@ -1426,7 +1427,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         {
             int left = docFreq - docCountUpto;
             if (!(left >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("left>=0");
             if (left >= BLOCK_SIZE)
             {
                 forDeltaUtil.DecodeAndPrefixSum(docInUtil, prevDocID, docBuffer);
@@ -1451,7 +1452,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             prevDocID = docBuffer[BLOCK_SIZE - 1];
             docBufferUpto = 0;
             if (!(docBuffer[BLOCK_SIZE] == NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("docBuffer[BLOCK_SIZE]==NO_MORE_DOCS");
         }
 
         private void SkipLevel1To(int target)
@@ -1478,7 +1479,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     docIn.ReadBytes(level1SerializedImpacts.bytes, 0, numImpactBytes);
                     level1SerializedImpacts.length = numImpactBytes;
                     if (!(indexHasPos || docIn.GetFilePointer() == skip1EndFP))
-                        throw new InvalidOperationException();
+                        Debug.Fail("indexHasPos||docIn.GetFilePointer()==skip1EndFP");
                     docIn.Seek(skip1EndFP);
                     break;
                 }
@@ -1852,7 +1853,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         {
             int left = docFreq - docCountUpto;
             if (!(left >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("left>=0");
             if (left >= BLOCK_SIZE)
             {
                 forDeltaUtil.DecodeAndPrefixSum(docInUtil, prevDocID, docBuffer);
@@ -1878,7 +1879,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             prevDocID = docBuffer[BLOCK_SIZE - 1];
             docBufferUpto = 0;
             if (!(docBuffer[BLOCK_SIZE] == NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("docBuffer[BLOCK_SIZE]==NO_MORE_DOCS");
         }
 
         private void SkipLevel1To(int target)
@@ -1915,7 +1916,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 level1PosEndFP += docIn.ReadVLong();
                 level1BlockPosUpto = docIn.ReadByte();
                 if (!(indexHasOffsetsOrPayloads || docIn.GetFilePointer() == skip1EndFP))
-                    throw new InvalidOperationException();
+                    Debug.Fail("indexHasOffsetsOrPayloads||docIn.GetFilePointer()==skip1EndFP");
                 if (level1LastDocID >= target)
                 {
                     docIn.Seek(skip1EndFP);
@@ -2147,7 +2148,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 while (toSkip >= BLOCK_SIZE)
                 {
                     if (!(posIn.GetFilePointer() != lastPosBlockFP))
-                        throw new InvalidOperationException();
+                        Debug.Fail("posIn.GetFilePointer()!=lastPosBlockFP");
                     pforUtil.Skip(posIn);
                     toSkip -= BLOCK_SIZE;
                 }
@@ -2206,7 +2207,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         public override int NextPosition()
         {
             if (!(posPendingCount > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("posPendingCount>0");
             if (posPendingCount > freq)
             {
                 SkipPositions();
@@ -2284,7 +2285,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
     {
         // Singletons are inlined in the terms dict, nothing to prefetch
         if (!(state.docFreq > 1))
-            throw new InvalidOperationException();
+            Debug.Fail("state.docFreq>1");
         if (docIn.GetFilePointer() != state.docStartFP)
         {
             // docs is a good start already.

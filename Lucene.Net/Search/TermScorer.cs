@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -82,7 +83,7 @@ public sealed class TermScorer : Scorer
     public override float Score()
     {
         if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
-            throw new InvalidOperationException();
+            Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
         return docScorer.Score(postingsEnum.DocID(), postingsEnum.Freq());
     }
 

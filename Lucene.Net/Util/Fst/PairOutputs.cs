@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -98,7 +99,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         {
             Pair<A, B> p = new Pair(a, b);
             if (!(Valid(p)))
-                throw new InvalidOperationException();
+                Debug.Fail("Valid(p)");
             return p;
         }
     }
@@ -138,34 +139,34 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
     public virtual Pair<A, B> Common(Pair<A, B> pair1, Pair<A, B> pair2)
     {
         if (!(Valid(pair1)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(pair1)");
         if (!(Valid(pair2)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(pair2)");
         return NewPair(outputs1.Common(pair1.output1, pair2.output1), outputs2.Common(pair1.output2, pair2.output2));
     }
 
     public virtual Pair<A, B> Subtract(Pair<A, B> output, Pair<A, B> inc)
     {
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         if (!(Valid(inc)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(inc)");
         return NewPair(outputs1.Subtract(output.output1, inc.output1), outputs2.Subtract(output.output2, inc.output2));
     }
 
     public virtual Pair<A, B> Add(Pair<A, B> prefix, Pair<A, B> output)
     {
         if (!(Valid(prefix)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(prefix)");
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         return NewPair(outputs1.Add(prefix.output1, output.output1), outputs2.Add(prefix.output2, output.output2));
     }
 
     public virtual void Write(Pair<A, B> output, Org.Apache.Lucene.Store.DataOutput writer)
     {
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         outputs1.Write(output.output1, writer);
         outputs2.Write(output.output2, writer);
     }
@@ -191,7 +192,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
     public virtual string OutputToString(Pair<A, B> output)
     {
         if (!(Valid(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("Valid(output)");
         return "<pair:" + outputs1.OutputToString(output.output1) + "," + outputs2.OutputToString(output.output2) + ">";
     }
 
@@ -217,21 +218,6 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return ramBytesUsed;
     }
 
-    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Common(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output1, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output2)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override string OutputToString(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
-    {
-        throw new NotImplementedException();
-    }
-
     public override void Write(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Store.DataOutput @out)
     {
         throw new NotImplementedException();
@@ -243,6 +229,21 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
     }
 
     public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Common(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output1, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override string OutputToString(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
     {
         throw new NotImplementedException();
     }

@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -141,7 +142,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             }
 
             if (!(numDocs >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numDocs>=0");
             this.numDocs.Set(numDocs);
         }
 
@@ -206,9 +207,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             int sub = subReaders[i].DocFreq(term);
             if (!(sub >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("sub>=0");
             if (!(sub <= subReaders[i].GetDocCount(term.Field())))
-                throw new InvalidOperationException();
+                Debug.Fail("sub<=subReaders[i].GetDocCount(term.Field())");
             total += sub;
         }
 
@@ -224,9 +225,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             long sub = subReaders[i].TotalTermFreq(term);
             if (!(sub >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("sub>=0");
             if (!(sub <= subReaders[i].GetSumTotalTermFreq(term.Field())))
-                throw new InvalidOperationException();
+                Debug.Fail("sub<=subReaders[i].GetSumTotalTermFreq(term.Field())");
             total += sub;
         }
 
@@ -242,9 +243,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             long sub = reader.GetSumDocFreq(field);
             if (!(sub >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("sub>=0");
             if (!(sub <= reader.GetSumTotalTermFreq(field)))
-                throw new InvalidOperationException();
+                Debug.Fail("sub<=reader.GetSumTotalTermFreq(field)");
             total += sub;
         }
 
@@ -260,9 +261,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             int sub = reader.GetDocCount(field);
             if (!(sub >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("sub>=0");
             if (!(sub <= reader.MaxDoc()))
-                throw new InvalidOperationException();
+                Debug.Fail("sub<=reader.MaxDoc()");
             total += sub;
         }
 
@@ -278,9 +279,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             long sub = reader.GetSumTotalTermFreq(field);
             if (!(sub >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("sub>=0");
             if (!(sub >= reader.GetSumDocFreq(field)))
-                throw new InvalidOperationException();
+                Debug.Fail("sub>=reader.GetSumDocFreq(field)");
             total += sub;
         }
 

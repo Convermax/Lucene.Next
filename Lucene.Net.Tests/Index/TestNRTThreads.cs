@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -108,7 +109,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
     protected override Org.Apache.Lucene.Store.Directory GetDirectory(Org.Apache.Lucene.Store.Directory @in)
     {
         if (!(@in is MockDirectoryWrapper))
-            throw new InvalidOperationException();
+            Debug.Fail("@inisMockDirectoryWrapper");
         if (!useNonNrtReaders)
             ((MockDirectoryWrapper)(@in)).SetAssertNoDeleteOpenFile(true);
         return @in;

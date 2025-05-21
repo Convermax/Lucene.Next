@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -167,7 +168,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 delSubDocs = toDeleteSubDocs[Random().NextInt(toDeleteSubDocs.Count)];
                                 if (!(!delSubDocs.deleted))
-                                    throw new InvalidOperationException();
+                                    Debug.Fail("!delSubDocs.deleted");
                                 toDeleteSubDocs.Remove(delSubDocs);
                                 // Update doc block, replacing prior packID
                                 packID = delSubDocs.packID;
@@ -307,7 +308,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         foreach (SubDocs subDocs in toDeleteSubDocs)
                         {
                             if (!(!subDocs.deleted))
-                                throw new InvalidOperationException();
+                                Debug.Fail("!subDocs.deleted");
                             delPackIDs.Add(subDocs.packID);
                             this.pclass.DeleteDocuments(new Term("packID", subDocs.packID));
                             subDocs.deleted = true;

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -74,7 +75,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     public virtual void Add(float[] elements, int start, int length)
     {
         if (!(length >= 0))
-            throw new InvalidOperationException("Length must be >= 0");
+            Debug.Fail("Length must be >= 0");
         EnsureBufferSpace(length);
         Array.Copy(elements, start, buffer, elementsCount, length);
         elementsCount += length;
@@ -119,7 +120,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     public virtual void Insert(int index, float e1)
     {
         if (!((index >= 0 && index <= Size())))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + "].");
+            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + "].");
         EnsureBufferSpace(1);
         Array.Copy(buffer, index, buffer, index + 1, elementsCount - index);
         buffer[index] = e1;
@@ -129,14 +130,14 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     public virtual float Get(int index)
     {
         if (!((index >= 0 && index < Size())))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         return buffer[index];
     }
 
     public virtual float Set(int index, float e1)
     {
         if (!((index >= 0 && index < Size())))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         float v = buffer[index];
         buffer[index] = e1;
         return v;
@@ -148,7 +149,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     public virtual float RemoveAt(int index)
     {
         if (!((index >= 0 && index < Size())))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         float v = buffer[index];
         Array.Copy(buffer, index + 1, buffer, index, --elementsCount - index);
         return v;
@@ -160,7 +161,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     public virtual float RemoveLast()
     {
         if (!(!IsEmpty()))
-            throw new InvalidOperationException("List is empty");
+            Debug.Fail("List is empty");
         return buffer[--elementsCount];
     }
 
@@ -171,11 +172,11 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     public virtual void RemoveRange(int fromIndex, int toIndex)
     {
         if (!((fromIndex >= 0 && fromIndex <= Size())))
-            throw new InvalidOperationException("Index " + fromIndex + " out of bounds [" + 0 + ", " + Size() + ").");
+            Debug.Fail("Index " + fromIndex + " out of bounds [" + 0 + ", " + Size() + ").");
         if (!((toIndex >= 0 && toIndex <= Size())))
-            throw new InvalidOperationException("Index " + toIndex + " out of bounds [" + 0 + ", " + Size() + "].");
+            Debug.Fail("Index " + toIndex + " out of bounds [" + 0 + ", " + Size() + "].");
         if (!(fromIndex <= toIndex))
-            throw new InvalidOperationException("fromIndex must be <= toIndex: " + fromIndex + ", " + toIndex);
+            Debug.Fail("fromIndex must be <= toIndex: " + fromIndex + ", " + toIndex);
         Array.Copy(buffer, toIndex, buffer, fromIndex, elementsCount - toIndex);
         int count = toIndex - fromIndex;
         elementsCount -= count;
@@ -495,12 +496,12 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
             return cursor;
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }

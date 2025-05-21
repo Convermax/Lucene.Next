@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -533,7 +534,7 @@ internal abstract class ShapeDocValues
         private void WriteTree(IList<TreeNode> dfsSerialized)
         {
             if (!(output != null))
-                throw new InvalidOperationException("passed null datastream to ShapeDocValuesField tessellation tree");
+                Debug.Fail("passed null datastream to ShapeDocValuesField tessellation tree");
             // write encoding version
             output.WriteByte(VERSION);
             // write number of terms (triangles)
@@ -741,7 +742,7 @@ internal abstract class ShapeDocValues
                 }
 
                 if (!((bits & 0x0C) == 0x00))
-                    throw new InvalidOperationException("invalid component type in ShapeDocValuesField");
+                    Debug.Fail("invalid component type in ShapeDocValuesField");
                 // ________ : indicates a triangle type
                 return TYPE.TRIANGLE;
             }
@@ -805,7 +806,7 @@ internal abstract class ShapeDocValues
             this.encoder = this.pclass.GetEncoder();
             this.version = dvReader.ReadByte();
             if (!(this.version == VERSION))
-                throw new InvalidOperationException();
+                Debug.Fail("this.version==VERSION");
             this.numberOfTerms = Math.ToIntExact(dvReader.ReadVInt());
             this.boundingBox = dvReader.ReadBBox();
             this.centroidX = Math.ToIntExact(dvReader.ReadVLong() + int.MinValue);

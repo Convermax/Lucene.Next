@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -92,7 +93,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     public override int Freq()
     {
         if (!(current != null))
-            throw new InvalidOperationException();
+            Debug.Fail("current!=null");
         return current.Freq();
     }
 
@@ -104,7 +105,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     public override int Advance(int target)
     {
         if (!(target > doc))
-            throw new InvalidOperationException();
+            Debug.Fail("target>doc");
         while (true)
         {
             if (current != null)

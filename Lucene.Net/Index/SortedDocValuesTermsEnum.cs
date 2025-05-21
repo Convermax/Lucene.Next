@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -77,7 +78,7 @@ internal class SortedDocValuesTermsEnum : BaseTermsEnum
     public override void SeekExact(long ord)
     {
         if (!(ord >= 0 && ord < values.GetValueCount()))
-            throw new InvalidOperationException();
+            Debug.Fail("ord>=0&&ord<values.GetValueCount()");
         currentOrd = (int)(ord);
         scratch.CopyBytes(values.LookupOrd(currentOrd));
     }
@@ -127,7 +128,7 @@ internal class SortedDocValuesTermsEnum : BaseTermsEnum
     public override void SeekExact(BytesRef term, TermState state)
     {
         if (!(state != null && state is OrdTermState))
-            throw new InvalidOperationException();
+            Debug.Fail("state!=null&&stateisOrdTermState");
         this.SeekExact(((OrdTermState)(state)).ord);
     }
 

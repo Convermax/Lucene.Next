@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,7 +38,7 @@ public class PrintStreamInfoStream : InfoStream
 
     public override void Message(string component, string message)
     {
-        stream.Println(component + " " + messageID + " [" + GetTimestamp() + "; " + Thread.CurrentThread().GetName() + "]: " + message);
+        stream.Println(component + " " + messageID + " " + message);
     }
 
     public override bool IsEnabled(string component)

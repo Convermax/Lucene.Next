@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -146,7 +147,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
             }
 
             if (!(it != null))
-                throw new InvalidOperationException();
+                Debug.Fail("it!=null");
             return it.Next();
         }
 

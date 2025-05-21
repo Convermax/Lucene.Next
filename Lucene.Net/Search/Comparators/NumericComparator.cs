@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -282,7 +283,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         private long IntersectValueByPos(PointValues.PointTree pointTree, long pos)
         {
             if (!(pos > 0))
-                throw new InvalidOperationException(pos);
+                Debug.Fail(pos);
             while (pointTree.Count() < pos)
             {
                 pos -= pointTree.Count();
@@ -544,7 +545,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 }
 
                 if (!(AssertMostCompetitiveValuesSorted(disis)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("AssertMostCompetitiveValuesSorted(disis)");
                 PriorityQueue<DisiAndMostCompetitiveValue> disjunction = new AnonymousPriorityQueue(disis.Count);
                 disjunction.AddAll(disis);
                 return new CompetitiveIterator(this.pclass.maxDoc, disis, disjunction);
@@ -570,12 +571,12 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                     if (this.pclass.pclass.reverse == false)
                     {
                         if (!(value.mostCompetitiveValue <= lastValue))
-                            throw new InvalidOperationException(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
+                            Debug.Fail(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
                     }
                     else
                     {
                         if (!(value.mostCompetitiveValue >= lastValue))
-                            throw new InvalidOperationException(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
+                            Debug.Fail(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
                     }
 
                     lastValue = value.mostCompetitiveValue;

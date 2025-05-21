@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -130,7 +131,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         foreach (string field in fields)
         {
             if (!(lastField == null || lastField.CompareTo(field) < 0))
-                throw new InvalidOperationException();
+                Debug.Fail("lastField==null||lastField.CompareTo(field)<0");
             lastField = field;
             // if (DEBUG) System.out.println("\nBTTW.write seg=" + segment + " field=" + field);
             Terms terms = fields.Terms(field);
@@ -160,7 +161,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
     internal static long EncodeOutput(long fp, bool hasTerms, bool isFloor)
     {
         if (!(fp < (1 << 62)))
-            throw new InvalidOperationException();
+            Debug.Fail("fp<(1<<62)");
         return (fp << 2) | (hasTerms ? Lucene90BlockTreeTermsReader.OUTPUT_FLAG_HAS_TERMS : 0) | (isFloor ? Lucene90BlockTreeTermsReader.OUTPUT_FLAG_IS_FLOOR : 0);
     }
 
@@ -200,7 +201,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
     internal static void WriteMSBVLong(long l, Org.Apache.Lucene.Store.DataOutput scratchBytes)
     {
         if (!(l >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("l>=0");
         // e.g. we expect 0x7FFF stored as [0x81, 0xFF, 0x7F] but not [0xFF, 0xFF, 0x40]
         int bytesNeeded = ((sizeof(long) * 8) - Long.NumberOfLeadingZeros(l) - 1) / 7 + 1;
         l <<= (sizeof(long) * 8) - bytesNeeded * 7;
@@ -240,11 +241,11 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         public void CompileIndex(IList<PendingBlock> blocks, ByteBuffersDataOutput scratchBytes, IntsRefBuilder scratchIntsRef)
         {
             if (!((isFloor && blocks.Count > 1) || (isFloor == false && blocks.Count == 1)))
-                throw new InvalidOperationException("isFloor=" + isFloor + " blocks=" + blocks);
+                Debug.Fail("isFloor=" + isFloor + " blocks=" + blocks);
             if (!(this == blocks[0]))
-                throw new InvalidOperationException();
+                Debug.Fail("this==blocks[0]");
             if (!(scratchBytes.Count() == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("scratchBytes.Count==0");
             // write the leading vLong in MSB order for better outputs sharing in the FST
             if (this.pclass.version >= Lucene90BlockTreeTermsReader.VERSION_MSB_VLONG_OUTPUT)
             {
@@ -262,11 +263,11 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 {
                     PendingBlock sub = blocks[i];
                     if (!(sub.floorLeadByte != -1))
-                        throw new InvalidOperationException();
+                        Debug.Fail("sub.floorLeadByte!=-1");
                     // }
                     scratchBytes.WriteByte((byte)(sub.floorLeadByte));
                     if (!(sub.fp > fp))
-                        throw new InvalidOperationException();
+                        Debug.Fail("sub.fp>fp");
                     scratchBytes.WriteVLong((sub.fp - fp) << 1 | (sub.hasTerms ? 1 : 0));
                 }
             }
@@ -300,7 +301,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             // indexBuilder.DEBUG = false;
             byte[] bytes = scratchBytes.ToArrayCopy();
             if (!(bytes.Length > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("bytes.length>0");
             fstCompiler.Add(Util.ToIntsRef(prefix, scratchIntsRef), new BytesRef(bytes, 0, bytes.Length));
             scratchBytes.Reset();
             // Copy over index for all sub-blocks
@@ -319,7 +320,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
 
             index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (!(subIndices == null))
-                throw new InvalidOperationException();
+                Debug.Fail("subIndices==null");
         }
 
         // FST.
@@ -400,10 +401,10 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         internal virtual void WriteBlocks(int prefixLength, int count)
         {
             if (!(count > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("count>0");
             // Root block better write all remaining pending entries:
             if (!(prefixLength > 0 || count == pending.Count))
-                throw new InvalidOperationException();
+                Debug.Fail("prefixLength>0||count==pending.Count");
             int lastSuffixLeadLabel = -1;
             // to it when we are looking for a term):
             bool hasTerms = false;
@@ -423,7 +424,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     {
                         // in this block
                         if (!(lastSuffixLeadLabel == -1))
-                            throw new InvalidOperationException("i=" + i + " lastSuffixLeadLabel=" + lastSuffixLeadLabel);
+                            Debug.Fail("i=" + i + " lastSuffixLeadLabel=" + lastSuffixLeadLabel);
                         suffixLeadLabel = -1;
                     }
                     else
@@ -435,7 +436,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 {
                     PendingBlock block = (PendingBlock)(ent);
                     if (!(block.prefix.length > prefixLength))
-                        throw new InvalidOperationException();
+                        Debug.Fail("block.prefix.length>prefixLength");
                     suffixLeadLabel = block.prefix.bytes[block.prefix.offset + prefixLength] & 0xff;
                 }
 
@@ -475,10 +476,10 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             }
 
             if (!(newBlocks.IsEmpty() == false))
-                throw new InvalidOperationException();
+                Debug.Fail("newBlocks.IsEmpty()==false");
             PendingBlock firstBlock = newBlocks[0];
             if (!(firstBlock.isFloor || newBlocks.Count == 1))
-                throw new InvalidOperationException();
+                Debug.Fail("firstBlock.isFloor||newBlocks.Count==1");
             firstBlock.CompileIndex(newBlocks, this.pclass.scratchBytes, this.pclass.scratchIntsRef);
             // Remove slice from the top of the pending stack, that we just wrote:
             pending.SubList(pending.Count - count, pending.Count).Clear();
@@ -510,7 +511,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         private PendingBlock WriteBlock(int prefixLength, bool isFloor, int floorLeadLabel, int start, int end, bool hasTerms, bool hasSubBlocks)
         {
             if (!(end > start))
-                throw new InvalidOperationException();
+                Debug.Fail("end>start");
             long startFP = this.pclass.termsOut.GetFilePointer();
             bool hasFloorLeadLabel = isFloor && floorLeadLabel != -1;
             BytesRef prefix = new BytesRef(prefixLength + (hasFloorLeadLabel ? 1 : 0));
@@ -539,17 +540,17 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 {
                     PendingEntry ent = pending[i];
                     if (!(ent.isTerm))
-                        throw new InvalidOperationException("i=" + i);
+                        Debug.Fail("i=" + i);
                     PendingTerm term = (PendingTerm)(ent);
                     if (!(StringHelper.StartsWith(term.termBytes, prefix)))
-                        throw new InvalidOperationException(term + " prefix=" + prefix);
+                        Debug.Fail(term + " prefix=" + prefix);
                     BlockTermState state = term.state;
                     int suffix = term.termBytes.Length - prefixLength;
                     // For leaf block we write suffix straight
                     suffixLengthsWriter.WriteVInt(suffix);
                     suffixWriter.Append(term.termBytes, prefixLength, suffix);
                     if (!(floorLeadLabel == -1 || (term.termBytes[prefixLength] & 0xff) >= floorLeadLabel))
-                        throw new InvalidOperationException();
+                        Debug.Fail("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
                     // Write term stats, to separate byte[] blob:
                     statsWriter.Add(state.docFreq, state.totalTermFreq);
                     this.pclass.// Write term meta data
@@ -571,7 +572,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     {
                         PendingTerm term = (PendingTerm)(ent);
                         if (!(StringHelper.StartsWith(term.termBytes, prefix)))
-                            throw new InvalidOperationException(term + " prefix=" + prefix);
+                            Debug.Fail(term + " prefix=" + prefix);
                         BlockTermState state = term.state;
                         int suffix = term.termBytes.Length - prefixLength;
                         suffixLengthsWriter.WriteVInt(suffix << 1);
@@ -586,19 +587,19 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     {
                         PendingBlock block = (PendingBlock)(ent);
                         if (!(StringHelper.StartsWith(block.prefix, prefix)))
-                            throw new InvalidOperationException();
+                            Debug.Fail("StringHelper.StartsWith(block.prefix,prefix)");
                         int suffix = block.prefix.length - prefixLength;
                         if (!(StringHelper.StartsWith(block.prefix, prefix)))
-                            throw new InvalidOperationException();
+                            Debug.Fail("StringHelper.StartsWith(block.prefix,prefix)");
                         if (!(suffix > 0))
-                            throw new InvalidOperationException();
+                            Debug.Fail("suffix>0");
                         // if entry is term or sub-block:f
                         suffixLengthsWriter.WriteVInt((suffix << 1) | 1);
                         suffixWriter.Append(block.prefix.bytes, prefixLength, suffix);
                         if (!(floorLeadLabel == -1 || (block.prefix.bytes[prefixLength] & 0xff) >= floorLeadLabel))
-                            throw new InvalidOperationException("floorLeadLabel=" + floorLeadLabel + " suffixLead=" + (block.prefix.bytes[prefixLength] & 0xff));
+                            Debug.Fail("floorLeadLabel=" + floorLeadLabel + " suffixLead=" + (block.prefix.bytes[prefixLength] & 0xff));
                         if (!(block.fp < startFP))
-                            throw new InvalidOperationException();
+                            Debug.Fail("block.fp<startFP");
                         suffixLengthsWriter.WriteVLong(startFP - block.fp);
                         subIndices.Add(block.index);
                     }
@@ -606,7 +607,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
 
                 statsWriter.Finish();
                 if (!(subIndices.Count != 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("subIndices.Count!=0");
             }
 
             // or with LowercaseAsciiCompression.
@@ -703,7 +704,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         {
             this.fieldInfo = fieldInfo;
             if (!(fieldInfo.GetIndexOptions() != IndexOptions.NONE))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldInfo.GetIndexOptions()!=IndexOptions.NONE");
             docsSeen = new FixedBitSet(this.pclass.maxDoc);
             this.pclass.postingsWriter.SetField(fieldInfo);
         }
@@ -717,9 +718,9 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             if (state != null)
             {
                 if (!(state.docFreq != 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("state.docFreq!=0");
                 if (!(fieldInfo.GetIndexOptions() == IndexOptions.DOCS || state.totalTermFreq >= state.docFreq))
-                    throw new InvalidOperationException("postingsWriter=" + this.pclass.postingsWriter);
+                    Debug.Fail("postingsWriter=" + this.pclass.postingsWriter);
                 PushTerm(text);
                 PendingTerm term = new PendingTerm(text, state);
                 pending.Add(term);
@@ -746,7 +747,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             {
                 // Only happens for the first term, if it is empty
                 if (!(lastTerm.Length() == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("lastTerm.Length()==0");
                 prefixLength = 0;
             }
 
@@ -789,13 +790,13 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 WriteBlocks(0, pending.Count);
                 // We better have one final "root" block:
                 if (!(pending.Count == 1 && !pending[0].isTerm))
-                    throw new InvalidOperationException("pending.size()=" + pending.Count + " pending=" + pending);
+                    Debug.Fail("pending.size()=" + pending.Count + " pending=" + pending);
                 PendingBlock root = (PendingBlock)(pending[0]);
                 if (!(root.prefix.length == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("root.prefix.length==0");
                 BytesRef rootCode = root.index.GetEmptyOutput();
                 if (!(rootCode != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("rootCode!=null");
                 ByteBuffersDataOutput metaOut = new ByteBuffersDataOutput();
                 this.pclass.fields.Add(metaOut);
                 metaOut.WriteVInt(fieldInfo.number);
@@ -803,7 +804,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 metaOut.WriteVInt(rootCode.length);
                 metaOut.WriteBytes(rootCode.bytes, rootCode.offset, rootCode.length);
                 if (!(fieldInfo.GetIndexOptions() != IndexOptions.NONE))
-                    throw new InvalidOperationException();
+                    Debug.Fail("fieldInfo.GetIndexOptions()!=IndexOptions.NONE");
                 if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                 {
                     metaOut.WriteVLong(sumTotalTermFreq);
@@ -820,11 +821,11 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             else
             {
                 if (!(sumTotalTermFreq == 0 || fieldInfo.GetIndexOptions() == IndexOptions.DOCS && sumTotalTermFreq == -1))
-                    throw new InvalidOperationException();
+                    Debug.Fail("sumTotalTermFreq==0||fieldInfo.GetIndexOptions()==IndexOptions.DOCS&&sumTotalTermFreq==-1");
                 if (!(sumDocFreq == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("sumDocFreq==0");
                 if (!(docsSeen.Cardinality() == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("docsSeen.Cardinality()==0");
             }
         }
 

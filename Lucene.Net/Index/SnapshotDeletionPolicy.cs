@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -111,7 +112,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
 
         int refCountInt = refCount.IntValue();
         if (!(refCountInt > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("refCountInt>0");
         refCountInt--;
         if (refCountInt == 0)
         {

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -59,7 +60,7 @@ public class TestDisjunctionScoreBlockBoundaryPropagator : LuceneTestCase
         public override int AdvanceShallow(int target)
         {
             if (!(target <= boundary))
-                throw new InvalidOperationException();
+                Debug.Fail("target<=boundary");
             return boundary;
         }
     }

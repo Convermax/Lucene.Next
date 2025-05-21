@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -65,7 +66,7 @@ public class BytesRefBlockPool : Accountable
         }
 
         if (!(term.length >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("term.length>=0");
     }
 
     /// <summary>
@@ -97,7 +98,7 @@ public class BytesRefBlockPool : Accountable
             buffer[bufferUpto] = (byte)(length);
             byteBlockPool.byteUpto += length + 1;
             if (!(length >= 0))
-                throw new InvalidOperationException("Length must be positive: " + length);
+                Debug.Fail("Length must be positive: " + length);
             Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 1, length);
         }
         else

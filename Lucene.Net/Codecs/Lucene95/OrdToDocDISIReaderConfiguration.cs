@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -166,7 +167,7 @@ public class OrdToDocDISIReaderConfiguration
     public virtual IndexedDISI GetIndexedDISI(IndexInput dataIn)
     {
         if (!(docsWithFieldOffset > -1))
-            throw new InvalidOperationException();
+            Debug.Fail("docsWithFieldOffset>-1");
         return new IndexedDISI(dataIn, docsWithFieldOffset, docsWithFieldLength, jumpTableEntryCount, denseRankPower, size);
     }
 
@@ -178,7 +179,7 @@ public class OrdToDocDISIReaderConfiguration
     public virtual DirectMonotonicReader GetDirectMonotonicReader(IndexInput dataIn)
     {
         if (!(docsWithFieldOffset > -1))
-            throw new InvalidOperationException();
+            Debug.Fail("docsWithFieldOffset>-1");
         RandomAccessInput addressesData = dataIn.RandomAccessSlice(addressesOffset, addressesLength);
         return DirectMonotonicReader.GetInstance(meta, addressesData);
     }

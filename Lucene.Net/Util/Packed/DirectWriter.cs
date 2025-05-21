@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public sealed class DirectWriter
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
         if (!(bufferSize > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("bufferSize>0");
         // Round to the next multiple of 64
         bufferSize = Math.ToIntExact(bufferSize + 63) & 0xFFFFFFC0;
         nextValues = new long[bufferSize];
@@ -55,9 +56,9 @@ public sealed class DirectWriter
     public void Add(long l)
     {
         if (!(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
-            throw new InvalidOperationException(bitsPerValue);
+            Debug.Fail(bitsPerValue);
         if (!(!finished))
-            throw new InvalidOperationException();
+            Debug.Fail("!finished");
         if (count >= numValues)
         {
             throw new System.IO.EndOfStreamException("Writing past end of stream");
@@ -161,7 +162,7 @@ public sealed class DirectWriter
         }
 
         if (!(!finished))
-            throw new InvalidOperationException();
+            Debug.Fail("!finished");
         Flush();
         // 32 - 20 = 12 bits of padding
         int paddingBitsNeeded;
@@ -183,10 +184,10 @@ public sealed class DirectWriter
         }
 
         if (!(paddingBitsNeeded >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("paddingBitsNeeded>=0");
         int paddingBytesNeeded = (paddingBitsNeeded + (sizeof(byte) * 8) - 1) / (sizeof(byte) * 8);
         if (!(paddingBytesNeeded <= 3))
-            throw new InvalidOperationException();
+            Debug.Fail("paddingBytesNeeded<=3");
         for (int i = 0; i < paddingBytesNeeded; i++)
         {
             output.WriteByte((byte)(0));

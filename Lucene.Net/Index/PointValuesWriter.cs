@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -128,7 +129,7 @@ internal class PointValuesWriter
             {
                 GetValue(i, scratch);
                 if (!(scratch.length == packedValue.Length))
-                    throw new InvalidOperationException();
+                    Debug.Fail("scratch.length==packedValue.length");
                 Array.Copy(scratch.bytes, scratch.offset, packedValue, 0, this.pclass.packedBytesLength);
                 visitor.Visit(GetDocID(i), packedValue);
             }

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -67,7 +68,7 @@ internal sealed class SegmentCoreReaders
                 // Ask codec for its Fields
                 fields = format.FieldsProducer(segmentReadState);
                 if (!(fields != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("fields!=null");
             }
             else
             {
@@ -78,7 +79,7 @@ internal sealed class SegmentCoreReaders
             {
                 normsProducer = codec.NormsFormat().NormsProducer(segmentReadState);
                 if (!(normsProducer != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("normsProducer!=null");
             }
             else
             {

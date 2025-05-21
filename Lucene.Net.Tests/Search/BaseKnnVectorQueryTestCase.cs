@@ -28,6 +28,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -512,7 +513,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     int expected = Math.Min(Math.Min(n, k), reader.NumDocs());
                     // test that
                     if (!(reader.HasDeletions() == false))
-                        throw new InvalidOperationException();
+                        Debug.Fail("reader.HasDeletions()==false");
                     AssertEquals(expected, results.scoreDocs.Length);
                     AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
                     // verify the results are in descending score order

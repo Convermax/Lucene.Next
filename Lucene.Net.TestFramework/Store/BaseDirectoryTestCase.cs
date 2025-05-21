@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -635,7 +636,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         using (Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, NewIOContext(Random())))
                         {
                             if (!(output != null))
-                                throw new InvalidOperationException();
+                                Debug.Fail("output!=null");
                             // directory.
                             Thread.Yield();
                         }
@@ -671,7 +672,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                     {
                                         // Just open, nothing else.
                                         if (!(input != null))
-                                            throw new InvalidOperationException();
+                                            Debug.Fail("input!=null");
                                     }
                                 }
                                 catch (UnauthorizedAccessException e)
@@ -1390,7 +1391,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
             {
                 if (!(@out != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("@out!=null");
             }
 
             // Try to create an existing file should fail.
@@ -1399,7 +1400,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     if (!(@out != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("@out!=null");
                 }
             }));
             // Delete file and try to recreate it.

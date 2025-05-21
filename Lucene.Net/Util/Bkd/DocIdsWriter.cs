@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -86,7 +87,7 @@ internal sealed class DocIdsWriter
             else if (min2max <= (count << 4))
             {
                 if (!(min2max > count))
-                    throw new InvalidOperationException("min2max: " + min2max + ", count: " + count);
+                    Debug.Fail("min2max: " + min2max + ", count: " + count);
                 // A field with lower cardinality will have higher probability to trigger this optimization.
                 @out.WriteByte(BITSET_IDS);
                 WriteIdsAsBitSet(docIds, start, count, @out);
@@ -178,7 +179,7 @@ internal sealed class DocIdsWriter
             int index = docIds[start + i] - offsetBits;
             int nextWordIndex = index >> 6;
             if (!(currentWordIndex <= nextWordIndex))
-                throw new InvalidOperationException();
+                Debug.Fail("currentWordIndex<=nextWordIndex");
             if (currentWordIndex < nextWordIndex)
             {
                 @out.WriteLong(currentWord);
@@ -196,7 +197,7 @@ internal sealed class DocIdsWriter
 
         @out.WriteLong(currentWord);
         if (!(currentWordIndex + 1 == totalWordCount))
-            throw new InvalidOperationException();
+            Debug.Fail("currentWordIndex+1==totalWordCount");
     }
 
     /// <summary>
@@ -270,7 +271,7 @@ internal sealed class DocIdsWriter
         }
 
         if (!(pos == count))
-            throw new InvalidOperationException("pos: " + pos + ", count: " + count);
+            Debug.Fail("pos: " + pos + ", count: " + count);
     }
 
     private static void ReadDelta16(IndexInput @in, int count, int[] docIDs)

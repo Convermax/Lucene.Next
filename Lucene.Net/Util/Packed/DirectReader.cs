@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -102,7 +103,7 @@ public class DirectReader
         public override long Get(long index)
         {
             if (!(index < numValues))
-                throw new InvalidOperationException();
+                Debug.Fail("index<numValues");
             long blockIndex = index >>> MERGE_BUFFER_SHIFT;
             if (this.blockIndex != blockIndex)
             {

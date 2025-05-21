@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -130,9 +131,9 @@ public abstract class LeafReader : IndexReader
     public PostingsEnum Postings(Term term, int flags)
     {
         if (!(term.Field() != null))
-            throw new InvalidOperationException();
+            Debug.Fail("term.Field()!=null");
         if (!(term.Bytes() != null))
-            throw new InvalidOperationException();
+            Debug.Fail("term.Bytes()!=null");
         Terms terms = Terms.GetTerms(this, term.Field());
         Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))

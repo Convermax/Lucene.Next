@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -85,7 +86,7 @@ public class TestBooleanScorer : LuceneTestCase
             public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
             {
                 if (!(min == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("min==0");
                 collector.SetScorer(new Score());
                 collector.Collect(0);
                 return DocIdSetIterator.NO_MORE_DOCS;

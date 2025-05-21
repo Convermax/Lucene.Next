@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -40,7 +41,7 @@ public sealed class PackedDataInput
     public long ReadLong(int bitsPerValue)
     {
         if (!(bitsPerValue > 0 && bitsPerValue <= 64))
-            throw new InvalidOperationException(bitsPerValue);
+            Debug.Fail(bitsPerValue);
         long r = 0;
         while (bitsPerValue > 0)
         {

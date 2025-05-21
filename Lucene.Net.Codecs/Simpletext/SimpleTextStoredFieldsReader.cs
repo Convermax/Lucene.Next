@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -84,7 +85,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
 
         SimpleTextUtil.CheckFooter(input);
         if (!(upto == offsets.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("upto==offsets.length");
     }
 
     public override void Document(int n, StoredFieldVisitor visitor)
@@ -102,10 +103,10 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             ReadLine();
             if (!(StringHelper.StartsWith(scratch.Get(), NAME)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),NAME)");
             ReadLine();
             if (!(StringHelper.StartsWith(scratch.Get(), TYPE)))
-                throw new InvalidOperationException();
+                Debug.Fail("StringHelper.StartsWith(scratch.Get(),TYPE)");
             BytesRef type;
             if (EqualsAt(TYPE_STRING, scratch.Get(), TYPE.length))
             {
@@ -144,7 +145,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
                 case NO:
                     ReadLine();
                     if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("StringHelper.StartsWith(scratch.Get(),VALUE)");
                     break;
                 case STOP:
                     return;
@@ -156,7 +157,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     {
         ReadLine();
         if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
-            throw new InvalidOperationException();
+            Debug.Fail("StringHelper.StartsWith(scratch.Get(),VALUE)");
         if (type == TYPE_STRING)
         {
             byte[] bytes = new byte[scratch.Length() - VALUE.length];

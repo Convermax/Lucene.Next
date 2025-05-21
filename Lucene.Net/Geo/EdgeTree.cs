@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -103,7 +104,7 @@ internal sealed class EdgeTree
         }
 
         if (!(res >= FALSE && res <= ON_EDGE))
-            throw new InvalidOperationException();
+            Debug.Fail("res>=FALSE&&res<=ON_EDGE");
         return res;
     }
 

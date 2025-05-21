@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -74,7 +75,7 @@ public class HnswUtil
         IList<Component> components = new List();
         FixedBitSet connectedNodes = new FixedBitSet(hnsw.Count);
         if (!(hnsw.Count() == hnsw.GetNodesOnLevel(0).Count()))
-            throw new InvalidOperationException();
+            Debug.Fail("hnsw.Count==hnsw.GetNodesOnLevel(0).Count");
         int total = 0;
         if (level >= hnsw.NumLevels())
         {
@@ -117,7 +118,7 @@ public class HnswUtil
             {
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
                 if (!(component.Count() > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("component.Count>0");
                 components.Add(component);
                 total += component.Count();
                 nextClear = NextClearBit(connectedNodes, component.Start());
@@ -136,14 +137,14 @@ public class HnswUtil
 
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
                 if (!(component.Count() > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("component.Count>0");
                 components.Add(component);
                 total += component.Count();
             }
         }
 
         if (!(total == hnsw.GetNodesOnLevel(level).Count()))
-            throw new InvalidOperationException("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Count());
+            Debug.Fail("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Count());
         return components;
     }
 
@@ -198,7 +199,7 @@ public class HnswUtil
         // Does not depend on the ghost bits being clear!
         long[] barray = bits.GetBits();
         if (!(index >= 0 && index < bits.Length()))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + bits.Length());
+            Debug.Fail("index=" + index + ", numBits=" + bits.Length());
         int i = index >> 6;
         // skip all the bits to the right of index
         long word = ~(barray[i] >> index);

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -87,7 +88,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
         if (!(lead1.DocID() >= lead2.DocID()))
-            throw new InvalidOperationException();
+            Debug.Fail("lead1.DocID()>=lead2.DocID()");
         if (lead1.DocID() < min)
         {
             lead1.Advance(min);
@@ -129,7 +130,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                     }
 
                     if (!(it.DocID() == doc))
-                        throw new InvalidOperationException();
+                        Debug.Fail("it.DocID()==doc");
                 }
 
                 if (match)
@@ -148,7 +149,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             for (int doc = lead1.DocID(); doc < max;)
             {
                 if (!(lead2.DocID() < doc))
-                    throw new InvalidOperationException();
+                    Debug.Fail("lead2.DocID()<doc");
                 if (acceptDocs != null && acceptDocs[doc] == false)
                 {
                     doc = lead1.NextDoc();
@@ -176,7 +177,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                 }
 
                 if (!(lead2.DocID() == doc))
-                    throw new InvalidOperationException();
+                    Debug.Fail("lead2.DocID()==doc");
                 foreach (DocIdSetIterator it in others)
                 {
                     if (it.DocID() < doc)
@@ -190,7 +191,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                     }
 
                     if (!(it.DocID() == doc))
-                        throw new InvalidOperationException();
+                        Debug.Fail("it.DocID()==doc");
                 }
 
                 collector.Collect(doc);

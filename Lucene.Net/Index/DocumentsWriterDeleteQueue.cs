@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -62,7 +63,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         this.previousMaxSeqId = previousMaxSeqId;
         long value = previousMaxSeqId.GetAsLong();
         if (!(value <= startSeqNo))
-            throw new InvalidOperationException("illegal max sequence ID: " + value + " start was: " + startSeqNo);
+            Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
         // sentinel
         tail = new Node(null);
         globalSlice = new Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
@@ -122,7 +123,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
          */
         slice.sliceTail = deleteNode;
         if (!(slice.sliceHead != slice.sliceTail))
-            throw new InvalidOperationException("slice head and tail must differ after add");
+            Debug.Fail("slice head and tail must differ after add");
         // TODO doing this each time is not necessary maybe
         TryApplyGlobalSlice();
         return seqNo;
@@ -222,7 +223,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             else
             {
                 if (!(AnyChanges() == false))
-                    throw new InvalidOperationException("we are closed but have changes");
+                    Debug.Fail("we are closed but have changes");
                 return null;
             }
         }
@@ -235,7 +236,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     private FrozenBufferedUpdates FreezeGlobalBufferInternal(Node<object> currentTail)
     {
         if (!(globalBufferLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("globalBufferLock.IsHeldByCurrentThread()");
         if (globalSlice.sliceTail != currentTail)
         {
             globalSlice.sliceTail = currentTail;
@@ -322,7 +323,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                 this.closed = true;
                 long seqNo = nextSeqNo.Get();
                 if (!(seqNo <= maxSeqNo))
-                    throw new InvalidOperationException("maxSeqNo must be greater or equal to " + seqNo + " but was " + maxSeqNo);
+                    Debug.Fail("maxSeqNo must be greater or equal to " + seqNo + " but was " + maxSeqNo);
                 nextSeqNo.Set(maxSeqNo + 1);
             }
             finally
@@ -340,7 +341,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         internal DeleteSlice(Node<object> currentTail)
         {
             if (!(currentTail != null))
-                throw new InvalidOperationException();
+                Debug.Fail("currentTail!=null");
             /*
              * Initially this is a 0 length slice pointing to the 'current' tail of
              * the queue. Once we update the slice we only need to assign the tail and
@@ -368,7 +369,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             {
                 current = current.next;
                 if (!(current != null))
-                    throw new InvalidOperationException("slice property violated between the head on the tail must not be a null node");
+                    Debug.Fail("slice property violated between the head on the tail must not be a null node");
                 current.Apply(del, docIDUpto);
             }
             while (current != sliceTail);
@@ -606,7 +607,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     {
         long seqNo = nextSeqNo.GetAndIncrement();
         if (!(seqNo <= maxSeqNo))
-            throw new InvalidOperationException("seqNo=" + seqNo + " vs maxSeqNo=" + maxSeqNo);
+            Debug.Fail("seqNo=" + seqNo + " vs maxSeqNo=" + maxSeqNo);
         return seqNo;
     }
 
@@ -638,7 +639,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             // if we haven't advanced the seqNo make sure we fall back to the previous queue
             long value = previousMaxSeqId.GetAsLong();
             if (!(value < startSeqNo))
-                throw new InvalidOperationException("illegal max sequence ID: " + value + " start was: " + startSeqNo);
+                Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
             return value;
         }
     }

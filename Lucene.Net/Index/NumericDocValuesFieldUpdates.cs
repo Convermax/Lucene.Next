@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -64,7 +65,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
     internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
     {
         if (!(minValue <= maxValue))
-            throw new InvalidOperationException("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
+            Debug.Fail("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
         int bitsPerValue = PackedInts.UnsignedBitsRequired(maxValue - minValue);
         values = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);
         this.minValue = minValue;

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -184,7 +185,7 @@ public sealed class IndexUpgrader
 
             w.SetLiveCommitData(w.GetLiveCommitData());
             if (!(w.HasUncommittedChanges()))
-                throw new InvalidOperationException();
+                Debug.Fail("w.HasUncommittedChanges()");
             w.Commit();
             if (infoStream.IsEnabled(LOG_PREFIX))
             {

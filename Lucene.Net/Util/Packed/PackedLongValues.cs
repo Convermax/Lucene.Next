@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -119,7 +120,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
     public override long Get(long index)
     {
         if (!(index >= 0 && index < Size()))
-            throw new InvalidOperationException();
+            Debug.Fail("index>=0&&index<Size()");
         int block = (int)((index >> pageShift));
         int element = (int)((index & pageMask));
         return Get(block, element);
@@ -164,7 +165,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
             {
                 currentCount = this.pclass.DecodeBlock(vOff, currentValues);
                 if (!(currentCount > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("currentCount>0");
             }
         }
 
@@ -182,7 +183,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
         public long Next()
         {
             if (!(HasNext()))
-                throw new InvalidOperationException();
+                Debug.Fail("HasNext()");
             long result = currentValues[pOff++];
             if (pOff == currentCount)
             {
@@ -306,7 +307,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
         internal virtual void Pack(long[] values, int numValues, int block, float acceptableOverheadRatio)
         {
             if (!(numValues > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numValues>0");
             // compute max delta
             long minValue = values[0];
             long maxValue = values[0];

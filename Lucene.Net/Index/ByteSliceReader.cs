@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -34,11 +35,11 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
     public void Init(ByteBlockPool pool, int startIndex, int endIndex)
     {
         if (!(endIndex - startIndex >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("endIndex-startIndex>=0");
         if (!(startIndex >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("startIndex>=0");
         if (!(endIndex >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("endIndex>=0");
         this.pool = pool;
         this.endIndex = endIndex;
         level = 0;
@@ -59,16 +60,16 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
     public bool Eof()
     {
         if (!(upto + bufferOffset <= endIndex))
-            throw new InvalidOperationException();
+            Debug.Fail("upto+bufferOffset<=endIndex");
         return upto + bufferOffset == endIndex;
     }
 
     public override byte ReadByte()
     {
         if (!(!Eof()))
-            throw new InvalidOperationException();
+            Debug.Fail("!Eof()");
         if (!(upto <= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("upto<=limit");
         if (upto == limit)
             NextSlice();
         return buffer[upto++];
@@ -82,7 +83,7 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
             if (limit + bufferOffset == endIndex)
             {
                 if (!(endIndex - bufferOffset >= upto))
-                    throw new InvalidOperationException();
+                    Debug.Fail("endIndex-bufferOffset>=upto");
                 @out.WriteBytes(buffer, upto, limit - upto);
                 size += limit - upto;
                 break;
@@ -112,7 +113,7 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
         {
             // We are advancing to the final slice
             if (!(endIndex - nextIndex > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("endIndex-nextIndex>0");
             limit = endIndex - bufferOffset;
         }
         else

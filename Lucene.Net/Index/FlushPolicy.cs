@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -55,11 +56,11 @@ internal abstract class FlushPolicy
     protected virtual DocumentsWriterPerThread FindLargestNonPendingWriter(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)
     {
         if (!(perThread.GetNumDocsInRAM() > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("perThread.GetNumDocsInRAM()>0");
         // the dwpt which needs to be flushed eventually
         DocumentsWriterPerThread maxRamUsingWriter = control.FindLargestNonPendingWriter();
         if (!(AssertMessage("set largest ram consuming thread pending on lower watermark")))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertMessage(\"set largest ram consuming thread pending on lower watermark\")");
         return maxRamUsingWriter;
     }
 

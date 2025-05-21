@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -40,7 +41,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         lock (this)
         {
             if (!(field != null))
-                throw new InvalidOperationException();
+                Debug.Fail("field!=null");
             Similarity sim = previousMappings[field];
             if (sim == null)
             {

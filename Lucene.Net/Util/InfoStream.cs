@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,7 +32,7 @@ public abstract class InfoStream : IDisposable
         public override void Message(string component, string message)
         {
             if (!(false))
-                throw new InvalidOperationException("message() should not be called when isEnabled returns false");
+                Debug.Fail("message() should not be called when isEnabled returns false");
         }
 
         public override bool IsEnabled(string component)

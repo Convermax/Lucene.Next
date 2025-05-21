@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -48,7 +49,7 @@ public class Test2BPagedBytes : LuceneTestCase
             dataOutput.WriteBytes(bytes, bytes.Length);
             long fp = dataOutput.GetFilePointer();
             if (!(fp == lastFP + numBytes))
-                throw new InvalidOperationException();
+                Debug.Fail("fp==lastFP+numBytes");
             lastFP = fp;
             netBytes += numBytes;
         }

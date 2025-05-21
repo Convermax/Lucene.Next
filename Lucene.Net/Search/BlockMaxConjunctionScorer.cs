@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -75,7 +76,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             foreach (TwoPhaseIterator twoPhase in this.pclass.twoPhases)
             {
                 if (!(twoPhase.Approximation().DocID() == this.pclass.DocID()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("twoPhase.Approximation().DocID()==DocID()");
                 if (twoPhase.Matches() == false)
                 {
                     return false;
@@ -150,7 +151,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             while (true)
             {
                 if (!(upTo >= target))
-                    throw new InvalidOperationException();
+                    Debug.Fail("upTo>=target");
                 if (maxScore >= this.pclass.minScore)
                 {
                     return target;
@@ -182,7 +183,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                 for (;;)
                 {
                     if (!(doc == lead.DocID()))
-                        throw new InvalidOperationException();
+                        Debug.Fail("doc==lead.DocID()");
                     if (doc == NO_MORE_DOCS)
                     {
                         return NO_MORE_DOCS;
@@ -200,7 +201,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                     }
 
                     if (!(doc <= upTo))
-                        throw new InvalidOperationException();
+                        Debug.Fail("doc<=upTo");
                     // then find agreement with other iterators
                     for (int i = 1; i < this.pclass.approximations.length; ++i)
                     {
@@ -218,7 +219,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                         }
 
                         if (!(other.DocID() == doc))
-                            throw new InvalidOperationException();
+                            Debug.Fail("other.DocID()==doc");
                     }
 
                     // success - all iterators are on the same doc and the score is competitive

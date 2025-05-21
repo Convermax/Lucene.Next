@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1696,7 +1697,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public static float[] RandomVector(int dim)
     {
         if (!(dim > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("dim>0");
         float[] v = new float[dim];
         double squareSum = 0;
         // keep generating until we don't get a zero-length vector
@@ -1723,7 +1724,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public static byte[] RandomVector8(int dim)
     {
         if (!(dim > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("dim>0");
         float[] v = RandomNormalizedVector(dim);
         byte[] b = new byte[dim];
         for (int i = 0; i < dim; i++)

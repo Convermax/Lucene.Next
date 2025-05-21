@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -345,9 +346,9 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         {
             Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator<T> topTerms = Pop();
             if (!(topTerms != null))
-                throw new InvalidOperationException();
+                Debug.Fail("topTerms!=null");
             if (!(topTerms.term != null))
-                throw new InvalidOperationException();
+                Debug.Fail("topTerms.term!=null");
             return topTerms;
         }
     }
@@ -359,7 +360,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         public virtual int CompareTo(Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator<T> other)
         {
             if (!(term != null))
-                throw new InvalidOperationException("Should not be compared when the iterator is exhausted");
+                Debug.Fail("Should not be compared when the iterator is exhausted");
             int comparison = term.CompareTo(other.term);
             if (comparison == 0)
             {

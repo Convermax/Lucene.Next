@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -107,7 +108,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             }
 
             if (!(reader.NumDocs() + numExtraLiveDocs <= reader.MaxDoc()))
-                throw new InvalidOperationException("numDocs: " + reader.NumDocs() + " numExtraLiveDocs: " + numExtraLiveDocs + " maxDoc: " + reader.MaxDoc());
+                Debug.Fail("numDocs: " + reader.NumDocs() + " numExtraLiveDocs: " + numExtraLiveDocs + " maxDoc: " + reader.MaxDoc());
             return FilterCodecReader.WrapLiveDocs(reader, cloneLiveDocs, reader.NumDocs() + numExtraLiveDocs);
         }
         else
@@ -168,9 +169,9 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         }
 
         if (!(numDeletesToMerge >= 0))
-            throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge);
+            Debug.Fail("numDeletesToMerge: " + numDeletesToMerge);
         if (!(numDeletesToMerge <= info.info.MaxDoc()))
-            throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge + " maxDoc:" + info.info.MaxDoc());
+            Debug.Fail("numDeletesToMerge: " + numDeletesToMerge + " maxDoc:" + info.info.MaxDoc());
         return numDeletesToMerge;
     }
 }

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -130,7 +131,7 @@ public class LRUQueryCache : QueryCache, Accountable
     protected virtual void OnMiss(object readerCoreKey, Query query)
     {
         if (!(query != null))
-            throw new InvalidOperationException();
+            Debug.Fail("query!=null");
         missCount.Add(1);
     }
 
@@ -145,7 +146,7 @@ public class LRUQueryCache : QueryCache, Accountable
     protected virtual void OnQueryCache(Query query, long ramBytesUsed)
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         this.ramBytesUsed += ramBytesUsed;
     }
 
@@ -159,7 +160,7 @@ public class LRUQueryCache : QueryCache, Accountable
     protected virtual void OnQueryEviction(Query query, long ramBytesUsed)
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         this.ramBytesUsed -= ramBytesUsed;
     }
 
@@ -174,7 +175,7 @@ public class LRUQueryCache : QueryCache, Accountable
     protected virtual void OnDocIdSetCache(object readerCoreKey, long ramBytesUsed)
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         cacheSize += 1;
         cacheCount += 1;
         this.ramBytesUsed += ramBytesUsed;
@@ -190,7 +191,7 @@ public class LRUQueryCache : QueryCache, Accountable
     protected virtual void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         this.ramBytesUsed -= sumRamBytesUsed;
         cacheSize -= numEntries;
     }
@@ -202,7 +203,7 @@ public class LRUQueryCache : QueryCache, Accountable
     protected virtual void OnClear()
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         ramBytesUsed = 0;
         cacheSize = 0;
     }
@@ -213,7 +214,7 @@ public class LRUQueryCache : QueryCache, Accountable
     internal virtual bool RequiresEviction()
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         int size = mostRecentlyUsedQueries.Count;
         if (size == 0)
         {
@@ -228,9 +229,9 @@ public class LRUQueryCache : QueryCache, Accountable
     internal virtual CacheAndCount Get(Query key, IndexReader.CacheHelper cacheHelper)
     {
         if (!(key is BoostQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("keyisBoostQuery==false");
         if (!(key is ConstantScoreQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("keyisConstantScoreQuery==false");
         IndexReader.CacheKey readerKey = cacheHelper.GetKey();
         LeafCache leafCache = cache[readerKey];
         if (leafCache == null)
@@ -263,9 +264,9 @@ public class LRUQueryCache : QueryCache, Accountable
     private void PutIfAbsent(Query query, CacheAndCount cached, IndexReader.CacheHelper cacheHelper)
     {
         if (!(query is BoostQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
-            throw new InvalidOperationException();
+            Debug.Fail("queryisConstantScoreQuery==false");
         // under a lock to make sure that mostRecentlyUsedQueries and cache remain sync'ed
         writeLock.Lock();
         try
@@ -288,7 +289,7 @@ public class LRUQueryCache : QueryCache, Accountable
                 LeafCache previous = cache.Put(key, leafCache);
                 ramBytesUsed += HASHTABLE_RAM_BYTES_PER_ENTRY;
                 if (!(previous == null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("previous==null");
                 // we just created a new leaf cache, need to register a close listener
                 cacheHelper.AddClosedListener(this.ClearCoreCacheKey());
             }
@@ -305,7 +306,7 @@ public class LRUQueryCache : QueryCache, Accountable
     private void EvictIfNecessary()
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         // under a lock to make sure that mostRecentlyUsedQueries and cache keep sync'ed
         if (RequiresEviction())
         {
@@ -347,9 +348,9 @@ public class LRUQueryCache : QueryCache, Accountable
                 else
                 {
                     if (!(numEntries == 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("numEntries==0");
                     if (!(leafCache.ramBytesUsed == 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("leafCache.ramBytesUsed==0");
                 }
             }
         }
@@ -382,7 +383,7 @@ public class LRUQueryCache : QueryCache, Accountable
     private void OnEviction(Query singleton)
     {
         if (!(writeLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("writeLock.IsHeldByCurrentThread()");
         OnQueryEviction(singleton, GetRamBytesUsed(singleton));
         foreach (LeafCache leafCache in cache.Values())
         {
@@ -674,7 +675,7 @@ public class LRUQueryCache : QueryCache, Accountable
         private void OnDocIdSetCache(long ramBytesUsed)
         {
             if (!(this.pclass.writeLock.IsHeldByCurrentThread()))
-                throw new InvalidOperationException();
+                Debug.Fail("writeLock.IsHeldByCurrentThread()");
             this.ramBytesUsed += ramBytesUsed;
             this.OnDocIdSetCache(key, ramBytesUsed);
         }
@@ -682,7 +683,7 @@ public class LRUQueryCache : QueryCache, Accountable
         private void OnDocIdSetEviction(long ramBytesUsed)
         {
             if (!(this.pclass.writeLock.IsHeldByCurrentThread()))
-                throw new InvalidOperationException();
+                Debug.Fail("writeLock.IsHeldByCurrentThread()");
             this.ramBytesUsed -= ramBytesUsed;
             this.OnDocIdSetEviction(key, 1, ramBytesUsed);
         }
@@ -690,20 +691,20 @@ public class LRUQueryCache : QueryCache, Accountable
         internal virtual CacheAndCount Get(Query query)
         {
             if (!(query is BoostQuery == false))
-                throw new InvalidOperationException();
+                Debug.Fail("queryisBoostQuery==false");
             if (!(query is ConstantScoreQuery == false))
-                throw new InvalidOperationException();
+                Debug.Fail("queryisConstantScoreQuery==false");
             return cache[query];
         }
 
         internal virtual void PutIfAbsent(Query query, CacheAndCount cached)
         {
             if (!(this.pclass.writeLock.IsHeldByCurrentThread()))
-                throw new InvalidOperationException();
+                Debug.Fail("writeLock.IsHeldByCurrentThread()");
             if (!(query is BoostQuery == false))
-                throw new InvalidOperationException();
+                Debug.Fail("queryisBoostQuery==false");
             if (!(query is ConstantScoreQuery == false))
-                throw new InvalidOperationException();
+                Debug.Fail("queryisConstantScoreQuery==false");
             if (cache.PutIfAbsent(query, cached) == null)
             {
                 // the set was actually put
@@ -714,11 +715,11 @@ public class LRUQueryCache : QueryCache, Accountable
         internal virtual void Remove(Query query)
         {
             if (!(this.pclass.writeLock.IsHeldByCurrentThread()))
-                throw new InvalidOperationException();
+                Debug.Fail("writeLock.IsHeldByCurrentThread()");
             if (!(query is BoostQuery == false))
-                throw new InvalidOperationException();
+                Debug.Fail("queryisBoostQuery==false");
             if (!(query is ConstantScoreQuery == false))
-                throw new InvalidOperationException();
+                Debug.Fail("queryisConstantScoreQuery==false");
             CacheAndCount removed = cache.Remove(query);
             if (removed != null)
             {
@@ -839,7 +840,7 @@ public class LRUQueryCache : QueryCache, Accountable
             }
 
             if (!(cached != null))
-                throw new InvalidOperationException();
+                Debug.Fail("cached!=null");
             if (cached == CacheAndCount.EMPTY)
             {
                 return null;

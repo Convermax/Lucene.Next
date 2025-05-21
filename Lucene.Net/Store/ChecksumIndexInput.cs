@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -74,7 +75,7 @@ public abstract class ChecksumIndexInput : IndexInput
         }
 
         if (!(skipBuffer.Length == SKIP_BUFFER_SIZE))
-            throw new InvalidOperationException();
+            Debug.Fail("skipBuffer.length==SKIP_BUFFER_SIZE");
         for (long skipped = 0; skipped < numBytes;)
         {
             int step = (int)(Math.Min(SKIP_BUFFER_SIZE, numBytes - skipped));

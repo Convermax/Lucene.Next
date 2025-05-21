@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,7 +38,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
     internal static Optional<RandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, KnnVectorValues values)
     {
         if (!(values is ByteVectorValues))
-            throw new InvalidOperationException();
+            Debug.Fail("valuesisByteVectorValues");
         input = FilterIndexInput.UnwrapOnlyTest(input);
         if (!(input is MemorySegmentAccessInput msInput))
         {

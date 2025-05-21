@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -142,7 +143,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         // still used for writing, we remember to fix this encoding:
         if (!(DocValuesType.Values().length == 6))
-            throw new InvalidOperationException();
+            Debug.Fail("DocValuesType.Values().length==6");
     }
 
     private static byte DocValuesByte(DocValuesType type)
@@ -270,7 +271,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         // still used for writing, we remember to fix this encoding:
         if (!(IndexOptions.Values().length == 5))
-            throw new InvalidOperationException();
+            Debug.Fail("IndexOptions.Values().length==5");
     }
 
     private static byte IndexOptionsByte(IndexOptions indexOptions)

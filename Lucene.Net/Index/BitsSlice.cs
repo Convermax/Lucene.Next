@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -32,7 +33,7 @@ internal sealed class BitsSlice : Bits
         this.start = slice.Start();
         this.length = slice.length();
         if (!(length >= 0))
-            throw new InvalidOperationException("length=" + length);
+            Debug.Fail("length=" + length);
     }
 
     public bool Get(int doc)

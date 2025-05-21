@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -95,7 +96,7 @@ public class BlockTermsReader : FieldsProducer
                 int field = @in.ReadVInt();
                 long numTerms = @in.ReadVLong();
                 if (!(numTerms >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("numTerms>=0");
                 long termsStartPointer = @in.ReadVLong();
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 long sumTotalTermFreq = @in.ReadVLong();
@@ -176,7 +177,7 @@ public class BlockTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         return fields[field];
     }
 
@@ -197,7 +198,7 @@ public class BlockTermsReader : FieldsProducer
         internal FieldReader(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount)
         {
             if (!(numTerms > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numTerms>0");
             this.fieldInfo = fieldInfo;
             this.numTerms = numTerms;
             this.termsStartPointer = termsStartPointer;
@@ -366,7 +367,7 @@ public class BlockTermsReader : FieldsProducer
                     bool result = NextBlock();
                     // is in the block:
                     if (!(result))
-                        throw new InvalidOperationException();
+                        Debug.Fail("result");
                     indexIsCurrent = true;
                     didIndexNext = false;
                     if (doOrd)
@@ -425,7 +426,7 @@ public class BlockTermsReader : FieldsProducer
                         {
                             // block and return NOT_FOUND:
                             if (!(state.termBlockOrd == 0))
-                                throw new InvalidOperationException();
+                                Debug.Fail("state.termBlockOrd==0");
                             int suffix = termSuffixesReader.ReadVInt();
                             term.SetLength(termBlockPrefix + suffix);
                             term.Grow(term.Length());
@@ -504,7 +505,7 @@ public class BlockTermsReader : FieldsProducer
                     }
 
                     if (!(indexIsCurrent))
-                        throw new InvalidOperationException();
+                        Debug.Fail("indexIsCurrent");
                     if (!NextBlock())
                     {
                         // System.out.println("  END");
@@ -522,19 +523,19 @@ public class BlockTermsReader : FieldsProducer
                 if (seekPending)
                 {
                     if (!(!indexIsCurrent))
-                        throw new InvalidOperationException();
+                        Debug.Fail("!indexIsCurrent");
                     @in.Seek(state.blockFilePointer);
                     int pendingSeekCount = state.termBlockOrd;
                     bool result = NextBlock();
                     long savOrd = state.ord;
                     // on a real term:
                     if (!(result))
-                        throw new InvalidOperationException();
+                        Debug.Fail("result");
                     while (state.termBlockOrd < pendingSeekCount)
                     {
                         BytesRef nextResult = _next();
                         if (!(nextResult != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("nextResult!=null");
                     }
 
                     seekPending = false;
@@ -606,9 +607,9 @@ public class BlockTermsReader : FieldsProducer
             {
                 // target + " this=" + this);
                 if (!(otherState != null && otherState is BlockTermState))
-                    throw new InvalidOperationException();
+                    Debug.Fail("otherState!=null&&otherStateisBlockTermState");
                 if (!(!doOrd || ((BlockTermState)(otherState)).ord < this.pclass.numTerms))
-                    throw new InvalidOperationException();
+                    Debug.Fail("!doOrd||((BlockTermState)(otherState)).ord<numTerms");
                 state.CopyFrom(otherState);
                 seekPending = true;
                 indexIsCurrent = false;
@@ -633,19 +634,19 @@ public class BlockTermsReader : FieldsProducer
                 }
 
                 if (!(ord < this.pclass.numTerms))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ord<numTerms");
                 // like we do in the seek(BytesRef) case
                 @in.Seek(indexEnum.Seek(ord));
                 bool result = NextBlock();
                 // Block must exist since ord < numTerms:
                 if (!(result))
-                    throw new InvalidOperationException();
+                    Debug.Fail("result");
                 indexIsCurrent = true;
                 didIndexNext = false;
                 seekPending = false;
                 state.ord = indexEnum.Ord() - 1;
                 if (!(state.ord >= -1))
-                    throw new InvalidOperationException("ord=" + state.ord);
+                    Debug.Fail("ord=" + state.ord);
                 term.CopyBytes(indexEnum.Term());
                 // Now, scan:
                 int left = (int)((ord - state.ord));
@@ -653,10 +654,10 @@ public class BlockTermsReader : FieldsProducer
                 {
                     BytesRef term = _next();
                     if (!(term != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("term!=null");
                     left--;
                     if (!(indexIsCurrent))
-                        throw new InvalidOperationException();
+                        Debug.Fail("indexIsCurrent");
                 }
             }
 

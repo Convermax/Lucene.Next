@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,17 +32,17 @@ public class AssertingNormsFormat : NormsFormat
     {
         NormsConsumer consumer = @in.NormsConsumer(state);
         if (!(consumer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("consumer!=null");
         return new AssertingNormsConsumer(consumer, state.segmentInfo.MaxDoc());
     }
 
     public override NormsProducer NormsProducer(SegmentReadState state)
     {
         if (!(state.fieldInfos.HasNorms()))
-            throw new InvalidOperationException();
+            Debug.Fail("state.fieldInfos.HasNorms()");
         NormsProducer producer = @in.NormsProducer(state);
         if (!(producer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("producer!=null");
         return new AssertingNormsProducer(producer, state.segmentInfo.MaxDoc(), false);
     }
 
@@ -63,9 +64,9 @@ public class AssertingNormsFormat : NormsFormat
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
                 if (!(docID >= 0 && docID < maxDoc))
-                    throw new InvalidOperationException();
+                    Debug.Fail("docID>=0&&docID<maxDoc");
                 if (!(docID > lastDocID))
-                    throw new InvalidOperationException();
+                    Debug.Fail("docID>lastDocID");
                 lastDocID = docID;
                 values.LongValue();
             }
@@ -95,7 +96,7 @@ public class AssertingNormsFormat : NormsFormat
             this.creationThread = Thread.CurrentThread();
             // do a few simple checks on init
             if (!(ToString() != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ToString()!=null");
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)
@@ -106,10 +107,10 @@ public class AssertingNormsFormat : NormsFormat
             }
 
             if (!(field.HasNorms()))
-                throw new InvalidOperationException();
+                Debug.Fail("field.HasNorms()");
             NumericDocValues values = @in.GetNorms(field);
             if (!(values != null))
-                throw new InvalidOperationException();
+                Debug.Fail("values!=null");
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 

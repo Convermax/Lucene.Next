@@ -31,6 +31,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1547,14 +1548,14 @@ public class TestIndexWriter : LuceneTestCase
         long version2 = r.GetVersion();
         r.Dispose();
         if (!((version2 > version)))
-            throw new InvalidOperationException();
+            Debug.Fail("(version2>version)");
         w.DeleteDocuments(new Term("id", "0"));
         r = DirectoryReader.Open(w);
         w.Dispose();
         long version3 = r.GetVersion();
         r.Dispose();
         if (!((version3 > version2)))
-            throw new InvalidOperationException();
+            Debug.Fail("(version3>version2)");
         d.Dispose();
     }
 
@@ -2222,7 +2223,7 @@ public class TestIndexWriter : LuceneTestCase
         public void Remove()
         {
             if (!(false))
-                throw new InvalidOperationException();
+                Debug.Fail("false");
         }
 
         Org.Apache.Lucene.Document.Document System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Document.Document>.Current
@@ -2899,7 +2900,7 @@ public class TestIndexWriter : LuceneTestCase
         using (IDisposable closeable = (() => IOUtils.Dispose(toClose)))
         {
             if (!(closeable != null))
-                throw new InvalidOperationException();
+                Debug.Fail("closeable!=null");
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(-1);
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
@@ -4193,7 +4194,7 @@ public class TestIndexWriter : LuceneTestCase
                         using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexCreatedVersionMajor(previousMajor)))
                         {
                             if (!(w != null))
-                                throw new InvalidOperationException();
+                                Debug.Fail("w!=null");
                         }
 
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
@@ -4201,7 +4202,7 @@ public class TestIndexWriter : LuceneTestCase
                         using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(openMode).SetIndexCreatedVersionMajor(newMajor)))
                         {
                             if (!(w != null))
-                                throw new InvalidOperationException();
+                                Debug.Fail("w!=null");
                         }
 
                         infos = SegmentInfos.ReadLatestCommit(dir);

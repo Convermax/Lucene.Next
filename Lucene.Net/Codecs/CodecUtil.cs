@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -559,7 +560,7 @@ public sealed class CodecUtil
         clone.Seek(0);
         Org.Apache.Lucene.Store.ChecksumIndexInput @in = new BufferedChecksumIndexInput(clone);
         if (!(@in.GetFilePointer() == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("@in.GetFilePointer()==0");
         if (@in.Length() < FooterLength())
         {
             throw new Org.Apache.Lucene.Index.CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length() + " but footerLength==" + FooterLength(), input);

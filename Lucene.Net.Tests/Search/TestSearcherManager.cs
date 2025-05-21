@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -820,7 +821,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 {
                     SearcherManager mgr = mgrRef.Get();
                     if (!(mgr != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("mgr!=null");
                     mgr.Dispose();
                     closeCount++;
                     while (stop.Get() == false)

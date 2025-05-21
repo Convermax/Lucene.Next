@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -56,13 +57,13 @@ internal class TermVectorsConsumer : TermsHash
         {
             int numDocs = state.segmentInfo.MaxDoc();
             if (!(numDocs > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numDocs>0");
             // At least one doc in this run had term vectors enabled
             try
             {
                 Fill(numDocs);
                 if (!(state.segmentInfo != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("state.segmentInfo!=null");
                 writer.Finish(numDocs);
             }
             finally
@@ -121,7 +122,7 @@ internal class TermVectorsConsumer : TermsHash
 
         writer.FinishDocument();
         if (!(lastDocID == docID))
-            throw new InvalidOperationException("lastDocID=" + lastDocID + " docID=" + docID);
+            Debug.Fail("lastDocID=" + lastDocID + " docID=" + docID);
         lastDocID++;
         base.Reset();
         ResetFields();

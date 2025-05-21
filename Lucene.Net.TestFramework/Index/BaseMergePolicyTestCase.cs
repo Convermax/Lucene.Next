@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -342,7 +343,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         for (int i = 0; i < infoList.Count; ++i)
         {
             if (!(numDeletes >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numDeletes>=0");
             SegmentCommitInfo sci = infoList[i];
             int segDeletes;
             if (i == infoList.Count - 1)
@@ -356,7 +357,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
             int newDelCount = sci.GetDelCount() + segDeletes;
             if (!(newDelCount <= sci.info.MaxDoc()))
-                throw new InvalidOperationException();
+                Debug.Fail("newDelCount<=sci.info.MaxDoc()");
             if (newDelCount < sci.info.MaxDoc())
             {
                 // drop fully deleted segments
@@ -368,7 +369,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         }
 
         if (!(numDeletes == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numDeletes==0");
         SegmentInfos newInfos = new SegmentInfos(Version.LATEST.major);
         newInfos.AddAll(newInfoList);
         return newInfos;

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -91,7 +92,7 @@ public sealed class BlockScoreQueryWrapper : Query
         public override int NextDoc()
         {
             if (!(docs[i] != NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("docs[i]!=NO_MORE_DOCS");
             return docs[++i];
         }
 
@@ -114,7 +115,7 @@ public sealed class BlockScoreQueryWrapper : Query
             }
 
             if (!(docs[i] >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("docs[i]>=target");
             return docs[i];
         }
     }

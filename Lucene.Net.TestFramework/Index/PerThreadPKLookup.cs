@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -47,7 +48,7 @@ public class PerThreadPKLookup
             {
                 termsEnums[numSegs] = terms.GetEnumerator();
                 if (!(termsEnums[numSegs] != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("termsEnums[numSegs]!=null");
                 docBases[numSegs] = leaves[i].docBase;
                 liveDocs[numSegs] = leaves[i].Reader().GetLiveDocs();
                 hasDeletions |= leaves[i].Reader().HasDeletions();
@@ -79,7 +80,7 @@ public class PerThreadPKLookup
                 }
 
                 if (!(hasDeletions))
-                    throw new InvalidOperationException();
+                    Debug.Fail("hasDeletions");
             }
         }
 

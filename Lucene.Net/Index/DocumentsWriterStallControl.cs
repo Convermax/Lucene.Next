@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -90,18 +91,18 @@ internal sealed class DocumentsWriterStallControl
     {
         numWaiting++;
         if (!(waiting.Put(Thread.CurrentThread(), true) == null))
-            throw new InvalidOperationException();
+            Debug.Fail("waiting.Put(Thread.CurrentThread(),true)==null");
         if (!(numWaiting > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numWaiting>0");
     }
 
     private void DecrWaiters()
     {
         numWaiting--;
         if (!(waiting.Remove(Thread.CurrentThread()) != null))
-            throw new InvalidOperationException();
+            Debug.Fail("waiting.Remove(Thread.CurrentThread())!=null");
         if (!(numWaiting >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numWaiting>=0");
     }
 
     internal bool HasBlocked()

@@ -27,6 +27,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -74,7 +75,7 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
                 name = Thread.CurrentThread().GetName();
             }
 
-            stream.Println(component + " " + messageID + " [" + GetTimestamp() + "; " + name + "]: " + message);
+            stream.Println(component + " " + messageID + " " + message);
         }
     }
 
@@ -179,7 +180,7 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
         else
         {
             if (!(false))
-                throw new InvalidOperationException();
+                Debug.Fail("false");
         }
 
         Codec.SetDefault(codec);

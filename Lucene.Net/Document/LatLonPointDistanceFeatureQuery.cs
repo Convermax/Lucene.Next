@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -291,7 +292,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         private double ComputeMaxDistance(float minScore, double previousMaxDistance)
         {
             if (!(Score(0) >= minScore))
-                throw new InvalidOperationException();
+                Debug.Fail("Score(0)>=minScore");
             if (Score(previousMaxDistance) >= minScore)
             {
                 // minScore did not decrease enough to require an update to the max distance
@@ -299,7 +300,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             }
 
             if (!(Score(previousMaxDistance) < minScore))
-                throw new InvalidOperationException();
+                Debug.Fail("Score(previousMaxDistance)<minScore");
             double min = 0, max = previousMaxDistance;
             // invariant: score(min) >= minScore && score(max) < minScore
             while (max - min > 1)
@@ -317,9 +318,9 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             }
 
             if (!(Score(min) >= minScore))
-                throw new InvalidOperationException();
+                Debug.Fail("Score(min)>=minScore");
             if (!(min == Double.MaxValue || Score(min + 1) < minScore))
-                throw new InvalidOperationException();
+                Debug.Fail("min==Double.MaxValue||Score(min+1)<minScore");
             return min;
         }
 

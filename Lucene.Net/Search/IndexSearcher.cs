@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -165,7 +166,7 @@ public class IndexSearcher
     public IndexSearcher(IndexReaderContext context, Executor executor)
     {
         if (!(context.isTopLevel))
-            throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
+            Debug.Fail("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
         this.taskExecutor = executor == null ? new TaskExecutor(Runnable.Run()) : new TaskExecutor(executor);
         this.readerContext = context;
@@ -312,7 +313,7 @@ public class IndexSearcher
                 if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
                 {
                     if (!(group == null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("group==null");
                     // equal size
                     int numSlices = Math.Min(5, Math.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
                     int numDocs = ctx.Reader().MaxDoc() / numSlices;
@@ -366,7 +367,7 @@ public class IndexSearcher
             if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
             {
                 if (!(group == null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("group==null");
                 groupedLeaves.Add(Collections.SingletonList(ctx));
             }
             else
@@ -691,7 +692,7 @@ public class IndexSearcher
         {
             // create some kind of empty result
             if (!(leafContexts.IsEmpty()))
-                throw new InvalidOperationException();
+                Debug.Fail("leafContexts.IsEmpty()");
             return collectorManager.Reduce(Collections.SingletonList(firstCollector));
         }
         else
@@ -1033,7 +1034,7 @@ public class IndexSearcher
         public static LeafReaderContextPartition CreateFromAndTo(LeafReaderContext ctx, int minDocId, int maxDocId)
         {
             if (!(maxDocId != DocIdSetIterator.NO_MORE_DOCS))
-                throw new InvalidOperationException();
+                Debug.Fail("maxDocId!=DocIdSetIterator.NO_MORE_DOCS");
             return new LeafReaderContextPartition(ctx, minDocId, maxDocId, maxDocId - minDocId);
         }
     }
@@ -1070,7 +1071,7 @@ public class IndexSearcher
     public virtual CollectionStatistics CollectionStatistics(string field)
     {
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         long docCount = 0;
         long sumTotalTermFreq = 0;
         long sumDocFreq = 0;

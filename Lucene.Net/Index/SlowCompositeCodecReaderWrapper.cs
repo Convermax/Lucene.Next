@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -486,7 +487,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             }
 
             if (!(map != null))
-                throw new InvalidOperationException();
+                Debug.Fail("map!=null");
             int size = codecReaders.Length;
             SortedSetDocValues[] values = new SortedSetDocValues[size];
             long totalCost = 0;
@@ -976,11 +977,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override float[] VectorValue(int ord)
             {
                 if (!(ord >= 0 && ord < size))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ord>=0&&ord<size");
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 if (!(subs[lastSubIndex].sub != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("subs[lastSubIndex].sub!=null");
                 return ((FloatVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
             }
         }
@@ -1053,7 +1054,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override byte[] VectorValue(int ord)
             {
                 if (!(ord >= 0 && ord < size))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ord>=0&&ord<size");
                 // repetition.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 return ((ByteVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);

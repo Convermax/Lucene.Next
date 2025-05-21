@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -52,9 +53,9 @@ public sealed class CharacterUtils
     public static void ToLowerCase(char[] buffer, int offset, int limit)
     {
         if (!(buffer.Length >= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("buffer.length>=limit");
         if (!(0 <= offset && offset <= buffer.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
             i += Character.ToChars(Character.ToLowerCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
@@ -71,9 +72,9 @@ public sealed class CharacterUtils
     public static void ToUpperCase(char[] buffer, int offset, int limit)
     {
         if (!(buffer.Length >= limit))
-            throw new InvalidOperationException();
+            Debug.Fail("buffer.length>=limit");
         if (!(0 <= offset && offset <= buffer.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
             i += Character.ToChars(Character.ToUpperCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
@@ -149,7 +150,7 @@ public sealed class CharacterUtils
     public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader, int numChars)
     {
         if (!(buffer.buffer.length >= 2))
-            throw new InvalidOperationException();
+            Debug.Fail("buffer.buffer.length>=2");
         if (numChars < 2 || numChars > buffer.buffer.length)
         {
             throw new ArgumentException("numChars must be >= 2 and <= the buffer size");

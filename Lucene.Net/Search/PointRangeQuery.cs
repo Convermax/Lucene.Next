@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -279,7 +280,7 @@ public abstract class PointRangeQuery : Query
                 // Computing the cost may be expensive, so only do it if necessary
                 cost = values.EstimateDocCount(visitor);
                 if (!(cost >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("cost>=0");
             }
 
             return cost;

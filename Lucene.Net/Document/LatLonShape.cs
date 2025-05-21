@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -170,7 +171,7 @@ public class LatLonShape
         {
             BytesRef br = f.BinaryValue();
             if (!(br.length == 7 * ShapeField.BYTES))
-                throw new InvalidOperationException();
+                Debug.Fail("br.length==7*ShapeField.BYTES");
             Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.BYTES);
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(scratch, t);

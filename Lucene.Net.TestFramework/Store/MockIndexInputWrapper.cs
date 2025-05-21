@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -42,7 +43,7 @@ public class MockIndexInputWrapper : FilterIndexInput
     {
         // If we are a clone then our parent better not be a clone!
         if (!(parent == null || parent.parent == null))
-            throw new InvalidOperationException();
+            Debug.Fail("parent==null||parent.parent==null");
         this.parent = parent;
         this.name = name;
         this.dir = dir;
@@ -64,7 +65,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         {
             // all clones get closed:
             if (!(@delegate != null))
-                throw new InvalidOperationException();
+                Debug.Fail("@delegate!=null");
             if (parent == null)
             {
                 dir.RemoveIndexInput(this, name);

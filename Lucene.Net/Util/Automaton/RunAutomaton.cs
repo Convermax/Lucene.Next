@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -66,7 +67,7 @@ public abstract class RunAutomaton : Accountable
             {
                 int dest = a.Next(transition, points[c]);
                 if (!(dest == -1 || dest < size))
-                    throw new InvalidOperationException();
+                    Debug.Fail("dest==-1||dest<size");
                 transitions[n * points.Length + c] = dest;
             }
         }
@@ -186,7 +187,7 @@ public abstract class RunAutomaton : Accountable
     public int Step(int state, int c)
     {
         if (!(c < alphabetSize))
-            throw new InvalidOperationException();
+            Debug.Fail("c<alphabetSize");
         if (c >= classmap.Length)
         {
             return transitions[state * points.Length + GetCharClass(c)];

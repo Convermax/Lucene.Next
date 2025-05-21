@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -62,7 +63,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
         Terms terms = reader.TermVectors().Get(1, "field");
         if (!(terms != null))
-            throw new InvalidOperationException();
+            Debug.Fail("terms!=null");
         Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
         PostingsEnum de = termsEnum.Postings(null, PostingsEnum.ALL);
@@ -105,7 +106,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
         Terms terms = reader.TermVectors().Get(0, "field");
         if (!(terms != null))
-            throw new InvalidOperationException();
+            Debug.Fail("terms!=null");
         Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
         PostingsEnum de = termsEnum.Postings(null, PostingsEnum.ALL);

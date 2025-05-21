@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -64,7 +65,7 @@ public class BKDReader : PointValues
         // Read index:
         numLeaves = metaIn.ReadVInt();
         if (!(numLeaves > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numLeaves>0");
         minPackedValue = new byte[config.PackedIndexBytesLength()];
         maxPackedValue = new byte[config.PackedIndexBytesLength()];
         metaIn.ReadBytes(minPackedValue, 0, config.PackedIndexBytesLength());
@@ -111,7 +112,7 @@ public class BKDReader : PointValues
         {
             // high dimensional tree in pre-8.6 indices are balanced.
             if (!(1 << MathUtil.Log(numLeaves, 2) == numLeaves))
-                throw new InvalidOperationException();
+                Debug.Fail("1<<MathUtil.Log(numLeaves,2)==numLeaves");
             return true;
         }
 
@@ -297,7 +298,7 @@ public class BKDReader : PointValues
         {
             // move position of the inner nodes index to visit the first child
             if (!(readNodeDataPositions[level] <= innerNodes.GetFilePointer()))
-                throw new InvalidOperationException();
+                Debug.Fail("readNodeDataPositions[level]<=innerNodes.GetFilePointer()");
             innerNodes.Seek(readNodeDataPositions[level]);
         }
 
@@ -312,7 +313,7 @@ public class BKDReader : PointValues
             // save the dimension we are going to change
             Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, config.BytesPerDim());
             if (!(ArrayUtil.GetUnsignedComparator(config.BytesPerDim()).Compare(maxPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) >= 0))
-                throw new InvalidOperationException("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
+                Debug.Fail("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
             // add the split dim value:
             Array.Copy(splitValuesStack[level], splitDimPos, maxPackedValue, splitDimPos, config.BytesPerDim());
         }
@@ -329,11 +330,11 @@ public class BKDReader : PointValues
             int splitDimPos = splitDimsPos[level];
             // we should have already visited the left node
             if (!(splitDimValueStack[level] != null))
-                throw new InvalidOperationException();
+                Debug.Fail("splitDimValueStack[level]!=null");
             // save the dimension we are going to change
             Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, config.BytesPerDim());
             if (!(ArrayUtil.GetUnsignedComparator(config.BytesPerDim()).Compare(minPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) <= 0))
-                throw new InvalidOperationException("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
+                Debug.Fail("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
             // add the split dim value:
             Array.Copy(splitValuesStack[level], splitDimPos, minPackedValue, splitDimPos, config.BytesPerDim());
         }
@@ -342,7 +343,7 @@ public class BKDReader : PointValues
         {
             int nodePosition = rightNodePositions[level];
             if (!(nodePosition >= innerNodes.GetFilePointer()))
-                throw new InvalidOperationException("nodePosition = " + nodePosition + " < currentPosition=" + innerNodes.GetFilePointer());
+                Debug.Fail("nodePosition = " + nodePosition + " < currentPosition=" + innerNodes.GetFilePointer());
             innerNodes.Seek(nodePosition);
             nodeID = 2 * nodeID + 1;
             level++;
@@ -361,7 +362,7 @@ public class BKDReader : PointValues
             PushBoundsRight();
             PushRight();
             if (!(NodeExists()))
-                throw new InvalidOperationException();
+                Debug.Fail("NodeExists()");
             return true;
         }
 
@@ -416,7 +417,7 @@ public class BKDReader : PointValues
         private long GetLeafBlockFP()
         {
             if (!(IsLeafNode()))
-                throw new InvalidOperationException("nodeID=" + nodeID + " is not a leaf");
+                Debug.Fail("nodeID=" + nodeID + " is not a leaf");
             return leafBlockFPStack[level];
         }
 
@@ -447,7 +448,7 @@ public class BKDReader : PointValues
             }
 
             if (!(numLeaves == GetNumLeavesSlow(nodeID)))
-                throw new InvalidOperationException(numLeaves + " " + GetNumLeavesSlow(nodeID));
+                Debug.Fail(numLeaves + " " + GetNumLeavesSlow(nodeID));
             if (isTreeBalanced)
             {
                 // before lucene 8.6, trees might have been constructed as fully balanced trees.
@@ -463,7 +464,7 @@ public class BKDReader : PointValues
             // number of points that need to be distributed between leaves, one per leaf
             int extraPoints = Math.ToIntExact(((long)(config.MaxPointsInLeafNode()) * this.leafNodeOffset) - pointCount);
             if (!(extraPoints < leafNodeOffset))
-                throw new InvalidOperationException("point excess should be lower than leafNodeOffset");
+                Debug.Fail("point excess should be lower than leafNodeOffset");
             // offset where we stop adding one point to the leaves
             int nodeOffset = leafNodeOffset - extraPoints;
             long count = 0;
@@ -941,7 +942,7 @@ public class BKDReader : PointValues
             this.offset = offset;
             this.length = length;
             if (!(offset + length <= docIDs.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("offset+length<=docIDs.length");
             this.docID = -1;
             this.idx = 0;
         }

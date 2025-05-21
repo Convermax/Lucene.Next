@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -118,7 +119,7 @@ internal sealed class BooleanWeight : Weight
             Scorer scorer = Scorer(context);
             int advanced = scorer.GetEnumerator().Advance(doc);
             if (!(advanced == doc))
-                throw new InvalidOperationException();
+                Debug.Fail("advanced==doc");
             return Explanation.Match(scorer.Score(), "sum of:", subs);
         }
     }

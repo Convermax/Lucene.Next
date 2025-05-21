@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -201,7 +202,7 @@ public abstract class MultiLevelSkipListReader : IDisposable
         this.skipPointer[0] = skipPointer;
         this.docCount = df;
         if (!(skipPointer >= 0 && skipPointer <= skipStream[0].Length()))
-            throw new InvalidOperationException("invalid skip pointer: " + skipPointer + ", length=" + skipStream[0].Length());
+            Debug.Fail("invalid skip pointer: " + skipPointer + ", length=" + skipStream[0].Length());
         DummyArrays.Fill(skipDoc, 0);
         DummyArrays.Fill(numSkipped, 0);
         DummyArrays.Fill(childPointer, 0);

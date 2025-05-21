@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -175,7 +176,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     public override void WriteBytes(byte[] src, int offset, int length)
     {
         if (!(length >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("length>=0");
         while (length > 0)
         {
             if (!currentBlock.HasRemaining())
@@ -316,7 +317,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     public override void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
     {
         if (!(numBytes >= 0))
-            throw new InvalidOperationException("numBytes=" + numBytes);
+            Debug.Fail("numBytes=" + numBytes);
         int length = (int)(numBytes);
         while (length > 0)
         {
@@ -492,7 +493,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     {
         // any special distinction for direct memory buffers.
         if (!(ramBytesUsed == blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
-            throw new InvalidOperationException();
+            Debug.Fail("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
 
@@ -541,7 +542,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         int requiredBlockSize = 1 << blockBits;
         currentBlock = blockAllocate.Apply(requiredBlockSize).Order(ByteOrder.LITTLE_ENDIAN);
         if (!(currentBlock.Capacity() == requiredBlockSize))
-            throw new InvalidOperationException();
+            Debug.Fail("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
         ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity();
     }
@@ -549,7 +550,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     private void RewriteToBlockSize(int targetBlockBits)
     {
         if (!(targetBlockBits <= maxBitsPerBlock))
-            throw new InvalidOperationException();
+            Debug.Fail("targetBlockBits<=maxBitsPerBlock");
         // clean up partial results in case of memory pressure.
         ByteBuffersDataOutput cloned = new ByteBuffersDataOutput(targetBlockBits, targetBlockBits, blockAllocate, NO_REUSE);
         ByteBuffer block;
@@ -564,7 +565,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         }
 
         if (!(blocks.IsEmpty()))
-            throw new InvalidOperationException();
+            Debug.Fail("blocks.IsEmpty()");
         this.blockBits = targetBlockBits;
         blocks.AddAll(cloned.blocks);
         ramBytesUsed = cloned.ramBytesUsed;

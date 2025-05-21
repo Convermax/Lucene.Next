@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -99,7 +100,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         if (((key) == 0))
         {
             if (!(((keys[mask + 1]) == 0)))
-                throw new InvalidOperationException();
+                Debug.Fail("((keys[mask+1])==0)");
             bool added = !hasEmptyKey;
             hasEmptyKey = true;
             return added;
@@ -471,12 +472,12 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             return Done();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -504,7 +505,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     {
         // Handled as a special case (empty slot marker).
         if (!(!((key) == 0)))
-            throw new InvalidOperationException();
+            Debug.Fail("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
 
@@ -563,7 +564,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual bool IndexExists(int index)
     {
         if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<0||index<=mask||(index==mask+1&&hasEmptyKey)");
         return index >= 0;
     }
 
@@ -579,9 +580,9 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual char IndexGet(int index)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         return keys[index];
     }
 
@@ -599,11 +600,11 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual char IndexReplace(int index, char equivalentKey)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         if (!(((keys[index]) == (equivalentKey))))
-            throw new InvalidOperationException();
+            Debug.Fail("((keys[index])==(equivalentKey))");
         char previousValue = keys[index];
         keys[index] = equivalentKey;
         return previousValue;
@@ -620,20 +621,20 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual void IndexInsert(int index, char key)
     {
         if (!(index < 0))
-            throw new InvalidOperationException("The index must not point at an existing key.");
+            Debug.Fail("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
             if (!(index == mask + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("index==mask+1");
             if (!(((keys[index]) == 0)))
-                throw new InvalidOperationException();
+                Debug.Fail("((keys[index])==0)");
             hasEmptyKey = true;
         }
         else
         {
             if (!(((keys[index]) == 0)))
-                throw new InvalidOperationException();
+                Debug.Fail("((keys[index])==0)");
             if (assigned == resizeAt)
             {
                 AllocateThenInsertThenRehash(index, key);
@@ -657,9 +658,9 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual void IndexRemove(int index)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         if (index > mask)
         {
             hasEmptyKey = false;
@@ -686,7 +687,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     protected virtual void Rehash(char[] fromKeys)
     {
         if (!(HashContainers.CheckPowerOfTwo(fromKeys.Length - 1)))
-            throw new InvalidOperationException();
+            Debug.Fail("HashContainers.CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored keys into the new buffers.
         char[] keys = this.keys;
         int mask = this.mask;
@@ -713,7 +714,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     protected virtual void AllocateBuffers(int arraySize)
     {
         if (!(Integer.BitCount(arraySize) == 1))
-            throw new InvalidOperationException();
+            Debug.Fail("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         char[] prevKeys = this.keys;
         try
@@ -742,12 +743,12 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     protected virtual void AllocateThenInsertThenRehash(int slot, char pendingKey)
     {
         if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
-            throw new InvalidOperationException();
+            Debug.Fail("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         char[] prevKeys = this.keys;
         AllocateBuffers(HashContainers.NextBufferSize(mask + 1, Size(), loadFactor));
         if (!(this.keys.Length > prevKeys.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("this.keys.length>prevKeys.length");
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;
         // Rehash old keys, including the pending key.

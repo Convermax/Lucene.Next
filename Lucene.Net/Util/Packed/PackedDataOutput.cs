@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public sealed class PackedDataOutput
     public void WriteLong(long value, int bitsPerValue)
     {
         if (!(bitsPerValue == 64 || (value >= 0 && value <= PackedInts.MaxValue(bitsPerValue))))
-            throw new InvalidOperationException();
+            Debug.Fail("bitsPerValue==64||(value>=0&&value<=PackedInts.MaxValue(bitsPerValue))");
         while (bitsPerValue > 0)
         {
             if (remainingBits == 0)

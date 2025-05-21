@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -130,7 +131,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         StartTerm(normValues);
         postingsEnum = termsEnum.Postings(postingsEnum, enumFlags);
         if (!(postingsEnum != null))
-            throw new InvalidOperationException();
+            Debug.Fail("postingsEnum!=null");
         int docFreq = 0;
         long totalTermFreq = 0;
         while (true)

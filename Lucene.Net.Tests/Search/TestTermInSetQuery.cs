@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -44,7 +45,7 @@ public class TestTermInSetQuery : LuceneTestCase
         }
 
         if (!(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD))
-            throw new InvalidOperationException();
+            Debug.Fail("randomTerms.Count==AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD");
         BytesRef[] otherTerms = new BytesRef[randomTerms.Count];
         int idx = 0;
         foreach (BytesRef term in randomTerms)

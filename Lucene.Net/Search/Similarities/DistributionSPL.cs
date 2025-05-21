@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,7 +32,7 @@ public class DistributionSPL : Distribution
     public override double Score(BasicStats stats, double tfn, double lambda)
     {
         if (!(lambda != 1))
-            throw new InvalidOperationException();
+            Debug.Fail("lambda!=1");
         // tfn/(tfn+1) -> 1 - 1/(tfn+1), guaranteed to be non decreasing when tfn increases
         double q = 1 - 1 / (tfn + 1);
         if (q == 1)

@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -392,7 +393,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                         }
 
                         if (!(bloomFilters.ContainsKey(fieldInfo) == false))
-                            throw new InvalidOperationException();
+                            Debug.Fail("bloomFilters.ContainsKey(fieldInfo)==false");
                         bloomFilters.Put(fieldInfo, bloomFilter);
                     }
 

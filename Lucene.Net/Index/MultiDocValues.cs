@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -856,7 +857,7 @@ public class MultiDocValues
         public MultiSortedDocValues(SortedDocValues[] values, int[] docStarts, OrdinalMap mapping, long totalCost)
         {
             if (!(docStarts.Length == values.Length + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("docStarts.length==values.length+1");
             this.values = values;
             this.docStarts = docStarts;
             this.mapping = mapping;
@@ -1014,7 +1015,7 @@ public class MultiDocValues
         public MultiSortedSetDocValues(SortedSetDocValues[] values, int[] docStarts, OrdinalMap mapping, long totalCost)
         {
             if (!(docStarts.Length == values.Length + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("docStarts.length==values.length+1");
             this.values = values;
             this.docStarts = docStarts;
             this.mapping = mapping;

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -85,7 +86,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
                 cacheDirectory.DeleteFile(name);
                 long newSize = cacheSize.AddAndGet(-size);
                 if (!(newSize >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("newSize>=0");
             }
             else
             {
@@ -341,7 +342,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             }
 
             if (!(SlowFileExists(@in, fileName) == false))
-                throw new InvalidOperationException("fileName=" + fileName + " exists both in cache and in delegate");
+                Debug.Fail("fileName=" + fileName + " exists both in cache and in delegate");
             @in.CopyFrom(cacheDirectory, fileName, fileName, IOContext.DEFAULT);
             cacheSize.AddAndGet(-cacheDirectory.FileLength(fileName));
             cacheDirectory.DeleteFile(fileName);

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,7 +38,7 @@ public class BinaryRangeDocValues : BinaryDocValues
     public BinaryRangeDocValues(BinaryDocValues @in, int numDims, int numBytesPerDimension)
     {
         if (!(@in != null))
-            throw new InvalidOperationException();
+            Debug.Fail("@in!=null");
         this.@in = @in;
         this.numBytesPerDimension = numBytesPerDimension;
         this.numDims = numDims;

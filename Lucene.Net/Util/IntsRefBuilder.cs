@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -141,7 +142,7 @@ public class IntsRefBuilder
     public virtual IntsRef Get()
     {
         if (!(@ref.offset == 0))
-            throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
+            Debug.Fail("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
 

@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -130,11 +131,11 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
         {
             case PACKED:
                 if (!(packedBulkOps[bitsPerValue - 1] != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("packedBulkOps[bitsPerValue-1]!=null");
                 return packedBulkOps[bitsPerValue - 1];
             case PACKED_SINGLE_BLOCK:
                 if (!(packedSingleBlockBulkOps[bitsPerValue - 1] != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("packedSingleBlockBulkOps[bitsPerValue-1]!=null");
                 return packedSingleBlockBulkOps[bitsPerValue - 1];
             default:
                 throw new InvalidOperationException();

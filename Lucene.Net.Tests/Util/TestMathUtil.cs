@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -71,7 +72,7 @@ public class TestMathUtil : LuceneTestCase
     {
         BigInteger gcd = BigInteger.ValueOf(l1).Gcd(BigInteger.ValueOf(l2));
         if (!(gcd.BitCount() <= 64))
-            throw new InvalidOperationException();
+            Debug.Fail("gcd.BitCount()<=64");
         return gcd.LongValue();
     }
 

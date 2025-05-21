@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -165,9 +166,9 @@ public abstract class HnswGraph
         public ArrayNodesIterator(int[] nodes, int size) : base(size)
         {
             if (!(nodes != null))
-                throw new InvalidOperationException();
+                Debug.Fail("nodes!=null");
             if (!(size <= nodes.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("size<=nodes.length");
             this.nodes = nodes;
         }
 

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -799,7 +800,7 @@ public sealed class Tessellator
             double c2 = a2 * (b.GetX()) + b2 * (b.GetY());
             double determinant = a1 * b2 - a2 * b1;
             if (!(determinant != 0))
-                throw new InvalidOperationException();
+                Debug.Fail("determinant!=0");
             double x = (b2 * c1 - b1 * c2) / determinant;
             double y = (a1 * c2 - a2 * c1) / determinant;
             throw new ArgumentException("Polygon self-intersection at lat=" + y + " lon=" + x);

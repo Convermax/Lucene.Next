@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -72,7 +73,7 @@ public sealed class FieldsIndexWriter : IDisposable
     internal void WriteIndex(int numDocs, long startPointer)
     {
         if (!(startPointer >= previousFP))
-            throw new InvalidOperationException();
+            Debug.Fail("startPointer>=previousFP");
         docsOut.WriteVInt(numDocs);
         filePointersOut.WriteVLong(startPointer - previousFP);
         previousFP = startPointer;

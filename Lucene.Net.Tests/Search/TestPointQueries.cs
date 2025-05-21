@@ -26,6 +26,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1511,7 +1512,7 @@ public class TestPointQueries : LuceneTestCase
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == numDims * sizeof(int)))
-                throw new InvalidOperationException();
+                Debug.Fail("value.length==numDims*sizeof(int)");
             StringBuilder sb = new StringBuilder();
             for (int dim = 0; dim < numDims; dim++)
             {

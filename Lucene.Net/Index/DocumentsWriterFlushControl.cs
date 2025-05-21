@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -119,7 +120,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                  * is smaller than the 1/2 of the maxRamBufferMB
                  */
                 if (!(ram <= expected))
-                    throw new InvalidOperationException("actual mem: " + ram + " byte, expected mem: " + expected + " byte, flush mem: " + flushBytes + ", active mem: " + activeBytes + ", pending DWPT: " + numPending + ", flushing DWPT: " + NumFlushingDWPT() + ", blocked DWPT: " + NumBlockedFlushes() + ", peakDelta mem: " + peakDelta + " bytes, ramBufferBytes=" + ramBufferBytes + ", maxConfiguredRamBuffer=" + maxConfiguredRamBuffer);
+                    Debug.Fail("actual mem: " + ram + " byte, expected mem: " + expected + " byte, flush mem: " + flushBytes + ", active mem: " + activeBytes + ", pending DWPT: " + numPending + ", flushing DWPT: " + NumFlushingDWPT() + ", blocked DWPT: " + NumBlockedFlushes() + ", peakDelta mem: " + peakDelta + " bytes, ramBufferBytes=" + ramBufferBytes + ", maxConfiguredRamBuffer=" + maxConfiguredRamBuffer);
             }
         }
         else
@@ -184,13 +185,13 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 {
                     flushBytes += delta;
                     if (!(UpdatePeaks(delta)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("UpdatePeaks(delta)");
                 }
                 else
                 {
                     activeBytes += delta;
                     if (!(UpdatePeaks(delta)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("UpdatePeaks(delta)");
                     flushPolicy.OnChange(this, perThread);
                     if (!perThread.IsFlushPending() && perThread.RamBytesUsed() > hardMaxBytesPerDWPT)
                     {
@@ -205,7 +206,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             {
                 bool stalled = UpdateStallState();
                 if (!(AssertNumDocsSinceStalled(stalled) && AssertMemory()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("AssertNumDocsSinceStalled(stalled)&&AssertMemory()");
             }
         }
     }
@@ -213,7 +214,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private DocumentsWriterPerThread Checkout(DocumentsWriterPerThread perThread, bool markPending)
     {
         if (!(Thread.HoldsLock(this)))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(this)");
         if (fullFlush)
         {
             if (perThread.IsFlushPending())
@@ -227,7 +228,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             if (markPending)
             {
                 if (!(perThread.IsFlushPending() == false))
-                    throw new InvalidOperationException();
+                    Debug.Fail("perThread.IsFlushPending()==false");
                 SetFlushPending(perThread);
             }
 
@@ -266,13 +267,13 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         lock (this)
         {
             if (!(flushingWriters.Contains(dwpt)))
-                throw new InvalidOperationException();
+                Debug.Fail("flushingWriters.Contains(dwpt)");
             try
             {
                 flushingWriters.Remove(dwpt);
                 flushBytes -= dwpt.GetLastCommittedBytesUsed();
                 if (!(AssertMemory()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("AssertMemory()");
             }
             finally
             {
@@ -292,7 +293,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private bool UpdateStallState()
     {
         if (!(Thread.HoldsLock(this)))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(this)");
         long limit = StallLimitBytes();
         /*
          * we block indexing threads if net byte grows due to slow flushes
@@ -350,7 +351,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         lock (this)
         {
             if (!(!perThread.IsFlushPending()))
-                throw new InvalidOperationException();
+                Debug.Fail("!perThread.IsFlushPending()");
             if (perThread.GetNumDocsInRAM() > 0)
             {
                 // write access synced
@@ -361,7 +362,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 // write access synced
                 numPending++;
                 if (!(AssertMemory()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("AssertMemory()");
             }
         }
     }
@@ -373,9 +374,9 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             try
             {
                 if (!(perThreadPool.IsRegistered(perThread)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("perThreadPool.IsRegistered(perThread)");
                 if (!(perThread.IsHeldByCurrentThread()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("perThread.IsHeldByCurrentThread()");
                 if (perThread.IsFlushPending())
                 {
                     flushBytes -= perThread.GetLastCommittedBytesUsed();
@@ -386,14 +387,14 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 }
 
                 if (!(AssertMemory()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("AssertMemory()");
             }
             finally
             {
                 UpdateStallState();
                 bool checkedOut = perThreadPool.Checkout(perThread);
                 if (!(checkedOut))
-                    throw new InvalidOperationException();
+                    Debug.Fail("checkedOut");
             }
         }
     }
@@ -404,21 +405,21 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private void CheckoutAndBlock(DocumentsWriterPerThread perThread)
     {
         if (!(Thread.HoldsLock(this)))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(this)");
         if (!(perThreadPool.IsRegistered(perThread)))
-            throw new InvalidOperationException();
+            Debug.Fail("perThreadPool.IsRegistered(perThread)");
         if (!(perThread.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("perThread.IsHeldByCurrentThread()");
         if (!(perThread.IsFlushPending()))
-            throw new InvalidOperationException("can not block non-pending threadstate");
+            Debug.Fail("can not block non-pending threadstate");
         if (!(fullFlush))
-            throw new InvalidOperationException("can not block if fullFlush == false");
+            Debug.Fail("can not block if fullFlush == false");
         // write access synced
         numPending--;
         blockedFlushes.Add(perThread);
         bool checkedOut = perThreadPool.Checkout(perThread);
         if (!(checkedOut))
-            throw new InvalidOperationException();
+            Debug.Fail("checkedOut");
     }
 
     private DocumentsWriterPerThread CheckOutForFlush(DocumentsWriterPerThread perThread)
@@ -426,13 +427,13 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         lock (this)
         {
             if (!(Thread.HoldsLock(this)))
-                throw new InvalidOperationException();
+                Debug.Fail("Thread.HoldsLock(this)");
             if (!(perThread.IsFlushPending()))
-                throw new InvalidOperationException();
+                Debug.Fail("perThread.IsFlushPending()");
             if (!(perThread.IsHeldByCurrentThread()))
-                throw new InvalidOperationException();
+                Debug.Fail("perThread.IsHeldByCurrentThread()");
             if (!(perThreadPool.IsRegistered(perThread)))
-                throw new InvalidOperationException();
+                Debug.Fail("perThreadPool.IsRegistered(perThread)");
             try
             {
                 AddFlushingDWPT(perThread);
@@ -440,7 +441,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 numPending--;
                 bool checkedOut = perThreadPool.Checkout(perThread);
                 if (!(checkedOut))
-                    throw new InvalidOperationException();
+                    Debug.Fail("checkedOut");
                 return perThread;
             }
             finally
@@ -453,7 +454,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private void AddFlushingDWPT(DocumentsWriterPerThread perThread)
     {
         if (!(flushingWriters.Contains(perThread) == false))
-            throw new InvalidOperationException("DWPT is already flushing");
+            Debug.Fail("DWPT is already flushing");
         // Record the flushing DWPT to reduce flushBytes in doAfterFlush
         flushingWriters.Add(perThread);
     }
@@ -594,7 +595,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 {
                     // dwpt
                     if (!(fullFlush && fullFlushMarkDone == false))
-                        throw new InvalidOperationException("found a stale DWPT but full flush mark phase is already done fullFlush: " + fullFlush + " markDone: " + fullFlushMarkDone);
+                        Debug.Fail("found a stale DWPT but full flush mark phase is already done fullFlush: " + fullFlush + " markDone: " + fullFlushMarkDone);
                 }
                 finally
                 {
@@ -613,9 +614,9 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         lock (this)
         {
             if (!(fullFlush == false))
-                throw new InvalidOperationException("called DWFC#markForFullFlush() while full flush is still running");
+                Debug.Fail("called DWFC#markForFullFlush() while full flush is still running");
             if (!(fullFlushMarkDone == false))
-                throw new InvalidOperationException("full flush collection marker is still set to true");
+                Debug.Fail("full flush collection marker is still set to true");
             fullFlush = true;
             flushingQueue = documentsWriter.deleteQueue;
             // we do another full flush
@@ -651,9 +652,9 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                     }
 
                     if (!(flushingDWPT != null))
-                        throw new InvalidOperationException("DWPT must never be null here since we hold the lock and it holds documents");
+                        Debug.Fail("DWPT must never be null here since we hold the lock and it holds documents");
                     if (!(next == flushingDWPT))
-                        throw new InvalidOperationException("flushControl returned different DWPT");
+                        Debug.Fail("flushControl returned different DWPT");
                     fullFlushBuffer.Add(flushingDWPT);
                 }
                 else
@@ -661,7 +662,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                     // the pool and drop it on the floor.
                     bool checkout = perThreadPool.Checkout(next);
                     if (!(checkout))
-                        throw new InvalidOperationException();
+                        Debug.Fail("checkout");
                 }
             }
             finally
@@ -678,16 +679,16 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
              * blocking indexing.*/
             PruneBlockedQueue(flushingQueue);
             if (!(AssertBlockedFlushes(documentsWriter.deleteQueue)))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertBlockedFlushes(documentsWriter.deleteQueue)");
             flushQueue.AddAll(fullFlushBuffer);
             UpdateStallState();
             fullFlushMarkDone = true;
         }
 
         if (!(AssertActiveDeleteQueue(documentsWriter.deleteQueue)))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertActiveDeleteQueue(documentsWriter.deleteQueue)");
         if (!(flushingQueue.GetLastSequenceNumber() <= flushingQueue.GetMaxSeqNo()))
-            throw new InvalidOperationException();
+            Debug.Fail("flushingQueue.GetLastSequenceNumber()<=flushingQueue.GetMaxSeqNo()");
         return seqNo;
     }
 
@@ -696,7 +697,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         foreach (DocumentsWriterPerThread next in perThreadPool)
         {
             if (!(next.deleteQueue == queue))
-                throw new InvalidOperationException("numDocs: " + next.GetNumDocsInRAM());
+                Debug.Fail("numDocs: " + next.GetNumDocsInRAM());
         }
 
         return true;
@@ -708,7 +709,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private void PruneBlockedQueue(DocumentsWriterDeleteQueue flushingQueue)
     {
         if (!(Thread.HoldsLock(this)))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.HoldsLock(this)");
         IEnumerator<DocumentsWriterPerThread> iterator = blockedFlushes.GetEnumerator();
         while (iterator.HasNext())
         {
@@ -728,20 +729,20 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         lock (this)
         {
             if (!(fullFlush))
-                throw new InvalidOperationException();
+                Debug.Fail("fullFlush");
             if (!(flushQueue.IsEmpty()))
-                throw new InvalidOperationException();
+                Debug.Fail("flushQueue.IsEmpty()");
             if (!(flushingWriters.IsEmpty()))
-                throw new InvalidOperationException();
+                Debug.Fail("flushingWriters.IsEmpty()");
             try
             {
                 if (!blockedFlushes.IsEmpty())
                 {
                     if (!(AssertBlockedFlushes(documentsWriter.deleteQueue)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("AssertBlockedFlushes(documentsWriter.deleteQueue)");
                     PruneBlockedQueue(documentsWriter.deleteQueue);
                     if (!(blockedFlushes.IsEmpty()))
-                        throw new InvalidOperationException();
+                        Debug.Fail("blockedFlushes.IsEmpty()");
                 }
             }
             finally
@@ -757,7 +758,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         foreach (DocumentsWriterPerThread blockedFlush in blockedFlushes)
         {
             if (!(blockedFlush.deleteQueue == flushingQueue))
-                throw new InvalidOperationException();
+                Debug.Fail("blockedFlush.deleteQueue==flushingQueue");
         }
 
         return true;

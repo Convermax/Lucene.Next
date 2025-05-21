@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -503,7 +504,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     private void DoTestRandomTopDocs(int numFields, params double[] freqs)
     {
         if (!(numFields == freqs.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("numFields==freqs.length");
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig(new StandardAnalyzer());
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, config);

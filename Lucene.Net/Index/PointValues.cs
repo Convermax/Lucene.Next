@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -324,7 +325,7 @@ public abstract class PointValues
         Org.Apache.Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
         Intersect(visitor, pointTree);
         if (!(pointTree.MoveToParent() == false))
-            throw new InvalidOperationException();
+            Debug.Fail("pointTree.MoveToParent()==false");
     }
 
     private void Intersect(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, Org.Apache.Lucene.Index.PointValues.PointTree pointTree)
@@ -374,7 +375,7 @@ public abstract class PointValues
             Org.Apache.Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
             long count = EstimatePointCount(visitor, pointTree, long.MaxValue);
             if (!(pointTree.MoveToParent() == false))
-                throw new InvalidOperationException();
+                Debug.Fail("pointTree.MoveToParent()==false");
             return count;
         }
         catch (System.IO.IOException ioe)

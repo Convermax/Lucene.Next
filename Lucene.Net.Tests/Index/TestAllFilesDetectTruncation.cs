@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -113,7 +114,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             long victimLength = dir.FileLength(victim);
             int lostBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
             if (!(victimLength > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("victimLength>0");
             if (VERBOSE)
             {
                 System.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");

@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -782,7 +783,7 @@ public class TestTermsEnum : LuceneTestCase
                 else
                 {
                     if (!(loc >= -validTerms.Length))
-                        throw new InvalidOperationException();
+                        Debug.Fail("loc>=-validTerms.length");
                     AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, result);
                 }
             }

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -272,7 +273,7 @@ internal sealed class BooleanScorer : BulkScorer
         {
             BulkScorerAndDoc scorer = scorers[i];
             if (!(scorer.next < max))
-                throw new InvalidOperationException();
+                Debug.Fail("scorer.next<max");
             scorer.Score(orCollector, acceptDocs, min, max);
         }
 
@@ -284,7 +285,7 @@ internal sealed class BooleanScorer : BulkScorer
     private BulkScorerAndDoc Advance(int min)
     {
         if (!(tail.Count() == minShouldMatch - 1))
-            throw new InvalidOperationException();
+            Debug.Fail("tail.Count==minShouldMatch-1");
         HeadPriorityQueue head = this.head;
         TailPriorityQueue tail = this.tail;
         BulkScorerAndDoc headTop = head.Top();
@@ -352,7 +353,7 @@ internal sealed class BooleanScorer : BulkScorer
     private void ScoreWindowSingleScorer(BulkScorerAndDoc bulkScorer, LeafCollector collector, Bits acceptDocs, int windowMin, int windowMax, int max)
     {
         if (!(tail.Count() == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("tail.Count==0");
         int nextWindowBase = head.Top().next & ~MASK;
         int end = Math.Max(windowMax, Math.Min(max, nextWindowBase));
         bulkScorer.Score(collector, acceptDocs, windowMin, end);

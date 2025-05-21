@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -384,11 +385,11 @@ public class PackedInts
         public virtual int Get(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
-                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+                Debug.Fail("len must be > 0 (got " + len + ")");
             if (!(index >= 0 && index < Size()))
-                throw new InvalidOperationException();
+                Debug.Fail("index>=0&&index<Size()");
             if (!(off + len <= arr.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("off+len<=arr.length");
             int gets = Math.Min(Size() - index, len);
             for (int i = index, o = off, end = index + gets; i < end; ++i, ++o)
             {
@@ -456,7 +457,7 @@ public class PackedInts
         {
             LongsRef nextValues = Next(1);
             if (!(nextValues.length > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("nextValues.length>0");
             long result = nextValues.longs[nextValues.offset];
             ++nextValues.offset;
             --nextValues.length;
@@ -503,12 +504,12 @@ public class PackedInts
         public virtual int Set(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
-                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+                Debug.Fail("len must be > 0 (got " + len + ")");
             if (!(index >= 0 && index < Size()))
-                throw new InvalidOperationException();
+                Debug.Fail("index>=0&&index<Size()");
             len = Math.Min(len, Size() - index);
             if (!(off + len <= arr.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("off+len<=arr.length");
             for (int i = index, o = off, end = index + len; i < end; ++i, ++o)
             {
                 Set(i, arr[o]);
@@ -524,9 +525,9 @@ public class PackedInts
         public virtual void Fill(int fromIndex, int toIndex, long val)
         {
             if (!(val <= MaxValue(GetBitsPerValue())))
-                throw new InvalidOperationException();
+                Debug.Fail("val<=MaxValue(GetBitsPerValue())");
             if (!(fromIndex <= toIndex))
-                throw new InvalidOperationException();
+                Debug.Fail("fromIndex<=toIndex");
             for (int i = fromIndex; i < toIndex; ++i)
             {
                 Set(i, val);
@@ -569,7 +570,7 @@ public class PackedInts
         {
             this.valueCount = valueCount;
             if (!(bitsPerValue > 0 && bitsPerValue <= 64))
-                throw new InvalidOperationException("bitsPerValue=" + bitsPerValue);
+                Debug.Fail("bitsPerValue=" + bitsPerValue);
             this.bitsPerValue = bitsPerValue;
         }
 
@@ -622,9 +623,9 @@ public class PackedInts
         public int Get(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
-                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
+                Debug.Fail("len must be > 0 (got " + len + ")");
             if (!(index >= 0 && index < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("index>=0&&index<valueCount");
             len = Math.Min(len, valueCount - index);
             DummyArrays.Fill(arr, off, off + len, 0);
             return len;
@@ -653,9 +654,9 @@ public class PackedInts
         protected Writer(Org.Apache.Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue)
         {
             if (!(bitsPerValue <= 64))
-                throw new InvalidOperationException();
+                Debug.Fail("bitsPerValue<=64");
             if (!(valueCount >= 0 || valueCount == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("valueCount>=0||valueCount==-1");
             this.@out = @out;
             this.valueCount = valueCount;
             this.bitsPerValue = bitsPerValue;
@@ -767,7 +768,7 @@ public class PackedInts
     public static Org.Apache.Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, PackedInts.Format format)
     {
         if (!(valueCount >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("valueCount>=0");
         switch (format)
         {
             case PACKED_SINGLE_BLOCK:
@@ -870,9 +871,9 @@ public class PackedInts
     public static void Copy(System.IO.TextReader src, int srcPos, Org.Apache.Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
     {
         if (!(srcPos + len <= src.Count()))
-            throw new InvalidOperationException();
+            Debug.Fail("srcPos+len<=src.Count");
         if (!(destPos + len <= dest.Count()))
-            throw new InvalidOperationException();
+            Debug.Fail("destPos+len<=dest.Count");
         int capacity = mem >>> 3;
         if (capacity == 0)
         {
@@ -895,19 +896,19 @@ public class PackedInts
     internal static void Copy(System.IO.TextReader src, int srcPos, Org.Apache.Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
     {
         if (!(buf.Length > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("buf.length>0");
         int remaining = 0;
         while (len > 0)
         {
             int read = src.Get(srcPos, buf, remaining, Math.Min(len, buf.Length - remaining));
             if (!(read > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("read>0");
             srcPos += read;
             len -= read;
             remaining += read;
             int written = dest.Set(destPos, buf, 0, remaining);
             if (!(written > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("written>0");
             destPos += written;
             if (written < remaining)
             {

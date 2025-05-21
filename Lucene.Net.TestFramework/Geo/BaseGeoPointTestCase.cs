@@ -28,6 +28,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -725,7 +726,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 else
                 {
                     if (!(x == 2))
-                        throw new InvalidOperationException();
+                        Debug.Fail("x==2");
                     // Fully identical point:
                     lats[id] = lats[oldID];
                     lons[id] = lons[oldID];
@@ -776,7 +777,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     internal static bool RectContainsPoint(Rectangle rect, double pointLat, double pointLon)
     {
         if (!(Double.IsNaN(pointLat) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Double.IsNaN(pointLat)==false");
         if (pointLat < rect.minLat || pointLat > rect.maxLat)
         {
             return false;

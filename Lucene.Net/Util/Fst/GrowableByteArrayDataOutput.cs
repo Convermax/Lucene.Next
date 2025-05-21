@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -62,7 +63,7 @@ internal sealed class GrowableByteArrayDataOutput : Org.Apache.Lucene.Store.Data
     public void SetPosition(int newLen)
     {
         if (!(newLen >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("newLen>=0");
         if (newLen > nextWrite)
         {
             EnsureCapacity(newLen - nextWrite);
@@ -78,7 +79,7 @@ internal sealed class GrowableByteArrayDataOutput : Org.Apache.Lucene.Store.Data
     private void EnsureCapacity(int capacityToWrite)
     {
         if (!(capacityToWrite > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("capacityToWrite>0");
         bytes = ArrayUtil.Grow(bytes, nextWrite + capacityToWrite);
     }
 
@@ -96,7 +97,7 @@ internal sealed class GrowableByteArrayDataOutput : Org.Apache.Lucene.Store.Data
     public void WriteTo(int srcOffset, byte[] dest, int destOffset, int len)
     {
         if (!(srcOffset + len <= nextWrite))
-            throw new InvalidOperationException();
+            Debug.Fail("srcOffset+len<=nextWrite");
         Array.Copy(bytes, srcOffset, dest, destOffset, len);
     }
 

@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -54,7 +55,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         internal AssertingKnnVectorsWriter(KnnVectorsWriter @delegate)
         {
             if (!(@delegate != null))
-                throw new InvalidOperationException();
+                Debug.Fail("@delegate!=null");
             this.@delegate = @delegate;
         }
 
@@ -71,9 +72,9 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
             if (!(fieldInfo != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldInfo!=null");
             if (!(mergeState != null))
-                throw new InvalidOperationException();
+                Debug.Fail("mergeState!=null");
             @delegate.MergeOneField(fieldInfo, mergeState);
         }
 
@@ -100,7 +101,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         internal AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
         {
             if (!(@delegate != null))
-                throw new InvalidOperationException();
+                Debug.Fail("@delegate!=null");
             this.@delegate = @delegate;
             this.fis = fis;
         }
@@ -114,16 +115,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             FloatVectorValues floatValues = @delegate.GetFloatVectorValues(field);
             if (!(floatValues != null))
-                throw new InvalidOperationException();
+                Debug.Fail("floatValues!=null");
             if (!(floatValues.GetEnumerator().DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("floatValues.GetEnumerator().DocID()==-1");
             if (!(floatValues.Count() >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("floatValues.Count>=0");
             if (!(floatValues.Dimension() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("floatValues.Dimension()>0");
             return floatValues;
         }
 
@@ -131,16 +132,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             ByteVectorValues values = @delegate.GetByteVectorValues(field);
             if (!(values != null))
-                throw new InvalidOperationException();
+                Debug.Fail("values!=null");
             if (!(values.GetEnumerator().DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.GetEnumerator().DocID()==-1");
             if (!(values.Count() >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("values.Count>=0");
             if (!(values.Dimension() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("values.Dimension()>0");
             return values;
         }
 
@@ -148,7 +149,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 
@@ -156,7 +157,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 

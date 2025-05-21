@@ -27,6 +27,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -270,7 +271,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         for (int i = size - 1; i > 0; --i)
         {
             if (!(nnodes[i] < maxOrd))
-                throw new InvalidOperationException("node too large: " + nnodes[i] + ">=" + maxOrd);
+                Debug.Fail("node too large: " + nnodes[i] + ">=" + maxOrd);
             nnodes[i] -= nnodes[i - 1];
         }
 
@@ -363,7 +364,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 for (int i = size - 1; i > 0; --i)
                 {
                     if (!(nnodes[i] < countOnLevel0))
-                        throw new InvalidOperationException("node too large: " + nnodes[i] + ">=" + countOnLevel0);
+                        Debug.Fail("node too large: " + nnodes[i] + ">=" + countOnLevel0);
                     nnodes[i] -= nnodes[i - 1];
                 }
 
@@ -408,7 +409,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     int numberConsumed = nodesOnLevel.Consume(nol);
                     DummyArrays.Sort(nol);
                     if (!(numberConsumed == nodesOnLevel.Count()))
-                        throw new InvalidOperationException();
+                        Debug.Fail("numberConsumed==nodesOnLevel.Count");
                     // number of nodes on a level
                     meta.WriteVInt(nol.Length);
                     for (int i = nodesOnLevel.Count() - 1; i > 0; --i)
@@ -419,14 +420,14 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     foreach (int n in nol)
                     {
                         if (!(n >= 0))
-                            throw new InvalidOperationException("delta encoding for nodes failed; expected nodes to be sorted");
+                            Debug.Fail("delta encoding for nodes failed; expected nodes to be sorted");
                         meta.WriteVInt(n);
                     }
                 }
                 else
                 {
                     if (!(nodesOnLevel.Count() == count))
-                        throw new InvalidOperationException("Level 0 expects to have all nodes");
+                        Debug.Fail("Level 0 expects to have all nodes");
                 }
             }
 
@@ -536,7 +537,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         internal virtual OnHeapHnswGraph GetGraph()
         {
             if (!(flatFieldVectorsWriter.IsFinished()))
-                throw new InvalidOperationException();
+                Debug.Fail("flatFieldVectorsWriter.IsFinished()");
             if (node > 0)
             {
                 return hnswGraphBuilder.GetCompletedGraph();

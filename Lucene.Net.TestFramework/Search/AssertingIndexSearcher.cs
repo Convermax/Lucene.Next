@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -62,11 +63,11 @@ public class AssertingIndexSearcher : IndexSearcher
     protected override void Search(LeafReaderContextPartition[] leaves, Weight weight, Collector collector)
     {
         if (!(weight is AssertingWeight))
-            throw new InvalidOperationException();
+            Debug.Fail("weightisAssertingWeight");
         AssertingCollector assertingCollector = AssertingCollector.Wrap(collector);
         base.Search(leaves, weight, assertingCollector);
         if (!(assertingCollector.hasFinishedCollectingPreviousLeaf))
-            throw new InvalidOperationException();
+            Debug.Fail("assertingCollector.hasFinishedCollectingPreviousLeaf");
     }
 
     public override string ToString()

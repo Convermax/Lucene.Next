@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -63,7 +64,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
                 else
                 {
                     if (!(!dvGens.Contains(docValuesGen)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("!dvGens.Contains(docValuesGen)");
                     // otherwise, producer sees only the one fieldinfo it wrote
                     DocValuesProducer dvp = segDocValues.GetDocValuesProducer(docValuesGen, si, dir, new FieldInfos(new FieldInfo[] { fi }));
                     dvGens.Add(docValuesGen);
@@ -91,7 +92,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
         if (!(dvProducer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("dvProducer!=null");
         return dvProducer.GetNumeric(field);
     }
 
@@ -99,7 +100,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
         if (!(dvProducer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("dvProducer!=null");
         return dvProducer.GetBinary(field);
     }
 
@@ -107,7 +108,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
         if (!(dvProducer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("dvProducer!=null");
         return dvProducer.GetSorted(field);
     }
 
@@ -115,7 +116,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
         if (!(dvProducer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("dvProducer!=null");
         return dvProducer.GetSortedNumeric(field);
     }
 
@@ -123,7 +124,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
         if (!(dvProducer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("dvProducer!=null");
         return dvProducer.GetSortedSet(field);
     }
 
@@ -131,7 +132,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         DocValuesProducer dvProducer = dvProducersByField[field.name];
         if (!(dvProducer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("dvProducer!=null");
         return dvProducer.GetSkipper(field);
     }
 

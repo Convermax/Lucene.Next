@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -119,7 +120,7 @@ public abstract class CompressionMode
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
-                throw new InvalidOperationException();
+                Debug.Fail("offset+length<=originalLength");
             // add 7 padding bytes, this is not necessary but can help decompression run faster
             if (bytes.bytes.Length < originalLength + 7)
             {
@@ -195,7 +196,7 @@ public abstract class CompressionMode
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
-                throw new InvalidOperationException();
+                Debug.Fail("offset+length<=originalLength");
             if (length == 0)
             {
                 bytes.length = 0;
@@ -273,7 +274,7 @@ public abstract class CompressionMode
             {
                 // no output
                 if (!(len == 0))
-                    throw new InvalidOperationException(len);
+                    Debug.Fail(len);
                 @out.WriteVInt(0);
                 return;
             }
@@ -284,7 +285,7 @@ public abstract class CompressionMode
                 int count = compressor.Deflate(compressed, totalCount, compressed.Length - totalCount);
                 totalCount += count;
                 if (!(totalCount <= compressed.Length))
-                    throw new InvalidOperationException();
+                    Debug.Fail("totalCount<=compressed.length");
                 if (compressor.Finished())
                 {
                     break;

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -73,11 +74,11 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public NeighborArray GetNeighbors(int level, int node)
     {
         if (!(node < graph.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("node<graph.length");
         if (!(level < graph[node].Length))
-            throw new InvalidOperationException("level=" + level + ", node has only " + graph[node].Length + " levels");
+            Debug.Fail("level=" + level + ", node has only " + graph[node].Length + " levels");
         if (!(graph[node][level] != null))
-            throw new InvalidOperationException("node=" + node + ", level=" + level);
+            Debug.Fail("node=" + node + ", level=" + level);
         return graph[node][level];
     }
 
@@ -126,7 +127,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         }
 
         if (!(graph[node] == null || graph[node].Length > level))
-            throw new InvalidOperationException("node must be inserted from the top level");
+            Debug.Fail("node must be inserted from the top level");
         if (graph[node] == null)
         {
             graph[node] = new NeighborArray[level + 1];
@@ -210,7 +211,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public bool TryPromoteNewEntryNode(int node, int level, int expectOldLevel)
     {
         if (!(level > expectOldLevel))
-            throw new InvalidOperationException();
+            Debug.Fail("level>expectOldLevel");
         EntryNode currentEntry = entryNode.Get();
         if (currentEntry.level == expectOldLevel)
         {

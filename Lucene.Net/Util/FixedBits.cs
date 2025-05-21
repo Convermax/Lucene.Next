@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -32,7 +33,7 @@ internal sealed class FixedBits : Bits
     public bool Get(int index)
     {
         if (!(index >= 0 && index < length))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + length);
+            Debug.Fail("index=" + index + ", numBits=" + length);
         // div 64
         int i = index >> 6;
         // array-index-out-of-bounds-exception, removing the need for an explicit check.

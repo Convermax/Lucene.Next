@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -316,7 +317,7 @@ internal class BufferedUpdates : Accountable
         private bool Put(BytesRef key, int value)
         {
             if (!(value >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("value>=0");
             int e = bytesRefHash.Add(key);
             if (e < 0)
             {

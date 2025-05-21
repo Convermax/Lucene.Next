@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -161,7 +162,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         this.numBits = numBits;
         this.bits = storedBits;
         if (!(VerifyGhostBitsClear()))
-            throw new InvalidOperationException();
+            Debug.Fail("VerifyGhostBitsClear()");
     }
 
     public override void Clear()
@@ -248,7 +249,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override bool Get(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
+            Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int i = index >> 6;
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
@@ -259,7 +260,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override void Set(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
+            Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         long bitmask = 1 << index;
@@ -269,7 +270,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override bool GetAndSet(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
+            Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         long bitmask = 1 << index;
@@ -281,7 +282,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override void Clear(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
+            Debug.Fail("index=" + index + ", numBits=" + numBits);
         int wordNum = index >> 6;
         long bitmask = 1 << index;
         bits[wordNum] &= ~bitmask;
@@ -290,7 +291,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public bool GetAndClear(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
+            Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         long bitmask = 1 << index;
@@ -320,11 +321,11 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     {
         // Depends on the ghost bits being clear!
         if (!(start >= 0 && start < numBits))
-            throw new InvalidOperationException("index=" + start + ", numBits=" + numBits);
+            Debug.Fail("index=" + start + ", numBits=" + numBits);
         if (!(start < upperBound))
-            throw new InvalidOperationException("index=" + start + ", upperBound=" + upperBound);
+            Debug.Fail("index=" + start + ", upperBound=" + upperBound);
         if (!(upperBound <= numBits))
-            throw new InvalidOperationException("upperBound=" + upperBound + ", numBits=" + numBits);
+            Debug.Fail("upperBound=" + upperBound + ", numBits=" + numBits);
         int i = start >> 6;
         // skip all the bits to the right of index
         long word = bits[i] >> start;
@@ -349,7 +350,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override int PrevSetBit(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
+            Debug.Fail("index=" + index + " numBits=" + numBits);
         int i = index >> 6;
         // index within the word
         int subIndex = index & 0x3f;
@@ -409,7 +410,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     private void Or(int otherOffsetWords, long[] otherArr, int otherNumWords)
     {
         if (!(otherNumWords + otherOffsetWords <= numWords))
-            throw new InvalidOperationException("numWords=" + numWords + ", otherNumWords=" + otherNumWords);
+            Debug.Fail("numWords=" + numWords + ", otherNumWords=" + otherNumWords);
         int pos = Math.Min(numWords - otherOffsetWords, otherNumWords);
         long[] thisArr = this.bits;
         while (--pos >= 0)
@@ -450,7 +451,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     private void Xor(long[] otherBits, int otherNumWords)
     {
         if (!(otherNumWords <= numWords))
-            throw new InvalidOperationException("numWords=" + numWords + ", other.numWords=" + otherNumWords);
+            Debug.Fail("numWords=" + numWords + ", other.numWords=" + otherNumWords);
         long[] thisBits = this.bits;
         int pos = Math.Min(numWords, otherNumWords);
         while (--pos >= 0)
@@ -505,7 +506,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
             CheckUnpositioned(iter);
             FixedBitSet bits = BitSetIterator.GetFixedBitSetOrNull(iter);
             if (!(bits != null))
-                throw new InvalidOperationException();
+                Debug.Fail("bits!=null");
             AndNot(bits);
         }
         else if (iter is DocBaseBitSetIterator)
@@ -573,9 +574,9 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public void Flip(int startIndex, int endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            throw new InvalidOperationException();
+            Debug.Fail("startIndex>=0&&startIndex<numBits");
         if (!(endIndex >= 0 && endIndex <= numBits))
-            throw new InvalidOperationException();
+            Debug.Fail("endIndex>=0&&endIndex<=numBits");
         if (endIndex <= startIndex)
         {
             return;
@@ -606,7 +607,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public void Flip(int index)
     {
         if (!(index >= 0 && index < numBits))
-            throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
+            Debug.Fail("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         // mod 64 is implicit
@@ -622,9 +623,9 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public void Set(int startIndex, int endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            throw new InvalidOperationException("startIndex=" + startIndex + ", numBits=" + numBits);
+            Debug.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
         if (!(endIndex >= 0 && endIndex <= numBits))
-            throw new InvalidOperationException("endIndex=" + endIndex + ", numBits=" + numBits);
+            Debug.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
             return;
@@ -648,9 +649,9 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override void Clear(int startIndex, int endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            throw new InvalidOperationException("startIndex=" + startIndex + ", numBits=" + numBits);
+            Debug.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
         if (!(endIndex >= 0 && endIndex <= numBits))
-            throw new InvalidOperationException("endIndex=" + endIndex + ", numBits=" + numBits);
+            Debug.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
             return;

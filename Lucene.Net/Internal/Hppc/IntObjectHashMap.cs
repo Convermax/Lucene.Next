@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -99,7 +100,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     public virtual VType Put(int key, VType value)
     {
         if (!(assigned < mask + 1))
-            throw new InvalidOperationException();
+            Debug.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
         {
@@ -320,25 +321,25 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     public virtual bool IndexExists(int index)
     {
         if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<0||index<=mask||(index==mask+1&&hasEmptyKey)");
         return index >= 0;
     }
 
     public virtual VType IndexGet(int index)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         return (VType)(values[index]);
     }
 
     public virtual VType IndexReplace(int index, VType newValue)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         VType previousValue = (VType)(values[index]);
         values[index] = newValue;
         return previousValue;
@@ -347,19 +348,19 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     public virtual void IndexInsert(int index, int key, VType value)
     {
         if (!(index < 0))
-            throw new InvalidOperationException("The index must not point at an existing key.");
+            Debug.Fail("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
             if (!(index == mask + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("index==mask+1");
             values[index] = value;
             hasEmptyKey = true;
         }
         else
         {
             if (!(((keys[index]) == 0)))
-                throw new InvalidOperationException();
+                Debug.Fail("((keys[index])==0)");
             if (assigned == resizeAt)
             {
                 AllocateThenInsertThenRehash(index, key, value);
@@ -377,14 +378,14 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     public virtual VType IndexRemove(int index)
     {
         if (!(index >= 0))
-            throw new InvalidOperationException("The index must point at an existing key.");
+            Debug.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            throw new InvalidOperationException();
+            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         VType previousValue = (VType)(values[index]);
         if (index > mask)
         {
             if (!(index == mask + 1))
-                throw new InvalidOperationException();
+                Debug.Fail("index==mask+1");
             hasEmptyKey = false;
             values[index] = 0;
         }
@@ -560,12 +561,12 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -655,12 +656,12 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
             return Done();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -759,12 +760,12 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -841,7 +842,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     {
         // Handled as a special case (empty slot marker).
         if (!(!((key) == 0)))
-            throw new InvalidOperationException();
+            Debug.Fail("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
 
@@ -861,7 +862,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     protected virtual void Rehash(int[] fromKeys, VType[] fromValues)
     {
         if (!(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
-            throw new InvalidOperationException();
+            Debug.Fail("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored key/value pairs into the new buffers.
         int[] keys = this.keys;
         VType[] values = (VType[])(this.values);
@@ -894,7 +895,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     protected virtual void AllocateBuffers(int arraySize)
     {
         if (!(Integer.BitCount(arraySize) == 1))
-            throw new InvalidOperationException();
+            Debug.Fail("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         int[] prevKeys = this.keys;
         VType[] prevValues = (VType[])(this.values);
@@ -926,13 +927,13 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, VType pendingValue)
     {
         if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
-            throw new InvalidOperationException();
+            Debug.Fail("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
         VType[] prevValues = (VType[])(this.values);
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
         if (!(this.keys.Length > prevKeys.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("this.keys.length>prevKeys.length");
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;
         prevValues[slot] = pendingValue;

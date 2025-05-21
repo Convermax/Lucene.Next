@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -91,7 +92,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             fieldsStream = d.OpenInput(fieldsStreamFN, context.WithReadAdvice(ReadAdvice.RANDOM));
             version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
-                throw new InvalidOperationException();
+                Debug.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
             string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, META_EXTENSION);
             metaIn = d.OpenChecksumInput(metaStreamFN);
             CodecUtil.CheckIndexHeader(metaIn, INDEX_CODEC_NAME + "Meta", META_VERSION_START, version, si.GetId(), segmentSuffix);
@@ -515,7 +516,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 this.pclass.fieldsStream.Seek(startPointer);
                 this.pclass.decompressor.Decompress(this.pclass.fieldsStream, totalLength, offset, length, bytes);
                 if (!(bytes.length == length))
-                    throw new InvalidOperationException();
+                    Debug.Fail("bytes.length==length");
                 documentInput = new ByteArrayDataInput(bytes.bytes, bytes.offset, bytes.length);
             }
 
@@ -528,7 +529,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             internal void FillBuffer()
             {
                 if (!(decompressed <= length))
-                    throw new InvalidOperationException();
+                    Debug.Fail("decompressed<=length");
                 if (decompressed == length)
                 {
                     throw new System.IO.EndOfStreamException();
@@ -621,7 +622,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
 
         if (!(state.Contains(docID)))
-            throw new InvalidOperationException();
+            Debug.Fail("state.Contains(docID)");
         return state.Document(docID);
     }
 
@@ -653,7 +654,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             int bits = (int)((infoAndBits & TYPE_MASK));
             if (!(bits <= NUMERIC_DOUBLE))
-                throw new InvalidOperationException("bits=" + Integer.ToHexString(bits));
+                Debug.Fail("bits=" + Integer.ToHexString(bits));
             switch (visitor.NeedsField(fieldInfo))
             {
                 case YES:
@@ -724,7 +725,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
 
         if (!(numDirtyDocs >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numDirtyDocs>=0");
         return numDirtyDocs;
     }
 
@@ -736,7 +737,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
 
         if (!(numDirtyChunks >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numDirtyChunks>=0");
         return numDirtyChunks;
     }
 
@@ -748,7 +749,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
 
         if (!(numChunks >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numChunks>=0");
         return numChunks;
     }
 

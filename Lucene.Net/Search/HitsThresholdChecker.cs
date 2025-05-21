@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -32,7 +33,7 @@ internal abstract class HitsThresholdChecker
         internal GlobalHitsThresholdChecker(int totalHitsThreshold) : base(totalHitsThreshold)
         {
             if (!(totalHitsThreshold != int.MaxValue))
-                throw new InvalidOperationException();
+                Debug.Fail("totalHitsThreshold!=int.MaxValue");
         }
 
         internal override void IncrementHitCount()
@@ -74,7 +75,7 @@ internal abstract class HitsThresholdChecker
         internal LocalHitsThresholdChecker(int totalHitsThreshold) : base(totalHitsThreshold)
         {
             if (!(totalHitsThreshold != int.MaxValue))
-                throw new InvalidOperationException();
+                Debug.Fail("totalHitsThreshold!=int.MaxValue");
         }
 
         internal override void IncrementHitCount()

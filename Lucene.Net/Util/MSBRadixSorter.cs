@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -185,7 +186,7 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         }
 
         if (!(AssertHistogram(commonPrefixLength, histogram)))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertHistogram(commonPrefixLength,histogram)");
         int[] startOffsets = histogram;
         int[] endOffsets = this.endOffsets;
         SumHistogram(histogram, endOffsets);
@@ -223,12 +224,12 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         if (numberOfUniqueBytes == 1)
         {
             if (!(commonPrefixLength >= 1))
-                throw new InvalidOperationException();
+                Debug.Fail("commonPrefixLength>=1");
         }
         else
         {
             if (!(commonPrefixLength == 0))
-                throw new InvalidOperationException(commonPrefixLength);
+                Debug.Fail(commonPrefixLength);
         }
 
         return true;
@@ -303,13 +304,13 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         {
             // the loop got broken because there is no common prefix
             if (!(commonPrefixLength == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("commonPrefixLength==0");
             BuildHistogram(commonPrefix[0] + 1, i - from, i, to, k, histogram);
         }
         else
         {
             if (!(commonPrefixLength > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("commonPrefixLength>0");
             histogram[commonPrefix[0] + 1] = to - from;
         }
 

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -123,7 +124,7 @@ public class SortedNumericSortField : SortField
         public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
         {
             if (!(sf is SortedNumericSortField))
-                throw new InvalidOperationException();
+                Debug.Fail("sfisSortedNumericSortField");
             ((SortedNumericSortField)(sf)).Serialize(@out);
         }
     }

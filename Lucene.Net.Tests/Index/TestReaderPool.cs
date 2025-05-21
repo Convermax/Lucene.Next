@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -305,7 +306,7 @@ public class TestReaderPool : LuceneTestCase
             CodecReader reader = readerIOSupplier.Get();
             // just try to access the reader
             if (!(reader.MaxDoc() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("reader.MaxDoc()>0");
             return true;
         }
     }

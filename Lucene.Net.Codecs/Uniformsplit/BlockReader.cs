@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -217,7 +218,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             TermBytes lineTermBytes = blockLine.GetTermBytes();
             BytesRef lineTerm = lineTermBytes.GetTerm();
             if (!(lineTerm.offset == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("lineTerm.offset==0");
             // but faster since we start comparing from min(comparisonOffset, suffixOffset).
             int suffixOffset = lineTermBytes.GetSuffixOffset();
             int start = Math.Min(comparisonOffset, suffixOffset);
@@ -339,7 +340,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             }
 
             if (!(blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())))
-                throw new InvalidOperationException();
+                Debug.Fail("blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())");
         }
 
         ClearTermState();

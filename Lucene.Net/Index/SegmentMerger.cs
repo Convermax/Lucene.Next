@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -61,7 +62,7 @@ internal sealed class SegmentMerger
         }
 
         if (!(segmentInfo.minVersion == null))
-            throw new InvalidOperationException("The min version should be set by SegmentMerger for merged segments");
+            Debug.Fail("The min version should be set by SegmentMerger for merged segments");
         segmentInfo.minVersion = minVersion;
         if (mergeState.infoStream.IsEnabled("SM"))
         {
@@ -83,7 +84,7 @@ internal sealed class SegmentMerger
     private MergeState MergeState()
     {
         if (!(Thread.CurrentThread() == mergeStateCreationThread))
-            throw new InvalidOperationException();
+            Debug.Fail("Thread.CurrentThread()==mergeStateCreationThread");
         return mergeState;
     }
 
@@ -103,7 +104,7 @@ internal sealed class SegmentMerger
         MergeFieldInfos();
         int numMerged = MergeWithLogging(this.MergeFields(), "stored fields");
         if (!(numMerged == mergeState.segmentInfo.MaxDoc()))
-            throw new InvalidOperationException("numMerged=" + numMerged + " vs mergeState.segmentInfo.maxDoc()=" + mergeState.segmentInfo.MaxDoc());
+            Debug.Fail("numMerged=" + numMerged + " vs mergeState.segmentInfo.maxDoc()=" + mergeState.segmentInfo.MaxDoc());
         SegmentWriteState segmentWriteState = new SegmentWriteState(mergeState.infoStream, directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, null, context);
         SegmentReadState segmentReadState = new SegmentReadState(directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, IOContext.DEFAULT, segmentWriteState.segmentSuffix);
         if (mergeState.mergeFieldInfos.HasNorms())
@@ -230,7 +231,7 @@ internal sealed class SegmentMerger
         {
             int numMerged = termVectorsWriter.Merge(mergeState);
             if (!(numMerged == mergeState.segmentInfo.MaxDoc()))
-                throw new InvalidOperationException();
+                Debug.Fail("numMerged==mergeState.segmentInfo.MaxDoc()");
             return numMerged;
         }
     }

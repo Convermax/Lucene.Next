@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -34,10 +35,10 @@ public sealed class IndexedDISI : DocIdSetIterator
     private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Org.Apache.Lucene.Store.IndexOutput @out)
     {
         if (!(block >= 0 && block < BLOCK_SIZE))
-            throw new InvalidOperationException();
+            Debug.Fail("block>=0&&block<BLOCK_SIZE");
         @out.WriteShort((short)(block));
         if (!(cardinality > 0 && cardinality <= BLOCK_SIZE))
-            throw new InvalidOperationException();
+            Debug.Fail("cardinality>0&&cardinality<=BLOCK_SIZE");
         @out.WriteShort((short)((cardinality - 1)));
         if (cardinality > MAX_ARRAY_LENGTH)
         {
@@ -182,7 +183,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     private static int[] AddJumps(int[] jumps, long offset, int index, int startBlock, int endBlock)
     {
         if (!(offset < int.MaxValue))
-            throw new InvalidOperationException("Logically the offset should not exceed 2^30 but was >= int.MaxValue");
+            Debug.Fail("Logically the offset should not exceed 2^30 but was >= int.MaxValue");
         jumps = ArrayUtil.Grow(jumps, (endBlock + 1) * 2);
         for (int b = startBlock; b < endBlock; b++)
         {
@@ -411,7 +412,7 @@ public sealed class IndexedDISI : DocIdSetIterator
 
         bool found = method.AdvanceWithinBlock(this, block);
         if (!(found))
-            throw new InvalidOperationException();
+            Debug.Fail("found");
         return doc;
     }
 
@@ -458,7 +459,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     {
         block = Short.ToUnsignedInt(slice.ReadShort()) << 16;
         if (!(block >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("block>=0");
         int numValues = 1 + Short.ToUnsignedInt(slice.ReadShort());
         index = nextBlockIndex;
         nextBlockIndex = index + numValues;
@@ -664,7 +665,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     private static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
         if (!(disi.denseRankPower >= 0))
-            throw new InvalidOperationException(disi.denseRankPower);
+            Debug.Fail(disi.denseRankPower);
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)
         int rankIndex = targetInBlock >> disi.denseRankPower;
         int rank = (disi.denseRankTable[rankIndex << 1] & 0xFF) << 8 | (disi.denseRankTable[(rankIndex << 1) + 1] & 0xFF);

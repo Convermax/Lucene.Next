@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -96,7 +97,7 @@ public sealed class FloatPoint : Org.Apache.Lucene.Document.Field
 
         BytesRef bytes = (BytesRef)(fieldsData);
         if (!(bytes.length == sizeof(float)))
-            throw new InvalidOperationException();
+            Debug.Fail("bytes.length==sizeof(float)");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -265,7 +266,7 @@ public sealed class FloatPoint : Org.Apache.Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(float)))
-                throw new InvalidOperationException();
+                Debug.Fail("value.length==sizeof(float)");
             return Float.ToString(DecodeDimension(value, 0));
         }
     }

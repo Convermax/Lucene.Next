@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -310,7 +311,7 @@ public class TestVectorScorer : LuceneTestCase
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
                 if (!(@in.Length() > int.MaxValue))
-                    throw new InvalidOperationException();
+                    Debug.Fail("@in.Length()>int.MaxValue");
                 for (int times = 0; times < TIMES; times++)
                 {
                     foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
@@ -361,7 +362,7 @@ public class TestVectorScorer : LuceneTestCase
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
                         if (!(vectorValues.GetEncoding().byteSize == 4))
-                            throw new InvalidOperationException();
+                            Debug.Fail("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         // in it, since it's based on float vectors.

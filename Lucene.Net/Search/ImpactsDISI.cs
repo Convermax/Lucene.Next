@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -52,7 +53,7 @@ public sealed class ImpactsDISI : DocIdSetIterator
     public void SetMinCompetitiveScore(float minCompetitiveScore)
     {
         if (!(minCompetitiveScore >= this.minCompetitiveScore))
-            throw new InvalidOperationException();
+            Debug.Fail("minCompetitiveScore>=this.minCompetitiveScore");
         if (minCompetitiveScore > this.minCompetitiveScore)
         {
             this.minCompetitiveScore = minCompetitiveScore;
@@ -74,7 +75,7 @@ public sealed class ImpactsDISI : DocIdSetIterator
         while (true)
         {
             if (!(upTo >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("upTo>=target");
             if (maxScore >= minCompetitiveScore)
             {
                 return target;

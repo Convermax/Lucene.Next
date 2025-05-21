@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -39,13 +40,13 @@ public class AssertingLeafReader : FilterLeafReader
     {
         // check some basic reader sanity
         if (!(@in.MaxDoc() >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("@in.MaxDoc()>=0");
         if (!(@in.NumDocs() <= @in.MaxDoc()))
-            throw new InvalidOperationException();
+            Debug.Fail("@in.NumDocs()<=@in.MaxDoc()");
         if (!(@in.NumDeletedDocs() + @in.NumDocs() == @in.MaxDoc()))
-            throw new InvalidOperationException();
+            Debug.Fail("@in.NumDeletedDocs()+@in.NumDocs()==@in.MaxDoc()");
         if (!(!@in.HasDeletions() || @in.NumDeletedDocs() > 0 && @in.NumDocs() < @in.MaxDoc()))
-            throw new InvalidOperationException();
+            Debug.Fail("!@in.HasDeletions()||@in.NumDeletedDocs()>0&&@in.NumDocs()<@in.MaxDoc()");
         CacheHelper coreCacheHelper = @in.GetCoreCacheHelper();
         if (coreCacheHelper != null)
         {
@@ -53,7 +54,7 @@ public class AssertingLeafReader : FilterLeafReader
             {
                 object expectedKey = coreCacheHelper.GetKey();
                 if (!(expectedKey == cacheKey))
-                    throw new InvalidOperationException("Core closed listener called on a different key " + expectedKey + " <> " + cacheKey);
+                    Debug.Fail("Core closed listener called on a different key " + expectedKey + " <> " + cacheKey);
             }));
         }
 
@@ -64,7 +65,7 @@ public class AssertingLeafReader : FilterLeafReader
             {
                 object expectedKey = readerCacheHelper.GetKey();
                 if (!(expectedKey == cacheKey))
-                    throw new InvalidOperationException("Core closed listener called on a different key " + expectedKey + " <> " + cacheKey);
+                    Debug.Fail("Core closed listener called on a different key " + expectedKey + " <> " + cacheKey);
             }));
         }
     }
@@ -151,7 +152,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Fields", creationThread);
             IEnumerator<string> iterator = base.GetEnumerator();
             if (!(iterator != null))
-                throw new InvalidOperationException();
+                Debug.Fail("iterator!=null");
             return iterator;
         }
 
@@ -178,9 +179,9 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Terms", creationThread);
             Org.Apache.Lucene.Index.TermsEnum termsEnum = @in.Intersect(automaton, bytes);
             if (!(termsEnum != null))
-                throw new InvalidOperationException();
+                Debug.Fail("termsEnum!=null");
             if (!(bytes == null || bytes.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("bytes==null||bytes.IsValid()");
             return new AssertingTermsEnum(termsEnum, HasFreqs());
         }
 
@@ -189,7 +190,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Terms", creationThread);
             BytesRef v = @in.GetMin();
             if (!(v == null || v.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("v==null||v.IsValid()");
             return v;
         }
 
@@ -198,7 +199,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Terms", creationThread);
             BytesRef v = @in.GetMax();
             if (!(v == null || v.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("v==null||v.IsValid()");
             return v;
         }
 
@@ -207,7 +208,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Terms", creationThread);
             int docCount = @in.GetDocCount();
             if (!(docCount > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("docCount>0");
             return docCount;
         }
 
@@ -216,7 +217,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Terms", creationThread);
             long sumDf = @in.GetSumDocFreq();
             if (!(sumDf >= GetDocCount()))
-                throw new InvalidOperationException();
+                Debug.Fail("sumDf>=GetDocCount()");
             return sumDf;
         }
 
@@ -227,11 +228,11 @@ public class AssertingLeafReader : FilterLeafReader
             if (HasFreqs() == false)
             {
                 if (!(sumTtf == @in.GetSumDocFreq()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("sumTtf==@in.GetSumDocFreq()");
             }
 
             if (!(sumTtf >= GetSumDocFreq()))
-                throw new InvalidOperationException();
+                Debug.Fail("sumTtf>=GetSumDocFreq()");
             return sumTtf;
         }
 
@@ -240,7 +241,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Terms", creationThread);
             Org.Apache.Lucene.Index.TermsEnum termsEnum = base.GetEnumerator();
             if (!(termsEnum != null))
-                throw new InvalidOperationException();
+                Debug.Fail("termsEnum!=null");
             return new AssertingTermsEnum(termsEnum, HasFreqs());
         }
 
@@ -275,7 +276,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("docs(...) called on unpositioned TermsEnum");
+                Debug.Fail("docs(...) called on unpositioned TermsEnum");
             // reuse if the codec reused
             PostingsEnum actualReuse;
             if (reuse is AssertingPostingsEnum)
@@ -289,7 +290,7 @@ public class AssertingLeafReader : FilterLeafReader
 
             PostingsEnum docs = base.Postings(actualReuse, flags);
             if (!(docs != null))
-                throw new InvalidOperationException();
+                Debug.Fail("docs!=null");
             if (docs == actualReuse)
             {
                 // codec reused, reset asserting state
@@ -306,9 +307,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("docs(...) called on unpositioned TermsEnum");
+                Debug.Fail("docs(...) called on unpositioned TermsEnum");
             if (!((flags & PostingsEnum.FREQS) != 0))
-                throw new InvalidOperationException("Freqs should be requested on impacts");
+                Debug.Fail("Freqs should be requested on impacts");
             return new AssertingImpactsEnum(base.Impacts(flags));
         }
 
@@ -317,7 +318,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.INITIAL || state == State.POSITIONED))
-                throw new InvalidOperationException("next() called on unpositioned TermsEnum");
+                Debug.Fail("next() called on unpositioned TermsEnum");
             BytesRef result = base.Next();
             if (result == null)
             {
@@ -326,7 +327,7 @@ public class AssertingLeafReader : FilterLeafReader
             else
             {
                 if (!(result.IsValid()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("result.IsValid()");
                 state = State.POSITIONED;
             }
 
@@ -337,7 +338,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("ord() called on unpositioned TermsEnum");
+                Debug.Fail("ord() called on unpositioned TermsEnum");
             return base.Ord();
         }
 
@@ -345,10 +346,10 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("docFreq() called on unpositioned TermsEnum");
+                Debug.Fail("docFreq() called on unpositioned TermsEnum");
             int df = base.DocFreq();
             if (!(df > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("df>0");
             return df;
         }
 
@@ -356,17 +357,17 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("totalTermFreq() called on unpositioned TermsEnum");
+                Debug.Fail("totalTermFreq() called on unpositioned TermsEnum");
             long ttf = base.TotalTermFreq();
             if (hasFreqs)
             {
                 if (!(ttf >= DocFreq()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ttf>=DocFreq()");
             }
             else
             {
                 if (!(ttf == DocFreq()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ttf==DocFreq()");
             }
 
             return ttf;
@@ -376,10 +377,10 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("term() called on unpositioned TermsEnum");
+                Debug.Fail("term() called on unpositioned TermsEnum");
             BytesRef ret = base.Term();
             if (!(ret == null || ret.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("ret==null||ret.IsValid()");
             return ret;
         }
 
@@ -387,7 +388,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state != State.TWO_PHASE_SEEKING))
-                throw new InvalidOperationException("Unfinished two-phase seeking");
+                Debug.Fail("Unfinished two-phase seeking");
             base.SeekExact(ord);
             state = State.POSITIONED;
         }
@@ -396,9 +397,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state != State.TWO_PHASE_SEEKING))
-                throw new InvalidOperationException("Unfinished two-phase seeking");
+                Debug.Fail("Unfinished two-phase seeking");
             if (!(term.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("term.IsValid()");
             Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = base.SeekCeil(term);
             if (result == SeekStatus.END)
             {
@@ -416,9 +417,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state != State.TWO_PHASE_SEEKING))
-                throw new InvalidOperationException("Unfinished two-phase seeking");
+                Debug.Fail("Unfinished two-phase seeking");
             if (!(text.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("text.IsValid()");
             bool result;
             if (delegateOverridesSeekExact)
             {
@@ -445,9 +446,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state != State.TWO_PHASE_SEEKING))
-                throw new InvalidOperationException("Unfinished two-phase seeking");
+                Debug.Fail("Unfinished two-phase seeking");
             if (!(text.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("text.IsValid()");
             IOBooleanSupplier @in = this.@in.PrepareSeekExact(text);
             if (@in == null)
             {
@@ -475,7 +476,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(state == State.POSITIONED))
-                throw new InvalidOperationException("termState() called on unpositioned TermsEnum");
+                Debug.Fail("termState() called on unpositioned TermsEnum");
             return @in.TermState();
         }
 
@@ -483,9 +484,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Terms enums", creationThread);
             if (!(this.state != State.TWO_PHASE_SEEKING))
-                throw new InvalidOperationException("Unfinished two-phase seeking");
+                Debug.Fail("Unfinished two-phase seeking");
             if (!(term.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("term.IsValid()");
             @in.SeekExact(term, state);
             this.state = State.POSITIONED;
         }
@@ -527,10 +528,10 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Docs enums", creationThread);
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("nextDoc() called after NO_MORE_DOCS");
+                Debug.Fail("nextDoc() called after NO_MORE_DOCS");
             int nextDoc = base.NextDoc();
             if (!(nextDoc > doc))
-                throw new InvalidOperationException("backwards nextDoc from " + doc + " to " + nextDoc + " " + @in);
+                Debug.Fail("backwards nextDoc from " + doc + " to " + nextDoc + " " + @in);
             if (nextDoc == DocIdSetIterator.NO_MORE_DOCS)
             {
                 state = DocsEnumState.FINISHED;
@@ -544,7 +545,7 @@ public class AssertingLeafReader : FilterLeafReader
 
             positionCount = 0;
             if (!(base.DocID() == nextDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("base.DocID()==nextDoc");
             return doc = nextDoc;
         }
 
@@ -552,12 +553,12 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Docs enums", creationThread);
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("advance() called after NO_MORE_DOCS");
+                Debug.Fail("advance() called after NO_MORE_DOCS");
             if (!(target > doc))
-                throw new InvalidOperationException("target must be > docID(), got " + target + " <= " + doc);
+                Debug.Fail("target must be > docID(), got " + target + " <= " + doc);
             int advanced = base.Advance(target);
             if (!(advanced >= target))
-                throw new InvalidOperationException("backwards advance from: " + target + " to: " + advanced);
+                Debug.Fail("backwards advance from: " + target + " to: " + advanced);
             if (advanced == DocIdSetIterator.NO_MORE_DOCS)
             {
                 state = DocsEnumState.FINISHED;
@@ -571,7 +572,7 @@ public class AssertingLeafReader : FilterLeafReader
 
             positionCount = 0;
             if (!(base.DocID() == advanced))
-                throw new InvalidOperationException();
+                Debug.Fail("base.DocID()==advanced");
             return doc = advanced;
         }
 
@@ -579,7 +580,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Docs enums", creationThread);
             if (!(doc == base.DocID()))
-                throw new InvalidOperationException(" invalid docID() in " + @in.GetType() + " " + base.DocID() + " instead of " + doc);
+                Debug.Fail(" invalid docID() in " + @in.GetType() + " " + base.DocID() + " instead of " + doc);
             return doc;
         }
 
@@ -587,26 +588,26 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Docs enums", creationThread);
             if (!(state != DocsEnumState.START))
-                throw new InvalidOperationException("freq() called before nextDoc()/advance()");
+                Debug.Fail("freq() called before nextDoc()/advance()");
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("freq() called after NO_MORE_DOCS");
+                Debug.Fail("freq() called after NO_MORE_DOCS");
             int freq = base.Freq();
             if (!(freq > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("freq>0");
             return freq;
         }
 
         public override int NextPosition()
         {
             if (!(state != DocsEnumState.START))
-                throw new InvalidOperationException("nextPosition() called before nextDoc()/advance()");
+                Debug.Fail("nextPosition() called before nextDoc()/advance()");
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("nextPosition() called after NO_MORE_DOCS");
+                Debug.Fail("nextPosition() called after NO_MORE_DOCS");
             if (!(positionCount < positionMax))
-                throw new InvalidOperationException("nextPosition() called more than freq() times!");
+                Debug.Fail("nextPosition() called more than freq() times!");
             int position = base.NextPosition();
             if (!(position >= 0 || position == -1))
-                throw new InvalidOperationException("invalid position: " + position);
+                Debug.Fail("invalid position: " + position);
             positionCount++;
             return position;
         }
@@ -614,36 +615,36 @@ public class AssertingLeafReader : FilterLeafReader
         public override int StartOffset()
         {
             if (!(state != DocsEnumState.START))
-                throw new InvalidOperationException("startOffset() called before nextDoc()/advance()");
+                Debug.Fail("startOffset() called before nextDoc()/advance()");
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("startOffset() called after NO_MORE_DOCS");
+                Debug.Fail("startOffset() called after NO_MORE_DOCS");
             if (!(positionCount > 0))
-                throw new InvalidOperationException("startOffset() called before nextPosition()!");
+                Debug.Fail("startOffset() called before nextPosition()!");
             return base.StartOffset();
         }
 
         public override int EndOffset()
         {
             if (!(state != DocsEnumState.START))
-                throw new InvalidOperationException("endOffset() called before nextDoc()/advance()");
+                Debug.Fail("endOffset() called before nextDoc()/advance()");
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("endOffset() called after NO_MORE_DOCS");
+                Debug.Fail("endOffset() called after NO_MORE_DOCS");
             if (!(positionCount > 0))
-                throw new InvalidOperationException("endOffset() called before nextPosition()!");
+                Debug.Fail("endOffset() called before nextPosition()!");
             return base.EndOffset();
         }
 
         public override BytesRef GetPayload()
         {
             if (!(state != DocsEnumState.START))
-                throw new InvalidOperationException("getPayload() called before nextDoc()/advance()");
+                Debug.Fail("getPayload() called before nextDoc()/advance()");
             if (!(state != DocsEnumState.FINISHED))
-                throw new InvalidOperationException("getPayload() called after NO_MORE_DOCS");
+                Debug.Fail("getPayload() called after NO_MORE_DOCS");
             if (!(positionCount > 0))
-                throw new InvalidOperationException("getPayload() called before nextPosition()!");
+                Debug.Fail("getPayload() called before nextPosition()!");
             BytesRef payload = base.GetPayload();
             if (!(payload == null || payload.length > 0))
-                throw new InvalidOperationException("getPayload() returned payload with invalid length!");
+                Debug.Fail("getPayload() returned payload with invalid length!");
             return payload;
         }
 
@@ -674,9 +675,9 @@ public class AssertingLeafReader : FilterLeafReader
         public override void AdvanceShallow(int target)
         {
             if (!(target >= lastShallowTarget))
-                throw new InvalidOperationException("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
+                Debug.Fail("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
             if (!(target >= DocID()))
-                throw new InvalidOperationException("target = " + target + " < docID = " + DocID());
+                Debug.Fail("target = " + target + " < docID = " + DocID());
             lastShallowTarget = target;
             @in.AdvanceShallow(target);
         }
@@ -684,7 +685,7 @@ public class AssertingLeafReader : FilterLeafReader
         public override Impacts GetImpacts()
         {
             if (!(DocID() >= 0 || lastShallowTarget >= 0))
-                throw new InvalidOperationException("Cannot get impacts until the iterator is positioned or advanceShallow has been called");
+                Debug.Fail("Cannot get impacts until the iterator is positioned or advanceShallow has been called");
             Impacts impacts = @in.GetImpacts();
             INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, Math.Max(DocID(), lastShallowTarget));
             return new AssertingImpacts(impacts, this);
@@ -723,14 +724,14 @@ public class AssertingLeafReader : FilterLeafReader
         public override int NextDoc()
         {
             if (!(DocID() + 1 >= lastShallowTarget))
-                throw new InvalidOperationException("target = " + (DocID() + 1) + " < last shallow target = " + lastShallowTarget);
+                Debug.Fail("target = " + (DocID() + 1) + " < last shallow target = " + lastShallowTarget);
             return assertingPostings.NextDoc();
         }
 
         public override int Advance(int target)
         {
             if (!(target >= lastShallowTarget))
-                throw new InvalidOperationException("target = " + target + " < last shallow target = " + lastShallowTarget);
+                Debug.Fail("target = " + target + " < last shallow target = " + lastShallowTarget);
             return assertingPostings.Advance(target);
         }
 
@@ -755,21 +756,21 @@ public class AssertingLeafReader : FilterLeafReader
         public override int NumLevels()
         {
             if (!(validFor == Math.Max(impactsEnum.DocID(), impactsEnum.lastShallowTarget)))
-                throw new InvalidOperationException("Cannot reuse impacts after advancing the iterator");
+                Debug.Fail("Cannot reuse impacts after advancing the iterator");
             return @in.NumLevels();
         }
 
         public override int GetDocIdUpTo(int level)
         {
             if (!(validFor == Math.Max(impactsEnum.DocID(), impactsEnum.lastShallowTarget)))
-                throw new InvalidOperationException("Cannot reuse impacts after advancing the iterator");
+                Debug.Fail("Cannot reuse impacts after advancing the iterator");
             return @in.GetDocIdUpTo(level);
         }
 
         public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
         {
             if (!(validFor == Math.Max(impactsEnum.DocID(), impactsEnum.lastShallowTarget)))
-                throw new InvalidOperationException("Cannot reuse impacts after advancing the iterator");
+                Debug.Fail("Cannot reuse impacts after advancing the iterator");
             return @in.GetImpacts(level);
         }
     }
@@ -790,7 +791,7 @@ public class AssertingLeafReader : FilterLeafReader
             this.maxDoc = maxDoc;
             // should start unpositioned:
             if (!(@in.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==-1");
         }
 
         public override int DocID()
@@ -804,11 +805,11 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Numeric doc values", creationThread);
             int docID = @in.NextDoc();
             if (!(docID > lastDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>lastDocID");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             return docID;
@@ -818,14 +819,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target > @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>@in.DocID()");
             int docID = @in.Advance(target);
             if (!(docID >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>=target");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             return docID;
@@ -835,14 +836,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=@in.DocID()");
             if (!(target < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("target<maxDoc");
             exists = @in.AdvanceExact(target);
             if (!(@in.DocID() == target))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             return exists;
         }
@@ -852,7 +853,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Numeric doc values", creationThread);
             long cost = @in.Cost();
             if (!(cost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost>=0");
             return cost;
         }
 
@@ -860,7 +861,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(exists))
-                throw new InvalidOperationException();
+                Debug.Fail("exists");
             return @in.LongValue();
         }
 
@@ -886,7 +887,7 @@ public class AssertingLeafReader : FilterLeafReader
             this.maxDoc = maxDoc;
             // should start unpositioned:
             if (!(@in.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==-1");
         }
 
         public override int DocID()
@@ -900,11 +901,11 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Binary doc values", creationThread);
             int docID = @in.NextDoc();
             if (!(docID > lastDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>lastDocID");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             return docID;
@@ -914,14 +915,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Binary doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target > @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>@in.DocID()");
             int docID = @in.Advance(target);
             if (!(docID >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>=target");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             return docID;
@@ -931,14 +932,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=@in.DocID()");
             if (!(target < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("target<maxDoc");
             exists = @in.AdvanceExact(target);
             if (!(@in.DocID() == target))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             return exists;
         }
@@ -948,7 +949,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Binary doc values", creationThread);
             long cost = @in.Cost();
             if (!(cost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost>=0");
             return cost;
         }
 
@@ -956,7 +957,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Binary doc values", creationThread);
             if (!(exists))
-                throw new InvalidOperationException();
+                Debug.Fail("exists");
             return @in.BinaryValue();
         }
 
@@ -983,7 +984,7 @@ public class AssertingLeafReader : FilterLeafReader
             this.maxDoc = maxDoc;
             this.valueCount = @in.GetValueCount();
             if (!(valueCount >= 0 && valueCount <= maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("valueCount>=0&&valueCount<=maxDoc");
         }
 
         public override int DocID()
@@ -997,11 +998,11 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Sorted doc values", creationThread);
             int docID = @in.NextDoc();
             if (!(docID > lastDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>lastDocID");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             return docID;
@@ -1011,14 +1012,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target > @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>@in.DocID()");
             int docID = @in.Advance(target);
             if (!(docID >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>=target");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             return docID;
@@ -1028,14 +1029,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=@in.DocID()");
             if (!(target < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("target<maxDoc");
             exists = @in.AdvanceExact(target);
             if (!(@in.DocID() == target))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             return exists;
         }
@@ -1045,7 +1046,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Sorted doc values", creationThread);
             long cost = @in.Cost();
             if (!(cost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost>=0");
             return cost;
         }
 
@@ -1053,10 +1054,10 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted doc values", creationThread);
             if (!(exists))
-                throw new InvalidOperationException();
+                Debug.Fail("exists");
             int ord = @in.OrdValue();
             if (!(ord >= -1 && ord < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("ord>=-1&&ord<valueCount");
             return ord;
         }
 
@@ -1064,10 +1065,10 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted doc values", creationThread);
             if (!(ord >= 0 && ord < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("ord>=0&&ord<valueCount");
             BytesRef result = @in.LookupOrd(ord);
             if (!(result.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("result.IsValid()");
             return result;
         }
 
@@ -1077,7 +1078,7 @@ public class AssertingLeafReader : FilterLeafReader
             int valueCount = @in.GetValueCount();
             // should not change
             if (!(valueCount == this.valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("valueCount==this.valueCount");
             return valueCount;
         }
 
@@ -1085,12 +1086,12 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted doc values", creationThread);
             if (!(key.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("key.IsValid()");
             int result = @in.LookupTerm(key);
             if (!(result < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("result<valueCount");
             if (!(key.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("key.IsValid()");
             return result;
         }
     }
@@ -1136,11 +1137,11 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Sorted numeric doc values", creationThread);
             int docID = @in.NextDoc();
             if (!(docID > lastDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>lastDocID");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             lastDocID = docID;
             valueUpto = 0;
             exists = docID != NO_MORE_DOCS;
@@ -1151,16 +1152,16 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target > @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>@in.DocID()");
             int docID = @in.Advance(target);
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             if (!(docID >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>=target");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             lastDocID = docID;
             valueUpto = 0;
             exists = docID != NO_MORE_DOCS;
@@ -1171,14 +1172,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=@in.DocID()");
             if (!(target < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("target<maxDoc");
             exists = @in.AdvanceExact(target);
             if (!(@in.DocID() == target))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             valueUpto = 0;
             return exists;
@@ -1189,7 +1190,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Sorted numeric doc values", creationThread);
             long cost = @in.Cost();
             if (!(cost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost>=0");
             return cost;
         }
 
@@ -1197,9 +1198,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted numeric doc values", creationThread);
             if (!(exists))
-                throw new InvalidOperationException();
+                Debug.Fail("exists");
             if (!(valueUpto < @in.DocValueCount()))
-                throw new InvalidOperationException("valueUpto=" + valueUpto + " in.docValueCount()=" + @in.DocValueCount());
+                Debug.Fail("valueUpto=" + valueUpto + " in.docValueCount()=" + @in.DocValueCount());
             valueUpto++;
             return @in.NextValue();
         }
@@ -1208,9 +1209,9 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted numeric doc values", creationThread);
             if (!(exists))
-                throw new InvalidOperationException();
+                Debug.Fail("exists");
             if (!(@in.DocValueCount() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocValueCount()>0");
             return @in.DocValueCount();
         }
     }
@@ -1233,7 +1234,7 @@ public class AssertingLeafReader : FilterLeafReader
             this.maxDoc = maxDoc;
             this.valueCount = @in.GetValueCount();
             if (!(valueCount >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("valueCount>=0");
         }
 
         public static SortedSetDocValues Create(SortedSetDocValues @in, int maxDoc)
@@ -1261,11 +1262,11 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Sorted set doc values", creationThread);
             int docID = @in.NextDoc();
             if (!(docID > lastDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>lastDocID");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             ordsRetrieved = 0;
@@ -1276,16 +1277,16 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted set doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target > @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>@in.DocID()");
             int docID = @in.Advance(target);
             if (!(docID == @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==@in.DocID()");
             if (!(docID >= target))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>=target");
             if (!(docID == NO_MORE_DOCS || docID < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("docID==NO_MORE_DOCS||docID<maxDoc");
             lastDocID = docID;
             exists = docID != NO_MORE_DOCS;
             ordsRetrieved = 0;
@@ -1296,14 +1297,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Numeric doc values", creationThread);
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=@in.DocID()");
             if (!(target < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("target<maxDoc");
             exists = @in.AdvanceExact(target);
             if (!(@in.DocID() == target))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             ordsRetrieved = 0;
             return exists;
@@ -1314,7 +1315,7 @@ public class AssertingLeafReader : FilterLeafReader
             AssertThread("Sorted set doc values", creationThread);
             long cost = @in.Cost();
             if (!(cost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost>=0");
             return cost;
         }
 
@@ -1322,13 +1323,13 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted set doc values", creationThread);
             if (!(exists))
-                throw new InvalidOperationException();
+                Debug.Fail("exists");
             if (!(ordsRetrieved < DocValueCount()))
-                throw new InvalidOperationException();
+                Debug.Fail("ordsRetrieved<DocValueCount()");
             ordsRetrieved++;
             long ord = @in.NextOrd();
             if (!(ord < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("ord<valueCount");
             return ord;
         }
 
@@ -1341,10 +1342,10 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted set doc values", creationThread);
             if (!(ord >= 0 && ord < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("ord>=0&&ord<valueCount");
             BytesRef result = @in.LookupOrd(ord);
             if (!(result.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("result.IsValid()");
             return result;
         }
 
@@ -1354,7 +1355,7 @@ public class AssertingLeafReader : FilterLeafReader
             long valueCount = @in.GetValueCount();
             // should not change
             if (!(valueCount == this.valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("valueCount==this.valueCount");
             return valueCount;
         }
 
@@ -1362,12 +1363,12 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Sorted set doc values", creationThread);
             if (!(key.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("key.IsValid()");
             long result = @in.LookupTerm(key);
             if (!(result < valueCount))
-                throw new InvalidOperationException();
+                Debug.Fail("result<valueCount");
             if (!(key.IsValid()))
-                throw new InvalidOperationException();
+                Debug.Fail("key.IsValid()");
             return result;
         }
     }
@@ -1386,19 +1387,19 @@ public class AssertingLeafReader : FilterLeafReader
         {
             this.@in = @in;
             if (!(MinDocID(0) == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("MinDocID(0)==-1");
             if (!(MaxDocID(0) == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("MaxDocID(0)==-1");
         }
 
         public override void Advance(int target)
         {
             AssertThread("Doc values skipper", creationThread);
             if (!(target > MaxDocID(0)))
-                throw new InvalidOperationException("Illegal to call advance() on a target that is not beyond the current interval");
+                Debug.Fail("Illegal to call advance() on a target that is not beyond the current interval");
             @in.Advance(target);
             if (!(@in.MinDocID(0) <= @in.MaxDocID(0)))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.MinDocID(0)<=@in.MaxDocID(0)");
         }
 
         private bool Iterating()
@@ -1418,11 +1419,11 @@ public class AssertingLeafReader : FilterLeafReader
             Objects.CheckIndex(level, NumLevels());
             int minDocID = @in.MinDocID(level);
             if (!(minDocID <= @in.MaxDocID(level)))
-                throw new InvalidOperationException();
+                Debug.Fail("minDocID<=@in.MaxDocID(level)");
             if (level > 0)
             {
                 if (!(minDocID <= @in.MinDocID(level - 1)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("minDocID<=@in.MinDocID(level-1)");
             }
 
             return minDocID;
@@ -1434,11 +1435,11 @@ public class AssertingLeafReader : FilterLeafReader
             Objects.CheckIndex(level, NumLevels());
             int maxDocID = @in.MaxDocID(level);
             if (!(maxDocID >= @in.MinDocID(level)))
-                throw new InvalidOperationException();
+                Debug.Fail("maxDocID>=@in.MinDocID(level)");
             if (level > 0)
             {
                 if (!(maxDocID >= @in.MaxDocID(level - 1)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("maxDocID>=@in.MaxDocID(level-1)");
             }
 
             return maxDocID;
@@ -1448,7 +1449,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Doc values skipper", creationThread);
             if (!(Iterating()))
-                throw new InvalidOperationException("Unpositioned iterator");
+                Debug.Fail("Unpositioned iterator");
             Objects.CheckIndex(level, NumLevels());
             return @in.MinValue(level);
         }
@@ -1457,7 +1458,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Doc values skipper", creationThread);
             if (!(Iterating()))
-                throw new InvalidOperationException("Unpositioned iterator");
+                Debug.Fail("Unpositioned iterator");
             Objects.CheckIndex(level, NumLevels());
             return @in.MaxValue(level);
         }
@@ -1466,7 +1467,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Doc values skipper", creationThread);
             if (!(Iterating()))
-                throw new InvalidOperationException("Unpositioned iterator");
+                Debug.Fail("Unpositioned iterator");
             Objects.CheckIndex(level, NumLevels());
             return @in.DocCount(level);
         }
@@ -1514,13 +1515,13 @@ public class AssertingLeafReader : FilterLeafReader
         private void AssertStats(int maxDoc)
         {
             if (!(@in.Count() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.Count>0");
             if (!(@in.GetDocCount() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.GetDocCount()>0");
             if (!(@in.GetDocCount() <= @in.Count()))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.GetDocCount()<=@in.Count");
             if (!(@in.GetDocCount() <= maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("@in.GetDocCount()<=maxDoc");
         }
 
         public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
@@ -1616,7 +1617,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             long size = @in.Count();
             if (!(size > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("size>0");
             return size;
         }
 
@@ -1673,29 +1674,29 @@ public class AssertingLeafReader : FilterLeafReader
         public virtual void Visit(int docID)
         {
             if (!(--docBudget >= 0))
-                throw new InvalidOperationException("called add() more times than the last call to grow() reserved");
+                Debug.Fail("called add() more times than the last call to grow() reserved");
             // query shape:
             if (!(lastCompareResult == null || lastCompareResult == Relation.CELL_INSIDE_QUERY))
-                throw new InvalidOperationException();
+                Debug.Fail("lastCompareResult==null||lastCompareResult==Relation.CELL_INSIDE_QUERY");
             @in.Visit(docID);
         }
 
         public virtual void Visit(int docID, byte[] packedValue)
         {
             if (!(--docBudget >= 0))
-                throw new InvalidOperationException("called add() more times than the last call to grow() reserved");
+                Debug.Fail("called add() more times than the last call to grow() reserved");
             // query shape:
             if (!(lastCompareResult == null || lastCompareResult == PointValues.Relation.CELL_CROSSES_QUERY))
-                throw new InvalidOperationException();
+                Debug.Fail("lastCompareResult==null||lastCompareResult==PointValues.Relation.CELL_CROSSES_QUERY");
             if (lastCompareResult != null)
             {
                 // This doc's packed value should be contained in the last cell passed to compare:
                 for (int dim = 0; dim < numIndexDims; dim++)
                 {
                     if (!(Arrays.CompareUnsigned(lastMinPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
-                        throw new InvalidOperationException("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
+                        Debug.Fail("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
                     if (!(Arrays.CompareUnsigned(lastMaxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) >= 0))
-                        throw new InvalidOperationException("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
+                        Debug.Fail("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
                 }
 
                 lastCompareResult = null;
@@ -1703,7 +1704,7 @@ public class AssertingLeafReader : FilterLeafReader
 
             // returned
             if (!(packedValue.Length == numDataDims * bytesPerDim))
-                throw new InvalidOperationException();
+                Debug.Fail("packedValue.length==numDataDims*bytesPerDim");
             if (numDataDims == 1)
             {
                 int cmp = DummyArrays.CompareUnsigned(lastDocValue, 0, bytesPerDim, packedValue, 0, bytesPerDim);
@@ -1713,13 +1714,13 @@ public class AssertingLeafReader : FilterLeafReader
                 else if (cmp == 0)
                 {
                     if (!(lastDocID <= docID))
-                        throw new InvalidOperationException("doc ids are out of order when point values are the same!");
+                        Debug.Fail("doc ids are out of order when point values are the same!");
                 }
                 else
                 {
                     // out of order!
                     if (!(false))
-                        throw new InvalidOperationException("point values are out of order");
+                        Debug.Fail("point values are out of order");
                 }
 
                 Array.Copy(packedValue, 0, lastDocValue, 0, bytesPerDim);
@@ -1740,7 +1741,7 @@ public class AssertingLeafReader : FilterLeafReader
             for (int dim = 0; dim < numIndexDims; dim++)
             {
                 if (!(Arrays.CompareUnsigned(minPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, maxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("Arrays.CompareUnsigned(minPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim,maxPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim)<=0");
             }
 
             Array.Copy(maxPackedValue, 0, lastMaxPackedValue, 0, numIndexDims * bytesPerDim);
@@ -1757,15 +1758,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (dv != null)
         {
             if (!(fi != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null");
             if (!(fi.GetDocValuesType() == DocValuesType.NUMERIC))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.GetDocValuesType()==DocValuesType.NUMERIC");
             return new AssertingNumericDocValues(dv, MaxDoc());
         }
         else
         {
             if (!(fi == null || fi.GetDocValuesType() != DocValuesType.NUMERIC))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.GetDocValuesType()!=DocValuesType.NUMERIC");
             return null;
         }
     }
@@ -1777,15 +1778,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (dv != null)
         {
             if (!(fi != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null");
             if (!(fi.GetDocValuesType() == DocValuesType.BINARY))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.GetDocValuesType()==DocValuesType.BINARY");
             return new AssertingBinaryDocValues(dv, MaxDoc());
         }
         else
         {
             if (!(fi == null || fi.GetDocValuesType() != DocValuesType.BINARY))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.GetDocValuesType()!=DocValuesType.BINARY");
             return null;
         }
     }
@@ -1797,15 +1798,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (dv != null)
         {
             if (!(fi != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null");
             if (!(fi.GetDocValuesType() == DocValuesType.SORTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.GetDocValuesType()==DocValuesType.SORTED");
             return new AssertingSortedDocValues(dv, MaxDoc());
         }
         else
         {
             if (!(fi == null || fi.GetDocValuesType() != DocValuesType.SORTED))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.GetDocValuesType()!=DocValuesType.SORTED");
             return null;
         }
     }
@@ -1817,15 +1818,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (dv != null)
         {
             if (!(fi != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null");
             if (!(fi.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
             return AssertingSortedNumericDocValues.Create(dv, MaxDoc());
         }
         else
         {
             if (!(fi == null || fi.GetDocValuesType() != DocValuesType.SORTED_NUMERIC))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.GetDocValuesType()!=DocValuesType.SORTED_NUMERIC");
             return null;
         }
     }
@@ -1837,15 +1838,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (dv != null)
         {
             if (!(fi != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null");
             if (!(fi.GetDocValuesType() == DocValuesType.SORTED_SET))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.GetDocValuesType()==DocValuesType.SORTED_SET");
             return new AssertingSortedSetDocValues(dv, MaxDoc());
         }
         else
         {
             if (!(fi == null || fi.GetDocValuesType() != DocValuesType.SORTED_SET))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.GetDocValuesType()!=DocValuesType.SORTED_SET");
             return null;
         }
     }
@@ -1857,13 +1858,13 @@ public class AssertingLeafReader : FilterLeafReader
         if (skipper != null)
         {
             if (!(fi.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
             return new AssertingDocValuesSkipper(skipper);
         }
         else
         {
             if (!(fi == null || fi.DocValuesSkipIndexType() == DocValuesSkipIndexType.NONE))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.DocValuesSkipIndexType()==DocValuesSkipIndexType.NONE");
             return null;
         }
     }
@@ -1875,15 +1876,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (dv != null)
         {
             if (!(fi != null))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null");
             if (!(fi.HasNorms()))
-                throw new InvalidOperationException();
+                Debug.Fail("fi.HasNorms()");
             return new AssertingNumericDocValues(dv, MaxDoc());
         }
         else
         {
             if (!(fi == null || fi.HasNorms() == false))
-                throw new InvalidOperationException();
+                Debug.Fail("fi==null||fi.HasNorms()==false");
             return null;
         }
     }
@@ -1915,7 +1916,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             AssertThread("Bits", creationThread);
             if (!(index >= 0 && index < Length()))
-                throw new InvalidOperationException();
+                Debug.Fail("index>=0&&index<Length()");
             return @in[index];
         }
 
@@ -1932,15 +1933,15 @@ public class AssertingLeafReader : FilterLeafReader
         if (liveDocs != null)
         {
             if (!(MaxDoc() == liveDocs.Length()))
-                throw new InvalidOperationException();
+                Debug.Fail("MaxDoc()==liveDocs.Length()");
             liveDocs = new AssertingBits(liveDocs);
         }
         else
         {
             if (!(MaxDoc() == NumDocs()))
-                throw new InvalidOperationException();
+                Debug.Fail("MaxDoc()==NumDocs()");
             if (!(!HasDeletions()))
-                throw new InvalidOperationException();
+                Debug.Fail("!HasDeletions()");
         }
 
         return liveDocs;

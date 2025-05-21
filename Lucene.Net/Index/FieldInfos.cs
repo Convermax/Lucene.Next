@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -461,7 +462,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     }
 
                     if (!(fieldNumber >= 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("fieldNumber>=0");
                     numberToName.Put(fieldNumber, fieldName);
                     fieldProperties = new FieldProperties(fieldNumber, fi.GetIndexOptions(), fi.GetIndexOptions() != IndexOptions.NONE ? new IndexOptionsProperties(fi.HasTermVectors(), fi.OmitsNorms()) : null, fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), new FieldDimensions(fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes()), new FieldVectorProperties(fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction()));
                     this.fieldProperties.Put(fieldName, fieldProperties);
@@ -656,7 +657,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         internal Builder(Org.Apache.Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers)
         {
             if (!(globalFieldNumbers != null))
-                throw new InvalidOperationException();
+                Debug.Fail("globalFieldNumbers!=null");
             this.globalFieldNumbers = globalFieldNumbers;
         }
 
@@ -741,7 +742,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
 
             // else we'll allocate a new one
             if (!(AssertNotFinished()))
-                throw new InvalidOperationException();
+                Debug.Fail("AssertNotFinished()");
             int fieldNumber = globalFieldNumbers.AddOrGet(fi);
             FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
             byName.Put(fiNew.GetName(), fiNew);

@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -43,7 +44,7 @@ public sealed class GraphTokenStreamFiniteStrings
         internal FiniteStringsTokenStream(IntsRef ids) : base(this.pclass.tokens[0].CloneAttributes())
         {
             if (!(ids != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ids!=null");
             this.ids = ids;
             this.offset = ids.offset;
             this.end = ids.offset + ids.length;

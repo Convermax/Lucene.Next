@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -157,7 +158,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             termAddresses.Add(termsFilePointer - termsStart);
             // save term length (in bytes)
             if (!(indexedTermLength <= short.MaxValue))
-                throw new InvalidOperationException();
+                Debug.Fail("indexedTermLength<=short.MaxValue");
             currentOffset += indexedTermLength;
             termOffsets.Add(currentOffset);
             lastTerm.CopyBytes(text);

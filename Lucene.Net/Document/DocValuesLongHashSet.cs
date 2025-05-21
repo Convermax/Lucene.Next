@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -46,7 +47,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         // make it a power of 2
         tableSize = 1 << PackedInts.BitsRequired(tableSize);
         if (!(tableSize >= values.Length * 3 / 2))
-            throw new InvalidOperationException();
+            Debug.Fail("tableSize>=values.length*3/2");
         table = new long[tableSize];
         DummyArrays.Fill(table, MISSING);
         mask = tableSize - 1;
@@ -67,7 +68,7 @@ internal sealed class DocValuesLongHashSet : Accountable
             }
 
             if (!(value >= previousValue))
-                throw new InvalidOperationException("values must be provided in sorted order");
+                Debug.Fail("values must be provided in sorted order");
             previousValue = value;
         }
 
@@ -80,7 +81,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     private bool Add(long l)
     {
         if (!(l != MISSING))
-            throw new InvalidOperationException();
+            Debug.Fail("l!=MISSING");
         int slot = Long.GetHashCode(l) & mask;
         for (int i = slot;; i = (i + 1) & mask)
         {

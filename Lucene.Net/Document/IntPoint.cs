@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -64,7 +65,7 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
 
         BytesRef bytes = (BytesRef)(fieldsData);
         if (!(bytes.length == sizeof(int)))
-            throw new InvalidOperationException();
+            Debug.Fail("bytes.length==sizeof(int)");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -228,7 +229,7 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(int)))
-                throw new InvalidOperationException();
+                Debug.Fail("value.length==sizeof(int)");
             return Convert.ToString(DecodeDimension(value, 0));
         }
     }

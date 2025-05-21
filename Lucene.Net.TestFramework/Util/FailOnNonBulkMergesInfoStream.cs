@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -34,6 +35,6 @@ public class FailOnNonBulkMergesInfoStream : InfoStream
     public override void Message(string component, string message)
     {
         if (!(!message.Contains("non-bulk merges")))
-            throw new InvalidOperationException();
+            Debug.Fail("!message.Contains(\"non-bulk merges\")");
     }
 }

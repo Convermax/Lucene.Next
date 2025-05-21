@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -361,12 +362,12 @@ public class TestNumericUtils : LuceneTestCase
             byte[] v1Bytes = new byte[numBytes];
             byte[] v1RawBytes = v1.ToByteArray();
             if (!(v1RawBytes.Length <= numBytes))
-                throw new InvalidOperationException();
+                Debug.Fail("v1RawBytes.length<=numBytes");
             Array.Copy(v1RawBytes, 0, v1Bytes, v1Bytes.Length - v1RawBytes.Length, v1RawBytes.Length);
             byte[] v2Bytes = new byte[numBytes];
             byte[] v2RawBytes = v2.ToByteArray();
             if (!(v1RawBytes.Length <= numBytes))
-                throw new InvalidOperationException();
+                Debug.Fail("v1RawBytes.length<=numBytes");
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
             byte[] result = new byte[numBytes];
             NumericUtils.Add(numBytes, 0, v1Bytes, v2Bytes, result);
@@ -406,14 +407,14 @@ public class TestNumericUtils : LuceneTestCase
             byte[] v1Bytes = new byte[numBytes];
             byte[] v1RawBytes = v1.ToByteArray();
             if (!(v1RawBytes.Length <= numBytes))
-                throw new InvalidOperationException("length=" + v1RawBytes.Length + " vs numBytes=" + numBytes);
+                Debug.Fail("length=" + v1RawBytes.Length + " vs numBytes=" + numBytes);
             Array.Copy(v1RawBytes, 0, v1Bytes, v1Bytes.Length - v1RawBytes.Length, v1RawBytes.Length);
             byte[] v2Bytes = new byte[numBytes];
             byte[] v2RawBytes = v2.ToByteArray();
             if (!(v2RawBytes.Length <= numBytes))
-                throw new InvalidOperationException();
+                Debug.Fail("v2RawBytes.length<=numBytes");
             if (!(v2RawBytes.Length <= numBytes))
-                throw new InvalidOperationException("length=" + v2RawBytes.Length + " vs numBytes=" + numBytes);
+                Debug.Fail("length=" + v2RawBytes.Length + " vs numBytes=" + numBytes);
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
             byte[] result = new byte[numBytes];
             NumericUtils.Subtract(numBytes, 0, v1Bytes, v2Bytes, result);

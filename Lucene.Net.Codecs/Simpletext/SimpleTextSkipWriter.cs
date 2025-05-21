@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -75,7 +76,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         CompetitiveImpactAccumulator competitiveFreqNorms = curCompetitiveFreqNorms[level];
         Collection<Org.Apache.Lucene.Index.Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
         if (!(impacts.Count > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("impacts.Count>0");
         if (level + 1 < numberOfSkipLevels)
         {
             curCompetitiveFreqNorms[level + 1].AddAll(competitiveFreqNorms);
@@ -124,7 +125,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
     internal virtual void BufferSkip(int doc, long docFilePointer, int numDocs, CompetitiveImpactAccumulator competitiveImpactAccumulator)
     {
         if (!(doc > curDoc))
-            throw new InvalidOperationException();
+            Debug.Fail("doc>curDoc");
         this.curDoc = doc;
         this.curDocFilePointer = docFilePointer;
         this.curCompetitiveFreqNorms[0].AddAll(competitiveImpactAccumulator);

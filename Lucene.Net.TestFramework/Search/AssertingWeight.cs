@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -69,17 +70,17 @@ internal class AssertingWeight : FilterWeight
         public override Scorer Get(long leadCost)
         {
             if (!(getCalled == false))
-                throw new InvalidOperationException();
+                Debug.Fail("getCalled==false");
             getCalled = true;
             if (!(leadCost >= 0))
-                throw new InvalidOperationException(leadCost);
+                Debug.Fail(leadCost);
             return AssertingScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorerSupplier[leadCost], this.pclass.scoreMode, topLevelScoringClause);
         }
 
         public override BulkScorer BulkScorer()
         {
             if (!(getCalled == false))
-                throw new InvalidOperationException();
+                Debug.Fail("getCalled==false");
             BulkScorer inScorer;
             // This ensures that normal scorers are sometimes tested with an asserting wrapper.
             if (Usually(this.pclass.random))
@@ -92,7 +93,7 @@ internal class AssertingWeight : FilterWeight
                 // Don't set getCalled = true, since this calls #get under the hood
                 inScorer = base.BulkScorer();
                 if (!(getCalled))
-                    throw new InvalidOperationException();
+                    Debug.Fail("getCalled");
             }
 
             return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc(), this.pclass.scoreMode);
@@ -102,14 +103,14 @@ internal class AssertingWeight : FilterWeight
         {
             long cost = inScorerSupplier.Cost();
             if (!(cost >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("cost>=0");
             return cost;
         }
 
         public override void SetTopLevelScoringClause()
         {
             if (!(getCalled == false))
-                throw new InvalidOperationException();
+                Debug.Fail("getCalled==false");
             topLevelScoringClause = true;
             inScorerSupplier.SetTopLevelScoringClause();
         }

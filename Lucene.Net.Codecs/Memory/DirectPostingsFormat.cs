@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -434,7 +435,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     }
 
                     if (!(upto == docFreq))
-                        throw new InvalidOperationException();
+                        Debug.Fail("upto==docFreq");
                     ent = new HighFreqTerm(docs, freqs, positions, payloads, totalTermFreq);
                 }
 
@@ -466,7 +467,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             this.skipOffsets[numTerms] = skipOffset;
             if (!(skipOffset == skipCount))
-                throw new InvalidOperationException();
+                Debug.Fail("skipOffset==skipCount");
         }
 
         public long RamBytesUsed()
@@ -582,7 +583,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         private void FinishSkips()
         {
             if (!(count == terms.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("count==terms.length");
             int lastTermOffset = termOffsets[count - 1];
             int lastTermLength = termOffsets[count] - lastTermOffset;
             for (int i = 0; i < lastTermLength; i++)
@@ -803,7 +804,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 termOrd = (int)(((OrdTermState)(state)).ord);
                 SetTerm();
                 if (!(term.Equals(scratch)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("term.Equals(scratch)");
             }
 
             public override BytesRef Term()
@@ -1053,13 +1054,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     states[i].transitionMin = states[i].transition.min;
                                     states[i].transitionMax = states[i].transition.max;
                                     if (!(states[i].transitionMin >= 0))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("states[i].transitionMin>=0");
                                     if (!(states[i].transitionMin <= 255))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("states[i].transitionMin<=255");
                                     if (!(states[i].transitionMax >= 0))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("states[i].transitionMax>=0");
                                     if (!(states[i].transitionMax <= 255))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("states[i].transitionMax<=255");
                                 }
 
                                 // the label at this position:
@@ -1088,7 +1089,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                         // }
                                         stateUpto -= skipUpto;
                                         if (!(stateUpto >= 0))
-                                            throw new InvalidOperationException();
+                                            Debug.Fail("stateUpto>=0");
                                         return;
                                     }
                                     else if (label == (this.pclass.termBytes[termOffset + i] & 0xFF))
@@ -1100,7 +1101,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                             int nextState = byteRunnable.Step(states[stateUpto].state, label);
                                             // Automaton is required to accept startTerm:
                                             if (!(nextState != -1))
-                                                throw new InvalidOperationException();
+                                                Debug.Fail("nextState!=-1");
                                             stateUpto++;
                                             states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
                                             states[stateUpto].state = nextState;
@@ -1118,12 +1119,12 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                             while (termOrd < this.pclass.terms.length && this.pclass.Compare(termOrd, startTerm) <= 0)
                                             {
                                                 if (!(termOrd == startTermOrd || this.pclass.skipOffsets[termOrd] == this.pclass.skipOffsets[termOrd + 1]))
-                                                    throw new InvalidOperationException();
+                                                    Debug.Fail("termOrd==startTermOrd||skipOffsets[termOrd]==skipOffsets[termOrd+1]");
                                                 termOrd++;
                                             }
 
                                             if (!(termOrd - startTermOrd < this.pclass.minSkipCount))
-                                                throw new InvalidOperationException();
+                                                Debug.Fail("termOrd-startTermOrd<minSkipCount");
                                             termOrd--;
                                             stateUpto -= skipUpto;
                                             // }
@@ -1185,7 +1186,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 {
                     // Special-case empty string:
                     if (!(stateUpto == 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("stateUpto==0");
                     // }
                     if (byteRunnable.IsAccept(states[0].state))
                     {
@@ -1221,9 +1222,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         int skipOffset = this.pclass.skipOffsets[termOrd];
                         int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
                         if (!(termOrd < state.changeOrd))
-                            throw new InvalidOperationException();
+                            Debug.Fail("termOrd<state.changeOrd");
                         if (!(stateUpto <= termLength))
-                            throw new InvalidOperationException("term.length=" + termLength + "; stateUpto=" + stateUpto);
+                            Debug.Fail("term.length=" + termLength + "; stateUpto=" + stateUpto);
                         int label = this.pclass.termBytes[termOffset + stateUpto] & 0xFF;
                         while (label > state.transitionMax)
                         {
@@ -1240,7 +1241,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 else
                                 {
                                     if (!(state.changeOrd > termOrd))
-                                        throw new InvalidOperationException();
+                                        Debug.Fail("state.changeOrd>termOrd");
                                     // termOrd);
                                     termOrd = states[stateUpto].changeOrd;
                                     skipUpto = 0;
@@ -1252,17 +1253,17 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
                             transitionAccessor.GetNextTransition(state.transition);
                             if (!(state.transitionUpto < state.transitionCount))
-                                throw new InvalidOperationException(" state.transitionUpto=" + state.transitionUpto + " vs " + state.transitionCount);
+                                Debug.Fail(" state.transitionUpto=" + state.transitionUpto + " vs " + state.transitionCount);
                             state.transitionMin = state.transition.min;
                             state.transitionMax = state.transition.max;
                             if (!(state.transitionMin >= 0))
-                                throw new InvalidOperationException();
+                                Debug.Fail("state.transitionMin>=0");
                             if (!(state.transitionMin <= 255))
-                                throw new InvalidOperationException();
+                                Debug.Fail("state.transitionMin<=255");
                             if (!(state.transitionMax >= 0))
-                                throw new InvalidOperationException();
+                                Debug.Fail("state.transitionMax>=0");
                             if (!(state.transitionMax <= 255))
-                                throw new InvalidOperationException();
+                                Debug.Fail("state.transitionMax<=255");
                         }
 
                         int targetLabel = state.transitionMin;
@@ -1361,7 +1362,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                             {
                                 // System.out.println("suffix " + commonSuffixRef.utf8ToString());
                                 if (!(commonSuffixRef.offset == 0))
-                                    throw new InvalidOperationException();
+                                    Debug.Fail("commonSuffixRef.offset==0");
                                 if (termLength < commonSuffixRef.length)
                                 {
                                     termOrd++;
@@ -1725,7 +1726,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             {
                 freq = postings[upto + 1];
                 if (!(freq > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("freq>0");
                 return postings[upto];
             }
 
@@ -1890,7 +1891,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         public override int NextPosition()
         {
             if (!(skipPositions > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("skipPositions>0");
             skipPositions--;
             pos = postings[upto++];
             if (hasOffsets)
@@ -2153,7 +2154,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
             posUpto += posJump;
             if (!(posUpto < curPositions.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("posUpto<curPositions.length");
             return curPositions[posUpto];
         }
 

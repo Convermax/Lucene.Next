@@ -29,6 +29,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -137,7 +138,7 @@ public class RandomCodec : AssertingCodec
             previousMappings.Put(name, codec);
             // Safety:
             if (!(previousMappings.Count < 10000))
-                throw new InvalidOperationException("test went insane");
+                Debug.Fail("test went insane");
         }
 
         return codec;
@@ -152,7 +153,7 @@ public class RandomCodec : AssertingCodec
             previousDVMappings.Put(name, codec);
             // Safety:
             if (!(previousDVMappings.Count < 10000))
-                throw new InvalidOperationException("test went insane");
+                Debug.Fail("test went insane");
         }
 
         return codec;

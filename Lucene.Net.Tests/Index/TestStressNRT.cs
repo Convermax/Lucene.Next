@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -212,9 +213,9 @@ public class TestStressNRT : LuceneTestCase
                             {
                                 // newReader.getVersion());
                                 if (!(newReader.GetRefCount() > 0))
-                                    throw new InvalidOperationException();
+                                    Debug.Fail("newReader.GetRefCount()>0");
                                 if (!(this.pclass.reader.GetRefCount() > 0))
-                                    throw new InvalidOperationException();
+                                    Debug.Fail("reader.GetRefCount()>0");
                                 if (newReader.GetVersion() > this.pclass.reader.GetVersion())
                                 {
                                     if (VERBOSE)

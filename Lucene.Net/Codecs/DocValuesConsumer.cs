@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -127,7 +128,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -158,7 +159,7 @@ public abstract class DocValuesConsumer : IDisposable
 
             IList<NumericDocValuesSub> subs = new List();
             if (!(mergeState.docMaps.length == mergeState.docValuesProducers.length))
-                throw new InvalidOperationException();
+                Debug.Fail("mergeState.docMaps.length==mergeState.docValuesProducers.length");
             for (int i = 0; i < mergeState.docValuesProducers.length; i++)
             {
                 NumericDocValues values = null;
@@ -258,7 +259,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -378,7 +379,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -504,7 +505,7 @@ public abstract class DocValuesConsumer : IDisposable
                 {
                     NumericDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
                     if (!(singleValuedValues != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("singleValuedValues!=null");
                     singleValuedSubs.Add(new NumericDocValuesSub(sub.docMap, singleValuedValues));
                 }
 
@@ -562,7 +563,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
             while (sub.Ord() < subOrd);
             if (!(sub.Ord() == subOrd))
-                throw new InvalidOperationException();
+                Debug.Fail("sub.Ord()==subOrd");
             return term;
         }
 
@@ -619,7 +620,7 @@ public abstract class DocValuesConsumer : IDisposable
             this.values = values;
             this.map = map;
             if (!(values.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -775,7 +776,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             int subOrd = current.values.OrdValue();
             if (!(subOrd != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("subOrd!=-1");
             return (int)(current.map[subOrd]);
         }
 
@@ -842,7 +843,7 @@ public abstract class DocValuesConsumer : IDisposable
             this.values = values;
             this.map = map;
             if (!(values.DocID() == -1))
-                throw new InvalidOperationException();
+                Debug.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -1054,7 +1055,7 @@ public abstract class DocValuesConsumer : IDisposable
                 {
                     SortedDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
                     if (!(singleValuedValues != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("singleValuedValues!=null");
                     singleValuedSubs.Add(new SortedDocValuesSub(sub.docMap, singleValuedValues, sub.map));
                 }
 
@@ -1074,7 +1075,7 @@ public abstract class DocValuesConsumer : IDisposable
         internal BitsFilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
         {
             if (!(liveTerms != null))
-                throw new InvalidOperationException();
+                Debug.Fail("liveTerms!=null");
             this.liveTerms = liveTerms;
         }
 
@@ -1113,7 +1114,7 @@ public abstract class DocValuesConsumer : IDisposable
     public static IEnumerable<Number> SingletonView(IEnumerable<Number> docToValueCount, IEnumerable<Number> values, Number missingValue)
     {
         if (!(IsSingleValued(docToValueCount)))
-            throw new InvalidOperationException();
+            Debug.Fail("IsSingleValued(docToValueCount)");
         return new AnonymousIEnumerable(docToValueCount, values);
     }
 

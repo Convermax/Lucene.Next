@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,7 +38,7 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
     {
         // a quantized values here is a wrapping or delegation issue
         if (!(!(vectorValues is QuantizedByteVectorValues)))
-            throw new InvalidOperationException();
+            Debug.Fail("!(vectorValuesisQuantizedByteVectorValues)");
         // currently only supports binary vectors
         if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
@@ -62,7 +63,7 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
         CheckDimensions(queryVector.Length, vectorValues.Dimension());
         // a quantized values here is a wrapping or delegation issue
         if (!(!(vectorValues is QuantizedByteVectorValues)))
-            throw new InvalidOperationException();
+            Debug.Fail("!(vectorValuesisQuantizedByteVectorValues)");
         if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
             var scorer = Lucene99MemorySegmentByteVectorScorer.Create(similarityType, byteVectorValues.GetSlice(), vectorValues, queryVector);

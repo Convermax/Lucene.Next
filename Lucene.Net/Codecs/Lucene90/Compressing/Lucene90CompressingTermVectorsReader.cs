@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -93,7 +94,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             vectorsStream = d.OpenInput(vectorsStreamFN, context.WithReadAdvice(ReadAdvice.RANDOM));
             version = CodecUtil.CheckIndexHeader(vectorsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
-                throw new InvalidOperationException();
+                Debug.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
             string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_META_EXTENSION);
             metaIn = d.OpenChecksumInput(metaStreamFN);
             CodecUtil.CheckIndexHeader(metaIn, VECTORS_INDEX_CODEC_NAME + "Meta", META_VERSION_START, version, si.GetId(), segmentSuffix);
@@ -194,7 +195,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         if (!(numDirtyDocs >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numDirtyDocs>=0");
         return numDirtyDocs;
     }
 
@@ -206,7 +207,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         if (!(numDirtyChunks >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numDirtyChunks>=0");
         return numDirtyChunks;
     }
 
@@ -218,7 +219,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         if (!(numChunks >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numChunks>=0");
         return numChunks;
     }
 
@@ -362,7 +363,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int token = vectorsStream.ReadByte() & 0xFF;
             // means no term vectors, cannot happen since we checked for numFields == 0
             if (!(token != 0))
-                throw new InvalidOperationException();
+                Debug.Fail("token!=0");
             int bitsPerFieldNum = token & 0x1F;
             int totalDistinctFields = token >>> 5;
             if (totalDistinctFields == 0x07)
@@ -395,7 +396,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     {
                         int fieldNumOff = (int)(allFieldNumOffs[i]);
                         if (!(fieldNumOff >= 0 && fieldNumOff < fieldNums.Length))
-                            throw new InvalidOperationException();
+                            Debug.Fail("fieldNumOff>=0&&fieldNumOff<fieldNums.length");
                         writer.Add(fieldFlags[fieldNumOff]);
                     }
 
@@ -542,7 +543,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
 
             if (!(i != totalFields - 1 || termIndex == totalTerms))
-                throw new InvalidOperationException(termIndex + " " + totalTerms);
+                Debug.Fail(termIndex + " " + totalTerms);
         }
 
         int[][] positionIndex = PositionIndex(skip, numFields, numTerms, termFreqs);
@@ -681,7 +682,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     }
 
                     if (!(posIdx == totalFreq))
-                        throw new InvalidOperationException();
+                        Debug.Fail("posIdx==totalFreq");
                 }
 
                 termIndex += termCount;
@@ -708,7 +709,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
 
             if (!(termIndex == totalTerms))
-                throw new InvalidOperationException(termIndex + " " + totalTerms);
+                Debug.Fail(termIndex + " " + totalTerms);
         }
 
         // decompress data
@@ -748,7 +749,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         if (!(Sum(fieldLengths) == docLen))
-            throw new InvalidOperationException(Sum(fieldLengths) + " != " + docLen);
+            Debug.Fail(Sum(fieldLengths) + " != " + docLen);
         return new TVFields(fieldNums, fieldFlags, fieldNumOffs, fieldNumTerms, fieldLengths, prefixLengths, suffixLengths, fieldTermFreqs, positionIndex, positions, startOffsets, lengths, payloadBytes, payloadIndex, suffixBytes);
     }
 
@@ -960,7 +961,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
 
             if (!(fieldLen >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("fieldLen>=0");
             return new TVTerms(numTerms[idx], fieldFlags[idx], prefixLengths[idx], suffixLengths[idx], termFreqs[idx], positionIndex[idx], positions[idx], startOffsets[idx], lengths[idx], payloadIndex[idx], payloadBytes, new BytesRef(suffixBytes.bytes, suffixBytes.offset + fieldOff, fieldLen));
         }
 
@@ -1095,7 +1096,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             else
             {
                 if (!(ord < numTerms))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ord<numTerms");
                 ++ord;
             }
 

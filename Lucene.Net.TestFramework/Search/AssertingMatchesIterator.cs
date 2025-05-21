@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -39,7 +40,7 @@ internal class AssertingMatchesIterator : MatchesIterator
     public virtual bool Next()
     {
         if (!(state != State.EXHAUSTED))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         bool more = @in.Next();
         if (more == false)
         {
@@ -56,42 +57,42 @@ internal class AssertingMatchesIterator : MatchesIterator
     public virtual int StartPosition()
     {
         if (!(state == State.ITERATING))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         return @in.StartPosition();
     }
 
     public virtual int EndPosition()
     {
         if (!(state == State.ITERATING))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         return @in.EndPosition();
     }
 
     public virtual int StartOffset()
     {
         if (!(state == State.ITERATING))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         return @in.StartOffset();
     }
 
     public virtual int EndOffset()
     {
         if (!(state == State.ITERATING))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         return @in.EndOffset();
     }
 
     public virtual MatchesIterator GetSubMatches()
     {
         if (!(state == State.ITERATING))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         return @in.GetSubMatches();
     }
 
     public virtual Query GetQuery()
     {
         if (!(state == State.ITERATING))
-            throw new InvalidOperationException(state);
+            Debug.Fail(state);
         return @in.GetQuery();
     }
 }

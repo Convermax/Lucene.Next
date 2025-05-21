@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -48,7 +49,7 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
     protected override Org.Apache.Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
     {
         if (!(this.bitsPerValue >= bitsPerValue))
-            throw new InvalidOperationException();
+            Debug.Fail("this.bitsPerValue>=bitsPerValue");
         return PackedInts.GetMutable(valueCount, this.bitsPerValue, format);
     }
 

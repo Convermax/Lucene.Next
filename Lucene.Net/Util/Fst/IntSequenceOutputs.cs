@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,9 +38,9 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     public override IntsRef Common(IntsRef output1, IntsRef output2)
     {
         if (!(output1 != null))
-            throw new InvalidOperationException();
+            Debug.Fail("output1!=null");
         if (!(output2 != null))
-            throw new InvalidOperationException();
+            Debug.Fail("output2!=null");
         int mismatchPos = DummyArrays.Mismatch(output1.ints, output1.offset, output1.offset + output1.length, output2.ints, output2.offset, output2.offset + output2.length);
         if (mismatchPos == 0)
         {
@@ -70,9 +71,9 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     public override IntsRef Subtract(IntsRef output, IntsRef inc)
     {
         if (!(output != null))
-            throw new InvalidOperationException();
+            Debug.Fail("output!=null");
         if (!(inc != null))
-            throw new InvalidOperationException();
+            Debug.Fail("inc!=null");
         if (inc == NO_OUTPUT)
         {
             // no prefix removed
@@ -86,9 +87,9 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         else
         {
             if (!(inc.length < output.length))
-                throw new InvalidOperationException("inc.length=" + inc.length + " vs output.length=" + output.length);
+                Debug.Fail("inc.length=" + inc.length + " vs output.length=" + output.length);
             if (!(inc.length > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("inc.length>0");
             return new IntsRef(output.ints, output.offset + inc.length, output.length - inc.length);
         }
     }
@@ -96,9 +97,9 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     public override IntsRef Add(IntsRef prefix, IntsRef output)
     {
         if (!(prefix != null))
-            throw new InvalidOperationException();
+            Debug.Fail("prefix!=null");
         if (!(output != null))
-            throw new InvalidOperationException();
+            Debug.Fail("output!=null");
         if (prefix == NO_OUTPUT)
         {
             return output;
@@ -110,9 +111,9 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         else
         {
             if (!(prefix.length > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("prefix.length>0");
             if (!(output.length > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("output.length>0");
             IntsRef result = new IntsRef(prefix.length + output.length);
             Array.Copy(prefix.ints, prefix.offset, result.ints, 0, prefix.length);
             Array.Copy(output.ints, output.offset, result.ints, prefix.length, output.length);
@@ -124,7 +125,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     public override void Write(IntsRef prefix, Org.Apache.Lucene.Store.DataOutput @out)
     {
         if (!(prefix != null))
-            throw new InvalidOperationException();
+            Debug.Fail("prefix!=null");
         @out.WriteVInt(prefix.length);
         for (int idx = 0; idx < prefix.length; idx++)
         {

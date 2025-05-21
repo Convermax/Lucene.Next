@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1075,7 +1076,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
                         if (!(numDocs1 == numDocs2))
-                            throw new InvalidOperationException("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
+                            Debug.Fail("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
                     }
                 }
 

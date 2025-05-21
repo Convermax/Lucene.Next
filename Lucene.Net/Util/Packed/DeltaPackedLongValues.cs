@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -28,7 +29,7 @@ internal class DeltaPackedLongValues : PackedLongValues
     internal DeltaPackedLongValues(int pageShift, int pageMask, System.IO.TextReader[] values, long[] mins, long size, long ramBytesUsed) : base(pageShift, pageMask, values, size, ramBytesUsed)
     {
         if (!(values.Length == mins.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("values.length==mins.length");
         this.mins = mins;
     }
 

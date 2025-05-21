@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -84,7 +85,7 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValue
     public override long Get(long index)
     {
         if (!(index >= 0 && index < size))
-            throw new InvalidOperationException("index=" + index + " size=" + size);
+            Debug.Fail("index=" + index + " size=" + size);
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
         return subMutables[pageIndex][indexInPage];
@@ -96,7 +97,7 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValue
     public void Set(long index, long value)
     {
         if (!(index >= 0 && index < size))
-            throw new InvalidOperationException();
+            Debug.Fail("index>=0&&index<size");
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
         subMutables[pageIndex][indexInPage] = value;
@@ -150,7 +151,7 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValue
     public T Grow(long minSize)
     {
         if (!(minSize >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("minSize>=0");
         if (minSize <= Size())
         {
             T result = (T)(this);

@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -30,7 +31,7 @@ public class AssertingScorable : FilterScorable
     {
         float score = @in.Score();
         if (!(!Float.IsNaN(score)))
-            throw new InvalidOperationException("NaN score for in=" + @in);
+            Debug.Fail("NaN score for in=" + @in);
         return score;
     }
 

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -306,7 +307,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         public virtual int CompareBottom(int doc)
         {
             if (!(this.pclass.bottomSlot != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("bottomSlot!=-1");
             int docOrd = GetOrdForDoc(doc);
             if (docOrd == -1)
             {
@@ -340,7 +341,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             else
             {
                 if (!(ord >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ord>=0");
                 if (this.pclass.tempBRs[slot] == null)
                 {
                     this.pclass.tempBRs[slot] = new BytesRefBuilder();
@@ -369,7 +370,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 {
                     // missingOrd is null for all segments
                     if (!(this.pclass.ords[this.pclass.bottomSlot] == missingOrd))
-                        throw new InvalidOperationException();
+                        Debug.Fail("ords[bottomSlot]==missingOrd");
                     bottomOrd = missingOrd;
                     bottomSameReader = true;
                     this.pclass.readerGen[this.pclass.bottomSlot] = this.pclass.currentReaderGen;
@@ -527,9 +528,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
 
             if (!(minOrd >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("minOrd>=0");
             if (!(maxOrd < termsIndex.GetValueCount()))
-                throw new InvalidOperationException();
+                Debug.Fail("maxOrd<termsIndex.GetValueCount()");
             competitiveIterator.Update(minOrd, maxOrd);
         }
 
@@ -588,7 +589,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 {
                     // The field is sparse and we're only interested in documents that have a value.
                     if (!(dense == false))
-                        throw new InvalidOperationException();
+                        Debug.Fail("dense==false");
                     return doc = docsWithField.Advance(target);
                 }
                 else
@@ -644,14 +645,14 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 // One or more ords got removed
                 if (!(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
-                    throw new InvalidOperationException();
+                    Debug.Fail("postings.IsEmpty()||postings.GetFirst().ord<=minOrd");
                 while (postings.IsEmpty() == false && postings.GetFirst().ord < minOrd)
                 {
                     postings.RemoveFirst();
                 }
 
                 if (!(postings.IsEmpty() || postings.GetLast().ord >= maxOrd))
-                    throw new InvalidOperationException();
+                    Debug.Fail("postings.IsEmpty()||postings.GetLast().ord>=maxOrd");
                 while (postings.IsEmpty() == false && postings.GetLast().ord > maxOrd)
                 {
                     postings.RemoveLast();
@@ -691,7 +692,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     }
 
                     if (!(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
-                        throw new InvalidOperationException();
+                        Debug.Fail("docValuesTerms.SeekExact(next)&&docValuesTerms.Ord()==ord");
                     postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.NONE), ord));
                 }
             }

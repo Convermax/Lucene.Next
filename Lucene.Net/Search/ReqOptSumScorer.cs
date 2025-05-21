@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,9 +42,9 @@ internal class ReqOptSumScorer : Scorer
     public ReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode)
     {
         if (!(reqScorer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("reqScorer!=null");
         if (!(optScorer != null))
-            throw new InvalidOperationException();
+            Debug.Fail("optScorer!=null");
         this.reqScorer = reqScorer;
         this.optScorer = optScorer;
         TwoPhaseIterator reqTwoPhase = reqScorer.TwoPhaseIterator();

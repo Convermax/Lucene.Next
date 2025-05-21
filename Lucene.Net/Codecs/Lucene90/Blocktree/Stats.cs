@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -167,7 +168,7 @@ public class Stats
         endBlockCount++;
         long otherBytes = frame.fpEnd - frame.fp - frame.totalSuffixBytes - frame.statsReader.Length();
         if (!(otherBytes > 0))
-            throw new InvalidOperationException("otherBytes=" + otherBytes + " frame.fp=" + frame.fp + " frame.fpEnd=" + frame.fpEnd);
+            Debug.Fail("otherBytes=" + otherBytes + " frame.fp=" + frame.fp + " frame.fpEnd=" + frame.fpEnd);
         totalBlockOtherBytes += otherBytes;
     }
 
@@ -179,11 +180,11 @@ public class Stats
     internal virtual void Finish()
     {
         if (!(startBlockCount == endBlockCount))
-            throw new InvalidOperationException("startBlockCount=" + startBlockCount + " endBlockCount=" + endBlockCount);
+            Debug.Fail("startBlockCount=" + startBlockCount + " endBlockCount=" + endBlockCount);
         if (!(totalBlockCount == floorSubBlockCount + nonFloorBlockCount))
-            throw new InvalidOperationException("floorSubBlockCount=" + floorSubBlockCount + " nonFloorBlockCount=" + nonFloorBlockCount + " totalBlockCount=" + totalBlockCount);
+            Debug.Fail("floorSubBlockCount=" + floorSubBlockCount + " nonFloorBlockCount=" + nonFloorBlockCount + " totalBlockCount=" + totalBlockCount);
         if (!(totalBlockCount == mixedBlockCount + termsOnlyBlockCount + subBlocksOnlyBlockCount))
-            throw new InvalidOperationException("totalBlockCount=" + totalBlockCount + " mixedBlockCount=" + mixedBlockCount + " subBlocksOnlyBlockCount=" + subBlocksOnlyBlockCount + " termsOnlyBlockCount=" + termsOnlyBlockCount);
+            Debug.Fail("totalBlockCount=" + totalBlockCount + " mixedBlockCount=" + mixedBlockCount + " subBlocksOnlyBlockCount=" + subBlocksOnlyBlockCount + " termsOnlyBlockCount=" + termsOnlyBlockCount);
     }
 
     public override string ToString()
@@ -240,7 +241,7 @@ public class Stats
             }
 
             if (!(totalBlockCount == total))
-                throw new InvalidOperationException();
+                Debug.Fail("totalBlockCount==total");
         }
 
         return bos.ToString(UTF_8);

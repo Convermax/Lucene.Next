@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -53,7 +54,7 @@ internal sealed class FrozenBufferedUpdates
         this.infoStream = infoStream;
         this.privateSegment = privateSegment;
         if (!(privateSegment == null || updates.deleteTerms.IsEmpty()))
-            throw new InvalidOperationException("segment private packet should only have del queries");
+            Debug.Fail("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
         updates.deleteTerms.ForEachOrdered(((term, doc) => builder.Add(term)));
         deleteTerms = builder.Finish();
@@ -109,7 +110,7 @@ internal sealed class FrozenBufferedUpdates
     internal bool IsApplied()
     {
         if (!(applyLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("applyLock.IsHeldByCurrentThread()");
         return applied.GetCount() == 0;
     }
 
@@ -120,7 +121,7 @@ internal sealed class FrozenBufferedUpdates
     internal long Apply(BufferedUpdatesStream.SegmentState[] segStates)
     {
         if (!(applyLock.IsHeldByCurrentThread()))
-            throw new InvalidOperationException();
+            Debug.Fail("applyLock.IsHeldByCurrentThread()");
         if (delGen == -1)
         {
             // we were not yet pushed
@@ -128,13 +129,13 @@ internal sealed class FrozenBufferedUpdates
         }
 
         if (!(applied.GetCount() != 0))
-            throw new InvalidOperationException();
+            Debug.Fail("applied.GetCount()!=0");
         if (privateSegment != null)
         {
             if (!(segStates.Length == 1))
-                throw new InvalidOperationException();
+                Debug.Fail("segStates.length==1");
             if (!(privateSegment == segStates[0].reader.GetOriginalSegmentInfo()))
-                throw new InvalidOperationException();
+                Debug.Fail("privateSegment==segStates[0].reader.GetOriginalSegmentInfo()");
         }
 
         totalDelCount += ApplyTermDeletes(segStates);
@@ -205,7 +206,7 @@ internal sealed class FrozenBufferedUpdates
                     if (delGen == segState.delGen)
                     {
                         if (!(segmentPrivateDeletes))
-                            throw new InvalidOperationException();
+                            Debug.Fail("segmentPrivateDeletes");
                         limit = bufferedUpdate.docUpTo;
                     }
                     else
@@ -347,7 +348,7 @@ internal sealed class FrozenBufferedUpdates
                 if (delGen == segState.delGen)
                 {
                     if (!(privateSegment != null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("privateSegment!=null");
                     limit = deleteQueryLimits[i];
                 }
                 else
@@ -366,7 +367,7 @@ internal sealed class FrozenBufferedUpdates
                     if (segState.rld.sortMap != null && limit != int.MaxValue)
                     {
                         if (!(privateSegment != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("privateSegment!=null");
                         // case:
                         int docID;
                         while ((docID = it.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -413,13 +414,13 @@ internal sealed class FrozenBufferedUpdates
 
         // We apply segment-private deletes on flush:
         if (!(privateSegment == null))
-            throw new InvalidOperationException();
+            Debug.Fail("privateSegment==null");
         long startNS = System.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
             if (!(segState.delGen != delGen))
-                throw new InvalidOperationException("segState.delGen=" + segState.delGen + " vs this.gen=" + delGen);
+                Debug.Fail("segState.delGen=" + segState.delGen + " vs this.gen=" + delGen);
             if (segState.delGen > delGen)
             {
                 // our deletes don't apply to this segment
@@ -464,7 +465,7 @@ internal sealed class FrozenBufferedUpdates
     public void SetDelGen(long delGen)
     {
         if (!(this.delGen == -1))
-            throw new InvalidOperationException("delGen was already previously set to " + this.delGen);
+            Debug.Fail("delGen was already previously set to " + this.delGen);
         this.delGen = delGen;
         deleteTerms.SetDelGen(delGen);
     }
@@ -472,7 +473,7 @@ internal sealed class FrozenBufferedUpdates
     public long DelGen()
     {
         if (!(delGen != -1))
-            throw new InvalidOperationException();
+            Debug.Fail("delGen!=-1");
         return delGen;
     }
 
@@ -560,7 +561,7 @@ internal sealed class FrozenBufferedUpdates
                     {
                         // need to reset otherwise we fail the assertSorted below since we sort per field
                         if (!((lastTerm = null) == null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("(lastTerm=null)==null");
                         readerTerm = termsEnum.Next();
                     }
                 }
@@ -579,7 +580,7 @@ internal sealed class FrozenBufferedUpdates
                 if (sortedTerms)
                 {
                     if (!(AssertSorted(term)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("AssertSorted(term)");
                     // which speed up iteration over terms and docs significantly.
                     int cmp = term.CompareTo(readerTerm);
                     if (cmp < 0)
@@ -623,9 +624,9 @@ internal sealed class FrozenBufferedUpdates
         private bool AssertSorted(BytesRef term)
         {
             if (!(sortedTerms))
-                throw new InvalidOperationException();
+                Debug.Fail("sortedTerms");
             if (!(lastTerm == null || term.CompareTo(lastTerm) >= 0))
-                throw new InvalidOperationException("boom: " + term.Utf8ToString() + " last: " + lastTerm.Utf8ToString());
+                Debug.Fail("boom: " + term.Utf8ToString() + " last: " + lastTerm.Utf8ToString());
             lastTerm = BytesRef.DeepCopyOf(term);
             return true;
         }
@@ -633,7 +634,7 @@ internal sealed class FrozenBufferedUpdates
         private DocIdSetIterator GetDocs()
         {
             if (!(termsEnum != null))
-                throw new InvalidOperationException();
+                Debug.Fail("termsEnum!=null");
             return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.NONE);
         }
     }

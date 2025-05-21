@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -131,7 +132,7 @@ public sealed class GeoUtils
         // calculate exactly via our haversin method.
         double ceil = BitConverter.Int64BitsToDouble(lo);
         if (!(HaversinMeters(ceil) > radius))
-            throw new InvalidOperationException();
+            Debug.Fail("HaversinMeters(ceil)>radius");
         return ceil;
     }
 

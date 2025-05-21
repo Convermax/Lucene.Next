@@ -28,6 +28,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -992,7 +993,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Func<int, string> stringSupplier = ((int n) =>
         {
             if (!(n < 25 * 25))
-                throw new InvalidOperationException();
+                Debug.Fail("n<25*25");
             char[] chars = new char[]
             {
                 (char)((termA + 1 + n / 25)),

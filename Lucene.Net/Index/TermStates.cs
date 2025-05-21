@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public sealed class TermStates
     private TermStates(Term term, IndexReaderContext context)
     {
         if (!(context != null && context.isTopLevel))
-            throw new InvalidOperationException();
+            Debug.Fail("context!=null&&context.isTopLevel");
         topReaderContextIdentity = context.identity;
         docFreq = 0;
         totalTermFreq = 0;
@@ -92,7 +93,7 @@ public sealed class TermStates
     {
         IndexReaderContext context = indexSearcher.GetTopReaderContext();
         if (!(context != null))
-            throw new InvalidOperationException();
+            Debug.Fail("context!=null");
         TermStates perReaderTermState = new TermStates(needsStats ? null : term, context);
         if (needsStats)
         {
@@ -152,11 +153,11 @@ public sealed class TermStates
     public void Register(TermState state, int ord)
     {
         if (!(state != null))
-            throw new InvalidOperationException("state must not be null");
+            Debug.Fail("state must not be null");
         if (!(ord >= 0 && ord < states.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("ord>=0&&ord<states.length");
         if (!(states[ord] == null))
-            throw new InvalidOperationException("state for ord: " + ord + " already registered");
+            Debug.Fail("state for ord: " + ord + " already registered");
         states[ord] = state;
     }
 
@@ -166,11 +167,11 @@ public sealed class TermStates
     public void AccumulateStatistics(int docFreq, long totalTermFreq)
     {
         if (!(docFreq >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("docFreq>=0");
         if (!(totalTermFreq >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("totalTermFreq>=0");
         if (!(docFreq <= totalTermFreq))
-            throw new InvalidOperationException();
+            Debug.Fail("docFreq<=totalTermFreq");
         this.docFreq += docFreq;
         this.totalTermFreq += totalTermFreq;
     }
@@ -189,7 +190,7 @@ public sealed class TermStates
     public IOSupplier<TermState> Get(LeafReaderContext ctx)
     {
         if (!(ctx.ord >= 0 && ctx.ord < states.Length))
-            throw new InvalidOperationException();
+            Debug.Fail("ctx.ord>=0&&ctx.ord<states.length");
         if (term == null)
         {
             if (states[ctx.ord] == null)

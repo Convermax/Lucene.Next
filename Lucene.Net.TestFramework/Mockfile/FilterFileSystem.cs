@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,7 +61,7 @@ public class FilterFileSystem : FileSystem
             {
                 // avoid stupid compiler warning
                 if (!(d != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("d!=null");
                 parent.OnClose();
             }
         }

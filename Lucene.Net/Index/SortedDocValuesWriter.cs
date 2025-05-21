@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -103,7 +104,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             int valueCount = hash.Count();
             UpdateBytesUsed();
             if (!(finalOrdMap == null && finalOrds == null))
-                throw new InvalidOperationException();
+                Debug.Fail("finalOrdMap==null&&finalOrds==null");
             finalSortedValues = hash.Sort();
             finalOrds = pending.Build();
             finalOrdMap = new int[valueCount];
@@ -248,9 +249,9 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         public override BytesRef LookupOrd(int ord)
         {
             if (!(ord >= 0 && ord < sortedValues.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("ord>=0&&ord<sortedValues.length");
             if (!(sortedValues[ord] >= 0 && sortedValues[ord] < sortedValues.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("sortedValues[ord]>=0&&sortedValues[ord]<sortedValues.length");
             hash.Get(sortedValues[ord], scratch);
             return scratch;
         }
@@ -271,7 +272,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             this.@in = @in;
             this.ords = ords;
             if (!(ords != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ords!=null");
         }
 
         public override int DocID()

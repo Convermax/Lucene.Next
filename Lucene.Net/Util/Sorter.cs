@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -210,7 +211,7 @@ public abstract class Sorter
     internal void Rotate(int lo, int mid, int hi)
     {
         if (!(lo <= mid && mid <= hi))
-            throw new InvalidOperationException();
+            Debug.Fail("lo<=mid&&mid<=hi");
         if (lo == mid || mid == hi)
         {
             return;

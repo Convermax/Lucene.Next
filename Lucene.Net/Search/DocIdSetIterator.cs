@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -35,9 +36,9 @@ public abstract class DocIdSetIterator
         public override int Advance(int target)
         {
             if (!(!exhausted))
-                throw new InvalidOperationException();
+                Debug.Fail("!exhausted");
             if (!(target >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("target>=0");
             exhausted = true;
             return NO_MORE_DOCS;
         }
@@ -50,7 +51,7 @@ public abstract class DocIdSetIterator
         public override int NextDoc()
         {
             if (!(!exhausted))
-                throw new InvalidOperationException();
+                Debug.Fail("!exhausted");
             exhausted = true;
             return NO_MORE_DOCS;
         }
@@ -227,7 +228,7 @@ public abstract class DocIdSetIterator
     protected int SlowAdvance(int target)
     {
         if (!(DocID() < target))
-            throw new InvalidOperationException();
+            Debug.Fail("DocID()<target");
         int doc;
         do
         {

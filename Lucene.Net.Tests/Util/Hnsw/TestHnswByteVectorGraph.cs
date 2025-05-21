@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -69,7 +70,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                 if (scaleSimple)
                 {
                     if (!(FitsInByte(values[i][j])))
-                        throw new InvalidOperationException();
+                        Debug.Fail("FitsInByte(values[i][j])");
                     v = values[i][j];
                 }
                 else

@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -103,7 +104,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
 
         if (!(numDocsWithValue <= maxDoc))
-            throw new InvalidOperationException();
+            Debug.Fail("numDocsWithValue<=maxDoc");
         meta.WriteInt(field.number);
         if (numDocsWithValue == 0)
         {

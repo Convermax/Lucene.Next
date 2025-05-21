@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -128,7 +129,7 @@ public class TestConjunctions : LuceneTestCase
             foreach (BooleanClause clause in clauseList)
             {
                 if (!((clause.Query() is TermQuery)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("(clause.Query()isTermQuery)");
                 Term term = ((TermQuery)(clause.Query())).GetTerm();
                 AssertEquals("field", term.Field());
                 terms.Add(term.Text());

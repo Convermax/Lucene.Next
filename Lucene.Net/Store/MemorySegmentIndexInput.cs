@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -42,7 +43,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined)
     {
         if (!(Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())))
-            throw new InvalidOperationException();
+            Debug.Fail("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         if (segments.Length == 1)
         {
             return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined);
@@ -901,7 +902,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             }
 
             if (!(curSegment != null && curSegmentIndex >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("curSegment!=null&&curSegmentIndex>=0");
         }
 
         internal override Exception HandlePositionalIOOBE(Exception unused, string action, long pos)
@@ -912,7 +913,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         public override void Seek(long pos)
         {
             if (!(pos >= 0))
-                throw new InvalidOperationException("negative position");
+                Debug.Fail("negative position");
             base.Seek(pos + offset);
         }
 

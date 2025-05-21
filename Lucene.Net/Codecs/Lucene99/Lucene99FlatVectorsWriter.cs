@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -274,7 +275,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             // write vector
             byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
             if (!(binaryValue.Length == byteVectorValues.Dimension() * VectorEncoding.BYTE.byteSize))
-                throw new InvalidOperationException();
+                Debug.Fail("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
         }
@@ -362,7 +363,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             }
 
             if (!(docID > lastDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("docID>lastDocID");
             T copy = CopyValue(vectorValue);
             docsWithField.Add(docID);
             vectors.Add(copy);

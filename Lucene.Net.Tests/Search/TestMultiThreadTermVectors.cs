@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -92,7 +93,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         {
             Terms terms = vectors.Terms(field);
             if (!(terms != null))
-                throw new InvalidOperationException();
+                Debug.Fail("terms!=null");
             VerifyVector(terms.GetEnumerator(), num);
         }
     }

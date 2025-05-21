@@ -28,6 +28,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -689,7 +690,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 else
                 {
                     if (!(x == 2))
-                        throw new InvalidOperationException();
+                        Debug.Fail("x==2");
                     // Fully identical point:
                     xs[id] = xs[oldID];
                     ys[id] = ys[oldID];

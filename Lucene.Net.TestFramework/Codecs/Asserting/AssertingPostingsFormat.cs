@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -49,7 +50,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             this.@in = @in;
             // do a few simple checks on init
             if (!(ToString() != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ToString()!=null");
         }
 
         public override void Dispose()
@@ -63,7 +64,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
         {
             IEnumerator<string> iterator = @in.GetEnumerator();
             if (!(iterator != null))
-                throw new InvalidOperationException();
+                Debug.Fail("iterator!=null");
             return iterator;
         }
 
@@ -112,9 +113,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             {
                 FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
                 if (!(fieldInfo != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("fieldInfo!=null");
                 if (!(lastField == null || lastField.CompareTo(field) < 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("lastField==null||lastField.CompareTo(field)<0");
                 lastField = field;
                 Terms terms = fields.Terms(field);
                 if (terms == null)
@@ -123,7 +124,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 }
 
                 if (!(terms != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("terms!=null");
                 Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
@@ -132,9 +133,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 bool hasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
                 bool hasPayloads = terms.HasPayloads();
                 if (!(hasPositions == terms.HasPositions()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("hasPositions==terms.HasPositions()");
                 if (!(hasOffsets == terms.HasOffsets()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("hasOffsets==terms.HasOffsets()");
                 while (true)
                 {
                     BytesRef term = termsEnum.Next();
@@ -144,7 +145,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                     }
 
                     if (!(lastTerm == null || lastTerm.Get().CompareTo(term) < 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("lastTerm==null||lastTerm.Get().CompareTo(term)<0");
                     if (lastTerm == null)
                     {
                         lastTerm = new BytesRefBuilder();
@@ -182,7 +183,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                     }
 
                     if (!(postingsEnum != null))
-                        throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPositions=" + hasPositions);
+                        Debug.Fail("termsEnum=" + termsEnum + " hasPositions=" + hasPositions);
                     int lastDocID = -1;
                     while (true)
                     {
@@ -193,13 +194,13 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                         }
 
                         if (!(docID > lastDocID))
-                            throw new InvalidOperationException();
+                            Debug.Fail("docID>lastDocID");
                         lastDocID = docID;
                         if (hasFreqs)
                         {
                             int freq = postingsEnum.Freq();
                             if (!(freq > 0))
-                                throw new InvalidOperationException();
+                                Debug.Fail("freq>0");
                             if (hasPositions)
                             {
                                 int lastPos = -1;
@@ -208,18 +209,18 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                                 {
                                     int pos = postingsEnum.NextPosition();
                                     if (!(pos >= lastPos))
-                                        throw new InvalidOperationException("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
+                                        Debug.Fail("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
                                     if (!(pos <= IndexWriter.MAX_POSITION))
-                                        throw new InvalidOperationException("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
+                                        Debug.Fail("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
                                     lastPos = pos;
                                     if (hasOffsets)
                                     {
                                         int startOffset = postingsEnum.StartOffset();
                                         int endOffset = postingsEnum.EndOffset();
                                         if (!(endOffset >= startOffset))
-                                            throw new InvalidOperationException();
+                                            Debug.Fail("endOffset>=startOffset");
                                         if (!(startOffset >= lastStartOffset))
-                                            throw new InvalidOperationException();
+                                            Debug.Fail("startOffset>=lastStartOffset");
                                         lastStartOffset = startOffset;
                                     }
                                 }

@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -54,7 +55,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     public virtual void AddValue(int docID, long value)
     {
         if (!(docID >= currentDoc))
-            throw new InvalidOperationException();
+            Debug.Fail("docID>=currentDoc");
         if (docID != currentDoc)
         {
             FinishCurrentDoc();
@@ -126,7 +127,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         if (finalValues == null)
         {
             if (!(finalValuesCount == null))
-                throw new InvalidOperationException();
+                Debug.Fail("finalValuesCount==null");
             FinishCurrentDoc();
             finalValues = pending.Build();
             finalValuesCount = pendingCounts == null ? null : pendingCounts.Build();

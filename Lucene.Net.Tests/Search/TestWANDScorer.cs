@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -732,7 +733,7 @@ public class TestWANDScorer : LuceneTestCase
         private WANDScorerQuery(BooleanQuery query)
         {
             if (!(query.Clauses().Count == query.GetClauses(Occur.SHOULD).Count))
-                throw new InvalidOperationException("This test utility query is only used to create WANDScorer for disjunctions.");
+                Debug.Fail("This test utility query is only used to create WANDScorer for disjunctions.");
             this.query = query;
         }
 

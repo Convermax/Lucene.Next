@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -111,7 +112,7 @@ public class FSTTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            throw new InvalidOperationException();
+            Debug.Fail("field!=null");
         return fields[field];
     }
 
@@ -339,7 +340,7 @@ public class FSTTermsReader : FieldsProducer
                     Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
                     if (!(status == SeekStatus.FOUND))
-                        throw new InvalidOperationException();
+                        Debug.Fail("status==SeekStatus.FOUND");
                 }
 
                 UpdateEnum(fstEnum.Next());
@@ -459,7 +460,7 @@ public class FSTTermsReader : FieldsProducer
             internal override void DecodeMetaData()
             {
                 if (!(term != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("term!=null");
                 if (!decoded)
                 {
                     if (meta.bytes != null)
@@ -589,7 +590,7 @@ public class FSTTermsReader : FieldsProducer
 
                     // target must be fetched from automaton
                     if (!(IsValid(frame)))
-                        throw new InvalidOperationException();
+                        Debug.Fail("IsValid(frame)");
                     PushFrame(frame);
                     upto++;
                 }

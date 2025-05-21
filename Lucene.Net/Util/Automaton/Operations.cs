@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -490,7 +491,7 @@ public sealed class Operations
         int numLive = liveStates.Cardinality();
         int numStates = a.GetNumStates();
         if (!(numLive <= numStates))
-            throw new InvalidOperationException("numLive=" + numLive + " numStates=" + numStates + " " + liveStates);
+            Debug.Fail("numLive=" + numLive + " numStates=" + numStates + " " + liveStates);
         return numLive < numStates;
     }
 
@@ -665,7 +666,7 @@ public sealed class Operations
                 {
                     // switch to HashMap on the fly
                     if (!(map.Count() == 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("map.Count==0");
                     for (int i = 0; i < count; i++)
                     {
                         map.Put(points[i].point, points[i]);
@@ -804,7 +805,7 @@ public sealed class Operations
                 if (statesSet.Count() > 0)
                 {
                     if (!(lastPoint != -1))
-                        throw new InvalidOperationException();
+                        Debug.Fail("lastPoint!=-1");
                     int q = newstate[statesSet];
                     if (q == null)
                     {
@@ -818,7 +819,7 @@ public sealed class Operations
                     else
                     {
                         if (!((accCount > 0 ? true : false) == b.IsAccept(q)))
-                            throw new InvalidOperationException("accCount=" + accCount + " vs existing accept=" + b.IsAccept(q) + " states=" + statesSet);
+                            Debug.Fail("accCount=" + accCount + " vs existing accept=" + b.IsAccept(q) + " states=" + statesSet);
                     }
 
                     b.AddTransition(r, q, lastPoint, point - 1);
@@ -851,12 +852,12 @@ public sealed class Operations
 
             points.Reset();
             if (!(statesSet.Count() == 0))
-                throw new InvalidOperationException("size=" + statesSet.Count());
+                Debug.Fail("size=" + statesSet.Count());
         }
 
         Org.Apache.Lucene.Util.Automaton.Automaton result = b.Finish();
         if (!(result.IsDeterministic()))
-            throw new InvalidOperationException();
+            Debug.Fail("result.IsDeterministic()");
         return result;
     }
 
@@ -977,7 +978,7 @@ public sealed class Operations
     public static bool Run(Org.Apache.Lucene.Util.Automaton.Automaton a, string s)
     {
         if (!(a.IsDeterministic()))
-            throw new InvalidOperationException();
+            Debug.Fail("a.IsDeterministic()");
         int state = 0;
         for (int i = 0, cp = 0; i < s.Length(); i += Character.CharCount(cp))
         {
@@ -1004,7 +1005,7 @@ public sealed class Operations
     public static bool Run(Org.Apache.Lucene.Util.Automaton.Automaton a, IntsRef s)
     {
         if (!(a.IsDeterministic()))
-            throw new InvalidOperationException();
+            Debug.Fail("a.IsDeterministic()");
         int state = 0;
         for (int i = 0; i < s.length; i++)
         {
@@ -1164,7 +1165,7 @@ public sealed class Operations
 
         result.FinishState();
         if (!(HasDeadStates(result) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("HasDeadStates(result)==false");
         return result;
     }
 
@@ -1230,7 +1231,7 @@ public sealed class Operations
                 }
 
                 if (!(label != -1))
-                    throw new InvalidOperationException("we should not get here since we checked no dead-end states up front!?");
+                    Debug.Fail("we should not get here since we checked no dead-end states up front!?");
                 // add the label to the prefix
                 builder.AppendCodePoint(label);
                 // swap "current" with "next", clear "next"

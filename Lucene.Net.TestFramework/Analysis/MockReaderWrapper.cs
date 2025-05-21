@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,7 +42,7 @@ public class MockReaderWrapper : System.IO.TextReader
         excAtChar = charUpto;
         // You should only call this on init!:
         if (!(readSoFar == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("readSoFar==0");
     }
 
     public virtual void ThrowExcNext()
@@ -77,10 +78,10 @@ public class MockReaderWrapper : System.IO.TextReader
         {
             int left = excAtChar - readSoFar;
             if (!(left != 0))
-                throw new InvalidOperationException();
+                Debug.Fail("left!=0");
             read = @in.Read(cbuf, off, Math.Min(realLen, left));
             if (!(read != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("read!=-1");
             readSoFar += read;
         }
         else

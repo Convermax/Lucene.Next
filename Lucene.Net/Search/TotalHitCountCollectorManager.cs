@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -77,7 +78,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
     {
         // opposed to collectors.
         if (!(hasSegmentPartitions || earlyTerminatedMap.IsEmpty()))
-            throw new InvalidOperationException();
+            Debug.Fail("hasSegmentPartitions||earlyTerminatedMap.IsEmpty()");
         if (hasSegmentPartitions)
         {
             earlyTerminatedMap.Clear();

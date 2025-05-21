@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -111,7 +112,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         if (term == null)
         {
             if (!(seekBytesRef.Length() == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("seekBytesRef.Length()==0");
             // return the empty term, as it's valid
             if (byteRunnable.IsAccept(0))
             {
@@ -143,7 +144,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     private void SetLinear(int position)
     {
         if (!(linear == false))
-            throw new InvalidOperationException();
+            Debug.Fail("linear==false");
         int state = 0;
         int maxInterval = 0xff;
         // System.out.println("setLinear pos=" + position + " seekbytesRef=" + seekBytesRef);
@@ -151,7 +152,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         {
             state = byteRunnable.Step(state, seekBytesRef.ByteAt(i) & 0xff);
             if (!(state >= 0))
-                throw new InvalidOperationException("state=" + state);
+                Debug.Fail("state=" + state);
         }
 
         int numTransitions = transitionAccessor.GetNumTransitions(state);

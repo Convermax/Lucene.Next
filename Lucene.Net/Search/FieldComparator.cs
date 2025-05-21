@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -130,7 +131,7 @@ public abstract class FieldComparator<T>
         {
             float score = scorer.Score();
             if (!(!Float.IsNaN(score)))
-                throw new InvalidOperationException();
+                Debug.Fail("!Float.IsNaN(score)");
             return Float.Compare(score, bottom);
         }
 
@@ -138,7 +139,7 @@ public abstract class FieldComparator<T>
         {
             scores[slot] = scorer.Score();
             if (!(!Float.IsNaN(scores[slot])))
-                throw new InvalidOperationException();
+                Debug.Fail("!Float.IsNaN(scores[slot])");
         }
 
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
@@ -177,7 +178,7 @@ public abstract class FieldComparator<T>
         {
             float docValue = scorer.Score();
             if (!(!Float.IsNaN(docValue)))
-                throw new InvalidOperationException();
+                Debug.Fail("!Float.IsNaN(docValue)");
             return Float.Compare(docValue, topValue);
         }
     }

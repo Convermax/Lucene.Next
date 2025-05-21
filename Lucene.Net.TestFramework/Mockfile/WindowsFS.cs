@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,9 +61,9 @@ public class WindowsFS : HandleTrackingFS
         {
             Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles[key];
             if (!(pathMap != null))
-                throw new InvalidOperationException();
+                Debug.Fail("pathMap!=null");
             if (!(pathMap.ContainsKey(path)))
-                throw new InvalidOperationException();
+                Debug.Fail("pathMap.ContainsKey(path)");
             int v = pathMap[path];
             if (v != null)
             {

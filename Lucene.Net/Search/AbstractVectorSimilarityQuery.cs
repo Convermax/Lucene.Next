@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -305,7 +306,7 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             {
                 // Advance the scorer
                 if (!(doc == vectorIterator.DocID()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("doc==vectorIterator.DocID()");
                 // Compute the dot product
                 float score = scorer.Score();
                 this.pclass.cachedScore[0] = score * boost;

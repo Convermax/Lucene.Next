@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -342,7 +343,7 @@ public sealed class IOUtils
         public FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dir, System.IO.IOException impossible)
         {
             if (!(impossible == null))
-                throw new InvalidOperationException();
+                Debug.Fail("impossible==null");
             try
             {
                 Files.Delete(dir);
@@ -458,7 +459,7 @@ public sealed class IOUtils
                 if (isDir)
                 {
                     if (!((Constants.LINUX || Constants.MAC_OS_X) == false))
-                        throw new InvalidOperationException("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
+                        Debug.Fail("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
                     // Ignore exception if it is a directory
                     return;
                 }

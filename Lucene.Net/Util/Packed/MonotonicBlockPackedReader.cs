@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -136,7 +137,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
     public override long Get(long index)
     {
         if (!(index >= 0 && index < valueCount))
-            throw new InvalidOperationException();
+            Debug.Fail("index>=0&&index<valueCount");
         int block = (int)((index >>> blockShift));
         int idx = (int)((index & blockMask));
         return Expected(minValues[block], averages[block], idx) + subReaders[block][idx];

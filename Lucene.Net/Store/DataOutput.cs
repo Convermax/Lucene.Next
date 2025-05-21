@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -282,7 +283,7 @@ public abstract class DataOutput
     public virtual void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
     {
         if (!(numBytes >= 0))
-            throw new InvalidOperationException("numBytes=" + numBytes);
+            Debug.Fail("numBytes=" + numBytes);
         long left = numBytes;
         if (copyBuffer == null)
             copyBuffer = new byte[COPY_BUFFER_SIZE];

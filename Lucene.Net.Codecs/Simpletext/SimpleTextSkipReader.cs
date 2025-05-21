@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -55,7 +56,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
         {
             if (!(level < this.pclass.numLevels))
-                throw new InvalidOperationException();
+                Debug.Fail("level<numLevels");
             return this.pclass.perLevelImpacts[level];
         }
 

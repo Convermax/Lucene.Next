@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -341,7 +342,7 @@ public sealed class Automata
             int maxLength = max.length;
             // the == case was handled above
             if (!(maxLength > min.length))
-                throw new InvalidOperationException();
+                Debug.Fail("maxLength>min.length");
             //  bar -> bar\0+
             if (maxInclusive == false)
             {
@@ -438,7 +439,7 @@ public sealed class Automata
                 {
                     // This is the first point where min & max diverge:
                     if (!(maxLabel > minLabel))
-                        throw new InvalidOperationException();
+                        Debug.Fail("maxLabel>minLabel");
                     a.AddTransition(lastState, nextState, minLabel);
                     if (maxLabel > minLabel + 1)
                     {
@@ -529,7 +530,7 @@ public sealed class Automata
 
         a.FinishState();
         if (!(a.IsDeterministic()))
-            throw new InvalidOperationException(a.ToDot());
+            Debug.Fail(a.ToDot());
         return a;
     }
 
@@ -616,9 +617,9 @@ public sealed class Automata
         a.SetAccept(lastState, true);
         a.FinishState();
         if (!(a.IsDeterministic()))
-            throw new InvalidOperationException();
+            Debug.Fail("a.IsDeterministic()");
         if (!(Operations.HasDeadStates(a) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Operations.HasDeadStates(a)==false");
         return a;
     }
 
@@ -640,9 +641,9 @@ public sealed class Automata
         a.SetAccept(lastState, true);
         a.FinishState();
         if (!(a.IsDeterministic()))
-            throw new InvalidOperationException();
+            Debug.Fail("a.IsDeterministic()");
         if (!(Operations.HasDeadStates(a) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Operations.HasDeadStates(a)==false");
         return a;
     }
 

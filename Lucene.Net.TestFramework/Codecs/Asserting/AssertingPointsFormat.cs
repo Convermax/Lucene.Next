@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -65,7 +66,7 @@ public sealed class AssertingPointsFormat : PointsFormat
             this.creationThread = Thread.CurrentThread();
             // do a few simple checks on init
             if (!(ToString() != null))
-                throw new InvalidOperationException();
+                Debug.Fail("ToString()!=null");
         }
 
         public override void Dispose()
@@ -79,7 +80,7 @@ public sealed class AssertingPointsFormat : PointsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetPointDimensionCount() > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("fi!=null&&fi.GetPointDimensionCount()>0");
             if (merging)
             {
                 AssertingCodec.AssertThread("PointsReader", creationThread);

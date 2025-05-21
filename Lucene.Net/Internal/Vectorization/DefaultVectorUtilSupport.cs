@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -167,7 +168,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
     public int Int4DotProduct(byte[] a, bool apacked, byte[] b, bool bpacked)
     {
         if (!((apacked && bpacked) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("(apacked&&bpacked)==false");
         if (apacked || bpacked)
         {
             byte[] packed = apacked ? a : b;

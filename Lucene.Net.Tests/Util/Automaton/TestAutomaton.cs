@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -820,7 +821,7 @@ public class TestAutomaton : LuceneTestCase
         }
 
         if (!(false))
-            throw new InvalidOperationException();
+            Debug.Fail("false");
         return null;
     }
 
@@ -1359,7 +1360,7 @@ public class TestAutomaton : LuceneTestCase
             {
                 a.GetNextTransition(transition);
                 if (!(stateMap[transition.dest] > stateMap[state]))
-                    throw new InvalidOperationException();
+                    Debug.Fail("stateMap[transition.dest]>stateMap[state]");
                 a2.AddTransition(stateMap[state], stateMap[transition.dest], transition.min, transition.max);
             }
         }

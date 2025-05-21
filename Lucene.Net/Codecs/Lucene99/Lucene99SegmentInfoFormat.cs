@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -160,7 +161,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
 
         if (!(version.prerelease == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("version.prerelease==0");
         output.WriteInt(si.MaxDoc());
         output.WriteByte((byte)((si.GetUseCompoundFile() ? SegmentInfo.YES : SegmentInfo.NO)));
         output.WriteByte((byte)((si.GetHasBlocks() ? SegmentInfo.YES : SegmentInfo.NO)));

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,7 +61,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
     internal void RegisterToRemoveAfterSuite(System.IO.DirectoryInfo f)
     {
         if (!(f != null))
-            throw new InvalidOperationException();
+            Debug.Fail("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
             System.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
@@ -77,7 +78,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
     {
         base.Before();
         if (!(tempDirBase == null))
-            throw new InvalidOperationException();
+            Debug.Fail("tempDirBase==null");
         fileSystem = InitializeFileSystem();
         javaTempDir = InitializeJavaTempDir();
     }
@@ -177,7 +178,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
         System.IO.DirectoryInfo javaTempDir = fileSystem.GetPath(System.GetProperty("tempDir", System.GetProperty("java.io.tmpdir")));
         Files.CreateDirectories(javaTempDir);
         if (!(Files.IsDirectory(javaTempDir) && Files.IsWritable(javaTempDir)))
-            throw new InvalidOperationException();
+            Debug.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
         return javaTempDir.ToRealPath();
     }
 

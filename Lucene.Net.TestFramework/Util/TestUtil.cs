@@ -30,6 +30,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -116,10 +117,10 @@ public sealed class TestUtil
         {
             bool hasNext = iterator.HasNext();
             if (!(hasNext))
-                throw new InvalidOperationException();
+                Debug.Fail("hasNext");
             T v = iterator.Next();
             if (!(allowNull || v != null))
-                throw new InvalidOperationException();
+                Debug.Fail("allowNull||v!=null");
             // for the first element, check that remove is not supported
             if (i == 0)
             {
@@ -135,7 +136,7 @@ public sealed class TestUtil
         }
 
         if (!(!iterator.HasNext()))
-            throw new InvalidOperationException();
+            Debug.Fail("!iterator.HasNext()");
         try
         {
             iterator.Next();
@@ -162,7 +163,7 @@ public sealed class TestUtil
         {
             T v = iterator.Next();
             if (!(v != null))
-                throw new InvalidOperationException();
+                Debug.Fail("v!=null");
             try
             {
                 iterator.Remove();
@@ -502,7 +503,7 @@ public sealed class TestUtil
     public static long NextLong(Random r, long start, long end)
     {
         if (!(end >= start))
-            throw new InvalidOperationException("start=" + start + ",end=" + end);
+            Debug.Fail("start=" + start + ",end=" + end);
         BigInteger range = BigInteger.ValueOf(end).Add(BigInteger.ValueOf(1)).Subtract(BigInteger.ValueOf(start));
         if (range.CompareTo(BigInteger.ValueOf(int.MaxValue)) <= 0)
         {
@@ -514,9 +515,9 @@ public sealed class TestUtil
             BigInteger augend = new BigDecimal(range).Multiply(new BigDecimal(r.NextDouble())).ToBigInteger();
             long result = BigInteger.ValueOf(start).Add(augend).LongValue();
             if (!(result >= start))
-                throw new InvalidOperationException();
+                Debug.Fail("result>=start");
             if (!(result <= end))
-                throw new InvalidOperationException();
+                Debug.Fail("result<=end");
             return result;
         }
     }
@@ -2134,7 +2135,7 @@ public sealed class TestUtil
     public static string RandomAnalysisString(Random random, int maxLength, bool simple)
     {
         if (!(maxLength >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("maxLength>=0");
         // sometimes just a purely random string
         if (random.NextInt(31) == 0)
         {
@@ -2190,7 +2191,7 @@ public sealed class TestUtil
                 {
                     // we should always get wordLength back!
                     if (!(sb.IsEmpty()))
-                        throw new InvalidOperationException();
+                        Debug.Fail("sb.IsEmpty()");
                     sb.Append(TestUtil.RandomRealisticUnicodeString(random, wordLength, wordLength));
                 }
                 else if (evilness == 16)
@@ -2223,7 +2224,7 @@ public sealed class TestUtil
             // mix up case
             string mixedUp = TestUtil.RandomlyRecaseCodePoints(random, sb.ToString());
             if (!(mixedUp.Length() == sb.Length()))
-                throw new InvalidOperationException();
+                Debug.Fail("mixedUp.Length()==sb.Length()");
             return mixedUp;
         }
         else

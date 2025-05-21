@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -63,7 +64,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
         this.offset = offset;
         this.length = length;
         if (!(IsValid()))
-            throw new InvalidOperationException();
+            Debug.Fail("IsValid()");
     }
 
     /// <summary>

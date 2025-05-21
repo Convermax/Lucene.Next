@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -85,7 +86,7 @@ public abstract class VectorizationProvider
     {
         int runtimeVersion = Runtime.Version().Feature();
         if (!(runtimeVersion >= 21))
-            throw new InvalidOperationException();
+            Debug.Fail("runtimeVersion>=21");
         if (runtimeVersion <= 23)
         {
             // only use vector module with Hotspot VM

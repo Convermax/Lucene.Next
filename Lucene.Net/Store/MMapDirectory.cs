@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -155,9 +156,9 @@ public class MMapDirectory : FSDirectory
 
         this.chunkSizePower = (sizeof(long) * 8) - 1 - Long.NumberOfLeadingZeros(maxChunkSize);
         if (!((1 << chunkSizePower) <= maxChunkSize))
-            throw new InvalidOperationException();
+            Debug.Fail("(1<<chunkSizePower)<=maxChunkSize");
         if (!((1 << chunkSizePower) > (maxChunkSize / 2)))
-            throw new InvalidOperationException();
+            Debug.Fail("(1<<chunkSizePower)>(maxChunkSize/2)");
     }
 
     /// <summary>

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -141,7 +142,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         PhrasePositions pp = pq.Pop();
         // if the pq is not full, then positioned == false
         if (!(pp != null))
-            throw new InvalidOperationException();
+            Debug.Fail("pp!=null");
         CaptureLead(pp);
         matchLength = end - pp.position;
         int next = pq.Top().position;
@@ -166,7 +167,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                 next = pq.Top().position;
                 // if the pq is not full, then positioned == false
                 if (!(pp != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("pp!=null");
                 matchLength = end - pp.position;
             }
             else
@@ -654,7 +655,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                         int g = tg[t];
                         tmp[g].Add(pp);
                         if (!(pp.rptGroup == -1 || pp.rptGroup == g))
-                            throw new InvalidOperationException();
+                            Debug.Fail("pp.rptGroup==-1||pp.rptGroup==g");
                         pp.rptGroup = g;
                     }
                 }

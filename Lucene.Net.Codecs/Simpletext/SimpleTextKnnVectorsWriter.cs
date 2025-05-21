@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -75,7 +76,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // write vector value
         float[] value = vectors.VectorValue(ord);
         if (!(value.Length == vectors.Dimension()))
-            throw new InvalidOperationException();
+            Debug.Fail("value.length==vectors.Dimension()");
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }
@@ -100,7 +101,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // write vector value
         byte[] value = vectors.VectorValue(ord);
         if (!(value.Length == vectors.Dimension()))
-            throw new InvalidOperationException();
+            Debug.Fail("value.length==vectors.Dimension()");
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }

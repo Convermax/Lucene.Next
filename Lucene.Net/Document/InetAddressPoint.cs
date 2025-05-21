@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -308,7 +309,7 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == BYTES))
-                throw new InvalidOperationException();
+                Debug.Fail("value.length==BYTES");
             return Decode(value).GetHostAddress();
         }
     }
@@ -326,7 +327,7 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
             {
                 encoded.bytes = sortedValues[upto];
                 if (!(encoded.bytes.length == encoded.length))
-                    throw new InvalidOperationException();
+                    Debug.Fail("encoded.bytes.length==encoded.length");
                 upto++;
                 return encoded;
             }

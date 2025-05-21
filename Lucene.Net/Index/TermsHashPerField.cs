@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -53,7 +54,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         this.fieldName = fieldName;
         this.nextPerField = nextPerField;
         if (!(indexOptions != IndexOptions.NONE))
-            throw new InvalidOperationException();
+            Debug.Fail("indexOptions!=IndexOptions.NONE");
         this.indexOptions = indexOptions;
         PostingsBytesStartArray byteStarts = new PostingsBytesStartArray(this, bytesUsed);
         bytesHash = new BytesRefHash(termBytePool, HASH_INIT_SIZE, byteStarts);
@@ -72,7 +73,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     internal void InitReader(ByteSliceReader reader, int termID, int stream)
     {
         if (!(stream < streamCount))
-            throw new InvalidOperationException();
+            Debug.Fail("stream<streamCount");
         int streamStartOffset = postingsArray.addressOffset[termID];
         int[] streamAddressBuffer = intPool.buffers[streamStartOffset >> IntBlockPool.INT_BLOCK_SHIFT];
         int offsetInAddressBuffer = streamStartOffset & IntBlockPool.INT_BLOCK_MASK;
@@ -87,7 +88,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     internal void SortTerms()
     {
         if (!(sortedTermIDs == null))
-            throw new InvalidOperationException();
+            Debug.Fail("sortedTermIDs==null");
         sortedTermIDs = bytesHash.Sort();
     }
 
@@ -97,7 +98,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     internal int[] GetSortedTermIDs()
     {
         if (!(sortedTermIDs != null))
-            throw new InvalidOperationException();
+            Debug.Fail("sortedTermIDs!=null");
         return sortedTermIDs;
     }
 
@@ -162,7 +163,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     private bool AssertDocId(int docId)
     {
         if (!(docId >= lastDocID))
-            throw new InvalidOperationException("docID must be >= " + lastDocID + " but was: " + docId);
+            Debug.Fail("docID must be >= " + lastDocID + " but was: " + docId);
         lastDocID = docId;
         return true;
     }
@@ -174,7 +175,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     internal virtual void Add(BytesRef termBytes, int docID)
     {
         if (!(AssertDocId(docID)))
-            throw new InvalidOperationException();
+            Debug.Fail("AssertDocId(docID)");
         // Get the text & hash of this term.
         int termID = bytesHash.Add(termBytes);
         // termID=" + termID);
@@ -210,7 +211,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         int upto = termStreamAddressBuffer[streamAddress];
         byte[] bytes = bytePool.GetBuffer(upto >> ByteBlockPool.BYTE_BLOCK_SHIFT);
         if (!(bytes != null))
-            throw new InvalidOperationException();
+            Debug.Fail("bytes!=null");
         int offset = upto & ByteBlockPool.BYTE_BLOCK_MASK;
         if (bytes[offset] != 0)
         {
@@ -231,7 +232,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         int upto = termStreamAddressBuffer[streamAddress];
         byte[] slice = bytePool.GetBuffer(upto >> ByteBlockPool.BYTE_BLOCK_SHIFT);
         if (!(slice != null))
-            throw new InvalidOperationException();
+            Debug.Fail("slice!=null");
         int sliceOffset = upto & ByteBlockPool.BYTE_BLOCK_MASK;
         while (slice[sliceOffset] == 0 && offset < end)
         {
@@ -256,7 +257,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     internal void WriteVInt(int stream, int i)
     {
         if (!(stream < streamCount))
-            throw new InvalidOperationException();
+            Debug.Fail("stream<streamCount");
         while ((i & ~0x7F) != 0)
         {
             WriteByte(stream, (byte)(((i & 0x7f) | 0x80)));

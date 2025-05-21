@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -136,9 +137,9 @@ public class TestTermBytes : LuceneTestCase
     private static void CopyBytes(BytesRef source, BytesRef target, int targetOffset)
     {
         if (!(target.offset == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("target.offset==0");
         if (!(source.offset == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("source.offset==0");
         int newLength = targetOffset + source.length;
         if (newLength > target.bytes.Length)
         {
@@ -154,9 +155,9 @@ public class TestTermBytes : LuceneTestCase
     private static Dictionary<string, string> ToMap(string[][] src)
     {
         if (!(src.Length > 0))
-            throw new InvalidOperationException("insert at least one row");
+            Debug.Fail("insert at least one row");
         if (!(src[0].Length == 2))
-            throw new InvalidOperationException("two columns are mandatory");
+            Debug.Fail("two columns are mandatory");
         return DummyArrays.Stream(src).Collect(Collectors.ToMap(((kv) => kv[0]), ((kv) => kv[1])));
     }
 }

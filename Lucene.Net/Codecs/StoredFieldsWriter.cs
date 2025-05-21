@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -140,7 +141,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
             }
 
             if (!(sub.mappedDocID == docCount))
-                throw new InvalidOperationException();
+                Debug.Fail("sub.mappedDocID==docCount");
             StartDocument();
             sub.reader.Document(sub.docID, sub.visitor);
             FinishDocument();

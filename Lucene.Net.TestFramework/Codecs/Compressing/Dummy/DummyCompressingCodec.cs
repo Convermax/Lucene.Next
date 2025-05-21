@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -50,7 +51,7 @@ public class DummyCompressingCodec : CompressingCodec
         public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
-                throw new InvalidOperationException();
+                Debug.Fail("offset+length<=originalLength");
             if (bytes.bytes.Length < originalLength)
             {
                 bytes.bytes = new byte[ArrayUtil.Oversize(originalLength, 1)];

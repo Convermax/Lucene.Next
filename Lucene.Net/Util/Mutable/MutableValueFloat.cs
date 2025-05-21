@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -25,7 +26,7 @@ public class MutableValueFloat : MutableValue
     public override object ToObject()
     {
         if (!(exists || 0F == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0F==value");
         return exists ? value : null;
     }
 
@@ -47,7 +48,7 @@ public class MutableValueFloat : MutableValue
     public override bool EqualsSameType(object other)
     {
         if (!(exists || 0F == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0F==value");
         MutableValueFloat b = (MutableValueFloat)(other);
         return value == b.value && exists == b.exists;
     }
@@ -55,7 +56,7 @@ public class MutableValueFloat : MutableValue
     public override int CompareSameType(object other)
     {
         if (!(exists || 0F == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0F==value");
         MutableValueFloat b = (MutableValueFloat)(other);
         int c = Float.Compare(value, b.value);
         if (c != 0)
@@ -68,7 +69,7 @@ public class MutableValueFloat : MutableValue
     public override int GetHashCode()
     {
         if (!(exists || 0F == value))
-            throw new InvalidOperationException();
+            Debug.Fail("exists||0F==value");
         return Float.FloatToIntBits(value);
     }
 }

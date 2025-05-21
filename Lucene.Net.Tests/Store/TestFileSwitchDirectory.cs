@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -185,7 +186,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.DEFAULT))
             {
                 if (!(indexInput != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("indexInput!=null");
                 dir.DeleteFile("foo.tim");
                 AssertEquals(1, dir.GetPrimaryDir().GetPendingDeletions().Count);
                 AssertEquals(1, dir.GetPendingDeletions().Count);

@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -217,7 +218,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         internal virtual void Accumulate(SkipAccumulator other)
         {
             if (!(minDocID <= other.minDocID && maxDocID < other.maxDocID))
-                throw new InvalidOperationException();
+                Debug.Fail("minDocID<=other.minDocID&&maxDocID<other.maxDocID");
             maxDocID = other.maxDocID;
             minValue = Math.Min(minValue, other.minValue);
             maxValue = Math.Max(maxValue, other.maxValue);
@@ -245,7 +246,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     private void WriteSkipIndex(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
-            throw new InvalidOperationException();
+            Debug.Fail("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
         long start = data.GetFilePointer();
         SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
         long globalMaxValue = long.MinValue;
@@ -300,11 +301,11 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         // record the length
         meta.WriteLong(data.GetFilePointer() - start);
         if (!(globalDocCount == 0 || globalMaxValue >= globalMinValue))
-            throw new InvalidOperationException();
+            Debug.Fail("globalDocCount==0||globalMaxValue>=globalMinValue");
         meta.WriteLong(globalMaxValue);
         meta.WriteLong(globalMinValue);
         if (!(globalDocCount <= maxDocId + 1))
-            throw new InvalidOperationException();
+            Debug.Fail("globalDocCount<=maxDocId+1");
         meta.WriteInt(globalDocCount);
         meta.WriteInt(maxDocId);
     }
@@ -442,7 +443,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         long min = minMax.min;
         long max = minMax.max;
         if (!(blockMinMax.spaceInBits <= minMax.spaceInBits))
-            throw new InvalidOperationException();
+            Debug.Fail("blockMinMax.spaceInBits<=minMax.spaceInBits");
         if (numDocsWithValue == 0)
         {
             // docsWithFieldOffset
@@ -631,14 +632,14 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     private void WriteBlock(long[] values, int length, long gcd, ByteBuffersDataOutput buffer)
     {
         if (!(length > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("length>0");
         long min = values[0];
         long max = values[0];
         for (int i = 1; i < length; ++i)
         {
             long v = values[i];
             if (!(Math.FloorMod(values[i] - min, gcd) == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("Math.FloorMod(values[i]-min,gcd)==0");
             min = Math.Min(min, v);
             max = Math.Max(max, v);
         }
@@ -653,7 +654,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             int bitsPerValue = DirectWriter.UnsignedBitsRequired((max - min) / gcd);
             buffer.Reset();
             if (!(buffer.Count() == 0))
-                throw new InvalidOperationException();
+                Debug.Fail("buffer.Count==0");
             DirectWriter w = DirectWriter.GetInstance(buffer, length, bitsPerValue);
             for (int i = 0; i < length; ++i)
             {
@@ -690,7 +691,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
 
         if (!(numDocsWithField <= maxDoc))
-            throw new InvalidOperationException();
+            Debug.Fail("numDocsWithField<=maxDoc");
         // dataLength
         meta.WriteLong(data.GetFilePointer() - start);
         if (numDocsWithField == 0)
@@ -876,7 +877,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                 int suffixLength = term.length - prefixLength;
                 // terms are unique
                 if (!(suffixLength > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("suffixLength>0");
                 // Will write (suffixLength + 1 byte + 2 vint) bytes. Grow the buffer in need.
                 bufferedOutput = MaybeGrowBuffer(bufferedOutput, suffixLength + 11);
                 bufferedOutput.WriteByte((byte)((Math.Min(prefixLength, 15) | (Math.Min(15, suffixLength - 1) << 4))));
@@ -1016,7 +1017,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         int numDocsWithField = Math.ToIntExact(stats[0]);
         long numValues = stats[1];
         if (!(numValues >= numDocsWithField))
-            throw new InvalidOperationException();
+            Debug.Fail("numValues>=numDocsWithField");
         meta.WriteInt(numDocsWithField);
         if (numValues > numDocsWithField)
         {
@@ -1046,12 +1047,12 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
 
         if (!(values.DocID() == -1))
-            throw new InvalidOperationException();
+            Debug.Fail("values.DocID()==-1");
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
         {
             int docValueCount = values.DocValueCount();
             if (!(docValueCount > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("docValueCount>0");
             if (docValueCount > 1)
             {
                 return false;

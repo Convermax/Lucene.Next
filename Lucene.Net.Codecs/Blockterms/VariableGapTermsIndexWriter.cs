@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -227,7 +228,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             {
                 // We already added empty string in ctor
                 if (!(termsFilePointer == startTermsFilePointer))
-                    throw new InvalidOperationException();
+                    Debug.Fail("termsFilePointer==startTermsFilePointer");
                 return;
             }
 

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -160,7 +161,7 @@ public class AutomatonTestUtil
         }
 
         if (!(code >= min && code <= max && (code < UnicodeUtil.UNI_SUR_HIGH_START || code > UnicodeUtil.UNI_SUR_LOW_END)))
-            throw new InvalidOperationException("code=" + code + " min=" + min + " max=" + max);
+            Debug.Fail("code=" + code + " min=" + min + " max=" + max);
         return code;
     }
 
@@ -552,7 +553,7 @@ public class AutomatonTestUtil
     {
         Org.Apache.Lucene.Util.Automaton.Automaton a2 = Operations.RemoveDeadStates(a);
         if (!(a.GetNumStates() == a2.GetNumStates()))
-            throw new InvalidOperationException("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
+            Debug.Fail("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
     }
 
     /// <summary>
@@ -572,7 +573,7 @@ public class AutomatonTestUtil
                 if (t.min <= lastMax)
                 {
                     if (!(a.IsDeterministic() == false))
-                        throw new InvalidOperationException();
+                        Debug.Fail("a.IsDeterministic()==false");
                     return false;
                 }
 
@@ -581,7 +582,7 @@ public class AutomatonTestUtil
         }
 
         if (!(a.IsDeterministic() == true))
-            throw new InvalidOperationException();
+            Debug.Fail("a.IsDeterministic()==true");
         return true;
     }
 
@@ -618,9 +619,9 @@ public class AutomatonTestUtil
         }
 
         if (!(Operations.HasDeadStatesFromInitial(a1) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Operations.HasDeadStatesFromInitial(a1)==false");
         if (!(Operations.HasDeadStatesFromInitial(a2) == false))
-            throw new InvalidOperationException();
+            Debug.Fail("Operations.HasDeadStatesFromInitial(a2)==false");
         if (a1.GetNumStates() == 0)
         {
             // Empty language is alwyas a subset of any other language

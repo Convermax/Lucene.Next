@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -383,11 +384,11 @@ public class TestLongPostings : LuceneTestCase
             {
                 docs = postings = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.FREQS);
                 if (!(postings != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("postings!=null");
             }
 
             if (!(docs != null))
-                throw new InvalidOperationException();
+                Debug.Fail("docs!=null");
             int docID = -1;
             while (docID < DocIdSetIterator.NO_MORE_DOCS)
             {

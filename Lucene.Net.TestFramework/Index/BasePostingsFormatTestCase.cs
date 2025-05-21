@@ -27,6 +27,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -480,13 +481,13 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             bool isMerge = state.context.Context() == IOContext.Context.MERGE;
             // in this test:
             if (!(isMerge || Thread.CurrentThread() == mainThread))
-                throw new InvalidOperationException();
+                Debug.Fail("isMerge||Thread.CurrentThread()==mainThread");
             // term stats on the 2nd iteration:
             bool addOnSecondPass = Random().NextBoolean();
             // Gather our own stats:
             Terms terms = fields.Terms("body");
             if (!(terms != null))
-                throw new InvalidOperationException();
+                Debug.Fail("terms!=null");
             Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             PostingsEnum docs = null;
             while (termsEnum.Next() != null)
@@ -582,7 +583,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                     {
                         TermFreqs tf = termFreqs[term];
                         if (!(tf != null))
-                            throw new InvalidOperationException();
+                            Debug.Fail("tf!=null");
                         tf.docFreq += docFreq;
                         tf.totalTermFreq += totalTermFreq;
                         sumDocFreq.AddAndGet(docFreq);

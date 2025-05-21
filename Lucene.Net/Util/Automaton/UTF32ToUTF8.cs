@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -202,9 +203,9 @@ public sealed class UTF32ToUTF8
             else
             {
                 if (!(startUTF8.len > upto + 1))
-                    throw new InvalidOperationException();
+                    Debug.Fail("startUTF8.len>upto+1");
                 if (!(endUTF8.len > upto + 1))
-                    throw new InvalidOperationException();
+                    Debug.Fail("endUTF8.len>upto+1");
                 int n = utf8.CreateState();
                 // Single value leading edge
                 utf8.AddTransition(start, n, startUTF8.ByteAt(upto));
@@ -285,7 +286,7 @@ public sealed class UTF32ToUTF8
             {
                 // the upto==1 case will be handled by the first if above
                 if (!(upto == 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("upto==0");
                 // so we must special case 0xC2 as the 1st byte.
                 startCode = 0xC2;
             }
@@ -367,7 +368,7 @@ public sealed class UTF32ToUTF8
             utf32State = pending.RemoveLast();
             utf8State = map[utf32State];
             if (!(utf8State != -1))
-                throw new InvalidOperationException();
+                Debug.Fail("utf8State!=-1");
             int numTransitions = utf32.GetNumTransitions(utf32State);
             utf32.InitTransition(utf32State, scratch);
             for (int i = 0; i < numTransitions; i++)

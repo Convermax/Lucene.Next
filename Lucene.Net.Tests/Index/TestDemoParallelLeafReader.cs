@@ -22,6 +22,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -354,7 +355,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         internal virtual LeafReader GetParallelLeafReader(LeafReader leaf, bool doCache, long schemaGen)
         {
             if (!(leaf is SegmentReader))
-                throw new InvalidOperationException();
+                Debug.Fail("leafisSegmentReader");
             Org.Apache.Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
             if (DEBUG)
@@ -380,7 +381,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     LeafReader parReader = parallelReaders[segIDGen];
                     if (!(doCache || parReader == null))
-                        throw new InvalidOperationException();
+                        Debug.Fail("doCache||parReader==null");
                     if (parReader == null)
                     {
                         System.IO.DirectoryInfo leafIndex = segsPath.Resolve(segIDGen.ToString());
@@ -411,7 +412,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check index " + dir);
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                         if (!(infos.Count() == 1))
-                            throw new InvalidOperationException();
+                            Debug.Fail("infos.Count==1");
                         LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.LATEST.major, IOContext.DEFAULT);
                         if (DEBUG)
                             System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: opened parallel reader: " + parLeafReader);
@@ -496,7 +497,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     {
                         SegmentIDAndGen segIDGen = new SegmentIDAndGen(path.GetFileName().ToString());
                         if (!(segIDGen.schemaGen <= currentSchemaGen))
-                            throw new InvalidOperationException();
+                            Debug.Fail("segIDGen.schemaGen<=currentSchemaGen");
                         if (liveIDs.Contains(segIDGen.segID) == false && (closedSegments.Contains(segIDGen) || (removeOldGens && segIDGen.schemaGen < currentSchemaGen)))
                         {
                             if (DEBUG)

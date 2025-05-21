@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -133,7 +134,7 @@ public abstract class PointInSetQuery : Query, Accountable
                     DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
                     cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints, result));
                     if (!(cost >= 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("cost>=0");
                 }
 
                 return cost;
@@ -190,7 +191,7 @@ public abstract class PointInSetQuery : Query, Accountable
                     }
 
                     if (!(cost >= 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("cost>=0");
                 }
 
                 return cost;
@@ -394,7 +395,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             // we verified this up front in query's ctor:
             if (!(point.length == pointBytes.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("point.length==pointBytes.length");
             Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
         }
 
@@ -416,7 +417,7 @@ public abstract class PointInSetQuery : Query, Accountable
         public virtual void Visit(int docID, byte[] packedValue)
         {
             if (!(packedValue.Length == pointBytes.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("packedValue.length==pointBytes.length");
             if (Arrays.Equals(packedValue, pointBytes))
             {
                 // The point for this doc matches the point we are querying on
@@ -427,7 +428,7 @@ public abstract class PointInSetQuery : Query, Accountable
         public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (!(packedValue.Length == pointBytes.Length))
-                throw new InvalidOperationException();
+                Debug.Fail("packedValue.length==pointBytes.length");
             if (Arrays.Equals(packedValue, pointBytes))
             {
                 // The point for this set of docs matches the point we are querying on

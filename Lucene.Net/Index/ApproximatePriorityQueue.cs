@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -39,20 +40,20 @@ internal sealed class ApproximatePriorityQueue<T>
     internal void Add(T entry, long weight)
     {
         if (!(entry != null))
-            throw new InvalidOperationException();
+            Debug.Fail("entry!=null");
         // ie. the larger the weight, the closer an item is to the start of the array.
         int expectedSlot = Long.NumberOfLeadingZeros(weight);
         // free.
         long freeSlots = ~usedSlots;
         int destinationSlot = expectedSlot + Long.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
         if (!(destinationSlot >= expectedSlot))
-            throw new InvalidOperationException();
+            Debug.Fail("destinationSlot>=expectedSlot");
         if (destinationSlot < (sizeof(long) * 8))
         {
             usedSlots |= 1 << destinationSlot;
             T previous = slots[destinationSlot] = entry;
             if (!(previous == null))
-                throw new InvalidOperationException();
+                Debug.Fail("previous==null");
         }
         else
         {

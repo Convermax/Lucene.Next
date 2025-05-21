@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -110,7 +111,7 @@ public sealed class TaskExecutor
             public bool Cancel(bool mayInterruptIfRunning)
             {
                 if (!(mayInterruptIfRunning == false))
-                    throw new InvalidOperationException("cancelling tasks that are running is not supported");
+                    Debug.Fail("cancelling tasks that are running is not supported");
                 /*
                  Future#get (called in invokeAll) throws CancellationException when invoked against a running task that has been cancelled but
                  leaves the task running. We rather want to make sure that invokeAll does not leave any running tasks behind when it returns.
@@ -191,7 +192,7 @@ public sealed class TaskExecutor
             }
 
             if (!(AssertAllFuturesCompleted()))
-                throw new InvalidOperationException("Some tasks are still running?");
+                Debug.Fail("Some tasks are still running?");
             if (exc != null)
             {
                 throw IOUtils.RethrowAlways(exc);

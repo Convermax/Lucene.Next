@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -28,7 +29,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
         if (!(vectorValues is ByteVectorValues))
-            throw new InvalidOperationException();
+            Debug.Fail("vectorValuesisByteVectorValues");
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
             return new BitRandomVectorScorerSupplier(byteVectorValues);
@@ -45,7 +46,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         if (!(vectorValues is ByteVectorValues))
-            throw new InvalidOperationException();
+            Debug.Fail("vectorValuesisByteVectorValues");
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
             return new BitRandomVectorScorer(byteVectorValues, target);

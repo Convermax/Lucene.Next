@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -71,7 +72,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 float score = scorer.Score();
                 // NOTE: false for NaN
                 if (!(score >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("score>=0");
                 this.pclass.pclass.totalHits++;
                 this.pclass.pclass.hitsThresholdChecker.IncrementHitCount();
                 if (this.pclass.pclass.minScoreAcc != null && (this.pclass.pclass.totalHits & this.pclass.pclass.minScoreAcc.modInterval) == 0)
@@ -153,7 +154,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 float score = scorer.Score();
                 // NOTE: false for NaN
                 if (!(score >= 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("score>=0");
                 this.pclass.pclass.totalHits++;
                 this.pclass.pclass.hitsThresholdChecker.IncrementHitCount();
                 if (this.pclass.pclass.minScoreAcc != null && (this.pclass.pclass.totalHits & this.pclass.pclass.minScoreAcc.modInterval) == 0)
@@ -213,7 +214,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
     internal TopScoreDocCollector(int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(new HitQueue(numHits, true))
     {
         if (!(hitsThresholdChecker != null))
-            throw new InvalidOperationException();
+            Debug.Fail("hitsThresholdChecker!=null");
         // that at this point top() is already initialized.
         pqTop = pq.Top();
         this.hitsThresholdChecker = hitsThresholdChecker;
@@ -238,7 +239,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
     protected virtual void UpdateGlobalMinCompetitiveScore(Scorable scorer)
     {
         if (!(minScoreAcc != null))
-            throw new InvalidOperationException();
+            Debug.Fail("minScoreAcc!=null");
         DocAndScore maxMinScore = minScoreAcc.Get();
         if (maxMinScore != null)
         {
@@ -247,7 +248,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
             if (score > minCompetitiveScore)
             {
                 if (!(hitsThresholdChecker.IsThresholdReached()))
-                    throw new InvalidOperationException();
+                    Debug.Fail("hitsThresholdChecker.IsThresholdReached()");
                 scorer.SetMinCompetitiveScore(score);
                 minCompetitiveScore = score;
                 totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;

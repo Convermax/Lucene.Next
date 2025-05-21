@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -110,7 +111,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
             using (IDisposable @out = this.@out)
             {
                 if (!(@out != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("@out!=null");
                 dir.MaybeThrowDeterministicException();
             }
         }

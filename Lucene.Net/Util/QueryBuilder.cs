@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -232,7 +233,7 @@ public class QueryBuilder
     protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
         if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
-            throw new InvalidOperationException();
+            Debug.Fail("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // query based on the analysis chain.
         try
         {
@@ -276,7 +277,7 @@ public class QueryBuilder
     protected virtual Query CreateFieldQuery(TokenStream source, BooleanClause.Occur @operator, string field, bool quoted, int phraseSlop)
     {
         if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
-            throw new InvalidOperationException();
+            Debug.Fail("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Build an appropriate query based on the analysis chain.
         try
         {
@@ -569,7 +570,7 @@ public class QueryBuilder
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
                 })).ToArray<TermAndBoost[]>();
                 if (!(terms.Length > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("terms.length>0");
                 if (terms.Length == 1)
                 {
                     positionalQuery = NewTermQuery(new Term(field, terms[0].term), terms[0].boost);

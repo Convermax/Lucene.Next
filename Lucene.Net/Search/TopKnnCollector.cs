@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -45,7 +46,7 @@ public class TopKnnCollector : AbstractKnnCollector
     public override TopDocs TopDocs()
     {
         if (!(queue.Count() <= K()))
-            throw new InvalidOperationException("Tried to collect more results than the maximum number allowed");
+            Debug.Fail("Tried to collect more results than the maximum number allowed");
         ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count()];
         for (int i = 1; i <= scoreDocs.Length; i++)
         {

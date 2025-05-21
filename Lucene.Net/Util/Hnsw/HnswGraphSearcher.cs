@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -138,7 +139,7 @@ public class HnswGraphSearcher
                 while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
                 {
                     if (!(friendOrd < size))
-                        throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
+                        Debug.Fail("friendOrd=" + friendOrd + "; size=" + size);
                     if (visited.GetAndSet(friendOrd))
                     {
                         continue;
@@ -210,7 +211,7 @@ public class HnswGraphSearcher
             while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
             {
                 if (!(friendOrd < size))
-                    throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
+                    Debug.Fail("friendOrd=" + friendOrd + "; size=" + size);
                 if (visited.GetAndSet(friendOrd))
                 {
                     continue;

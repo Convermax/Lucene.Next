@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -97,7 +98,7 @@ public sealed class MergedIterator<T> : IEnumerator<T>
     private void PullTop()
     {
         if (!(numTop == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("numTop==0");
         top[numTop++] = queue.Pop();
         if (removeDuplicates)
         {

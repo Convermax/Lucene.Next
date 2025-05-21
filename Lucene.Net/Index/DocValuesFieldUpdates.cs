@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -203,7 +204,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 cmp = Long.Compare(b.DelGen(), a.DelGen());
                 // delGens are unique across our subs:
                 if (!(cmp != 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("cmp!=0");
             }
 
             return cmp < 0;
@@ -228,7 +229,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 if (newDoc != doc)
                 {
                     if (!(newDoc > doc))
-                        throw new InvalidOperationException("doc=" + doc + " newDoc=" + newDoc);
+                        Debug.Fail("doc=" + doc + " newDoc=" + newDoc);
                     doc = newDoc;
                     break;
                 }
@@ -450,7 +451,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             }
 
             if (!(doc < maxDoc))
-                throw new InvalidOperationException();
+                Debug.Fail("doc<maxDoc");
             // TODO: if the Sorter interface changes to take long indexes, we can remove that limitation
             if (size == int.MaxValue)
             {
@@ -581,7 +582,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         internal override void Add(int doc, long value)
         {
             if (!(LongValue() == value))
-                throw new InvalidOperationException();
+                Debug.Fail("LongValue()==value");
             bitSet.Set(doc);
             this.hasAtLeastOneValue = true;
             if (hasNoValue != null)
@@ -593,7 +594,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         internal override void Add(int doc, BytesRef value)
         {
             if (!(BinaryValue().Equals(value)))
-                throw new InvalidOperationException();
+                Debug.Fail("BinaryValue().Equals(value)");
             bitSet.Set(doc);
             this.hasAtLeastOneValue = true;
             if (hasNoValue != null)

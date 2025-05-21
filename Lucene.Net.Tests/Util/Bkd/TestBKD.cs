@@ -24,6 +24,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -1466,16 +1467,16 @@ public class TestBKD : LuceneTestCase
         public void Visit(int docID, byte[] packedValue)
         {
             if (!(packedValue.Length == numDims * bytesPerDim))
-                throw new InvalidOperationException();
+                Debug.Fail("packedValue.length==numDims*bytesPerDim");
             Visit(docID);
         }
 
         public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             if (!(minPacked.Length == numIndexDims * bytesPerDim))
-                throw new InvalidOperationException();
+                Debug.Fail("minPacked.length==numIndexDims*bytesPerDim");
             if (!(maxPacked.Length == numIndexDims * bytesPerDim))
-                throw new InvalidOperationException();
+                Debug.Fail("maxPacked.length==numIndexDims*bytesPerDim");
             if (Random().NextInt(7) == 1)
             {
                 return Relation.CELL_CROSSES_QUERY;

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -71,7 +72,7 @@ public class FSTTester<T>
         {
             int x = ir.ints[ir.offset + i];
             if (!(x >= 0 && x <= 255))
-                throw new InvalidOperationException();
+                Debug.Fail("x>=0&&x<=255");
             br.bytes[i] = (byte)(x);
         }
 
@@ -182,7 +183,7 @@ public class FSTTester<T>
     private T Run(FST<T> fst, IntsRef term, int[] prefixLength)
     {
         if (!(prefixLength == null || prefixLength.Length == 1))
-            throw new InvalidOperationException();
+            Debug.Fail("prefixLength==null||prefixLength.length==1");
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc());
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
@@ -604,7 +605,7 @@ public class FSTTester<T>
                         {
                             int pos = Collections.BinarySearch(pairs, new InputOutput(term, null));
                             if (!(pos < 0))
-                                throw new InvalidOperationException();
+                                Debug.Fail("pos<0");
                             upto = -(pos + 1);
                             if (random.NextBoolean())
                             {

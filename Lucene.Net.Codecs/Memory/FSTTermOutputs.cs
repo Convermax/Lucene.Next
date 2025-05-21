@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -189,7 +190,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     public override void Write(TermData data, Org.Apache.Lucene.Store.DataOutput @out)
     {
         if (!(hasPos || data.totalTermFreq == -1))
-            throw new InvalidOperationException();
+            Debug.Fail("hasPos||data.totalTermFreq==-1");
         int bit0 = ((data.bytes == null || data.bytes.Length == 0) ? 0 : 1);
         int bit1 = ((data.docFreq == 0) ? 0 : 1) << 1;
         int bits = bit0 | bit1;

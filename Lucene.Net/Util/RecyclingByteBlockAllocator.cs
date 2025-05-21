@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -94,7 +95,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
 
         bytesUsed.AddAndGet(-(end - stop) * (long)(blockSize));
         if (!(bytesUsed.Get() >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("bytesUsed.Get()>=0");
     }
 
     /// <summary>
@@ -129,7 +130,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
     public int FreeBlocks(int num)
     {
         if (!(num >= 0))
-            throw new InvalidOperationException("free blocks must be >= 0 but was: " + num);
+            Debug.Fail("free blocks must be >= 0 but was: " + num);
         int stop;
         int count;
         if (num > freeBlocks)
@@ -150,7 +151,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
 
         bytesUsed.AddAndGet(-count * (long)(blockSize));
         if (!(bytesUsed.Get() >= 0))
-            throw new InvalidOperationException();
+            Debug.Fail("bytesUsed.Get()>=0");
         return count;
     }
 }

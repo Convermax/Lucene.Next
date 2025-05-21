@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -153,14 +154,14 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     private void ScoreInnerWindowAsConjunction(LeafCollector collector, Bits acceptDocs, int max)
     {
         if (!(firstEssentialScorer == allScorers.Length - 1))
-            throw new InvalidOperationException();
+            Debug.Fail("firstEssentialScorer==allScorers.length-1");
         if (!(firstRequiredScorer <= allScorers.Length - 2))
-            throw new InvalidOperationException();
+            Debug.Fail("firstRequiredScorer<=allScorers.length-2");
         DisiWrapper lead1 = allScorers[allScorers.Length - 1];
         if (!(essentialQueue.Count() == 1))
-            throw new InvalidOperationException();
+            Debug.Fail("essentialQueue.Count==1");
         if (!(lead1 == essentialQueue.Top()))
-            throw new InvalidOperationException();
+            Debug.Fail("lead1==essentialQueue.Top()");
         DisiWrapper lead2 = allScorers[allScorers.Length - 2];
         if (lead1.doc < lead2.doc)
         {

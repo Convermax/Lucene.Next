@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -252,7 +253,7 @@ public class TestVectorUtil : LuceneTestCase
         }
 
         if (!(v.offset == 0))
-            throw new InvalidOperationException();
+            Debug.Fail("v.offset==0");
         return v.bytes;
     }
 

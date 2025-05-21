@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -527,7 +528,7 @@ public class SortField
                 break;
             case CUSTOM:
                 if (!(comparatorSource != null))
-                    throw new InvalidOperationException();
+                    Debug.Fail("comparatorSource!=null");
                 fieldComparator = comparatorSource.NewComparator(field, numHits, pruning, reverse);
                 break;
             case STRING:

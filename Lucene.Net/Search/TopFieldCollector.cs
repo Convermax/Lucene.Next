@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -393,7 +394,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     protected virtual void UpdateGlobalMinCompetitiveScore(Scorable scorer)
     {
         if (!(minScoreAcc != null))
-            throw new InvalidOperationException();
+            Debug.Fail("minScoreAcc!=null");
         if (canSetMinScore && hitsThresholdChecker.IsThresholdReached())
         {
             // is reached.
@@ -412,7 +413,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         if (canSetMinScore && queueFull && hitsThresholdChecker.IsThresholdReached())
         {
             if (!(bottom != null))
-                throw new InvalidOperationException();
+                Debug.Fail("bottom!=null");
             float minScore = (float)(firstComparator.Value(bottom.slot));
             if (minScore > minCompetitiveScore)
             {
@@ -464,7 +465,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
 
             int leafDoc = scoreDoc.doc - currentContext.docBase;
             if (!(leafDoc >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("leafDoc>=0");
             int advanced = currentScorer.GetEnumerator().Advance(leafDoc);
             if (leafDoc != advanced)
             {
@@ -480,7 +481,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         bottom = pq.Add(new Entry(slot, docBase + doc));
         // on the current page) and slot = hitsCollected - 1.
         if (!(slot < numHits))
-            throw new InvalidOperationException();
+            Debug.Fail("slot<numHits");
         queueFull = slot == numHits - 1;
     }
 

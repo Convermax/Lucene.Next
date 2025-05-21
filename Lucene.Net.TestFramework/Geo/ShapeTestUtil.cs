@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -98,7 +99,7 @@ public class ShapeTestUtil
         }
 
         if (!(radius != 0))
-            throw new InvalidOperationException();
+            Debug.Fail("radius!=0");
         return new XYCircle(x, y, radius);
     }
 

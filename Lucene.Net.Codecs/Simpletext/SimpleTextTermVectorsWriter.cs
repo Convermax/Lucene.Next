@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -113,7 +114,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
     {
         if (!(positions || offsets))
-            throw new InvalidOperationException();
+            Debug.Fail("positions||offsets");
         if (positions)
         {
             Write(POSITION);
@@ -125,7 +126,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
                 if (payload != null)
                 {
                     if (!(payload.length > 0))
-                        throw new InvalidOperationException();
+                        Debug.Fail("payload.length>0");
                     Write(payload);
                 }
 

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -194,7 +195,7 @@ public sealed class BinaryPoint : Org.Apache.Lucene.Document.Field
         protected override string ToString(int dimension, byte[] value)
         {
             if (!(value != null))
-                throw new InvalidOperationException();
+                Debug.Fail("value!=null");
             StringBuilder sb = new StringBuilder();
             sb.Append("binary(");
             for (int i = 0; i < value.Length; i++)

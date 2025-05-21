@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -299,7 +300,7 @@ public abstract class Weight : SegmentCacheable
                     if (competitiveIterator != null)
                     {
                         if (!(competitiveIterator.DocID() <= doc))
-                            throw new InvalidOperationException();
+                            Debug.Fail("competitiveIterator.DocID()<=doc");
                         if (competitiveIterator.DocID() < doc)
                         {
                             competitiveIterator.Advance(doc);

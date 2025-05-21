@@ -18,6 +18,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -326,13 +327,13 @@ public class FSTCompiler<T>
         }
 
         if (!(node != -2))
-            throw new InvalidOperationException();
+            Debug.Fail("node!=-2");
         long bytesPosEnd = numBytesWritten;
         if (bytesPosEnd != bytesPosStart)
         {
             // The FST added a new node:
             if (!(bytesPosEnd > bytesPosStart))
-                throw new InvalidOperationException();
+                Debug.Fail("bytesPosEnd>bytesPosStart");
             lastFrozenNode = node;
         }
 
@@ -403,7 +404,7 @@ public class FSTCompiler<T>
             else
             {
                 if (!(arc.nextFinalOutput == NO_OUTPUT))
-                    throw new InvalidOperationException();
+                    Debug.Fail("arc.nextFinalOutput==NO_OUTPUT");
             }
 
             bool targetHasArcs = target.node > 0;
@@ -435,7 +436,7 @@ public class FSTCompiler<T>
             if (targetHasArcs && (flags & BIT_TARGET_NEXT) == 0)
             {
                 if (!(target.node > 0))
-                    throw new InvalidOperationException();
+                    Debug.Fail("target.node>0");
                 // System.out.println("    write target");
                 scratchBytes.WriteVLong(target.node);
             }
@@ -455,10 +456,10 @@ public class FSTCompiler<T>
         if (doFixedLengthArcs)
         {
             if (!(maxBytesPerArc > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("maxBytesPerArc>0");
             int labelRange = nodeIn.arcs[nodeIn.numArcs - 1].label - nodeIn.arcs[0].label + 1;
             if (!(labelRange > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("labelRange>0");
             bool continuousLabel = labelRange == nodeIn.numArcs;
             if (continuousLabel && version >= FST.VERSION_CONTINUOUS_ARCS)
             {
@@ -497,7 +498,7 @@ public class FSTCompiler<T>
     private void WritePaddingByte()
     {
         if (!(paddingBytePending))
-            throw new InvalidOperationException();
+            Debug.Fail("paddingBytePending");
         dataOutput.WriteByte((byte)(0));
         paddingBytePending = false;
     }
@@ -505,17 +506,17 @@ public class FSTCompiler<T>
     private void WriteLabel(Org.Apache.Lucene.Store.DataOutput @out, int v)
     {
         if (!(v >= 0))
-            throw new InvalidOperationException("v=" + v);
+            Debug.Fail("v=" + v);
         if (fst.metadata.inputType == INPUT_TYPE.BYTE1)
         {
             if (!(v <= 255))
-                throw new InvalidOperationException("v=" + v);
+                Debug.Fail("v=" + v);
             @out.WriteByte((byte)(v));
         }
         else if (fst.metadata.inputType == INPUT_TYPE.BYTE2)
         {
             if (!(v <= 65535))
-                throw new InvalidOperationException("v=" + v);
+                Debug.Fail("v=" + v);
             @out.WriteShort((short)(v));
         }
         else
@@ -572,7 +573,7 @@ public class FSTCompiler<T>
         int srcPos = scratchBytes.GetPosition();
         int destPos = headerLen + nodeIn.numArcs * maxBytesPerArc;
         if (!(destPos >= srcPos))
-            throw new InvalidOperationException();
+            Debug.Fail("destPos>=srcPos");
         if (destPos > srcPos)
         {
             scratchBytes.SetPosition(destPos);
@@ -584,7 +585,7 @@ public class FSTCompiler<T>
                 if (srcPos != destPos)
                 {
                     if (!(destPos > srcPos))
-                        throw new InvalidOperationException("destPos=" + destPos + " srcPos=" + srcPos + " arcIdx=" + arcIdx + " maxBytesPerArc=" + maxBytesPerArc + " arcLen=" + arcLen + " nodeIn.numArcs=" + nodeIn.numArcs);
+                        Debug.Fail("destPos=" + destPos + " srcPos=" + srcPos + " arcIdx=" + arcIdx + " maxBytesPerArc=" + maxBytesPerArc + " arcLen=" + arcLen + " nodeIn.numArcs=" + nodeIn.numArcs);
                     // length to fixed length
                     WriteScratchBytes(destPos, scratchBytes.GetBytes(), srcPos, arcLen);
                 }
@@ -624,7 +625,7 @@ public class FSTCompiler<T>
     private void WriteScratchBytes(int destPos, byte[] bytes, int offset, int length)
     {
         if (!(destPos + length <= scratchBytes.GetPosition()))
-            throw new InvalidOperationException();
+            Debug.Fail("destPos+length<=scratchBytes.GetPosition()");
         Array.Copy(bytes, offset, scratchBytes.GetBytes(), destPos, length);
     }
 
@@ -662,7 +663,7 @@ public class FSTCompiler<T>
         }
 
         if (!(bufferOffset == headerMaxLen + numPresenceBytes))
-            throw new InvalidOperationException();
+            Debug.Fail("bufferOffset==headerMaxLen+numPresenceBytes");
         // metadata.
         fixedLengthArcsBuffer.ResetPosition().WriteByte(continuous ? ARCS_FOR_CONTINUOUS : ARCS_FOR_DIRECT_ADDRESSING).WriteVInt(labelRange).WriteVInt(maxBytesPerArcWithoutLabel);
         int headerLen = fixedLengthArcsBuffer.GetPosition();
@@ -674,13 +675,13 @@ public class FSTCompiler<T>
         {
             WritePresenceBits(nodeIn);
             if (!(scratchBytes.GetPosition() == headerLen + numPresenceBytes))
-                throw new InvalidOperationException();
+                Debug.Fail("scratchBytes.GetPosition()==headerLen+numPresenceBytes");
         }
 
         // Write the first label and the arcs.
         scratchBytes.WriteBytes(fixedLengthArcsBuffer.GetBytes(), bufferOffset, totalArcBytes);
         if (!(scratchBytes.GetPosition() == headerLen + numPresenceBytes + totalArcBytes))
-            throw new InvalidOperationException();
+            Debug.Fail("scratchBytes.GetPosition()==headerLen+numPresenceBytes+totalArcBytes");
     }
 
     private void WritePresenceBits(FSTCompiler.UnCompiledNode<T> nodeIn)
@@ -693,7 +694,7 @@ public class FSTCompiler<T>
         {
             int label = nodeIn.arcs[arcIdx].label;
             if (!(label > previousLabel))
-                throw new InvalidOperationException();
+                Debug.Fail("label>previousLabel");
             presenceIndex += label - previousLabel;
             while (presenceIndex >= (sizeof(byte) * 8))
             {
@@ -708,13 +709,13 @@ public class FSTCompiler<T>
         }
 
         if (!(presenceIndex == (nodeIn.arcs[nodeIn.numArcs - 1].label - nodeIn.arcs[0].label) % 8))
-            throw new InvalidOperationException();
+            Debug.Fail("presenceIndex==(nodeIn.arcs[nodeIn.numArcs-1].label-nodeIn.arcs[0].label)%8");
         // The last byte is not 0.
         if (!(presenceBits != 0))
-            throw new InvalidOperationException();
+            Debug.Fail("presenceBits!=0");
         // The last arc is always present.
         if (!((presenceBits & (1 << presenceIndex)) != 0))
-            throw new InvalidOperationException();
+            Debug.Fail("(presenceBits&(1<<presenceIndex))!=0");
         scratchBytes.WriteByte(presenceBits);
     }
 
@@ -751,9 +752,9 @@ public class FSTCompiler<T>
         }
 
         if (!(lastInput.Length() == 0 || input.CompareTo(lastInput.Get()) >= 0))
-            throw new InvalidOperationException("inputs are added out of order lastInput=" + lastInput.Get() + " vs input=" + input);
+            Debug.Fail("inputs are added out of order lastInput=" + lastInput.Get() + " vs input=" + input);
         if (!(ValidOutput(output)))
-            throw new InvalidOperationException();
+            Debug.Fail("ValidOutput(output)");
         // System.out.println("\nadd: " + input);
         if (input.length == 0)
         {
@@ -807,16 +808,16 @@ public class FSTCompiler<T>
             UnCompiledNode<T> parentNode = frontier[idx - 1];
             T lastOutput = parentNode.GetLastOutput(input.ints[input.offset + idx - 1]);
             if (!(ValidOutput(lastOutput)))
-                throw new InvalidOperationException();
+                Debug.Fail("ValidOutput(lastOutput)");
             T commonOutputPrefix;
             if (lastOutput != NO_OUTPUT)
             {
                 commonOutputPrefix = fst.outputs.Common(output, lastOutput);
                 if (!(ValidOutput(commonOutputPrefix)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ValidOutput(commonOutputPrefix)");
                 T wordSuffix = fst.outputs.Subtract(lastOutput, commonOutputPrefix);
                 if (!(ValidOutput(wordSuffix)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("ValidOutput(wordSuffix)");
                 parentNode.SetLastOutput(input.ints[input.offset + idx - 1], commonOutputPrefix);
                 node.PrependOutput(wordSuffix);
             }
@@ -827,7 +828,7 @@ public class FSTCompiler<T>
 
             output = fst.outputs.Subtract(output, commonOutputPrefix);
             if (!(ValidOutput(output)))
-                throw new InvalidOperationException();
+                Debug.Fail("ValidOutput(output)");
         }
 
         if (lastInput.Length() == input.length && prefixLenPlus1 == 1 + input.length)
@@ -860,7 +861,7 @@ public class FSTCompiler<T>
     internal virtual void Finish(long newStartNode)
     {
         if (!(newStartNode <= numBytesWritten))
-            throw new InvalidOperationException();
+            Debug.Fail("newStartNode<=numBytesWritten");
         if (fst.metadata.startNode != -1)
         {
             throw new InvalidOperationException("already finished");
@@ -1019,18 +1020,18 @@ public class FSTCompiler<T>
         internal T GetLastOutput(int labelToMatch)
         {
             if (!(numArcs > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numArcs>0");
             if (!(arcs[numArcs - 1].label == labelToMatch))
-                throw new InvalidOperationException();
+                Debug.Fail("arcs[numArcs-1].label==labelToMatch");
             return arcs[numArcs - 1].output;
         }
 
         internal void AddArc(int label, Node target)
         {
             if (!(label >= 0))
-                throw new InvalidOperationException();
+                Debug.Fail("label>=0");
             if (!(numArcs == 0 || label > arcs[numArcs - 1].label))
-                throw new InvalidOperationException("arc[numArcs-1].label=" + arcs[numArcs - 1].label + " new label=" + label + " numArcs=" + numArcs);
+                Debug.Fail("arc[numArcs-1].label=" + arcs[numArcs - 1].label + " new label=" + label + " numArcs=" + numArcs);
             if (numArcs == arcs.Length)
             {
                 Arc<T>[] newArcs = ArrayUtil.Grow(arcs);
@@ -1052,10 +1053,10 @@ public class FSTCompiler<T>
         internal void ReplaceLast(int labelToMatch, Node target, T nextFinalOutput, bool isFinal)
         {
             if (!(numArcs > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numArcs>0");
             Arc<T> arc = arcs[numArcs - 1];
             if (!(arc.label == labelToMatch))
-                throw new InvalidOperationException("arc.label=" + arc.label + " vs " + labelToMatch);
+                Debug.Fail("arc.label=" + arc.label + " vs " + labelToMatch);
             arc.target = target;
             // assert target.node != -2;
             arc.nextFinalOutput = nextFinalOutput;
@@ -1065,12 +1066,12 @@ public class FSTCompiler<T>
         internal void SetLastOutput(int labelToMatch, T newOutput)
         {
             if (!(owner.ValidOutput(newOutput)))
-                throw new InvalidOperationException();
+                Debug.Fail("owner.ValidOutput(newOutput)");
             if (!(numArcs > 0))
-                throw new InvalidOperationException();
+                Debug.Fail("numArcs>0");
             Arc<T> arc = arcs[numArcs - 1];
             if (!(arc.label == labelToMatch))
-                throw new InvalidOperationException();
+                Debug.Fail("arc.label==labelToMatch");
             arc.output = newOutput;
         }
 
@@ -1078,19 +1079,19 @@ public class FSTCompiler<T>
         internal void PrependOutput(T outputPrefix)
         {
             if (!(owner.ValidOutput(outputPrefix)))
-                throw new InvalidOperationException();
+                Debug.Fail("owner.ValidOutput(outputPrefix)");
             for (int arcIdx = 0; arcIdx < numArcs; arcIdx++)
             {
                 arcs[arcIdx].output = owner.fst.outputs.Add(outputPrefix, arcs[arcIdx].output);
                 if (!(owner.ValidOutput(arcs[arcIdx].output)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("owner.ValidOutput(arcs[arcIdx].output)");
             }
 
             if (isFinal)
             {
                 output = owner.fst.outputs.Add(outputPrefix, output);
                 if (!(owner.ValidOutput(output)))
-                    throw new InvalidOperationException();
+                    Debug.Fail("owner.ValidOutput(output)");
             }
         }
     }

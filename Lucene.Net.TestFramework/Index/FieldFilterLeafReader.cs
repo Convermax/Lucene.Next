@@ -17,6 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -201,17 +202,17 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return this.pclass.pclass.HasField(field);
             }
 
+            public override bool MoveNext()
+            {
+                throw new NotImplementedException();
+            }
+
             public override void Reset()
             {
                 throw new NotImplementedException();
             }
 
             public override void Dispose()
-            {
-                throw new NotImplementedException();
-            }
-
-            public override bool MoveNext()
             {
                 throw new NotImplementedException();
             }

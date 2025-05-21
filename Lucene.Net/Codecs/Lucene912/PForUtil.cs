@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -43,7 +44,7 @@ internal sealed class PForUtil
     internal PForUtil(ForUtil forUtil)
     {
         if (!(ForUtil.BLOCK_SIZE <= 256))
-            throw new InvalidOperationException("blocksize must fit in one byte. got " + ForUtil.BLOCK_SIZE);
+            Debug.Fail("blocksize must fit in one byte. got " + ForUtil.BLOCK_SIZE);
         this.forUtil = forUtil;
     }
 
@@ -103,7 +104,7 @@ internal sealed class PForUtil
             }
 
             if (!(exceptionCount == numExceptions))
-                throw new InvalidOperationException(exceptionCount + " " + numExceptions);
+                Debug.Fail(exceptionCount + " " + numExceptions);
         }
 
         if (AllEqual(longs) && maxBitsRequired <= 8)

@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -199,7 +200,7 @@ internal abstract class AbstractKnnVectorQuery : Query
             }
 
             if (!(vectorIterator.DocID() == doc))
-                throw new InvalidOperationException();
+                Debug.Fail("vectorIterator.DocID()==doc");
             float score = vectorScorer.Score();
             if (score > topDoc.score)
             {
@@ -245,7 +246,7 @@ internal abstract class AbstractKnnVectorQuery : Query
     {
         int len = topK.scoreDocs.Length;
         if (!(len > 0))
-            throw new InvalidOperationException();
+            Debug.Fail("len>0");
         float maxScore = topK.scoreDocs[0].score;
         DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
         int[] docs = new int[len];
