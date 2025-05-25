@@ -345,7 +345,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
             if (!(context.context == IOContext.Context.MERGE))
-                Debug.Fail("got context=" + context.Context());
+                Debug.Fail("got context=" + context.context);
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 

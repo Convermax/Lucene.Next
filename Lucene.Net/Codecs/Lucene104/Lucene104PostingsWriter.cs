@@ -577,7 +577,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         {
             if (!(impact.freq > previous.freq))
                 Debug.Fail("impact.freq>previous.freq");
-            if (!(Long.CompareUnsigned(impact.norm, previous.norm) > 0))
+            if (!(LongUtils.CompareUnsigned(impact.norm, previous.norm) > 0))
                 Debug.Fail("Long.CompareUnsigned(impact.norm,previous.norm)>0");
             int freqDelta = impact.freq - previous.freq - 1;
             long normDelta = impact.norm - previous.norm - 1;

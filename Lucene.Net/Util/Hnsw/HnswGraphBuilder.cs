@@ -648,7 +648,7 @@ public class HnswGraphBuilder : HnswBuilder
         if (!(notFullyConnected[n0]))
             Debug.Fail("notFullyConnected[n0]");
         if (!(nbr0.Size() < maxConn))
-            Debug.Fail("node " + n0 + " is full, has " + nbr0.Count() + " friends");
+            Debug.Fail("node " + n0 + " is full, has " + nbr0.Size() + " friends");
         nbr0.AddOutOfOrder(n1, score);
         if (nbr0.Size() == maxConn)
         {

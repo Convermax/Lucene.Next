@@ -420,7 +420,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             this.subSlice = subSlice;
             if (!(subSlice.length >= 0))
-                Debug.Fail("length=" + subSlice.length());
+                Debug.Fail("length=" + subSlice.length);
         }
 
         public override string ToString()

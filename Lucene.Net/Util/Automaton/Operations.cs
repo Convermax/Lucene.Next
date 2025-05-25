@@ -864,7 +864,7 @@ public sealed class Operations
 
             points.Reset();
             if (!(statesSet.Size() == 0))
-                Debug.Fail("size=" + statesSet.Count());
+                Debug.Fail("size=" + statesSet.Size());
         }
 
         Lucene.Util.Automaton.Automaton result = b.Finish();

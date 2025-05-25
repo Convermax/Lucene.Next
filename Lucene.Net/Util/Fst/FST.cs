@@ -942,7 +942,7 @@ public sealed partial class FST<T> : FST, Accountable
                     // Direct addressing node. The label is not stored but rather inferred
                     // based on first label and arc index in the range.
                     if (!(Arc<T>.BitTable.AssertIsValid(arc, @in)))
-                        Debug.Fail("BitTable.AssertIsValid(arc,@in)")
+                        Debug.Fail("BitTable.AssertIsValid(arc,@in)");
                     if (!(Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
                         Debug.Fail("BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
                     int nextIndex = Arc<T>.BitTable.NextBitSet(arc.ArcIdx(), arc, @in);

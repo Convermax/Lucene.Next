@@ -165,10 +165,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             {
                 throw new NotImplementedException();
             }
-            set
-            {
-                throw new NotImplementedException();
-            }
         }
 
         public override long Position

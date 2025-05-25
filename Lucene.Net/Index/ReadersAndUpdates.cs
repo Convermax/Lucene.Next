@@ -948,7 +948,7 @@ internal sealed class ReadersAndUpdates
         if (!(reader != null))
             Debug.Fail("reader!=null");
         if (!(ThreadingUtils.HoldsLock(this)))
-            Debug.Fail(Thread.CurrentThread().GetName());
+            Debug.Fail(Thread.CurrentThread.GetName());
         SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
         try
         {

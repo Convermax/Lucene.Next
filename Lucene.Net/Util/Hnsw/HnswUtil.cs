@@ -160,7 +160,7 @@ public class HnswUtil
         }
 
         if (!(total == hnsw.GetNodesOnLevel(level).Size()))
-            Debug.Fail("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Count());
+            Debug.Fail("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Size());
         return components;
     }
 

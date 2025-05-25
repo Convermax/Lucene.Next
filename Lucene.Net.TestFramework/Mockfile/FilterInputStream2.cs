@@ -101,18 +101,7 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
         }
     }
 
-    public override long Position
-    {
-        set
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    public override long Seek(long offset, System.IO.SeekOrigin origin)
-    {
-        throw new NotImplementedException();
-    }
+    public override long Length => throw new NotImplementedException();
 
     public override bool CanWrite
     {

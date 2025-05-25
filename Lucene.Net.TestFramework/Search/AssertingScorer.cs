@@ -343,7 +343,7 @@ public class AssertingScorer : Scorer
         public override bool Matches()
         {
             if (!(this.pclass.state == IteratorState.APPROXIMATING))
-                Debug.Fail(this.pclass.state);
+                Debug.Fail(this.pclass.state.ToString());
             bool matches = @in.Matches();
             if (matches)
             {
@@ -359,7 +359,7 @@ public class AssertingScorer : Scorer
         public override float MatchCost()
         {
             float matchCost = @in.MatchCost();
-            if (!(!Float.IsNaN(matchCost)))
+            if (!(!float.IsNaN(matchCost)))
                 Debug.Fail("!Float.IsNaN(matchCost)");
             if (!(matchCost >= 0))
                 Debug.Fail("matchCost>=0");

@@ -220,8 +220,17 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
         public override long Position
         {
+            get
+            {
+                return @delegate.Position;
+            }
             set
             {
                 throw new NotImplementedException();

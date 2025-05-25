@@ -38,7 +38,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         waitThreads = WaitThreads(AtLeast(1), ctrl);
         Start(waitThreads);
         //AwaitState(ThreadState.TIMED_WAITING, waitThreads);
-        AwaitState(ThreadState.WaitSleepJoin, waitThreads);
+        AwaitState(System.Threading.ThreadState.WaitSleepJoin, waitThreads);
         AssertTrue(ctrl.HasBlocked());
         AssertTrue(ctrl.AnyStalledThreads());
         ctrl.UpdateStalled(false);
@@ -187,7 +187,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             threads[i].Join(2000);
             if (threads[i].IsAlive() && threads[i] is Waiter)
             {
-                if (threads[i].GetState() == ThreadState.WaitSleepJoin)// ThreadState.WAITING)
+                if (threads[i].GetState() == System.Threading.ThreadState.WaitSleepJoin)// ThreadState.WAITING)
                 {
                     Fail("waiter is not released - anyThreadsStalled: " + ctrl.AnyStalledThreads());
                 }
@@ -332,7 +332,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         foreach (ThreadWrapper thread in threads)
         {
             //if (ThreadState.TERMINATED != thread.GetState())
-            if (ThreadState.Stopped != thread.GetState())
+            if (System.Threading.ThreadState.Stopped != thread.GetState())
                 return false;
         }
 
@@ -388,7 +388,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     /// Waits for all incoming threads to be in wait() methods.
     /// </summary>
     [SuppressForbidden(reason: "Thread sleep")]
-    public static void AwaitState(ThreadState state, params ThreadWrapper[] threads)
+    public static void AwaitState(System.Threading.ThreadState state, params ThreadWrapper[] threads)
     {
         while (true)
         {

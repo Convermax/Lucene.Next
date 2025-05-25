@@ -443,7 +443,6 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
 
         private readonly SimpleTextBKDWriter pclass;
-        private readonly SimpleTextBKDWriter pclass;
     }
 
     // TODO: there must be a simpler way?
@@ -555,7 +554,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         long[] leafBlockFPs = new long[numLeaves];
         // Make sure the math above "worked":
         if (!(pointCount / numLeaves <= config.maxPointsInLeafNode))
-            Debug.Fail("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.MaxPointsInLeafNode());
+            Debug.Fail("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.maxPointsInLeafNode);
         // We re-use the selector so we do not need to create an object every time.
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, maxPointsSortInHeap, tempDir, tempFileNamePrefix);
         try
