@@ -165,8 +165,12 @@ public sealed class Sorter
         }
 
         DocValueSorter sorter = new DocValueSorter(docs, comparator);
+        // It can be common to sort a reader, add docs, sort it again, ... and in
+        // that case timSort can save a lot of time
         // docs is now the newToOld mapping
         sorter.Sort(0, docs.Length);
+        // The reason why we use MonotonicAppendingLongBuffer here is that it
+        // wastes very little memory if the index is in random order but can save
         // a lot of memory if the index is already "almost" sorted
         PackedLongValues.Builder newToOldBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         for (int i = 0; i < maxDoc; ++i)

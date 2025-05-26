@@ -105,6 +105,8 @@ public class BinaryRangeDocValues : BinaryDocValues
     private void DecodeRanges()
     {
         BytesRef bytesRef = @in.BinaryValue();
+        // We reuse the existing allocated memory for packed values since all docvalues in this iterator
+        // should be exactly same in indexed structure, hence the byte representations in length should
         // be identical
         Array.Copy(bytesRef.bytes, bytesRef.offset, packedValue, 0, 2 * numDims * numBytesPerDimension);
     }

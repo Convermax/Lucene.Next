@@ -750,6 +750,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestBigDocuments()
     {
+        // "big" as "much bigger than the chunk size"
+        // for this test we force an FS dir
+        // we can't just use newFSDirectory, because this test doesn't really index anything.
         // so if we get NRTCachingDir+SimpleText, we make massive stored fields and OOM (LUCENE-4484)
         Org.Apache.Lucene.Store.Directory dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("testBigDocuments")));
         Org.Apache.Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));

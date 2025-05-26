@@ -63,6 +63,7 @@ public class TestRegExp : LuceneTestCase
     internal bool caseSensitiveQuery = true;
     public virtual void TestCoreJavaParity()
     {
+        // Generate random doc values and random regular expressions
         // and check for same matching behaviour as Java's Pattern class.
         for (int i = 0; i < 1000; i++)
         {
@@ -235,6 +236,7 @@ public class TestRegExp : LuceneTestCase
         }
 
         string regexPattern = result.ToString();
+        // Assert our randomly generated regex actually matches the provided raw input using java's
         // expression matcher
         Regex pattern = caseSensitiveQuery ? Pattern.Compile(regexPattern) : Pattern.Compile(regexPattern, Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.Matcher(docValue);
@@ -267,6 +269,7 @@ public class TestRegExp : LuceneTestCase
     /// us pain.
     /// </summary>
     /// <remarks>@deprecatedRemove in Lucene 11</remarks>
+    [Obsolete("Obsolete")]
     public virtual void TestDeprecatedComplement()
     {
         Org.Apache.Lucene.Util.Automaton.Automaton expected = Operations.Complement(Automata.MakeString("abcd"), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);

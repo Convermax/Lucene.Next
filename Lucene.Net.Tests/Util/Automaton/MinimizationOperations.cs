@@ -57,6 +57,7 @@ public sealed class MinimizationOperations
         }
 
         a = Operations.Totalize(a);
+        // a.writeDot("atot");
         // initialize data structures
         int[] sigma = a.GetStartPoints();
         int sigmaLen = sigma.Length, statesLen = a.GetNumStates();
@@ -232,6 +233,7 @@ public sealed class MinimizationOperations
 
         Org.Apache.Lucene.Util.Automaton.Automaton result = new Org.Apache.Lucene.Util.Automaton.Automaton();
         Transition t = new Transition();
+        // System.out.println("  k=" + k);
         // make a new state for each equivalence class, set initial state
         int[] stateMap = new int[statesLen];
         int[] stateRep = new int[k];
@@ -284,6 +286,7 @@ public sealed class MinimizationOperations
 
     internal sealed class StateList
     {
+        // Empty list that should never be mutated, used as a memory saving optimization instead of null
         // so we don't need to branch the read path in #minimize
         internal static readonly StateList EMPTY = new StateList();
         internal int size;

@@ -50,6 +50,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
     protected FSDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory) : base(lockFactory)
     {
+        // If only read access is permitted, createDirectories fails even if the directory already
         // exists.
         if (!Files.IsDirectory(path))
         {
@@ -127,6 +128,7 @@ public abstract class FSDirectory : BaseDirectory
         }
 
         string[] array = entries.ToArray(new string[0]);
+        // Directory.listAll javadocs state that we sort the results here, so we don't let filesystem
         // specifics leak out of this abstraction:
         DummyArrays.Sort(array);
         return array;
@@ -283,6 +285,8 @@ public abstract class FSDirectory : BaseDirectory
         {
             if (pendingDeletes.IsEmpty() == false)
             {
+                // TODO: we could fix IndexInputs from FSDirectory subclasses to call this when they are
+                // closed?
                 // Clone the set since we mutate it in privateDeleteFile:
                 foreach (string name in new HashSet(pendingDeletes))
                 {
@@ -296,6 +300,7 @@ public abstract class FSDirectory : BaseDirectory
     {
         if (pendingDeletes.IsEmpty() == false)
         {
+            // This is a silly heuristic to try to avoid O(N^2), where N = number of files pending
             // deletion, behaviour on Windows:
             int count = opsSinceLastDelete.IncrementAndGet();
             if (count >= pendingDeletes.Count)
@@ -339,6 +344,13 @@ public abstract class FSDirectory : BaseDirectory
         }
         catch (System.IO.IOException ioe)
         {
+            // On windows, a file delete can fail because there's still an open
+            // file handle against it.  We record this in pendingDeletes and
+            // try again later.
+            // TODO: this is hacky/lenient (we don't know which IOException this is), and
+            // it should only happen on filesystems that can do this, so really we should
+            // move this logic to WindowsDirectory or something
+            // TODO: can/should we do if (Constants.WINDOWS) here, else throw the exc?
             // but what about a Linux box with a CIFS mount?
             pendingDeletes.Add(name);
         }

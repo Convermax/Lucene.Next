@@ -284,6 +284,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         directory.Dispose();
     }
 
+    // same as testSortedNumericMergeAwayAllValues but on more than 1024 docs to have sparse encoding
     // on
     public virtual void TestSortedNumericMergeAwayAllValuesLargeSegmentWithSkipper()
     {

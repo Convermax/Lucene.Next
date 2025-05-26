@@ -85,5 +85,5 @@ public class PerThreadPKLookup
         }
 
         return -1;
-    }
+    } // TODO: add reopen method to carry over re-used enums...?
 }

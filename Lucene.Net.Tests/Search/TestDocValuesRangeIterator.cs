@@ -69,7 +69,7 @@ public class TestDocValuesRangeIterator : LuceneTestCase
         AssertTrue(rangeIteratorWithGaps.Matches());
         // we did not advance doc values
         AssertTrue(values.DocID() < rangeApproximation.DocID());
-        AssertEquals(values2.DocID(), rangeApproximationWithGaps.DocID());
+        AssertEquals(values2.DocID(), rangeApproximationWithGaps.DocID()); // we _did_ advance doc values
         AssertFalse(twoPhaseCalled.Get());
         AssertTrue(twoPhaseCalled2.Get());
         twoPhaseCalled2.Set(false);
@@ -156,6 +156,12 @@ public class TestDocValuesRangeIterator : LuceneTestCase
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, rangeApproximationWithGaps.Advance(2048));
     }
 
+    // Fake numeric doc values so that:
+    // docs 0-256 all match
+    // docs in 256-512 are all greater than queryMax
+    // docs in 512-768 are all less than queryMin
+    // docs in 768-1024 have some docs that match the range, others not
+    // docs in 1024-2048 follow a similar pattern as docs in 0-1024 except that not all docs have a
     // value
     private static NumericDocValues DocValues(long queryMin, long queryMax)
     {

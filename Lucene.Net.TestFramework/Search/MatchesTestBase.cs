@@ -180,6 +180,7 @@ public abstract class MatchesTestBase : LuceneTestCase
         int pos = 1;
         while (it.Next())
         {
+            // System.out.println(expected[i][pos] + "->" + expected[i][pos + 1] + "[" + expected[i][pos +
             // 2] + "->" + expected[i][pos + 3] + "]");
             AssertEquals("Wrong start position", expected[pos], it.StartPosition());
             AssertEquals("Wrong end position", expected[pos + 1], it.EndPosition());

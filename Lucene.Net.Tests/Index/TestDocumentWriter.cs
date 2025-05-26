@@ -78,6 +78,7 @@ public class TestDocumentWriter : LuceneTestCase
         fields = doc.GetFields(DocHelper.TEXT_FIELD_3_KEY);
         AssertTrue(fields != null && fields.Length == 1);
         AssertTrue(fields[0].StringValue().Equals(DocHelper.FIELD_3_TEXT));
+        // test that the norms are not present in the segment if
         // omitNorms is true
         foreach (FieldInfo fi in reader.GetFieldInfos())
         {

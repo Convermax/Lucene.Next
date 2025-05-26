@@ -43,7 +43,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         {
             Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
             charsIndexed += doc["body"].Length();
-            w.AddDocument(doc);
+            w.AddDocument(doc); // System.out.println("  bytes=" + charsIndexed + " add: " + doc);
         }
 
         IndexReader r = w.GetReader();

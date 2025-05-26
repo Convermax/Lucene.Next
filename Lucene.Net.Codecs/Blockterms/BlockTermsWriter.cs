@@ -63,6 +63,8 @@ public class BlockTermsWriter : FieldsConsumer
             CodecUtil.WriteIndexHeader(@out, CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             currentField = null;
             this.postingsWriter = postingsWriter;
+            // segment = state.segmentName;
+            // System.out.println("BTW.init seg=" + state.segmentName);
             // have consumer write its format/header
             postingsWriter.Init(@out, state);
             success = true;
@@ -206,11 +208,13 @@ public class BlockTermsWriter : FieldsConsumer
             {
                 if (pendingCount > 0)
                 {
+                    // Instead of writing each term, live, we gather terms
+                    // in RAM in a pending buffer, and then write the
                     // entire block in between index terms:
                     FlushBlock();
                 }
 
-                fieldIndexWriter.Add(text, stats, this.pclass.@out.GetFilePointer());
+                fieldIndexWriter.Add(text, stats, this.pclass.@out.GetFilePointer()); // System.out.println("  index term!");
             }
 
             pendingTerms = ArrayUtil.Grow(pendingTerms, pendingCount + 1);
@@ -269,6 +273,10 @@ public class BlockTermsWriter : FieldsConsumer
         private readonly ByteBuffersDataOutput bytesWriter = ByteBuffersDataOutput.NewResettableInstance();
         private void FlushBlock()
         {
+            // System.out.println("BTW.flushBlock seg=" + segment + " pendingCount=" + pendingCount + "
+            // fp=" + out.getFilePointer());
+            // First pass: compute common prefix for all terms
+            // in the block, against term before first term in
             // this block:
             int commonPrefix = SharedPrefix(lastPrevTerm.Get(), pendingTerms[0].term.Get());
             for (int termCount = 1; termCount < pendingCount; termCount++)
@@ -282,6 +290,7 @@ public class BlockTermsWriter : FieldsConsumer
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {
                 int suffix = pendingTerms[termCount].term.Length() - commonPrefix;
+                // TODO: cutover to better intblock codec, instead
                 // of interleaving here:
                 bytesWriter.WriteVInt(suffix);
                 bytesWriter.WriteBytes(pendingTerms[termCount].term.Bytes(), commonPrefix, suffix);
@@ -290,6 +299,8 @@ public class BlockTermsWriter : FieldsConsumer
             this.pclass.@out.WriteVInt(Math.ToIntExact(bytesWriter.Count));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
+            // 3rd pass: write the freqs as byte[] blob
+            // TODO: cutover to better intblock codec.  simple64?
             // write prefix, suffix first:
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {

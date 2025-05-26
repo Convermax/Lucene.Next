@@ -99,6 +99,13 @@ public sealed class AnalysisSPILoader<S>
                     throw new ServiceConfigurationError("The class name " + service.GetName() + " has no service name field: [public static final String NAME]", cause);
                 }
 
+                // only add the first one for each name, later services will be ignored
+                // this allows to place services before others in classpath to make
+                // them used instead of others
+                //
+                // TODO: Should we disallow duplicate names here?
+                // Allowing it may get confusing on collisions, as different packages
+                // could contain same factory class, which is a naming bug!
                 // When changing this be careful to allow reload()!
                 if (!services.ContainsKey(name))
                 {
@@ -107,6 +114,8 @@ public sealed class AnalysisSPILoader<S>
                     originalNames.Add(originalName);
                 }
             }));
+            // make sure that the number of lookup keys is same to the number of original names.
+            // in fact this constraint should be met in existence checks of the lookup map key,
             // so this is more like an assertion rather than a status check.
             if (services.KeySet().Count != originalNames.Count)
             {

@@ -126,6 +126,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
         AssertEquals("saw changes after writer.abort", 14, hits.Length);
         reader.Dispose();
+        // Now make sure we can re-open the index, add docs,
         // and all is good:
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(10));
         for (int i = 0; i < 12; i++)
@@ -151,6 +152,13 @@ public class TestIndexWriterCommit : LuceneTestCase
         dir.Dispose();
     }
 
+    /*
+     * Verify that a writer with "commit on close" indeed
+     * cleans up the temp segments created after opening
+     * that are not referenced by the starting segments
+     * file.  We check this by using MockDirectoryWrapper to
+     * measure max temp disk space used.
+     */
     // TODO: can this write less docs/indexes?
     public virtual void TestCommitOnCloseDiskUsage()
     {
@@ -190,6 +198,12 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.Dispose();
         DirectoryReader.Open(dir).Dispose();
         long endDiskUsage = dir.GetMaxUsedSizeInBytes();
+        // Ending index is 50X as large as starting index; due
+        // to 3X disk usage normally we allow 150X max
+        // transient usage.  If something is wrong w/ deleter
+        // and it doesn't delete intermediate segments then it
+        // will exceed this 150X:
+        // System.out.println("start " + startDiskUsage + "; mid " + midDiskUsage + ";end " +
         // endDiskUsage);
         AssertTrue("writer used too much space while adding documents: mid=" + midDiskUsage + " start=" + startDiskUsage + " end=" + endDiskUsage + " max=" + (startDiskUsage * 150), midDiskUsage < 150 * startDiskUsage);
         AssertTrue("writer used too much space after close: endDiskUsage=" + endDiskUsage + " startDiskUsage=" + startDiskUsage + " max=" + (startDiskUsage * 150), endDiskUsage < 150 * startDiskUsage);
@@ -240,6 +254,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.ForceMerge(1);
         // Open a reader before closing (commiting) the writer:
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        // Reader should see index as multi-seg at this
         // point:
         AssertTrue("Reader incorrectly sees one segment", reader.Leaves().Count > 1);
         reader.Dispose();
@@ -273,6 +288,8 @@ public class TestIndexWriterCommit : LuceneTestCase
         dir.Dispose();
     }
 
+    // LUCENE-2095: make sure with multiple threads commit
+    // doesn't return until all changes are in fact in the
     // index
     public virtual void TestCommitThreadSafety()
     {
@@ -439,6 +456,8 @@ public class TestIndexWriterCommit : LuceneTestCase
 
     public virtual void TestZeroCommits()
     {
+        // Tests that if we don't call commit(), the directory has 0 commits. This has
+        // changed since LUCENE-2386, where before IW would always commit on a fresh
         // new index.
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));

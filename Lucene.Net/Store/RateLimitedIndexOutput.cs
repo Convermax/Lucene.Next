@@ -49,6 +49,9 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
     {
         bytesSinceLastPause += length;
         CheckRate();
+        // The bytes array slice is written without pauses.
+        // This can cause instant write rate to breach rate limit if there have
+        // been no writes for enough time to keep the average write rate within limit.
         // See https://issues.apache.org/jira/browse/LUCENE-10448
         @out.WriteBytes(b, offset, length);
     }

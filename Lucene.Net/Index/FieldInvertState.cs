@@ -81,6 +81,7 @@ public sealed class FieldInvertState
         lastPosition = 0;
     }
 
+    // TODO: better name?
     /// <summary>
     /// Sets attributeSource to a new instance.
     /// </summary>

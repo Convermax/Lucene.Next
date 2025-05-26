@@ -30,6 +30,10 @@ public abstract class FieldsConsumer : IDisposable
     {
     }
 
+    // TODO: can we somehow compute stats for you...?
+    // TODO: maybe we should factor out "limited" (only
+    // iterables, no counts/stats) base classes from
+    // Fields/Terms/Docs/AndPositions?
     /// <summary>
     /// Write all fields, terms and postings. This the "pull" API, allowing you to iterate more than
     /// once over the postings, somewhat analogous to using a DOM API to traverse an XML tree.

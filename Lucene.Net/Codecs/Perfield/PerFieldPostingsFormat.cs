@@ -92,6 +92,8 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         }
         else
         {
+            // TODO: support embedding; I think it should work but
+            // we need a test confirm to confirm
             // return outerSegmentSuffix + "_" + segmentSuffix;
             throw new InvalidOperationException("cannot embed PerFieldPostingsFormat inside itself (field \"" + fieldName + "\" returned PerFieldPostingsFormat)");
         }
@@ -200,6 +202,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 FieldsGroup.Builder groupBuilder = formatToGroupBuilders[format];
                 if (groupBuilder == null)
                 {
+                    // First time we are seeing this format; create a new instance
                     // bump the suffix
                     int suffix = suffixes[formatName];
                     if (suffix == null)

@@ -59,12 +59,15 @@ public class TestFSTDirectAddressing : LuceneTestCase
         }
 
         long size = BuildFST(entries).NumBytes();
+        // Size is 1648 when we use only list-encoding. We were previously failing to ever de-dup
+        // direct addressing, which led this case to blow up.
         // This test will fail if there is more than 1% size increase with direct addressing.
         AssertTrue("FST size = " + size + " B", size <= 1648 * 1.01);
     }
 
     public virtual void TestWorstCaseForDirectAddressing()
     {
+        // This test will fail if there is more than 1% memory increase with direct addressing in this
         // worst case.
         double MEMORY_INCREASE_LIMIT_PERCENT = 1;
         int NUM_WORDS = 1000000;
@@ -95,6 +98,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         long ramBytesUsed = fst.RamBytesUsed();
         // Compute the size increase in percents.
         double directAddressingMemoryIncreasePercent = ((double)(ramBytesUsed) / ramBytesUsedNoDirectAddressing - 1) * 100;
+        //    printStats(builder, ramBytesUsed, directAddressingMemoryIncreasePercent);
         // Verify the FST size does not exceed the limit.
         AssertTrue("FST size exceeds limit, size = " + ramBytesUsed + ", increase = " + directAddressingMemoryIncreasePercent + " %" + ", limit = " + MEMORY_INCREASE_LIMIT_PERCENT + " %", directAddressingMemoryIncreasePercent < MEMORY_INCREASE_LIMIT_PERCENT);
     }

@@ -120,7 +120,8 @@ public sealed class RamUsageTester
                 obSize = HandleOther(accumulator, classCache, stack, ob, obClazz);
             }
 
-            totalSize += obSize;
+            totalSize += obSize; // Dump size of each object for comparisons across JVMs and flags.
+        // System.out.println("  += " + obClazz + " | " + obSize);
         }
 
         // Help the GC (?).
@@ -147,10 +148,12 @@ public sealed class RamUsageTester
         {
             long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
             Predicate<Type> isJavaModule = ((clazz) => clazz.GetName().StartsWith("java."));
+            // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
             // classes:
             ToLongFunction<object> func = SIMPLE_TYPES[obClazz];
             if (func != null)
             {
+                // some simple type like String where the size is easy to get from public
                 // properties
                 return accumulator.AccumulateObject(ob, alignedShallowInstanceSize + func.ApplyAsLong(ob), Collections.EmptyMap(), stack);
             }
@@ -251,16 +254,18 @@ public sealed class RamUsageTester
             Init();
         }
 
+        [SuppressForbidden(reason: "We measure some forbidden classes")]
         private void Init()
         {
             // String types:
-            A(typeof(string), ((v) => CharArraySize(v.Length())));
+            A(typeof(string), ((v) => CharArraySize(v.Length()))); // may not be correct with Java 9's compact strings!
             A(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity())));
             A(typeof(StringBuffer), ((v) => CharArraySize(v.Capacity())));
             // Approximate the underlying long[] buffer.
             A(typeof(Org.Apache.Lucene.Util.BitSet), ((v) => (v.Count / (sizeof(byte) * 8))));
             // Types with large buffers:
             A(typeof(System.IO.MemoryStream), ((v) => ByteArraySize(v.Count)));
+            // For File and Path, we just take the length of String representation as
             // approximation:
             A(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
             A(typeof(System.IO.DirectoryInfo), ((v) => CharArraySize(v.ToString().Length())));
@@ -289,6 +294,7 @@ public sealed class RamUsageTester
     /// <summary>
     /// Create a cached information about shallow size and reference fields for a given class.
     /// </summary>
+    [SuppressForbidden(reason: "We need to access private fields of measured objects.")]
     private static ClassCache CreateCacheEntry(Type clazz)
     {
         ClassCache classCache = AccessController.DoPrivileged((PrivilegedAction<ClassCache>)((() =>

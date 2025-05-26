@@ -50,6 +50,10 @@ public abstract class WithNestedTests
         {
             if (!IsPropertyEmpty(SysGlobals.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(SysGlobals.SYSPROP_ITERATIONS()))
             {
+                // We're running with a complex test filter that is properly handled by classes
+                // which are executed by RandomizedRunner. The "outer" classes testing
+                // LuceneTestCase
+                // itself are executed by the default JUnit runner and would always be executed.
                 // We thus always skip execution if any filtering is detected.
                 Assume.AssumeTrue(false);
             }

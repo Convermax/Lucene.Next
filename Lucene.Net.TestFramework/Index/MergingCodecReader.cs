@@ -86,6 +86,7 @@ public class MergingCodecReader : FilterCodecReader
         }
     }
 
+    // TODO: other formats too
     /// <summary>
     /// Wrap the given instance.
     /// </summary>

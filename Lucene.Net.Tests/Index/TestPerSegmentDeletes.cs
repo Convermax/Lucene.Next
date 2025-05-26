@@ -42,7 +42,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         for (int x = 0; x < 5; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "1", 2));
+            writer.AddDocument(DocHelper.CreateDocument(x, "1", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
         }
 
         // System.out.println("commit1");
@@ -50,7 +50,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         AssertEquals(1, writer.CloneSegmentInfos().Count);
         for (int x = 5; x < 10; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "2", 2));
+            writer.AddDocument(DocHelper.CreateDocument(x, "2", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
         }
 
         // System.out.println("commit2");
@@ -58,18 +58,22 @@ public class TestPerSegmentDeletes : LuceneTestCase
         AssertEquals(2, writer.CloneSegmentInfos().Count);
         for (int x = 10; x < 15; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "3", 2));
+            writer.AddDocument(DocHelper.CreateDocument(x, "3", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
         }
 
         writer.DeleteDocuments(new Term("id", "1"));
         writer.DeleteDocuments(new Term("id", "11"));
         writer.Flush(false, false);
+        // deletes are now resolved on flush, so there shouldn't be
         // any deletes after flush
         AssertFalse(writer.HasChangesInRam());
+        // get reader flushes pending deletes
         // so there should not be anymore
         IndexReader r1 = DirectoryReader.Open(writer);
         AssertFalse(writer.HasChangesInRam());
         r1.Dispose();
+        // delete id:2 from the first segment
+        // merge segments 0 and 1
         // which should apply the delete id:2
         writer.DeleteDocuments(new Term("id", "2"));
         writer.Flush(false, false);
@@ -79,6 +83,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         fsmp.length = 2;
         writer.MaybeMerge();
         AssertEquals(2, writer.CloneSegmentInfos().Count);
+        // id:2 shouldn't exist anymore because
         // it's been applied in the merge and now it's gone
         IndexReader r2 = DirectoryReader.Open(writer);
         int[] id2docs = ToDocsArray(new Term("id", "2"), null, r2);
@@ -153,13 +158,13 @@ public class TestPerSegmentDeletes : LuceneTestCase
     {
         for (int x = 20; x < 25; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2));
+            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
         }
 
         writer.Flush(false, false);
         for (int x = 25; x < 30; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2));
+            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
         }
 
         writer.Flush(false, false);
@@ -168,7 +173,13 @@ public class TestPerSegmentDeletes : LuceneTestCase
         fsmp.doMerge = true;
         fsmp.start = 1;
         fsmp.length = 2;
-        writer.MaybeMerge();
+        writer.MaybeMerge(); // deletes for info1, the newly created segment from the
+    // merge should have no deletes because they were applied in
+    // the merge
+    // SegmentInfo info1 = writer.segmentInfos.info(1);
+    // assertFalse(exists(info1, writer.docWriter.segmentDeletes));
+    // System.out.println("infos4:"+writer.segmentInfos);
+    // System.out.println("segdels4:" + writer.docWriter.deletesToString());
     }
 
     internal virtual bool SegThere(SegmentCommitInfo info, SegmentInfos infos)

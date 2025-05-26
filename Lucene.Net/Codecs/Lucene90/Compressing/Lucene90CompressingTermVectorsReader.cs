@@ -51,6 +51,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     // end of the data section
     private readonly long maxPointer;
     private BlockState blockState = new BlockState(-1, -1, 0);
+    // Cache of recently prefetched block IDs. This helps reduce chances of prefetching the same block
+    // multiple times, which is otherwise likely due to index sorting or recursive graph bisection
     // clustering similar documents together. NOTE: this cache must be small since it's fully scanned.
     private readonly long[] prefetchedBlockIDCache;
     private int prefetchedBlockIDCacheIndex;
@@ -100,6 +102,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             CodecUtil.CheckIndexHeader(metaIn, VECTORS_INDEX_CODEC_NAME + "Meta", META_VERSION_START, version, si.GetId(), segmentSuffix);
             packedIntsVersion = metaIn.ReadVInt();
             chunkSize = metaIn.ReadVInt();
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(vectorsStream);
             FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.name, segmentSuffix, VECTORS_INDEX_EXTENSION, VECTORS_INDEX_CODEC_NAME, si.GetId(), metaIn, context);
@@ -311,6 +316,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         vectorsStream.Seek(startPointer);
+        // decode
+        // - docBase: first doc ID of the chunk
         // - chunkDocs: number of docs of the chunk
         int docBase = vectorsStream.ReadVInt();
         int chunkDocs = vectorsStream.ReadVInt() >>> 1;

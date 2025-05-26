@@ -34,6 +34,7 @@ internal sealed class SegmentTermsEnumFrame
     internal bool hasTermsOrig;
     internal bool isFloor;
     internal FST.Arc<BytesRef> arc;
+    // static boolean DEBUG = BlockTreeTermsWriter.DEBUG;
     // File pointer where this block was loaded from
     internal long fp;
     internal long fpOrig;
@@ -53,8 +54,10 @@ internal sealed class SegmentTermsEnumFrame
     internal int prefixLength;
     // Number of entries (term or sub-block) in this block
     internal int entCount;
+    // Which term we will next read, or -1 if the block
     // isn't loaded yet
     internal int nextEnt;
+    // True if this block is either not a floor block,
     // or, it's the last sub-block of a floor block
     internal bool isLastInFloor;
     // True if all entries are terms
@@ -64,6 +67,10 @@ internal sealed class SegmentTermsEnumFrame
     internal long lastSubFP;
     internal int nextFloorLabel;
     internal int numFollowFloorBlocks;
+    // Next term to decode metaData; we decode metaData
+    // lazily so that scanning to find the matching term is
+    // fast and only if you find a match and app wants the
+    // stats or docs/positions enums, will we decode the
     // metaData
     internal int metaDataUpto;
     internal readonly BlockTermState state;
@@ -86,7 +93,11 @@ internal sealed class SegmentTermsEnumFrame
         outputAccumulator.SetFloorData(floorDataReader);
         rewindPos = floorDataReader.GetPosition();
         numFollowFloorBlocks = floorDataReader.ReadVInt();
-        nextFloorLabel = floorDataReader.ReadByte() & 0xff;
+        nextFloorLabel = floorDataReader.ReadByte() & 0xff; // if (DEBUG) {
+    // System.out.println("    setFloorData fpOrig=" + fpOrig + " bytes=" + new
+    // BytesRef(source.bytes, source.offset + in.getPosition(), numBytes) + " numFollowFloorBlocks="
+    // + numFollowFloorBlocks + " nextFloorLabel=" + toHex(nextFloorLabel));
+    // }
     }
 
     public int GetTermBlockOrd()
@@ -96,6 +107,8 @@ internal sealed class SegmentTermsEnumFrame
 
     internal void LoadNextFloorBlock()
     {
+        // if (DEBUG) {
+        // System.out.println("    loadNextFloorBlock fp=" + fp + " fpEnd=" + fpEnd);
         // }
         if (!(arc == null || isFloor))
             Debug.Fail("arc=" + arc + " isFloor=" + isFloor);
@@ -112,6 +125,8 @@ internal sealed class SegmentTermsEnumFrame
             return;
         }
 
+        // Clone the IndexInput lazily, so that consumers
+        // that just pull a TermsEnum to
         // seekExact(TermState) don't pay this cost:
         ste.InitIndexInput();
         // TODO: Could we know the number of bytes to prefetch?
@@ -129,6 +144,8 @@ internal sealed class SegmentTermsEnumFrame
      use. */
     internal void LoadBlock()
     {
+        // Clone the IndexInput lazily, so that consumers
+        // that just pull a TermsEnum to
         // seekExact(TermState) don't pay this cost:
         ste.InitIndexInput();
         if (nextEnt != -1)
@@ -185,6 +202,13 @@ internal sealed class SegmentTermsEnumFrame
 
         suffixLengthsReader.Reset(suffixLengthBytes, 0, numSuffixLengthBytes);
         totalSuffixBytes = ste.@in.GetFilePointer() - startSuffixFP;
+        /*if (DEBUG) {
+         if (arc == null) {
+         System.out.println("    loadBlock (next) fp=" + fp + " entCount=" + entCount + " prefixLen=" + prefix + " isLastInFloor=" + isLastInFloor + " leaf?=" + isLeafBlock);
+         } else {
+         System.out.println("    loadBlock (seek) fp=" + fp + " entCount=" + entCount + " prefixLen=" + prefix + " hasTerms?=" + hasTerms + " isFloor?=" + isFloor + " isLastInFloor=" + isLastInFloor + " leaf?=" + isLeafBlock);
+         }
+         }*/
         // stats
         int numBytes = ste.@in.ReadVInt();
         if (statBytes.Length < numBytes)
@@ -199,6 +223,8 @@ internal sealed class SegmentTermsEnumFrame
         state.termBlockOrd = 0;
         nextEnt = 0;
         lastSubFP = -1;
+        // TODO: we could skip this if !hasTerms; but
+        // that's rare so won't help much
         // metadata
         numBytes = ste.@in.ReadVInt();
         if (bytes.Length < numBytes)
@@ -208,8 +234,11 @@ internal sealed class SegmentTermsEnumFrame
 
         ste.@in.ReadBytes(bytes, 0, numBytes);
         bytesReader.Reset(bytes, 0, numBytes);
+        // Sub-blocks of a single floor block are always
         // written one after another -- tail recurse:
-        fpEnd = ste.@in.GetFilePointer();
+        fpEnd = ste.@in.GetFilePointer(); // if (DEBUG) {
+    //   System.out.println("      fpEnd=" + fpEnd);
+    // }
     }
 
     internal void Rewind()
@@ -225,7 +254,39 @@ internal sealed class SegmentTermsEnumFrame
             if (!(numFollowFloorBlocks > 0))
                 Debug.Fail("numFollowFloorBlocks>0");
             nextFloorLabel = floorDataReader.ReadByte() & 0xff;
-        }
+        } /*
+    //System.out.println("rewind");
+    // Keeps the block loaded, but rewinds its state:
+    if (nextEnt > 0 || fp != fpOrig) {
+    if (DEBUG) {
+    System.out.println("      rewind frame ord=" + ord + " fpOrig=" + fpOrig + " fp=" + fp + " hasTerms?=" + hasTerms + " isFloor?=" + isFloor + " nextEnt=" + nextEnt + " prefixLen=" + prefix);
+    }
+    if (fp != fpOrig) {
+    fp = fpOrig;
+    nextEnt = -1;
+    } else {
+    nextEnt = 0;
+    }
+    hasTerms = hasTermsOrig;
+    if (isFloor) {
+    floorDataReader.rewind();
+    numFollowFloorBlocks = floorDataReader.readVInt();
+    nextFloorLabel = floorDataReader.readByte() & 0xff;
+    }
+    assert suffixBytes != null;
+    suffixesReader.rewind();
+    assert statBytes != null;
+    statsReader.rewind();
+    metaDataUpto = 0;
+    state.termBlockOrd = 0;
+    // TODO: skip this if !hasTerms?  Then postings
+    // impl wouldn't have to write useless 0 byte
+    postingsReader.resetTermsBlock(fieldInfo, state);
+    lastSubFP = -1;
+    } else if (DEBUG) {
+    System.out.println("      skip rewind fp=" + fp + " fpOrig=" + fpOrig + " nextEnt=" + nextEnt + " ord=" + ord);
+    }
+    */
     }
 
     // Decodes next entry; returns true if it's a sub-block
@@ -244,6 +305,7 @@ internal sealed class SegmentTermsEnumFrame
 
     public void NextLeaf()
     {
+        // if (DEBUG) System.out.println("  frame.next ord=" + ord + " nextEnt=" + nextEnt +
         // " entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
             Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
@@ -258,6 +320,7 @@ internal sealed class SegmentTermsEnumFrame
 
     public bool NextNonLeaf()
     {
+        // if (DEBUG) System.out.println("  stef.next ord=" + ord + " nextEnt=" + nextEnt + " entCount="
         // + entCount + " fp=" + suffixesReader.getPosition());
         while (true)
         {
@@ -300,17 +363,24 @@ internal sealed class SegmentTermsEnumFrame
                 ste.termExists = false;
                 subCode = suffixLengthsReader.ReadVLong();
                 lastSubFP = fp - subCode;
+                // if (DEBUG) {
+                // System.out.println("    lastSubFP=" + lastSubFP);
                 // }
                 return true;
             }
         }
     }
 
+    // TODO: make this array'd so we can do bin search?
+    // likely not worth it?  need to measure how many
     // floor blocks we "typically" get
     public void ScanToFloorFrame(BytesRef target)
     {
         if (!isFloor || target.length <= prefixLength)
         {
+            // if (DEBUG) {
+            //   System.out.println("    scanToFloorFrame skip: isFloor=" + isFloor + " target.length=" +
+            // target.length + " vs prefix=" + prefix);
             // }
             return;
         }
@@ -318,6 +388,8 @@ internal sealed class SegmentTermsEnumFrame
         int targetLabel = target.bytes[target.offset + prefixLength] & 0xFF;
         if (targetLabel < nextFloorLabel)
         {
+            // if (DEBUG) {
+            //   System.out.println("      already on correct block");
             // }
             return;
         }
@@ -335,6 +407,9 @@ internal sealed class SegmentTermsEnumFrame
             if (isLastInFloor)
             {
                 nextFloorLabel = 256;
+                // if (DEBUG) {
+                //   System.out.println("        stop!  last block nextFloorLabel=" +
+                // toHex(nextFloorLabel));
                 // }
                 break;
             }
@@ -343,6 +418,8 @@ internal sealed class SegmentTermsEnumFrame
                 nextFloorLabel = floorDataReader.ReadByte() & 0xff;
                 if (targetLabel < nextFloorLabel)
                 {
+                    // if (DEBUG) {
+                    //   System.out.println("        stop!  nextFloorLabel=" + toHex(nextFloorLabel));
                     // }
                     break;
                 }
@@ -351,6 +428,9 @@ internal sealed class SegmentTermsEnumFrame
 
         if (newFP != fp)
         {
+            // Force re-load of the block:
+            // if (DEBUG) {
+            //   System.out.println("      force switch to fp=" + newFP + " oldFP=" + fp);
             // }
             nextEnt = -1;
             fp = newFP;
@@ -362,6 +442,8 @@ internal sealed class SegmentTermsEnumFrame
 
     public void DecodeMetaData()
     {
+        // if (DEBUG) System.out.println("\nBTTR.decodeMetadata seg=" + segment + " mdUpto=" +
+        // metaDataUpto + " vs termBlockOrd=" + state.termBlockOrd);
         // lazily catch up on metadata decode:
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
@@ -370,6 +452,12 @@ internal sealed class SegmentTermsEnumFrame
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {
+            // TODO: we could make "tiers" of metadata, ie,
+            // decode docFreq/totalTF but don't decode postings
+            // metadata; this way caller could get
+            // docFreq/totalTF w/o paying decode cost for
+            // postings
+            // TODO: if docFreq were bulk decoded we could
             // just skipN here:
             if (statsSingletonRunLength > 0)
             {
@@ -423,11 +511,15 @@ internal sealed class SegmentTermsEnumFrame
         return true;
     }
 
+    // Scans to sub-block that has this target fp; only
+    // called by next(); NOTE: does not set
     // startBytePos/suffix as a side effect
     public void ScanToSubBlock(long subFP)
     {
         if (!(!isLeafBlock))
             Debug.Fail("!isLeafBlock");
+        // if (DEBUG) System.out.println("  scanToSubBlock fp=" + fp + " subFP=" + subFP + " entCount="
+        // + entCount + " lastSubFP=" + lastSubFP);
         // assert nextEnt == 0;
         if (lastSubFP == subFP)
         {
@@ -487,6 +579,7 @@ internal sealed class SegmentTermsEnumFrame
     private int suffixLength;
     private long subCode;
     internal CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
+    // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
@@ -520,6 +613,7 @@ internal sealed class SegmentTermsEnumFrame
             }
             else if (cmp > 0)
             {
+                // Done!  Current entry is after target --
                 // return NOT_FOUND:
                 FillTerm();
                 // if (DEBUG) System.out.println("        not found");
@@ -533,16 +627,29 @@ internal sealed class SegmentTermsEnumFrame
             }
         }
         while (nextEnt < entCount);
+        // It is possible (and OK) that terms index pointed us
+        // at this block, but, we scanned the entire block and
+        // did not find the term to position to.  This happens
+        // when the target is after the last term in the block
+        // (but, before the next term in the index).  EG
+        // target could be foozzz, and terms index pointed us
+        // to the foo* block, but the last term in this block
+        // was fooz (and, eg, first term in the next block will
+        // bee fop).
         // if (DEBUG) System.out.println("      block end");
         if (exactOnly)
         {
             FillTerm();
         }
 
+        // TODO: not consistent that in the
+        // not-exact case we don't next() into the next
         // frame here
         return SeekStatus.END;
     }
 
+    // Target's prefix matches this block's prefix;
+    // And all suffixes have the same length in this block,
     // we binary search the entries to check if the suffix matches.
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus BinarySearchTermLeaf(BytesRef target, bool exactOnly)
     {
@@ -563,6 +670,7 @@ internal sealed class SegmentTermsEnumFrame
         if (!(PrefixMatches(target)))
             Debug.Fail("PrefixMatches(target)");
         suffixLength = suffixLengthsReader.ReadVInt();
+        // TODO early terminate when target length unequals suffix + prefix.
         // But we need to keep the same status with scanToTermLeaf.
         int start = nextEnt;
         int end = entCount - 1;
@@ -593,11 +701,21 @@ internal sealed class SegmentTermsEnumFrame
             }
         }
 
+        // It is possible (and OK) that terms index pointed us
+        // at this block, but, we searched the entire block and
+        // did not find the term to position to.  This happens
+        // when the target is after the last term in the block
+        // (but, before the next term in the index).  EG
+        // target could be foozzz, and terms index pointed us
+        // to the foo* block, but the last term in this block
+        // was fooz (and, eg, first term in the next block will
+        // bee fop).
         // if (DEBUG) System.out.println("      block end");
         Org.Apache.Lucene.Index.TermsEnum.SeekStatus seekStatus;
         if (end < entCount - 1)
         {
             seekStatus = SeekStatus.NOT_FOUND;
+            // If binary search ended at the less term, and greater term exists.
             // We need to advance to the greater term.
             if (cmp < 0)
             {
@@ -618,10 +736,13 @@ internal sealed class SegmentTermsEnumFrame
             }
         }
 
+        // TODO: not consistent that in the
+        // not-exact case we don't next() into the next
         // frame here
         return seekStatus;
     }
 
+    // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
     public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
@@ -667,10 +788,16 @@ internal sealed class SegmentTermsEnumFrame
             }
             else if (cmp > 0)
             {
+                // Done!  Current entry is after target --
                 // return NOT_FOUND:
                 FillTerm();
                 if (!exactOnly && !ste.termExists)
                 {
+                    // System.out.println("  now pushFrame");
+                    // TODO this
+                    // We are on a sub-block, and caller wants
+                    // us to position to the next term after
+                    // the target, so we must recurse into the
                     // sub-frame(s):
                     ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, prefixLength + suffixLength);
                     ste.currentFrame.LoadBlock();
@@ -694,12 +821,23 @@ internal sealed class SegmentTermsEnumFrame
             }
         }
 
+        // It is possible (and OK) that terms index pointed us
+        // at this block, but, we scanned the entire block and
+        // did not find the term to position to.  This happens
+        // when the target is after the last term in the block
+        // (but, before the next term in the index).  EG
+        // target could be foozzz, and terms index pointed us
+        // to the foo* block, but the last term in this block
+        // was fooz (and, eg, first term in the next block will
+        // bee fop).
         // if (DEBUG) System.out.println("      block end");
         if (exactOnly)
         {
             FillTerm();
         }
 
+        // TODO: not consistent that in the
+        // not-exact case we don't next() into the next
         // frame here
         return SeekStatus.END;
     }

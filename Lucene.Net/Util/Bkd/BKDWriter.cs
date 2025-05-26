@@ -85,6 +85,7 @@ public class BKDWriter : IDisposable
     public BKDWriter(int maxDoc, Org.Apache.Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount)
     {
         VerifyParams(maxMBSortInHeap, totalPointCount);
+        // We use tracking dir to deal with removing files on exception, so each place that
         // creates temp files doesn't need crazy try/finally/sucess logic:
         this.tempDir = new TrackingDirectoryWrapper(tempDir);
         this.tempFileNamePrefix = tempFileNamePrefix;
@@ -128,6 +129,7 @@ public class BKDWriter : IDisposable
     {
         if (!(pointWriter == null))
             Debug.Fail("Point writer is already initialized");
+        // Total point count is an estimation but the final point count must be equal or lower to that
         // number.
         if (totalPointCount > maxPointsSortInHeap)
         {
@@ -615,6 +617,8 @@ public class BKDWriter : IDisposable
 
             if (leafCount == this.pclass.config.MaxPointsInLeafNode())
             {
+                // We write a block once we hit exactly the max count ... this is different from
+                // when we write N > 1 dimensional points where we write between max/2 and max per leaf
                 // block
                 WriteLeafBlock(leafCardinality);
                 leafCardinality = 0;
@@ -695,6 +699,7 @@ public class BKDWriter : IDisposable
             valueCount += leafCount;
             if (leafBlockFPs.Count() > 0)
             {
+                // Save the first (minimum) value in each leaf block except the first, to build the split
                 // value index in the end:
                 leafBlockStartValues.Add(ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()));
             }
@@ -754,6 +759,10 @@ public class BKDWriter : IDisposable
     /// </summary>
     public virtual IORunnable Finish(Org.Apache.Lucene.Store.IndexOutput metaOut, Org.Apache.Lucene.Store.IndexOutput indexOut, Org.Apache.Lucene.Store.IndexOutput dataOut)
     {
+        // System.out.println("\nBKDTreeWriter.finish pointCount=" + pointCount + " out=" + out + "
+        // heapWriter=" + heapPointWriter);
+        // TODO: specialize the 1D case?  it's much faster at indexing time (no partitioning on
+        // recurse...)
         // Catch user silliness:
         if (finished == true)
         {
@@ -775,9 +784,14 @@ public class BKDWriter : IDisposable
         int numLeaves = Math.ToIntExact((pointCount + config.MaxPointsInLeafNode() - 1) / config.MaxPointsInLeafNode());
         int numSplits = numLeaves - 1;
         CheckMaxLeafNodeCount(numLeaves);
+        // NOTE: we could save the 1+ here, to use a bit less heap at search time, but then we'd need a
+        // somewhat costly check at each
+        // step of the recursion to recompute the split dim:
+        // Indexed by nodeID, but first (root) nodeID is 1.  We do 1+ because the lead byte at each
         // recursion says which dim we split on.
         byte[] splitPackedValues = new byte[Math.MultiplyExact(numSplits, config.BytesPerDim())];
         byte[] splitDimensionValues = new byte[numSplits];
+        // +1 because leaf count is power of 2 (e.g. 8), and innerNodeCount is power of 2 minus 1 (e.g.
         // 7)
         long[] leafBlockFPs = new long[numLeaves];
         // Make sure the math above "worked":
@@ -943,11 +957,16 @@ public class BKDWriter : IDisposable
             int splitDim = leafNodes.GetSplitDimension(splitOffset);
             BytesRef splitValue = leafNodes.GetSplitValue(splitOffset);
             int address = splitValue.offset;
+            // System.out.println("recursePack inner nodeID=" + nodeID + " splitDim=" + splitDim + "
+            // splitValue=" + new BytesRef(splitPackedValues, address, config.bytesPerDim()));
             // find common prefix with last split value in this dim:
             int prefix = commonPrefixComparator.Compare(splitValue.bytes, address, lastSplitValues, splitDim * config.BytesPerDim());
             int firstDiffByteDelta;
             if (prefix < config.BytesPerDim())
             {
+                // System.out.println("  delta byte cur=" +
+                // Integer.toHexString(splitPackedValues[address+prefix]&0xFF) + " prev=" +
+                // Integer.toHexString(lastSplitValues[splitDim * config.bytesPerDim() + prefix]&0xFF) + "
                 // negated?=" + negativeDeltas[splitDim]);
                 firstDiffByteDelta = (splitValue.bytes[address + prefix] & 0xFF) - (lastSplitValues[splitDim * config.BytesPerDim() + prefix] & 0xFF);
                 if (negativeDeltas[splitDim])
@@ -980,6 +999,8 @@ public class BKDWriter : IDisposable
             // copy our split value into lastSplitValues for our children to prefix-code against
             Array.Copy(splitValue.bytes, address + prefix, lastSplitValues, splitDim * config.BytesPerDim() + prefix, suffix);
             int numBytes = AppendBlock(writeBuffer, blocks);
+            // placeholder for left-tree numBytes; we need this so that at search time if we only need to
+            // recurse into the right sub-tree we can
             // quickly seek to its starting point
             int idxSav = blocks.Count;
             blocks.Add(null);
@@ -1033,6 +1054,7 @@ public class BKDWriter : IDisposable
         metaOut.WriteVInt(docsSeen.Cardinality());
         metaOut.WriteVInt(packedIndex.Length);
         metaOut.WriteLong(dataStartFP);
+        // If metaOut and indexOut are the same file, we account for the fact that
         // writing a long makes the index start 8 bytes later.
         metaOut.WriteLong(indexOut.GetFilePointer() + (metaOut == indexOut ? sizeof(long) : 0));
         indexOut.WriteBytes(packedIndex, 0, packedIndex.Length);
@@ -1288,6 +1310,9 @@ public class BKDWriter : IDisposable
     {
         if (!(priorException != null))
             Debug.Fail("priorException!=null");
+        // TODO: we could improve this, to always validate checksum as we recurse, if we shared left and
+        // right reader after recursing to children, and possibly within recursed children,
+        // since all together they make a single pass through the file.  But this is a sizable re-org,
         // and would mean leaving readers (IndexInputs) open for longer:
         if (writer is OfflinePointWriter)
         {
@@ -1315,6 +1340,8 @@ public class BKDWriter : IDisposable
     /// <returns>the dimension to split</returns>
     protected virtual int Split(byte[] minPackedValue, byte[] maxPackedValue, int[] parentSplits)
     {
+        // First look at whether there is a dimension that has split less than 2x less than
+        // the dim that has most splits, and return it if there is such a dimension and it
         // does not only have equals values. This helps ensure all dimensions are indexed.
         int maxNumSplits = 0;
         foreach (int numSplits in parentSplits)
@@ -1495,6 +1522,10 @@ public class BKDWriter : IDisposable
             }
             else
             {
+                // for dimensions > 2 we recompute the bounds for the current inner node to help the
+                // algorithm choose best
+                // split dimensions. Because it is an expensive operation, the frequency we recompute the
+                // bounds is given
                 // by SPLITS_BEFORE_EXACT_BOUNDS.
                 if (numLeaves != leafBlockFPs.Length && config.NumIndexDims() > 2 && DummyArrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
                 {
@@ -1568,10 +1599,15 @@ public class BKDWriter : IDisposable
     {
         if (numLeaves == 1)
         {
+            // Leaf node: write block
+            // We can write the block in any order so by default we write it sorted by the dimension that
+            // has the
+            // least number of unique bytes at commonPrefixLengths[dim], which makes compression more
             // efficient
             HeapPointWriter heapSource;
             if (points.Writer() is HeapPointWriter == false)
             {
+                // Adversarial cases can cause this, e.g. merging big segments with most of the points
                 // deleted
                 heapSource = SwitchToHeap(points.Writer());
             }
@@ -1625,6 +1661,8 @@ public class BKDWriter : IDisposable
             int leafCardinality = heapSource.ComputeCardinality(from, to, commonPrefixLengths);
             // Save the block file pointer:
             leafBlockFPs[leavesOffset] = @out.GetFilePointer();
+            // System.out.println("  write leaf block @ fp=" + out.getFilePointer());
+            // Write docIDs first, as their own chunk, so that at intersect time we can add all docIDs w/o
             // loading the values:
             int count = to - from;
             if (!(count > 0))
@@ -1639,6 +1677,9 @@ public class BKDWriter : IDisposable
             }
 
             WriteLeafBlockDocs(@out, docIDs, 0, count);
+            // TODO: minor opto: we don't really have to write the actual common prefixes, because
+            // BKDReader on recursing can regenerate it for us
+            // from the index, much like how terms dict does so from the FST:
             // Write the common prefixes:
             WriteCommonPrefixes(@out, commonPrefixLengths, scratch);
             // Write the full values:
@@ -1656,6 +1697,10 @@ public class BKDWriter : IDisposable
             }
             else
             {
+                // for dimensions > 2 we recompute the bounds for the current inner node to help the
+                // algorithm choose best
+                // split dimensions. Because it is an expensive operation, the frequency we recompute the
+                // bounds is given
                 // by SPLITS_BEFORE_EXACT_BOUNDS.
                 if (numLeaves != leafBlockFPs.Length && config.NumIndexDims() > 2 && DummyArrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
                 {

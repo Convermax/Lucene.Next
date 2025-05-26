@@ -99,6 +99,10 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         dir.Dispose();
     }
 
+    /*
+     * Test that heterogeneous index segments are merged sucessfully
+     */
+    // TODO: not sure this test is that great, we should probably peek inside PerFieldPostingsFormat
     // or something?!
     public virtual void TestChangeCodecAndMerge()
     {
@@ -127,6 +131,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         Codec codec = iwconf.GetCodec();
         iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetCodec(codec);
+        // ((LogMergePolicy) iwconf.getMergePolicy()).setNoCFSRatio(0.0);
         // ((LogMergePolicy) iwconf.getMergePolicy()).setMergeFactor(10);
         iwconf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         // uses standard for field content
@@ -333,7 +338,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("f1", "val1", Field.Store.NO));
         doc.Add(new StringField("f2", "val2", Field.Store.YES));
-        doc.Add(new IntPoint("f3", 3));
+        doc.Add(new IntPoint("f3", 3)); // Points are not indexed as postings and should not appear in the merge fields
         doc.Add(new StringField("f4", "val4", Field.Store.NO));
         iwriter.AddDocument(doc);
         iwriter.Commit();

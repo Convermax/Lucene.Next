@@ -176,6 +176,9 @@ public class Lucene90PointsWriter : PointsWriter
                     }
 
                     BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
+                    // System.out.println("MERGE: field=" + fieldInfo.name);
+                    // Optimize the 1D case to use BKDWriter.merge, which does a single merge sort of the
+                    // already sorted incoming segments, instead of trying to sort all points again as if
                     // we were simply reindexing them:
                     using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, totMaxSize))
                     {

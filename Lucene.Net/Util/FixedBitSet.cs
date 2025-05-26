@@ -46,6 +46,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
         else
         {
+            // Depends on the ghost bits being clear!
             // (Otherwise, they may become visible in the new instance)
             int numWords = Bits2words(numBits);
             long[] arr = bits.GetBits();
@@ -63,6 +64,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// </summary>
     public static int Bits2words(int numBits)
     {
+        // I.e.: get the word-offset of the last bit and add one (make sure to use >> so 0
         // returns 0!)
         return ((numBits - 1) >> 6) + 1;
     }
@@ -252,6 +254,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int i = index >> 6;
+        // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
         long bitmask = 1 << index;
         return (bits[i] & bitmask) != 0;
@@ -302,6 +305,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override int NextSetBit(int index)
     {
+        // Override with a version that skips the bound check on the result since we know it will not
         // go OOB:
         return NextSetBitInRange(index, numBits);
     }
@@ -555,6 +559,9 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// <returns>true if all bits are clear.</returns>
     public bool ScanIsEmpty()
     {
+        // This 'slow' implementation is still faster than any external one could be
+        // (e.g.: (bitSet.length() == 0 || bitSet.nextSetBit(0) == -1))
+        // especially for small BitSets
         // Depends on the ghost bits being clear!
         int count = numWords;
         for (int i = 0; i < count; i++)
@@ -715,6 +722,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
             h = (h << 1) | (h >>> 63);
         }
 
+        // fold leftmost bits into right and add a constant to prevent
         // empty sets from returning 0, which is too common.
         return (int)(((h >> 32) ^ h)) + 0x98761234;
     }

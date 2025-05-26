@@ -61,6 +61,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         private readonly TestConcurrentMergeScheduler pclass;
     }
 
+    // Make sure running BG merges still work fine even when
     // we are hitting exceptions during flushing.
     public virtual void TestFlushExceptions()
     {
@@ -95,6 +96,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     writer.AddDocument(doc);
                 }
 
+                // must cycle here because sometimes the merge flushes
+                // the doc we just added and so there's nothing to
                 // flush, and we don't hit the exception
                 while (true)
                 {
@@ -116,6 +119,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         }
 
                         failure.ClearDoFail();
+                        // make sure we are closed or closing - if we are unlucky a merge does
+                        // the actual closing for us. this is rare but might happen since the
                         // tragicEvent is checked by IFD and that might throw during a merge
                         ExpectThrows(typeof(ObjectDisposedException), writer.EnsureOpen());
                         // Abort should have closed the deleter:
@@ -148,11 +153,14 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
+    // Test that deletes committed after a merge started and
     // before it finishes, are correctly merged back:
     public virtual void TestDeleteMerging()
     {
         Org.Apache.Lucene.Store.Directory directory = NewDirectory();
         LogDocMergePolicy mp = new LogDocMergePolicy();
+        // Force degenerate merging so we can get a mix of
+        // merging of segments with and without deletes at the
         // start:
         mp.SetMinMergeDocs(1000);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(mp));
@@ -256,6 +264,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 delID += 5;
             }
 
+            // Force a bunch of merge threads to kick off so we
             // stress out aborting them on close:
             ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(3);
             writer.AddDocument(doc);
@@ -291,6 +300,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     }
 
     // LUCENE-4544
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestMaxMergeCount()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -338,16 +348,19 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler1 : ConcurrentMergeScheduler
     {
+        [SuppressForbidden(reason: "Thread sleep")]
         protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             try
             {
+                // Stall all incoming merges until we see
                 // maxMergeCount:
                 int count = runningMergeCount.IncrementAndGet();
                 try
                 {
                     AssertTrue("count=" + count + " vs maxMergeCount=" + maxMergeCount, count <= maxMergeCount);
                     enoughMergesWaiting.CountDown();
+                    // Stall this merge until we see exactly
                     // maxMergeCount merges waiting
                     while (true)
                     {
@@ -357,6 +370,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         }
                     }
 
+                    // Then sleep a bit to give a chance for the bug
                     // (too many pending merges) to appear:
                     Thread.Sleep(20);
                     base.DoMerge(mergeSource, merge);
@@ -413,6 +427,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestIntraMergeThreadPoolIsLimitedByMaxThreads()
     {
         ConcurrentMergeScheduler mergeScheduler = new ConcurrentMergeScheduler();
@@ -469,6 +484,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousMergeThread : MergeThread
     {
+        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
             executor.Execute((() =>
@@ -611,6 +627,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
         public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
         {
+            // The test is about testing that CMS bounds the number of merging threads, so we just
             // return many merges.
             Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
             IList<SegmentCommitInfo> oneMerge = new List();
@@ -687,6 +704,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     }
 
     // LUCENE-6094
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestHangDuringRollback()
     {
         Org.Apache.Lucene.Store.Directory dir = NewMockDirectory();
@@ -705,6 +723,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        // flush + merge
         // Wait for merge to kick off
         mergeStart.Await();
         new AnonymousThreadWrapper(w, mergeFinish).Start();
@@ -754,6 +773,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 w.AddDocument(new Org.Apache.Lucene.Document.Document());
                 // W/o the fix for LUCENE-6094 we would hang forever here:
                 w.AddDocument(new Org.Apache.Lucene.Document.Document());
+                // flush + merge
                 // Now allow first merge to finish:
                 mergeFinish.CountDown();
             }
@@ -869,6 +889,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        // flush + merge
         // CMS should have now set true values:
         AssertTrue(cms.GetMaxMergeCount() != ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);
         AssertTrue(cms.GetMaxThreadCount() != ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);

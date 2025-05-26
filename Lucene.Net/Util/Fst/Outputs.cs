@@ -24,6 +24,10 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util.Fst;
 public abstract class Outputs<T>
 {
+    // TODO: maybe change this API to allow for re-use of the
+    // output instances -- this is an insane amount of garbage
+    // (new object per byte/char/int) if eg used during
+    // analysis
     /// <summary>
     /// Eg common("foobar", "food") -&gt; "foo"
     /// </summary>

@@ -74,6 +74,7 @@ public class LatLonDocValuesField : Org.Apache.Lucene.Document.Field
     /// </summary>
     internal static void CheckCompatible(FieldInfo fieldInfo)
     {
+        // dv properties could be "unset", if you e.g. used only StoredField with this same name in the
         // segment.
         if (fieldInfo.GetDocValuesType() != DocValuesType.NONE && fieldInfo.GetDocValuesType() != TYPE.DocValuesType())
         {
@@ -126,6 +127,9 @@ public class LatLonDocValuesField : Org.Apache.Lucene.Document.Field
     /// </summary>
     public static Query NewSlowBoxQuery(string field, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
+        // exact double values of lat=90.0D and lon=180.0D must be treated special as they are not
+        // represented in the encoding
+        // and should not drag in extra bogus junk! TODO: should encodeCeil just throw
         // ArithmeticException to be less trappy here?
         if (minLatitude == 90)
         {

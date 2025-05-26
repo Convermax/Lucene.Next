@@ -32,6 +32,7 @@ public class LogDocMergePolicy : LogMergePolicy
     public LogDocMergePolicy()
     {
         minMergeSize = DEFAULT_MIN_MERGE_DOCS;
+        // maxMergeSize(ForForcedMerge) are never used by LogDocMergePolicy; set
         // it to long.MaxValue to disable it
         maxMergeSize = long.MaxValue;
         maxMergeSizeForForcedMerge = long.MaxValue;

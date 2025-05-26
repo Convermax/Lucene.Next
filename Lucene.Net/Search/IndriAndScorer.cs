@@ -47,6 +47,8 @@ public class IndriAndScorer : IndriDisjunctionScorer
             {
                 IndriScorer indriScorer = (IndriScorer)(scorer);
                 int scorerDocId = indriScorer.DocID();
+                // If the query exists in the document, score the document
+                // Otherwise, compute a smoothing score, which acts like an idf
                 // for subqueries/terms
                 double tempScore = 0;
                 if (docId == scorerDocId)

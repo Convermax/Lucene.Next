@@ -110,6 +110,7 @@ internal class NormValuesWriter
         }
     }
 
+    // TODO: norms should only visit docs that had a field indexed!!
     // iterates over the values we have in ram
     private class BufferedNorms : NumericDocValues
     {

@@ -171,6 +171,8 @@ public class TestSearchAfter : LuceneTestCase
 
     public virtual void TestQueries()
     {
+        // because the first page has a null 'after', we get a normal collector.
+        // so we need to run the test a few times to ensure we will collect multiple
         // pages.
         int n = AtLeast(20);
         for (int i = 0; i < n; i++)

@@ -71,6 +71,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         for (int i = 0; i < max; i++)
         {
             Org.Apache.Lucene.Document.Document temp = storedFields.Document(i);
+            // System.out.println("doc "+i+"="+temp.getField("count").stringValue());
             // compare the index doc number to the value that it should be
             if (!temp.GetField("count").StringValue().Equals((i + startAt) + ""))
             {
@@ -96,6 +97,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         writer.Dispose();
     }
 
+    // LUCENE-325: test forceMergeDeletes, when 2 singular merges
     // are required
     public virtual void TestForceMergeDeletes()
     {
@@ -199,6 +201,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         dir.Dispose();
     }
 
+    // LUCENE-325: test forceMergeDeletes without waiting, when
     // many adjacent merges are required
     public virtual void TestForceMergeDeletes3()
     {
@@ -250,6 +253,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         dir.Dispose();
     }
 
+    // Just intercepts all merges & verifies that we are never
     // merging a segment with >= 20 (maxMergeDocs) docs
     private class MyMergeScheduler : MergeScheduler
     {
@@ -347,6 +351,7 @@ public class TestIndexWriterMerging : LuceneTestCase
                 }
 
                 writer.Commit();
+                // Force a bunch of merge threads to kick off so we
                 // stress out aborting them on close:
                 ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(2);
                 Org.Apache.Lucene.Index.IndexWriter finalWriter = writer;

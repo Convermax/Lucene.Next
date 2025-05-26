@@ -57,6 +57,8 @@ public sealed class ImpactsDISI : DocIdSetIterator
         if (minCompetitiveScore > this.minCompetitiveScore)
         {
             this.minCompetitiveScore = minCompetitiveScore;
+            // force upTo and maxScore to be recomputed so that we will skip documents
+            // if the current block of documents is not competitive - only if the min
             // competitive score actually increased
             upTo = -1;
         }
@@ -66,6 +68,7 @@ public sealed class ImpactsDISI : DocIdSetIterator
     {
         if (target <= upTo)
         {
+            // we are still in the current block, which is considered competitive
             // according to impacts, no skipping
             return target;
         }

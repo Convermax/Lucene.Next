@@ -54,6 +54,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         if (termBuffer.Length < newSize)
         {
+            // Not big enough; create a new array with slight
             // over allocation and preserve content
             char[] newCharBuffer = new char[ArrayUtil.Oversize(newSize, sizeof(char))];
             Array.Copy(termBuffer, 0, newCharBuffer, 0, termBuffer.Length);
@@ -67,6 +68,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         if (termBuffer.Length < newSize)
         {
+            // Not big enough; create a new array with slight
             // over allocation:
             termBuffer = new char[ArrayUtil.Oversize(newSize, sizeof(char))];
         }

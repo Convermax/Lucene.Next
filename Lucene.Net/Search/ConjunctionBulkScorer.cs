@@ -109,6 +109,8 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         }
 
         DocIdSetIterator[] others = otherIterators.ToArray<DocIdSetIterator[]>();
+        // In the main for loop, we want to be able to rely on the invariant that lead1.docID() >
+        // lead2.doc(). However it's possible that these two are equal on the first document in a
         // scoring window. So we treat this case separately here.
         if (lead1.DocID() == lead2.DocID())
         {
@@ -156,6 +158,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                     continue;
                 }
 
+                // We maintain the invariant that lead2.docID() < lead1.docID() so that we don't need to check
                 // if lead2 is already on the same doc as lead1 here.
                 int next2 = lead2.Advance(doc);
                 if (next2 != doc)

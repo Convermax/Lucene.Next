@@ -107,6 +107,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         Scorer scorer = GetInternal(leadCost);
         if (scoreMode == ScoreMode.TOP_SCORES && subs[Occur.SHOULD].IsEmpty() && subs[Occur.MUST].IsEmpty())
         {
+            // no scoring clauses but scores are needed so we wrap the scorer in
             // a constant score in order to allow early termination
             return scorer.TwoPhaseIterator() != null ? new ConstantScoreScorer(0F, scoreMode, scorer.TwoPhaseIterator()) : new ConstantScoreScorer(0F, scoreMode, scorer.GetEnumerator());
         }
@@ -170,11 +171,18 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             long costThreshold;
             if (minShouldMatch <= 1)
             {
+                // when all clauses are optional, use BooleanScorer aggressively
+                // TODO: is there actually a threshold under which we should rather
                 // use the regular scorer?
                 costThreshold = -1;
             }
             else
             {
+                // when a minimum number of clauses should match, BooleanScorer is
+                // going to score all windows that have at least minNrShouldMatch
+                // matches in the window. But there is no way to know if there is
+                // an intersection (all clauses might match a different doc ID and
+                // there will be no matches in the end) so we should only use
                 // BooleanScorer if matches are very dense
                 costThreshold = maxDoc / 3;
             }
@@ -192,6 +200,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
+            // TODO: there are some cases where BooleanScorer
+            // would handle conjunctions faster than
             // BooleanScorer2...
             return null;
         }
@@ -265,6 +275,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
     }
 
+    // Return a BulkScorer for the optional clauses only,
+    // or null if it is not applicable
     // pkg-private for forcing use of BooleanScorer in tests
     internal BulkScorer OptionalBulkScorer()
     {
@@ -416,6 +428,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
             if (requiredScoring.IsEmpty())
             {
+                // Scores are needed but we only have a filter clause
+                // BooleanWeight expects that calling score() is ok so we need to wrap
                 // to prevent score() from being propagated
                 return new AnonymousFilterScorer1(req);
             }
@@ -492,6 +506,12 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
                 optionalScorers.Add(scorer[leadCost]);
             }
 
+            // Technically speaking, WANDScorer should be able to handle the following 3 conditions now
+            // 1. Any ScoreMode (with scoring or not)
+            // 2. Any minCompetitiveScore ( >= 0 )
+            // 3. Any minShouldMatch ( >= 0 )
+            //
+            // However, as WANDScorer uses more complex algorithm and data structure, we would like to
             // still use DisjunctionSumScorer to handle exhaustive pure disjunctions, which may be faster
             if ((scoreMode == ScoreMode.TOP_SCORES && topLevelScoringClause) || minShouldMatch > 1)
             {

@@ -74,6 +74,9 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
     public override string[] ListAll()
     {
         IList<string> files = new List();
+        // LUCENE-3380: either or both of our dirs could be FSDirs,
+        // but if one underlying delegate is an FSDir and mkdirs() has not
+        // yet been called, because so far everything is written to the other,
         // in this case, we don't want to throw a NoSuchFileException
         System.IO.FileNotFoundException exc = null;
         try
@@ -81,6 +84,11 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
             foreach (string f in primaryDir.ListAll())
             {
                 string ext = GetExtension(f);
+                // we should respect the extension here as well to ensure that we don't list a file that is
+                // already
+                // deleted or rather in the one of the directories pending deletions if both directories
+                // point
+                // to the same filesystem path. This is quite common for instance to use NIOFS as a primary
                 // and MMap as a secondary to only mmap files like docvalues or term dictionaries.
                 if (primaryExtensions.Contains(ext))
                 {
@@ -106,12 +114,14 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
         }
         catch (System.IO.FileNotFoundException e)
         {
+            // we got NoSuchFileException from both dirs
             // rethrow the first.
             if (exc != null)
             {
                 throw exc;
             }
 
+            // we got NoSuchFileException from the secondary,
             // and the primary is empty.
             if (files.IsEmpty())
             {
@@ -119,6 +129,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
             }
         }
 
+        // we got NoSuchFileException from the primary,
         // and the secondary is empty.
         if (exc != null && files.IsEmpty())
         {
@@ -191,6 +202,12 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
 
     public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
     {
+        // this is best effort - it's ok to create a tmp file with any prefix and suffix. Yet if this
+        // file is then
+        // in-turn used to rename they must match to the same directory hence we use the full file-name
+        // to find
+        // the right directory. Here we can't make a decision but we need to ensure that all other
+        // operations
         // map to the right directory.
         string tmpFileName = GetTempFileName(prefix, suffix, 0);
         return GetDirectory(tmpFileName).CreateTempOutput(prefix, suffix, context);
@@ -217,6 +234,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
     public override void Rename(string source, string dest)
     {
         Org.Apache.Lucene.Store.Directory sourceDir = GetDirectory(source);
+        // won't happen with standard lucene index files since pending and commit will
         // always have the same extension ("")
         if (sourceDir != GetDirectory(dest))
         {

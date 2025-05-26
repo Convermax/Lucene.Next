@@ -32,11 +32,15 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     private readonly bool finite;
     // array of sorted transitions for each state, indexed by state number
     private readonly TransitionAccessor transitionAccessor;
+    // Used for visited state tracking: each short records gen when we last
     // visited the state; we use gens to avoid having to clear
     private short[] visited;
     private short curGen;
     // the reference used for seeking forwards through the term dictionary
     private readonly BytesRefBuilder seekBytesRef = new BytesRefBuilder();
+    // true if we are enumerating an infinite portion of the DFA.
+    // in this case it is faster to drive the query based on the terms dictionary.
+    // when this is true, linearUpperBound indicate the end of range
     // of terms where we should simply do sequential reads instead.
     private bool linear;
     private readonly BytesRef linearUpperBound = new BytesRef();
@@ -201,6 +205,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         {
             if (!finite && ++curGen == 0)
             {
+                // Clear the visited states every time curGen wraps (so very infrequently to not impact
                 // average perf).
                 DummyArrays.Fill(visited, (short)(-1));
             }
@@ -223,6 +228,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
                 state = nextState;
             }
 
+            // take the useful portion, and the last non-reject state, and attempt to
             // append characters that will match.
             if (NextString(state, pos))
             {
@@ -244,6 +250,8 @@ public class AutomatonTermsEnum : FilteredTermsEnum
                     return true;
                 }
 
+                /* else advance further */
+                // TODO: paranoia? if we backtrack thru an infinite DFA, the loop detection is important!
                 // for now, restart from scratch for all infinite DFAs
                 if (!finite)
                     pos = 0;
@@ -277,6 +285,8 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         if (position < seekBytesRef.Length())
         {
             c = seekBytesRef.ByteAt(position) & 0xff;
+            // if the next byte is 0xff and is not part of the useful portion,
+            // then by definition it puts us in a reject state, and therefore this
             // path is dead. there cannot be any higher transitions. backtrack.
             if (c++ == 0xff)
                 return false;
@@ -337,6 +347,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         while (position-- > 0)
         {
             int nextChar = seekBytesRef.ByteAt(position) & 0xff;
+            // if a character is 0xff it's a dead-end too,
             // because there is no higher character in binary sort order.
             if (nextChar++ != 0xff)
             {
@@ -346,6 +357,6 @@ public class AutomatonTermsEnum : FilteredTermsEnum
             }
         }
 
-        return -1;
+        return -1; /* all solutions exhausted */
     }
 }

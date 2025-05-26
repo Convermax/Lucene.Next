@@ -123,6 +123,7 @@ internal sealed class BooleanScorer : BulkScorer
         }
     }
 
+    // One bucket per doc ID in the window, non-null if scores are needed or if frequencies need to be
     // counted
     internal readonly Bucket[] buckets;
     // This is basically an inlined FixedBitSet... seems to help with bound checks
@@ -377,6 +378,7 @@ internal sealed class BooleanScorer : BulkScorer
 
         if (minShouldMatch == 1 && maxFreq == 1)
         {
+            // special case: only one scorer can match in the current window,
             // we can collect directly
             BulkScorerAndDoc bulkScorer = leads[0];
             ScoreWindowSingleScorer(bulkScorer, collector, acceptDocs, windowMin, windowMax, max);

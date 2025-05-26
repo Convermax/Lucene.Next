@@ -53,6 +53,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         }
     }
 
+    // all the similarities that we rotate through
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>

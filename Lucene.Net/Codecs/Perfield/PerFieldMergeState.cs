@@ -51,6 +51,7 @@ internal sealed class PerFieldMergeState
     {
         private readonly HashSet<string> filteredNames;
         private readonly IList<FieldInfo> filtered;
+        // Copy of the private fields from FieldInfos
         // Renamed so as to be less confusing about which fields we're referring to
         private readonly bool filteredHasVectors;
         private readonly bool filteredHasPostings;

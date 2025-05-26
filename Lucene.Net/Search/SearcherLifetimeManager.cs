@@ -36,6 +36,7 @@ public class SearcherLifetimeManager : IDisposable
             this.searcher = searcher;
             version = ((Org.Apache.Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
             searcher.GetIndexReader().IncRef();
+            // Use nanoTime not currentTimeMillis since it [in
             // theory] reduces risk from clock shift
             recordTimeSec = System.NanoTime() / NANOS_PER_SEC;
         }
@@ -56,6 +57,8 @@ public class SearcherLifetimeManager : IDisposable
     }
 
     private volatile bool closed;
+    // TODO: we could get by w/ just a "set"; need to have
+    // Tracker hash by its version and have compareTo(Long)
     // compare to its version
     private readonly ConcurrentDictionary<long, SearcherTracker> searchers = new ConcurrentDictionary();
     private void EnsureOpen()
@@ -79,6 +82,8 @@ public class SearcherLifetimeManager : IDisposable
     public virtual long Record(IndexSearcher searcher)
     {
         EnsureOpen();
+        // TODO: we don't have to use IR.getVersion to track;
+        // could be risky (if it's buggy); we could get better
         // bug isolation if we assign our own private ID:
         long version = ((Org.Apache.Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
         SearcherTracker tracker = searchers[version];
@@ -88,6 +93,7 @@ public class SearcherLifetimeManager : IDisposable
             tracker = new SearcherTracker(searcher);
             if (searchers.PutIfAbsent(version, tracker) != null)
             {
+                // Another thread beat us -- must decRef to undo
                 // incRef done by SearcherTracker ctor:
                 tracker.Dispose();
             }
@@ -179,6 +185,9 @@ public class SearcherLifetimeManager : IDisposable
     {
         lock (this)
         {
+            // Cannot just pass searchers.values() to ArrayList ctor
+            // (not thread-safe since the values can change while
+            // ArrayList is init'ing itself); must instead iterate
             // ourselves:
             IList<SearcherTracker> trackers = new List();
             foreach (SearcherTracker tracker in searchers.Values())
@@ -201,9 +210,13 @@ public class SearcherLifetimeManager : IDisposable
                     ageSec = now - lastRecordTimeSec;
                 }
 
+                // First tracker is always age 0.0 sec, since it's
+                // still "live"; second tracker's age (= seconds since
+                // it was "live") is now minus first tracker's
                 // recordTime, etc:
                 if (pruner.DoPrune(ageSec, tracker.searcher))
                 {
+                    // System.out.println("PRUNE version=" + tracker.version + " age=" + ageSec + " ms=" +
                     // System.currentTimeMillis());
                     searchers.Remove(tracker.version);
                     tracker.Dispose();
@@ -227,6 +240,7 @@ public class SearcherLifetimeManager : IDisposable
         {
             closed = true;
             IList<SearcherTracker> toClose = new List(searchers.Values());
+            // Remove up front in case exc below, so we don't
             // over-decRef on double-close:
             foreach (SearcherTracker tracker in toClose)
             {

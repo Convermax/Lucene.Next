@@ -85,6 +85,10 @@ public class TestShardSearching : ShardSearchingTestBase
                 }
                 catch (SearcherExpiredException see)
                 {
+                    // Expected, sometimes; in a "real" app we would
+                    // either forward this error to the user ("too
+                    // much time has passed; please re-run your
+                    // search") or sneakily just switch to newest
                     // searcher w/o telling them...
                     if (VERBOSE)
                     {
@@ -111,6 +115,9 @@ public class TestShardSearching : ShardSearchingTestBase
             PreviousSearchState searchState = null;
             try
             {
+                // Mock: now make a single reader (MultiReader) from all node
+                // searchers.  In a real shard env you can't do this... we
+                // do it to confirm results from the shard searcher
                 // are correct:
                 int docCount = 0;
                 try
@@ -160,6 +167,7 @@ public class TestShardSearching : ShardSearchingTestBase
                 {
                     if (terms == null && docCount > minDocsToMakeTerms)
                     {
+                        // TODO: try to "focus" on high freq terms sometimes too
                         // TODO: maybe also periodically reset the terms...?
                         Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetEnumerator();
                         terms = new List();
@@ -220,6 +228,9 @@ public class TestShardSearching : ShardSearchingTestBase
                             }
                             else if (what == 1)
                             {
+                                // TODO: this sort doesn't merge
+                                // correctly... it's tricky because you
+                                // could have > 2.1B docs across all shards:
                                 // sort = new Sort(SortField.FIELD_DOC);
                                 sort = null;
                             }
@@ -248,6 +259,10 @@ public class TestShardSearching : ShardSearchingTestBase
                     }
                     catch (SearcherExpiredException see)
                     {
+                        // Expected; in a "real" app we would
+                        // either forward this error to the user ("too
+                        // much time has passed; please re-run your
+                        // search") or sneakily just switch to newest
                         // searcher w/o telling them...
                         if (VERBOSE)
                         {
@@ -255,6 +270,9 @@ public class TestShardSearching : ShardSearchingTestBase
                             see.PrintStackTrace(System.@out);
                         }
 
+                        // We can't do this in general: on a very slow
+                        // computer it's possible the local searcher
+                        // expires before we can finish our search:
                         // assert prevSearchState != null;
                         if (prevSearchState != null)
                         {

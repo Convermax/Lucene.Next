@@ -42,6 +42,7 @@ public sealed class SameThreadExecutorService : AbstractExecutorService
 
     public bool IsTerminated()
     {
+        // Simplified: we don't check for any threads hanging in execute (we could
         // introduce an atomic counter, but there seems to be no point).
         return shutdown == true;
     }

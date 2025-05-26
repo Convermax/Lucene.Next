@@ -70,6 +70,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
             public override void Collect(int doc)
             {
                 float score = scorer.Score();
+                // This collector relies on the fact that scorers produce positive values:
                 // NOTE: false for NaN
                 if (!(score >= 0))
                     Debug.Fail("score>=0");
@@ -84,10 +85,13 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 {
                     if (this.pclass.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                     {
-                        this.pclass.pclass.// competitive score now
+                        this.pclass.pclass.// we just reached totalHitsThreshold, we can start setting the min
+                        // competitive score now
                         UpdateMinCompetitiveScore(scorer);
                     }
 
+                    // Since docs are returned in-order (i.e., increasing doc Id), a document
+                    // with equal score to pqTop.score cannot compete since HitQueue favors
                     // documents with lower doc Ids. Therefore reject those docs too.
                     return;
                 }
@@ -152,6 +156,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
             public override void Collect(int doc)
             {
                 float score = scorer.Score();
+                // This collector relies on the fact that scorers produce positive values:
                 // NOTE: false for NaN
                 if (!(score >= 0))
                     Debug.Fail("score>=0");
@@ -167,7 +172,8 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                     // hit was collected on a previous page
                     if (this.pclass.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                     {
-                        this.pclass.pclass.// competitive score now
+                        this.pclass.pclass.// we just reached totalHitsThreshold, we can start setting the min
+                        // competitive score now
                         UpdateMinCompetitiveScore(scorer);
                     }
 
@@ -178,10 +184,13 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 {
                     if (this.pclass.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                     {
-                        this.pclass.pclass.// competitive score now
+                        this.pclass.pclass.// we just reached totalHitsThreshold, we can start setting the min
+                        // competitive score now
                         UpdateMinCompetitiveScore(scorer);
                     }
 
+                    // Since docs are returned in-order (i.e., increasing doc Id), a document
+                    // with equal score to pqTop.score cannot compete since HitQueue favors
                     // documents with lower doc Ids. Therefore reject those docs too.
                     return;
                 }
@@ -215,6 +224,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
     {
         if (!(hitsThresholdChecker != null))
             Debug.Fail("hitsThresholdChecker!=null");
+        // HitQueue implements getSentinelObject to return a ScoreDoc, so we know
         // that at this point top() is already initialized.
         pqTop = pq.Top();
         this.hitsThresholdChecker = hitsThresholdChecker;
@@ -243,6 +253,8 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
         DocAndScore maxMinScore = minScoreAcc.Get();
         if (maxMinScore != null)
         {
+            // since we tie-break on doc id and collect in doc id order we can require
+            // the next float if the global minimum score is set on a document id that is
             // smaller than the ids in the current leaf
             float score = docBase >= maxMinScore.DocId() ? Math.NextUp(maxMinScore.Score()) : maxMinScore.Score();
             if (score > minCompetitiveScore)
@@ -260,6 +272,8 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
     {
         if (hitsThresholdChecker.IsThresholdReached() && pqTop != null && pqTop.score != Float.NEGATIVE_INFINITY)
         {
+            // -Infinity is the score of sentinels
+            // since we tie-break on doc id and collect in doc id order, we can require
             // the next float
             float localMinScore = Math.NextUp(pqTop.score);
             if (localMinScore > minCompetitiveScore)
@@ -269,6 +283,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 minCompetitiveScore = localMinScore;
                 if (minScoreAcc != null)
                 {
+                    // we don't use the next float but we register the document id so that other leaves or
                     // leaf partitions can require it if they are after the current maximum
                     minScoreAcc.Accumulate(pqTop.doc, pqTop.score);
                 }

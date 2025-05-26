@@ -61,6 +61,7 @@ public class MultiCollectorManager : CollectorManager<Collector, object[]>
             IList<Collector> reducableCollector = new List(size);
             foreach (Collector collector in reducableCollectors)
             {
+                // MultiCollector will not actually wrap the collector if only one is provided, so we
                 // check the instance type here:
                 if (collector is MultiCollector)
                 {

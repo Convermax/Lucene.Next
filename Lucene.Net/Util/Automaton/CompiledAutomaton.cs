@@ -228,6 +228,8 @@ public class CompiledAutomaton : Accountable
         Org.Apache.Lucene.Util.Automaton.Automaton binary;
         if (isBinary)
         {
+            // Caller already built binary automaton themselves, e.g. PrefixQuery
+            // does this since it can be provided with a binary (not necessarily
             // UTF8!) term:
             binary = automaton;
         }
@@ -237,6 +239,7 @@ public class CompiledAutomaton : Accountable
             binary = new UTF32ToUTF8().Convert(automaton);
         }
 
+        // compute a common suffix for infinite DFAs, this is an optimization for "leading wildcard"
         // so don't burn cycles on it if the DFA is finite, or largeish
         if (this.finite || automaton.GetNumStates() + automaton.GetNumTransitions() > 1000)
         {
@@ -268,6 +271,8 @@ public class CompiledAutomaton : Accountable
             binary = Operations.Determinize(binary, int.MaxValue);
             runAutomaton = new ByteRunAutomaton(binary, true);
             this.automaton = runAutomaton.automaton;
+            // TODO: this is a bit fragile because if the automaton is not minimized there could be more
+            // than 1 sink state but auto-prefix will fail
             // to run for those:
             sinkState = FindSinkState(this.automaton);
             nfaRunAutomaton = null;
@@ -277,6 +282,10 @@ public class CompiledAutomaton : Accountable
     private Transition transition = new Transition();
     private BytesRef AddTail(int state, BytesRefBuilder term, int idx, int leadLabel)
     {
+        // System.out.println("addTail state=" + state + " term=" + term.utf8ToString() + " idx=" + idx
+        // + " leadLabel=" + (char) leadLabel);
+        // System.out.println(automaton.toDot());
+        // Find biggest transition that's < label
         // TODO: use binary search here
         int maxIndex = -1;
         int numTransitions = automaton.InitTransition(state, transition);
@@ -330,9 +339,13 @@ public class CompiledAutomaton : Accountable
             }
             else
             {
+                // We are pushing "top" -- so get last label of
+                // last transition:
                 // System.out.println("get state=" + state + " numTrans=" + numTransitions);
                 automaton.GetTransition(state, numTransitions - 1, transition);
                 term.Grow(1 + idx);
+                // if (DEBUG) System.out.println("  push maxLabel=" + (char) lastTransition.max + " idx=" +
+                // idx);
                 // System.out.println("  add trans dest=" + scratch.dest + " label=" + (char) scratch.max);
                 term.SetByteAt(idx, (byte)(transition.max));
                 state = transition.dest;
@@ -341,6 +354,9 @@ public class CompiledAutomaton : Accountable
         }
     }
 
+    // TODO: should this take startTerm too?  This way
+    // Terms.intersect could forward to this method if type !=
+    // NORMAL:
     /// <summary>
     /// Return a {@link TermsEnum} intersecting the provided {@link Terms} with the terms accepted by
     /// this automaton.
@@ -425,6 +441,7 @@ public class CompiledAutomaton : Accountable
                     output.Grow(1 + idx);
                     output.SetByteAt(idx, (byte)(label));
                     output.SetLength(input.length);
+                    // if (DEBUG) System.out.println("  input is accepted; return term=" +
                     // output.utf8ToString());
                     return output.Get();
                 }
@@ -436,6 +453,7 @@ public class CompiledAutomaton : Accountable
 
             if (nextState == -1)
             {
+                // Pop back to a state that has a transition
                 // <= our label:
                 while (true)
                 {
@@ -470,12 +488,14 @@ public class CompiledAutomaton : Accountable
                             {
                                 state = stack.RemoveLast();
                                 idx--;
+                                // if (DEBUG) System.out.println("  pop ord=" + (idx+1) + " label=" + (char) label +
                                 // " first trans.min=" + (char) transitions[0].min);
                                 label = input.bytes[input.offset + idx] & 0xff;
                             }
                         }
                         else
                         {
+                            // if (DEBUG) System.out.println("  stop pop ord=" + idx + " first trans.min=" +
                             // (char) transitions[0].min);
                             break;
                         }

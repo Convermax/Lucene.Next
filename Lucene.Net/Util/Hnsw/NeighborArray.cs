@@ -118,6 +118,9 @@ public class NeighborArray
         int count = 0;
         while (sortedNodeSize != size)
         {
+            // TODO: Instead of do an array copy on every insertion, I think we can do better here:
+            //       Remember the insertion point of each unsorted node and insert them altogether
+            //       We can save several array copy by doing that
             // sortedNodeSize is increased inside
             uncheckedIndexes[count] = InsertSortedInternal(scorer);
             for (int i = 0; i < count; i++)
@@ -311,6 +314,7 @@ public class NeighborArray
         }
         else
         {
+            // else we just need to make sure candidate does not violate diversity with the (newly
             // inserted) unchecked nodes
             if (!(candidateIndex > uncheckedIndexes[uncheckedCursor]))
                 Debug.Fail("candidateIndex>uncheckedIndexes[uncheckedCursor]");

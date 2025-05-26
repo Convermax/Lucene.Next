@@ -69,9 +69,14 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = @in.FindForcedMerges(segmentInfos, maxSegmentCount, oldSegments, mergeContext);
         if (spec != null)
         {
+            // remove all segments that are in merge specification from oldSegments,
+            // the resulting set contains all segments that are left over
             // and will be merged to one additional segment:
             foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge om in spec.merges)
             {
+                // om.segments.forEach(::remove) is used here instead of oldSegments.keySet().removeAll()
+                // for performance reasons; when om.segments.size() == oldSegments.size()
+                // the AbstractSet#removeAll() implementation will iterate the set elements
                 // calling list.contains() for each of them, resulting in O(n^2) performance
                 om.segments.ForEach(oldSegments.Remove());
             }

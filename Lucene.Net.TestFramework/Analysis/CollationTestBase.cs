@@ -47,6 +47,10 @@ public abstract class CollationTestBase : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
         Query query = new TermQuery(new Term("body", "body"));
+        // Unicode order would include U+0633 in [ U+062F - U+0698 ], but Farsi
+        // orders the U+0698 character before the U+0633 character, so the single
+        // index Term below should NOT be returned by a TermRangeFilter with a Farsi
+        // Collator (or an Arabic one for the case when Farsi searcher not
         // supported).
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         bq.Add(query, Occur.MUST);
@@ -67,6 +71,9 @@ public abstract class CollationTestBase : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(analyzer));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        // Unicode order would include U+0633 in [ U+062F - U+0698 ], but Farsi
+        // orders the U+0698 character before the U+0633 character, so the single
+        // index Term below should NOT be returned by a TermRangeQuery with a Farsi
         // Collator (or an Arabic one for the case when Farsi is not supported).
         doc.Add(new TextField("content", "ساب", Field.Store.YES));
         writer.AddDocument(doc);
@@ -94,6 +101,10 @@ public abstract class CollationTestBase : LuceneTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(farsiIndex);
         IndexSearcher search = NewSearcher(reader);
+        // Unicode order would include U+0633 in [ U+062F - U+0698 ], but Farsi
+        // orders the U+0698 character before the U+0633 character, so the single
+        // index Term below should NOT be returned by a TermRangeQuery
+        // with a Farsi Collator (or an Arabic one for the case when Farsi is
         // not supported).
         Query csrq = new TermRangeQuery("content", firstBeg, firstEnd, true, true);
         ScoreDoc[] result = search.Search(csrq, 1000).scoreDocs;

@@ -103,6 +103,9 @@ public class TestIndexWriterConfig : LuceneTestCase
             if (m.GetName().StartsWith("set") && !Modifier.IsStatic(m.GetModifiers()))
             {
                 allSetters.Add(m.GetName());
+                // setters overridden from LiveIndexWriterConfig are returned twice, once with
+                // IndexWriterConfig return type and second with LiveIndexWriterConfig. The ones
+                // from LiveIndexWriterConfig are marked 'synthetic', so just collect them and
                 // assert in the end that we also received them from IWC.
                 if (m.IsSynthetic())
                 {
@@ -137,6 +140,8 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestOverrideGetters()
     {
+        // Test that IndexWriterConfig overrides all getters, so that javadocs
+        // contain all methods for the users. Also, ensures that IndexWriterConfig
         // doesn't declare getters that are not declared on LiveIWC.
         HashSet<string> liveGetters = new HashSet();
         foreach (Method m in typeof(LiveIndexWriterConfig).GetDeclaredMethods())
@@ -181,6 +186,7 @@ public class TestIndexWriterConfig : LuceneTestCase
             }
             else if ("indexingChain".Equals(f.GetName()))
             {
+                // indexingChain is a package-private setting and thus is not output by
                 // toString.
                 continue;
             }
@@ -213,6 +219,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         {
             conf.SetMergeScheduler(null);
         }));
+        // Test Similarity:
         // we shouldnt assert what the default is, just that it's not null.
         AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
         conf.SetSimilarity(new MySimilarity());

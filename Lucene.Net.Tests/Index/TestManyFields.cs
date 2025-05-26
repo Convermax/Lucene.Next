@@ -70,6 +70,7 @@ public class TestManyFields : LuceneTestCase
         int n = AtLeast(1);
         for (int i = 0; i < n; i++)
         {
+            // First, docs where every term is unique (heavy on
             // Posting instances)
             for (int j = 0; j < 100; j++)
             {
@@ -82,6 +83,7 @@ public class TestManyFields : LuceneTestCase
                 writer.AddDocument(doc);
             }
 
+            // Next, many single term docs where only one term
             // occurs (heavy on byte blocks)
             for (int j = 0; j < 100; j++)
             {
@@ -90,6 +92,8 @@ public class TestManyFields : LuceneTestCase
                 writer.AddDocument(doc);
             }
 
+            // Next, many single term docs where only one term
+            // occurs but the terms are very long (heavy on
             // char[] arrays)
             for (int j = 0; j < 100; j++)
             {
@@ -154,6 +158,8 @@ public class TestManyFields : LuceneTestCase
             AssertTrue("flushed after too few docs: first segment flushed at docCount=" + firstDocCount + ", but current segment flushed after docCount=" + docCount + "; iter=" + iter, ((float)(docCount)) / firstDocCount > 0.9);
             if (upto > 5000)
             {
+                // Start re-using field names after a while
+                // ... important because otherwise we can OOME due
                 // to too many FieldInfo instances.
                 upto = 0;
             }

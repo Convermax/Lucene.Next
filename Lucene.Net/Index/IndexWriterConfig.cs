@@ -67,6 +67,12 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Default value is 16 MB (which means flush when buffered docs consume approximately 16 MB RAM).
     /// </summary>
     public static readonly double DEFAULT_RAM_BUFFER_SIZE_MB = 16;
+    /// <summary>
+    /// Default setting (true) for {@link #setReaderPooling}.
+    /// </summary>
+     // We changed this default to true with concurrent deletes/updates (LUCENE-7868),
+    // because we will otherwise need to open and close segment readers more frequently.
+    // False is still supported, but will have worse performance since readers will
     // be forced to aggressively move all state to disk.
     public static readonly bool DEFAULT_READER_POOLING = true;
     /// <summary>
@@ -87,6 +93,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// MergePolicy} that implements {@link MergePolicy#findFullFlushMerges}).
     /// </summary>
     public static readonly long DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS = 500;
+    // indicates whether this config instance is already attached to a writer.
     // not final so that it can be cloned properly.
     private SetOnce<Org.Apache.Lucene.Index.IndexWriter> writer = new SetOnce();
     /// <summary>

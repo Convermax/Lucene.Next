@@ -78,6 +78,7 @@ public class TestLongHeap : LuceneTestCase
         LongHeap pq = new LongHeap(1);
         pq.Push(2);
         pq.Push(0);
+        // expectThrows(ArrayIndexOutOfBoundsException.class, () -> pq.push(0));
         // the heap has been extended to a new max size
         AssertEquals(2, pq.Count);
         AssertEquals(0, pq.Top());
@@ -125,6 +126,7 @@ public class TestLongHeap : LuceneTestCase
             long newLeast = pq.Top();
             if ((lastLeast != null) && (newLeast != newEntry) && (newLeast != lastLeast))
             {
+                // If there has been a change of least entry and it wasn't our new
                 // addition we expect the scores to increase
                 AssertTrue(newLeast <= newEntry);
                 AssertTrue(newLeast >= lastLeast);

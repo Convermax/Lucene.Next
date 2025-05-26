@@ -44,6 +44,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         iwOut.AddIndexes(SlowCodecReaderWrapper.Wrap(new ParallelLeafReader()));
         iwOut.ForceMerge(1);
         ParallelCompositeReader cpr = new ParallelCompositeReader(DirectoryReader.Open(rd1), DirectoryReader.Open(rd2));
+        // When unpatched, Lucene crashes here with a NoSuchElementException (caused by
         // ParallelTermEnum)
         IList<CodecReader> leaves = new List();
         foreach (LeafReaderContext leaf in cpr.Leaves())
@@ -116,6 +117,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(rd1);
         Org.Apache.Lucene.Index.DirectoryReader reader2 = DirectoryReader.Open(rd2);
         ParallelLeafReader pr = new ParallelLeafReader(false, GetOnlyLeafReader(reader1), GetOnlyLeafReader(reader2));
+        // When unpatched, Lucene crashes here with an ArrayIndexOutOfBoundsException (caused by
         // TermVectorsWriter)
         iwOut.AddIndexes(SlowCodecReaderWrapper.Wrap(pr));
         pr.Dispose();

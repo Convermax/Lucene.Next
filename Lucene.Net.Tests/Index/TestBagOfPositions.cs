@@ -80,7 +80,7 @@ public class TestBagOfPositions : LuceneTestCase
         {
             // we dont actually need positions
             fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-            fieldType.SetStoreTermVectors(true);
+            fieldType.SetStoreTermVectors(true); // but enforce term vectors when we do this so we check SOMETHING
         }
         else if (options == 1)
         {
@@ -117,7 +117,9 @@ public class TestBagOfPositions : LuceneTestCase
         while ((term = termsEnum.Next()) != null)
         {
             int value = int.Parse(term.Utf8ToString());
-            AssertEquals(value, termsEnum.TotalTermFreq());
+            AssertEquals(value, termsEnum.TotalTermFreq()); // don't really need to check more than this, as CheckIndex
+        // will verify that totalTermFreq == total number of positions seen
+        // from a postingsEnum.
         }
 
         ir.Dispose();

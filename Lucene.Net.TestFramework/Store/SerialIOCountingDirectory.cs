@@ -151,7 +151,8 @@ public class SerialIOCountingDirectory : FilterDirectory
             }
             else if (this.pclass.pendingFetch.Get() == false)
             {
-                this.pclass.// single increment as these I/O requests can be performed in parallel.
+                this.pclass.// If multiple prefetch calls are performed without a readXXX() call in-between, count a
+                // single increment as these I/O requests can be performed in parallel.
                 counter.Increment();
                 pendingPages.Clear();
                 this.pclass.pendingFetch.Set(true);

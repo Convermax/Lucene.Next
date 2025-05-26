@@ -573,6 +573,7 @@ public sealed class FieldInfo
         {
             Dictionary<string, string> newMap = new Dictionary(attributes);
             string oldValue = newMap.Put(key, value);
+            // This needs to be thread-safe as multiple threads may be updating (different) attributes
             // concurrently due to concurrent merging.
             attributes = Collections.UnmodifiableMap(newMap);
             return oldValue;

@@ -60,8 +60,10 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
         foreach (ScoreTerm st in scoreTerms)
         {
             Term term = new Term(query.field, st.bytes.ToBytesRef());
+            // We allow negative term scores (fuzzy query does this, for example) while collecting the
+            // terms,
             // but truncate such boosts to 0.0f when building the query:
-            AddClause(b, term, st.termState.DocFreq(), Math.Max(0F, st.boost), st.termState);
+            AddClause(b, term, st.termState.DocFreq(), Math.Max(0F, st.boost), st.termState); // add to query
         }
 
         return Build(b);
@@ -111,9 +113,12 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
         public override bool Collect(BytesRef bytes)
         {
             float boost = boostAtt.GetBoost();
+            // make sure within a single seg we always collect
             // terms in order
             if (!(CompareToLastTerm(bytes)))
                 Debug.Fail("CompareToLastTerm(bytes)");
+            // System.out.println("TTR.collect term=" + bytes.utf8ToString() + " boost=" + boost + "
+            // ord=" + readerContext.ord);
             // ignore uncompetitive hits
             if (stQueue.Count == maxSize)
             {

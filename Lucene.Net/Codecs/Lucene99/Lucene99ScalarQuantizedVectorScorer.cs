@@ -166,6 +166,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
 
         public override float Score(int vectorOrdinal)
         {
+            // get compressed vector, in Lucene99, vector values are stored and have a single value for
             // offset correction
             values.GetSlice().Seek((long)(vectorOrdinal) * (values.GetVectorByteLength() + sizeof(float)));
             values.GetSlice().ReadBytes(compressedVector, 0, compressedVector.Length);

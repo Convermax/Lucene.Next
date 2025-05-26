@@ -145,6 +145,7 @@ public class TokenStreamToAutomaton
                     }
                     else
                     {
+                        // This means there's a hole (eg, StopFilter
                         // does this):
                         posData.leaving = builder.CreateState();
                         AddHoles(builder, positions, pos);
@@ -156,6 +157,7 @@ public class TokenStreamToAutomaton
                     builder.AddTransition(posData.arriving, posData.leaving, POS_SEP);
                     if (posInc > 1)
                     {
+                        // A token spanned over a hole; add holes
                         // "under" it:
                         AddHoles(builder, positions, pos);
                     }

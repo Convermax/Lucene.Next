@@ -54,7 +54,7 @@ public class HnswGraphBuilder : HnswBuilder
     private readonly HnswGraphSearcher graphSearcher;
     // for upper levels of graph search
     private readonly GraphBuilderKnnCollector entryCandidates;
-    private readonly GraphBuilderKnnCollector beamCandidates;
+    private readonly GraphBuilderKnnCollector beamCandidates; // for levels of graph where we add the node
     protected readonly OnHeapHnswGraph hnsw;
     protected readonly HnswLock hnswLock;
     private InfoStream infoStream = InfoStream.GetDefault();
@@ -234,11 +234,13 @@ public class HnswGraphBuilder : HnswBuilder
         do
         {
             curMaxLevel = hnsw.NumLevels() - 1;
+            // NOTE: the entry node and max level may not be paired, but because we get the level first
             // we ensure that the entry node we get later will always exist on the curMaxLevel
             int[] eps = new int[]
             {
                 hnsw.EntryNode()
             };
+            // we first do the search from top to bottom
             // for levels > nodeLevel search with topk = 1
             GraphBuilderKnnCollector candidates = entryCandidates;
             for (int level = curMaxLevel; level > nodeLevel; level--)
@@ -310,6 +312,10 @@ public class HnswGraphBuilder : HnswBuilder
             Debug.Fail("neighbors.Count==0");
         int maxConnOnLevel = level == 0 ? M * 2 : M;
         bool[] mask = SelectAndLinkDiverse(neighbors, candidates, maxConnOnLevel);
+        // Link the selected nodes to the new node, and the new node to the selected nodes (again
+        // applying diversity heuristic)
+        // NOTE: here we're using candidates and mask but not the neighbour array because once we have
+        // added incoming link there will be possibilities of this node being discovered and neighbour
         // array being modified. So using local candidates and mask is a safer option.
         for (int i = 0; i < candidates.Count(); i++)
         {
@@ -345,6 +351,7 @@ public class HnswGraphBuilder : HnswBuilder
         // Select the best maxConnOnLevel neighbors of the new node, applying the diversity heuristic
         for (int i = candidates.Count()() - 1; neighbors.Count()() < maxConnOnLevel && i >= 0; i--)
         {
+            // compare each neighbor (in distance order) against the closer neighbors selected so far,
             // only adding it if it is closer to the target than to any of the other selected neighbors
             int cNode = candidates.Nodes()[i];
             float cScore = candidates.Scores()[i];
@@ -353,6 +360,7 @@ public class HnswGraphBuilder : HnswBuilder
             if (DiversityCheck(cNode, cScore, neighbors))
             {
                 mask[i] = true;
+                // here we don't need to lock, because there's no incoming link so no others is able to
                 // discover this node such that no others will modify this neighbor array as well
                 neighbors.AddInOrder(cNode, cScore);
             }
@@ -365,6 +373,7 @@ public class HnswGraphBuilder : HnswBuilder
     {
         scratch.Clear();
         int candidateCount = candidates.Count();
+        // extract all the Neighbors from the queue into an array; these will now be
         // sorted from worst to best
         for (int i = 0; i < candidateCount; i++)
         {
@@ -461,6 +470,7 @@ public class HnswGraphBuilder : HnswBuilder
                 return false;
             }
 
+            // try for more connections? We only do one since otherwise they may become full
             // while linking
             GraphBuilderKnnCollector beam = new GraphBuilderKnnCollector(2);
             int[] eps = new int[1];
@@ -481,6 +491,7 @@ public class HnswGraphBuilder : HnswBuilder
                     beam.Clear();
                     eps[0] = c0.Start();
                     RandomVectorScorer scorer = scorerSupplier.Scorer(c.Start());
+                    // find the closest node in the largest component to the lowest-numbered node in this
                     // component that has room to make a connection
                     graphSearcher.SearchLevel(beam, scorer, level, eps, hnsw, notFullyConnected);
                     bool linked = false;
@@ -495,6 +506,7 @@ public class HnswGraphBuilder : HnswBuilder
                         float score = beam.MinimumScore();
                         if (!(notFullyConnected[c0node]))
                             Debug.Fail("notFullyConnected[c0node]");
+                        // link the nodes
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
                         Link(level, c0node, c.Start(), score, notFullyConnected);
                         linked = true;
@@ -520,11 +532,14 @@ public class HnswGraphBuilder : HnswBuilder
         return result;
     }
 
+    // Try to link two nodes bidirectionally; the forward connection will always be made.
     // Update notFullyConnected.
     private void Link(int level, int n0, int n1, float score, FixedBitSet notFullyConnected)
     {
         NeighborArray nbr0 = hnsw.GetNeighbors(level, n0);
         NeighborArray nbr1 = hnsw.GetNeighbors(level, n1);
+        // must subtract 1 here since the nodes array is one larger than the configured
+        // max neighbors (M / 2M).
         // We should have taken care of this check by searching for not-full nodes
         int maxConn = nbr0.Nodes().Length - 1;
         if (!(notFullyConnected[n0]))

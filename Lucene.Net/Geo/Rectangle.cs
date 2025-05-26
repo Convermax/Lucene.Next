@@ -54,7 +54,7 @@ public class Rectangle : LatLonGeometry
         this.minLat = minLat;
         this.maxLat = maxLat;
         if (!(maxLat >= minLat))
-            Debug.Fail("maxLat>=minLat");
+            Debug.Fail("maxLat>=minLat"); // NOTE: cannot assert maxLon >= minLon since this rect could cross the dateline
     }
 
     protected override Component2D ToComponent2D()
@@ -155,6 +155,19 @@ public class Rectangle : LatLonGeometry
     /// <returns>A latitude</returns>
     public static double AxisLat(double centerLat, double radiusMeters)
     {
+        // A spherical triangle with:
+        // r is the radius of the circle in radians
+        // l1 is the latitude of the circle center
+        // l2 is the latitude of the point at which the circle intersect's its bbox longitudes
+        // We know r is tangent to the bbox meridians at l2, therefore it is a right angle.
+        // So from the law of cosines, with the angle of l1 being 90, we have:
+        // cos(l1) = cos(r) * cos(l2) + sin(r) * sin(l2) * cos(90)
+        // The second part cancels out because cos(90) == 0, so we have:
+        // cos(l1) = cos(r) * cos(l2)
+        // Solving for l2, we get:
+        // l2 = acos( cos(l1) / cos(r) )
+        // We ensure r is in the range (0, PI/2) and l1 in the range (0, PI/2]. This means we
+        // cannot divide by 0, and we will always get a positive value in the range [0, 1) as
         // the argument to arc cosine, resulting in a range (0, PI/2].
         double PIO2 = Math.PI / 2;
         double l1 = Math.ToRadians(centerLat);
@@ -165,6 +178,7 @@ public class Rectangle : LatLonGeometry
             return centerLat >= 0 ? MAX_LAT_INCL : MIN_LAT_INCL;
         }
 
+        // adjust l1 as distance from closest pole, to form a right triangle with bbox meridians
         // and ensure it is in the range (0, PI/2]
         l1 = centerLat >= 0 ? PIO2 - l1 : l1 + PIO2;
         double l2 = Math.Acos(Math.Cos(l1) / Math.Cos(r));

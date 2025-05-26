@@ -86,6 +86,7 @@ public sealed class DocValuesRangeIterator : TwoPhaseIterator
                 if (target > upTo)
                 {
                     skipper.Advance(target);
+                    // If target doesn't have a value and is between two blocks, it is possible that advance()
                     // moved to a block that doesn't contain `target`.
                     target = Math.Max(target, skipper.MinDocID(0));
                     if (target == NO_MORE_DOCS)
@@ -95,6 +96,7 @@ public sealed class DocValuesRangeIterator : TwoPhaseIterator
 
                     upTo = skipper.MaxDocID(0);
                     match = Match(0);
+                    // If we have a YES or NO decision, see if we still have the same decision on a higher
                     // level (= on a wider range of doc IDs)
                     int nextLevel = 1;
                     while (match != Match.MAYBE && nextLevel < skipper.NumLevels() && match == Match(nextLevel))
@@ -120,6 +122,7 @@ public sealed class DocValuesRangeIterator : TwoPhaseIterator
                             return doc = target;
                         }
 
+                        // Otherwise we are breaking the invariant that `doc` must always be <= upTo, so let
                         // the loop run one more iteration to advance the skipper.
                         break;
                     case NO:

@@ -262,6 +262,7 @@ public sealed class GraphTokenStreamFiniteStrings
             tokens[id] = @in.CloneAttributes();
             builder.AddTransition(pos, endPos, id);
             pos += gap;
+            // we always produce linear token graphs from getFiniteStrings(), so we need to adjust
             // posLength and posIncrement accordingly
             tokens[id].AddAttribute(typeof(PositionLengthAttribute)).SetPositionLength(1);
             if (currentIncr == 0)

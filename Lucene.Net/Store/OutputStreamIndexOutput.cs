@@ -77,6 +77,11 @@ public class OutputStreamIndexOutput : Org.Apache.Lucene.Store.IndexOutput
     {
         using (System.IO.Stream o = os)
         {
+            // We want to make sure that os.flush() was running before close:
+            // BufferedOutputStream may ignore IOExceptions while flushing on close().
+            // We keep this also in Java 8, although it claims to be fixed there,
+            // because there are more bugs around this! See:
+            // # https://bugs.openjdk.java.net/browse/JDK-7015589
             // # https://bugs.openjdk.java.net/browse/JDK-8054565
             if (!flushedOnClose)
             {
@@ -138,6 +143,7 @@ public class OutputStreamIndexOutput : Org.Apache.Lucene.Store.IndexOutput
 
         public void Write(int b)
         {
+            // override single byte write to avoid synchronization overhead now that JEP374 removed biased
             // locking
             byte[] buffer = buf;
             int count = this.count;

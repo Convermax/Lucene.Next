@@ -102,6 +102,7 @@ public class RegExp
         REGEXP_DEPRECATED_COMPLEMENT
     }
 
+    // -----  Syntax flags ( <= 0xff )  ------
     /// <summary>
     /// Syntax flag, enables intersection (<code>&amp;</code>).
     /// </summary>
@@ -130,10 +131,12 @@ public class RegExp
     /// Syntax flag, enables no optional regexp syntax.
     /// </summary>
     public static readonly int NONE = 0x0000;
+    // -----  Matching flags ( > 0xff <= 0xffff )  ------
     /// <summary>
     /// Allows case insensitive matching of ASCII characters.
     /// </summary>
     public static readonly int ASCII_CASE_INSENSITIVE = 0x0100;
+    // -----  Deprecated flags ( > 0xffff )  ------
     /// <summary>
     /// Allows regexp parsing of the complement (<code>~</code>).
     /// 
@@ -142,6 +145,7 @@ public class RegExp
     /// </summary>
     /// <remarks>@deprecatedThis method will be removed in Lucene 11</remarks>
     public static readonly int DEPRECATED_COMPLEMENT = 0x10000;
+    // Immutable parsed state
     /// <summary>
     /// The type of expression
     /// </summary>
@@ -337,11 +341,13 @@ public class RegExp
                 a = Operations.Repeat(a, min, max);
                 break;
             case REGEXP_COMPLEMENT:
+                // we don't support arbitrary complement, just "negated character class"
                 // this is just a list of characters (e.g. "a") or ranges (e.g. "b-d")
                 a = exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Complement(a, int.MaxValue);
                 break;
             case REGEXP_DEPRECATED_COMPLEMENT:
+                // to ease transitions for users only, support arbitrary complement
                 // but bounded by DEFAULT_DETERMINIZE_WORK_LIMIT: must not be configurable.
                 a = exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Complement(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
@@ -804,6 +810,7 @@ public class RegExp
     /// Creates node that will compute complement of arbitrary expression.
     /// </summary>
     /// <remarks>@deprecatedWill be removed in Lucene 11</remarks>
+    [Obsolete("Obsolete")]
     internal static RegExp MakeDeprecatedComplement(int flags, RegExp exp)
     {
         return NewContainerNode(flags, Kind.REGEXP_DEPRECATED_COMPLEMENT, exp, null);
@@ -1064,6 +1071,9 @@ public class RegExp
                 return MakeChar(flags, Next());
             }
 
+            // From https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html#bs
+            // "It is an error to use a backslash prior to any alphabetic character that does not denote
+            // an escaped
             // construct;"
             if (Peek("abcefghijklmnopqrtuvxyz") || Peek("ABCEFGHIJKLMNOPQRTUVXYZ"))
             {

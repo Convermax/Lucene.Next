@@ -200,6 +200,10 @@ public abstract class LuceneTestCase : DummyAssert
     {
     }
 
+    // -----------------------------------------------------------------
+    // Truly immutable fields and constants, initialized once and valid
+    // for all suites ever since.
+    // -----------------------------------------------------------------
     /// <summary>
     /// True if and only if tests are run in verbose mode. If this flag is false tests are not expected
     /// to print any messages. Enforced with {@link TestRuleLimitSysouts}.
@@ -318,6 +322,12 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
+    // -----------------------------------------------------------------
+    // Fields initialized in class or instance rules.
+    // -----------------------------------------------------------------
+    // -----------------------------------------------------------------
+    // Class level (suite) rules.
+    // -----------------------------------------------------------------
     /// <summary>
     /// Stores the currently class under test.
     /// </summary>
@@ -404,6 +414,9 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
+    // -----------------------------------------------------------------
+    // Test level rules.
+    // -----------------------------------------------------------------
     /// <summary>
     /// Enforces {@link #setUp()} and {@link #tearDown()} calls are chained.
     /// </summary>
@@ -438,6 +451,9 @@ public abstract class LuceneTestCase : DummyAssert
         liveIWCFlushMode = flushMode;
     }
 
+    // -----------------------------------------------------------------
+    // Suite and test case setup/ cleanup.
+    // -----------------------------------------------------------------
     /// <summary>
     /// For subclasses to override. Overrides must call {@code super.setUp()}.
     /// </summary>
@@ -475,6 +491,9 @@ public abstract class LuceneTestCase : DummyAssert
     }
 
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
+    // -----------------------------------------------------------------
+    // Test facilities and facades for subclasses.
+    // -----------------------------------------------------------------
     /// <summary>
     /// Access to the current {@link RandomizedContext}'s Random instance. It is safe to use this
     /// method from multiple threads, etc., but it should be called while within a runner's scope (so
@@ -537,6 +556,21 @@ public abstract class LuceneTestCase : DummyAssert
         return threadAndTestNameRule.testMethodName;
     }
 
+    /// <summary>
+    /// Some tests expect the directory to contain a single segment, and want to do tests on that
+    /// segment's reader. This is an utility method to help them.
+    /// </summary>
+     /*
+     public static SegmentReader getOnlySegmentReader(DirectoryReader reader) {
+     List<LeafReaderContext> subReaders = reader.leaves();
+     if (subReaders.size() != 1) {
+     throw new IllegalArgumentException(reader + " has " + subReaders.size() + " segments instead of exactly one");
+     }
+     final LeafReader r = subReaders.get(0).reader();
+     assertTrue("expected a SegmentReader but got " + r, r instanceof SegmentReader);
+     return (SegmentReader) r;
+     }
+     */
     /// <summary>
     /// Some tests expect the directory to contain a single segment, and want to do tests on that
     /// segment's reader. This is an utility method to help them.
@@ -713,6 +747,11 @@ public abstract class LuceneTestCase : DummyAssert
         c.SetSimilarity(classEnvRule.similarity);
         if (VERBOSE)
         {
+            // Even though TestRuleSetupAndRestoreClassEnv calls
+            // InfoStream.setDefault, we do it again here so that
+            // the PrintStreamInfoStream.messageID increments so
+            // that when there are separate instances of
+            // IndexWriter created we see "IW 0", "IW 1", "IW 2",
             // ... instead of just always "IW 0":
             c.SetInfoStream(new TestRuleSetupAndRestoreClassEnv.ThreadNameFixingPrintStreamInfoStream(System.@out));
         }
@@ -747,8 +786,11 @@ public abstract class LuceneTestCase : DummyAssert
         }
         else
         {
+            // Always use consistent settings, else CMS's dynamic (SSD or not)
             // defaults can change, hurting reproducibility:
             ConcurrentMergeScheduler cms = RandomBoolean() ? new TestConcurrentMergeScheduler() : new ConcurrentMergeScheduler();
+            // Only 1 thread can run at once (should maybe help reproducibility),
+            // with up to 3 pending merges before segment-producing threads are
             // stalled:
             cms.SetMaxMergesAndThreads(3, 1);
             c.SetMergeScheduler(cms);
@@ -979,6 +1021,8 @@ public abstract class LuceneTestCase : DummyAssert
         string previous = c.ToString();
         if (Rarely(r))
         {
+            // change flush parameters:
+            // this is complicated because the api requires you "invoke setters in a magical order!"
             // LUCENE-5661: workaround for race conditions in the API
             lock (c)
             {
@@ -1345,6 +1389,7 @@ public abstract class LuceneTestCase : DummyAssert
 
     private static BaseDirectoryWrapper WrapDirectory(Random random, Org.Apache.Lucene.Store.Directory directory, bool bare, bool filesystem)
     {
+        // IOContext randomization might make NRTCachingDirectory make bad decisions, so avoid
         // using it if the user requested a filesystem directory.
         if (Rarely(random) && !bare && filesystem == false)
         {
@@ -1401,11 +1446,16 @@ public abstract class LuceneTestCase : DummyAssert
         return NewField(Random(), name, value, type);
     }
 
+    // TODO: if we can pull out the "make term vector options
+    // consistent across all instances of the same field name"
+    // write-once schema sort of helper class then we can
+    // remove the sync here.  We can also fold the random
     // "enable norms" (now commented out, below) into that:
     public static Org.Apache.Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
     {
         lock (typeof(LuceneTestCase))
         {
+            // Defeat any consumers that illegally rely on intern'd
             // strings (we removed this from Lucene a while back):
             name = new string (name);
             FieldType prevType = fieldToType[name];
@@ -1552,6 +1602,7 @@ public abstract class LuceneTestCase : DummyAssert
                 return NewFSDirectoryImpl(clazz.AsSubclass(typeof(FSDirectory)), dir, lf);
             }
 
+            // See if it has a Path/LockFactory ctor even though it's not an
             // FSDir subclass:
             try
             {
@@ -1563,6 +1614,7 @@ public abstract class LuceneTestCase : DummyAssert
             {
             }
 
+            // the remaining dirs are no longer filesystem based, so we must check that the
             // passedLockFactory is not file based:
             if (!(lf is FSLockFactory))
             {
@@ -1627,6 +1679,8 @@ public abstract class LuceneTestCase : DummyAssert
 
                     break;
                 case 2:
+                    // Häckidy-Hick-Hack: a standard Reader will cause FC insanity, so we use
+                    // QueryUtils' reader with a fake cache key, so insanity checker cannot walk
                     // along our reader:
                     if (VERBOSE)
                     {
@@ -1742,11 +1796,13 @@ public abstract class LuceneTestCase : DummyAssert
         int size = random.NextInt(512) * randomNumDocs;
         if (oldContext.FlushInfo() != null)
         {
+            // Always return at least the estimatedSegmentSize of
             // the incoming IOContext:
             return new Org.Apache.Lucene.Store.IOContext(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo().EstimatedSegmentSize(), size)));
         }
         else if (oldContext.MergeInfo() != null)
         {
+            // Always return at least the estimatedMergeBytes of
             // the incoming IOContext:
             return new Org.Apache.Lucene.Store.IOContext(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo().EstimatedMergeBytes(), size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
         }
@@ -1784,6 +1840,7 @@ public abstract class LuceneTestCase : DummyAssert
 
     public static void OverrideDefaultQueryCache()
     {
+        // we need to reset the query cache in an @BeforeClass so that tests that
         // instantiate an IndexSearcher in an @BeforeClass method use a fresh new cache
         IndexSearcher.SetDefaultQueryCache(new LRUQueryCache(10000, 1 << 25, ((context) => true), Float.POSITIVE_INFINITY));
         IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
@@ -1797,6 +1854,7 @@ public abstract class LuceneTestCase : DummyAssert
 
     public static void SetupCPUCoreCount()
     {
+        // Randomize core count so CMS varies its dynamic defaults, and this also "fixes" core
         // count from the master seed so it will always be the same on reproduce:
         int numCores = TestUtil.NextInt(Random(), 1, 4);
         System.SetProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY, Convert.ToString(numCores));
@@ -1812,6 +1870,7 @@ public abstract class LuceneTestCase : DummyAssert
     {
         int threads = TestUtil.NextInt(Random(), 1, 2);
         executor = new ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue(), new NamedThreadFactory("LuceneTestCase"));
+        // uncomment to intensify LUCENE-3840
         // executor.prestartAllCoreThreads();
         if (VERBOSE)
         {
@@ -1907,9 +1966,12 @@ public abstract class LuceneTestCase : DummyAssert
                 }
             }
 
+            // TODO: this whole check is a coverage hack, we should move it to tests for various
+            // filterreaders.
             // ultimately whatever you do will be checkIndex'd at the end anyway.
             if (random.NextInt(500) == 0 && r is LeafReader)
             {
+                // TODO: not useful to check DirectoryReader (redundant with checkindex)
                 // but maybe sometimes run this on the other crazy readers maybeWrapReader creates?
                 try
                 {
@@ -2494,6 +2556,10 @@ public abstract class LuceneTestCase : DummyAssert
         {
             Org.Apache.Lucene.Document.Document leftDoc = leftStoredFields.Document(i);
             Org.Apache.Lucene.Document.Document rightDoc = rightStoredFields.Document(i);
+            // TODO: I think this is bogus because we don't document what the order should be
+            // from these iterators, etc. I think the codec/IndexReader should be free to order this stuff
+            // in whatever way it wants (e.g. maybe it packs related fields together or something)
+            // To fix this, we sort the fields in both documents by name, but
             // we still assume that all instances with same name are in order:
             IComparer<IndexableField> comp = Comparator.Comparing(IndexableField.Name());
             IList<IndexableField> leftFields = new List(leftDoc.GetFields());
@@ -2520,7 +2586,7 @@ public abstract class LuceneTestCase : DummyAssert
         AssertEquals(info, leftField.Name(), rightField.Name());
         AssertEquals(info, leftField.BinaryValue(), rightField.BinaryValue());
         AssertEquals(info, leftField.StringValue(), rightField.StringValue());
-        AssertEquals(info, leftField.NumericValue(), rightField.NumericValue());
+        AssertEquals(info, leftField.NumericValue(), rightField.NumericValue()); // TODO: should we check the FT at all?
     }
 
     /// <summary>
@@ -2536,6 +2602,7 @@ public abstract class LuceneTestCase : DummyAssert
         {
             Fields leftFields = leftVectors[i];
             Fields rightFields = rightVectors[i];
+            // Fields could be null if there are no postings,
             // but then it must be null for both
             if (leftFields == null || rightFields == null)
             {
@@ -2787,6 +2854,7 @@ public abstract class LuceneTestCase : DummyAssert
         AssertEquals(info, left, right);
     }
 
+    // naive silly memory heavy uninversion!!  maps docID -> packed values (a Set because a given doc
     // can be multi-valued)
     private Dictionary<int, HashSet<BytesRef>> Uninvert(string fieldName, IndexReader reader)
     {
@@ -2860,7 +2928,7 @@ public abstract class LuceneTestCase : DummyAssert
                 // same index dimension count?
                 AssertEquals(info, fieldInfo2.GetPointIndexDimensionCount(), fieldInfo1.GetPointIndexDimensionCount());
                 // same bytes per dimension?
-                AssertEquals(info, fieldInfo2.GetPointNumBytes(), fieldInfo1.GetPointNumBytes());
+                AssertEquals(info, fieldInfo2.GetPointNumBytes(), fieldInfo1.GetPointNumBytes()); // we don't need to uninvert and compare here ... we did that in the first loop above
             }
         }
     }
@@ -3199,6 +3267,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// execution. If enabled, it needs the following {@link SecurityPermission}: {@code
     /// "createAccessControlContext"}
     /// </summary>
+    [SuppressForbidden(reason: "security manager")]
     public static T RunWithRestrictedPermissions<T>(PrivilegedExceptionAction<T> action, params Permission[] permissions)
     {
         AssumeTrue("runWithRestrictedPermissions requires a SecurityManager enabled", System.GetSecurityManager() != null);
@@ -3234,6 +3303,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// Compares two strings with a collator, also looking to see if the strings are impacted by jdk
     /// bugs. may not avoid all jdk bugs in tests. see https://bugs.openjdk.java.net/browse/JDK-8071862
     /// </summary>
+    [SuppressForbidden(reason: "dodges JDK-8071862")]
     public static int Collate(Collator collator, string s1, string s2)
     {
         int v1 = collator.Compare(s1, s2);
@@ -3250,6 +3320,8 @@ public abstract class LuceneTestCase : DummyAssert
     {
         if (LuceneTestCase.TEST_NIGHTLY)
         {
+            // newIWConfig makes smallish max seg size, which
+            // results in tons and tons of segments for this test
             // when run nightly:
             MergePolicy mp = conf.GetMergePolicy();
             if (mp is TieredMergePolicy)
@@ -3265,6 +3337,8 @@ public abstract class LuceneTestCase : DummyAssert
                 ((LogMergePolicy)(mp)).SetMaxMergeDocs(100000);
             }
 
+            // when running nightly, merging can still have crazy parameters,
+            // and might use many per-field codecs. turn on CFS for IW flushes
             // and ensure CFS ratio is reasonable to keep it contained.
             conf.SetUseCompoundFile(true);
             mp.SetNoCFSRatio(Math.Max(0.25, mp.GetNoCFSRatio()));

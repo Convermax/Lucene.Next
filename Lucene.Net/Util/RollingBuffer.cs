@@ -35,6 +35,7 @@ public abstract class RollingBuffer<T>
     private int nextWrite;
     // Next position to write:
     private int nextPos;
+    // How many valid Position are held in the
     // array:
     private int count;
     public RollingBuffer()
@@ -88,6 +89,7 @@ public abstract class RollingBuffer<T>
     /// </summary>
     public virtual T Get(int pos)
     {
+        // System.out.println("RA.get pos=" + pos + " nextPos=" + nextPos + " nextWrite=" + nextWrite +
         // " count=" + count);
         while (pos >= nextPos)
         {
@@ -120,6 +122,7 @@ public abstract class RollingBuffer<T>
         if (!(InBounds(pos)))
             Debug.Fail("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
         int index = GetIndex(pos);
+        // System.out.println("  pos=" + pos + " nextPos=" + nextPos + " -> index=" + index);
         // assert buffer[index].pos == pos;
         return buffer[index];
     }
@@ -169,7 +172,7 @@ public abstract class RollingBuffer<T>
         count -= toFree;
     }
 
-    public Org.Apache.Lucene.Tests.Analysis.TrivialLookaheadFilter.TestPosition this[int pos]
+    public Org.Apache.Lucene.Analysis.TokenStreamToAutomaton.Position this[int pos]
     {
         get
         {

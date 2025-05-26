@@ -95,6 +95,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         }
 
         r.Dispose();
+        // System.out.println("numDocs=" + r.numDocs() + " openDelFileCount=" +
         // dir.openDeleteFileCount());
         HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
         if (openDeletedFiles.Count > 0)
@@ -117,6 +118,8 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
     protected override void DoAfterWriter(ExecutorService es)
     {
+        // Force writer to do reader pooling, always, so that
+        // all merged segments, even for merges before
         // doSearching is called, are warmed:
         DirectoryReader.Open(writer).Dispose();
     }

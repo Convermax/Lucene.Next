@@ -126,6 +126,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
                     continue;
                 }
 
+                // Values are sorted, so the first value that is >= lowerValue is our best
                 // candidate
                 return value <= this.pclass.upperValue;
             }

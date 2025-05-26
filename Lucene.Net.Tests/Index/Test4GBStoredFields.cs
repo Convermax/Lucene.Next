@@ -43,6 +43,9 @@ public class Test4GBStoredFields : LuceneTestCase
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         iwc.SetMergePolicy(NewLogMergePolicy(false, 10));
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        // TODO: we disable "Compressing" since it likes to pick very extreme values which will be too
+        // slow for this test.
+        // maybe we should factor out crazy cases to ExtremeCompressing? then annotations can handle
         // this stuff...
         if (Random().NextBoolean())
         {

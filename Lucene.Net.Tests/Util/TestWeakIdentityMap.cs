@@ -23,9 +23,11 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public class TestWeakIdentityMap : LuceneTestCase
 {
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestSimpleHashMap()
     {
         WeakIdentityMap<string, string> map = WeakIdentityMap.NewHashMap(Random().NextBoolean());
+        // we keep strong references to the keys,
         // so WeakIdentityMap will not forget about them:
         string key1 = new string ("foo");
         string key2 = new string ("foo");
@@ -149,6 +151,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         AssertTrue(map.IsEmpty());
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestConcurrentHashMap()
     {
         // don't make threadCount and keyCount random, otherwise easily OOMs or fails otherwise:
@@ -156,6 +159,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         int keyCount = 1024;
         ExecutorService exec = Executors.NewFixedThreadPool(threadCount, new NamedThreadFactory("testConcurrentHashMap"));
         WeakIdentityMap<object, int> map = WeakIdentityMap.NewConcurrentHashMap(Random().NextBoolean());
+        // we keep strong references to the keys,
         // so WeakIdentityMap will not forget about them:
         AtomicReferenceArray<object> keys = new AtomicReferenceArray(keyCount);
         for (int j = 0; j < keyCount; j++)
@@ -257,6 +261,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "requires to run finalization")]
     private static void RunFinalization()
     {
         System.RunFinalization();

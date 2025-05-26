@@ -47,6 +47,8 @@ public sealed class UTF32ToUTF8
         }
     }
 
+    // Represents one of the N utf8 bytes that (in sequence)
+    // define a code point.  value is the byte value; bits is
     // how many bits are "used" by utf8 at that byte
     private class UTF8Byte
     {
@@ -54,6 +56,7 @@ public sealed class UTF32ToUTF8
         internal byte bits;
     }
 
+    // Holds a single code point, as a sequence of 1-4 utf8 bytes:
     // TODO: maybe move to UnicodeUtil?
     private class UTF8Sequence
     {
@@ -256,7 +259,7 @@ public sealed class UTF32ToUTF8
         if (upto == startUTF8.len - 1)
         {
             // Done recursing
-            utf8.AddTransition(start, end, startUTF8.ByteAt(upto), startUTF8.ByteAt(upto) | MASKS[startUTF8.NumBits(upto)]);
+            utf8.AddTransition(start, end, startUTF8.ByteAt(upto), startUTF8.ByteAt(upto) | MASKS[startUTF8.NumBits(upto)]); // type=start
         }
         else
         {
@@ -281,22 +284,26 @@ public sealed class UTF32ToUTF8
         else
         {
             int startCode;
+            // GH-ISSUE#12472: UTF-8 special case for the different start byte of the different
             // length=2,3,4
             if (endUTF8.len == 2)
             {
                 // the upto==1 case will be handled by the first if above
                 if (!(upto == 0))
                     Debug.Fail("upto==0");
+                // the first length=2 UTF8 Unicode character is C2 80,
                 // so we must special case 0xC2 as the 1st byte.
                 startCode = 0xC2;
             }
             else if (endUTF8.len == 3 && upto == 1 && endUTF8.ByteAt(0) == 0xE0)
             {
+                // the first length=3 UTF8 Unicode character is E0 A0 80,
                 // so we must special case 0xA0 as the 2nd byte when E0 was the first byte of endUTF8.
                 startCode = 0xA0;
             }
             else if (endUTF8.len == 4 && upto == 1 && endUTF8.ByteAt(0) == 0xF0)
             {
+                // the first length=4 UTF8 Unicode character is F0 90 80 80,
                 // so we must special case 0x90 as the 2nd byte when F0 was the first byte of endUTF8.
                 startCode = 0x90;
             }

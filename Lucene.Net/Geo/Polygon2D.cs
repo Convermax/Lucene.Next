@@ -248,6 +248,7 @@ internal sealed class Polygon2D : Component2D
             return WithinRelation.DISJOINT;
         }
 
+        // if any of the points is inside the polygon, the polygon cannot be within this indexed
         // shape because points belong to the original indexed shape.
         if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY))
         {
@@ -255,6 +256,8 @@ internal sealed class Polygon2D : Component2D
         }
 
         WithinRelation relation = WithinRelation.DISJOINT;
+        // if any of the edges intersects an the edge belongs to the shape then it cannot be within.
+        // if it only intersects edges that do not belong to the shape, then it is a candidate
         // we skip edges at the dateline to support shapes crossing it
         if (tree.CrossesLine(minX, maxX, minY, maxY, aX, aY, bX, bY, true))
         {
@@ -292,6 +295,7 @@ internal sealed class Polygon2D : Component2D
             }
         }
 
+        // if any of the edges crosses and edge that does not belong to the shape
         // then it is a candidate for within
         if (relation == WithinRelation.CANDIDATE)
         {

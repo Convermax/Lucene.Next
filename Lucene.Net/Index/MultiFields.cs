@@ -51,6 +51,7 @@ public sealed class MultiFields : Fields
         Terms result = terms[field];
         if (result != null)
             return result;
+        // Lazy init: first time this field is requested, we
         // create & add to terms:
         IList<Terms> subs2 = new List();
         IList<ReaderSlice> slices2 = new List();

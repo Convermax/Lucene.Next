@@ -193,6 +193,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
         return current.GetPayload();
     }
 
+    // TODO: implement bulk read more efficiently than super
     /// <summary>
     /// Holds a {@link PostingsEnum} along with the corresponding {@link ReaderSlice}.
     /// </summary>

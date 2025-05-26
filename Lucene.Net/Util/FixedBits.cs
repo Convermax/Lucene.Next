@@ -36,6 +36,7 @@ internal sealed class FixedBits : Bits
             Debug.Fail("index=" + index + ", numBits=" + length);
         // div 64
         int i = index >> 6;
+        // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
         long bitmask = 1 << index;
         return (bits[i] & bitmask) != 0;

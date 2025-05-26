@@ -58,7 +58,11 @@ public sealed class GeoUtils
     /// max latitude value in radians
     /// </summary>
     public static readonly double MAX_LAT_RADIANS = Math.ToRadians(MAX_LAT_INCL);
-    // see http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
+    // WGS84 earth-ellipsoid parameters
+    /// <summary>
+    /// mean earth axis in meters
+    /// </summary>
+     // see http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
     public static readonly double EARTH_MEAN_RADIUS_METERS = 6371008.7714;
     // No instance:
     private GeoUtils()
@@ -87,9 +91,24 @@ public sealed class GeoUtils
         }
     }
 
+    // some sloppyish stuff, do we really need this to be done in a sloppy way?
     // unless it is performance sensitive, we should try to remove.
     private static readonly double PIO2 = Math.PI / 2;
-    // TODO: deprecate/remove this? at least its no longer public.
+    /// <summary>
+    /// Returns the trigonometric sine of an angle converted as a cos operation.
+    /// 
+    /// <p>Note that this is not quite right... e.g. sin(0) != 0
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
+    /// </ul>
+    /// </summary>
+    /// <param name = "a">an angle, in radians.</param>
+    /// <returns>the sine of the argument.</returns>
+    /// <remarks>@seeMath#sin(double)</remarks>
+     // TODO: deprecate/remove this? at least its no longer public.
     public static double SloppySin(double a)
     {
         return Cos(a - PIO2);
@@ -129,6 +148,7 @@ public sealed class GeoUtils
             }
         }
 
+        // not found: this is because a user can supply an arbitrary radius, one that we will never
         // calculate exactly via our haversin method.
         double ceil = BitConverter.Int64BitsToDouble(lo);
         if (!(HaversinMeters(ceil) > radius))
@@ -183,6 +203,13 @@ public sealed class GeoUtils
         return maxLon - lon < 90 && lon - minLon < 90;
     }
 
+    /// <summary>
+    /// Returns a positive value if points a, b, and c are arranged in counter-clockwise order,
+    /// negative value if clockwise, zero if collinear.
+    /// </summary>
+     // see the "Orient2D" method described here:
+    // http://www.cs.berkeley.edu/~jrs/meshpapers/robnotes.pdf
+    // https://www.cs.cmu.edu/~quake/robust.html
     // Note that this one does not yet have the floating point tricks to be exact!
     public static int Orient(double ax, double ay, double bx, double by, double cx, double cy)
     {

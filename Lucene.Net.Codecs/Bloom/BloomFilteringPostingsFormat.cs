@@ -65,6 +65,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     {
     }
 
+    // Used only by core Lucene at read-time via Service Provider instantiation -
     // do not use at Write-time in application code.
     public BloomFilteringPostingsFormat() : this(null, new DefaultBloomFilterFactory())
     {
@@ -99,6 +100,8 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             {
                 bloomIn = state.directory.OpenChecksumInput(bloomFileName);
                 CodecUtil.CheckIndexHeader(bloomIn, BLOOM_CODEC_NAME, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                // // Load the hash function used in the BloomFilter
+                // hashFunction = HashFunction.forName(bloomIn.readString());
                 // Load the delegate postings format
                 PostingsFormat delegatePostingsFormat = PostingsFormat.ForName(bloomIn.ReadString());
                 this.delegateFieldsProducer = delegatePostingsFormat.FieldsProducer(state);
@@ -267,6 +270,10 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
             public override IOBooleanSupplier PrepareSeekExact(BytesRef text)
             {
+                // The magical fail-fast speed up that is the entire point of all of
+                // this code - save a disk seek if there is a match on an in-memory
+                // structure
+                // that may occasionally give a false positive but guaranteed no false
                 // negatives
                 if (filter.Contains(text) == ContainsResult.NO)
                 {
@@ -361,6 +368,11 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
         public override void Write(Fields fields, NormsProducer norms)
         {
+            // Delegate must write first: it may have opened files
+            // on creating the class
+            // (e.g. Lucene41PostingsConsumer), and write() will
+            // close them; alternatively, if we delayed pulling
+            // the fields consumer until here, we could do it
             // afterwards:
             delegateFieldsConsumer.Write(fields, norms);
             foreach (string field in fields)

@@ -119,8 +119,10 @@ internal class ReqExclScorer : Scorer
             matchCost += reqTwoPhaseIterator.MatchCost();
         }
 
+        // match cost of the prohibited clause: we need to advance the approximation
         // and match the two-phased iterator
         float exclMatchCost = ADVANCE_COST + (exclTwoPhaseIterator == null ? 0 : exclTwoPhaseIterator.MatchCost());
+        // upper value for the ratio of documents that reqApproximation matches that
         // exclApproximation also matches
         float ratio;
         if (reqApproximation.Cost() <= 0)

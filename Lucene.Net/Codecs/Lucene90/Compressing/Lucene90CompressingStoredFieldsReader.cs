@@ -48,6 +48,8 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     private readonly long numDirtyChunks;
     // cumulative number of docs in incomplete chunks
     private readonly long numDirtyDocs;
+    // Cache of recently prefetched block IDs. This helps reduce chances of prefetching the same block
+    // multiple times, which is otherwise likely due to index sorting or recursive graph bisection
     // clustering similar documents together. NOTE: this cache must be small since it's fully scanned.
     private readonly long[] prefetchedBlockIDCache;
     private int prefetchedBlockIDCacheIndex;
@@ -102,6 +104,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             DummyArrays.Fill(prefetchedBlockIDCache, -1);
             this.merging = false;
             this.state = new BlockState();
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(fieldsStream);
             long maxPointer = -1;
@@ -391,6 +396,10 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             {
                 if (success == false)
                 {
+                    // if the read failed, set chunkDocs to 0 so that it does not
+                    // contain any docs anymore and is not reused. This should help
+                    // get consistent exceptions when trying to get several
+                    // documents which are in the same corrupted block since it will
                     // force the header to be decoded again
                     chunkDocs = 0;
                 }
@@ -419,6 +428,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             {
                 // Number of stored fields per document
                 StoredFieldsInts.ReadInts(this.pclass.fieldsStream, chunkDocs, numStoredFields, 0);
+                // The stream encodes the length of each document and we decode
                 // it into a list of monotonically increasing offsets
                 StoredFieldsInts.ReadInts(this.pclass.fieldsStream, chunkDocs, offsets, 1);
                 for (int i = 0; i < chunkDocs; ++i)

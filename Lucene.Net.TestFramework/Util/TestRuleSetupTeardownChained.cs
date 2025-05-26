@@ -42,6 +42,7 @@ internal class TestRuleSetupTeardownChained : TestRule
             this.pclass.setupCalled = false;
             this.pclass.teardownCalled = false;
             @base.Evaluate();
+            // I assume we don't want to check teardown chaining if something happens in the
             // test because this would obscure the original exception?
             if (!this.pclass.setupCalled)
             {

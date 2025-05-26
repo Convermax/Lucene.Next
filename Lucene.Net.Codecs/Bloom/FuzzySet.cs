@@ -39,6 +39,12 @@ public class FuzzySet : Accountable
     private FixedBitSet filter;
     private int bloomSize;
     private readonly int hashCount;
+    // The sizes of BitSet used are all numbers that, when expressed in binary form,
+    // are all ones. This is to enable fast downsizing from one bitset to another
+    // by simply ANDing each set index in one bitset with the size of the target bitset
+    // - this provides a fast modulo of the number. Values previously accumulated in
+    // a large bitset and then mapped to a smaller set can be looked up using a single
+    // AND operation of the query term's hash rather than needing to perform a 2-step
     // translation of the query term that mirrors the stored content's reprojections.
     internal static readonly int[] usableBitSetSizes;
     static FuzzySet()
@@ -77,6 +83,8 @@ public class FuzzySet : Accountable
     /// <returns>The size of the set nearest to the required size</returns>
     public static int GetNearestSetSize(int maxNumberOfValuesExpected, float desiredSaturation)
     {
+        // Iterate around the various scales of bitset from smallest to largest looking for the first
+        // that
         // satisfies value volumes at the chosen saturation level
         for (int i = 0; i < usableBitSetSizes.Length; i++)
         {
@@ -166,6 +174,7 @@ public class FuzzySet : Accountable
         @out.WriteInt(bits.Length);
         for (int i = 0; i < bits.Length; i++)
         {
+            // Can't used VLong encoding because cant cope with negative numbers
             // output by FixedBitSet
             @out.WriteLong(bits[i]);
         }
@@ -224,6 +233,7 @@ public class FuzzySet : Accountable
         int numBitsSet = filter.Cardinality();
         FixedBitSet rightSizedBitSet = filter;
         int rightSizedBitSetSize = bloomSize;
+        // Hopefully find a smaller size bitset into which we can project accumulated values while
         // maintaining desired saturation level
         for (int i = 0; i < usableBitSetSizes.Length; i++)
         {
@@ -248,6 +258,7 @@ public class FuzzySet : Accountable
                 bitIndex = filter.NextSetBit(bitIndex);
                 if (bitIndex != DocIdSetIterator.NO_MORE_DOCS)
                 {
+                    // Project the larger number into a smaller one effectively
                     // modulo-ing by using the target bitset size as a mask
                     int downSizedBitIndex = bitIndex & rightSizedBitSetSize;
                     rightSizedBitSet.Set(downSizedBitIndex);
@@ -269,6 +280,7 @@ public class FuzzySet : Accountable
         return GetEstimatedNumberUniqueValuesAllowingForCollisions(bloomSize, filter.Cardinality());
     }
 
+    // Given a set size and a the number of set bits, produces an estimate of the number of unique
     // values recorded
     public static int GetEstimatedNumberUniqueValuesAllowingForCollisions(int setSize, int numRecordedBits)
     {

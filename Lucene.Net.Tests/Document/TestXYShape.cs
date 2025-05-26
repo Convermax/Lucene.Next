@@ -82,6 +82,7 @@ public class TestXYShape : LuceneTestCase
         XYLine l = new XYLine(x, y);
         AddLineToDoc(FIELDNAME, document, l);
         writer.AddDocument(document);
+        ////// search /////
         // search an intersecting bbox
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -270,6 +271,10 @@ public class TestXYShape : LuceneTestCase
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
+        // Contains is only true if the query geometry is inside a geometry and does not intersect with
+        // any other geometry
+        // belonging to the same document. In this case the query geometry contains the indexed polygon
+        // but the point is
         // inside the query as well, hence the result is 0.
         XYPolygon polygonQuery = new XYPolygon(new float[] { 4, 6, 6, 4, 4 }, new float[] { 4, 4, 6, 6, 4 });
         Query query = XYShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, polygonQuery);

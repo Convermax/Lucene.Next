@@ -188,6 +188,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     {
         if (mergeState.needsIndexSort)
         {
+            // This custom merging does not support sorted index.
             // Fall back to the default merge, which is inefficient for this postings format.
             base.Merge(mergeState, normsProducer);
             return;
@@ -198,15 +199,18 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         for (int segmentIndex = 0; segmentIndex < fieldsProducers.Length; segmentIndex++)
         {
             FieldsProducer fieldsProducer = fieldsProducers[segmentIndex];
+            // Iterate the FieldInfo provided by mergeState.fieldInfos because they may be
             // filtered by PerFieldMergeState.
             foreach (FieldInfo fieldInfo in mergeState.fieldInfos[segmentIndex])
             {
+                // Iterate all fields only the get the *first* Terms instanceof STUniformSplitTerms.
                 // See the break below.
                 Terms terms = fieldsProducer.Terms(fieldInfo.name);
                 if (terms != null)
                 {
                     if (!(terms is STUniformSplitTerms))
                     {
+                        // Terms is not directly an instance of STUniformSplitTerms, it is wrapped/filtered.
                         // Fall back to the default merge, which is inefficient for this postings format.
                         base.Merge(mergeState, normsProducer);
                         return;
@@ -214,6 +218,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
                     STUniformSplitTerms sharedTerms = (STUniformSplitTerms)(terms);
                     segmentTermsList.Add(new SegmentTerms(segmentIndex, sharedTerms.CreateMergingBlockReader(), mergeState.docMaps[segmentIndex]));
+                    // We have the STUniformSplitTerms for the segment. Break the field
                     // loop to iterate the next segment.
                     break;
                 }
@@ -293,6 +298,8 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         groupedFieldTerms.Clear();
         foreach (KeyValuePair<string, IList<SegmentPostings>> fieldPostingsEntry in fieldPostingsMap.EntrySet())
         {
+            // The field defined in fieldPostingsMap comes from the FieldInfos of the SegmentReadState.
+            // The fieldTermsMap contains entries for fields coming from the SegmentMergeSate.
             // So it is possible that the field is not present in fieldTermsMap because it is removed.
             MergingFieldTerms fieldTerms = fieldTermsMap[fieldPostingsEntry.GetKey()];
             if (fieldTerms != null)

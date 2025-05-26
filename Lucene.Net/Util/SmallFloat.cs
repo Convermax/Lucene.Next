@@ -42,13 +42,14 @@ public class SmallFloat
     /// <returns>the 8 bit float representation</returns>
     public static byte FloatToByte(float f, int numMantissaBits, int zeroExp)
     {
+        // Adjustment from a float zero exponent to our zero exponent,
         // shifted over to our exponent position.
         int fzero = (63 - zeroExp) << numMantissaBits;
         int bits = Float.FloatToRawIntBits(f);
         int smallfloat = bits >> (24 - numMantissaBits);
         if (smallfloat <= fzero)
         {
-            return (bits <= 0) ? (byte)(0) : (byte)(1);
+            return (bits <= 0) ? (byte)(0) : (byte)(1); // underflow is mapped to smallest non-zero number.
         }
         else if (smallfloat >= fzero + 0x100)
         {
@@ -66,6 +67,7 @@ public class SmallFloat
     /// </summary>
     public static float ByteToFloat(byte b, int numMantissaBits, int zeroExp)
     {
+        // on Java1.5 & 1.6 JVMs, prebuilding a decoding array and doing a lookup
         // is only a little bit faster (anywhere from 0% to 7%)
         if (b == 0)
             return 0F;
@@ -74,6 +76,11 @@ public class SmallFloat
         return Float.IntBitsToFloat(bits);
     }
 
+    //
+    // Some specializations of the generic functions follow.
+    // The generic functions are just as fast with current (1.5)
+    // -server JVMs, but still slower with client JVMs.
+    //
     /// <summary>
     /// floatToByte(b, mantissaBits=3, zeroExponent=15) <br>
     /// smallest non-zero value = 5.820766E-10 <br>
@@ -102,6 +109,7 @@ public class SmallFloat
     /// </summary>
     public static float Byte315ToFloat(byte b)
     {
+        // on Java1.5 & 1.6 JVMs, prebuilding a decoding array and doing a lookup
         // is only a little bit faster (anywhere from 0% to 7%)
         if (b == 0)
             return 0F;

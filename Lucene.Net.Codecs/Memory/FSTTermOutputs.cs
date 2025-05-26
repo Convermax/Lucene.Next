@@ -64,6 +64,8 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
             return ramBytesUsed;
         }
 
+        // NOTE: actually, FST nodes are seldom
+        // identical when outputs on their arcs
         // aren't NO_OUTPUTs.
         public override int GetHashCode()
         {
@@ -158,6 +160,8 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         return ret;
     }
 
+    // TODO: if we refactor a 'addSelf(TermData other)',
+    // we can gain about 5~7% for fuzzy queries, however this also
     // means we are putting too much stress on FST Outputs decoding?
     public override TermData Add(TermData t1, TermData t2)
     {

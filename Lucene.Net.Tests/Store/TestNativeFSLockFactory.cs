@@ -125,6 +125,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         tmpDir = FilterPath.Unwrap(tmpDir).ToRealPath();
         FileSystem mock = new MockBadPermissionsFileSystem(tmpDir.GetFileSystem()).GetFileSystem(null);
         System.IO.DirectoryInfo mockPath = mock.GetPath(tmpDir.ToString());
+        // we should get an IOException (typically NoSuchFileException but no guarantee) with
         // our fake AccessDenied added as suppressed.
         Org.Apache.Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
         System.IO.IOException expected = ExpectThrows(typeof(System.IO.IOException), (() =>

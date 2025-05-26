@@ -327,6 +327,7 @@ public class TestConjunctionDISI : LuceneTestCase
         }
     }
 
+    // This test makes sure that when nesting scorers with ConjunctionDISI, confirmations are pushed
     // to the root.
     public virtual void TestRecursiveConjunctionApproximation()
     {
@@ -476,7 +477,7 @@ public class TestConjunctionDISI : LuceneTestCase
 
         DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(Arrays.AsList(iterators));
         int idx = TestUtil.NextInt(Random(), 0, iterators.Length - 1);
-        iterators[idx].NextDoc();
+        iterators[idx].NextDoc(); // illegally advancing one of the sub-iterators outside of the conjunction
         // iterator
         InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => conjunction.NextDoc()));
         AssertEquals("Sub-iterators of ConjunctionDISI are not on the same document!", ex.GetMessage());
@@ -486,6 +487,7 @@ public class TestConjunctionDISI : LuceneTestCase
     {
         int numBitSetIterators = TestUtil.NextInt(Random(), 2, 5);
         DocIdSetIterator[] iterators = new DocIdSetIterator[numBitSetIterators + 1];
+        // Create sparse DocIdSetIterator with a single match that is greater than lengths of bitset
         // iterators
         int maxBitSetLength = 1000;
         int minBitSetLength = 2;

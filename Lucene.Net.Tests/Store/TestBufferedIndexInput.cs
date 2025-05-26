@@ -25,6 +25,9 @@ namespace Org.Apache.Lucene.Store;
 public class TestBufferedIndexInput : LuceneTestCase
 {
     private static readonly long TEST_FILE_LENGTH = 100 * 1024;
+    // Call readByte() repeatedly, past the buffer boundary, and see that it
+    // is working as expected.
+    // Our input comes from a dynamically generated/ "file" - see
     // MyBufferedIndexInput below.
     public virtual void TestReadByte()
     {
@@ -35,6 +38,9 @@ public class TestBufferedIndexInput : LuceneTestCase
         }
     }
 
+    // Call readBytes() repeatedly, with various chunk sizes (from 1 byte to
+    // larger than the buffer size), and see that it returns the bytes we expect.
+    // Our input comes from a dynamically generated "file" -
     // see MyBufferedIndexInput below.
     public virtual void TestReadBytes()
     {
@@ -89,6 +95,8 @@ public class TestBufferedIndexInput : LuceneTestCase
     private byte[] buffer = new byte[10];
     private void CheckReadBytes(IndexInput input, int size, int pos)
     {
+        // Just to see that "offset" is treated properly in readBytes(), we
+        // add an arbitrary offset at the beginning of the array
         // arbitrary
         int offset = size % 10;
         buffer = ArrayUtil.Grow(buffer, offset + size);
@@ -111,12 +119,15 @@ public class TestBufferedIndexInput : LuceneTestCase
         }
     }
 
+    // This tests that attempts to readBytes() past an EOF will fail, while
+    // reads up to the EOF will succeed. The EOF is determined by the
     // BufferedIndexInput's arbitrary length() value.
     public virtual void TestEOF()
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput(1024);
         // see that we can read all the bytes at one go:
         CheckReadBytes(input, (int)(input.Length()), 0);
+        // go back and see that we can't read more than that, for small and
         // large overflows:
         int pos = (int)(input.Length()) - 10;
         input.Seek(pos);
@@ -141,6 +152,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         }));
     }
 
+    // Test that when reading backwards, we page backwards rather than refilling
     // on every call
     public virtual void TestBackwardsByteReads()
     {
@@ -166,6 +178,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             AssertEquals(bb.GetShort(0), input.ReadShort(i));
         }
 
+        // readCount can be three or four, depending on whether or not we had to adjust the bufferStart
         // to include a whole short
         AssertTrue("Expected 4 or 3, got " + input.readCount, input.readCount == 4 || input.readCount == 3);
     }
@@ -185,6 +198,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             AssertEquals(bb.GetInt(0), input.ReadInt(i));
         }
 
+        // readCount can be three or four, depending on whether or not we had to adjust the bufferStart
         // to include a whole int
         AssertTrue("Expected 4 or 3, got " + input.readCount, input.readCount == 4 || input.readCount == 3);
     }
@@ -208,6 +222,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             AssertEquals(bb.GetLong(0), input.ReadLong(i));
         }
 
+        // readCount can be three or four, depending on whether or not we had to adjust the bufferStart
         // to include a whole long
         AssertTrue("Expected 4 or 3, got " + input.readCount, input.readCount == 4 || input.readCount == 3);
     }
@@ -308,6 +323,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         }
     }
 
+    // byten emulates a file - byten(n) returns the n'th byte in that file.
     // MyBufferedIndexInput reads this "file".
     private static byte Byten(long n)
     {

@@ -39,6 +39,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
             while (true)
             {
                 Polygon p = (Polygon)(GetShapeType().NextShape());
+                // polygons are disjoint so CONTAINS works. Note that if we intersect
                 // any shape then contains return false.
                 if (IsDisjoint(polygons, p))
                 {

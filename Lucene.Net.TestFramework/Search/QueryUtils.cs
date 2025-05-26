@@ -40,6 +40,7 @@ public class QueryUtils
     public static void CheckHashEquals(Query q)
     {
         CheckEqual(q, q);
+        // test that a class check is done so that no exception is thrown
         // in the implementation of equals()
         Query whacky = new AnonymousQuery();
         CheckUnequal(q, whacky);
@@ -146,6 +147,7 @@ public class QueryUtils
     public static IndexSearcher WrapUnderlyingReader(Random random, IndexSearcher s, int edge)
     {
         IndexReader r = s.GetIndexReader();
+        // we can't put deleted docs before the nested reader, because
         // it will throw off the docIds
         IndexReader[] readers = new IndexReader[]
         {
@@ -355,6 +357,8 @@ public class QueryUtils
         for (int k = 0; k < orders.Length; k++)
         {
             int[] order = orders[k];
+            // System.out.print("Order:");for (int i = 0; i < order.length; i++)
+            // System.out.print(order[i]==skip_op ? " skip()":" next()");
             // System.out.println();
             int[] opidx = new[]
             {
@@ -372,6 +376,7 @@ public class QueryUtils
             s.Search(q, new AnonymousSimpleCollector());
             if (lastReader[0] != null)
             {
+                // confirm that skipping beyond the last doc, on the
                 // previous reader, hits NO_MORE_DOCS
                 LeafReader previousReader = lastReader[0];
                 IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
@@ -427,6 +432,7 @@ public class QueryUtils
                 }
 
                 int op = order[(opidx[0]++) % order.length];
+                // System.out.println(op==skip_op ?
                 // "skip("+(sdoc[0]+1)+")":"next()");
                 bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
                 int scorerDoc = scorer.DocID();
@@ -473,6 +479,7 @@ public class QueryUtils
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
+            // confirm that skipping beyond the last doc, on the
             // previous reader, hits NO_MORE_DOCS
             if (lastReader[0] != null)
             {
@@ -531,6 +538,7 @@ public class QueryUtils
         s.Search(q, new AnonymousSimpleCollector1());
         if (lastReader[0] != null)
         {
+            // confirm that skipping beyond the last doc, on the
             // previous reader, hits NO_MORE_DOCS
             LeafReader previousReader = lastReader[0];
             IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
@@ -572,6 +580,7 @@ public class QueryUtils
             float score = scorer.Score();
             try
             {
+                // The intervalTimes32 trick helps contain the runtime of this check: first we check
                 // every single doc in the interval, then after 32 docs we check every 2 docs, etc.
                 for (int i = lastDoc[0] + 1; i <= doc; i += intervalTimes32++ / 1024)
                 {
@@ -600,6 +609,7 @@ public class QueryUtils
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
+            // confirm that skipping beyond the last doc, on the
             // previous reader, hits NO_MORE_DOCS
             if (lastReader[0] != null)
             {
@@ -650,6 +660,7 @@ public class QueryUtils
             }
             else
             {
+                // For IndexOrDocValuesQuey, the bulk scorer will use the indexed structure query
                 // and the scorer with a lead cost of 0 will use the doc values query.
                 scorer = scorerSupplier[0];
             }
@@ -754,6 +765,7 @@ public class QueryUtils
             scorer.Score(new AnonymousLeafCollector2(), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
             if (docIdStream[0] == false)
             {
+                // Don't spend cycles running the query one more time, it doesn't use the DocIdStream
                 // optimization.
                 continue;
             }

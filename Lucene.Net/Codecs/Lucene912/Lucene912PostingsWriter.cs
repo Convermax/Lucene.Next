@@ -236,6 +236,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
                 bool found = norms.AdvanceExact(docID);
                 if (found == false)
                 {
+                    // This can happen if indexing hits a problem after adding a doc to the
+                    // postings but before buffering the norm. Such documents are written
                     // deleted and will go away on the first merge.
                     norm = 1;
                 }
@@ -411,6 +413,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
                 pforUtil.Encode(freqBuffer, level0Output);
             }
 
+            // docID - lastBlockDocID is at least 128, so it can never fit a single byte with a vint
+            // Even if we subtracted 128, only extremely dense blocks would be eligible to a single byte
             // so let's go with 2 bytes right away
             WriteVInt15(scratchOutput, docID - level0LastDocID);
             WriteVLong15(scratchOutput, level0Output.Count);
@@ -537,9 +541,11 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
         if (!(state.docFreq > 0))
             Debug.Fail("state.docFreq>0");
+        // TODO: wasteful we are counting this (counting # docs
         // for this term) in two places?
         if (!(state.docFreq == docCount))
             Debug.Fail(state.docFreq + " vs " + docCount);
+        // docFreq == 1, don't write the single docid/freq to a separate file along with a pointer to
         // it.
         int singletonDocID;
         if (state.docFreq == 1)
@@ -556,6 +562,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         long lastPosBlockOffset;
         if (writePositions)
         {
+            // totalTermFreq is just total number of positions(or payloads, or offsets)
             // associated with current term.
             if (!(state.totalTermFreq != -1))
                 Debug.Fail("state.totalTermFreq!=-1");
@@ -573,6 +580,11 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
             {
                 if (!(posBufferUpto < BLOCK_SIZE))
                     Debug.Fail("posBufferUpto<BLOCK_SIZE");
+                // TODO: should we send offsets/payloads to
+                // .pay...?  seems wasteful (have to store extra
+                // vLong for low (< BLOCK_SIZE) DF terms = vast vast
+                // majority)
+                // vInt encode the remaining positions/payloads/offsets:
                 // force first payload length to be written
                 int lastPayloadLength = -1;
                 // force first offset length to be written
@@ -659,6 +671,10 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
 
         if (lastState.singletonDocID != -1 && state.singletonDocID != -1 && state.docStartFP == lastState.docStartFP)
         {
+            // With runs of rare values such as ID fields, the increment of pointers in the docs file is
+            // often 0.
+            // Furthermore some ID schemes like auto-increment IDs or Flake IDs are monotonic, so we
+            // encode the delta
             // between consecutive doc IDs to save space.
             long delta = (long)(state.singletonDocID) - lastState.singletonDocID;
             @out.WriteVLong((BitUtil.ZigZagEncode(delta) << 1) | 0x01);

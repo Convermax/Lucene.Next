@@ -61,6 +61,16 @@ public sealed class MathUtil
         return Math.Log(x) / Math.Log(@base);
     }
 
+    /// <summary>
+    /// Return the greatest common divisor of <code>a</code> and <code>b</code>, consistently with
+    /// {@link BigInteger#gcd(BigInteger)}.
+    /// 
+    /// <p><b>NOTE</b>: A greatest common divisor must be positive, but <code>2^64</code> cannot be
+    /// expressed as a long although it is the GCD of {@link Long#MIN_VALUE} and <code>0</code> and the
+    /// GCD of {@link Long#MIN_VALUE} and {@link Long#MIN_VALUE}. So in these 2 cases, and only them,
+    /// this method will return {@link Long#MIN_VALUE}.
+    /// </summary>
+     // see
     // http://en.wikipedia.org/wiki/Binary_GCD_algorithm#Iterative_version_in_C.2B.2B_using_ctz_.28count_trailing_zeros.29
     public static long Gcd(long a, long b)
     {
@@ -206,10 +216,18 @@ public sealed class MathUtil
     {
         if (numValues <= 2)
         {
+            // When there are only two clauses, the sum is always the same regardless
             // of the order.
             return sum;
         }
 
+        // The error of sums depends on the order in which values are summed up. In
+        // order to avoid this issue, we compute an upper bound of the value that
+        // the sum may take. If the max relative error is b, then it means that two
+        // sums are always within 2*b of each other.
+        // For conjunctions, we could skip this error factor since the order in which
+        // scores are summed up is predictable, but in practice, this wouldn't help
+        // much since the delta that is introduced by this error factor is usually
         // cancelled by the float cast.
         double b = MathUtil.SumRelativeErrorBound(numValues);
         return (1 + 2 * b) * sum;

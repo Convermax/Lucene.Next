@@ -109,6 +109,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         return new SlowCompositeStoredFieldsReaderWrapper(readers, docStarts);
     }
 
+    // Remap FieldInfos to make sure consumers only see field infos from the composite reader, not
     // from individual leaves
     private FieldInfo Remap(FieldInfo info)
     {
@@ -630,6 +631,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                     PointValues v = readers[i].GetValues(field);
                     if (v != null)
                     {
+                        // Apparently FieldInfo can claim a field has points, yet the returned
                         // PointValues is null
                         values.Add(new PointValuesSub(v, docStarts[i]));
                     }
@@ -938,6 +940,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.size = size;
                 this.subs = subs.ToArray(new DocValuesSub<object>[0]);
                 iter = new MergedDocIterator(subs);
+                // [0, start(1), ..., size] - we want the extra element
                 // to avoid checking for out-of-array bounds
                 starts = new int[subs.Count + 1];
                 for (int i = 0; i < subs.Count; i++)
@@ -978,6 +981,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 if (!(ord >= 0 && ord < size))
                     Debug.Fail("ord>=0&&ord<size");
+                // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 if (!(subs[lastSubIndex].sub != null))
@@ -1026,6 +1030,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.size = size;
                 this.subs = subs.ToArray(new DocValuesSub<object>[0]);
                 iter = new MergedDocIterator(subs);
+                // [0, start(1), ..., size] - we want the extra element
                 // to avoid checking for out-of-array bounds
                 starts = new int[subs.Count + 1];
                 for (int i = 0; i < subs.Count; i++)
@@ -1055,6 +1060,8 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 if (!(ord >= 0 && ord < size))
                     Debug.Fail("ord>=0&&ord<size");
+                // We need to implement fully random-access API here in order to support callers like
+                // SortingCodecReader that rely on it.  We maintain lastSubIndex since we expect some
                 // repetition.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 return ((ByteVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
@@ -1101,6 +1108,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 while (pos < starts.Length - 1 && starts[pos + 1] == ord)
                 {
+                    // DummyArrays.binarySearch can return any of a sequence of repeated value
                     // but we always want the last one
                     ++pos;
                 }
@@ -1147,6 +1155,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     {
         lock (this)
         {
+            // Compute the number of docs lazily, in case some leaves need to recompute it the first time it
             // is called, see BaseCompositeReader#numDocs.
             if (numDocs == -1)
             {

@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 internal sealed class TimeLimitingBulkScorer : BulkScorer
 {
+    // We score chunks of documents at a time so as to avoid the cost of checking the timeout for
     // every document we score.
     internal static readonly int INTERVAL = 100;
     /// <summary>
@@ -63,7 +64,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
         while (min < max)
         {
             int newMax = (int)(Math.Min((long)(min) + interval, max));
-            int newInterval = interval + (interval >> 1);
+            int newInterval = interval + (interval >> 1); // increase the interval by 50% on each iteration
             // overflow check
             if (interval < newInterval)
             {

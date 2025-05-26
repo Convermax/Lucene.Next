@@ -55,6 +55,8 @@ public abstract class LogMergePolicy : MergePolicy
     /// If the size of a segment exceeds this value then it will never be merged.
     /// </summary>
     protected long maxMergeSize;
+    // Although the core MPs set it explicitly, we must default in case someone
+    // out there wrote his own LMP ...
     /// <summary>
     /// If the size of a segment exceeds this value then it will never be merged during {@link
     /// IndexWriter#forceMerge}.
@@ -233,9 +235,11 @@ public abstract class LogMergePolicy : MergePolicy
                     Message("findForcedMergesSizeLimit: skip segment=" + info + ": size is > maxMergeSize (" + maxMergeSizeForForcedMerge + ") or sizeDocs is > maxMergeDocs (" + maxMergeDocs + ")", mergeContext);
                 }
 
+                // need to skip that segment + add a merge for the 'right' segments,
                 // unless there is only 1 which is merged.
                 if (last - start - 1 > 1 || (start != last - 1 && !IsMerged(infos, infos.Info(start + 1), mergeContext)))
                 {
+                    // there is more than 1 segment to the right of
                     // this one, or a mergeable single segment.
                     spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start + 1, last)));
                 }
@@ -252,6 +256,7 @@ public abstract class LogMergePolicy : MergePolicy
             --start;
         }
 
+        // Add any left-over segments, unless there is just 1
         // already fully merged
         if (last > 0 && (++start + 1 < last || !IsMerged(infos, infos.Info(start), mergeContext)))
         {
@@ -270,6 +275,7 @@ public abstract class LogMergePolicy : MergePolicy
     {
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
         IList<SegmentCommitInfo> segments = infos.AsList();
+        // First, enroll all "full" merges (size
         // mergeFactor) to potentially be run concurrently:
         while (last - maxNumSegments + 1 >= mergeFactor)
         {
@@ -277,11 +283,13 @@ public abstract class LogMergePolicy : MergePolicy
             last -= mergeFactor;
         }
 
+        // Only if there are no full merges pending do we
         // add a final partial (< mergeFactor segments) merge:
         if (0 == spec.merges.Count)
         {
             if (maxNumSegments == 1)
             {
+                // Since we must merge down to 1 segment, the
                 // choice is simple:
                 if (last > 1 || !IsMerged(infos, infos.Info(0), mergeContext))
                 {
@@ -290,6 +298,13 @@ public abstract class LogMergePolicy : MergePolicy
             }
             else if (last > maxNumSegments)
             {
+                // Take care to pick a partial merge that is
+                // least cost, but does not make the index too
+                // lopsided.  If we always just picked the
+                // partial tail then we could produce a highly
+                // lopsided index over time:
+                // We must merge this many segments to leave
+                // maxNumSegments in the index (from when
                 // forceMerge was first kicked off):
                 int finalMergeSize = last - maxNumSegments + 1;
                 // Consider all possible starting points:
@@ -334,6 +349,7 @@ public abstract class LogMergePolicy : MergePolicy
             Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + segmentsToMerge, mergeContext);
         }
 
+        // If the segments are already merged (e.g. there's only 1 segment), or
         // there are <maxNumSegments:.
         if (IsMerged(infos, maxNumSegments, segmentsToMerge, mergeContext))
         {
@@ -345,6 +361,8 @@ public abstract class LogMergePolicy : MergePolicy
             return null;
         }
 
+        // Find the newest (rightmost) segment that needs to
+        // be merged (other segments may have been flushed
         // since merging started):
         int last = infos.Count();
         while (last > 0)
@@ -434,6 +452,7 @@ public abstract class LogMergePolicy : MergePolicy
                     firstSegmentWithDeletions = i;
                 else if (i - firstSegmentWithDeletions == mergeFactor)
                 {
+                    // We've seen mergeFactor segments in a row with
                     // deletions, so force a merge now:
                     if (Verbose(mergeContext))
                     {
@@ -446,6 +465,8 @@ public abstract class LogMergePolicy : MergePolicy
             }
             else if (firstSegmentWithDeletions != -1)
             {
+                // End of a sequence of segments with deletions, so,
+                // merge those past segments even if it's fewer than
                 // mergeFactor segments
                 if (Verbose(mergeContext))
                 {
@@ -493,6 +514,7 @@ public abstract class LogMergePolicy : MergePolicy
             Message("findMerges: " + numSegments + " segments", mergeContext);
         }
 
+        // Compute levels, which is just log (base mergeFactor)
         // of the size of each segment
         IList<SegmentInfoAndLevel> levels = new List(numSegments);
         float norm = (float)(Math.Log(mergeFactor));
@@ -531,6 +553,8 @@ public abstract class LogMergePolicy : MergePolicy
             levelFloor = (float)((Math.Log((double)(minMergeSize)) / norm));
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = null;
         int numMergeableSegments = levels.Count;
+        // precompute the max level on the right side.
+        // arr size is numMergeableSegments + 1 to handle the case
         // when numMergeableSegments is 0.
         float[] maxLevels = new float[numMergeableSegments + 1];
         // -1 is definitely the minimum value, because Math.log(1) is 0.
@@ -543,17 +567,23 @@ public abstract class LogMergePolicy : MergePolicy
         int start = 0;
         while (start < numMergeableSegments)
         {
+            // Find max level of all segments not already
             // quantized.
             float maxLevel = maxLevels[start];
+            // Now search backwards for the rightmost segment that
             // falls into this level:
             float levelBottom;
             if (maxLevel > levelFloor)
             {
+                // With a merge factor of 10, this means that the biggest segment and the smallest segment
                 // that take part of a merge have a size difference of at most 5.6x.
                 levelBottom = (float)((maxLevel - LEVEL_LOG_SPAN));
             }
             else
             {
+                // For segments below the floor size, we allow more unbalanced merges, but still somewhat
+                // balanced to avoid running into O(n^2) merging.
+                // With a merge factor of 10, this means that the biggest segment and the smallest segment
                 // that take part of a merge have a size difference of at most 31.6x.
                 levelBottom = (float)((maxLevel - 2 * LEVEL_LOG_SPAN));
             }

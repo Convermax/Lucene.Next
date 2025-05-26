@@ -40,12 +40,13 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private int leadOffset;
     private int leadEndOffset;
     private int leadOrd;
-    private bool hasRpts;
+    private bool hasRpts; // flag indicating that there are repetitions (as checked in first candidate doc)
     // flag to only check for repetitions in first candidate doc
     private bool checkedRpts;
     //
     private bool hasMultiTermRpts;
-    private PhrasePositions[][] rptGroups;
+    private PhrasePositions[][] rptGroups; // in each group are PPs that repeats each other (i.e. same term), sorted by
+    // (query) offset
     // temporary stack for switching colliding repeating pps
     private PhrasePositions[] rptStack;
     private bool positioned;
@@ -63,6 +64,10 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         }
 
         approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map(((p) => p.postings)).ToList());
+        // What would be a good upper bound of the sloppy frequency? A sum of the
+        // sub frequencies would be correct, but it is usually so much higher than
+        // the actual sloppy frequency that it doesn't help skip irrelevant
+        // documents. As a consequence for now, sloppy phrase queries use dummy
         // impacts:
         ImpactsSource impactsSource = new AnonymousImpactsSource();
         impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
@@ -110,6 +115,8 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     internal override float MaxFreq()
     {
+        // every term position in each postings list can be at the head of at most
+        // one matching phrase, so the maximum possible phrase freq is the sum of
         // the freqs of the postings lists.
         float maxFreq = 0;
         foreach (PhrasePositions phrasePosition in phrasePositions)
@@ -201,6 +208,11 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     public override int StartPosition()
     {
+        // when a match is detected, the top postings is advanced until it has moved
+        // beyond its successor, to ensure that the match is of minimal width.  This
+        // means that we need to record the lead position before it is advanced.
+        // However, the priority queue doesn't guarantee that the top postings is in fact the
+        // earliest in the list, so we need to cycle through all terms to check.
         // this is slow, but Matches is slow anyway...
         int leadPosition = this.leadPosition;
         foreach (PhrasePositions pp in phrasePositions)
@@ -227,6 +239,11 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     public override int StartOffset()
     {
+        // when a match is detected, the top postings is advanced until it has moved
+        // beyond its successor, to ensure that the match is of minimal width.  This
+        // means that we need to record the lead offset before it is advanced.
+        // However, the priority queue doesn't guarantee that the top postings is in fact the
+        // earliest in the list, so we need to cycle through all terms to check
         // this is slow, but Matches is slow anyway...
         int leadOffset = this.leadOffset;
         foreach (PhrasePositions pp in phrasePositions)
@@ -306,8 +323,10 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             }
         }
 
+        // collisions resolved, now re-queue
         // empty (partially) the queue until seeing all pps advanced for resolving collisions
         int n = 0;
+        // TODO would be good if we can avoid calling cardinality() in each iteration!
         // larges bit we set
         int numBits = bits.Length();
         while (bits.Cardinality() > 0)
@@ -493,6 +512,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                         PhrasePositions pp2 = Lesser(pp, rg[k]);
                         if (!AdvancePP(pp2))
                         {
+                            // at initialization always advance pp with higher offset
                             // exhausted
                             return false;
                         }

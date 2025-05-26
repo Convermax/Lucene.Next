@@ -25,6 +25,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Document;
 public class InetAddressPoint : Org.Apache.Lucene.Document.Field
 {
+    // implementation note: we convert all addresses to IPv6: we expect prefix compression of values,
+    // so its not wasteful, but allows one field to handle both IPv4 and IPv6.
     /// <summary>
     /// The number of bytes per dimension: 128 bits
     /// </summary>
@@ -161,6 +163,7 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
         return result.ToString();
     }
 
+    // public helper methods (e.g. for queries)
     /// <summary>
     /// Encode InetAddress value into binary encoding
     /// </summary>
@@ -199,6 +202,7 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
         }
     }
 
+    // static methods for generating queries
     /// <summary>
     /// Create a query for matching a network address.
     /// </summary>
@@ -232,6 +236,7 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
             throw new ArgumentException("illegal prefixLength '" + prefixLength + "'. Must be 0-32 for IPv4 ranges, 0-128 for IPv6 ranges");
         }
 
+        // create the lower value by zeroing out the host portion, upper value by filling it with all
         // ones.
         byte[] lower = value.GetAddress();
         byte[] upper = value.GetAddress();
@@ -292,6 +297,9 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, params IPAddress[] values)
     {
+        // We must compare the encoded form (InetAddress doesn't implement Comparable, and even if it
+        // did, we do our own thing with ipv4 addresses):
+        // NOTE: we could instead convert-per-comparison and save this extra array, at cost of slower
         // sort:
         byte[][] sortedValues = new byte[values.Length][];
         for (int i = 0; i < values.Length; i++)

@@ -33,7 +33,7 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestOnCloseThrowsException()
     {
-        System.IO.DirectoryInfo path = Wrap(CreateTempDir());
+        System.IO.DirectoryInfo path = Wrap(CreateTempDir()); // we are using LeakFS under the hood if we don't get closed the test
         // fails
         HandleTrackingFS provider = new AnonymousHandleTrackingFS("test://", path.GetFileSystem());
         System.IO.DirectoryInfo dir = provider.WrapPath(path);
@@ -65,7 +65,7 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestOnOpenThrowsException()
     {
-        System.IO.DirectoryInfo path = Wrap(CreateTempDir());
+        System.IO.DirectoryInfo path = Wrap(CreateTempDir()); // we are using LeakFS under the hood if we don't get closed the test
         // fails
         HandleTrackingFS provider = new AnonymousHandleTrackingFS1("test://", path.GetFileSystem());
         System.IO.DirectoryInfo dir = provider.WrapPath(path);

@@ -101,12 +101,16 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override int ApproximateCardinality()
     {
+        // we are assuming that bits are uniformly set and use the linear counting
+        // algorithm to estimate the number of bits that are set based on the number
+        // of longs that are different from zero
         // total number of longs in the space
         int totalLongs = (length + 63) >>> 6;
         if (!(totalLongs >= nonZeroLongCount))
             Debug.Fail("totalLongs>=nonZeroLongCount");
         // number of longs that are zeros
         int zeroLongs = totalLongs - nonZeroLongCount;
+        // No need to guard against division by zero, it will return +Infinity and things will work as
         // expected
         long estimate = Math.Round(totalLongs * Math.Log((double)(totalLongs) / zeroLongs));
         return (int)(Math.Min(length, estimate));
@@ -120,12 +124,15 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         long index = indices[i4096];
         int i64 = i >>> 6;
         long i64bit = 1 << i64;
+        // first check the index, if the i64-th bit is not set, then i is not set
         // note: this relies on the fact that shifts are mod 64 in java
         if ((index & i64bit) == 0)
         {
             return false;
         }
 
+        // if it is set, then we count the number of bits that are set on the right
+        // of i64, and that gives us the index of the long that stores the bits we
         // are interested in
         long bits = this.bits[i4096][Long.BitCount(index & (i64bit - 1))];
         return (bits & (1 << i)) != 0;
@@ -141,6 +148,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         long i64bit = 1 << i64;
         if ((index & i64bit) != 0)
         {
+            // in that case the sub 64-bits block we are interested in already exists,
+            // we just need to set a bit in an existing long: the number of ones on
             // the right of i64 gives us the index of the long we need to update
             int location = Long.BitCount(index & (i64bit - 1));
             // shifts are mod 64 in java
@@ -151,12 +160,15 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
         else if (index == 0)
         {
+            // if the index is 0, it means that we just found a block of 4096 bits
             // that has no bit that is set yet. So let's initialize a new block:
             InsertBlock(i4096, i64bit, i);
             return false;
         }
         else
         {
+            // in that case we found a block of 4096 bits that has some values, but
+            // the sub-block of 64 bits that we are interested in has no value yet,
             // so we need to insert a new long
             InsertLong(i4096, i64bit, i, index);
             return false;
@@ -187,16 +199,22 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         long i64bit = 1 << i64;
         if ((index & i64bit) != 0)
         {
+            // in that case the sub 64-bits block we are interested in already exists,
+            // we just need to set a bit in an existing long: the number of ones on
+            // the right of i64 gives us the index of the long we need to update
             // shifts are mod 64 in java
             bits[i4096][Long.BitCount(index & (i64bit - 1))] |= 1 << i;
         }
         else if (index == 0)
         {
+            // if the index is 0, it means that we just found a block of 4096 bits
             // that has no bit that is set yet. So let's initialize a new block:
             InsertBlock(i4096, i64bit, i);
         }
         else
         {
+            // in that case we found a block of 4096 bits that has some values, but
+            // the sub-block of 64 bits that we are interested in has no value yet,
             // so we need to insert a new long
             InsertLong(i4096, i64bit, i, index);
         }
@@ -219,11 +237,13 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     private void InsertLong(int i4096, long i64bit, int i, long index)
     {
         indices[i4096] |= i64bit;
+        // we count the number of bits that are set on the right of i64
         // this gives us the index at which to perform the insertion
         int o = Long.BitCount(index & (i64bit - 1));
         long[] bitArray = bits[i4096];
         if (bitArray[bitArray.Length - 1] == 0)
         {
+            // since we only store non-zero longs, if the last value is 0, it means
             // that we already have extra space, make use of it
             Array.Copy(bitArray, o, bitArray, o + 1, bitArray.Length - o - 1);
             bitArray[o] = 1 << i;
@@ -379,6 +399,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override int NextSetBit(int i)
     {
+        // Override with a version that skips the bound check on the result since we know it will not
         // go OOB:
         return NextSetBitInRange(i, length);
     }
@@ -408,6 +429,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         int o = Long.BitCount(index & (i64bit - 1));
         if ((index & i64bit) != 0)
         {
+            // There is at least one bit that is set in the current long, check if
+            // one of them is after i
             // shifts are mod 64
             long bits = bitArray[o] >>> start;
             if (bits != 0)
@@ -466,6 +489,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         int o = Long.BitCount(indexBits);
         if ((index & (1 << i64)) != 0)
         {
+            // There is at least one bit that is set in the same long, check if there
             // is one bit that is set that is lower than i
             long bits = bitArray[o] & ((1 << i << 1) - 1);
             if (bits != 0)
@@ -476,6 +500,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         if (indexBits == 0)
         {
+            // no more bits are set in this block, go find the last bit in the
             // previous block
             return LastDoc(i4096 - 1);
         }
@@ -508,6 +533,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         long currentIndex = indices[i4096];
         if (currentIndex == 0)
         {
+            // fast path: if we currently have nothing in the block, just copy the data
             // this especially happens all the time if you call OR on an empty set
             indices[i4096] = index;
             long[] newBits = ArrayUtil.CopyOfSubArray(bits, 0, nonZeroLongCount);
@@ -533,9 +559,11 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             this.ramBytesUsed += (long)((newBits.Length - currentBits.Length)) << 3;
         }
 
+        // we iterate backwards in order to not override data we might need on the next iteration if the
         // array is reused
         for (int i = Long.NumberOfLeadingZeros(newIndex), newO = Long.BitCount(newIndex) - 1; i < 64; i += 1 + Long.NumberOfLeadingZeros(newIndex << (i + 1)), newO -= 1)
         {
+            // bitIndex is the index of a bit which is set in newIndex and newO is the number of 1 bits on
             // its right
             int bitIndex = 63 - i;
             if (!(newO == Long.BitCount(newIndex & ((1 << bitIndex) - 1))))
@@ -566,6 +594,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     private void OrDense(DocIdSetIterator it)
     {
         CheckUnpositioned(it);
+        // The goal here is to try to take advantage of the ordering of documents
+        // to build the data-structure more efficiently
         // NOTE: this heavily relies on the fact that shifts are mod 64
         int firstDoc = it.NextDoc();
         if (firstDoc == DocIdSetIterator.NO_MORE_DOCS)

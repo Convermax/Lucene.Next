@@ -75,10 +75,10 @@ public class PointsStackTracker
         // Pop stack:
         while (stack.Count > 0 && stack[stack.Count - 1].Contains(cell) == false)
         {
-            stack.Remove(stack.Count - 1);
+            stack.Remove(stack.Count - 1); // System.out.println("  pop");
         }
 
         // Push stack:
         stack.Add(cell);
-    }
+    } // TODO: expose other details about the stack...
 }

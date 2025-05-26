@@ -49,6 +49,11 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         }
         else
         {
+            // note: re-enable this if we create a 4.x impersonator,
+            // and if its format is actually different than the real 4.x (unlikely)
+            // TODO: the non-fork code could simply enable impersonation?
+            // assumeFalse("does not support PreFlex, see LUCENE-3992",
+            //    Codec.getDefault().getName().equals("Lucene4x"));
             // Effectively an endless loop until the process is killed from the outside.
             for (int i = 0; i < int.MaxValue; i++)
             {
@@ -60,6 +65,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     /// <summary>
     /// fork ourselves in a new jvm. sets -Dtests.crashmode=true
     /// </summary>
+    [SuppressForbidden(reason: "ProcessBuilder requires java.io.File for setting ProcessBuilder.directory")]
     public virtual void ForkTest(int crashDelayMs)
     {
         IList<string> cmd = new List();
@@ -85,12 +91,14 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                 childOut.Println(">>> Begin subprocess output");
             if (p.WaitFor(crashDelayMs, TimeUnit.MILLISECONDS))
             {
+                // This means the process has exited before the timeout. This is odd because it should
                 // run in an endless loop?
                 throw new InvalidOperationException("Subprocess has exited unexpectedly.");
             }
         }
         finally
         {
+            // Try to kill the process and wait until it terminates. destroyForcibly is a no-op in case
             // the process is not alive, so no need for additional checks.
             p.DestroyForcibly().WaitFor();
         }
@@ -176,6 +184,9 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                             System.err.Println("Checking index: " + dirPath);
                         }
 
+                        // LUCENE-4738: if we crashed while writing first
+                        // commit it's possible index will be corrupt (by
+                        // design we don't try to be smart about this case
                         // since that too risky):
                         if (SegmentInfos.GetLastCommitGeneration(dir) > 1)
                         {

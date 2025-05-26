@@ -163,6 +163,7 @@ public class DocHelper
     public static readonly string TEXT_FIELD_UTF2_KEY = "textField2Utf8";
     public static Org.Apache.Lucene.Document.Field textUtfField2 = new Org.Apache.Lucene.Document.Field(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
     public static Dictionary<string, object> nameValues;
+    // ordered list of all the fields...
     // could use LinkedHashMap for this purpose if Java1.4 is OK
     public static Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
     {

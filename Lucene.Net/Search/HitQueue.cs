@@ -60,6 +60,8 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     {
         if (prePopulate)
         {
+            // Always set the doc Id to MAX_VALUE so that it won't be favored by
+            // lessThan. This generally should not happen since if score is not NEG_INF,
             // TopScoreDocCollector will always add the object to the queue.
             return new ScoreDoc(int.MaxValue, Float.NEGATIVE_INFINITY);
         }

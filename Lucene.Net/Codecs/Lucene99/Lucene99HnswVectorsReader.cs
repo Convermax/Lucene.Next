@@ -127,6 +127,9 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         }
     }
 
+    // List of vector similarity functions. This list is defined here, in order
+    // to avoid an undesirable dependency on the declaration and order of values
+    // in VectorSimilarityFunction. The list values and order must be identical
     // to that of {@link o.a.l.c.l.Lucene94FieldInfosFormat#SIMILARITY_FUNCTIONS}.
     public static readonly IList<VectorSimilarityFunction> SIMILARITY_FUNCTIONS = List.Of(VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.DOT_PRODUCT, VectorSimilarityFunction.COSINE, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
     public static VectorSimilarityFunction ReadSimilarityFunction(Org.Apache.Lucene.Store.DataInput input)
@@ -210,6 +213,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         }
         else
         {
+            // if k is larger than the number of vectors, we can just iterate over all vectors
             // and collect them
             for (int i = 0; i < scorer.MaxOrd(); i++)
             {

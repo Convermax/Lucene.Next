@@ -50,7 +50,11 @@ public sealed class FST<T> : Accountable
     /// </summary>
     public static readonly int BIT_ARC_HAS_OUTPUT = 1 << 4;
     internal static readonly int BIT_ARC_HAS_FINAL_OUTPUT = 1 << 5;
-    // We use this as a marker because this one flag is illegal by itself.
+    /// <summary>
+    /// Value of the arc flags to declare a node with fixed length (sparse) arcs designed for binary
+    /// search.
+    /// </summary>
+     // We use this as a marker because this one flag is illegal by itself.
     public static readonly byte ARCS_FOR_BINARY_SEARCH = BIT_ARC_HAS_FINAL_OUTPUT;
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length dense arcs and bit table designed
@@ -82,8 +86,10 @@ public sealed class FST<T> : Accountable
     /// Version that was used when releasing Lucene 9.0.
     /// </summary>
     public static readonly int VERSION_90 = VERSION_LITTLE_ENDIAN;
+    // Never serialized; just used to represent the virtual
     // final node w/ no arcs:
     internal static readonly long FINAL_END_NODE = -1;
+    // Never serialized; just used to represent the virtual
     // non-final node w/ no arcs:
     internal static readonly long NON_FINAL_END_NODE = 0;
     /// <summary>
@@ -111,6 +117,7 @@ public sealed class FST<T> : Accountable
         private long posArcsStart;
         private int arcIdx;
         private int numArcs;
+        // *** Fields for a direct addressing node. nodeFlags == ARCS_FOR_DIRECT_ADDRESSING.
         /// <summary>
         /// Start position in the {@link FST.BytesReader} of the presence bits for a direct addressing
         /// node, aka the bit-table
@@ -141,6 +148,11 @@ public sealed class FST<T> : Accountable
             nextArc = other.NextArc();
             nodeFlags = other.NodeFlags();
             bytesPerArc = other.BytesPerArc();
+            // Fields for arcs belonging to a node with fixed length arcs.
+            // We could avoid copying them if bytesPerArc() == 0 (this was the case with previous code,
+            // and the current code
+            // still supports that), but it may actually help external uses of FST to have consistent arc
+            // state, and debugging
             // is easier.
             posArcsStart = other.PosArcsStart();
             arcIdx = other.ArcIdx();
@@ -440,11 +452,13 @@ public sealed class FST<T> : Accountable
     /// <exception cref = "IOException">if exception occurred during parsing</exception>
     public static FSTMetadata<T> ReadMetadata<T>(Org.Apache.Lucene.Store.DataInput metaIn, Outputs<T> outputs)
     {
+        // NOTE: only reads formats VERSION_START up to VERSION_CURRENT; we don't have
         // back-compat promise for FSTs (they are experimental), but we are sometimes able to offer it
         int version = CodecUtil.CheckHeader(metaIn, FILE_FORMAT_NAME, VERSION_START, VERSION_CURRENT);
         T emptyOutput;
         if (metaIn.ReadByte() == 1)
         {
+            // accepts empty string
             // 1 KB blocks:
             ReadWriteDataOutput emptyBytes = (ReadWriteDataOutput)(GetOnHeapReaderWriter(10));
             int numBytes = metaIn.ReadVInt();
@@ -452,6 +466,8 @@ public sealed class FST<T> : Accountable
             emptyBytes.Freeze();
             // De-serialize empty-string output:
             BytesReader reader = emptyBytes.GetReverseBytesReader();
+            // NoOutputs uses 0 bytes when writing its output,
+            // so we have to check here else BytesStore gets
             // angry:
             if (numBytes > 0)
             {
@@ -624,6 +640,7 @@ public sealed class FST<T> : Accountable
         }
 
         arc.output = NO_OUTPUT;
+        // If there are no nodes, ie, the FST only accepts the
         // empty string, then startNode is 0
         arc.target = metadata.startNode;
         return arc;
@@ -654,6 +671,7 @@ public sealed class FST<T> : Accountable
             byte flags = arc.nodeFlags = @in.ReadByte();
             if (flags == ARCS_FOR_BINARY_SEARCH || flags == ARCS_FOR_DIRECT_ADDRESSING || flags == ARCS_FOR_CONTINUOUS)
             {
+                // Special arc which is actually a node header for fixed length arcs.
                 // Jump straight to end to find the last arc.
                 arc.numArcs = @in.ReadVInt();
                 arc.bytesPerArc = @in.ReadVInt();
@@ -737,6 +755,8 @@ public sealed class FST<T> : Accountable
     /// <returns>Returns the second argument (<code>arc</code>).</returns>
     public Arc<T> ReadFirstTargetArc(Arc<T> follow, Arc<T> arc, BytesReader @in)
     {
+        // int pos = address;
+        // System.out.println("    readFirstTarget follow.target=" + follow.target + " isFinal=" +
         // follow.isFinal());
         if (follow.IsFinal())
         {
@@ -756,6 +776,7 @@ public sealed class FST<T> : Accountable
 
             arc.target = FINAL_END_NODE;
             arc.nodeFlags = arc.flags;
+            // System.out.println("    insert isFinal; nextArc=" + follow.target + " isLast=" +
             // arc.isLast() + " output=" + outputs.outputToString(arc.output));
             return arc;
         }
@@ -853,6 +874,7 @@ public sealed class FST<T> : Accountable
             byte flags = @in.ReadByte();
             if (flags == ARCS_FOR_BINARY_SEARCH || flags == ARCS_FOR_DIRECT_ADDRESSING || flags == ARCS_FOR_CONTINUOUS)
             {
+                // System.out.println("    nextArc fixed length arc");
                 // Special arc which is actually a node header for fixed length arcs.
                 int numArcs = @in.ReadVInt();
                 // Skip bytesPerArc.
@@ -865,7 +887,7 @@ public sealed class FST<T> : Accountable
                 else if (flags == ARCS_FOR_DIRECT_ADDRESSING)
                 {
                     @in.SkipBytes(GetNumPresenceBytes(numArcs));
-                }
+                } // Nothing to do for ARCS_FOR_CONTINUOUS
             }
         }
         else
@@ -877,6 +899,7 @@ public sealed class FST<T> : Accountable
                     @in.SetPosition(arc.PosArcsStart() - (1 + arc.ArcIdx()) * (long)(arc.BytesPerArc()) - 1);
                     break;
                 case ARCS_FOR_DIRECT_ADDRESSING:
+                    // Direct addressing node. The label is not stored but rather inferred
                     // based on first label and arc index in the range.
                     if (!(BitTable.AssertIsValid(arc, @in)))
                         Debug.Fail("BitTable.AssertIsValid(arc,@in)");
@@ -892,6 +915,8 @@ public sealed class FST<T> : Accountable
                     // Variable length arcs - linear search.
                     if (!(arc.BytesPerArc() == 0))
                         Debug.Fail("arc.BytesPerArc()==0");
+                    // Arcs have variable length.
+                    // System.out.println("    nextArc real list");
                     // Position to next arc, -1 to skip flags.
                     @in.SetPosition(arc.NextArc() - 1);
                     break;
@@ -1068,6 +1093,7 @@ public sealed class FST<T> : Accountable
         {
             // Only useful for list.
             arc.nextArc = @in.GetPosition();
+            // TODO: would be nice to make this lazy -- maybe
             // caller doesn't need the target and is scanning arcs...
             if (!arc.Flag(BIT_LAST_ARC))
             {
@@ -1120,6 +1146,8 @@ public sealed class FST<T> : Accountable
         }
     }
 
+    // TODO: could we somehow [partially] tableize arc lookups
+    // like automaton?
     /// <summary>
     /// Finds an arc leaving the incoming arc, replacing the arc in place. This returns null if the arc
     /// was not found, else the incoming arc.
@@ -1335,6 +1363,7 @@ public sealed class FST<T> : Accountable
         internal readonly INPUT_TYPE inputType;
         internal readonly Outputs<T> outputs;
         internal readonly int version;
+        // if non-null, this FST accepts the empty string and
         // produces this output
         internal T emptyOutput;
         internal long startNode;
@@ -1376,6 +1405,7 @@ public sealed class FST<T> : Accountable
         public void Save(Org.Apache.Lucene.Store.DataOutput metaOut)
         {
             CodecUtil.WriteHeader(metaOut, FILE_FORMAT_NAME, VERSION_CURRENT);
+            // TODO: really we should encode this as an arc, arriving
             // to the root node, instead of special casing here:
             if (emptyOutput != null)
             {

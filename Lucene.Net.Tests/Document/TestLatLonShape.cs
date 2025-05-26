@@ -125,6 +125,7 @@ public class TestLatLonShape : LuceneTestCase
         Line l = new Line(lats, lons);
         AddLineToDoc(FIELDNAME, document, l);
         writer.AddDocument(document);
+        ////// search /////
         // search an intersecting bbox
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -180,6 +181,7 @@ public class TestLatLonShape : LuceneTestCase
         Line l = new Line(lats, lons);
         AddLineToDoc(FIELDNAME, document, l);
         writer.AddDocument(document);
+        ////// search /////
         // search a Polygon
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -261,6 +263,7 @@ public class TestLatLonShape : LuceneTestCase
         document = new Org.Apache.Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
         writer.AddDocument(document);
+        ////// search /////
         // search an intersecting bbox
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
@@ -546,6 +549,7 @@ public class TestLatLonShape : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        // test polygons:
         // [5, 5], [10, 6], [10, 10], [5, 10], [5, 5] ]
         Polygon indexPoly1 = new Polygon(new double[] { 5, 6, 10, 10, 5 }, new double[] { 5, 10, 10, 5, 5 });
         // [ [6, 6], [9, 6], [9, 9], [6, 9], [6, 6] ]
@@ -822,6 +826,10 @@ public class TestLatLonShape : LuceneTestCase
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
+        // Contains is only true if the query geometry is inside a geometry and does not intersect with
+        // any other geometry
+        // belonging to the same document. In this case the query geometry contains the indexed fields
+        // but the intersectsFields are
         // inside the query as well, hence the result is 0.
         Polygon polygonQuery = new Polygon(new double[] { 4, 4, 6, 6, 4 }, new double[] { 4, 6, 6, 4, 4 });
         Query query = LatLonShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, polygonQuery);

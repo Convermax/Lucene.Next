@@ -42,7 +42,7 @@ public class TestRegexpRandom2 : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        fieldName = Random().NextBoolean() ? "field" : "";
+        fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         Org.Apache.Lucene.Document.Field field = NewStringField(fieldName, "", Field.Store.NO);

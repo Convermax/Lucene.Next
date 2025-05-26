@@ -125,6 +125,7 @@ public class LatLonPoint : Org.Apache.Lucene.Document.Field
     /// </summary>
     internal static void CheckCompatible(FieldInfo fieldInfo)
     {
+        // point/dv properties could be "unset", if you e.g. used only StoredField with this same name
         // in the segment.
         if (fieldInfo.GetPointDimensionCount() != 0 && fieldInfo.GetPointDimensionCount() != TYPE.PointDimensionCount())
         {
@@ -137,6 +138,7 @@ public class LatLonPoint : Org.Apache.Lucene.Document.Field
         }
     }
 
+    // static methods for generating queries
     /// <summary>
     /// Create a query for matching a bounding box.
     /// 
@@ -151,6 +153,9 @@ public class LatLonPoint : Org.Apache.Lucene.Document.Field
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, or the box has invalid coordinates.</exception>
     public static Query NewBoxQuery(string field, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
+        // exact double values of lat=90.0D and lon=180.0D must be treated special as they are not
+        // represented in the encoding
+        // and should not drag in extra bogus junk! TODO: should encodeCeil just throw
         // ArithmeticException to be less trappy here?
         if (minLatitude == 90)
         {
@@ -177,6 +182,7 @@ public class LatLonPoint : Org.Apache.Lucene.Document.Field
         // Crosses date line: we just rewrite into OR of two bboxes, with longitude as an open range:
         if (maxLongitude < minLongitude)
         {
+            // Disable coord here because a multi-valued doc could match both rects and get unfairly
             // boosted:
             BooleanQuery.Builder q = new BooleanQuery.Builder();
             // E.g.: maxLon = -179, minLon = 179
@@ -327,7 +333,30 @@ public class LatLonPoint : Org.Apache.Lucene.Document.Field
         return query;
     }
 
-    // TODO: what about multi-valued documents? what happens?
+    /// <summary>
+    /// Finds the {@code n} nearest indexed points to the provided point, according to Haversine
+    /// distance.
+    /// 
+    /// <p>This is functionally equivalent to running {@link MatchAllDocsQuery} with a {@link
+    /// LatLonDocValuesField#newDistanceSort}, but is far more efficient since it takes advantage of
+    /// properties the indexed BKD tree. Multi-valued fields are currently not de-duplicated, so if a
+    /// document had multiple instances of the specified field that make it into the top n, that
+    /// document will appear more than once.
+    /// 
+    /// <p>Documents are ordered by ascending distance from the location. The value returned in {@link
+    /// FieldDoc} for the hits contains a Double instance with the distance in meters.
+    /// </summary>
+    /// <param name = "searcher">IndexSearcher to find nearest points from.</param>
+    /// <param name = "field">field name. must not be null.</param>
+    /// <param name = "latitude">latitude at the center: must be within standard +/-90 coordinate bounds.</param>
+    /// <param name = "longitude">longitude at the center: must be within standard +/-180 coordinate bounds.</param>
+    /// <param name = "n">the number of nearest neighbors to retrieve.</param>
+    /// <returns>TopFieldDocs containing documents ordered by distance, where the field value for each
+    ///     {@link FieldDoc} is the distance in meters</returns>
+    /// <exception cref = "IllegalArgumentException">if {@code field} or {@code searcher} is null, or if {@code
+    ///     latitude}, {@code longitude} or {@code n} are out-of-bounds</exception>
+    /// <exception cref = "IOException">if an IOException occurs while finding the points.</exception>
+     // TODO: what about multi-valued documents? what happens?
     public static TopFieldDocs Nearest(IndexSearcher searcher, string field, double latitude, double longitude, int n)
     {
         GeoUtils.CheckLatitude(latitude);

@@ -58,7 +58,7 @@ public sealed class MultiTerms : Terms
         hasFreqs = _hasFreqs;
         hasOffsets = _hasOffsets;
         hasPositions = _hasPositions;
-        hasPayloads = hasPositions && _hasPayloads;
+        hasPayloads = hasPositions && _hasPayloads; // if all subs have pos, and at least one has payloads.
     }
 
     /// <summary>

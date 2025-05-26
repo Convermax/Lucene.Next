@@ -48,6 +48,7 @@ public class TestCollectionUtil : LuceneTestCase
             CollectionUtil.IntroSort(list1, Collections.ReverseOrder());
             Collections.Sort(list2, Collections.ReverseOrder());
             AssertEquals(list2, list1);
+            // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
             CollectionUtil.IntroSort(list1);
             Collections.Sort(list2);
@@ -68,6 +69,7 @@ public class TestCollectionUtil : LuceneTestCase
             CollectionUtil.TimSort(list1, Collections.ReverseOrder());
             Collections.Sort(list2, Collections.ReverseOrder());
             AssertEquals(list2, list1);
+            // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
             CollectionUtil.TimSort(list1);
             Collections.Sort(list2);
@@ -77,6 +79,7 @@ public class TestCollectionUtil : LuceneTestCase
 
     public virtual void TestEmptyListSort()
     {
+        // should produce no exceptions
         // LUCENE-2989
         IList<int> list = DummyArrays.AsList(new int[0]);
         CollectionUtil.IntroSort(list);
@@ -93,6 +96,7 @@ public class TestCollectionUtil : LuceneTestCase
 
     public virtual void TestOneElementListSort()
     {
+        // check that one-element non-random access lists pass sorting without ex (as sorting is not
         // needed)
         IList<int> list = new LinkedList();
         list.Add(1);

@@ -49,8 +49,11 @@ public sealed class Tessellator
 
     public static IList<Triangle> Tessellate(Polygon polygon, bool checkSelfIntersections, Monitor monitor)
     {
+        // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
+        // this will correct);
         // then filter instances of intersections.
         Node outerNode = CreateDoublyLinkedList(polygon.GetPolyLons(), polygon.GetPolyLats(), polygon.GetWindingOrder(), true, 0, WindingOrder.CW);
+        // If an outer node hasn't been detected, the shape is malformed. (must comply with OGC SFA
         // specification)
         if (outerNode == null)
         {
@@ -110,8 +113,11 @@ public sealed class Tessellator
 
     public static IList<Triangle> Tessellate(XYPolygon polygon, bool checkSelfIntersections, Monitor monitor)
     {
+        // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
+        // this will correct);
         // then filter instances of intersections.0
         Node outerNode = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), polygon.GetWindingOrder(), false, 0, WindingOrder.CW);
+        // If an outer node hasn't been detected, the shape is malformed. (must comply with OGC SFA
         // specification)
         if (outerNode == null)
         {
@@ -361,6 +367,7 @@ public sealed class Tessellator
         double hx = holeNode.GetX();
         double hy = holeNode.GetY();
         Node connection = null;
+        // 1. find a segment intersected by a ray from the hole's leftmost point to the left;
         // segment's endpoint with lesser x will be potential connection point
         {
             do
@@ -397,6 +404,8 @@ public sealed class Tessellator
             return connection.previous;
         }
 
+        // 2. look for points inside the triangle of hole point, segment intersection, and endpoint
+        // its a valid connection iff there are no points found;
         // otherwise choose the point of the minimum angle with the ray as the connection point
         Node stop = connection;
         double mx = connection.GetX();
@@ -433,6 +442,7 @@ public sealed class Tessellator
         {
             if (IsVertexEquals(next, vertex))
             {
+                // make sure we are not crossing the polygon. This might happen when several holes share the
                 // same polygon vertex.
                 bool crosses = GeoUtils.LineCrossesLine(next.previous.GetX(), next.previous.GetY(), vertex.next.GetX(), vertex.next.GetY(), next.next.GetX(), next.next.GetY(), vertex.previous.GetX(), vertex.previous.GetY());
                 if (crosses == false)
@@ -590,6 +600,7 @@ public sealed class Tessellator
         // z-order range for the current triangle bbox;
         long minZ = BitUtil.Interleave(minTX, minTY);
         long maxZ = BitUtil.Interleave(maxTX, maxTY);
+        // now make sure we don't have other points inside the potential ear;
         // look for points inside the triangle in both directions
         Node p = ear.previousZ;
         Node n = ear.nextZ;
@@ -750,6 +761,7 @@ public sealed class Tessellator
         // z-order range for the current edge;
         long minZ = BitUtil.Interleave(minTX, minTY);
         long maxZ = BitUtil.Interleave(maxTX, maxTY);
+        // now make sure we don't have other points inside the potential ear;
         // look for points inside edge in both directions
         Node p = b.previousZ;
         Node n = b.nextZ;
@@ -855,6 +867,7 @@ public sealed class Tessellator
         // z-order range for the current edge;
         long minZ = BitUtil.Interleave(minTX, minTY);
         long maxZ = BitUtil.Interleave(maxTX, maxTY);
+        // now make sure we don't have other points inside the potential ear;
         // look for points inside edge in both directions
         Node p = a.previousZ;
         Node n = a.nextZ;
@@ -1220,6 +1233,10 @@ public sealed class Tessellator
             continueIteration = false;
             nextNode = node.next;
             prevNode = node.previous;
+            // we can filter points when:
+            // 1. they are the same
+            // 2.- each one starts and ends in each other
+            // 3.- they are collinear and both edges have the same value in .isNextEdgeFromPolygon
             // 4.-  they are collinear and second edge returns over the first edge
             if (IsVertexEquals(node, nextNode) || IsVertexEquals(prevNode, nextNode) || ((prevNode.isNextEdgeFromPolygon == node.isNextEdgeFromPolygon || IsPointInLine(prevNode, node, nextNode.GetX(), nextNode.GetY())) && Area(prevNode.GetX(), prevNode.GetY(), node.GetX(), node.GetY(), nextNode.GetX(), nextNode.GetY()) == 0))
             {
@@ -1330,6 +1347,8 @@ public sealed class Tessellator
         double minY = StrictMath.Min(ay, StrictMath.Min(by, cy));
         double maxX = StrictMath.Max(ax, StrictMath.Max(bx, cx));
         double maxY = StrictMath.Max(ay, StrictMath.Max(by, cy));
+        // check the bounding box because if the triangle is degenerated, e.g points and lines, we need
+        // to filter out
         // coplanar points that are not part of the triangle.
         if (x >= minX && x <= maxX && y >= minY && y <= maxY)
         {

@@ -165,6 +165,7 @@ internal abstract class SpatialQuery : Query
         {
             if (queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS && values.GetDocCount() != values.Count() && HasAnyHits(spatialVisitor, queryRelation, values) == false)
             {
+                // First we check if we have any hits so we are fast in the adversarial case where
                 // the shape does not match any documents and we are in the dense case
                 return null;
             }
@@ -358,6 +359,8 @@ internal abstract class SpatialQuery : Query
         {
             if (queryRelation == QueryRelation.DISJOINT && values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
             {
+                // If all docs have exactly one value and the cost is greater
+                // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the query
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
                 result[0] = reader.MaxDoc();
@@ -405,6 +408,7 @@ internal abstract class SpatialQuery : Query
                 {
                     values.Count()
                 };
+                // In this case we can spare one visit to the tree, all documents
                 // are potential matches
                 result[0] = reader.MaxDoc();
                 // Remove false positives
@@ -420,6 +424,8 @@ internal abstract class SpatialQuery : Query
                 FixedBitSet excluded = new FixedBitSet(reader.MaxDoc());
                 values.Intersect(GetDenseVisitor(spatialVisitor, queryRelation, result, excluded, cost));
                 result.AndNot(excluded);
+                // Remove false positives, we only care about the inner nodes as intersecting
+                // leaf nodes have been already taken into account. Unfortunately this
                 // process still reads the leaf nodes.
                 values.Intersect(GetShallowInverseDenseVisitor(spatialVisitor, queryRelation, result));
             }
@@ -1062,6 +1068,7 @@ internal abstract class SpatialQuery : Query
                 // if the triangle's minX is less than the query maxX
                 if (wrapsCoordinateSystem || this.maxX >= minX)
                 {
+                    // intersects if the query box is wrapping (western box) or
                     // the triangle maxX is greater than the query minX
                     return true;
                 }
@@ -1243,7 +1250,7 @@ internal abstract class SpatialQuery : Query
                 return false;
             }
 
-            return GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, maxY, maxX, maxY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, maxY, maxX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, minY, minX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, minY, minX, maxY);
+            return GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, maxY, maxX, maxY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, maxY, maxX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, minY, minX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, minY, minX, maxY); // right
         }
     }
 

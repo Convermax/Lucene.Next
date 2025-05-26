@@ -90,6 +90,7 @@ public class TestCharsRef : LuceneTestCase
         }));
     }
 
+    // LUCENE-3590: fix off-by-one in subsequence, and fully obey interface
     // LUCENE-4671: fix subSequence
     public virtual void TestCharSequenceSubSequence()
     {

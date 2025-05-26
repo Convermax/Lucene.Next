@@ -55,6 +55,7 @@ public class TestGroupFiltering : LuceneTestCase
     {
     }
 
+    [Jira(bug: "JIRA bug reference")]
     public virtual void TestJira()
     {
     }

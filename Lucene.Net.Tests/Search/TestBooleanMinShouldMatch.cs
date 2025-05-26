@@ -49,7 +49,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         for (int i = 0; i < data.Length; i++)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(NewStringField("id", String.ValueOf(i), Field.Store.YES));
+            doc.Add(NewStringField("id", String.ValueOf(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewStringField("all", "all", Field.Store.YES));
             if (null != data[i])
@@ -63,7 +63,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
 
         r = w.GetReader();
         s = NewSearcher(r);
-        w.Dispose();
+        w.Dispose(); // System.out.println("Set up " + getName());
     }
 
     public static void AfterClass()
@@ -85,6 +85,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         }
 
         AssertEquals("result count", expected, h.Length);
+        // System.out.println("TEST: now check");
         // bs2
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(1000, int.MaxValue);
         ScoreDoc[] h2 = s.Search(q, collectorManager).scoreDocs;
@@ -387,8 +388,11 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             BooleanQuery.Builder q1 = TestBoolean2.RandBoolQuery(new Random(seed), true, lev, field, vals, null);
             // BooleanQuery q2 = TestBoolean2.randBoolQuery(new Random(seed), lev, field, vals, minNrCB);
             BooleanQuery.Builder q2 = TestBoolean2.RandBoolQuery(new Random(seed), true, lev, field, vals, null);
+            // only set minimumNumberShouldMatch on the top level query since setting
             // at a lower level can change the score.
             minNrCB.PostCreate(q2);
+            // Can't use Hits because normalized scores will mess things
+            // up.  The non-sorting version of search() that returns TopDocs
             // will not normalize scores.
             TopDocs top1 = s.Search(q1.Build(), 100);
             TopDocs top2 = s.Search(q2.Build(), 100);
@@ -399,7 +403,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             }
 
             AssertSubsetOfSameScores(q2.Build(), top1, top2);
-        }
+        } // System.out.println("Total hits:"+tot);
     }
 
     private sealed class AnonymousCallback : TestBoolean2.Callback
@@ -433,6 +437,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
 
     private void AssertSubsetOfSameScores(Query q, TopDocs top1, TopDocs top2)
     {
+        // The constrained query
         // should be a subset to the unconstrained query.
         if (top2.totalHits.Value() > top1.totalHits.Value())
         {

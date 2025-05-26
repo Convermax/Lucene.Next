@@ -171,6 +171,7 @@ public class TestFSTDictionary : LuceneTestCase
     {
         ByteBuffersDataOutput output = ByteBuffersDataOutput.NewResettableInstance();
         srcDictionary.Write(output, shouldEncrypt ? Rot13CypherTestUtil.GetBlockEncoder() : null);
+        // We must load the FST on-heap since we use a ByteBuffersDataInput which is not an instance of
         // IndexInput.
         return FSTDictionary.Read(output.ToDataInput(), shouldEncrypt ? Rot13CypherTestUtil.GetBlockDecoder() : null, true);
     }

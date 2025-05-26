@@ -103,6 +103,7 @@ public class LineFileDocs : IDisposable
                 size = Files.Size(file);
                 if (path.EndsWith(".gz"))
                 {
+                    // if it is a gzip file, we need to use InputStream and seek to one of the pre-computed skip
                     // points:
                     @is = Files.NewInputStream(file);
                     needSkip = true;
@@ -119,6 +120,10 @@ public class LineFileDocs : IDisposable
 
                     channel.Position(seekTo);
                     @is = Channels.NewInputStream(channel);
+                    // read until newline char, otherwise we may hit "java.nio.charset.MalformedInputException:
+                    // Input length = 1"
+                    // exception in readline() below, because we seeked part way through a multi-byte (in UTF-8)
+                    // encoded
                     // unicode character:
                     if (seekTo > 0)
                     {
@@ -173,6 +178,7 @@ public class LineFileDocs : IDisposable
                     }
 
                     seekTo = skipPoints[random.NextInt(skipPoints.Count)];
+                    // dev-tools/scripts/create_line_file_docs.py ensures this is a "safe" skip point, and we
                     // can begin gunziping from here:
                     @is.Skip(seekTo);
                     @is = new GZIPInputStream(@is);
@@ -314,7 +320,7 @@ public class LineFileDocs : IDisposable
             {
                 int x = random.NextInt(4);
                 doc.Add(new NumericDocValuesField("docLength" + x, line.Length()));
-            }
+            } // TODO: more random sparse fields here too
         }
 
         return docState.doc;

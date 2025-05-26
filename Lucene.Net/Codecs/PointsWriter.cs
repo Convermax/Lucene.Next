@@ -83,6 +83,7 @@ public abstract class PointsWriter : IDisposable
 
         public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
+            // Forces this segment's PointsReader to always visit all docs +
             // values:
             return Relation.CELL_CROSSES_QUERY;
         }

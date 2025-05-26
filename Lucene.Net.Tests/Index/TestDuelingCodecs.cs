@@ -54,6 +54,7 @@ public class TestDuelingCodecs : LuceneTestCase
         leftAnalyzer.SetMaxTokenLength(maxTermLength);
         MockAnalyzer rightAnalyzer = new MockAnalyzer(new Random(seed));
         rightAnalyzer.SetMaxTokenLength(maxTermLength);
+        // but these can be different
         // TODO: this turns this into a really big test of Multi*, is that what we want?
         Org.Apache.Lucene.Index.IndexWriterConfig leftConfig = NewIndexWriterConfig(leftAnalyzer);
         leftConfig.SetCodec(leftCodec);
@@ -83,6 +84,7 @@ public class TestDuelingCodecs : LuceneTestCase
         Random random = new Random(seed);
         // primary source for our data is from linefiledocs, it's realistic.
         LineFileDocs lineFileDocs = new LineFileDocs(random);
+        // TODO: we should add other fields that use things like docs&freqs but omit positions,
         // because linefiledocs doesn't cover all the possibilities.
         for (int i = 0; i < numdocs; i++)
         {
@@ -120,7 +122,10 @@ public class TestDuelingCodecs : LuceneTestCase
         lineFileDocs.Dispose();
     }
 
-    // we use a small amount of docs here, so it works with any codec
+    /// <summary>
+    /// checks the two indexes are equivalent
+    /// </summary>
+     // we use a small amount of docs here, so it works with any codec
     public virtual void TestEquals()
     {
         int numdocs = AtLeast(20);

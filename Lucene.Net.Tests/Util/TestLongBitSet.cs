@@ -185,6 +185,7 @@ public class TestLongBitSet : LuceneTestCase
         }
     }
 
+    // large enough to flush obvious bugs, small enough to run in <.5 sec as part of a
     // larger testsuite.
     public virtual void TestSmall()
     {
@@ -374,6 +375,7 @@ public class TestLongBitSet : LuceneTestCase
         AssertFalse(newBits[1]);
     }
 
+    [Monster("needs hundreds of MB of heap")]
     public virtual void TestHugeCapacity()
     {
         long moreThanMaxInt = (long)(int.MaxValue) + 5;
@@ -393,12 +395,14 @@ public class TestLongBitSet : LuceneTestCase
         // ...
         AssertEquals(2, LongBitSet.Bits2words(128));
         AssertEquals(3, LongBitSet.Bits2words(129));
+        // ...
         // == 1L << 31
         AssertEquals(1 << (31 - 6), LongBitSet.Bits2words((long)(int.MaxValue) + 1));
-        AssertEquals((1 << (31 - 6)) + 1, LongBitSet.Bits2words((long)(int.MaxValue) + 2));
+        AssertEquals((1 << (31 - 6)) + 1, LongBitSet.Bits2words((long)(int.MaxValue) + 2)); // == (1L << 31) + 1
         // ...
         AssertEquals(1 << (32 - 6), LongBitSet.Bits2words(1 << 32));
         AssertEquals((1 << (32 - 6)) + 1, LongBitSet.Bits2words((1 << 32)) + 1);
+        // ensure the claimed max num_bits doesn't throw exc; we can't enforce exact values here
         // because the value variees with JVM:
         AssertTrue(LongBitSet.Bits2words(LongBitSet.MAX_NUM_BITS) > 0);
     }

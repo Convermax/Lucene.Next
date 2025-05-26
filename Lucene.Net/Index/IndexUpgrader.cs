@@ -25,6 +25,7 @@ namespace Org.Apache.Lucene.Index;
 public sealed class IndexUpgrader
 {
     private static readonly string LOG_PREFIX = "IndexUpgrader";
+    [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void PrintUsage()
     {
         System.err.Println("Upgrades an index so all segments created with a previous Lucene version are rewritten.");
@@ -50,6 +51,7 @@ public sealed class IndexUpgrader
     /// <summary>
     /// Parse arguments.
     /// </summary>
+    [SuppressForbidden(reason: "System.out required: command line tool")]
     internal static IndexUpgrader ParseArgs(string[] args)
     {
         string path = null;
@@ -183,7 +185,7 @@ public sealed class IndexUpgrader
                 infoStream.Message(LOG_PREFIX, "Enforcing commit to rewrite all index metadata...");
             }
 
-            w.SetLiveCommitData(w.GetLiveCommitData());
+            w.SetLiveCommitData(w.GetLiveCommitData()); // fake change to enforce a commit (e.g. if index has no segments)
             if (!(w.HasUncommittedChanges()))
                 Debug.Fail("w.HasUncommittedChanges()");
             w.Commit();

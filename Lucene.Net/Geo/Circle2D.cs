@@ -142,12 +142,14 @@ internal class Circle2D : Component2D
             return WithinRelation.DISJOINT;
         }
 
+        // if any of the points is inside the circle then we cannot be within this
         // indexed shape
         if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY))
         {
             return WithinRelation.NOTWITHIN;
         }
 
+        // we only check edges that belong to the original polygon. If we intersect any of them, then
         // we are not within.
         if (ab == true && calculator.IntersectsLine(aX, aY, bX, bY))
         {
@@ -164,6 +166,8 @@ internal class Circle2D : Component2D
             return WithinRelation.NOTWITHIN;
         }
 
+        // check if center is within the triangle. This is the only check that returns this circle as a
+        // candidate but that is ol
         // is fine as the center must be inside to be one of the triangles.
         if (Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GeX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) == true)
         {
@@ -175,6 +179,7 @@ internal class Circle2D : Component2D
 
     private static bool IntersectsLine(double centerX, double centerY, double aX, double aY, double bX, double bY, DistanceCalculator calculator)
     {
+        // Algorithm based on this thread :
         // https://stackoverflow.com/questions/3120357/get-closest-point-to-a-line
         double vectorAPX = centerX - aX;
         double vectorAPY = centerY - aY;

@@ -27,6 +27,9 @@ public class AssertingCollector : FilterCollector
     private bool weightSet = false;
     private int maxDoc = -1;
     private int previousLeafMaxDoc = 0;
+    // public visibility for drill-sideways testing, since drill-sideways can't directly use
+    // AssertingIndexSearcher
+    // TODO: this is a pretty hacky workaround. It would be nice to rethink drill-sideways (for
     // multiple reasons) and move this back to pkg-private at some point
     public bool hasFinishedCollectingPreviousLeaf = true;
     /// <summary>
@@ -65,6 +68,7 @@ public class AssertingCollector : FilterCollector
     {
         public override void Collect(int doc)
         {
+            // check that documents are scored in order globally,
             // not only per segment
             if (!(docBase + doc >= this.pclass.maxDoc))
                 Debug.Fail("collection is not in order: current doc=" + (docBase + doc) + " while " + this.pclass.maxDoc + " has already been collected");

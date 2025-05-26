@@ -39,8 +39,22 @@ namespace Org.Apache.Lucene.Codecs.Lucene99;
 public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene99ScalarQuantizedVectorsWriter));
+    // Used for determining when merged quantiles shifted too far from individual segment quantiles.
+    // When merging quantiles from various segments, we need to ensure that the new quantiles
+    // are not exceptionally different from an individual segments quantiles.
+    // This would imply that the quantization buckets would shift too much
+    // for floating point values and justify recalculating the quantiles. This helps preserve
+    // accuracy of the calculated quantiles, even in adversarial cases such as vector clustering.
     // This number was determined via empirical testing
     private static readonly float QUANTILE_RECOMPUTE_LIMIT = 32;
+    // Used for determining if a new quantization state requires a re-quantization
+    // for a given segment.
+    // This ensures that in expectation 4/5 of the vector would be unchanged by requantization.
+    // Furthermore, only those values where the value is within 1/5 of the centre of a quantization
+    // bin will be changed. In these cases the error introduced by snapping one way or another
+    // is small compared to the error introduced by quantization in the first place. Furthermore,
+    // empirical testing showed that the relative error by not requantizing is small (compared to
+    // the quantization error) and the condition is sensitive enough to detect all adversarial cases,
     // such as merging clustered data.
     private static readonly float REQUANTIZATION_LIMIT = 0.2F;
     private readonly SegmentWriteState segmentWriteState;
@@ -113,6 +127,8 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
         rawVectorDelegate.MergeOneField(fieldInfo, mergeState);
+        // Since we know we will not be searching for additional indexing, we can just write the
+        // the vectors directly to the new segment.
         // No need to use temporary file as we don't have to re-open for reading
         if (fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
         {
@@ -129,12 +145,14 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     {
         if (fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
         {
+            // Simply merge the underlying delegate, which just copies the raw vector data to a new
             // segment file
             rawVectorDelegate.MergeOneField(fieldInfo, mergeState);
             ScalarQuantizer mergedQuantizationState = MergeAndRecalculateQuantiles(mergeState, fieldInfo, confidenceInterval, bits);
             return MergeOneFieldToIndex(segmentWriteState, fieldInfo, mergeState, mergedQuantizationState);
         }
 
+        // We only merge the delegate, since the field type isn't float32, quantization wasn't
         // supported, so bypass it.
         return rawVectorDelegate.MergeOneFieldToIndex(fieldInfo, mergeState);
     }
@@ -272,7 +290,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     private void WriteSortingField(FieldWriter fieldData, int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, ScalarQuantizer scalarQuantizer)
     {
-        int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()];
+        int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // new ord to old ord
         DocsWithFieldSet newDocsWithField = new DocsWithFieldSet();
         MapOldOrdToNewOrd(fieldData.GetDocsWithFieldSet(), sortMap, null, ordMap, newDocsWithField);
         // write vector values
@@ -397,6 +415,10 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// <returns>true if the quantiles should be recomputed</returns>
     internal static bool ShouldRecomputeQuantiles(ScalarQuantizer mergedQuantizationState, IList<ScalarQuantizer> quantizationStates)
     {
+        // calculate the limit for the quantiles to be considered too far apart
+        // We utilize upper & lower here to determine if the new upper and merged upper would
+        // drastically
+        // change the quantization buckets for floats
         // This is a fairly conservative check.
         float limit = (mergedQuantizationState.GetUpperQuantile() - mergedQuantizationState.GetLowerQuantile()) / QUANTILE_RECOMPUTE_LIMIT;
         foreach (ScalarQuantizer quantizationState in quantizationStates)
@@ -469,6 +491,10 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         ScalarQuantizer mergedQuantiles = MergeQuantiles(quantizationStates, segmentSizes, bits);
+        // Segments no providing quantization state indicates that their quantiles were never
+        // calculated.
+        // To be safe, we should always recalculate given a sample set over all the float vectors in the
+        // merged
         // segment view
         if (mergedQuantiles == null || bits <= 4 || ShouldRecomputeQuantiles(mergedQuantiles, quantizationStates))
         {
@@ -723,6 +749,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
                     if (!(scalarQuantizer != null))
                         Debug.Fail("scalarQuantizer!=null");
                     QuantizedByteVectorValueSub sub;
+                    // Either our quantization parameters are way different than the merged ones
                     // Or we have never been quantized.
                     if (reader == null || reader.GetQuantizationState(fieldInfo.name) == null || scalarQuantizer.GetBits() <= 4 || ShouldRequantize(reader.GetQuantizationState(fieldInfo.name), scalarQuantizer))
                     {

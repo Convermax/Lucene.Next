@@ -354,6 +354,7 @@ public class Automaton : Accountable, TransitionAccessor
         }
     }
 
+    // TODO: add finish() to shrink wrap the arrays?
     /// <summary>
     /// How many states this automaton has.
     /// </summary>
@@ -650,6 +651,20 @@ public class Automaton : Accountable, TransitionAccessor
         }
     }
 
+    /*
+     public void writeDot(String fileName) {
+     if (fileName.indexOf('/') == -1) {
+     fileName = "/l/la/lucene/core/" + fileName + ".dot";
+     }
+     try {
+     PrintWriter pw = new PrintWriter(fileName);
+     pw.println(toDot());
+     pw.close();
+     } catch (IOException ioe) {
+     throw new RuntimeException(ioe);
+     }
+     }
+     */
     /// <summary>
     /// Returns the dot (graphviz) representation of this automaton. This is extremely useful for
     /// visualizing the automaton.
@@ -682,6 +697,7 @@ public class Automaton : Accountable, TransitionAccessor
             }
 
             int numTransitions = InitTransition(state, t);
+            // System.out.println("toDot: state " + state + " has " + numTransitions + " transitions;
             // t.nextTrans=" + t.transitionUpto);
             for (int i = 0; i < numTransitions; i++)
             {
@@ -701,7 +717,7 @@ public class Automaton : Accountable, TransitionAccessor
                     AppendCharString(t.max, b);
                 }
 
-                b.Append("\"]\n");
+                b.Append("\"]\n"); // System.out.println("  t=" + t);
             }
         }
 
@@ -790,6 +806,7 @@ public class Automaton : Accountable, TransitionAccessor
         int stateIndex = 2 * state;
         int firstTransitionIndex = states[stateIndex];
         int numTransitions = states[stateIndex + 1];
+        // Since transitions are sorted,
         // binary search the transition for which label is within [minLabel, maxLabel].
         int low = Math.Max(fromTransitionIndex, 0);
         int high = numTransitions - 1;

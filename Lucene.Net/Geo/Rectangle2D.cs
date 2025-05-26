@@ -183,6 +183,7 @@ internal sealed class Rectangle2D : Component2D
             }
         }
 
+        // If any of the rectangle edges crosses a triangle edge that does not belong to the shape
         // then it is a candidate for within
         if (relation == WithinRelation.CANDIDATE)
         {
@@ -206,7 +207,7 @@ internal sealed class Rectangle2D : Component2D
             return false;
         }
 
-        return GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, maxY, maxX, maxY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, maxY, maxX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, minY, minX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, minY, minX, maxY);
+        return GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, maxY, maxX, maxY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, maxY, maxX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, maxX, minY, minX, minY) || GeoUtils.LineCrossesLineWithBoundary(aX, aY, bX, bY, minX, minY, minX, maxY); // right
     }
 
     public override bool Equals(object o)

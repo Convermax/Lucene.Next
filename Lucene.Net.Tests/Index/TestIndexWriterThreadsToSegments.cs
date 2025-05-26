@@ -30,6 +30,8 @@ namespace Org.Apache.Lucene.Index;
 [LuceneTestCase.SuppressCodecs("SimpleText", "Direct")]
 public class TestIndexWriterThreadsToSegments : LuceneTestCase
 {
+    // LUCENE-5644: for first segment, two threads each indexed one doc (likely concurrently), but for
+    // second segment, each thread indexed the
     // doc NOT at the same time, and should have shared the same thread state / segment
     public virtual void TestSegmentCountOnFlushBasic()
     {
@@ -61,6 +63,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         threads[1].Join();
         r = DirectoryReader.Open(w);
         AssertEquals(4, r.NumDocs());
+        // Both threads should have shared a single thread state since they did not try to index
         // concurrently:
         AssertEquals(1 + numSegments, r.Leaves().Count);
         r.Dispose();
@@ -146,6 +149,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     System.@out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
                 }
 
+                // NOTE: it won't necessarily be ==, in case some threads were strangely scheduled and never
                 // conflicted with one another (should be uncommon...?):
                 AssertTrue(r.Leaves().Count <= maxExpectedSegments);
                 SetNextIterThreadCount();
@@ -173,6 +177,8 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         }
     }
 
+    // LUCENE-5644: index docs w/ multiple threads but in between flushes we limit how many threads
+    // can index concurrently in the next
     // iteration, and then verify that no more segments were flushed than number of threads:
     public virtual void TestSegmentCountOnFlushRandom()
     {
@@ -189,9 +195,12 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         // How many threads we will use on each cycle:
         AtomicInt32 maxThreadCount = new AtomicInt32();
         CheckSegmentCount checker = new CheckSegmentCount(w, maxThreadCount, indexingCount);
+        // We spin up 10 threads up front, but then in between flushes we limit how many can run on each
         // iteration
         int ITERS = TEST_NIGHTLY ? 300 : 10;
         ThreadWrapper[] threads = new ThreadWrapper[MAX_THREADS_AT_ONCE];
+        // We use this to stop all threads once they've indexed their docs in the current iter, and pull
+        // a new NRT reader, and verify the
         // segment count:
         CyclicBarrier barrier = new CyclicBarrier(MAX_THREADS_AT_ONCE, checker);
         for (int i = 0; i < threads.Length; i++)
@@ -249,19 +258,25 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             }
         }
 
-        private readonly // iteration
+        private readonly // We spin up 10 threads up front, but then in between flushes we limit how many can run on each
+        // iteration
         int ITERS;
         private readonly // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount;
         private readonly // How many threads we will use on each cycle:
         AtomicInt32 maxThreadCount;
         private readonly Org.Apache.Lucene.Index.IndexWriter w;
-        private readonly // segment count:
+        private readonly // We use this to stop all threads once they've indexed their docs in the current iter, and pull
+        // a new NRT reader, and verify the
+        // segment count:
         CyclicBarrier barrier;
-        public AnonymousThreadWrapper1(// iteration
+        public AnonymousThreadWrapper1(// We spin up 10 threads up front, but then in between flushes we limit how many can run on each
+        // iteration
         int ITERS, // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount, // How many threads we will use on each cycle:
-        AtomicInt32 maxThreadCount, Org.Apache.Lucene.Index.IndexWriter w, // segment count:
+        AtomicInt32 maxThreadCount, Org.Apache.Lucene.Index.IndexWriter w, // We use this to stop all threads once they've indexed their docs in the current iter, and pull
+        // a new NRT reader, and verify the
+        // segment count:
         CyclicBarrier barrier)
         {
             this.ITERS = ITERS;
@@ -272,6 +287,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestManyThreadsClose()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -368,6 +384,9 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         HashSet<string> segSeen = new HashSet();
         int thread0Count = 0;
         int thread1Count = 0;
+        // At this point the writer should have 2 thread states w/ docs; now we index with only 1 thread
+        // until we see all 1000 thread0 & thread1
+        // docs flushed.  If the writer incorrectly holds onto previously indexed docs forever then this
         // will run forever:
         long counter = 0;
         long checkAt = 100;
@@ -444,6 +463,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         }
     }
 
+    // TODO: remove this hack and fix this test to be better?
     // the whole thing relies on default codec too...
     internal virtual byte[] ReadSegmentInfoID(Org.Apache.Lucene.Store.Directory dir, string file)
     {

@@ -171,6 +171,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
 
     public virtual void TestCustomMergeScheduler()
     {
+        // we don't really need to execute anything, just to make sure the custom MS
+        // compiles. But ensure that it can be used as well, e.g., no other hidden
         // dependencies or something. Therefore, don't use any random API !
         Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(null);

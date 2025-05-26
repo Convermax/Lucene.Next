@@ -36,7 +36,7 @@ public class SortedNumericSelector
         /// <summary>
         /// Selects the maximum value in the set
         /// </summary>
-        MAX
+        MAX // TODO: we could do MEDIAN in constant time (at most 2 lookups)
     }
 
     /// <summary>
@@ -54,6 +54,8 @@ public class SortedNumericSelector
         NumericDocValues singleton = DocValues.UnwrapSingleton(sortedNumeric);
         if (singleton != null)
         {
+            // it's actually single-valued in practice, but indexed as multi-valued,
+            // so just sort on the underlying single-valued dv directly.
             // regardless of selector type, this optimization is safe!
             view = singleton;
         }

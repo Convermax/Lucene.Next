@@ -33,6 +33,7 @@ public class LiveIndexWriterConfig
     private volatile int maxBufferedDocs;
     private volatile double ramBufferSizeMB;
     private volatile Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
+    // modified by IndexWriterConfig
     /// <summary>
     /// {@link IndexDeletionPolicy} controlling when commit points are deleted.
     /// </summary>

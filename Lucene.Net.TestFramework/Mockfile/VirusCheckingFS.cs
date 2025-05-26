@@ -64,5 +64,5 @@ public class VirusCheckingFS : FilterFileSystemProvider
         }
 
         base.Delete(path);
-    }
+    } // TODO: we could be more evil here, e.g. rename, createOutput, deleteIfExists
 }

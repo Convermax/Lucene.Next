@@ -249,6 +249,7 @@ public class SortedNumericSortField : SortField
     public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
     {
         FieldComparator<object> fieldComparator;
+        // we can use sort optimization with points if selector is MIN or MAX,
         // because we can still build successful iterator over points in this case.
         bool isMinOrMax = selector == SortedNumericSelector.Type.MAX || selector == SortedNumericSelector.Type.MIN;
         switch (type)

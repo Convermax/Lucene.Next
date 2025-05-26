@@ -37,6 +37,8 @@ internal abstract class DocValuesUpdate
     internal readonly DocValuesType type;
     internal readonly Term term;
     internal readonly string field;
+    // used in BufferedDeletes to apply this update only to a slice of docs. It's initialized to
+    // BufferedUpdates.MAX_INT
     // since it's safe and most often used this way we save object creations.
     internal readonly int docIDUpTo;
     internal readonly bool hasValue;

@@ -202,9 +202,15 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         }
 
         Position posData = positions[outputPos];
+        // While loop here in case we have to
         // skip over a hole from the input:
         while (true)
         {
+            // System.out.println("    check buffer @ outputPos=" +
+            // outputPos + " inputPos=" + inputPos + " nextRead=" +
+            // posData.nextRead + " vs size=" +
+            // posData.inputTokens.size());
+            // See if we have a previously buffered token to
             // return at the current position:
             if (posData.nextRead < posData.inputTokens.Count)
             {
@@ -227,9 +233,12 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
 
             if (inputPos == -1 || outputPos == inputPos)
             {
+                // No more buffered tokens:
+                // We may still get input tokens at this position
                 // System.out.println("    break buffer");
                 if (tokenPending)
                 {
+                    // Fast path: just return token we had just incr'd,
                     // without having captured/restored its state:
                     if (DEBUG)
                     {
@@ -249,6 +258,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                     AfterPosition();
                     if (insertPending)
                     {
+                        // Subclass inserted a token at this same
                         // position:
                         if (DEBUG)
                         {
@@ -277,6 +287,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                     AfterPosition();
                     if (insertPending)
                     {
+                        // Subclass inserted a token at this same
                         // position:
                         if (DEBUG)
                         {
@@ -303,6 +314,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         }
     }
 
+    // If subclass inserted a token, make sure it had in fact
     // looked ahead enough:
     private bool InsertedTokenConsistent()
     {

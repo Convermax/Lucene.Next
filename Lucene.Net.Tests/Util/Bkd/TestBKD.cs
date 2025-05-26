@@ -340,6 +340,7 @@ public class TestBKD : LuceneTestCase
             }
             catch (ArgumentException iae)
             {
+                // This just means we got a too-small maxMB for the maxPointsInLeafNode; just retry w/ more
                 // heap
                 AssertTrue(iae.GetMessage().Contains("either increase maxMBSortInHeap or decrease maxPointsInLeafNode"));
                 maxMBHeap *= 1.25;
@@ -503,6 +504,7 @@ public class TestBKD : LuceneTestCase
         Verify(docValues, null, numDataDims, numIndexDims, numBytesPerDim, TestUtil.NextInt(Random(), 20, 50));
     }
 
+    // This triggers the logic that makes sure all dimensions get indexed
     // by looking at how many times each dim has been split
     public virtual void TestOneDimLowCard()
     {
@@ -990,7 +992,7 @@ public class TestBKD : LuceneTestCase
     {
         public void Visit(int docID)
         {
-            hits.Set(docID);
+            hits.Set(docID); // System.out.println("visit docID=" + docID);
         }
 
         public void Visit(int docID, byte[] packedValue)
@@ -1203,6 +1205,7 @@ public class TestBKD : LuceneTestCase
             // System.out.println("prefix=" + prefix + " suffix=" + suffix);
             if (corrupted == false && suffix.Equals("bkd_left0"))
             {
+                // System.out.println("now corrupt byte=" + x + " prefix=" + prefix + " suffix=" +
                 // suffix);
                 corrupted = true;
                 return new CorruptingIndexOutput(dir0, 22072, @out);
@@ -1418,6 +1421,8 @@ public class TestBKD : LuceneTestCase
         }
     }
 
+    // Claims 16 bytes per dim, but only use the bottom N 1-3 bytes; this would happen e.g. if a user
+    // indexes what are actually just short
     // values as a LongPoint:
     public virtual void TestWastedLeadingBytes()
     {
@@ -1532,10 +1537,11 @@ public class TestBKD : LuceneTestCase
         AssertEquals(numValues, points.EstimatePointCount(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor6()));
         // Return 0 if no points match
         AssertEquals(0, points.EstimatePointCount(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7()));
+        // If only one point matches, then the point count is (actualMaxPointsInLeafNode + 1) / 2
         // in general, or maybe 2x that if the point is a split value
         long pointCount = points.EstimatePointCount(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor8());
         long lastNodePointCount = numValues % maxPointsInLeafNode;
-        AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2));
+        AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2)); // if the point is a split value and one leaf is not fully populated
         pointsIn.Dispose();
         dir.Dispose();
     }

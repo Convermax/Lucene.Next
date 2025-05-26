@@ -199,6 +199,7 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
                 int key = keys[slot];
                 // the slot where <code>key</code> should be if there were no collisions
                 int expectedSlot = key & mask;
+                // if the free slot is between the expected slot and the slot where the
                 // key is, then we can relocate there
                 if (Between(expectedSlot, slot, freeSlot))
                 {

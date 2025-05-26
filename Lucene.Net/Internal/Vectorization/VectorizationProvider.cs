@@ -103,6 +103,7 @@ public abstract class VectorizationProvider
                 return new DefaultVectorizationProvider();
             }
 
+            // is the incubator module present and readable (JVM providers may to exclude them or it is
             // build with jlink)
             var vectorMod = LookupVectorModule();
             if (vectorMod.IsEmpty())
@@ -130,6 +131,7 @@ public abstract class VectorizationProvider
 
             try
             {
+                // we use method handles with lookup, so we do not need to deal with setAccessible as we
                 // have private access through the lookup:
                 var lookup = MethodHandles.Lookup();
                 var cls = lookup.FindClass("org.apache.lucene.internal.vectorization.PanamaVectorizationProvider");

@@ -134,6 +134,7 @@ public class StoredField : Org.Apache.Lucene.Document.Field
     {
     }
 
+    // TODO: not great but maybe not a big problem?
     /// <summary>
     /// Create a stored-only field with the given integer value.
     /// </summary>

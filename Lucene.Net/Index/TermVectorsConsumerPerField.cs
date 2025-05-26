@@ -120,6 +120,8 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         {
             if (GetNumTerms() != 0)
             {
+                // Only necessary if previous doc hit a
+                // non-aborting exception while writing vectors in
                 // this field:
                 Reset();
             }
@@ -130,6 +132,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
             if (doVectors)
             {
                 doVectorPositions = field.FieldType().StoreTermVectorPositions();
+                // Somewhat confusingly, unlike postings, you are
                 // allowed to index TV offsets without TV positions:
                 doVectorOffsets = field.FieldType().StoreTermVectorOffsets();
                 if (doVectorPositions)

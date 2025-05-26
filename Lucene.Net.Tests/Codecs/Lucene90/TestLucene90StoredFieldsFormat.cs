@@ -75,6 +75,7 @@ public class TestLucene90StoredFieldsFormat : BaseStoredFieldsFormatTestCase
 
     public virtual void TestSkipRedundantPrefetches()
     {
+        // Use the "dummy" codec, which has the same base class as Lucene90StoredFieldsFormat but allows
         // configuring the number of docs per chunk.
         Codec codec = new DummyCompressingCodec(1 << 10, 2, false, 16);
         using (Org.Apache.Lucene.Store.Directory origDir = NewDirectory())

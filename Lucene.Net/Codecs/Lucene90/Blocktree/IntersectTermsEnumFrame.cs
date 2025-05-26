@@ -33,6 +33,7 @@ internal sealed class IntersectTermsEnumFrame
     internal long fpOrig;
     internal long fpEnd;
     internal long lastSubFP;
+    // private static boolean DEBUG = IntersectTermsEnum.DEBUG;
     // State in automaton
     internal int state;
     // State just before the last label
@@ -52,6 +53,7 @@ internal sealed class IntersectTermsEnumFrame
     internal int entCount;
     // Which term we will next read
     internal int nextEnt;
+    // True if this block is either not a floor block,
     // or, it's the last sub-block of a floor block
     internal bool isLastInFloor;
     // True if all entries are terms
@@ -115,6 +117,7 @@ internal sealed class IntersectTermsEnumFrame
         {
             // Must set min to -1 so the "label < min" check never falsely triggers:
             transition.min = -1;
+            // Must set max to -1 so we immediately realize we need to step to the next transition and
             // then pop this frame:
             transition.max = -1;
         }
@@ -138,12 +141,14 @@ internal sealed class IntersectTermsEnumFrame
     {
         if (blockCode != null)
         {
+            // This block is the first one in a possible sequence of floor blocks corresponding to a
             // single seek point from the FST terms index
             if ((blockCode & Lucene90BlockTreeTermsReader.OUTPUT_FLAG_IS_FLOOR) != 0)
             {
                 // Floor frame
                 numFollowFloorBlocks = floorDataReader.ReadVInt();
                 nextFloorLabel = floorDataReader.ReadByte() & 0xff;
+                // If current state is not accept, and has transitions, we must process
                 // first block in case it has empty suffix:
                 if (ite.runAutomaton.IsAccept(state) == false && transitionCount != 0)
                 {
@@ -236,11 +241,13 @@ internal sealed class IntersectTermsEnumFrame
         bytesReader.Reset(bytes, 0, numBytes);
         if (!isLastInFloor)
         {
+            // Sub-blocks of a single floor block are always
             // written one after another -- tail recurse:
             fpEnd = ite.@in.GetFilePointer();
         }
     }
 
+    // TODO: maybe add scanToLabel; should give perf boost
     // Decodes next entry; returns true if it's a sub-block
     public bool Next()
     {
@@ -303,6 +310,13 @@ internal sealed class IntersectTermsEnumFrame
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {
+            // TODO: we could make "tiers" of metadata, ie,
+            // decode docFreq/totalTF but don't decode postings
+            // metadata; this way caller could get
+            // docFreq/totalTF w/o paying decode cost for
+            // postings
+            // TODO: if docFreq were bulk decoded we could
+            // just skipN here:
             // stats
             if (statsSingletonRunLength > 0)
             {

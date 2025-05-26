@@ -26,7 +26,10 @@ namespace Org.Apache.Lucene.Util.Fst;
 public class FSTCompiler<T>
 {
     internal static readonly float DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR = 1F;
-    // 0 => only root node.
+    /// <summary>
+    /// </summary>
+    /// <remarks>@see#shouldExpandNodeWithFixedLengthArcs</remarks>
+     // 0 => only root node.
     internal static readonly int FIXED_LENGTH_ARC_SHALLOW_DEPTH = 3;
     /// <summary>
     /// </summary>
@@ -43,6 +46,7 @@ public class FSTCompiler<T>
     /// </summary>
     /// <remarks>@see#shouldExpandNodeWithDirectAddressing</remarks>
     private static readonly float DIRECT_ADDRESSING_MAX_OVERSIZE_WITH_CREDIT_FACTOR = 1.66F;
+    // a FSTReader used when a non-FSTReader DataOutput is configured.
     // it will throw exceptions if attempt to call getReverseBytesReader() or writeTo(DataOutput)
     private static readonly FSTReader NULL_FST_READER = new NullFSTReader();
     private readonly NodeHash<T> dedupHash;
@@ -52,8 +56,14 @@ public class FSTCompiler<T>
     private readonly IntsRefBuilder lastInput = new IntsRefBuilder();
     // indicates whether we are not yet to write the padding byte
     private bool paddingBytePending;
+    // NOTE: cutting this over to ArrayList instead loses ~6%
+    // in build performance on 9.8M Wikipedia terms; so we
+    // left this as an array:
     // current "frontier"
     private UnCompiledNode<T>[] frontier;
+    // Used for the BIT_TARGET_NEXT optimization (whereby
+    // instead of storing the address of the target node for
+    // a given arc, we mark a single bit noting that the next
     // node in the byte[] is the target node):
     internal long lastFrozenNode;
     // Reused temporarily while building the FST:
@@ -90,6 +100,7 @@ public class FSTCompiler<T>
         this.allowFixedLengthArcs = allowFixedLengthArcs;
         this.directAddressingMaxOversizingFactor = directAddressingMaxOversizingFactor;
         this.version = version;
+        // pad: ensure no node gets address 0 which is reserved to mean
         // the stop state w/ no arcs. the actual byte will be written lazily
         numBytesWritten++;
         paddingBytePending = true;
@@ -343,6 +354,7 @@ public class FSTCompiler<T>
         return fn;
     }
 
+    // serializes new node by appending its bytes to the end
     // of the current byte[]
     internal virtual long AddNode(FSTCompiler.UnCompiledNode<T> nodeIn)
     {
@@ -389,6 +401,8 @@ public class FSTCompiler<T>
 
             if (lastFrozenNode == target.node && !doFixedLengthArcs)
             {
+                // TODO: for better perf (but more RAM used) we
+                // could avoid this except when arc is "near" the
                 // last arc:
                 flags += BIT_TARGET_NEXT;
             }
@@ -424,7 +438,7 @@ public class FSTCompiler<T>
             int numLabelBytes = (int)((scratchBytes.GetPosition() - labelStart));
             if (arc.output != NO_OUTPUT)
             {
-                fst.outputs.Write(arc.output, scratchBytes);
+                fst.outputs.Write(arc.output, scratchBytes); // System.out.println("    write output");
             }
 
             if (arc.nextFinalOutput != NO_OUTPUT)
@@ -441,6 +455,7 @@ public class FSTCompiler<T>
                 scratchBytes.WriteVLong(target.node);
             }
 
+            // just write the arcs "like normal" on first pass, but record how many bytes each one took
             // and max byte size:
             if (doFixedLengthArcs)
             {
@@ -449,7 +464,7 @@ public class FSTCompiler<T>
                 numLabelBytesPerArc[arcIdx] = numLabelBytes;
                 lastArcStart = scratchBytes.GetPosition();
                 maxBytesPerArc = Math.Max(maxBytesPerArc, numArcBytes);
-                maxBytesPerArcWithoutLabel = Math.Max(maxBytesPerArcWithoutLabel, numArcBytes - numLabelBytes);
+                maxBytesPerArcWithoutLabel = Math.Max(maxBytesPerArcWithoutLabel, numArcBytes - numLabelBytes); // System.out.println("    arcBytes=" + numArcBytes + " labelBytes=" + numLabelBytes);
             }
         }
 
@@ -551,9 +566,17 @@ public class FSTCompiler<T>
         // Anticipate precisely the size of the encodings.
         int sizeForBinarySearch = numBytesPerArc * nodeIn.numArcs;
         int sizeForDirectAddressing = GetNumPresenceBytes(labelRange) + numLabelBytesPerArc[0] + maxBytesPerArcWithoutLabel * nodeIn.numArcs;
+        // Determine the allowed oversize compared to binary search.
         // This is defined by a parameter of FST Builder (default 1: no oversize).
         int allowedOversize = (int)((sizeForBinarySearch * GetDirectAddressingMaxOversizingFactor()));
         int expansionCost = sizeForDirectAddressing - allowedOversize;
+        // Select direct addressing if either:
+        // - Direct addressing size is smaller than binary search.
+        //   In this case, increment the credit by the reduced size (to use it later).
+        // - Direct addressing size is larger than binary search, but the positive credit allows the
+        // oversizing.
+        //   In this case, decrement the credit by the oversize.
+        // In addition, do not try to oversize to a clearly too large node size
         // (this is the DIRECT_ADDRESSING_MAX_OVERSIZE_WITH_CREDIT_FACTOR parameter).
         if (expansionCost <= 0 || (directAddressingExpansionCredit >= expansionCost && sizeForDirectAddressing <= allowedOversize * DIRECT_ADDRESSING_MAX_OVERSIZE_WITH_CREDIT_FACTOR))
         {
@@ -566,6 +589,8 @@ public class FSTCompiler<T>
 
     private void WriteNodeForBinarySearch(FSTCompiler.UnCompiledNode<T> nodeIn, int maxBytesPerArc)
     {
+        // Build the header in a buffer.
+        // It is a false/special arc which is in fact a node header with node flags followed by node
         // metadata.
         fixedLengthArcsBuffer.ResetPosition().WriteByte(ARCS_FOR_BINARY_SEARCH).WriteVInt(nodeIn.numArcs).WriteVInt(maxBytesPerArc);
         int headerLen = fixedLengthArcsBuffer.GetPosition();
@@ -586,6 +611,7 @@ public class FSTCompiler<T>
                 {
                     if (!(destPos > srcPos))
                         Debug.Fail("destPos=" + destPos + " srcPos=" + srcPos + " arcIdx=" + arcIdx + " maxBytesPerArc=" + maxBytesPerArc + " arcLen=" + arcLen + " nodeIn.numArcs=" + nodeIn.numArcs);
+                    // copy the bytes from srcPos to destPos, essentially expanding the arc from variable
                     // length to fixed length
                     WriteScratchBytes(destPos, scratchBytes.GetBytes(), srcPos, arcLen);
                 }
@@ -631,6 +657,10 @@ public class FSTCompiler<T>
 
     private void WriteNodeForDirectAddressingOrContinuous(FSTCompiler.UnCompiledNode<T> nodeIn, int maxBytesPerArcWithoutLabel, int labelRange, bool continuous)
     {
+        // Expand the arcs backwards in a buffer because we remove the labels.
+        // So the obtained arcs might occupy less space. This is the reason why this
+        // whole method is more complex.
+        // Drop the label bytes since we can infer the label based on the arc index,
         // the presence bits, and the first label. Keep the first label.
         int headerMaxLen = 11;
         int numPresenceBytes = continuous ? 0 : GetNumPresenceBytes(labelRange);
@@ -664,8 +694,10 @@ public class FSTCompiler<T>
 
         if (!(bufferOffset == headerMaxLen + numPresenceBytes))
             Debug.Fail("bufferOffset==headerMaxLen+numPresenceBytes");
+        // Build the header in the buffer.
+        // It is a false/special arc which is in fact a node header with node flags followed by node
         // metadata.
-        fixedLengthArcsBuffer.ResetPosition().WriteByte(continuous ? ARCS_FOR_CONTINUOUS : ARCS_FOR_DIRECT_ADDRESSING).WriteVInt(labelRange).WriteVInt(maxBytesPerArcWithoutLabel);
+        fixedLengthArcsBuffer.ResetPosition().WriteByte(continuous ? ARCS_FOR_CONTINUOUS : ARCS_FOR_DIRECT_ADDRESSING).WriteVInt(labelRange).WriteVInt(maxBytesPerArcWithoutLabel); // maxBytesPerArcWithoutLabel instead of maxBytesPerArc.
         int headerLen = fixedLengthArcsBuffer.GetPosition();
         // Write the header.
         scratchBytes.SetPosition(0);
@@ -728,8 +760,15 @@ public class FSTCompiler<T>
             int prevIdx = idx - 1;
             UnCompiledNode<T> parent = frontier[prevIdx];
             T nextFinalOutput = node.output;
+            // We "fake" the node as being final if it has no
+            // outgoing arcs; in theory we could leave it
+            // as non-final (the FST can represent this), but
+            // FSTEnum, Util, etc., have trouble w/ non-final
+            // dead-end states:
             // TODO: is node.numArcs == 0 always false?  we no longer prune any nodes from FST:
             bool isFinal = node.isFinal || node.numArcs == 0;
+            // this node makes it and we now compile it.  first,
+            // compile any targets that were previously
             // undecided:
             parent.ReplaceLast(lastInput.IntAt(prevIdx), CompileNode(node), nextFinalOutput, isFinal);
         }
@@ -758,6 +797,10 @@ public class FSTCompiler<T>
         // System.out.println("\nadd: " + input);
         if (input.length == 0)
         {
+            // empty input: only allowed as first input.  we have
+            // to special case this because the packed FST
+            // format cannot represent the empty input since
+            // 'finalness' is stored on the incoming arc, not on
             // the node
             frontier[0].isFinal = true;
             SetEmptyOutput(output);
@@ -786,6 +829,7 @@ public class FSTCompiler<T>
             frontier = next;
         }
 
+        // minimize/compile states from previous input's
         // orphan'd suffix
         FreezeTail(prefixLenPlus1);
         // init tail states for current input
@@ -801,6 +845,7 @@ public class FSTCompiler<T>
             lastNode.output = NO_OUTPUT;
         }
 
+        // push conflicting outputs forward, only as far as
         // needed
         for (int idx = 1; idx < prefixLenPlus1; idx++)
         {
@@ -833,11 +878,13 @@ public class FSTCompiler<T>
 
         if (lastInput.Length() == input.length && prefixLenPlus1 == 1 + input.length)
         {
+            // same input more than 1 time in a row, mapping to
             // multiple outputs
             lastNode.output = fst.outputs.Merge(lastNode.output, output);
         }
         else
         {
+            // this new arc is private to this new input; set its
             // arc output to the leftover output:
             frontier[prefixLenPlus1 - 1].SetLastOutput(input.ints[input.offset + prefixLenPlus1 - 1], output);
         }
@@ -929,6 +976,7 @@ public class FSTCompiler<T>
             }
         }
 
+        // if (DEBUG) System.out.println("  builder.finish root.isFinal=" + root.isFinal + "
         // root.output=" + root.output);
         Finish(CompileNode(root).node);
         return fst.metadata;
@@ -985,6 +1033,9 @@ public class FSTCompiler<T>
         internal readonly FSTCompiler<T> owner;
         internal int numArcs;
         internal Arc<T>[] arcs;
+        // TODO: instead of recording isFinal/output on the
+        // node, maybe we should use -1 arc to mean "end" (like
+        // we do when reading the FST).  Would simplify much
         // code here...
         internal T output;
         internal bool isFinal;
@@ -1014,7 +1065,8 @@ public class FSTCompiler<T>
         {
             numArcs = 0;
             isFinal = false;
-            output = owner.NO_OUTPUT;
+            output = owner.NO_OUTPUT; // We don't clear the depth here because it never changes
+        // for nodes on the frontier (even when reused).
         }
 
         internal T GetLastOutput(int labelToMatch)
@@ -1101,6 +1153,7 @@ public class FSTCompiler<T>
     /// </summary>
     internal class FixedLengthArcsBuffer
     {
+        // Initial capacity is the max length required for the header of a node with fixed length arcs:
         // header(byte) + numArcs(vint) + numBytes(vint)
         private byte[] bytes = new byte[11];
         private readonly ByteArrayDataOutput bado = new ByteArrayDataOutput(bytes);

@@ -571,6 +571,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public object GetKey()
         {
+            // we must clone here, as putAll to another CharArrayMap
             // with other case sensitivity flag would corrupt the keys
             return this.pclass.keys[pos].Clone();
         }
@@ -677,6 +678,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         if (map is CharArrayMap)
         {
             CharArrayMap<V> m = (CharArrayMap<V>)(map);
+            // use fast path instead of iterating all values
             // this is even on very small sets ~10 times faster than iterating
             char[][] keys = new char[m.keys.Length][];
             Array.Copy(m.keys, 0, keys, 0, keys.Length);

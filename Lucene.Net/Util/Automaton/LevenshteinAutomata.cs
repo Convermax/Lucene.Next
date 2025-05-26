@@ -73,6 +73,7 @@ public class LevenshteinAutomata
         DummyArrays.Sort(alphabet);
         rangeLower = new int[alphabet.Length + 2];
         rangeUpper = new int[alphabet.Length + 2];
+        // calculate the unicode range intervals that exclude the alphabet
         // these are the ranges for all unicode characters not in the alphabet
         int lower = 0;
         for (int i = 0; i < alphabet.Length; i++)
@@ -189,6 +190,8 @@ public class LevenshteinAutomata
             a.SetAccept(state, description.IsAccept(i));
         }
 
+        // TODO: this creates bogus states/transitions (states are final, have self loops, and can't be
+        // reached from an init state)
         // create transitions from state to state
         for (int k = 0; k < numStates; k++)
         {
@@ -208,6 +211,9 @@ public class LevenshteinAutomata
                 }
             }
 
+            // add transitions for all other chars in unicode
+            // by definition, their characteristic vectors are always 0,
+            // because they do not exist in the input string.
             // by definition
             int dest = description.Transition(k, xpos, 0);
             if (dest >= 0)
@@ -374,6 +380,7 @@ public class LevenshteinAutomata
             long bitLoc = bitsPerValue * (long)(index);
             int dataLoc = (int)((bitLoc >> 6));
             int bitStart = (int)((bitLoc & 63));
+            // System.out.println("index=" + index + " dataLoc=" + dataLoc + " bitStart=" + bitStart + "
             // bitsPerV=" + bitsPerValue);
             if (bitStart + bitsPerValue <= 64)
             {

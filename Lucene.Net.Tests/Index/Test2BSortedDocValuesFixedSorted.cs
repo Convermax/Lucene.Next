@@ -82,5 +82,5 @@ public class Test2BSortedDocValuesFixedSorted : LuceneTestCase
 
         r.Dispose();
         dir.Dispose();
-    }
+    } // TODO: variable
 }

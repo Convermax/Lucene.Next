@@ -165,6 +165,8 @@ internal sealed class Line2D : Component2D
         }
 
         WithinRelation relation = WithinRelation.DISJOINT;
+        // if any of the edges intersects an the edge belongs to the shape then it cannot be within.
+        // if it only intersects edges that do not belong to the shape, then it is a candidate
         // we skip edges at the dateline to support shapes crossing it
         if (tree.CrossesLine(minX, maxX, minY, maxY, aX, aY, bX, bY, true))
         {
@@ -202,6 +204,7 @@ internal sealed class Line2D : Component2D
             }
         }
 
+        // if any of the edges crosses and edge that does not belong to the shape
         // then it is a candidate for within
         if (relation == WithinRelation.CANDIDATE)
         {

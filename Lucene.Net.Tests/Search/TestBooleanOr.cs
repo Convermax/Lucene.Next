@@ -251,6 +251,7 @@ public class TestBooleanOr : LuceneTestCase
         }
     }
 
+    // Make sure that BooleanScorer keeps working even if the sub clauses return
     // next matching docs which are less than the actual next match
     public virtual void TestSubScorerNextIsNotMatch()
     {

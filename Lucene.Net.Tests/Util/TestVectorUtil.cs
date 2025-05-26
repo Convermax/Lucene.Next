@@ -93,6 +93,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestRandomSquareDistance()
     {
+        // the square distance of a vector with its inverse is equal to four times the sum of squares of
         // its components
         float[] v = RandomVector();
         float[] u = Negative(v);
@@ -346,6 +347,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestRandomSquareDistanceBytes()
     {
+        // the square distance of a vector with its inverse is equal to four times the sum of squares of
         // its components
         byte[] v = RandomVectorBytes();
         byte[] u = Negative(v);

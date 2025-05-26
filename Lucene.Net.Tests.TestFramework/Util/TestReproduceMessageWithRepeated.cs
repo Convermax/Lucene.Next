@@ -24,6 +24,7 @@ public class TestReproduceMessageWithRepeated : WithNestedTests
 {
     public class Nested : AbstractNestedTest
     {
+        [Repeat(iterations: 10)]
         public virtual void TestMe()
         {
             throw new Exception("bad");

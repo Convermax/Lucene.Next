@@ -69,6 +69,8 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
     internal readonly IndexInput termsIn;
     // Open input to the terms index file (_X.tip)
     internal readonly IndexInput indexIn;
+    // private static final boolean DEBUG = BlockTreeTermsWriter.DEBUG;
+    // Reads the terms dict entries, to gather state to
     // produce DocsEnum on demand
     internal readonly PostingsReaderBase postingsReader;
     private readonly FieldInfos fieldInfos;
@@ -127,6 +129,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                         }
 
                         long sumTotalTermFreq = metaIn.ReadVLong();
+                        // when frequencies are omitted, sumDocFreq=sumTotalTermFreq and only one value is
                         // written.
                         long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : metaIn.ReadVLong();
                         int docCount = metaIn.ReadVInt();
@@ -186,6 +189,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                 }
             }
 
+            // At this point the checksum of the meta file has been verified so the lengths are likely
             // correct
             CodecUtil.RetrieveChecksum(indexIn, indexLength);
             CodecUtil.RetrieveChecksum(termsIn, termsLength);
@@ -238,6 +242,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
         }
         finally
         {
+            // Clear so refs to terms index is GCable even if
             // app hangs onto us:
             fieldMap.Clear();
         }

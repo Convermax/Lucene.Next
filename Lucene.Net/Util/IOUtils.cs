@@ -115,6 +115,8 @@ public sealed class IOUtils
 
         if (firstError != null)
         {
+            // we ensure that we bubble up any errors. We can't recover from these but need to make sure
+            // they are
             // bubbled up. if a non-Error is thrown we also add the suppressed exceptions to it.
             if (firstThrowable != null)
             {
@@ -435,6 +437,8 @@ public sealed class IOUtils
     ///     because not all file systems and operating systems allow to fsync on a directory)</param>
     public static void Fsync(System.IO.DirectoryInfo fileToSync, bool isDir)
     {
+        // If the file is a directory we have to open read-only, for regular files we must open r/w for
+        // the fsync to have an effect.
         // See http://blog.httrack.com/blog/2013/11/15/everything-you-always-wanted-to-know-about-fsync/
         if (isDir && Constants.WINDOWS)
         {

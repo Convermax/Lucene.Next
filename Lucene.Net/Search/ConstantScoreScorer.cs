@@ -68,6 +68,7 @@ public sealed class ConstantScoreScorer : Scorer
     {
         this.score = score;
         this.scoreMode = scoreMode;
+        // TODO: Only wrap when it is the top-level scoring clause? See
         // ScorerSupplier#setTopLevelScoringClause
         this.approximation = scoreMode == ScoreMode.TOP_SCORES ? new DocIdSetIteratorWrapper(disi) : disi;
         this.twoPhaseIterator = null;
@@ -87,6 +88,7 @@ public sealed class ConstantScoreScorer : Scorer
         this.scoreMode = scoreMode;
         if (scoreMode == ScoreMode.TOP_SCORES)
         {
+            // TODO: Only wrap when it is the top-level scoring clause? See
             // ScorerSupplier#setTopLevelScoringClause
             this.approximation = new DocIdSetIteratorWrapper(twoPhaseIterator.Approximation());
             this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this.approximation, this);

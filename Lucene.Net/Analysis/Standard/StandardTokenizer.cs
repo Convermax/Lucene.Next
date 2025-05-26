@@ -140,6 +140,7 @@ public sealed class StandardTokenizer : Tokenizer
         this.scanner = new StandardTokenizerImpl(input);
     }
 
+    // this tokenizer generates three attributes:
     // term offset, positionIncrement and type
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
     private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
@@ -172,6 +173,7 @@ public sealed class StandardTokenizer : Tokenizer
                 return true;
             }
             else
+                // When we skip a too-long term, we still increment the
                 // position increment
                 skippedPositions++;
         }

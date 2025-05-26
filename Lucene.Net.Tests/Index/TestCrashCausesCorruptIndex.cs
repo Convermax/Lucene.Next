@@ -48,6 +48,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory realDirectory = FSDirectory.Open(path);
         CrashAfterCreateOutput crashAfterCreateOutput = new CrashAfterCreateOutput(realDirectory);
+        // NOTE: cannot use RandomIndexWriter because it
         // sometimes commits:
         Org.Apache.Lucene.Index.IndexWriter indexWriter = new Org.Apache.Lucene.Index.IndexWriter(crashAfterCreateOutput, NewIndexWriterConfig(new MockAnalyzer(Random())));
         indexWriter.AddDocument(GetDocument());
@@ -72,8 +73,11 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     private void IndexAfterRestart()
     {
         Org.Apache.Lucene.Store.Directory realDirectory = NewFSDirectory(path);
+        // LUCENE-3627 (before the fix): this line fails because
+        // it doesn't know what to do with the created but empty
         // segments_2 file
         Org.Apache.Lucene.Index.IndexWriter indexWriter = new Org.Apache.Lucene.Index.IndexWriter(realDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        // currently the test fails above.
         // however, to test the fix, the following lines should pass as well.
         indexWriter.AddDocument(GetDocument());
         indexWriter.Dispose();

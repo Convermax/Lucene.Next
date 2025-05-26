@@ -222,6 +222,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
 
         protected virtual PostingsEnum GetPostings(STUniformSplitTermsWriter.SegmentPostings segmentPostings)
         {
+            // The field is present in the segment because it is one of the segments provided in the
             // reset() method.
             return reusablePostingsEnums[segmentPostings.segmentIndex] = segmentPostings.GetPostings(this.pclass.fieldName, reusablePostingsEnums[segmentPostings.segmentIndex], postingsFlags);
         }

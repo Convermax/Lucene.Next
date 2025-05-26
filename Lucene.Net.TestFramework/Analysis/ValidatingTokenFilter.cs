@@ -96,10 +96,12 @@ public sealed class ValidatingTokenFilter : TokenFilter
             if (!posToStartOffset.ContainsKey(pos))
             {
                 // First time we've seen a token leaving from this position:
-                posToStartOffset.Put(pos, startOffset);
+                posToStartOffset.Put(pos, startOffset); // System.out.println(name + "  + s " + pos + " -> " + startOffset);
             }
             else
             {
+                // We've seen a token leaving from this position
+                // before; verify the startOffset is the same:
                 // System.out.println(name + "  + vs " + pos + " -> " + startOffset);
                 int oldStartOffset = posToStartOffset[pos];
                 if (oldStartOffset != startOffset)
@@ -113,10 +115,12 @@ public sealed class ValidatingTokenFilter : TokenFilter
             if (!posToEndOffset.ContainsKey(endPos))
             {
                 // First time we've seen a token arriving to this position:
-                posToEndOffset.Put(endPos, endOffset);
+                posToEndOffset.Put(endPos, endOffset); // System.out.println(name + "  + e " + endPos + " -> " + endOffset);
             }
             else
             {
+                // We've seen a token arriving to this position
+                // before; verify the endOffset is the same:
                 // System.out.println(name + "  + ve " + endPos + " -> " + endOffset);
                 int oldEndOffset = posToEndOffset[endPos];
                 if (oldEndOffset != endOffset)
@@ -132,7 +136,9 @@ public sealed class ValidatingTokenFilter : TokenFilter
 
     public override void End()
     {
-        base.End();
+        base.End(); // TODO: what else to validate
+    // TODO: check that endOffset is >= max(endOffset)
+    // we've seen
     }
 
     public override void Reset()

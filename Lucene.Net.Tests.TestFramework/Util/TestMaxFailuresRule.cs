@@ -32,6 +32,7 @@ public class TestMaxFailuresRule : WithNestedTests
         public static readonly int DESIRED_FAILURES = TOTAL_ITERS / 10;
         private int numFails = 0;
         private int numIters = 0;
+        [Repeat(iterations: TOTAL_ITERS)]
         public virtual void TestFailSometimes()
         {
             numIters++;
@@ -58,6 +59,7 @@ public class TestMaxFailuresRule : WithNestedTests
         DummyAssert.AssertEquals(500, result.GetRunCount());
         DummyAssert.AssertEquals(0, result.GetIgnoreCount());
         DummyAssert.AssertEquals(2, result.GetFailureCount());
+        // Make sure we had exactly two failures followed by assumption-failures
         // resulting from ignored tests.
         DummyAssert.AssertTrue(results.ToString(), results.ToString().Matches("(S*F){2}A+"));
     }
@@ -107,6 +109,7 @@ public class TestMaxFailuresRule : WithNestedTests
             testNum = 0;
         }
 
+        [Repeat(iterations: TOTAL_ITERS)]
         public virtual void TestLeaveZombie()
         {
             if (++testNum == 2)

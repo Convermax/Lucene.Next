@@ -133,6 +133,7 @@ public class TestTermVectorsReader : LuceneTestCase
             doc.Add(new Org.Apache.Lucene.Document.Field(testFields[i], "", customType));
         }
 
+        // Create 5 documents for testing, they all have the same
         // terms
         for (int j = 0; j < 5; j++)
         {

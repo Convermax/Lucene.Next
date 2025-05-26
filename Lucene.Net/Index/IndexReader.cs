@@ -151,6 +151,7 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public int GetRefCount()
     {
+        // NOTE: don't ensureOpen, so that callers can see
         // refCount is 0 (reader is closed)
         return refCount.Get();
     }
@@ -214,6 +215,7 @@ public abstract class IndexReader : IDisposable
     /// <remarks>@see#incRef</remarks>
     public void DecRef()
     {
+        // only check refcount here (don't call ensureOpen()), so we can
         // still close the reader if it was made invalid by a child:
         if (refCount.Get() <= 0)
         {
@@ -247,6 +249,7 @@ public abstract class IndexReader : IDisposable
             throw new ObjectDisposedException("this IndexReader is closed");
         }
 
+        // the happens before rule on reading the refCount, which must be after the fake write,
         // ensures that we see the value:
         if (closedByChild)
         {

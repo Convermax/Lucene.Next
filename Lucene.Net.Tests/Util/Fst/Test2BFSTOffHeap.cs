@@ -134,6 +134,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             }
         }
 
+        // Build FST w/ ByteSequenceOutputs and stop when FST
         // size = 3GB
         {
             System.@out.Println("\nTEST: 3 GB size; outputs=bytes");
@@ -223,6 +224,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             }
         }
 
+        // Build FST w/ PositiveIntOutputs and stop when FST
         // size = 3GB
         {
             Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
@@ -321,6 +323,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         int downTo = 6;
         while (downTo >= 0)
         {
+            // Must add random amounts (and not just 1) because
             // otherwise FST outsmarts us and remains tiny:
             ints[downTo] += 1 + r.NextInt(10);
             if (ints[downTo] < 256)

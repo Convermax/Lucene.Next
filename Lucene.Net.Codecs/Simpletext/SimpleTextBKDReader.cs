@@ -95,6 +95,10 @@ internal sealed class SimpleTextBKDReader : PointValues
 
         private int GetTreeDepth(int numLeaves)
         {
+            // First +1 because all the non-leave nodes makes another power
+            // of 2; e.g. to have a fully balanced tree with 4 leaves you
+            // need a depth=3 tree:
+            // Second +1 because MathUtil.log computes floor of the logarithm; e.g.
             // with 5 leaves you need a depth=4 tree:
             return MathUtil.Log(numLeaves, 2) + 2;
         }

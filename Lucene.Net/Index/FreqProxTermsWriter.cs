@@ -34,6 +34,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
     private void ApplyDeletes(SegmentWriteState state, Fields fields)
     {
+        // Process any pending Term deletes for this newly
         // flushed segment:
         if (state.segUpdates != null && state.segUpdates.deleteTerms.Count() > 0)
         {
@@ -177,6 +178,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 SortingPostingsEnum wrapReuse;
                 if (reuse != null && reuse is SortingPostingsEnum)
                 {
+                    // if we're asked to reuse the given DocsEnum and it is Sorting, return
                     // the wrapped one, since some Codecs expect it.
                     wrapReuse = (SortingPostingsEnum)(reuse);
                     inReuse = wrapReuse.GetWrapped();
@@ -188,6 +190,9 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 }
 
                 PostingsEnum inDocsAndPositions = @in.Postings(inReuse, flags);
+                // we ignore the fact that positions/offsets may be stored but not asked for,
+                // since this code is expected to be used during addIndexes which will
+                // ask for everything. if that assumption changes in the future, we can
                 // factor in whether 'flags' says offsets are not required.
                 bool storePositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
                 bool storeOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
@@ -199,6 +204,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             SortingDocsEnum wrapReuse;
             if (reuse != null && reuse is SortingDocsEnum)
             {
+                // if we're asked to reuse the given DocsEnum and it is Sorting, return
                 // the wrapped one, since some Codecs expect it.
                 wrapReuse = (SortingDocsEnum)(reuse);
                 inReuse = wrapReuse.GetWrapped();
@@ -250,6 +256,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             docs[upTo] = DocIdSetIterator.NO_MORE_DOCS;
             int maxDoc = docMap.Count();
             int numBits = PackedInts.BitsRequired(Math.Max(0, maxDoc - 1));
+            // Even though LSBRadixSorter cannot take advantage of partial ordering like TimSorter it is
             // often still faster for nearly-sorted inputs.
             sorter.Sort(numBits, docs, upTo);
             docIt = -1;
@@ -262,6 +269,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         public override int Advance(int target)
         {
+            // need to support it for checkIndex, but in practice it won't be called, so
             // don't bother to implement efficiently for now.
             return SlowAdvance(target);
         }
@@ -440,6 +448,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 {
                     int pos = @in.NextPosition();
                     BytesRef payload = @in.GetPayload();
+                    // The low-order bit of token is set only if there is a payload, the
                     // previous bits are the delta-encoded position.
                     int token = (pos - previousPosition) << 1 | (payload == null ? 0 : 1);
                     @out.WriteVInt(token);
@@ -465,6 +474,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         public override int Advance(int target)
         {
+            // need to support it for checkIndex, but in practice it won't be called, so
             // don't bother to implement efficiently for now.
             return SlowAdvance(target);
         }

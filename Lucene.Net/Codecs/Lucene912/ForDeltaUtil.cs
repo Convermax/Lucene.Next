@@ -58,6 +58,8 @@ public sealed class ForDeltaUtil
 
     private static void PrefixSum8(long[] arr, long @base)
     {
+        // When the number of bits per value is 4 or less, we can sum up all values in a block without
+        // risking overflowing a 8-bits integer. This allows computing the prefix sum by summing up 8
         // values at once.
         InnerPrefixSum8(arr);
         Expand8(arr);
@@ -84,6 +86,8 @@ public sealed class ForDeltaUtil
 
     private static void PrefixSum16(long[] arr, long @base)
     {
+        // When the number of bits per value is 11 or less, we can sum up all values in a block without
+        // risking overflowing a 16-bits integer. This allows computing the prefix sum by summing up 4
         // values at once.
         InnerPrefixSum16(arr);
         Expand16(arr);

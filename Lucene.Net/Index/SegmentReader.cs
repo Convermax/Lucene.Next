@@ -28,11 +28,15 @@ namespace Org.Apache.Lucene.Index;
 public sealed class SegmentReader : CodecReader
 {
     private readonly SegmentCommitInfo si;
+    // this is the original SI that IW uses internally but it's mutated behind the scenes
+    // and we don't want this SI to be used for anything. Yet, IW needs this to do maintainance
     // and lookup pooled readers etc.
     private readonly SegmentCommitInfo originalSi;
     private readonly LeafMetaData metaData;
     private readonly Bits liveDocs;
     private readonly Bits hardLiveDocs;
+    // Normally set to si.maxDoc - si.delDocCount, unless we
+    // were created as an NRT reader from IW, in which case IW
     // tells us the number of live docs:
     private readonly int numDocs;
     internal readonly SegmentCoreReaders core;
@@ -83,6 +87,10 @@ public sealed class SegmentReader : CodecReader
         }
         finally
         {
+            // With lock-less commits, it's entirely possible (and
+            // fine) to hit a FileNotFound exception above.  In
+            // this case, we want to explicitly close any subset
+            // of things that were opened so that we don't have to
             // wait for a GC to do so.
             if (!success)
             {
@@ -296,6 +304,7 @@ public sealed class SegmentReader : CodecReader
 
     public override string ToString()
     {
+        // SegmentInfo.toString takes dir and number of
         // *pending* deletions; so we reverse compute that here:
         return si.ToString(si.info.MaxDoc() - numDocs - si.GetDelCount());
     }
@@ -321,6 +330,8 @@ public sealed class SegmentReader : CodecReader
     /// </summary>
     public Org.Apache.Lucene.Store.Directory Directory()
     {
+        // Don't ensureOpen here -- in certain cases, when a
+        // cloned/reopened reader needs to commit, it may call
         // this method on the closed original reader
         return si.info.dir;
     }

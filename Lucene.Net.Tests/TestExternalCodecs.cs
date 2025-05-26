@@ -47,6 +47,8 @@ public class TestExternalCodecs : LuceneTestCase
         }
     }
 
+    // tests storing "id" and "field2" fields as pulsing codec,
+    // whose term sort is backwards unicode code point, and
     // storing "field1" as a custom entirely-in-RAM codec
     public virtual void TestPerFieldCodec()
     {

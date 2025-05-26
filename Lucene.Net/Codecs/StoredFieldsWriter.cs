@@ -176,6 +176,8 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
         /// </summary>
         public MergeVisitor(MergeState mergeState, int readerIndex)
         {
+            // if field numbers are aligned, we can save hash lookups
+            // on every field access. Otherwise, we need to lookup
             // fieldname each time, and remap to a new number.
             foreach (FieldInfo fi in mergeState.fieldInfos[readerIndex])
             {

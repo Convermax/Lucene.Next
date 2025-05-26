@@ -66,6 +66,46 @@ internal sealed class EdgeTree
         return ContainsPnPoly(x, y) > FALSE;
     }
 
+    /// <summary>
+    /// Returns byte 0x00 if the point crosses this edge subtree an even number of times. Returns byte
+    /// 0x01 if the point crosses this edge subtree an odd number of times. Returns byte 0x02 if the
+    /// point is on one of the edges.
+    /// 
+    /// <p>See <a href="https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html">
+    /// https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html</a> for more information.
+    /// </summary>
+     // ported to java from https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html
+    // original code under the BSD license
+    // (https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html#License%20to%20Use)
+    //
+    // Copyright (c) 1970-2003, Wm. Randolph Franklin
+    //
+    // Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+    // and associated
+    // documentation files (the "Software"), to deal in the Software without restriction, including
+    // without limitation
+    // the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+    // the Software, and
+    // to permit persons to whom the Software is furnished to do so, subject to the following
+    // conditions:
+    //
+    // 1. Redistributions of source code must retain the above copyright
+    //    notice, this list of conditions and the following disclaimers.
+    // 2. Redistributions in binary form must reproduce the above copyright
+    //    notice in the documentation and/or other materials provided with
+    //    the distribution.
+    // 3. The name of W. Randolph Franklin may not be used to endorse or
+    //    promote products derived from this Software without specific
+    //    prior written permission.
+    //
+    // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+    // BUT NOT LIMITED
+    // TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    // NO EVENT SHALL
+    // THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+    // IN AN ACTION OF
+    // CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+    // OR OTHER DEALINGS
     // IN THE SOFTWARE.
     private byte ContainsPnPoly(double x, double y)
     {
@@ -150,6 +190,7 @@ internal sealed class EdgeTree
             double ey = y2;
             double dx = x1;
             double ex = x2;
+            // optimization: see if the rectangle is outside of the "bounding box" of the polyline at all
             // if not, don't waste our time trying more complicated stuff
             bool outside = (dy < minY && ey < minY) || (dy > maxY && ey > maxY) || (dx < minX && ex < minX) || (dx > maxX && ex > maxX);
             if (outside == false)
@@ -189,9 +230,14 @@ internal sealed class EdgeTree
     /// </summary>
     internal bool CrossesBox(double minX, double maxX, double minY, double maxY, bool includeBoundary)
     {
+        // we just have to cross one edge to answer the question, so we descend the tree and return when
         // we do.
         if (minY <= max)
         {
+            // we compute line intersections of every polygon edge with every box line.
+            // if we find one, return true.
+            // for each box line (AB):
+            //   for each poly line (CD):
             //     intersects = orient(C,D,A) * orient(C,D,B) <= 0 && orient(A,B,C) * orient(A,B,D) <= 0
             double cy = y1;
             double dy = y2;
@@ -203,6 +249,7 @@ internal sealed class EdgeTree
                 return true;
             }
 
+            // optimization: see if the rectangle is outside of the "bounding box" of the polyline at all
             // if not, don't waste our time trying more complicated stuff
             bool outside = (cy < minY && dy < minY) || (cy > maxY && dy > maxY) || (cx < minX && dx < minX) || (cx > maxX && dx > maxX);
             if (outside == false)

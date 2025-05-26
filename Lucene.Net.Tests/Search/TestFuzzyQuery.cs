@@ -96,6 +96,7 @@ public class TestFuzzyQuery : LuceneTestCase
             AssertEquals(order[i], term);
         }
 
+        // test pq size by supplying maxExpansions=2
         // This query would normally return 3 documents, because 3 terms match (see above):
         query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.defaultMaxEdits, 0, 2, false);
         hits = searcher.Search(query, 1000).scoreDocs;
@@ -112,7 +113,7 @@ public class TestFuzzyQuery : LuceneTestCase
         query = new FuzzyQuery(new Term("field", "xxxxx"), FuzzyQuery.defaultMaxEdits, 0);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaccc"), FuzzyQuery.defaultMaxEdits, 0);
+        query = new FuzzyQuery(new Term("field", "aaccc"), FuzzyQuery.defaultMaxEdits, 0); // edit distance to "aaaaa" = 3
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
         // query identical to a word in the index:
@@ -272,7 +273,7 @@ public class TestFuzzyQuery : LuceneTestCase
         AddDoc("smdssasd", writer);
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.SetSimilarity(new ClassicSimilarity()); // avoid randomisation of similarity algo by test framework
         writer.Dispose();
         string[] searchTerms = new[]
         {
@@ -303,6 +304,9 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void TestMultipleQueriesIdfWorks()
     {
+        // With issue LUCENE-329 - it could be argued a
+        // MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite
+        // is the solution as it disables IDF.
         // However - IDF is still useful as in this case where there are multiple FuzzyQueries.
         Org.Apache.Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
@@ -315,7 +319,7 @@ public class TestFuzzyQuery : LuceneTestCase
         AddDoc("michael lydon", writer);
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.SetSimilarity(new ClassicSimilarity()); // avoid randomisation of similarity algo by test framework
         writer.Dispose();
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         string commonSearchTerm = "michael";
@@ -513,6 +517,7 @@ public class TestFuzzyQuery : LuceneTestCase
     public virtual void TestRandom()
     {
         int digits = TestUtil.NextInt(Random(), 2, 3);
+        // underestimated total number of unique terms that randomSimpleString
         // maybe generate, it assumes all terms have a length of 7
         int vocabularySize = digits << 7;
         int numTerms = Math.Min(AtLeast(100), vocabularySize);
@@ -581,7 +586,7 @@ public class TestFuzzyQuery : LuceneTestCase
                 foreach (ScoreDoc hit in hits.scoreDocs)
                 {
                     Org.Apache.Lucene.Document.Document doc = storedFields.Document(hit.doc);
-                    actual.Add(doc["field"]);
+                    actual.Add(doc["field"]); // System.out.println("   actual: " + doc.get("field") + " score=" + hit.score);
                 }
 
                 HashSet<string> expectedTop = new HashSet();
@@ -653,6 +658,7 @@ public class TestFuzzyQuery : LuceneTestCase
         }
     }
 
+    // Poached from LuceneLevenshteinDistance.java (from suggest module): it supports transpositions
     // (treats them as ed=1, not ed=2)
     private static int GetDistance(string target, string other)
     {
@@ -661,6 +667,11 @@ public class TestFuzzyQuery : LuceneTestCase
         int n;
         // cost array
         int[][] d;
+        // NOTE: if we cared, we could 3*m space instead of m*n space, similar to
+        // what LevenshteinDistance does, except cycling thru a ring of three
+        // horizontal cost arrays... but this comparator is never actually used by
+        // DirectSpellChecker, it's only used for merging results from multiple shards
+        // in "distributed spellcheck", and it's inefficient in other ways too...
         // cheaper to do this up front once
         targetPoints = ToIntsRef(target);
         otherPoints = ToIntsRef(other);
@@ -679,6 +690,7 @@ public class TestFuzzyQuery : LuceneTestCase
             }
         }
 
+        // indexes into strings s and t
         // iterates through s
         int i;
         // iterates through t

@@ -37,7 +37,10 @@ public abstract class PointInSetQuery : Query, Accountable
     internal readonly int bytesPerDim;
     // cache
     internal readonly long ramBytesUsed;
-    // TODO: if we want to stream, maybe we should use jdk stream class?
+    /// <summary>
+    /// Iterator of encoded point values.
+    /// </summary>
+     // TODO: if we want to stream, maybe we should use jdk stream class?
     public abstract class Stream : BytesRefIterator
     {
         public abstract BytesRef Next();
@@ -61,6 +64,9 @@ public abstract class PointInSetQuery : Query, Accountable
         }
 
         this.numDims = numDims;
+        // In the 1D case this works well (the more points, the more common prefixes they share,
+        // typically), but in
+        // the > 1 D case, where we are only looking at the first dimension's prefix bytes, it can at
         // worst not hurt:
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
         BytesRefBuilder previous = null;
@@ -237,6 +243,7 @@ public abstract class PointInSetQuery : Query, Accountable
 
             if (this.pclass.numDims == 1)
             {
+                // We optimize this common case, effectively doing a merge sort of the indexed values vs
                 // the queried set:
                 return new AnonymousScorerSupplier(this, reader, values);
             }
@@ -358,6 +365,8 @@ public abstract class PointInSetQuery : Query, Accountable
 
                 if (cmpMin == 0 && cmpMax == 0)
                 {
+                    // NOTE: we only hit this if we are on a cell whose min and max values are exactly equal
+                    // to our point,
                     // which can easily happen if many (> 512) docs share this one value
                     return Relation.CELL_INSIDE_QUERY;
                 }
@@ -466,6 +475,8 @@ public abstract class PointInSetQuery : Query, Accountable
             }
             else
             {
+                // NOTE: we only hit this if we are on a cell whose min and max values are exactly equal to
+                // our point,
                 // which can easily happen if many docs share this one value
                 return Relation.CELL_INSIDE_QUERY;
             }

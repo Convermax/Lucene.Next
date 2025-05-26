@@ -151,6 +151,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
 
         public override bool IsCacheable(LeafReaderContext ctx)
         {
+            // Both queries should always return the same values, so we can just check
             // if the fallback query is cacheable.
             return fallbackWeight.IsCacheable(ctx);
         }
@@ -309,6 +310,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     /// </summary>
     private static int LastDoc(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator)
     {
+        // Create a stack of nodes that may contain value that we'll use to search for the last leaf
+        // node that contains `value`.
+        // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
         Deque<Org.Apache.Lucene.Index.PointValues.PointTree> stack = new ArrayDeque();
         outer:
@@ -588,6 +592,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         }
 
         int firstDocIdInclusive = high + 1;
+        // Perform a binary search to find the first document with value > upper.
+        // Since we know that upper >= lower, we can initialize the lower bound
         // of the binary search to the result of the previous search.
         comparator = LoadComparator(sortField, sortFieldType, upper, context);
         low = firstDocIdInclusive;

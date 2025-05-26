@@ -43,6 +43,8 @@ public class DistributionSPL : Distribution
         double pow = Math.Pow(lambda, q);
         if (pow == lambda)
         {
+            // this can happen because of floating-point rounding
+            // but then we return infinity when taking the log, so we enforce
             // that pow is different from lambda
             if (lambda < 1)
             {

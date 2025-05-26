@@ -40,10 +40,15 @@ internal sealed class ComponentTree : Component2D
     /// maximum X of this geometry's bounding box area
     /// </summary>
     private double maxX;
+    // child components, or null. Note internal nodes might mot have
+    // a consistent bounding box. Internal nodes should not be accessed
     // outside if this class.
     private Component2D left;
     private Component2D right;
-    // TODO: its implicit based on level, but boolean keeps code simple
+    /// <summary>
+    /// which dimension was this node split on
+    /// </summary>
+     // TODO: its implicit based on level, but boolean keeps code simple
     private readonly bool splitX;
     /// <summary>
     /// root node of edge tree

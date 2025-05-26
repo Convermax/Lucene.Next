@@ -96,6 +96,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
         return null;
     }
 
+    // MatchesIterator over a set of terms that only loads the first matching term at construction,
     // waiting until the iterator is actually used before it loads all other matching terms.
     private class TermsEnumDisjunctionMatchesIterator : MatchesIterator
     {

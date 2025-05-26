@@ -40,6 +40,7 @@ public sealed class ByteBuffersIndexOutput : Org.Apache.Lucene.Store.IndexOutput
 
     public override void Dispose()
     {
+        // No special effort to be thread-safe here since IndexOutputs are not required to be
         // thread-safe.
         ByteBuffersDataOutput local = @delegate;
         @delegate = null;
@@ -63,6 +64,12 @@ public sealed class ByteBuffersIndexOutput : Org.Apache.Lucene.Store.IndexOutput
             throw new System.IO.IOException("This index output has no checksum computing ability: " + ToString());
         }
 
+        // Compute checksum on the current content of the delegate.
+        //
+        // This way we can override more methods and pass them directly to the delegate for efficiency
+        // of writing,
+        // while allowing the checksum to be correctly computed on the current content of the output
+        // buffer (IndexOutput
         // is per-thread, so no concurrent changes).
         if (lastChecksumPosition != @delegate.Count())
         {

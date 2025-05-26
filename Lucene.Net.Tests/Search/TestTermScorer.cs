@@ -79,6 +79,7 @@ public class TestTermScorer : LuceneTestCase
         AssertTrue(indexSearcher.GetTopReaderContext() is LeafReaderContext);
         LeafReaderContext context = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
         BulkScorer ts = weight.BulkScorer(context);
+        // we have 2 documents with the term all in them, one document for all the
         // other values
         IList<TestHit> docs = new List();
         ts.Score(new AnonymousSimpleCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
@@ -201,7 +202,7 @@ public class TestTermScorer : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(500);
+        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(500); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -225,8 +226,8 @@ public class TestTermScorer : LuceneTestCase
         for (int iter = 0; iter < 15; ++iter)
         {
             Query query = new TermQuery(new Term("foo", Convert.ToString(iter)));
-            TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
-            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1);
+            TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue); // COMPLETE
+            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1); // TOP_SCORES
             TopDocs complete = searcher.Search(query, completeManager);
             TopDocs topScores = searcher.Search(query, topScoresManager);
             CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);

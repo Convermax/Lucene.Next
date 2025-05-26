@@ -193,6 +193,7 @@ public class TestOfflineSorter : LuceneTestCase
         DummyArrays.Sort(data, unsignedByteOrderComparator);
         WriteAll(golden, data);
         string sorted = sorter.Sort(unsorted.GetName());
+        // System.out.println("Input size [MB]: " + unsorted.length() / (1024 * 1024));
         // System.out.println(sortInfo);
         AssertFilesIdentical(dir, golden.GetName(), sorted);
         return sorter.sortInfo;
@@ -365,6 +366,8 @@ public class TestOfflineSorter : LuceneTestCase
             Org.Apache.Lucene.Store.Directory dir = new AnonymousFilterDirectory1(dir0);
             Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
             WriteAll(unsorted, GenerateFixed(5 * 1024));
+            // This corruption made OfflineSorter fail with its own exception, but we verify and throw a
+            // CorruptIndexException
             // instead when checksums don't match.
             Org.Apache.Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Org.Apache.Lucene.Index.CorruptIndexException), (() =>
             {
@@ -512,6 +515,7 @@ public class TestOfflineSorter : LuceneTestCase
 
     public virtual void TestFixedLengthHeap()
     {
+        // Make sure the RAM accounting is correct, i.e. if we are sorting fixed width
         // ints (4 bytes) then the heap used is really only 4 bytes per value:
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
@@ -562,6 +566,7 @@ public class TestOfflineSorter : LuceneTestCase
         dir.Dispose();
     }
 
+    // OfflineSorter should not call my BytesSequencesReader.next() again after it already returned
     // null:
     public virtual void TestOverNexting()
     {

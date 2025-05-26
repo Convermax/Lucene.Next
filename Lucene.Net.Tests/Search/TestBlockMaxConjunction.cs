@@ -71,6 +71,7 @@ public class TestBlockMaxConjunction : LuceneTestCase
 
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
+        // Disable search concurrency for this test: it requires a single segment, and no intra-segment
         // concurrency for its assertions to always be valid
         IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         for (int iter = 0; iter < 100; ++iter)

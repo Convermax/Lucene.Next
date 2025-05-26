@@ -119,6 +119,7 @@ public sealed class NotDocIdSet : DocIdSet
 
         public override long Cost()
         {
+            // even if there are few docs in this set, iterating over all documents
             // costs O(maxDoc) in all cases
             return this.pclass.maxDoc;
         }

@@ -161,6 +161,7 @@ public class TestAutomatonQuery : LuceneTestCase
     public virtual void TestEmptyOptimization()
     {
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), Automata.MakeEmpty());
+        // not yet available: assertTrue(aq.getEnum(searcher.getIndexReader())
         // instanceof EmptyTermEnum);
         Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), FN);
         AssertSame(TermsEnum.EMPTY, aq.GetTermsEnum(terms));

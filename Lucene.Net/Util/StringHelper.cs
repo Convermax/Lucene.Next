@@ -111,6 +111,13 @@ public abstract class StringHelper
         return DummyArrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
     }
 
+    /// <summary>
+    /// Pass this as the seed to {@link #murmurhash3_x86_32}.
+    /// </summary>
+     // Poached from Guava: set a different salt/seed
+    // for each JVM instance, to frustrate hash key collision
+    // denial of service attacks, and to catch any places that
+    // somehow rely on hash function/order across JVM
     // instances:
     public static readonly int GOOD_FAST_HASH_SEED;
     static StringHelper()
@@ -118,6 +125,7 @@ public abstract class StringHelper
         string prop = System.GetProperty("tests.seed");
         if (prop != null)
         {
+            // So if there is a test failure that relied on hash
             // order, we remain reproducible based on the test seed:
             GOOD_FAST_HASH_SEED = prop.GetHashCode();
         }
@@ -198,6 +206,7 @@ public abstract class StringHelper
         long x1;
         if (prop != null)
         {
+            // So if there is a test failure that somehow relied on this id,
             // we remain reproducible based on the test seed:
             if (prop.Length() > 8)
             {
@@ -220,6 +229,7 @@ public abstract class StringHelper
             }
             catch (Exception unavailable)
             {
+                // may not be available on this platform
                 // fall back to lower quality randomness from 3 different sources:
                 x0 = System.NanoTime();
                 x1 = (long)(typeof(StringHelper).GetHashCode()) << 32;
@@ -244,6 +254,8 @@ public abstract class StringHelper
             }
         }
 
+        // Use a few iterations of xorshift128 to scatter the seed
+        // in case multiple Lucene instances starting up "near" the same
         // nanoTime, since we use ++ (mod 2^128) for full period cycle:
         for (int i = 0; i < 10; i++)
         {

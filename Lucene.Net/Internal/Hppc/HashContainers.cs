@@ -65,6 +65,7 @@ internal class HashContainers
     {
         if (!(CheckPowerOfTwo(arraySize)))
             Debug.Fail("CheckPowerOfTwo(arraySize)");
+        // Take care of hash container invariant (there has to be at least one empty slot to ensure
         // the lookup loop finds either the element or an empty slot).
         return Math.Min(arraySize - 1, (int)(Math.Ceil(arraySize * loadFactor)));
     }

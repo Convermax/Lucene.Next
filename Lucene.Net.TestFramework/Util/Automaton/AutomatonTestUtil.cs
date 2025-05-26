@@ -70,6 +70,7 @@ public class AutomatonTestUtil
             int t = r.NextInt(15);
             if (0 == t && i < end - 1)
             {
+                // Make a surrogate pair
                 // High surrogate
                 buffer[i++] = (char)(TestUtil.NextInt(r, 0xd800, 0xdbff));
                 // Low surrogate
@@ -193,6 +194,7 @@ public class AutomatonTestUtil
             Dictionary<int, IList<ArrivingTransition>> allArriving = new Dictionary();
             LinkedList<int> q = new LinkedList();
             HashSet<int> seen = new HashSet();
+            // reverse map the transitions, so we can quickly look
             // up all arriving transitions to a given state
             int numStates = a.GetNumStates();
             for (int s = 0; s < numStates; s++)
@@ -216,6 +218,7 @@ public class AutomatonTestUtil
                 }
             }
 
+            // Breadth-first search, from accept states,
             // backwards:
             while (q.IsEmpty() == false)
             {
@@ -269,6 +272,7 @@ public class AutomatonTestUtil
                 Transition t;
                 if (cheat)
                 {
+                    // pick a transition that we know is the fastest
                     // path to an accept state
                     IList<Transition> toAccept = new List();
                     foreach (Transition t0 in transitions[s])
@@ -346,6 +350,38 @@ public class AutomatonTestUtil
         }
     }
 
+    /// <summary>
+    /// below are original, unoptimized implementations of DFA operations for testing. These are from
+    /// brics automaton, full license (BSD) below:
+    /// </summary>
+     /*
+     * dk.brics.automaton
+     *
+     * Copyright (c) 2001-2009 Anders Moeller
+     * All rights reserved.
+     *
+     * Redistribution and use in source and binary forms, with or without
+     * modification, are permitted provided that the following conditions
+     * are met:
+     * 1. Redistributions of source code must retain the above copyright
+     *    notice, this list of conditions and the following disclaimer.
+     * 2. Redistributions in binary form must reproduce the above copyright
+     *    notice, this list of conditions and the following disclaimer in the
+     *    documentation and/or other materials provided with the distribution.
+     * 3. The name of the author may not be used to endorse or promote products
+     *    derived from this software without specific prior written permission.
+     *
+     * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+     * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+     * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+     * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+     * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+     * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+     * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+     * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+     * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+     * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+     */
     /// <summary>
     /// Simple, original brics implementation of Brzozowski minimize()
     /// </summary>
@@ -522,6 +558,11 @@ public class AutomatonTestUtil
         return IsFinite(new Transition(), a, 0, new Org.Apache.Lucene.Util.BitSet(a.GetNumStates()), new Org.Apache.Lucene.Util.BitSet(a.GetNumStates()), 0);
     }
 
+    /// <summary>
+    /// Checks whether there is a loop containing state. (This is sufficient since there are never
+    /// transitions to dead states.)
+    /// </summary>
+     // TODO: not great that this is recursive... in theory a
     // large automata could exceed java's stack so the maximum level of recursion is bounded to 1000
     private static bool IsFinite(Transition scratch, Org.Apache.Lucene.Util.Automaton.Automaton a, int state, Org.Apache.Lucene.Util.BitSet path, Org.Apache.Lucene.Util.BitSet visited, int level)
     {

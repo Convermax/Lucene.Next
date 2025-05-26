@@ -24,10 +24,15 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util.Fst;
 internal sealed class NodeHash<T>
 {
+    // primary table -- we add nodes into this until it reaches the requested tableSizeLimit/2, then
     // we move it to fallback
     private PagedGrowableHash primaryTable;
+    // how many nodes are allowed to store in both primary and fallback tables; when primary gets full
+    // (tableSizeLimit/2), we move it to the
     // fallback table
     private readonly long ramLimitBytes;
+    // fallback table.  if we fallback and find the frozen node here, we promote it to primary table,
+    // for a simplistic and lowish-RAM-overhead
     // (compared to e.g. LinkedHashMap) LRU behaviour.  fallbackTable is read-only.
     private PagedGrowableHash fallbackTable;
     private readonly FSTCompiler<T> fstCompiler;
@@ -123,8 +128,10 @@ internal sealed class NodeHash<T>
                 }
                 else
                 {
+                    // not in fallback either -- freeze & add the incoming node
                     // freeze & add
                     nodeAddress = fstCompiler.AddNode(nodeIn);
+                    // we use 0 as empty marker in hash table, so it better be impossible to get a frozen node
                     // at 0:
                     if (!(nodeAddress != FST.FINAL_END_NODE && nodeAddress != FST.NON_FINAL_END_NODE))
                         Debug.Fail("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
@@ -135,14 +142,29 @@ internal sealed class NodeHash<T>
                         Debug.Fail("mismatch frozenHash=" + primaryTable.Hash(nodeAddress, hashSlot) + " vs hash=" + hash);
                 }
 
+                // how many bytes would be used if we had "perfect" hashing:
+                //  - x2 for fstNodeAddress for FST node address
+                //  - x2 for copiedNodeAddress for copied node address
+                //  - the bytes copied out FST to the hashtable copiedNodes
+                // each account for approximate hash table overhead halfway between 33.3% and 66.6%
+                // note that some of the copiedNodes are shared between fallback and primary tables so this
                 // computation is pessimistic
                 long copiedBytes = primaryTable.copiedNodes.GetPosition();
                 long ramBytesUsed = primaryTable.count * 2 * PackedInts.BitsRequired(nodeAddress) / 8 + primaryTable.count * 2 * PackedInts.BitsRequired(copiedBytes) / 8 + copiedBytes;
+                // NOTE: we could instead use the more precise RAM used, but this leads to unpredictable
+                // quantized behavior due to 2X rehashing where for large ranges of the RAM limit, the
+                // size of the FST does not change, and then suddenly when you cross a secret threshold,
+                // it drops.  With this approach (measuring "perfect" hash storage and approximating the
+                // overhead), the behaviour is more strictly monotonic: larger RAM limits smoothly result
+                // in smaller FSTs, even if the precise RAM used is not always under the limit.
                 // divide limit by 2 because fallback gets half the RAM and primary gets the other half
                 if (ramBytesUsed >= ramLimitBytes / 2)
                 {
+                    // time to fallback -- fallback is now used read-only to promote a node (suffix) to
                     // primary if we encounter it again
                     fallbackTable = primaryTable;
+                    // size primary table the same size to reduce rehash cost
+                    // TODO: we could clear & reuse the previous fallbackTable, instead of allocating a new
                     //       to reduce GC load
                     primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Count));
                 }
@@ -165,6 +187,7 @@ internal sealed class NodeHash<T>
         }
     }
 
+    // hash code for an unfrozen node.  This must be identical
     // to the frozen case (below)!!
     private long Hash(FSTCompiler.UnCompiledNode<T> node)
     {
@@ -195,14 +218,22 @@ internal sealed class NodeHash<T>
     {
         // storing the FST node address where the position is the masked hash of the node arcs
         private PagedGrowableWriter fstNodeAddress;
+        // storing the local copiedNodes address in the same position as fstNodeAddress
+        // here we are effectively storing a Map<Long, Long> from the FST node address to copiedNodes
         // address
         private PagedGrowableWriter copiedNodeAddress;
         private long count;
         private long mask;
+        // storing the byte slice from the FST for nodes we added to the hash so that we don't need to
+        // look up from the FST itself, so the FST bytes can stream directly to disk as append-only
+        // writes.
         // each node will be written subsequently
         private readonly ByteBlockPool copiedNodes;
+        // the {@link FST.BytesReader} to read from copiedNodes. we use this when computing a frozen
+        // node hash
         // or comparing if a frozen and unfrozen nodes are equal
         private readonly ByteBlockPoolReverseBytesReader bytesReader;
+        // 256K blocks, but note that the final block is sized only as needed so it won't use the full
         // block size when just a few elements were written to it
         private static readonly int BLOCK_SIZE_BYTES = 1 << 18;
         public PagedGrowableHash()
@@ -272,6 +303,7 @@ internal sealed class NodeHash<T>
             if (!(copiedNodeAddress[hashSlot] == 0))
                 Debug.Fail("copiedNodeAddress[hashSlot]==0");
             copiedNodes.Append(bytes, 0, length);
+            // write the offset, which points to the last byte of the node we copied since we later read
             // this node in reverse
             copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
         }
@@ -284,17 +316,22 @@ internal sealed class NodeHash<T>
             if (!(copiedNodeAddress[hashSlot] == 0))
                 Debug.Fail("copiedNodeAddress[hashSlot]==0");
             long fallbackAddress = fallbackTable.copiedNodeAddress[fallbackHashSlot];
+            // fallbackAddress is the last offset of the node, but we need to copy the bytes from the
             // start address
             long fallbackStartAddress = fallbackAddress - nodeLength + 1;
             if (!(fallbackStartAddress >= 0))
                 Debug.Fail("fallbackStartAddress>=0");
             copiedNodes.Append(fallbackTable.copiedNodes, fallbackStartAddress, nodeLength);
+            // write the offset, which points to the last byte of the node we copied since we later read
             // this node in reverse
             copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
         }
 
         private void Rehash(long lastNodeAddress)
         {
+            // TODO: https://github.com/apache/lucene/issues/12744
+            // should we always use a small startBitsPerValue here (e.g 8) instead base off of
+            // lastNodeAddress?
             // double hash table size on each rehash
             long newSize = 2 * fstNodeAddress.Count();
             PagedGrowableWriter newCopiedNodeAddress = new PagedGrowableWriter(newSize, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(copiedNodes.GetPosition()), PackedInts.COMPACT);
@@ -327,6 +364,7 @@ internal sealed class NodeHash<T>
             copiedNodeAddress = newCopiedNodeAddress;
         }
 
+        // hash code for a frozen node.  this must precisely match the hash computation of an unfrozen
         // node!
         private long Hash(long nodeAddress, long hashSlot)
         {
@@ -372,6 +410,7 @@ internal sealed class NodeHash<T>
             {
                 if (!(node.numArcs > 0))
                     Debug.Fail("node.numArcs>0");
+                // the frozen node uses fixed-with arc encoding (same number of bytes per arc), but may be
                 // sparse or dense
                 switch (this.pclass.scratchArc.NodeFlags())
                 {
@@ -384,6 +423,7 @@ internal sealed class NodeHash<T>
 
                         break;
                     case FST.ARCS_FOR_DIRECT_ADDRESSING:
+                        // dense -- compare both the number of labels allocated in the array (some of which may
                         // not actually be arcs), and the number of arcs
                         if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST.Arc.BitTable.CountBits(this.pclass.scratchArc, @in))
                         {

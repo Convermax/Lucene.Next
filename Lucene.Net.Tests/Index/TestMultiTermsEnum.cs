@@ -114,6 +114,8 @@ public class TestMultiTermsEnum : LuceneTestCase
                         int comparison = term.CompareTo(this.pclass.value);
                         if (comparison < 0)
                         {
+                            // I don't think it will actually get here because they are supposed to call
+                            // nextSeekTerm
                             // to get the initial term to seek to.
                             return AcceptStatus.NO_AND_SEEK;
                         }

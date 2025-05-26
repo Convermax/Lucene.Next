@@ -233,6 +233,8 @@ internal class ReqOptSumScorer : Scorer
             {
                 if (this.pclass.optIsRequired)
                 {
+                    // The below condition is rare and can only happen if we transitioned to
+                    // optIsRequired=true
                     // after the opt approximation was advanced and before it was confirmed.
                     if (this.pclass.reqScorer.DocID() != this.pclass.optApproximation.DocID())
                     {
@@ -371,6 +373,11 @@ internal class ReqOptSumScorer : Scorer
             optIsRequired = true;
             if (reqMaxScore == 0)
             {
+                // If the required clause doesn't contribute scores, we can propagate the minimum
+                // competitive score to the optional clause. This happens when the required clause is a
+                // FILTER clause.
+                // In theory we could generalize this and set minScore - reqMaxScore as a minimum
+                // competitive score, but it's unlikely to help in practice unless reqMaxScore is much
                 // smaller than typical scores of the optional clause.
                 optScorer.SetMinCompetitiveScore(minScore);
             }

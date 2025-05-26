@@ -45,6 +45,8 @@ public class MultiCollector : Collector
     ///     <code>null</code>.</exception>
     public static Collector Wrap(IEnumerable<Collector> collectors)
     {
+        // For the user's convenience, we allow null collectors to be passed.
+        // However, to improve performance, these null collectors are found
         // and dropped from the array we save for actual collection time.
         int n = 0;
         foreach (Collector c in collectors)
@@ -118,6 +120,7 @@ public class MultiCollector : Collector
             }
             else if (scoreMode != collector.ScoreMode())
             {
+                // If score modes disagree, we don't try to be smart and just use one of the COMPLETE score
                 // modes depending on whether scores are needed or not.
                 if (scoreMode.NeedsScores() || collector.ScoreMode().NeedsScores())
                 {
@@ -168,6 +171,7 @@ public class MultiCollector : Collector
         }
         else
         {
+            // Wraps single leaf collector that wants to skip low-scoring hits (ScoreMode.TOP_SCORES)
             // but the global score mode doesn't allow it.
             if (leafCollectors.Count == 1 && (ScoreMode() == ScoreMode.TOP_SCORES || leafScoreMode != ScoreMode.TOP_SCORES))
             {

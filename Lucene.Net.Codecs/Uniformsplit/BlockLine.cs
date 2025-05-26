@@ -196,7 +196,7 @@ public class BlockLine : Accountable
                 else
                 {
                     int numMdpBits = NumBitsToEncode(currentTerm.length);
-                    mdpLength = (int)((mdpAndSuffixLengths & ((1 << numMdpBits) - 1))) + 1;
+                    mdpLength = (int)((mdpAndSuffixLengths & ((1 << numMdpBits) - 1))) + 1; // Get rightmost numMdpBits.
                     // Get remaining left bits.
                     int suffixLength = (int)((mdpAndSuffixLengths >>> numMdpBits));
                     if (!(mdpLength >= 1))

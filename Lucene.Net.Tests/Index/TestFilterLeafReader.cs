@@ -212,6 +212,10 @@ public class TestFilterLeafReader : LuceneTestCase
                 continue;
             }
 
+            // The point of these checks is to ensure that methods that have a default
+            // impl through other methods are not overridden. This makes the number of
+            // methods to override to have a working impl minimal and prevents from some
+            // traps: for example, think about having getCoreCacheKey delegate to the
             // filtered impl by default
             Method subM = clazz.GetMethod(m.GetName(), m.GetParameterTypes());
             if (subM.GetDeclaringClass() == clazz && m.GetDeclaringClass() != typeof(object) && m.GetDeclaringClass() != subM.GetDeclaringClass())

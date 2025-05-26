@@ -53,6 +53,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         // Enforce disk full:
         if (dir.maxSize != 0 && freeSpace <= len)
         {
+            // Compute the real disk free.  This will greatly slow
             // down our test but makes it more accurate:
             realUsage = dir.SizeInBytes();
             freeSpace = dir.maxSize - realUsage;
@@ -120,6 +121,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
             dir.RemoveIndexOutput(this, name);
             if (dir.trackDiskUsage)
             {
+                // Now compute actual disk usage & track the maxUsedSize
                 // in the MockDirectoryWrapper:
                 long size = dir.SizeInBytes();
                 if (size > dir.maxUsedSize)
@@ -164,6 +166,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         dir.MaybeThrowDeterministicException();
         if (first)
         {
+            // Maybe throw random exception; only do this on first
             // write to a new file:
             first = false;
             dir.MaybeThrowIOException(name);

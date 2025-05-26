@@ -62,6 +62,8 @@ public class TestOmitTf : LuceneTestCase
         omitType.SetIndexOptions(IndexOptions.DOCS);
     }
 
+    // Make sure first adding docs that do not omitTermFreqAndPositions for
+    // field X, then adding docs that do omitTermFreqAndPositions for that same
     // field,
     public virtual void TestMixedRAM()
     {
@@ -138,7 +140,7 @@ public class TestOmitTf : LuceneTestCase
             d.Add(noTf);
             Org.Apache.Lucene.Document.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
             d.Add(tf);
-            writer.AddDocument(d);
+            writer.AddDocument(d); // System.out.println(d);
         }
 
         writer.ForceMerge(1);

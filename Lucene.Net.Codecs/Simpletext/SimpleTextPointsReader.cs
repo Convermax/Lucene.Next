@@ -33,6 +33,7 @@ internal class SimpleTextPointsReader : PointsReader
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     public SimpleTextPointsReader(SegmentReadState readState)
     {
+        // Initialize readers now:
         // Read index:
         Dictionary<string, long> fieldToFileOffset = new Dictionary();
         string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
@@ -202,6 +203,7 @@ internal class SimpleTextPointsReader : PointsReader
         BytesRefBuilder scratch = new BytesRefBuilder();
         IndexInput clone = dataIn.Clone();
         clone.Seek(0);
+        // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
         Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);

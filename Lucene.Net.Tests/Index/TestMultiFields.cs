@@ -161,6 +161,7 @@ public class TestMultiFields : LuceneTestCase
     {
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
+            // we can do this because we use NoMergePolicy (and dont merge to
             // "nothing")
             return true;
         }

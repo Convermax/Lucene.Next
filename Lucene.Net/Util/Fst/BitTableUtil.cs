@@ -88,6 +88,7 @@ internal class BitTableUtil
         if ((remainingBits = bitIndex & ((sizeof(long) * 8) - 1)) != 0)
         {
             int numRemainingBytes = (remainingBits + ((sizeof(byte) * 8) - 1)) >> 3;
+            // Prepare a mask with 1s on the right up to bitIndex exclusive.
             // Shifts are mod 64.
             long mask = (1 << bitIndex) - 1;
             // Count the bits set only within the mask part, so up to bitIndex exclusive.

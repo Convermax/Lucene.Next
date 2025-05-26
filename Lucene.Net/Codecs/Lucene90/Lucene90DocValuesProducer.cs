@@ -75,6 +75,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
+        // Doc-values have a forward-only access pattern, so pass ReadAdvice.NORMAL to perform
         // readahead.
         this.data = state.directory.OpenInput(dataName, state.context.WithReadAdvice(ReadAdvice.NORMAL));
         bool success = false;
@@ -86,6 +87,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 throw new Org.Apache.Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ", data=" + version2, data);
             }
 
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(data);
             success = true;
@@ -512,6 +516,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 RandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (slice.Length() > 0)
                 {
@@ -556,6 +561,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 RandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (slice.Length() > 0)
                 {
@@ -778,6 +784,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         else
         {
             RandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+            // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
             {
@@ -987,6 +994,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         IndexInput bytesSlice = data.Slice("fixed-binary", entry.dataOffset, entry.dataLength);
+        // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
         if (bytesSlice.Length() > 0)
         {
@@ -1006,6 +1014,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 // variable length
                 RandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+                // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (addressesData.Length() > 0)
                 {
@@ -1030,6 +1039,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 // variable length
                 RandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+                // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (addressesData.Length() > 0)
                 {
@@ -1157,6 +1167,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             RandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
+            // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
             {
@@ -1430,6 +1441,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             indexAddresses = DirectMonotonicReader.GetInstance(entry.termsIndexAddressesMeta, indexAddressesSlice, this.pclass.merging);
             indexBytes = data.Slice("terms-index", entry.termsIndexOffset, entry.termsIndexLength);
             term = new BytesRef(entry.maxTermLength);
+            // add the max term length for the dictionary
             // add 7 padding bytes can help decompression run faster.
             int bufferSize = entry.maxBlockLength + entry.maxTermLength + LZ4_DECOMPRESSOR_PADDING;
             blockBuffer = new BytesRef(new byte[bufferSize], 0, bufferSize);
@@ -1581,6 +1593,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             // read the block only if term dict is not empty
             if (!(entry.termsDictSize > 0))
                 Debug.Fail("entry.termsDictSize>0");
+            // reset ord and bytes to the ceiling block even if
             // text is before the first term (blockHi == -1)
             long block = Math.Max(blockHi, 0);
             long blockAddress = blockAddresses[block];
@@ -1627,6 +1640,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private void DecompressBlock()
         {
+            // The first term is kept uncompressed, so no need to decompress block if only
             // look up the first term when doing seek block.
             term.length = bytes.ReadVInt();
             bytes.ReadBytes(term.bytes, 0, term.length);
@@ -1702,6 +1716,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         RandomAccessInput addressesInput = data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+        // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
         if (addressesInput.Length() > 0)
         {
@@ -1874,6 +1889,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             RandomAccessInput addressesInput = data.RandomAccessSlice(ordsEntry.addressesOffset, ordsEntry.addressesLength);
+            // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (addressesInput.Length() > 0)
             {
@@ -1882,6 +1898,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             Org.Apache.Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput);
             RandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
+            // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
             {
@@ -2099,6 +2116,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         CodecUtil.ChecksumEntireFile(data);
     }
 
+    /// <summary>
+    /// Reader for longs split into blocks of different bits per values. The longs are requested by
+    /// index and must be accessed in monotonically increasing order.
+    /// </summary>
+     // Note: The order requirement could be removed as the jump-tables allow for backwards iteration
+    // Note 2: The rankSlice is only used if an advance of > 1 block is called. Its construction could
     // be lazy
     private class VaryingBPVReader
     {
@@ -2121,6 +2144,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.rankSlice = entry.valueJumpTableOffset == -1 ? null : this.pclass.data.RandomAccessSlice(entry.valueJumpTableOffset, this.pclass.data.Length() - entry.valueJumpTableOffset);
             if (rankSlice != null && rankSlice.Length() > 0)
             {
+                // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 rankSlice.Prefetch(0, 1);
             }
@@ -2138,6 +2162,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 int bitsPerValue;
                 do
                 {
+                    // If the needed block is the one directly following the current block, it is cheaper to
                     // avoid the cache
                     if (rankSlice != null && block != this.block + 1)
                     {
@@ -2177,6 +2202,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         DocValuesSkipperEntry entry = skippers[field.name];
         IndexInput input = data.Slice("doc value skipper", entry.offset, entry.length);
+        // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
         if (input.Length() > 0)
         {

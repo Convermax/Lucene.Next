@@ -46,7 +46,11 @@ public abstract class IndexOutput : Org.Apache.Lucene.Store.DataOutput, IDisposa
         this.name = name;
     }
 
-    // TODO: can we somehow use this as the default resource description or something?
+    /// <summary>
+    /// Returns the name used to create this {@code IndexOutput}. This is especially useful when using
+    /// {@link Directory#createTempOutput}.
+    /// </summary>
+     // TODO: can we somehow use this as the default resource description or something?
     public virtual string GetName()
     {
         return name;

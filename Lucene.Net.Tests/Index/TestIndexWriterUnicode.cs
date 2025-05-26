@@ -89,6 +89,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
             int t = NextInt(6);
             if (0 == t && i < len - 1)
             {
+                // Make a surrogate pair
                 // High surrogate
                 expected[i] = buffer[i++] = (char)(NextInt(0xd800, 0xdc00));
                 // Low surrogate
@@ -288,6 +289,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         dir.Dispose();
     }
 
+    // Make sure terms, including ones with surrogate pairs,
     // sort in codepoint sort order by default
     public virtual void TestTermUTF16SortOrder()
     {

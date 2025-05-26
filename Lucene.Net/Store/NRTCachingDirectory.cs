@@ -33,6 +33,8 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// </summary>
     private readonly ByteBuffersDirectory cacheDirectory = new ByteBuffersDirectory(new SingleInstanceLockFactory(), ByteBuffersDataOutput.New(), ((fileName, content) =>
     {
+        // Defensive check to handle the case the file has been deleted before this lambda
+        // is called when the IndexOutput is closed. Unsafe in the unlikely case the deletion
         // happens concurrently on another thread.
         if (IsCachedFile(fileName) == false)
         {
@@ -201,6 +203,10 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// </summary>
     public override void Dispose()
     {
+        // NOTE: technically we shouldn't have to do this, ie,
+        // IndexWriter should have sync'd all files, but we do
+        // it for defensive reasons... or in case the app is
+        // doing something custom (creating outputs directly w/o
         // using IndexWriter):
         IOUtils.Dispose((() =>
         {
@@ -245,6 +251,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         }
 
         HashSet<string> toDelete = new HashSet();
+        // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
         // files), but I don't know of a cleaner way:
         bool success = false;
         Org.Apache.Lucene.Store.Directory first;
@@ -327,6 +334,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
 
     private void UnCache(string fileName)
     {
+        // Must sync here because other sync methods have
         // if (cache.fileNameExists(name)) { ... } else { ... }:
         lock (this)
         {

@@ -26,9 +26,16 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 public sealed class SegmentInfo
 {
-    // e.g. no norms; no deletes;
+    // TODO: remove these from this class, for now this is the representation
+    /// <summary>
+    /// Used by some member fields to mean not present (e.g., norms, deletions).
+    /// </summary>
+     // e.g. no norms; no deletes;
     public static readonly int NO = -1;
-    // e.g. have norms; have deletes;
+    /// <summary>
+    /// Used by some member fields to mean present (e.g., norms, deletions).
+    /// </summary>
+     // e.g. have norms; have deletes;
     public static readonly int YES = 1;
     /// <summary>
     /// Unique segment name in the directory.
@@ -49,8 +56,15 @@ public sealed class SegmentInfo
     private Dictionary<string, string> diagnostics;
     private Dictionary<string, string> attributes;
     private readonly Sort indexSort;
+    // Tracks the Lucene version this segment was created with, since 3.1. Null
+    // indicates an older than 3.0 index, and it's used to detect a too old index.
+    // The format expected is "x.y" - "2.x" for pre-3.0 indexes (or null), and
+    // specific versions afterwards ("3.0.0", "3.1.0" etc.).
     // see o.a.l.util.Version.
     private readonly Org.Apache.Lucene.Util.Version version;
+    // Tracks the minimum version that contributed documents to a segment. For
+    // flush segments, that is the version that wrote it. For merged segments,
+    // this is the minimum minVersion of all the segments that have been merged
     // into this segment
     internal Org.Apache.Lucene.Util.Version minVersion;
     private bool hasBlocks;
@@ -388,6 +402,8 @@ public sealed class SegmentInfo
         {
             Dictionary<string, string> newMap = new Dictionary(attributes);
             string oldValue = newMap.Put(key, value);
+            // This needs to be thread-safe because multiple threads may be updating (different) attributes
+            // at the same time due to concurrent merging, plus some threads may be calling toString() on
             // segment info while other threads are updating attributes.
             attributes = Collections.UnmodifiableMap(newMap);
             return oldValue;

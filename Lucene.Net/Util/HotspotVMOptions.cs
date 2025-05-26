@@ -50,6 +50,7 @@ internal sealed class HotspotVMOptions
         try
         {
             Type beanClazz = Class.ForName(HOTSPOT_BEAN_CLASS);
+            // we use reflection for this, because the management factory is not part
             // of java.base module:
             object hotSpotBean = Class.ForName(MANAGEMENT_FACTORY_CLASS).GetMethod("getPlatformMXBean", typeof(Type)).Invoke(null, beanClazz);
             if (hotSpotBean != null)

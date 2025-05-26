@@ -271,6 +271,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             this.boost = boost;
             this.pointValues = pointValues;
             this.docValues = docValues;
+            // initially use doc values in order to iterate all documents that have
             // a value for this field
             this.it = docValues;
         }
@@ -336,6 +337,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
         public override DocIdSetIterator GetEnumerator()
         {
+            // add indirection so that if 'it' is updated then it will
             // be taken into account
             return new AnonymousDocIdSetIterator(this);
         }
@@ -398,6 +400,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 return;
             }
 
+            // Ideally we would be doing a distance query but that is too expensive so we approximate
             // with a box query which performs better.
             Rectangle box = Rectangle.FromPointDistance(this.pclass.originLat, this.pclass.originLon, maxDistance);
             int minLat = GeoEncodingUtils.EncodeLatitude(box.minLat);

@@ -35,6 +35,7 @@ public class TestPolygon2D : LuceneTestCase
         Polygon outer = new Polygon(new double[] { -50, -50, 50, 50, -50 }, new double[] { -50, 50, 50, -50, -50 }, hole);
         Polygon island = new Polygon(new double[] { -5, -5, 5, 5, -5 }, new double[] { -5, 5, 5, -5, -5 });
         Component2D polygon = LatLonGeometry.Create(outer, island);
+        // contains(point)
         // on the island
         AssertTrue(polygon.Contains(-2, 2));
         // in the hole
@@ -43,6 +44,7 @@ public class TestPolygon2D : LuceneTestCase
         AssertTrue(polygon.Contains(-25, 25));
         // in the ocean
         AssertFalse(polygon.Contains(-51, 51));
+        // relate(box): this can conservatively return CELL_CROSSES_QUERY
         // on the island
         AssertEquals(Relation.CELL_INSIDE_QUERY, polygon.Relate(-2, 2, -2, 2));
         // in the hole
@@ -51,8 +53,8 @@ public class TestPolygon2D : LuceneTestCase
         AssertEquals(Relation.CELL_INSIDE_QUERY, polygon.Relate(24, 25, 24, 25));
         // in the ocean
         AssertEquals(Relation.CELL_OUTSIDE_QUERY, polygon.Relate(51, 52, 51, 52));
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(-60, 60, -60, 60));
-        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(49, 51, 49, 51));
+        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(-60, 60, -60, 60)); // enclosing us completely
+        AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(49, 51, 49, 51)); // overlapping the mainland
         // overlapping the hole
         AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(9, 11, 9, 11));
         // overlapping the island
@@ -90,6 +92,7 @@ public class TestPolygon2D : LuceneTestCase
             -5,
             0
         };
+        // candidate crosses cell
         // -5;
         double xMin = 2;
         // 0.000001;
@@ -162,6 +165,7 @@ public class TestPolygon2D : LuceneTestCase
                 {
                     for (int k = 0; k < 500; k++)
                     {
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double[] point = GeoTestUtil.NextPointNear(rectangle);
                         double latitude = point[0];
@@ -175,6 +179,7 @@ public class TestPolygon2D : LuceneTestCase
 
                     for (int k = 0; k < 100; k++)
                     {
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double[] point = GeoTestUtil.NextPointNear(polygon);
                         double latitude = point[0];
@@ -190,6 +195,11 @@ public class TestPolygon2D : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// If polygon.contains(box) returns true, then any point in that box should return true as well
+    /// </summary>
+     // different from testContainsRandom in that its not a purely random test. we iterate the vertices
+    // of the polygon
     // and generate boxes near each one of those to try to be more efficient.
     public virtual void TestContainsEdgeCases()
     {
@@ -205,6 +215,7 @@ public class TestPolygon2D : LuceneTestCase
                 {
                     for (int k = 0; k < 100; k++)
                     {
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double[] point = GeoTestUtil.NextPointNear(rectangle);
                         double latitude = point[0];
@@ -218,6 +229,7 @@ public class TestPolygon2D : LuceneTestCase
 
                     for (int k = 0; k < 20; k++)
                     {
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double[] point = GeoTestUtil.NextPointNear(polygon);
                         double latitude = point[0];
@@ -254,6 +266,7 @@ public class TestPolygon2D : LuceneTestCase
                     for (int k = 0; k < 1000; k++)
                     {
                         double[] point = GeoTestUtil.NextPointNear(rectangle);
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double latitude = point[0];
                         double longitude = point[1];
@@ -267,6 +280,7 @@ public class TestPolygon2D : LuceneTestCase
                     for (int k = 0; k < 100; k++)
                     {
                         double[] point = GeoTestUtil.NextPointNear(polygon);
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double latitude = point[0];
                         double longitude = point[1];
@@ -281,6 +295,12 @@ public class TestPolygon2D : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// If polygon.intersects(box) returns false, then any point in that box should return false as
+    /// well
+    /// </summary>
+     // different from testIntersectsRandom in that its not a purely random test. we iterate the
+    // vertices of the polygon
     // and generate boxes near each one of those to try to be more efficient.
     public virtual void TestIntersectEdgeCases()
     {
@@ -296,6 +316,7 @@ public class TestPolygon2D : LuceneTestCase
                 {
                     for (int k = 0; k < 100; k++)
                     {
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double[] point = GeoTestUtil.NextPointNear(rectangle);
                         double latitude = point[0];
@@ -309,6 +330,7 @@ public class TestPolygon2D : LuceneTestCase
 
                     for (int k = 0; k < 50; k++)
                     {
+                        // this tests in our range but sometimes outside! so we have to double-check its really
                         // in other box
                         double[] point = GeoTestUtil.NextPointNear(polygon);
                         double latitude = point[0];

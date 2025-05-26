@@ -86,6 +86,7 @@ public class Lucene90PointsReader : PointsReader
                 }
             }
 
+            // At this point, checksums of the meta file have been validated so we
             // know that indexLength and dataLength are very likely correct.
             CodecUtil.RetrieveChecksum(indexIn, indexLength);
             CodecUtil.RetrieveChecksum(dataIn, dataLength);

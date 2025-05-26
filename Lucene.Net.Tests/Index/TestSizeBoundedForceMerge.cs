@@ -49,6 +49,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
     private static Org.Apache.Lucene.Index.IndexWriterConfig NewWriterConfig()
     {
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        // Force using the default codec and not e.g. SimpleText which has a non-deterministic byte size
         // of its segment info due to escape characters.
         conf.SetCodec(TestUtil.GetDefaultCodec());
         conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
@@ -251,6 +252,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
+        // Should only be 4 segments in the index, because of the merge factor and
         // max merge docs settings.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(4, sis.Count);

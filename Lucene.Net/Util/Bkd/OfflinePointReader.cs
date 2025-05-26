@@ -58,11 +58,15 @@ public sealed class OfflinePointReader : PointReader
         // Best-effort checksumming:
         if (start == 0 && length * config.BytesPerDoc() == tempDir.FileLength(tempFileName) - CodecUtil.FooterLength())
         {
+            // If we are going to read the entire file, e.g. because BKDWriter is now
             // partitioning it, we open with checksums:
             @in = tempDir.OpenChecksumInput(tempFileName);
         }
         else
         {
+            // Since we are going to seek somewhere in the middle of a possibly huge
+            // file, and not read all bytes from there, don't use ChecksumIndexInput here.
+            // This is typically fine, because this same file will later be read fully,
             // at another level of the BKDWriter recursion
             @in = tempDir.OpenInput(tempFileName, IOContext.READONCE);
         }

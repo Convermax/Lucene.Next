@@ -226,6 +226,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         }
     }
 
+    // note instead of seeking to offset and reading length, this opens slices at the
     // the various offset+length and just does readBytes.
     public virtual void TestSlicedSeeking()
     {

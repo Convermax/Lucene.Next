@@ -374,7 +374,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete");
-        config.SetMergePolicy(NewMergePolicy(Random(), false));
+        config.SetMergePolicy(NewMergePolicy(Random(), false)); // no mock MP it might not select segments for force merge
         if (Random().NextBoolean())
         {
             config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => new MatchNoDocsQuery()), config.GetMergePolicy()));
@@ -394,7 +394,9 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         Org.Apache.Lucene.Document.Document tombstone = new Org.Apache.Lucene.Document.Document();
         tombstone.Add(new NumericDocValuesField("soft_delete", 1));
         writer.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
-        writer.Flush(false, true);
+        writer.Flush(false, true); // flush pending updates but don't trigger a merge, we run forceMergeDeletes below
+        // Now we have have two segments - both having soft-deleted documents.
+        // We expect any MP to merge these segments into one segment
         // when calling forceMergeDeletes.
         writer.ForceMergeDeletes(true);
         AssertEquals(1, writer.CloneSegmentInfos().Count);
@@ -427,6 +429,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         AssertEquals(1, writer.CloneSegmentInfos().Count);
         if (softDelete != null)
         {
+            // the newly created segment should be dropped as it is fully deleted (i.e. only contains
             // deleted docs).
             if (Random().NextBoolean())
             {

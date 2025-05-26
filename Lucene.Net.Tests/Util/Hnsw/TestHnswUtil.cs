@@ -27,6 +27,7 @@ public class TestHnswUtil : LuceneTestCase
 {
     public virtual void TestTreeWithCycle()
     {
+        // test a graph that is a tree - this is rooted from its root node, not rooted
         // from any other node, and not strongly connected
         int[][][] nodes = new[]
         {
@@ -69,6 +70,7 @@ public class TestHnswUtil : LuceneTestCase
 
     public virtual void TestBackLinking()
     {
+        // test a graph that is a tree - this is rooted from its root node, not rooted
         // from any other node, and not strongly connected
         int[][][] nodes = new[]
         {
@@ -279,6 +281,7 @@ public class TestHnswUtil : LuceneTestCase
                         {
                             if (Random().NextFloat() > Math.Pow(Math.E, -level))
                             {
+                                // skip some nodes, more on higher levels while ensuring every node present on a
                                 // given level is present on all lower levels. Also ensure node 0 is always present.
                                 continue;
                             }
@@ -302,7 +305,7 @@ public class TestHnswUtil : LuceneTestCase
                                 // allow self-linking; this doesn't arise in HNSW but it's valid more generally
                                 nodes[level][node][nbr] = randomNbr;
                                 break;
-                            }
+                            } // nbr not on this level, try again
                         }
                     }
                 }
@@ -328,6 +331,7 @@ public class TestHnswUtil : LuceneTestCase
 
     private bool IsRooted(int[][][] nodes, int level)
     {
+        // check that the graph is rooted in the union of the entry nodes' trees
         // System.out.println("isRooted level=" + level);
         int[][] entryPoints;
         if (level == nodes.Length - 1)

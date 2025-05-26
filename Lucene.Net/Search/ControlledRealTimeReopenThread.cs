@@ -61,7 +61,9 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     {
         public virtual void BeforeRefresh()
         {
-            this.pclass.// searchingGen once the reopen completes:
+            this.pclass.// Save the gen as of when we started the reopen; the
+            // listener (HandleRefresh above) copies this to
+            // searchingGen once the reopen completes:
             refreshStartGen = this.pclass.writer.GetMaxCompletedSequenceNumber();
         }
 
@@ -139,8 +141,11 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         {
             if (targetGen > searchingGen)
             {
+                // Notify the reopen thread that the waitingGen has
+                // changed, so it may wake up and realize it should
                 // not sleep for much or any longer before reopening:
                 reopenLock.Lock();
+                // Need to find waitingGen inside lock as it's used to determine
                 // stale time
                 waitingGen = Math.Max(waitingGen, targetGen);
                 try
@@ -180,11 +185,15 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
 
     public virtual void Run()
     {
+        // TODO: maybe use private thread ticktock timer, in
         // case clock shift messes up nanoTime?
         long lastReopenStartNS = System.NanoTime();
         // System.out.println("reopen: start");
         while (!finish)
         {
+            // TODO: try to guestimate how long reopen might
+            // take based on past data?
+            // Loop until we've waiting long enough before the
             // next reopen:
             while (!finish)
             {

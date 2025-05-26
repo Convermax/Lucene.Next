@@ -64,6 +64,7 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
 
     public override TopDocs TopDocs()
     {
+        // Results are not returned in a sorted order to prevent unnecessary calculations (because we do
         // not need to maintain the topK)
         TotalHits.Relation relation = EarlyTerminated() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : TotalHits.Relation.EQUAL_TO;
         return new TopDocs(new TotalHits(VisitedCount(), relation), scoreDocList.ToArray<ScoreDoc[]>());

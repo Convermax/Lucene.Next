@@ -108,8 +108,10 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
+        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
+            // TODO: would be better if this were cross thread, so that we make sure one thread
             // deleting anothers added docs works:
             IList<string> toDeleteIDs = new List();
             IList<SubDocs> toDeleteSubDocs = new List();
@@ -118,6 +120,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             {
                 try
                 {
+                    // Occasional longish pause if running
                     // nightly
                     if (LuceneTestCase.TEST_NIGHTLY && Random().NextInt(6) == 3)
                     {
@@ -260,6 +263,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     }
                     else
                     {
+                        // Update single doc, but we never re-use
+                        // and ID so the delete will never
                         // actually happen:
                         if (VERBOSE)
                         {
@@ -405,6 +410,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     IndexSearcher s = this.pclass.GetCurrentSearcher();
                     try
                     {
+                        // Verify 1) IW is correctly setting
+                        // diagnostics, and 2) segment warming for
                         // merged segments is actually happening:
                         foreach (LeafReaderContext sub in s.GetIndexReader().Leaves())
                         {
@@ -457,10 +464,15 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 // search 30 terms
                                 if ((seenTermCount + shift) % trigger == 0)
                                 {
+                                    // if (VERBOSE) {
+                                    // System.out.println(Thread.currentThread().getName() + " now search
+                                    // body:" + term.utf8ToString());
                                     // }
                                     totHits.AddAndGet(this.pclass.RunQuery(s, new TermQuery(new Term("body", term))));
                                 }
-                            }
+                            } // if (VERBOSE) {
+                        // System.out.println(Thread.currentThread().getName() + ": search done");
+                        // }
                         }
                     }
                     finally
@@ -503,6 +515,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
     protected bool assertMergedSegmentsWarmed = true;
     private readonly Dictionary<object, bool> warmed = Collections.SynchronizedMap(new WeakHashMap());
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void RunTest(string testName)
     {
         failed.Set(false);
@@ -517,7 +530,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         dir = GetDirectory(NewMockFSDirectory(tempDir));
         if (dir is BaseDirectoryWrapper)
         {
-            ((BaseDirectoryWrapper)(dir)).SetCheckIndexOnClose(false);
+            ((BaseDirectoryWrapper)(dir)).SetCheckIndexOnClose(false); // don't double-checkIndex, we do it ourselves.
         }
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
@@ -679,6 +692,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             }
             else
             {
+                // Pack was deleted -- make sure its docs are
+                // deleted.  We can't verify packID is deleted
                 // because we can re-use packID for update:
                 foreach (string subID in subDocs.subIDs)
                 {
@@ -687,6 +702,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             }
         }
 
+        // Verify: make sure all not-deleted docs are in fact
         // not deleted:
         int endID = int.Parse(docs.NextDoc()["docid"]);
         docs.Dispose();
@@ -719,6 +735,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             writer.Dispose();
         }
 
+        // Cannot close until after writer is closed because
+        // writer has merged segment warmer that uses IS to run
         // searches, and that IS may be using this es!
         if (es != null)
         {

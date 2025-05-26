@@ -100,6 +100,7 @@ public sealed class MatchesUtils
 
         public IEnumerator<string> GetEnumerator()
         {
+            // for each sub-match, iterate its fields (it's an Iterable of the fields), and return the
             // distinct set
             return sm.Stream().FlatMap(((m) => StreamSupport.Stream(m.Spliterator(), false))).Distinct().GetEnumerator();
         }

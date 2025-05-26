@@ -67,6 +67,7 @@ public class TestFieldInfos : LuceneTestCase
             i++;
         }
 
+        // testing sparse FieldInfos
         // lookup by number
         AssertEquals("f0", fis2.FieldInfo(0).name);
         // lookup by name
@@ -77,6 +78,7 @@ public class TestFieldInfos : LuceneTestCase
         AssertEquals("f15", fis2.FieldInfo("f15").name);
         AssertEquals("f16", fis2.FieldInfo(16).name);
         AssertEquals("f16", fis2.FieldInfo("f16").name);
+        // testing empty FieldInfos
         // lookup by number
         AssertNull(fis3.FieldInfo(0));
         // lookup by name
@@ -119,6 +121,7 @@ public class TestFieldInfos : LuceneTestCase
             switch (fi.name)
             {
                 case "f1":
+                    // testKey1 can point to either testValue1 or testValueX based on the order
                     // of merge, but we see textValueX winning here since segment_2 is merged on segment_1.
                     AssertEquals("testValueX", fi.GetAttribute("testKey1"));
                     AssertEquals("testValue2", fi.GetAttribute("testKey2"));
@@ -163,6 +166,7 @@ public class TestFieldInfos : LuceneTestCase
         writer.Commit();
         IndexReader reader = DirectoryReader.Open(writer);
         FieldInfos fis = FieldInfos.GetMergedFieldInfos(reader);
+        // test that attributes for f1 are introduced by d1,
         // and not modified by d2
         FieldInfo fi1 = fis.FieldInfo("f1");
         AssertEquals("attdoc1", fi1.GetAttribute("att1"));

@@ -193,6 +193,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
+        // Since we know we will not be searching for additional indexing, we can just write the
         // the vectors directly to the new segment.
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
         // No need to use temporary file as we don't have to re-open for reading
@@ -219,6 +220,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 FLOAT32 => WriteVectorData(tempVectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))};
             CodecUtil.WriteFooter(tempVectorData);
             IOUtils.Dispose(tempVectorData);
+            // This temp file will be accessed in a random-access fashion to construct the HNSW graph.
+            // Note: don't use the context from the state, which is a flush/merge context, not expecting
             // to perform random reads.
             vectorDataInput = segmentWriteState.directory.OpenInput(tempVectorData.GetName(), IOContext.DEFAULT.WithReadAdvice(ReadAdvice.RANDOM));
             // copy the temporary file vectors to the actual data file

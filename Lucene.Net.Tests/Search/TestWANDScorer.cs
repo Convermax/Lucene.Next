@@ -459,6 +459,8 @@ public class TestWANDScorer : LuceneTestCase
 
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
+        // turn off concurrent search to avoid Random object used across threads resulting into
+        // RuntimeException, as WANDScorerQuery#createWeight has reference to this searcher,
         // but will be called during searching
         IndexSearcher searcher = NewSearcher(reader, true, true, false);
         for (int iter = 0; iter < 100; ++iter)
@@ -505,6 +507,8 @@ public class TestWANDScorer : LuceneTestCase
 
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
+        // turn off concurrent search to avoid Random object used across threads resulting into
+        // RuntimeException, as WANDScorerQuery#createWeight has reference to this searcher,
         // but will be called during searching
         IndexSearcher searcher = NewSearcher(reader, true, true, false);
         for (int iter = 0; iter < 100; ++iter)
@@ -564,6 +568,8 @@ public class TestWANDScorer : LuceneTestCase
 
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
+        // turn off concurrent search to avoid Random object used across threads resulting into
+        // RuntimeException, as WANDScorerQuery#createWeight has reference to this searcher,
         // but will be called during searching
         IndexSearcher searcher = NewSearcher(reader, true, true, false);
         for (int iter = 0; iter < 100; ++iter)

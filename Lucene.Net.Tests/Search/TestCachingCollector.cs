@@ -105,6 +105,8 @@ public class TestCachingCollector : LuceneTestCase
 
     public virtual void TestCachedArraysAllocation()
     {
+        // tests the cached arrays allocation -- if the 'nextLength' was too high,
+        // caching would terminate even if a smaller length would suffice.
         // set RAM limit enough for 150 docs + random(10000)
         int numDocs = Random().NextInt(10000) + 150;
         foreach (bool cacheScores in new bool[]

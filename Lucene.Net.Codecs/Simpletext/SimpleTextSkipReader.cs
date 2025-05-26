@@ -81,6 +81,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         }
         else
         {
+            // End of postings don't have skip data anymore, so we fill with dummy data
             // like SlowImpactsEnum.
             numLevels = 1;
             perLevelImpacts.Add(0, Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1)));
@@ -114,6 +115,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             {
                 scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), SKIP_DOC.length, scratch.Length() - SKIP_DOC.length);
                 skipDoc = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                // Because the MultiLevelSkipListReader stores doc id delta,but simple text codec stores doc
                 // id
                 skipDoc = skipDoc - base.skipDoc[level];
             }

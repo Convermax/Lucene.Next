@@ -165,6 +165,7 @@ public class TestRamUsageEstimator : LuceneTestCase
         BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), BooleanClause.Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), BooleanClause.Occur.MUST_NOT).Add(dismax, BooleanClause.Occur.MUST).Build();
         long actual = RamUsed(bq);
         long estimated = RamUsageEstimator.SizeOfObject(bq);
+        // sizeOfObject uses much lower default size estimate than we normally use
         // but the query-specific default is so large that the comparison becomes meaningless.
         AssertEquals((double)(actual), (double)(estimated), (double)(actual) * 0.5);
     }

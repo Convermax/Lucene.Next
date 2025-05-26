@@ -49,6 +49,8 @@ public sealed class MutablePointTreeReaderUtils
             prevDoc = doc;
         }
 
+        // No need to tie break on doc IDs if already sorted by doc ID, since we use a stable sort.
+        // This should be a common situation as IndexWriter accumulates data in doc ID order when
         // index sorting is not enabled.
         int bitsPerDocId = sortedByDocID ? 0 : PackedInts.BitsRequired(maxDoc - 1);
         new AnonymousStableMSBRadixSorter(config.PackedBytesLength() + (bitsPerDocId + 7) / 8, reader, config, bitsPerDocId).Sort(from, to);
@@ -87,9 +89,13 @@ public sealed class MutablePointTreeReaderUtils
         private readonly int maxLength;
         private readonly MutablePointTree reader;
         private readonly BKDConfig config;
-        private readonly // index sorting is not enabled.
+        private readonly // No need to tie break on doc IDs if already sorted by doc ID, since we use a stable sort.
+        // This should be a common situation as IndexWriter accumulates data in doc ID order when
+        // index sorting is not enabled.
         int bitsPerDocId;
-        public AnonymousStableMSBRadixSorter(int maxLength, MutablePointTree reader, BKDConfig config, // index sorting is not enabled.
+        public AnonymousStableMSBRadixSorter(int maxLength, MutablePointTree reader, BKDConfig config, // No need to tie break on doc IDs if already sorted by doc ID, since we use a stable sort.
+        // This should be a common situation as IndexWriter accumulates data in doc ID order when
+        // index sorting is not enabled.
         int bitsPerDocId) : base(maxLength)
         {
             this.reader = reader;
@@ -105,6 +111,7 @@ public sealed class MutablePointTreeReaderUtils
     {
         Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
         int start = sortedDim * config.BytesPerDim();
+        // No need for a fancy radix sort here, this is called on the leaves only so
         // there are not many values to sort
         new AnonymousIntroSorter(scratch1, reader, scratch2, comparator, start, config).Sort(from, to);
     }

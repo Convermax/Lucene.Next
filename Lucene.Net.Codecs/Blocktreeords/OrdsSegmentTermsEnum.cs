@@ -61,6 +61,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             fstReader = fr.index.GetBytesReader();
         }
 
+        // Init w/ root block; don't use index since it may
         // not (and need not) have been loaded
         for (int arcIdx = 0; arcIdx < arcs.Length; arcIdx++)
         {
@@ -81,8 +82,14 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             arc = null;
         }
 
+        // currentFrame = pushFrame(arc, rootCode, 0);
         // currentFrame.loadBlock();
-        validIndexPrefix = 0;
+        validIndexPrefix = 0; // if (DEBUG) {
+    //   System.out.println("init frame state " + currentFrame.ord);
+    //   printSeekState();
+    // }
+    // System.out.println();
+    // computeBlockStats().print(System.out);
     }
 
     // Not private to avoid synthetic access$NNN methods
@@ -152,14 +159,19 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         return f;
     }
 
+    // Pushes next'd frame or seek'd frame; we later
     // lazy-load the frame only when needed
     internal OrdsSegmentTermsEnumFrame PushFrame(FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc, long fp, int length, long termOrd)
     {
         OrdsSegmentTermsEnumFrame f = GetFrame(1 + currentFrame.ord);
         f.arc = arc;
+        // System.out.println("pushFrame termOrd= " + termOrd + " fpOrig=" + f.fpOrig + " fp=" + fp +
         // " nextEnt=" + f.nextEnt);
         if (f.fpOrig == fp && f.nextEnt != -1)
         {
+            // if (DEBUG) System.out.println("      push reused frame ord=" + f.ord + " fp=" + f.fp +
+            // " isFloor?=" + f.isFloor + " hasTerms=" + f.hasTerms + " pref=" + term + " nextEnt=" +
+            // f.nextEnt + " targetBeforeCurrentLength=" + targetBeforeCurrentLength + " term.length=" +
             // term.length + " vs prefix=" + f.prefix);
             if (f.prefix > targetBeforeCurrentLength)
             {
@@ -184,7 +196,13 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             // System.out.println("set termOrdOrig=" + termOrd);
             f.termOrd = termOrd;
             f.fpOrig = f.fp = fp;
-            f.lastSubFP = -1;
+            f.lastSubFP = -1; // if (DEBUG) {
+        //   final int sav = term.length;
+        //   term.length = length;
+        //   System.out.println("      push new frame ord=" + f.ord + " fp=" + f.fp + " hasTerms=" +
+        // f.hasTerms + " isFloor=" + f.isFloor + " pref=" + ToStringUtils.bytesRefToString(term));
+        //   term.length = sav;
+        // }
         }
 
         return f;
@@ -230,10 +248,17 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 Debug.Fail("validIndexPrefix<=term.Length()");
             int targetLimit = Math.Min(target.length, validIndexPrefix);
             int cmp = 0;
+            // TODO: reverse vLong byte order for better FST
+            // prefix output sharing
             // First compare up to valid seek frames:
             while (targetUpto < targetLimit)
             {
                 cmp = (term.ByteAt(targetUpto) & 0xFF) - (target.bytes[target.offset + targetUpto] & 0xFF);
+                // if (DEBUG) {
+                //    System.out.println("    cycle targetUpto=" + targetUpto + " (vs limit=" + targetLimit
+                // + ") cmp=" + cmp + " (targetLabel=" + (char) (target.bytes[target.offset + targetUpto]) +
+                // " vs termLabel=" + (char) (term.bytes[targetUpto]) + ")"   + " arc.output=" + arc.output
+                // + " output=" + output);
                 // }
                 if (cmp != 0)
                 {
@@ -259,11 +284,18 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             if (cmp == 0)
             {
                 int targetUptoMid = targetUpto;
+                // Second compare the rest of the term, but
+                // don't save arc/output/frame; we only do this
+                // to find out if the target term is before,
                 // equal or after the current term
                 int targetLimit2 = Math.Min(target.length, term.Length());
                 while (targetUpto < targetLimit2)
                 {
                     cmp = (term.ByteAt(targetUpto) & 0xFF) - (target.bytes[target.offset + targetUpto] & 0xFF);
+                    // if (DEBUG) {
+                    //    System.out.println("    cycle2 targetUpto=" + targetUpto + " (vs limit=" +
+                    // targetLimit + ") cmp=" + cmp + " (targetLabel=" + (char) (target.bytes[target.offset +
+                    // targetUpto]) + " vs termLabel=" + (char) (term.bytes[targetUpto]) + ")");
                     // }
                     if (cmp != 0)
                     {
@@ -283,13 +315,25 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
             if (cmp < 0)
             {
+                // Common case: target term is after current
+                // term, ie, app is seeking multiple terms
+                // in sorted order
+                // if (DEBUG) {
+                //   System.out.println("  target is after current (shares prefixLen=" + targetUpto + ");
+                // frame.ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
             }
             else if (cmp > 0)
             {
+                // Uncommon case: target term
+                // is before current term; this means we can
+                // keep the currentFrame but we must rewind it
                 // (so we scan from the start)
                 targetBeforeCurrentLength = lastFrame.ord;
+                // if (DEBUG) {
+                //   System.out.println("  target is before current (shares prefixLen=" + targetUpto + ");
+                // rewind frame ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
                 currentFrame.Rewind();
@@ -301,12 +345,16 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     Debug.Fail("term.Length()==target.length");
                 if (termExists)
                 {
+                    // if (DEBUG) {
+                    //   System.out.println("  target is same as current; return true");
                     // }
                     return true;
                 }
                 else
                 {
-                }
+                } // validIndexPrefix = currentFrame.depth;
+            // term.length = target.length;
+            // return termExists;
             }
         }
         else
@@ -326,6 +374,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         }
 
         positioned = true;
+        // if (DEBUG) {
+        //   System.out.println("  start index loop targetUpto=" + targetUpto + " output=" + output +
+        // " currentFrame.ord=" + currentFrame.ord + " targetBeforeCurrentLength=" +
+        // targetBeforeCurrentLength);
+        // }
+        // We are done sharing the common prefix with the incoming target and where we are currently
         // seek'd; now continue walking the index:
         while (targetUpto < target.length)
         {
@@ -340,6 +394,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     termExists = false;
                     term.SetByteAt(targetUpto, (byte)(targetLabel));
                     term.SetLength(1 + targetUpto);
+                    // if (DEBUG) {
+                    //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
                     // }
                     return false;
                 }
@@ -348,11 +404,16 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
                 if (result == SeekStatus.FOUND)
                 {
+                    // if (DEBUG) {
+                    //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
                     // }
                     return true;
                 }
                 else
                 {
+                    // if (DEBUG) {
+                    //   System.out.println("  got " + result + "; return NOT_FOUND term=" +
+                    // ToStringUtils.bytesRefToString(term));
                     // }
                     return false;
                 }
@@ -370,12 +431,16 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
                 }
 
+                // if (DEBUG) {
+                //   System.out.println("    index: follow label=" + toHex(target.bytes[target.offset +
+                // targetUpto]&0xff) + " arc.output=" + arc.output + " arc.nfo=" + arc.nextFinalOutput);
                 // }
                 targetUpto++;
                 if (arc.IsFinal())
                 {
                     // if (DEBUG) System.out.println("    arc is final!");
-                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto);
+                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
+                // currentFrame.hasTerms);
                 }
             }
         }
@@ -388,6 +453,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         {
             termExists = false;
             term.SetLength(targetUpto);
+            // if (DEBUG) {
+            //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
             // }
             return false;
         }
@@ -396,6 +463,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
         if (result == SeekStatus.FOUND)
         {
+            // if (DEBUG) {
+            //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
             // }
             return true;
         }
@@ -431,10 +500,17 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 Debug.Fail("validIndexPrefix<=term.Length()");
             int targetLimit = Math.Min(target.length, validIndexPrefix);
             int cmp = 0;
+            // TODO: we should write our vLong backwards (MSB
+            // first) to get better sharing from the FST
             // First compare up to valid seek frames:
             while (targetUpto < targetLimit)
             {
                 cmp = (term.ByteAt(targetUpto) & 0xFF) - (target.bytes[target.offset + targetUpto] & 0xFF);
+                // if (DEBUG) {
+                // System.out.println("    cycle targetUpto=" + targetUpto + " (vs limit=" + targetLimit +
+                // ") cmp=" + cmp + " (targetLabel=" + (char) (target.bytes[target.offset + targetUpto]) +
+                // " vs termLabel=" + (char) (term.bytes[targetUpto]) + ")"   + " arc.output=" + arc.output
+                // + " output=" + output);
                 // }
                 if (cmp != 0)
                 {
@@ -444,6 +520,10 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 arc = arcs[1 + targetUpto];
                 if (!(arc.Label() == (target.bytes[target.offset + targetUpto] & 0xFF)))
                     Debug.Fail("arc.label=" + (char)(arc.Label()) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
+                // TODO: we could save the outputs in local
+                // byte[][] instead of making new objs ever
+                // seek; but, often the FST doesn't have any
+                // shared bytes (but this could change if we
                 // reverse vLong byte order)
                 if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
                 {
@@ -461,11 +541,16 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             if (cmp == 0)
             {
                 int targetUptoMid = targetUpto;
+                // Second compare the rest of the term, but
                 // don't save arc/output/frame:
                 int targetLimit2 = Math.Min(target.length, term.Length());
                 while (targetUpto < targetLimit2)
                 {
                     cmp = (term.ByteAt(targetUpto) & 0xFF) - (target.bytes[target.offset + targetUpto] & 0xFF);
+                    // if (DEBUG) {
+                    // System.out.println("    cycle2 targetUpto=" + targetUpto + " (vs limit=" + targetLimit
+                    // + ") cmp=" + cmp + " (targetLabel=" + (char) (target.bytes[target.offset + targetUpto])
+                    // + " vs termLabel=" + (char) (term.bytes[targetUpto]) + ")");
                     // }
                     if (cmp != 0)
                     {
@@ -485,13 +570,25 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
             if (cmp < 0)
             {
+                // Common case: target term is after current
+                // term, ie, app is seeking multiple terms
+                // in sorted order
+                // if (DEBUG) {
+                // System.out.println("  target is after current (shares prefixLen=" + targetUpto + ");
+                // clear frame.scanned ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
             }
             else if (cmp > 0)
             {
+                // Uncommon case: target term
+                // is before current term; this means we can
+                // keep the currentFrame but we must rewind it
                 // (so we scan from the start)
                 targetBeforeCurrentLength = 0;
+                // if (DEBUG) {
+                // System.out.println("  target is before current (shares prefixLen=" + targetUpto + ");
+                // rewind frame ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
                 currentFrame.Rewind();
@@ -503,6 +600,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     Debug.Fail("term.Length()==target.length");
                 if (termExists)
                 {
+                    // if (DEBUG) {
+                    // System.out.println("  target is same as current; return FOUND");
                     // }
                     return SeekStatus.FOUND;
                 }
@@ -528,6 +627,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         }
 
         positioned = true;
+        // if (DEBUG) {
+        // System.out.println("  start index loop targetUpto=" + targetUpto + " output=" + output +
+        // " currentFrame.ord+1=" + currentFrame.ord + " targetBeforeCurrentLength=" +
+        // targetBeforeCurrentLength);
+        // }
+        // We are done sharing the common prefix with the incoming target and where we are currently
         // seek'd; now continue walking the index:
         while (targetUpto < target.length)
         {
@@ -545,17 +650,25 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     termExists = false;
                     if (Next() != null)
                     {
+                        // if (DEBUG) {
+                        // System.out.println("  return NOT_FOUND term=" +
+                        // ToStringUtils.bytesRefToString(term));
                         // }
                         return SeekStatus.NOT_FOUND;
                     }
                     else
                     {
+                        // if (DEBUG) {
+                        // System.out.println("  return END");
                         // }
                         return SeekStatus.END;
                     }
                 }
                 else
                 {
+                    // if (DEBUG) {
+                    // System.out.println("  return " + result + " term=" +
+                    // ToStringUtils.bytesRefToString(term));
                     // }
                     return result;
                 }
@@ -573,12 +686,16 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
                 }
 
+                // if (DEBUG) {
+                // System.out.println("    index: follow label=" + toHex(target.bytes[target.offset +
+                // targetUpto]&0xff) + " arc.output=" + arc.output + " arc.nfo=" + arc.nextFinalOutput);
                 // }
                 targetUpto++;
                 if (arc.IsFinal())
                 {
                     // if (DEBUG) System.out.println("    arc is final!");
-                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto);
+                    currentFrame = PushFrame(arc, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()), targetUpto); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
+                // currentFrame.hasTerms);
                 }
             }
         }
@@ -594,11 +711,15 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             termExists = false;
             if (Next() != null)
             {
+                // if (DEBUG) {
+                // System.out.println("  return NOT_FOUND term=" + term.utf8ToString() + " " + term);
                 // }
                 return SeekStatus.NOT_FOUND;
             }
             else
             {
+                // if (DEBUG) {
+                // System.out.println("  return END");
                 // }
                 return SeekStatus.END;
             }
@@ -710,6 +831,13 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             Debug.Fail("!eof");
         if (currentFrame == staticFrame || positioned == false)
         {
+            // If seek was previously called and the term was
+            // cached, or seek(TermState) was called, usually
+            // caller is just going to pull a D/&PEnum or get
+            // docFreq, etc.  But, if they then call next(),
+            // this method catches up all internal state so next()
+            // works properly:
+            // if (DEBUG) System.out.println("  re-seek to pending term=" + term.utf8ToString() + " " +
             // term);
             bool result = SeekExact(term.Get());
             if (!(result))
@@ -743,14 +871,18 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 currentFrame = stack[currentFrame.ord - 1];
                 if (currentFrame.nextEnt == -1 || currentFrame.lastSubFP != lastFP)
                 {
+                    // We popped into a frame that's not loaded
                     // yet or not scan'd to the right entry
                     currentFrame.ScanToFloorFrame(term.Get());
                     currentFrame.LoadBlock();
                     currentFrame.ScanToSubBlock(lastFP);
                 }
 
+                // Note that the seek state (last seek) has been
                 // invalidated beyond this depth
-                validIndexPrefix = Math.Min(validIndexPrefix, currentFrame.prefix);
+                validIndexPrefix = Math.Min(validIndexPrefix, currentFrame.prefix); // if (DEBUG) {
+            // System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
+            // }
             }
         }
 
@@ -759,8 +891,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             long prevTermOrd = currentFrame.termOrd;
             if (currentFrame.Next())
             {
+                // Push to new block:
                 // if (DEBUG) System.out.println("  push frame");
                 currentFrame = PushFrame(null, currentFrame.lastSubFP, term.Length(), prevTermOrd);
+                // This is a "next" frame -- even if it's
+                // floor'd we must pretend it isn't so we don't
                 // try to scan to the right floor frame:
                 currentFrame.isFloor = false;
                 // currentFrame.hasTerms = true;
@@ -768,6 +903,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             }
             else
             {
+                // if (DEBUG) System.out.println("  return term=" + term.utf8ToString() + " " + term +
                 // " currentFrame.ord=" + currentFrame.ord);
                 positioned = true;
                 return term.Get();
@@ -813,8 +949,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     {
         if (!(!eof))
             Debug.Fail("!eof");
+        // if (DEBUG) {
+        // System.out.println("BTTR.docs seg=" + segment);
         // }
         currentFrame.DecodeMetaData();
+        // if (DEBUG) {
+        // System.out.println("  state=" + currentFrame.state);
         // }
         return fr.parent.postingsReader.Postings(fr.fieldInfo, currentFrame.state, reuse, flags);
     }
@@ -823,14 +963,21 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     {
         if (!(!eof))
             Debug.Fail("!eof");
+        // if (DEBUG) {
+        // System.out.println("BTTR.docs seg=" + segment);
         // }
         currentFrame.DecodeMetaData();
+        // if (DEBUG) {
+        // System.out.println("  state=" + currentFrame.state);
         // }
         return fr.parent.postingsReader.Impacts(fr.fieldInfo, currentFrame.state, flags);
     }
 
     public override void SeekExact(BytesRef target, TermState otherState)
     {
+        // if (DEBUG) {
+        //   System.out.println("BTTR.seekExact termState seg=" + segment + " target=" +
+        // target.utf8ToString() + " " + target + " state=" + otherState);
         // }
         if (!(ClearEOF()))
             Debug.Fail("ClearEOF()");
@@ -912,6 +1059,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             Debug.Fail("currentFrame.termOrd=" + currentFrame.termOrd + " vs ord=" + targetOrd);
         if (!(termExists))
             Debug.Fail("termExists");
+        // Leave enum fully unpositioned, because we didn't set frames for each byte leading up to
         // current term:
         validIndexPrefix = 0;
         positioned = false;
@@ -936,6 +1084,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     }
 
     private readonly FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = new FST.Arc();
+    // TODO: this is similar to Util.getByOutput ... can we refactor/share?
     /// <summary>
     /// Specialized getByOutput that can understand the ranges (startOrd to endOrd) we use here, not
     /// just startOrd.
@@ -950,13 +1099,17 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output bestOutput = null;
         while (true)
         {
+            // System.out.println("  loop: output=" + output.startOrd + "-" +
+            // (long.MaxValue-output.endOrd) + " upto=" + upto + " arc=" + arc + " final?=" +
             // arc.isFinal());
             if (arc.IsFinal())
             {
                 Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output finalOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput());
+                // System.out.println("  isFinal: " + finalOutput.startOrd + "-" +
                 // (long.MaxValue-finalOutput.endOrd));
                 if (targetOrd >= finalOutput.StartOrd() && targetOrd <= long.MaxValue - finalOutput.EndOrd())
                 {
+                    // Only one range should match across all arc leaving this node
                     // assert bestOutput == null;
                     bestOutput = finalOutput;
                     bestUpto = upto;
@@ -974,6 +1127,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     int low = 0;
                     int high = arc.NumArcs() - 1;
                     int mid = 0;
+                    // System.out.println("bsearch: numArcs=" + arc.numArcs + " target=" + targetOutput +
                     // " output=" + output);
                     bool found = false;
                     while (low <= high)
@@ -993,6 +1147,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                             minArcOutput = output;
                         }
 
+                        // System.out.println("  cycle mid=" + mid + " targetOrd=" + targetOrd + " output=" +
                         // minArcOutput.startOrd + "-" + (long.MaxValue-minArcOutput.endOrd));
                         if (targetOrd > long.MaxValue - minArcOutput.EndOrd())
                         {
@@ -1029,6 +1184,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 {
                     while (true)
                     {
+                        // System.out.println("    cycle label=" + arc.label + " output=" + arc.output);
+                        // This is the min output we'd hit if we follow
                         // this arc:
                         Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output minArcOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
                         long endOrd = long.MaxValue - minArcOutput.EndOrd();
@@ -1052,6 +1209,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         }
                         else
                         {
+                            // System.out.println("  next arc");
                             // Read next arc in this node:
                             fr.index.ReadNextRealArc(arc, fstReader);
                         }

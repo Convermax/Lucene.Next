@@ -57,6 +57,7 @@ public abstract class Tokenizer : TokenStream
     public override void Dispose()
     {
         input.Dispose();
+        // LUCENE-2387: don't hold onto Reader after close, so
         // GC can reclaim
         inputPending = input = ILLEGAL_STATE_READER;
     }

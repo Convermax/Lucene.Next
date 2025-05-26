@@ -93,7 +93,10 @@ public class TestIntFloatHashMap : LuceneTestCase
         return value;
     }
 
-    /*  */
+    /// <summary>
+    /// Create a new array of a given type and copy the arguments to this array.
+    /// </summary>
+     /*  */
     private float[] NewvArray(params int[] elements)
     {
         float[] v = new float[elements.Length];

@@ -339,6 +339,7 @@ public class TestMultiCollector : LuceneTestCase
         {
             MultiCollector.Wrap(null, null);
         }));
+        // Tests that the collector handles some null collectors well. If it
         // doesn't, an NPE would be thrown.
         Collector c = MultiCollector.Wrap(new DummyCollector(), null, new DummyCollector());
         AssertTrue(c is MultiCollector);
@@ -358,6 +359,8 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestCollector()
     {
+        // Tests that the collector delegates calls to input collectors properly.
+        // Tests that the collector handles some null collectors well. If it
         // doesn't, an NPE would be thrown.
         DummyCollector[] dcs = new DummyCollector[]
         {

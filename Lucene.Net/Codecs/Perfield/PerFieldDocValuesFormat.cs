@@ -176,6 +176,8 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                         suffixAtt = field.GetAttribute(PER_FIELD_SUFFIX_KEY);
                     }
 
+                    // even when dvGen is != -1, it can still be a new field, that never
+                    // existed in the segment, and therefore doesn't have the recorded
                     // attributes yet.
                     if (suffixAtt != null)
                     {
@@ -211,6 +213,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
 
             field.PutAttribute(PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix));
+            // TODO: we should only provide the "slice" of FIS
             // that this DVF actually sees ...
             return consumer.consumer;
         }

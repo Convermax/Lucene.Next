@@ -98,6 +98,12 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected virtual int GetMinTermLength()
     {
+        // Automatons accepting infinite language (e.g. PrefixQuery and WildcardQuery) do not benefit
+        // much from
+        // min term length while it takes time to compute it. More precisely, by skipping this
+        // computation PrefixQuery
+        // is significantly boosted while WildcardQuery might be slightly degraded on average. This min
+        // term length
         // mainly boosts FuzzyQuery.
         int commonSuffixLength = commonSuffix == null ? 0 : commonSuffix.length;
         if (!finite)
@@ -113,6 +119,7 @@ public class IntersectBlockReader : BlockReader
         {
             if (byteRunnable.IsAccept(state))
             {
+                // The common prefix reaches a final state. So common prefix and common suffix overlap.
                 // Min term length is the max between common prefix and common suffix lengths.
                 return Math.Max(commonPrefixLength, commonSuffixLength);
             }
@@ -228,8 +235,11 @@ public class IntersectBlockReader : BlockReader
                 states = ArrayUtil.GrowExact(states, ArrayUtil.Oversize(lineTerm.length + 1, sizeof(byte)));
             }
 
+            // Since terms are delta encoded, we may start the automaton steps from the last state reached
             // by the previous term.
             int index = Math.Min(lineTermBytes.GetSuffixOffset(), numMatchedBytes);
+            // Skip this term early if it is shorter than the min term length, or if it does not end with
+            // the common suffix
             // accepted by the automaton.
             if (lineTerm.length >= minTermLength && (commonSuffix == null || EndsWithCommonSuffix(lineTerm.bytes, lineTerm.length)))
             {
@@ -240,6 +250,7 @@ public class IntersectBlockReader : BlockReader
                     {
                         if (byteRunnable.IsAccept(state))
                         {
+                            // The automaton accepts the current term. Record the number of matched bytes and
                             // return the term.
                             if (!(byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
                                 Debug.Fail("byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
@@ -269,10 +280,12 @@ public class IntersectBlockReader : BlockReader
                 }
             }
 
+            // The current term is not accepted by the automaton.
             // Still record the reached automaton state to start the next term steps from there.
             if (!(!byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
                 Debug.Fail("!byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
             numMatchedBytes = index;
+            // If the number of consecutively rejected terms reaches the threshold,
             // then determine whether it is worthwhile to jump to a block away.
             if (++numConsecutivelyRejectedTerms >= NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD && lineIndexInBlock < blockHeader.GetLinesCount() - 1 && !nextStringCalculator.IsLinearState(lineTerm))
             {
@@ -283,16 +296,20 @@ public class IntersectBlockReader : BlockReader
                     return null;
                 }
 
+                // It is worthwhile to jump to a block away if the next term accepted is after the next term
+                // in the block.
                 // Actually the block away may be the current block, but this is a good heuristic.
                 ReadLineInBlock();
                 if (seekTerm.CompareTo(blockLine.GetTermBytes().GetTerm()) > 0)
                 {
+                    // Stop scanning this block terms and set the iteration order to jump to a block away by
                     // seeking seekTerm.
                     blockIteration = BlockIteration.SEEK;
                     return null;
                 }
 
                 seekTerm = null;
+                // If it is not worthwhile to jump to a block away, do not attempt anymore for the current
                 // block.
                 numConsecutivelyRejectedTerms = int.MinValue;
             }
@@ -395,11 +412,15 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected class AutomatonNextTermCalculator
     {
+        // for path tracking: each short records gen when we last
         // visited the state; we use gens to avoid having to clear
         protected short[] visited;
         protected short curGen;
         // the reference used for seeking forwards through the term dictionary
         protected readonly BytesRefBuilder seekBytesRef = new BytesRefBuilder();
+        // true if we are enumerating an infinite portion of the DFA.
+        // in this case it is faster to drive the query based on the terms dictionary.
+        // when this is true, linearUpperBound indicate the end of range
         // of terms where we should simply do sequential reads instead.
         protected bool linear;
         protected readonly BytesRef linearUpperBound = new BytesRef();
@@ -541,6 +562,7 @@ public class IntersectBlockReader : BlockReader
             {
                 if (!this.pclass.finite && ++curGen == 0)
                 {
+                    // Clear the visited states every time curGen wraps (so very infrequently to not impact
                     // average perf).
                     DummyArrays.Fill(visited, (short)(-1));
                 }
@@ -563,6 +585,7 @@ public class IntersectBlockReader : BlockReader
                     state = nextState;
                 }
 
+                // take the useful portion, and the last non-reject state, and attempt to
                 // append characters that will match.
                 if (NextString(state, pos))
                 {
@@ -578,6 +601,8 @@ public class IntersectBlockReader : BlockReader
                     if (newState >= 0 && this.pclass.byteRunnable.IsAccept(newState))
                         /* String is good to go as-is */
                         return true;
+                    /* else advance further */
+                    // paranoia? if we backtrack thru an infinite DFA, the loop detection is important!
                     // for now, restart from scratch for all infinite DFAs
                     if (!this.pclass.finite)
                         pos = 0;
@@ -611,6 +636,8 @@ public class IntersectBlockReader : BlockReader
             if (position < seekBytesRef.Length())
             {
                 c = seekBytesRef.ByteAt(position) & 0xff;
+                // if the next byte is 0xff and is not part of the useful portion,
+                // then by definition it puts us in a reject state, and therefore this
                 // path is dead. there cannot be any higher transitions. backtrack.
                 if (c++ == 0xff)
                     return false;
@@ -671,6 +698,7 @@ public class IntersectBlockReader : BlockReader
             while (position-- > 0)
             {
                 int nextChar = seekBytesRef.ByteAt(position) & 0xff;
+                // if a character is 0xff it's a dead-end too,
                 // because there is no higher character in binary sort order.
                 if (nextChar++ != 0xff)
                 {
@@ -680,7 +708,7 @@ public class IntersectBlockReader : BlockReader
                 }
             }
 
-            return -1;
+            return -1; /* all solutions exhausted */
         }
 
         private readonly IntersectBlockReader pclass;

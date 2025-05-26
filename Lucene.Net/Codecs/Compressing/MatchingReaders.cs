@@ -34,6 +34,8 @@ public class MatchingReaders
     internal readonly int count;
     public MatchingReaders(MergeState mergeState)
     {
+        // If the i'th reader is a SegmentReader and has
+        // identical fieldName -> number mapping, then this
         // array will be non-null at position i:
         int numReaders = mergeState.maxDocs.Length;
         int matchedCount = 0;

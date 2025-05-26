@@ -63,6 +63,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         ///     number</exception>
         public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(BooleanClause clause)
         {
+            // We do the final deep check for max clauses count limit during
+            // <code>IndexSearcher.rewrite</code> but do this check to short
+            // circuit in case a single query holds more than numClauses
+            //
+            // NOTE: this is not just an early check for optimization -- it's
+            // neccessary to prevent run-away 'rewriting' of bad queries from
             // creating BQ objects that might eat up all the Heap.
             if (clauses.Count >= IndexSearcher.maxClauseCount)
             {
@@ -167,6 +173,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         for (int i = 0; i < clauses.Count; i++)
         {
             TermQuery termQuery = (TermQuery)(clauses[i].Query());
+            // Optimization will count term query several times so use cache to avoid multiple terms
             // dictionary lookups
             if (termQuery.GetTermStates() == null)
             {
@@ -192,6 +199,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         return clauses.GetEnumerator();
     }
 
+    // Utility method for rewriting BooleanQuery when scores are not needed.
     // This is called from ConstantScoreQuery#rewrite
     internal virtual BooleanQuery RewriteNoScoring()
     {
@@ -201,6 +209,8 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         foreach (BooleanClause clause in clauses)
         {
             Query query = clause.Query();
+            // NOTE: rewritingNoScoring() should not call rewrite(), otherwise this
+            // method could run in exponential time with the depth of the query as
             // every new level would rewrite 2x more than its parent level.
             Query rewritten = query;
             if (rewritten is BoostQuery)
@@ -359,6 +369,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
             if (clauseCount != clauses.Count)
             {
+                // since clauseSets implicitly deduplicates FILTER and MUST_NOT
                 // clauses, this means there were duplicates
                 BooleanQuery.Builder rewritten = new BooleanQuery.Builder();
                 rewritten.SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
@@ -543,6 +554,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             }
         }
 
+        // Rewrite queries whose single scoring clause is a MUST clause on a
         // MatchAllDocsQuery to a ConstantScoreQuery
         {
             Collection<Query> musts = clauseSets[Occur.MUST];
@@ -560,6 +572,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
                 if (must.GetType() == typeof(MatchAllDocsQuery))
                 {
+                    // our single scoring clause matches everything: rewrite to a CSQ on the filter
                     // ignore SHOULD clause for now
                     BooleanQuery.Builder builder = new BooleanQuery.Builder();
                     foreach (BooleanClause clause in clauses)
@@ -634,6 +647,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             }
         }
 
+        // SHOULD clause count less than or equal to minimumNumberShouldMatch
         // Important(this can only be processed after nested clauses have been flattened)
         {
             Collection<Query> shoulds = clauseSets[Occur.SHOULD];

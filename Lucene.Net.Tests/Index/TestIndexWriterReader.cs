@@ -56,6 +56,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
     public virtual void TestAddCloseOpen()
     {
+        // Can't use assertNoDeletes: this test pulls a non-NRT
         // reader in the end:
         Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -70,6 +71,7 @@ public class TestIndexWriterReader : LuceneTestCase
             else
             {
                 int previous = Random().NextInt(i);
+                // a check if the reader is current here could fail since there might be
                 // merges going on.
                 switch (Random().NextInt(5))
                 {
@@ -135,6 +137,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir1, iwc);
         // create the index
         CreateIndexNoClose(!doFullMerge, "index1", writer);
+        // writer.flush(false, true, true);
         // get a reader
         Org.Apache.Lucene.Index.DirectoryReader r1 = DirectoryReader.Open(writer);
         AssertTrue(r1.IsCurrent());
@@ -211,7 +214,7 @@ public class TestIndexWriterReader : LuceneTestCase
         // close is actually a commit both should see the changes
         writer.Dispose();
         AssertFalse(nrtReader.IsCurrent());
-        AssertFalse(dirReader.IsCurrent());
+        AssertFalse(dirReader.IsCurrent()); // this reader has been opened before the writer was closed / committed
         dirReader.Dispose();
         nrtReader.Dispose();
         dir.Dispose();
@@ -342,6 +345,7 @@ public class TestIndexWriterReader : LuceneTestCase
         AddDirectoriesThreads addDirThreads = new AddDirectoriesThreads(numIter, mainWriter);
         addDirThreads.LaunchThreads(numDirs);
         addDirThreads.JoinThreads();
+        // assertEquals(100 + numDirs * (3 * numIter / 4) * addDirThreads.numThreads
         //    * addDirThreads.NUM_INIT_DOCS, addDirThreads.mainwriter.getDocStats().numDocs);
         AssertEquals(addDirThreads.count.IntValue(), addDirThreads.mainWriter.GetDocStats().numDocs);
         addDirThreads.Dispose(true);
@@ -349,6 +353,7 @@ public class TestIndexWriterReader : LuceneTestCase
         TestUtil.CheckIndex(mainDir);
         IndexReader reader = DirectoryReader.Open(mainDir);
         AssertEquals(addDirThreads.count.IntValue(), reader.NumDocs());
+        // assertEquals(100 + numDirs * (3 * numIter / 4) * addDirThreads.numThreads
         //    * addDirThreads.NUM_INIT_DOCS, reader.numDocs());
         reader.Dispose();
         addDirThreads.CloseDir();
@@ -449,12 +454,19 @@ public class TestIndexWriterReader : LuceneTestCase
                     Org.Apache.Lucene.Store.Directory[] dirs = new Org.Apache.Lucene.Store.Directory[this.pclass.numDirs];
                     for (int k = 0; k < this.pclass.numDirs; k++)
                         dirs[k] = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(this.pclass.addDir));
+                    // int j = 0;
+                    // while (true) {
+                    // System.out.println(Thread.currentThread().getName() + ": iter
                     // j=" + j);
                     for (int x = 0; x < numIter; x++)
                     {
                         this.pclass.// only do addIndexes
                         DoBody(x, dirs);
-                    }
+                    } // if (numIter > 0 && j == numIter)
+                //  break;
+                // doBody(j++, dirs);
+                // doBody(5, dirs);
+                // }
                 }
                 catch (Exception t)
                 {
@@ -537,6 +549,7 @@ public class TestIndexWriterReader : LuceneTestCase
         IndexReader r3 = DirectoryReader.Open(writer);
         AssertTrue(r2 != r3);
         AssertEquals(200, r3.MaxDoc());
+        // dec ref the readers rather than close them because
         // closing flushes changes to the writer
         r1.Dispose();
         iwr1.Dispose();
@@ -680,6 +693,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
         int numIterations = 10;
         IList<Exception> excs = Collections.SynchronizedList(new List());
+        // Only one thread can addIndexes at a time, because
         // IndexWriter acquires a write lock in each directory:
         ThreadWrapper[] threads = new ThreadWrapper[1];
         AtomicBoolean threadDone = new AtomicBoolean(false);
@@ -790,6 +804,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(2));
         if (TEST_NIGHTLY)
         {
+            // if we have a ton of iterations we need to make sure we don't do unnecessary
             // extra flushing otherwise we will time out on nightly
             iwc.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
             iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
@@ -1060,6 +1075,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
     public virtual void TestNRTOpenExceptions()
     {
+        // LUCENE-5262: test that several failed attempts to obtain an NRT reader
         // don't leak file handles.
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(GetAssertNoDeletesDirectory(NewMockDirectory()));
         AtomicBoolean shouldFail = new AtomicBoolean();
@@ -1073,6 +1089,8 @@ public class TestIndexWriterReader : LuceneTestCase
         DirectoryReader.Open(writer).Dispose();
         // add a new document so a new NRT reader is required
         writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        // try to obtain an NRT reader twice: first time it fails and closes all the
+        // other NRT readers. second time it fails, but also fails to close the
         // other NRT reader, since it is already marked closed!
         for (int i = 0; i < 2; i++)
         {
@@ -1111,6 +1129,7 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestTooManySegments()
     {
         Org.Apache.Lucene.Store.Directory dir = GetAssertNoDeletesDirectory(new ByteBuffersDirectory());
+        // Don't use newIndexWriterConfig, because we need a
         // "sane" mergePolicy:
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
@@ -1130,6 +1149,7 @@ public class TestIndexWriterReader : LuceneTestCase
         dir.Dispose();
     }
 
+    // LUCENE-5912: make sure when you reopen an NRT reader using a commit point, the SegmentReaders
     // are in fact shared:
     public virtual void TestReopenNRTReaderOnCommit()
     {
@@ -1158,7 +1178,8 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         string FIELD_NAME = "field1";
         bool ASC_SORT = RandomBoolean();
-        long MISSING_VALUE = ASC_SORT ? long.MaxValue : long.MinValue;
+        long MISSING_VALUE = ASC_SORT ? long.MaxValue : long.MinValue; // missing values at the end
+        // create a comparator that sort leaf readers according to
         // the min value (asc sort) or max value (desc sort) of its points
         IComparer<LeafReader> leafSorter = Comparator.ComparingLong(((r) =>
         {
@@ -1219,6 +1240,7 @@ public class TestIndexWriterReader : LuceneTestCase
             }
         }
 
+        // Test2: test that leafReaders are sorted according to the provided leafSorter when opened from
         // directory
         {
             using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, leafSorter))
@@ -1242,6 +1264,7 @@ public class TestIndexWriterReader : LuceneTestCase
             }
         }
 
+        // Test3: test that FilterDirectoryReader sorts leaves according
         // to leafSorter of its wrapped reader
         {
             using (Org.Apache.Lucene.Index.DirectoryReader reader = new AssertingDirectoryReader(DirectoryReader.Open(dir, leafSorter)))
@@ -1265,6 +1288,7 @@ public class TestIndexWriterReader : LuceneTestCase
             }
         }
 
+        // Test4: test that leafReaders are sorted according to the provided leafSorter when opened from
         // commit
         {
             IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
@@ -1294,6 +1318,7 @@ public class TestIndexWriterReader : LuceneTestCase
         dir.Dispose();
     }
 
+    // assert that the leaf readers of the provided directory reader are sorted according to the
     // provided leafSorter
     private static void AssertLeavesSorted(Org.Apache.Lucene.Index.DirectoryReader reader, IComparer<LeafReader> leafSorter)
     {

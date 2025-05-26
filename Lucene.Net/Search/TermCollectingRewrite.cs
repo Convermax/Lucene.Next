@@ -65,7 +65,7 @@ internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
             {
                 if (!collector.Collect(bytes))
                     // interrupt whole term collection, so also don't iterate other subReaders
-                    return;
+                    return; // interrupt whole term collection, so also don't iterate other subReaders
             }
         }
     }

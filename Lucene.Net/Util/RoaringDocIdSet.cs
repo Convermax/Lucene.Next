@@ -39,6 +39,7 @@ public class RoaringDocIdSet : DocIdSet
         private int lastDocId;
         private int currentBlock;
         private int currentBlockCardinality;
+        // We start by filling the buffer and when it's full we copy the content of
         // the buffer to the FixedBitSet and put further documents in that bitset
         private readonly short[] buffer;
         private FixedBitSet denseBuffer;

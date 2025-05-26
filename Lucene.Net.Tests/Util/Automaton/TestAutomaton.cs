@@ -138,6 +138,7 @@ public class TestAutomaton : LuceneTestCase
     public virtual void TestCommonPrefixDeadStates()
     {
         Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Concatenate(Automata.MakeAnyString(), Automata.MakeString("boo"));
+        // reverse it twice, to create some dead states
         // TODO: is it possible to fix reverse() to not create dead states?!
         Org.Apache.Lucene.Util.Automaton.Automaton withDeadStates = Operations.Reverse(Operations.Reverse(a));
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
@@ -150,6 +151,7 @@ public class TestAutomaton : LuceneTestCase
     public virtual void TestCommonPrefixRemoveDeadStates()
     {
         Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Concatenate(Automata.MakeAnyString(), Automata.MakeString("boo"));
+        // reverse it twice, to create some dead states
         // TODO: is it possible to fix reverse() to not create dead states?!
         Org.Apache.Lucene.Util.Automaton.Automaton withDeadStates = Operations.Reverse(Operations.Reverse(a));
         // now remove the deadstates
@@ -429,6 +431,7 @@ public class TestAutomaton : LuceneTestCase
                     s[s.Length - j - 1] = x;
                 }
 
+                // System.out.println("TEST:   iter2=" + iter2 + " s=" + DummyArrays.toString(s));
                 // Make sure reversed automaton accepts it
                 AssertTrue(Operations.Run(rda, new IntsRef(s, 0, s.Length)));
             }
@@ -898,7 +901,12 @@ public class TestAutomaton : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter + " numTerms=" + terms.Count + " a.numStates=" + a.GetNumStates());
+                System.@out.Println("TEST: iter=" + iter + " numTerms=" + terms.Count + " a.numStates=" + a.GetNumStates()); /*
+        System.out.println("  terms:");
+        for(BytesRef term : terms) {
+          System.out.println("    " + term);
+        }
+        */
             }
 
             switch (Random().NextInt(15))

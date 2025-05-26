@@ -25,6 +25,7 @@ public sealed class BytesRefHash : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
     public static readonly int DEFAULT_CAPACITY = 16;
+    // the following fields are needed by comparator,
     // so package private to prevent access$-methods:
     internal readonly BytesRefBlockPool pool;
     internal int[] bytesStart;
@@ -225,6 +226,7 @@ public sealed class BytesRefHash : Accountable
 
     private bool Shrink(int targetSize)
     {
+        // Cannot use ArrayUtil.shrink because we require power
         // of 2:
         int newSize = hashSize;
         while (newSize >= 8 && newSize / 4 > targetSize)
@@ -347,6 +349,7 @@ public sealed class BytesRefHash : Accountable
         int e = ids[hashPos];
         if (e != -1 && pool.Equals(bytesStart[e], bytes) == false)
         {
+            // Conflict; use linear probe to find an open slot
             // (see LUCENE-5604):
             do
             {
@@ -376,6 +379,7 @@ public sealed class BytesRefHash : Accountable
         int e = ids[hashPos];
         if (e != -1 && bytesStart[e] != offset)
         {
+            // Conflict; use linear probe to find an open slot
             // (see LUCENE-5604):
             do
             {
@@ -441,6 +445,7 @@ public sealed class BytesRefHash : Accountable
                     Debug.Fail("hashPos>=0");
                 if (newHash[hashPos] != -1)
                 {
+                    // Conflict; use linear probe to find an open slot
                     // (see LUCENE-5604):
                     do
                     {

@@ -1170,6 +1170,7 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new LongPoint("value", 0));
         w.AddDocument(doc);
+        // Add document that won't be deleted to avoid IW dropping
         // segment below since it's 100% deleted:
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.Commit();
@@ -1472,6 +1473,8 @@ public class TestPointQueries : LuceneTestCase
         }
     }
 
+    // TODO: in the future, if there is demand for real usage, we can "graduate" this test-only query
+    // factory as IntPoint.newMultiSetQuery or
     // something (and same for other XXXPoint classes):
     private static Query NewMultiDimIntSetQuery(string field, int numDims, params int[] valuesIn)
     {
@@ -2302,7 +2305,7 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         int numDims = TestUtil.NextInt(Random(), 1, 3);
-        int numDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        int numDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE); // we need multiple leaves to enable this
         // optimization
         for (int i = 0; i < numDocs; ++i)
         {

@@ -267,6 +267,7 @@ public class TestOperations : LuceneTestCase
             {
                 foreach (int nextState in nextLevelStates)
                 {
+                    // if hasCycle is enabled, we will always add a transition, so we could make sure the
                     // generated Automaton has a cycle.
                     if (hasCycle || Random().NextInt(7) >= 1)
                     {
@@ -370,6 +371,7 @@ public class TestOperations : LuceneTestCase
         }
     }
 
+    // This is the original implementation of Operations#repeat, before we improved it to generate
     // simpler automata in some common cases.
     private static Org.Apache.Lucene.Util.Automaton.Automaton NaiveRepeat(Org.Apache.Lucene.Util.Automaton.Automaton a)
     {
@@ -458,6 +460,7 @@ public class TestOperations : LuceneTestCase
         }
     }
 
+    // This is the original implementation of Operations#optional, before we improved it to generate
     // simpler automata in some common cases.
     private static Org.Apache.Lucene.Util.Automaton.Automaton NaiveOptional(Org.Apache.Lucene.Util.Automaton.Automaton a)
     {

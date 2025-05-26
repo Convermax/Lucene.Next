@@ -181,6 +181,8 @@ public class TestDocIdsWriter : LuceneTestCase
         }
     }
 
+    // This simple test tickles a JVM C2 JIT crash on JDK's less than 21.0.1
+    // Crashes only when run with HotSpot C2.
     // Regardless of whether C2 is enabled or not, the test should never fail.
     public virtual void TestCrash()
     {

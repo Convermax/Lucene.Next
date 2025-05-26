@@ -92,12 +92,16 @@ internal class FreqProxFields : Fields
 
         public override bool HasOffsets()
         {
+            // NOTE: the in-memory buffer may have indexed offsets
+            // because that's what FieldInfo said when we started,
             // but during indexing this may have been downgraded:
             return terms.indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
         }
 
         public override bool HasPositions()
         {
+            // NOTE: the in-memory buffer may have indexed positions
+            // because that's what FieldInfo said when we started,
             // but during indexing this may have been downgraded:
             return terms.indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
         }
@@ -135,6 +139,8 @@ internal class FreqProxFields : Fields
 
         public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
+            // TODO: we could instead keep the BytesRefHash
+            // intact so this is a hash lookup
             // binary search:
             int lo = 0;
             int hi = numTerms - 1;
@@ -212,12 +218,16 @@ internal class FreqProxFields : Fields
 
         public override int DocFreq()
         {
+            // We do not store this per-term, and we cannot
+            // implement this at merge time w/o an added pass
             // through the postings:
             throw new NotSupportedException();
         }
 
         public override long TotalTermFreq()
         {
+            // We do not store this per-term, and we cannot
+            // implement this at merge time w/o an added pass
             // through the postings:
             throw new NotSupportedException();
         }
@@ -229,12 +239,14 @@ internal class FreqProxFields : Fields
                 FreqProxPostingsEnum posEnum;
                 if (!terms.hasProx)
                 {
+                    // Caller wants positions but we didn't index them;
                     // don't lie:
                     throw new ArgumentException("did not index positions");
                 }
 
                 if (!terms.hasOffsets && PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS))
                 {
+                    // Caller wants offsets but we didn't index them;
                     // don't lie:
                     throw new ArgumentException("did not index offsets");
                 }
@@ -259,6 +271,7 @@ internal class FreqProxFields : Fields
             FreqProxDocsEnum docsEnum;
             if (!terms.hasFreq && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS))
             {
+                // Caller wants freqs but we didn't index them;
                 // don't lie:
                 throw new ArgumentException("did not index freq");
             }
@@ -342,6 +355,7 @@ internal class FreqProxFields : Fields
 
         public override int Freq()
         {
+            // Don't lie here ... don't want codecs writings lots
             // of wasted 1s into the index:
             if (!readTermFreq)
             {

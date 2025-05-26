@@ -71,6 +71,9 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             minSkipInterval = 2;
         }
 
+        // we pull this before the seed intentionally: because it's not consumed at runtime
+        // (the skipInterval is written into postings header).
+        // NOTE: Currently not passed to postings writer.
         //       before, it was being passed in wrongly as acceptableOverhead!
         int skipInterval = TestUtil.NextInt(seedRandom, minSkipInterval, 10);
         if (LuceneTestCase.VERBOSE)
@@ -121,6 +124,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
                 System.@out.Println("MockRandomCodec: writing BlockTree terms dict");
             }
 
+            // TODO: would be nice to allow 1 but this is very
             // slow to write
             int minTermsInBlock = TestUtil.NextInt(random, 2, 100);
             int maxTermsInBlock = Math.Max(2, (minTermsInBlock - 1) * 2 + random.NextInt(100));
@@ -232,6 +236,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
                 System.@out.Println("MockRandomCodec: writing OrdsBlockTree");
             }
 
+            // TODO: would be nice to allow 1 but this is very
             // slow to write
             int minTermsInBlock = TestUtil.NextInt(random, 2, 100);
             int maxTermsInBlock = Math.Max(2, (minTermsInBlock - 1) * 2 + random.NextInt(100));

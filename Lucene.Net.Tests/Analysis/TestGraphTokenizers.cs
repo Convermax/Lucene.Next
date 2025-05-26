@@ -72,6 +72,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         public override void End()
         {
             base.End();
+            // NOTE: somewhat... hackish, but we need this to
             // satisfy BTSTC:
             int lastOffset;
             if (tokens != null && !tokens.IsEmpty())
@@ -98,7 +99,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                     break;
                 }
 
-                sb.Append(buffer, 0, count);
+                sb.Append(buffer, 0, count); // System.out.println("got count=" + count);
             }
 
             inputLength = sb.Length();
@@ -135,6 +136,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                     t.SetPositionLength(posLength);
                     t.SetPositionIncrement(firstAtPos ? 1 : 0);
                     firstAtPos = false;
+                    // System.out.println("  add token=" + t + " startOff=" + t.startOffset() + " endOff=" +
                     // t.endOffset());
                     tokens.Add(t);
                 }
@@ -157,6 +159,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer();
             CheckAnalysisConsistency(Random(), a, false, "a b c d e f g h i j k");
@@ -182,6 +185,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer1();
             CheckAnalysisConsistency(Random(), a, false, "a/x:3 c/y:2 d e f/z:4 g h i j k");
@@ -252,6 +256,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer2();
             Random random = Random();
@@ -282,6 +287,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer3();
             Random random = Random();
@@ -312,6 +318,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer4();
             Random random = Random();
@@ -339,6 +346,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer5();
             Random random = Random();
@@ -366,6 +374,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer6();
             Random random = Random();
@@ -393,6 +402,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
+            // Make new analyzer each time, because MGTF has fixed
             // seed:
             Analyzer a = new AnonymousAnalyzer7();
             Random random = Random();

@@ -30,6 +30,7 @@ public abstract class RunAutomaton : Accountable
     internal readonly FixedBitSet accept;
     // delta(state,c) = transitions[state*points.length +
     internal readonly int[] transitions;
+    // getCharClass(c)]
     // char interval start points
     internal readonly int[] points;
     // map from char number to class

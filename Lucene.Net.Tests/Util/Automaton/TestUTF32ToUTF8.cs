@@ -122,6 +122,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         }
     }
 
+    // Evenly picks random code point from the 4 "buckets"
     // (bucket = same #bytes when encoded to utf8)
     private int GetCodeStart(Random r)
     {

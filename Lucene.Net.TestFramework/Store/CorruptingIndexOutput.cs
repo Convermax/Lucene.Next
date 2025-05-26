@@ -42,6 +42,8 @@ public class CorruptingIndexOutput : FilterIndexOutput
         if (closed == false)
         {
             @out.Dispose();
+            // NOTE: must corrupt after file is closed, because if we corrupt "inlined" (as bytes are
+            // being written) the checksum sees the wrong
             // bytes and is "correct"!!
             CorruptFile();
             closed = true;

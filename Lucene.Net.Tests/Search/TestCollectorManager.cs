@@ -32,6 +32,8 @@ public class TestCollectorManager : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
+        // Setup two collectors, one that will only collect even doc ids and one that
+        // only collects odd. Create some random doc ids and keep track of the ones that we
         // expect each collector manager to collect:
         Predicate<int> evenPredicate = ((val) => val % 2 == 0);
         Predicate<int> oddPredicate = ((val) => val % 2 == 1);

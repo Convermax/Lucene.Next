@@ -44,6 +44,8 @@ internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
     /// </summary>
     public override float MatchCost()
     {
+        // multiply number of terms (averaged at 100) by worst number of comparisons (estimated 60
+        // comparisons)
         // todo: revisit?
         return 60 * 100;
     }

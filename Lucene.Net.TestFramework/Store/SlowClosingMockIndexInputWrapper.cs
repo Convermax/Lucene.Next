@@ -34,6 +34,7 @@ internal class SlowClosingMockIndexInputWrapper : MockIndexInputWrapper
     {
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public override void Dispose()
     {
         try

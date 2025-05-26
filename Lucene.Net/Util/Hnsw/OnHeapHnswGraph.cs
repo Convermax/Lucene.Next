@@ -27,21 +27,25 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 {
     private static readonly int INIT_SIZE = 128;
     private readonly AtomicReference<EntryNode> entryNode;
+    // the internal graph representation where the first dimension is node id and second dimension is
+    // level
     // e.g. graph[1][2] is all the neighbours of node 1 at level 2
     private NeighborArray[][] graph;
+    // essentially another 2d map which the first dimension is level and second dimension is node id,
+    // this is only
     // generated on demand when there's someone calling getNodeOnLevel on a non-zero level
     private IntArrayList[] levelToNodes;
-    private int lastFreezeSize;
+    private int lastFreezeSize; // remember the size we are at last time to freeze the graph and generate
     // levelToNodes
-    private readonly AtomicInt32 size = new AtomicInt32(0);
-    private readonly AtomicInt32 nonZeroLevelSize = new AtomicInt32(0);
+    private readonly AtomicInt32 size = new AtomicInt32(0); // graph size, which is number of nodes in level 0
+    private readonly AtomicInt32 nonZeroLevelSize = new AtomicInt32(0); // total number of NeighborArrays created that is not on level 0, for now it
     // is only used to account memory usage
     private readonly AtomicInt32 maxNodeId = new AtomicInt32(-1);
     // neighbour array size at non-zero level
     private readonly int nsize;
     // neighbour array size at zero level
     private readonly int nsize0;
-    private readonly bool noGrowth;
+    private readonly bool noGrowth; // if an initial size is passed in, we don't expect the graph to grow itself
     // KnnGraphValues iterator members
     private int upto;
     private NeighborArray cur;
@@ -54,6 +58,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     internal OnHeapHnswGraph(int M, int numNodes)
     {
         this.entryNode = new AtomicReference(new EntryNode(-1, 1));
+        // Neighbours' size on upper levels (nsize) and level 0 (nsize0)
         // We allocate extra space for neighbours, but then prune them to keep allowed maximum
         this.nsize = M + 1;
         this.nsize0 = (M * 2 + 1);
@@ -96,11 +101,14 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     {
         if (noGrowth)
         {
+            // we know the eventual graph size and the graph can possibly
             // being concurrently modified
             return graph.Length - 1;
         }
         else
         {
+            // The graph cannot be concurrently modified (and searched) if
+            // we don't know the size beforehand, so it's safe to return the
             // actual maxNodeId
             return maxNodeId.Get();
         }
@@ -130,7 +138,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
             Debug.Fail("node must be inserted from the top level");
         if (graph[node] == null)
         {
-            graph[node] = new NeighborArray[level + 1];
+            graph[node] = new NeighborArray[level + 1]; // assumption: we always call this function from top level
             size.IncrementAndGet();
         }
 
@@ -290,14 +298,14 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         long neighborArrayBytes0 = (long)(nsize0) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2 + sizeof(int) * 3;
         long neighborArrayBytes = (long)(nsize) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2 + sizeof(int) * 3;
         long total = 0;
-        total += Size() * (neighborArrayBytes0 + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+        total += Size() * (neighborArrayBytes0 + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER; // for graph and level 0;
         // for non-zero level
         total += nonZeroLevelSize.Get() * neighborArrayBytes;
         // all int fields
         total += 4 * sizeof(int);
         // field: noGrowth
         total += 1;
-        total += RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int);
+        total += RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int); // field: entryNode
         // 3 AtomicInteger
         total += 3 * (sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER);
         // field: cur
@@ -306,7 +314,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         total += RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
         if (levelToNodes != null)
         {
-            total += (long)((NumLevels() - 1)) * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+            total += (long)((NumLevels() - 1)) * RamUsageEstimator.NUM_BYTES_OBJECT_REF; // no cost for level 0
             total += (long)(nonZeroLevelSize.Get()) * (RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + sizeof(int));
         }
 

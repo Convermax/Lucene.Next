@@ -26,6 +26,11 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 internal sealed class SegmentCoreReaders
 {
+    // Counts how many other readers share the core objects
+    // (freqStream, proxStream, tis, etc.) of this reader;
+    // when coreRef drops to 0, these core objects may be
+    // closed.  A given instance of SegmentReader may be
+    // closed, even though it shares core objects with other
     // SegmentReaders:
     private readonly AtomicInt32 @ref = new AtomicInt32(1);
     internal readonly FieldsProducer fields;
@@ -45,7 +50,7 @@ internal sealed class SegmentCoreReaders
     internal SegmentCoreReaders(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo si, Org.Apache.Lucene.Store.IOContext context)
     {
         Codec codec = si.info.GetCodec();
-        Org.Apache.Lucene.Store.Directory cfsDir;
+        Org.Apache.Lucene.Store.Directory cfsDir; // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory.
         bool success = false;
         try
         {

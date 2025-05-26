@@ -48,9 +48,11 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         // log all exceptions we hit, in case we fail (for debugging)
         System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
         System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF_8);
+        // PrintStream exceptionStream = System.out;
         // create lots of non-aborting exceptions with a broken analyzer
         long analyzerSeed = Random().NextLong();
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
+        // create lots of aborting exceptions with a broken codec
         // we don't need a random codec, as we aren't trying to find bugs in the codec here.
         Codec inner = RANDOM_MULTIPLIER > 1 ? Codec.GetDefault() : new AssertingCodec();
         Codec codec = new CrankyCodec(inner, new Random(Random().NextLong()));
@@ -282,7 +284,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         protected override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, false);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // TODO: can we turn this on? our filter is probably too evil
             TokenStream stream = tokenizer;
             // emit some payloads
             if (fieldName.Contains("payloads"))
@@ -294,9 +296,11 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
             return new TokenStreamComponents(tokenizer, stream);
         }
 
-        private readonly // create lots of non-aborting exceptions with a broken analyzer
+        private readonly // PrintStream exceptionStream = System.out;
+        // create lots of non-aborting exceptions with a broken analyzer
         long analyzerSeed;
-        public AnonymousAnalyzer(// create lots of non-aborting exceptions with a broken analyzer
+        public AnonymousAnalyzer(// PrintStream exceptionStream = System.out;
+        // create lots of non-aborting exceptions with a broken analyzer
         long analyzerSeed)
         {
             this.analyzerSeed = analyzerSeed;

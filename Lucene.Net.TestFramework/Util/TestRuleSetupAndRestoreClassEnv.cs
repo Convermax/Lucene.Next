@@ -67,6 +67,7 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
             string name;
             if (Thread.CurrentThread().GetName().StartsWith("TEST-"))
             {
+                // The name of the main thread is way too
                 // long when looking at IW verbose output...
                 name = "main";
             }
@@ -208,6 +209,9 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
             throw e;
         }
 
+        // We have "stickiness" so that sometimes all we do is vary the RAM buffer size, other times
+        // just the doc count to flush by, else both.
+        // This way the assertMemory in DocumentsWriterFlushControl sometimes runs (when we always flush
         // by RAM).
         LiveIWCFlushMode flushMode;
         switch (Random().NextInt(3))

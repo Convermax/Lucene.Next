@@ -50,6 +50,8 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         return TestUtil.FieldSupportsHugeBinaryDocValues(field);
     }
 
+    // just a simple trivial test
+    // TODO: we should come up with a test that somehow checks that segment suffix
     // is respected by all codec apis (not just docvalues and postings)
     public virtual void TestTwoFieldsTwoFormats()
     {
@@ -69,6 +71,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         doc.Add(new BinaryDocValuesField("dv2", new BytesRef("hello world")));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
+        // Now search the index:
         // read-only=true
         IndexReader ireader = DirectoryReader.Open(directory);
         IndexSearcher isearcher = NewSearcher(ireader);

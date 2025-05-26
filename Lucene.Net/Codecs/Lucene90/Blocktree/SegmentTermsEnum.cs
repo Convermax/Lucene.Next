@@ -36,6 +36,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     internal readonly FieldReader fr;
     private int targetBeforeCurrentLength;
     private readonly OutputAccumulator outputAccumulator = new OutputAccumulator();
+    // What prefix of the current term was present in the index; when we only next() through the
+    // index, this stays at 0.  It's only set when
     // we seekCeil/Exact:
     private int validIndexPrefix;
     // assert only:
@@ -46,6 +48,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public SegmentTermsEnum(FieldReader fr)
     {
         this.fr = fr;
+        // if (DEBUG) {
+        //   System.out.println("BTTR.init seg=" + fr.parent.segment);
         // }
         stack = new SegmentTermsEnumFrame[0];
         // Used to hold seek by TermState, or cached seek
@@ -59,6 +63,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             fstReader = fr.index.GetBytesReader();
         }
 
+        // Init w/ root block; don't use index since it may
         // not (and need not) have been loaded
         for (int arcIdx = 0; arcIdx < arcs.Length; arcIdx++)
         {
@@ -79,8 +84,14 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             arc = null;
         }
 
+        // currentFrame = pushFrame(arc, rootCode, 0);
         // currentFrame.loadBlock();
-        validIndexPrefix = 0;
+        validIndexPrefix = 0; // if (DEBUG) {
+    //   System.out.println("init frame state " + currentFrame.ord);
+    //   printSeekState();
+    // }
+    // System.out.println();
+    // computeBlockStats().print(System.out);
     }
 
     // Not private to avoid synthetic access$NNN methods
@@ -117,6 +128,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             arc = null;
         }
 
+        // Empty string prefix must have an output in the
         // index!
         currentFrame = PushFrame(arc, fr.rootCode, 0);
         currentFrame.fpOrig = currentFrame.fp;
@@ -147,7 +159,9 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                         long lastFP = currentFrame.fpOrig;
                         currentFrame = stack[currentFrame.ord - 1];
                         if (!(lastFP == currentFrame.lastSubFP))
-                            Debug.Fail("lastFP==currentFrame.lastSubFP");
+                            Debug.Fail("lastFP==currentFrame.lastSubFP"); // if (DEBUG) {
+                    //   System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
+                    // }
                     }
                 }
 
@@ -158,6 +172,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                         // Push to new block:
                         currentFrame = PushFrame(null, currentFrame.lastSubFP, term.Length());
                         currentFrame.fpOrig = currentFrame.fp;
+                        // This is a "next" frame -- even if it's
+                        // floor'd we must pretend it isn't so we don't
                         // try to scan to the right floor frame:
                         currentFrame.LoadBlock();
                         stats.StartBlock(currentFrame, !currentFrame.isLastInFloor);
@@ -255,6 +271,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         return f;
     }
 
+    // Pushes next'd frame or seek'd frame; we later
     // lazy-load the frame only when needed
     internal SegmentTermsEnumFrame PushFrame(FST.Arc<BytesRef> arc, long fp, int length)
     {
@@ -262,6 +279,10 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         f.arc = arc;
         if (f.fpOrig == fp && f.nextEnt != -1)
         {
+            // if (DEBUG) System.out.println("      push reused frame ord=" + f.ord + " fp=" + f.fp +
+            // " isFloor?=" + f.isFloor + " hasTerms=" + f.hasTerms + " pref=" + term + " nextEnt=" +
+            // f.nextEnt + " targetBeforeCurrentLength=" + targetBeforeCurrentLength + " term.length=" +
+            // term.length + " vs prefix=" + f.prefix);
             // if (f.prefix > targetBeforeCurrentLength) {
             if (f.ord > targetBeforeCurrentLength)
             {
@@ -280,7 +301,13 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             f.prefixLength = length;
             f.state.termBlockOrd = 0;
             f.fpOrig = f.fp = fp;
-            f.lastSubFP = -1;
+            f.lastSubFP = -1; // if (DEBUG) {
+        //   final int sav = term.length;
+        //   term.length = length;
+        //   System.out.println("      push new frame ord=" + f.ord + " fp=" + f.fp + " hasTerms=" +
+        // f.hasTerms + " isFloor=" + f.isFloor + " pref=" + ToStringUtils.bytesRefToString(term));
+        //   term.length = sav;
+        // }
         }
 
         return f;
@@ -335,6 +362,11 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             while (targetUpto < targetLimit)
             {
                 cmp = (term.ByteAt(targetUpto) & 0xFF) - (target.bytes[target.offset + targetUpto] & 0xFF);
+                // if (DEBUG) {
+                //    System.out.println("    cycle targetUpto=" + targetUpto + " (vs limit=" + targetLimit
+                // + ") cmp=" + cmp + " (targetLabel=" + (char) (target.bytes[target.offset + targetUpto]) +
+                // " vs termLabel=" + (char) (term.bytes[targetUpto]) + ")"   + " arc.output=" + arc.output
+                // + " output=" + output);
                 // }
                 if (cmp != 0)
                 {
@@ -355,19 +387,34 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
             if (cmp == 0)
             {
+                // Second compare the rest of the term, but
+                // don't save arc/output/frame; we only do this
+                // to find out if the target term is before,
                 // equal or after the current term
                 cmp = DummyArrays.CompareUnsigned(term.Bytes(), targetUpto, term.Length(), target.bytes, target.offset + targetUpto, target.offset + target.length);
             }
 
             if (cmp < 0)
             {
+                // Common case: target term is after current
+                // term, ie, app is seeking multiple terms
+                // in sorted order
+                // if (DEBUG) {
+                //   System.out.println("  target is after current (shares prefixLen=" + targetUpto + ");
+                // frame.ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
             }
             else if (cmp > 0)
             {
+                // Uncommon case: target term
+                // is before current term; this means we can
+                // keep the currentFrame but we must rewind it
                 // (so we scan from the start)
                 targetBeforeCurrentLength = lastFrame.ord;
+                // if (DEBUG) {
+                //   System.out.println("  target is before current (shares prefixLen=" + targetUpto + ");
+                // rewind frame ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
                 currentFrame.Rewind();
@@ -379,12 +426,16 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     Debug.Fail("term.Length()==target.length");
                 if (termExists)
                 {
+                    // if (DEBUG) {
+                    //   System.out.println("  target is same as current; return true");
                     // }
                     return (() => true);
                 }
                 else
                 {
-                }
+                } // validIndexPrefix = currentFrame.depth;
+            // term.length = target.length;
+            // return termExists;
             }
         }
         else
@@ -405,6 +456,12 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             outputAccumulator.Pop(arc.NextFinalOutput());
         }
 
+        // if (DEBUG) {
+        //   System.out.println("  start index loop targetUpto=" + targetUpto + " output=" + output +
+        // " currentFrame.ord=" + currentFrame.ord + " targetBeforeCurrentLength=" +
+        // targetBeforeCurrentLength);
+        // }
+        // We are done sharing the common prefix with the incoming target and where we are currently
         // seek'd; now continue walking the index:
         while (targetUpto < target.length)
         {
@@ -419,6 +476,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     termExists = false;
                     term.SetByteAt(targetUpto, (byte)(targetLabel));
                     term.SetLength(1 + targetUpto);
+                    // if (DEBUG) {
+                    //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
                     // }
                     return null;
                 }
@@ -434,11 +493,16 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
                     if (result == SeekStatus.FOUND)
                     {
+                        // if (DEBUG) {
+                        //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
                         // }
                         return true;
                     }
                     else
                     {
+                        // if (DEBUG) {
+                        //   System.out.println("  got " + result + "; return NOT_FOUND term=" +
+                        // ToStringUtils.bytesRefToString(term));
                         // }
                         return false;
                     }
@@ -453,6 +517,9 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 if (!(arc.Output() != null))
                     Debug.Fail("arc.Output()!=null");
                 outputAccumulator.Push(arc.Output());
+                // if (DEBUG) {
+                //   System.out.println("    index: follow label=" + toHex(target.bytes[target.offset +
+                // targetUpto]&0xff) + " arc.output=" + arc.output + " arc.nfo=" + arc.nextFinalOutput);
                 // }
                 targetUpto++;
                 if (arc.IsFinal())
@@ -460,7 +527,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     // if (DEBUG) System.out.println("    arc is final!");
                     outputAccumulator.Push(arc.NextFinalOutput());
                     currentFrame = PushFrame(arc, targetUpto);
-                    outputAccumulator.Pop(arc.NextFinalOutput());
+                    outputAccumulator.Pop(arc.NextFinalOutput()); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
+                // currentFrame.hasTerms);
                 }
             }
         }
@@ -473,6 +541,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         {
             termExists = false;
             term.SetLength(targetUpto);
+            // if (DEBUG) {
+            //   System.out.println("  FAST NOT_FOUND term=" + ToStringUtils.bytesRefToString(term));
             // }
             return null;
         }
@@ -488,6 +558,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
             if (result == SeekStatus.FOUND)
             {
+                // if (DEBUG) {
+                //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
                 // }
                 return true;
             }
@@ -539,6 +611,11 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             while (targetUpto < targetLimit)
             {
                 cmp = (term.ByteAt(targetUpto) & 0xFF) - (target.bytes[target.offset + targetUpto] & 0xFF);
+                // if (DEBUG) {
+                // System.out.println("    cycle targetUpto=" + targetUpto + " (vs limit=" + targetLimit +
+                // ") cmp=" + cmp + " (targetLabel=" + (char) (target.bytes[target.offset + targetUpto]) +
+                // " vs termLabel=" + (char) (term.byteAt(targetUpto)) + ")"   + " arc.output=" + arc.output
+                // + " output=" + output);
                 // }
                 if (cmp != 0)
                 {
@@ -559,19 +636,32 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
             if (cmp == 0)
             {
+                // Second compare the rest of the term, but
                 // don't save arc/output/frame:
                 cmp = DummyArrays.CompareUnsigned(term.Bytes(), targetUpto, term.Length(), target.bytes, target.offset + targetUpto, target.offset + target.length);
             }
 
             if (cmp < 0)
             {
+                // Common case: target term is after current
+                // term, ie, app is seeking multiple terms
+                // in sorted order
+                // if (DEBUG) {
+                // System.out.println("  target is after current (shares prefixLen=" + targetUpto + ");
+                // clear frame.scanned ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
             }
             else if (cmp > 0)
             {
+                // Uncommon case: target term
+                // is before current term; this means we can
+                // keep the currentFrame but we must rewind it
                 // (so we scan from the start)
                 targetBeforeCurrentLength = 0;
+                // if (DEBUG) {
+                // System.out.println("  target is before current (shares prefixLen=" + targetUpto + ");
+                // rewind frame ord=" + lastFrame.ord);
                 // }
                 currentFrame = lastFrame;
                 currentFrame.Rewind();
@@ -583,6 +673,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     Debug.Fail("term.Length()==target.length");
                 if (termExists)
                 {
+                    // if (DEBUG) {
+                    // System.out.println("  target is same as current; return FOUND");
                     // }
                     return SeekStatus.FOUND;
                 }
@@ -609,6 +701,12 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             outputAccumulator.Pop(arc.NextFinalOutput());
         }
 
+        // if (DEBUG) {
+        // System.out.println("  start index loop targetUpto=" + targetUpto + " output=" + output +
+        // " currentFrame.ord+1=" + currentFrame.ord + " targetBeforeCurrentLength=" +
+        // targetBeforeCurrentLength);
+        // }
+        // We are done sharing the common prefix with the incoming target and where we are currently
         // seek'd; now continue walking the index:
         while (targetUpto < target.length)
         {
@@ -627,17 +725,25 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     termExists = false;
                     if (Next() != null)
                     {
+                        // if (DEBUG) {
+                        // System.out.println("  return NOT_FOUND term=" +
+                        // ToStringUtils.bytesRefToString(term));
                         // }
                         return SeekStatus.NOT_FOUND;
                     }
                     else
                     {
+                        // if (DEBUG) {
+                        // System.out.println("  return END");
                         // }
                         return SeekStatus.END;
                     }
                 }
                 else
                 {
+                    // if (DEBUG) {
+                    // System.out.println("  return " + result + " term=" +
+                    // ToStringUtils.bytesRefToString(term));
                     // }
                     return result;
                 }
@@ -651,6 +757,9 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 if (!(arc.Output() != null))
                     Debug.Fail("arc.Output()!=null");
                 outputAccumulator.Push(arc.Output());
+                // if (DEBUG) {
+                // System.out.println("    index: follow label=" + (target.bytes[target.offset +
+                // targetUpto]&0xff) + " arc.output=" + arc.output + " arc.nfo=" + arc.nextFinalOutput);
                 // }
                 targetUpto++;
                 if (arc.IsFinal())
@@ -658,7 +767,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     // if (DEBUG) System.out.println("    arc is final!");
                     outputAccumulator.Push(arc.NextFinalOutput());
                     currentFrame = PushFrame(arc, targetUpto);
-                    outputAccumulator.Pop(arc.NextFinalOutput());
+                    outputAccumulator.Pop(arc.NextFinalOutput()); // if (DEBUG) System.out.println("    curFrame.ord=" + currentFrame.ord + " hasTerms=" +
+                // currentFrame.hasTerms);
                 }
             }
         }
@@ -674,11 +784,15 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             termExists = false;
             if (Next() != null)
             {
+                // if (DEBUG) {
+                // System.out.println("  return NOT_FOUND term=" + term.get().utf8ToString() + " " + term);
                 // }
                 return SeekStatus.NOT_FOUND;
             }
             else
             {
+                // if (DEBUG) {
+                // System.out.println("  return END");
                 // }
                 return SeekStatus.END;
             }
@@ -789,6 +903,13 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             Debug.Fail("!eof");
         if (currentFrame == staticFrame)
         {
+            // If seek was previously called and the term was
+            // cached, or seek(TermState) was called, usually
+            // caller is just going to pull a D/&PEnum or get
+            // docFreq, etc.  But, if they then call next(),
+            // this method catches up all internal state so next()
+            // works properly:
+            // if (DEBUG) System.out.println("  re-seek to pending term=" + term.utf8ToString() + " " +
             // term);
             bool result = SeekExact(term.Get());
             if (!(result))
@@ -823,14 +944,18 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 currentFrame = stack[currentFrame.ord - 1];
                 if (currentFrame.nextEnt == -1 || currentFrame.lastSubFP != lastFP)
                 {
+                    // We popped into a frame that's not loaded
                     // yet or not scan'd to the right entry
                     currentFrame.ScanToFloorFrame(term.Get());
                     currentFrame.LoadBlock();
                     currentFrame.ScanToSubBlock(lastFP);
                 }
 
+                // Note that the seek state (last seek) has been
                 // invalidated beyond this depth
-                validIndexPrefix = Math.Min(validIndexPrefix, currentFrame.prefixLength);
+                validIndexPrefix = Math.Min(validIndexPrefix, currentFrame.prefixLength); // if (DEBUG) {
+            // System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
+            // }
             }
         }
 
@@ -838,13 +963,17 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         {
             if (currentFrame.Next())
             {
+                // Push to new block:
                 // if (DEBUG) System.out.println("  push frame");
                 currentFrame = PushFrame(null, currentFrame.lastSubFP, term.Length());
+                // This is a "next" frame -- even if it's
+                // floor'd we must pretend it isn't so we don't
                 // try to scan to the right floor frame:
                 currentFrame.LoadBlock();
             }
             else
             {
+                // if (DEBUG) System.out.println("  return term=" + ToStringUtils.bytesRefToString(term) +
                 // " currentFrame.ord=" + currentFrame.ord);
                 return term.Get();
             }
@@ -880,8 +1009,12 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     {
         if (!(!eof))
             Debug.Fail("!eof");
+        // if (DEBUG) {
+        // System.out.println("BTTR.docs seg=" + segment);
         // }
         currentFrame.DecodeMetaData();
+        // if (DEBUG) {
+        // System.out.println("  state=" + currentFrame.state);
         // }
         return fr.parent.postingsReader.Postings(fr.fieldInfo, currentFrame.state, reuse, flags);
     }
@@ -890,14 +1023,21 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     {
         if (!(!eof))
             Debug.Fail("!eof");
+        // if (DEBUG) {
+        // System.out.println("BTTR.docs seg=" + segment);
         // }
         currentFrame.DecodeMetaData();
+        // if (DEBUG) {
+        // System.out.println("  state=" + currentFrame.state);
         // }
         return fr.parent.postingsReader.Impacts(fr.fieldInfo, currentFrame.state, flags);
     }
 
     public override void SeekExact(BytesRef target, TermState otherState)
     {
+        // if (DEBUG) {
+        //   System.out.println("BTTR.seekExact termState seg=" + segment + " target=" +
+        // target.utf8ToString() + " " + target + " state=" + otherState);
         // }
         if (!(ClearEOF()))
             Debug.Fail("ClearEOF()");

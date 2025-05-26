@@ -297,6 +297,8 @@ public sealed class BlendedTermQuery : Query
             }
         }
 
+        // Compute aggregated doc freq and total term freq
+        // df will be the max of all doc freqs
         // ttf will be the sum of all total term freqs
         int df = 0;
         long ttf = 0;

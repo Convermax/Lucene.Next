@@ -185,6 +185,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
         while (lo <= hi)
         {
             long mid = (lo + hi) >>> 1;
+            // Try to run as many iterations of the binary search as possible without
             // hitting the direct readers, since they might hit a page fault.
             long[] bounds = GetBounds(mid);
             if (bounds[1] < key)

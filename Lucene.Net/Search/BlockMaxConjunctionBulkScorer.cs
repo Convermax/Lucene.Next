@@ -83,6 +83,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         int windowMin = Math.Max(lead1.DocID(), min);
         while (windowMin < max)
         {
+            // Use impacts of the least costly scorer to compute windows
             // NOTE: windowMax is inclusive
             int windowMax = Math.Min(scorers[0].AdvanceShallow(windowMin), max - 1);
             float maxWindowScore = Float.POSITIVE_INFINITY;
@@ -121,6 +122,9 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                     continue;
                 }
 
+                // Compute the score as we find more matching clauses, in order to skip advancing other
+                // clauses if the total score has no chance of being competitive. This works well because
+                // computing a score is usually cheaper than decoding a full block of postings and
                 // frequencies.
                 bool hasMinCompetitiveScore = scorable.minCompetitiveScore > 0;
                 double currentScore;
@@ -133,6 +137,8 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                     currentScore = 0;
                 }
 
+                // This is the same logic as in the below for loop, specialized for the 2nd least costly
+                // clause. This seems to help the JVM.
                 // First check if we have a chance of having a match based on max scores
                 if (hasMinCompetitiveScore && (float)(MathUtil.SumUpperBound(currentScore + sumOfOtherMaxScoresAt1, scorers.Length)) < scorable.minCompetitiveScore)
                 {
@@ -167,6 +173,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                         continue;
                     }
 
+                    // NOTE: these iterators may be on `doc` already if we called `continue advanceHead` on the
                     // previous loop iteration.
                     if (iterators[i].DocID() < doc)
                     {

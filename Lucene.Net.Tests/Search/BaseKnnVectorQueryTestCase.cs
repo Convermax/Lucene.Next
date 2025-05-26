@@ -511,6 +511,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     int n = Random().NextInt(100) + 1;
                     TopDocs results = searcher.Search(query, n);
                     int expected = Math.Min(Math.Min(n, k), reader.NumDocs());
+                    // we may get fewer results than requested if there are deletions, but this test doesn't
                     // test that
                     if (!(reader.HasDeletions() == false))
                         Debug.Fail("reader.HasDeletions()==false");
@@ -538,6 +539,9 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         int numIters = AtLeast(10);
         using (Org.Apache.Lucene.Store.Directory d = NewDirectoryForTest())
         {
+            // Always use the default kNN format to have predictable behavior around when it hits
+            // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
+            // format
             // implementation.
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
@@ -594,12 +598,16 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// <summary>
     /// Tests filtering when all vectors have the same score.
     /// </summary>
+    [AwaitsFix(bugUrl: "https://github.com/apache/lucene/issues/11787")]
     public virtual void TestFilterWithSameScore()
     {
         int numDocs = 100;
         int dimension = AtLeast(5);
         using (Org.Apache.Lucene.Store.Directory d = NewDirectoryForTest())
         {
+            // Always use the default kNN format to have predictable behavior around when it hits
+            // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
+            // format
             // implementation.
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(d, iwc);
@@ -870,6 +878,8 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AssertEquals(0, searcher.Count(exactQuery));
             // Only score 1 doc
             searcher.SetTimeout(new CountingQueryTimeout(1));
+            // Note: We get partial results when the HNSW graph has 1 layer, but no results for > 1 layer
+            // because the timeout is exhausted while finding the best entry node for the last level
             // Expect at most 1 result
             AssertTrue(searcher.Count(query) <= 1);
             // Only score 1 doc
@@ -971,6 +981,9 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     internal virtual void AssertDocScoreQueryToString(Query query)
     {
         string queryString = query.ToString("ignored");
+        // The string should contain matching docIds and their score.
+        // Since a forceMerge could occur in this test, we must not assert that a specific doc_id is
+        // matched
         // But that instead the string format is expected and that the max score is 1.0
         AssertTrue(queryString.Matches("DocAndScoreQuery\\[\\d+,...]\\[\\d+.\\d+,...],1.0"));
     }

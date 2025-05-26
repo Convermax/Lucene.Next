@@ -95,6 +95,9 @@ public class SloppyMath
         // index: possibly outside tables range.
         int index = (int)((a * SIN_COS_INDEXER + 0.5));
         double delta = (a - index * SIN_COS_DELTA_HI) - index * SIN_COS_DELTA_LO;
+        // Making sure index is within tables range.
+        // Last value of each table is the same than first, so we ignore it (tabs size minus one) for
+        // modulo.
         // index % (SIN_COS_TABS_SIZE-1)
         index &= (SIN_COS_TABS_SIZE - 2);
         double indexCos = cosTab[index];
@@ -102,6 +105,24 @@ public class SloppyMath
         return indexCos + delta * (-indexSin + delta * (-indexCos * ONE_DIV_F2 + delta * (indexSin * ONE_DIV_F3 + delta * indexCos * ONE_DIV_F4)));
     }
 
+    /// <summary>
+    /// Returns the arc sine of a value.
+    /// 
+    /// <p>The returned angle is in the range <i>-pi</i>/2 through <i>pi</i>/2. Error is around 1E-7.
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is {@code NaN} or its absolute value is greater than 1, then the result
+    ///       is {@code NaN}.
+    /// </ul>
+    /// </summary>
+    /// <param name = "a">the value whose arc sine is to be returned.</param>
+    /// <returns>arc sine of the argument</returns>
+    /// <remarks>@seeMath#asin(double)</remarks>
+     // because asin(-x) = -asin(x), asin(x) only needs to be computed on [0,1].
+    // ---> we only have to compute asin(x) on [0,1].
+    // For values not close to +-1, we use look-up tables;
     // for values near +-1, we use code derived from fdlibm.
     public static double Asin(double a)
     {
@@ -125,6 +146,7 @@ public class SloppyMath
         }
         else
         {
+            // value > ASIN_MAX_VALUE_FOR_TABS, or value is NaN
             // This part is derived from fdlibm.
             if (a < 1)
             {
@@ -151,6 +173,8 @@ public class SloppyMath
         }
     }
 
+    // Earth's mean radius, in meters and kilometers; see
+    // http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
     // equatorial radius
     private static readonly double TO_METERS = 6371008.7714;
     // cos/asin
@@ -169,8 +193,13 @@ public class SloppyMath
     private static readonly double SIN_COS_INDEXER = 1 / (SIN_COS_DELTA_HI + SIN_COS_DELTA_LO);
     private static readonly double[] sinTab = new double[SIN_COS_TABS_SIZE];
     private static readonly double[] cosTab = new double[SIN_COS_TABS_SIZE];
+    // Max abs value for fast modulo, above which we use regular angle normalization.
+    // This value must be < (int.MaxValue / SIN_COS_INDEXER), to stay in range of int type.
+    // The higher it is, the higher the error, but also the faster it is for lower values.
+    // If you set it to ((int.MaxValue / SIN_COS_INDEXER) * 0.99), worse accuracy on double range
     // is about 1e-10.
     internal static readonly double SIN_COS_MAX_VALUE_FOR_INT_MODULO = ((int.MaxValue >> 9) / SIN_COS_INDEXER) * 0.99;
+    // Supposed to be >= sin(77.2deg), as fdlibm code is supposed to work with values > 0.975,
     // but seems to work well enough as long as value >= sin(25deg).
     private static readonly double ASIN_MAX_VALUE_FOR_TABS = StrictMath.Sin(Math.ToRadians(73));
     private static readonly int ASIN_TABS_SIZE = (1 << 13) + 1;
@@ -221,6 +250,7 @@ public class SloppyMath
             double angle = i * SIN_COS_DELTA_HI + i * SIN_COS_DELTA_LO;
             double sinAngle = StrictMath.Sin(angle);
             double cosAngle = StrictMath.Cos(angle);
+            // For indexes corresponding to null cosine or sine, we make sure the value is zero
             // and not an epsilon. This allows for a much better accuracy for results close to zero.
             if (i == SIN_COS_PI_INDEX)
             {

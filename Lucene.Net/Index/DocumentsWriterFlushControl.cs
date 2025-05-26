@@ -34,10 +34,20 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private bool fullFlush = false;
     // only for assertion that we don't get stale DWPTs from the pool
     private bool fullFlushMarkDone = false;
+    // The flushQueue is used to concurrently distribute DWPTs that are ready to be flushed ie. when a
+    // full flush is in
+    // progress. This might be triggered by a commit or NRT refresh. The trigger will only walk all
+    // eligible DWPTs and
+    // mark them as flushable putting them in the flushQueue ready for other threads (ie. indexing
     // threads) to help flushing
     private readonly Queue<DocumentsWriterPerThread> flushQueue = new LinkedList();
     // only for safety reasons if a DWPT is close to the RAM limit
     private readonly Queue<DocumentsWriterPerThread> blockedFlushes = new LinkedList();
+    // flushingWriters holds all currently flushing writers. There might be writers in this list that
+    // are also in the flushQueue which means that writers in the flushingWriters list are not
+    // necessarily
+    // already actively flushing. They are only in the state of flushing and might be picked up in the
+    // future by
     // polling the flushQueue
     private readonly IList<DocumentsWriterPerThread> flushingWriters = new List();
     private double maxConfiguredRamBuffer = 0;
@@ -98,6 +108,9 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private bool AssertMemory()
     {
         double maxRamMB = config.GetRAMBufferSizeMB();
+        // We can only assert if we have always been flushing by RAM usage; otherwise the assert will
+        // false trip if e.g. the
+        // flush-by-doc-count * doc size was large enough to use far more RAM than the sudden change to
         // IWC's maxRAMBufferSizeMB:
         if (maxRamMB != IndexWriterConfig.DISABLE_AUTO_FLUSH && flushByRAMWasDisabled == false)
         {
@@ -105,8 +118,19 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             maxConfiguredRamBuffer = Math.Max(maxRamMB, maxConfiguredRamBuffer);
             long ram = flushBytes + activeBytes;
             long ramBufferBytes = (long)((maxConfiguredRamBuffer * 1024 * 1024));
+            // take peakDelta into account - worst case is that all flushing, pending and blocked DWPT had
+            // maxMem and the last doc had the peakDelta
+            // 2 * ramBufferBytes -> before we stall we need to cross the 2xRAM Buffer border this is
+            // still a valid limit
+            // (numPending + numFlushingDWPT() + numBlockedFlushes()) * peakDelta) -> those are the total
+            // number of DWPT that are not active but not yet fully flushed
+            // all of them could theoretically be taken out of the loop once they crossed the RAM buffer
+            // and the last document was the peak delta
+            // (numDocsSinceStalled * peakDelta) -> at any given time there could be n threads in flight
+            // that crossed the stall control before we reached the limit and each of them could hold a
             // peak document
             long expected = (2 * ramBufferBytes) + ((numPending + NumFlushingDWPT() + NumBlockedFlushes()) * peakDelta) + (numDocsSinceStalled * peakDelta);
+            // the expected ram consumption is an upper bound at this point and not really the expected
             // consumption
             if (peakDelta < (ramBufferBytes >> 1))
             {
@@ -155,6 +179,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 
         // No more than ~0.1% of the RAM buffer size.
         long granularity = (long)((ramBufferSizeMB * 1024));
+        // Or 16kB, so that with e.g. 64 active DWPTs, we'd never be missing more than 64*16kB = 1MB in
         // the global RAM buffer accounting.
         granularity = Math.Min(granularity, 16 * 1024);
         return granularity;
@@ -163,6 +188,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     internal DocumentsWriterPerThread DoAfterDocument(DocumentsWriterPerThread perThread)
     {
         long delta = perThread.GetCommitLastBytesUsedDelta();
+        // in order to prevent contention in the case of many threads indexing small documents
         // we skip ram accounting unless the DWPT accumulated enough ram to be worthwhile
         if (config.GetMaxBufferedDocs() == IndexWriterConfig.DISABLE_AUTO_FLUSH && delta < RamBufferGranularity())
         {
@@ -172,6 +198,12 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 
         lock (this)
         {
+            // we need to commit this under lock but calculate it outside of the lock to minimize the time
+            // this lock is held
+            // per document. The reason we update this under lock is that we mark DWPTs as pending without
+            // acquiring it's
+            // lock in #setFlushPending and this also reads the committed bytes and modifies the
+            // flush/activeBytes.
             // In the future we can clean this up to be more intuitive.
             perThread.CommitLastBytesUsed(delta);
             try
@@ -195,6 +227,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                     flushPolicy.OnChange(this, perThread);
                     if (!perThread.IsFlushPending() && perThread.RamBytesUsed() > hardMaxBytesPerDWPT)
                     {
+                        // Safety check to prevent a single DWPT exceeding its RAM limit. This
                         // is super important since we can not address more than 2048 MB per DWPT
                         SetFlushPending(perThread);
                     }
@@ -363,7 +396,8 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 numPending++;
                 if (!(AssertMemory()))
                     Debug.Fail("AssertMemory()");
-            }
+            } // don't assert on numDocs since we could hit an abort excp. while selecting that dwpt for
+        // flushing
         }
     }
 
@@ -387,7 +421,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 }
 
                 if (!(AssertMemory()))
-                    Debug.Fail("AssertMemory()");
+                    Debug.Fail("AssertMemory()"); // Take it out of the loop this DWPT is stale
             }
             finally
             {
@@ -513,6 +547,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     {
         lock (this)
         {
+            // set by DW to signal that we are closing. in this case we try to not stall any threads anymore
             // etc.
             closed = true;
         }
@@ -586,6 +621,12 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             DocumentsWriterPerThread perThread = perThreadPool.GetAndLock();
             if (perThread.deleteQueue == documentsWriter.deleteQueue)
             {
+                // simply return the DWPT even in a flush all case since we already hold the lock and the
+                // DWPT is not stale
+                // since it has the current delete queue associated with it. This means we have established
+                // a happens-before
+                // relationship and all docs indexed into this DWPT are guaranteed to not be flushed with
+                // the currently
                 // progress full flush.
                 return perThread;
             }
@@ -593,13 +634,15 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             {
                 try
                 {
+                    // we must first assert otherwise the full flush might make progress once we unlock the
                     // dwpt
                     if (!(fullFlush && fullFlushMarkDone == false))
                         Debug.Fail("found a stale DWPT but full flush mark phase is already done fullFlush: " + fullFlush + " markDone: " + fullFlushMarkDone);
                 }
                 finally
                 {
-                    perThread.Unlock();
+                    perThread.Unlock(); // There is a flush-all in process and this DWPT is
+                // now stale - try another one
                 }
             }
         }
@@ -619,11 +662,14 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 Debug.Fail("full flush collection marker is still set to true");
             fullFlush = true;
             flushingQueue = documentsWriter.deleteQueue;
+            // Set a new delete queue - all subsequent DWPT will use this queue until
             // we do another full flush
-            perThreadPool.LockNewWriters();
+            perThreadPool.LockNewWriters(); // no new thread-states while we do a flush otherwise the seqNo
             // accounting might be off
             try
             {
+                // Insert a gap in seqNo of current active thread count, in the worst case each of those
+                // threads now have one operation in flight.  It's fine
                 // if we have some sequence numbers that were never assigned:
                 seqNo = documentsWriter.ResetDeleteQueue(perThreadPool.Count);
             }
@@ -659,6 +705,8 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 }
                 else
                 {
+                    // it's possible that we get a DWPT with 0 docs if we flush concurrently to
+                    // threads getting DWPTs from the pool. In this case we simply remove it from
                     // the pool and drop it on the floor.
                     bool checkout = perThreadPool.Checkout(next);
                     if (!(checkout))
@@ -682,7 +730,8 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 Debug.Fail("AssertBlockedFlushes(documentsWriter.deleteQueue)");
             flushQueue.AddAll(fullFlushBuffer);
             UpdateStallState();
-            fullFlushMarkDone = true;
+            fullFlushMarkDone = true; // at this point we must have collected all DWPTs that belong to the old delete
+        // queue
         }
 
         if (!(AssertActiveDeleteQueue(documentsWriter.deleteQueue)))
@@ -805,7 +854,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 {
                     try
                     {
-                        AddFlushingDWPT(blockedFlush);
+                        AddFlushingDWPT(blockedFlush); // add the blockedFlushes for correct accounting in doAfterFlush
                         documentsWriter.SubtractFlushedNumDocs(blockedFlush.GetNumDocsInRAM());
                         blockedFlush.Abort();
                     }
@@ -892,6 +941,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         lock (this)
         {
             DocumentsWriterPerThread maxRamUsingWriter = null;
+            // Note: should be initialized to -1 since some DWPTs might return 0 if their RAM usage has not
             // been committed yet.
             long maxRamSoFar = -1;
             int count = 0;
@@ -931,6 +981,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         DocumentsWriterPerThread largestNonPendingWriter = FindLargestNonPendingWriter();
         if (largestNonPendingWriter != null)
         {
+            // we only lock this very briefly to swap it's DWPT out - we don't go through the DWPTPool and
             // it's free queue
             largestNonPendingWriter.Lock();
             try

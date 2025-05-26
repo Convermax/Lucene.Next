@@ -44,6 +44,7 @@ public class TestLockFactory : LuceneTestCase
         writer.Dispose();
     }
 
+    // Verify: we can use the NoLockFactory w/ no exceptions raised.
     // Verify: NoLockFactory allows two IndexWriters
     public virtual void TestDirectoryNoLocking()
     {
@@ -51,6 +52,8 @@ public class TestLockFactory : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         // required so the second open succeed
         writer.Commit();
+        // Create a 2nd IndexWriter.  This is normally not allowed but it should run through since we're
+        // not
         // using any locks:
         Org.Apache.Lucene.Index.IndexWriter writer2 = null;
         try

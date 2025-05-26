@@ -93,7 +93,10 @@ public class TestIntDoubleHashMap : LuceneTestCase
         return value;
     }
 
-    /*  */
+    /// <summary>
+    /// Create a new array of a given type and copy the arguments to this array.
+    /// </summary>
+     /*  */
     private double[] NewvArray(params int[] elements)
     {
         double[] v = new double[elements.Length];

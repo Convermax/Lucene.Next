@@ -47,6 +47,8 @@ public class TestMixedCodecs : LuceneTestCase
                 Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
                 if (Random().NextBoolean())
                 {
+                    // Make sure we aggressively mix in SimpleText
+                    // since it has different impls for all codec
                     // formats...
                     iwc.SetCodec(Codec.ForName("SimpleText"));
                 }

@@ -81,6 +81,8 @@ public class TopDocs
         int value = tieBreaker.Compare(firstDoc, secondDoc);
         if (value == 0)
         {
+            // Equal Values
+            // Tie break in same shard: resolve however the
             // shard had resolved it:
             if (!(first.hitIndex != second.hitIndex))
                 Debug.Fail("first.hitIndex!=second.hitIndex");
@@ -90,6 +92,7 @@ public class TopDocs
         return value < 0;
     }
 
+    // Specialized MergeSortQueue that just merges by
     // relevance score, descending:
     private class ScoreMergeSortQueue : PriorityQueue<ShardRef>
     {
@@ -303,8 +306,10 @@ public class TopDocs
         for (int shardIDX = 0; shardIDX < shardHits.Length; shardIDX++)
         {
             TopDocs shard = shardHits[shardIDX];
+            // totalHits can be non-zero even if no hits were
             // collected, when searchAfter was used:
             totalHitCount += shard.totalHits.Value();
+            // If any hit count is a lower bound then the merged
             // total hit count is a lower bound as well
             if (shard.totalHits.Relation() == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
             {
@@ -336,6 +341,8 @@ public class TopDocs
                     Debug.Fail("queue.Count>0");
                 ShardRef @ref = queue.Top();
                 ScoreDoc hit = shardHits[@ref.shardIndex].scoreDocs[@ref.hitIndex++];
+                // Irrespective of whether we use shard indices for tie breaking or not, we check for
+                // consistent
                 // order in shard indices to defend against potential bugs
                 if (hitUpto > 0)
                 {

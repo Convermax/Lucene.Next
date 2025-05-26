@@ -1104,6 +1104,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndexedValueNotAliased()
     {
+        // We copy indexed values (as for BinaryDocValues) so the input float[] can be reused across
         // calls to IndexWriter.addDocument.
         string fieldName = "field";
         float[] v = new[]
@@ -1625,6 +1626,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
+                    // assert that searchNearestVectors returns the expected number of documents,
                     // in descending score order
                     int size = ctx.Reader().GetFloatVectorValues(fieldName).Count();
                     int k = Random().NextInt(size / 10 + 1) + 1;
@@ -1763,6 +1765,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestSimilarityFunctionIdentifiers()
     {
+        // make sure we don't accidentally mess up similarity function identifiers by re-ordering their
         // enumerators
         AssertEquals(0, VectorSimilarityFunction.EUCLIDEAN.Ordinal());
         AssertEquals(1, VectorSimilarityFunction.DOT_PRODUCT.Ordinal());
@@ -1773,6 +1776,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestVectorEncodingOrdinals()
     {
+        // make sure we don't accidentally mess up vector encoding identifiers by re-ordering their
         // enumerators
         AssertEquals(0, VectorEncoding.BYTE.Ordinal());
         AssertEquals(1, VectorEncoding.FLOAT32.Ordinal());

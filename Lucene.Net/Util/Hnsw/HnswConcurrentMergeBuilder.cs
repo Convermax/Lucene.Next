@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util.Hnsw;
 public class HnswConcurrentMergeBuilder : HnswBuilder
 {
-    private static readonly int DEFAULT_BATCH_SIZE = 2048;
+    private static readonly int DEFAULT_BATCH_SIZE = 2048; // number of vectors the worker handles sequentially at one batch
     private readonly TaskExecutor taskExecutor;
     private readonly ConcurrentMergeWorker[] workers;
     private readonly HnswLock hnswLock;

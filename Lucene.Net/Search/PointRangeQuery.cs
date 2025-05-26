@@ -256,6 +256,8 @@ public abstract class PointRangeQuery : Query
         {
             if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
             {
+                // If all docs have exactly one value and the cost is greater
+                // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the range
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
                 result[0] = reader.MaxDoc();
@@ -433,6 +435,9 @@ public abstract class PointRangeQuery : Query
                     int offset = i * this.pclass.bytesPerDim;
                     if (comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedUpper, offset) > 0 || comparator.Compare(this.pclass.upperPoint, offset, fieldPackedLower, offset) < 0)
                     {
+                        // If this query is a required clause of a boolean query, then returning null here
+                        // will help make sure that we don't call ScorerSupplier#get on other required clauses
+                        // of the same boolean query, which is an expensive operation for some queries (e.g.
                         // multi-term queries).
                         return null;
                     }
@@ -487,6 +492,9 @@ public abstract class PointRangeQuery : Query
                     return values.GetDocCount();
                 }
 
+                // only 1D: we have the guarantee that it will actually run fast since there are at most 2
+                // crossing leaves.
+                // docCount == size : counting according number of points in leaf node, so must be
                 // single-valued.
                 if (this.pclass.numDims == 1 && values.GetDocCount() == values.Count())
                 {
@@ -530,6 +538,7 @@ public abstract class PointRangeQuery : Query
                     // This cell is fully outside the query shape: return 0 as the count of its nodes
                     return;
                 case CELL_INSIDE_QUERY:
+                    // This cell is fully inside the query shape: return the size of the entire node as the
                     // count
                     matchingNodeCount[0] += pointTree.Count();
                     return;
@@ -550,7 +559,7 @@ public abstract class PointRangeQuery : Query
                     else
                     {
                         // we have reached a leaf node here.
-                        pointTree.VisitDocValues(visitor);
+                        pointTree.VisitDocValues(visitor); // leaf node count is saved in the matchingNodeCount array by the visitor
                     }
 
                     return;

@@ -69,6 +69,7 @@ public class XYDocValuesField : Org.Apache.Lucene.Document.Field
     /// </summary>
     internal static void CheckCompatible(FieldInfo fieldInfo)
     {
+        // dv properties could be "unset", if you e.g. used only StoredField with this same name in the
         // segment.
         if (fieldInfo.GetDocValuesType() != DocValuesType.NONE && fieldInfo.GetDocValuesType() != TYPE.DocValuesType())
         {

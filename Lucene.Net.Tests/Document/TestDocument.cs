@@ -78,6 +78,7 @@ public class TestDocument : LuceneTestCase
         AssertEquals(8, doc.GetFields().Count);
         // removing non-existing fields is
         doc.RemoveFields("doesnotexists");
+        // siltenlty ignored
         // removing a field more than once
         doc.RemoveFields("keyword");
         AssertEquals(8, doc.GetFields().Count);
@@ -245,6 +246,7 @@ public class TestDocument : LuceneTestCase
         AssertTrue(keywordFieldValues.Length == 2);
         AssertTrue(textFieldValues.Length == 2);
         AssertTrue(unindexedFieldValues.Length == 2);
+        // this test cannot work for documents retrieved from the index
         // since unstored fields will obviously not be returned
         if (!fromIndex)
         {
@@ -257,6 +259,7 @@ public class TestDocument : LuceneTestCase
         AssertTrue(textFieldValues[1].StringValue().Equals("test2"));
         AssertTrue(unindexedFieldValues[0].StringValue().Equals("test1"));
         AssertTrue(unindexedFieldValues[1].StringValue().Equals("test2"));
+        // this test cannot work for documents retrieved from the index
         // since unstored fields will obviously not be returned
         if (!fromIndex)
         {

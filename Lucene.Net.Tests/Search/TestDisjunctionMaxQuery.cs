@@ -83,11 +83,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         base.SetUp();
         index = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), index, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim).SetMergePolicy(NewLogMergePolicy()));
+        // hed is the most important field, dek is secondary
         // d1 is an "ok" match for: albino elephant
         {
             Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
             // Field.Keyword("id",
             d1.Add(NewField("id", "d1", nonAnalyzedType));
+            // "d1"));
             // Field.Text("hed", "elephant"));
             d1.Add(NewTextField("hed", "elephant", Field.Store.YES));
             // Field.Text("dek", "elephant"));
@@ -100,10 +102,12 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
             // Field.Keyword("id",
             d2.Add(NewField("id", "d2", nonAnalyzedType));
+            // "d2"));
             // Field.Text("hed", "elephant"));
             d2.Add(NewTextField("hed", "elephant", Field.Store.YES));
             // Field.Text("dek",
             d2.Add(NewTextField("dek", "albino", Field.Store.YES));
+            // "albino"));
             // Field.Text("dek", "elephant"));
             d2.Add(NewTextField("dek", "elephant", Field.Store.YES));
             writer.AddDocument(d2);
@@ -114,8 +118,10 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             Org.Apache.Lucene.Document.Document d3 = new Org.Apache.Lucene.Document.Document();
             // Field.Keyword("id",
             d3.Add(NewField("id", "d3", nonAnalyzedType));
+            // "d3"));
             // Field.Text("hed",
             d3.Add(NewTextField("hed", "albino", Field.Store.YES));
+            // "albino"));
             // Field.Text("hed", "elephant"));
             d3.Add(NewTextField("hed", "elephant", Field.Store.YES));
             writer.AddDocument(d3);
@@ -126,8 +132,10 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             Org.Apache.Lucene.Document.Document d4 = new Org.Apache.Lucene.Document.Document();
             // Field.Keyword("id",
             d4.Add(NewField("id", "d4", nonAnalyzedType));
+            // "d4"));
             // Field.Text("hed",
             d4.Add(NewTextField("hed", "albino", Field.Store.YES));
+            // "albino"));
             // Field.Text("hed", "elephant"));
             d4.Add(NewField("hed", "elephant", nonAnalyzedType));
             // Field.Text("dek",
@@ -508,7 +516,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig(new StandardAnalyzer());
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
-        int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
+        int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; i++)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();

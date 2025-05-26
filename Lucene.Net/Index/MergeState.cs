@@ -213,6 +213,7 @@ public class MergeState
     {
         if (indexSort == null)
         {
+            // no index sort ... we only must map around deletions, and rebase to the merged segment's
             // docID space
             return BuildDeletionDocMaps(readers);
         }

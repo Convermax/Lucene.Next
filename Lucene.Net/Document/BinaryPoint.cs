@@ -143,6 +143,7 @@ public sealed class BinaryPoint : Org.Apache.Lucene.Document.Field
         }
     }
 
+    // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact binary value.
     /// 
@@ -237,6 +238,7 @@ public sealed class BinaryPoint : Org.Apache.Lucene.Document.Field
 
         if (bytesPerDim == -1)
         {
+            // There are no points, and we cannot guess the bytesPerDim here, so we return an equivalent
             // query:
             return new MatchNoDocsQuery("empty BinaryPoint.newSetQuery");
         }

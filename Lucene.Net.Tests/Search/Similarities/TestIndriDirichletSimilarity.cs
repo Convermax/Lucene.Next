@@ -38,6 +38,8 @@ public class TestIndriDirichletSimilarity : BaseSimilarityTestCase
                 mu = float.MinValue;
                 break;
             case 2:
+                // maximum value
+                // we just limit the test to "reasonable" mu values but don't enforce
                 // this anywhere.
                 mu = int.MaxValue;
                 break;

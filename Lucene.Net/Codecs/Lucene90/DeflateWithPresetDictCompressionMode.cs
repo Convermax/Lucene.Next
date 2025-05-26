@@ -39,6 +39,8 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
     public override Compressor NewCompressor()
     {
+        // notes:
+        // 3 is the highest level that doesn't have lazy match evaluation
         // 6 is the default, higher than that is just a waste of cpu
         return new DeflateWithPresetDictCompressor(6);
     }
@@ -69,6 +71,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 return;
             }
 
+            // pad with extra "dummy byte": see javadocs for using Inflater(true)
             // we do it for compliance, but it's unnecessary for years in zlib.
             int paddedLength = compressedLength + 1;
             compressed = ArrayUtil.GrowNoCopy(compressed, paddedLength);

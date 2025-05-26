@@ -177,6 +177,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             {
                 Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
                 writer.DeleteDocuments(new Term("f1", "d1"));
+                // nuke the first segment entirely so that the segment with gaps is
                 // loaded first!
                 writer.ForceMergeDeletes();
                 writer.Dispose();

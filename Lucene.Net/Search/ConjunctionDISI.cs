@@ -52,6 +52,8 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
         {
             // Check for exactly this class for collapsing
             ConjunctionDISI conjunction = (ConjunctionDISI)(disi);
+            // subconjuctions have already split themselves into two phase iterators and others, so we can
+            // take those
             // iterators as they are and move them up to this conjunction
             allIterators.Add(conjunction.lead1);
             allIterators.Add(conjunction.lead2);
@@ -112,6 +114,8 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
         {
             if (iterator is BitSetIterator bitSetIterator && bitSetIterator.Cost() > minCost)
             {
+                // we put all bitset iterators into bitSetIterators
+                // except if they have the minimum cost, since we need
                 // them to lead the iteration in that case
                 bitSetIterators.Add(bitSetIterator);
             }
@@ -155,6 +159,7 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
     {
         if (!(iterators.Count >= 2))
             Debug.Fail("iterators.Count>=2");
+        // Sort the array the first time to allow the least frequent DocsEnum to
         // lead the matching.
         CollectionUtil.TimSort(iterators, ((o1, o2) => Long.Compare(o1.Cost(), o2.Cost())));
         lead1 = iterators[0];
@@ -169,6 +174,8 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
             {
                 if (!(doc == lead1.DocID()))
                     Debug.Fail("doc==lead1.DocID()");
+                // find agreement between the two iterators with the lower costs
+                // we special case them because they do not need the
                 // 'other.docID() < doc' check that the 'others' iterators need
                 int next2 = lead2.Advance(doc);
                 if (next2 != doc)
@@ -183,6 +190,7 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
                 // then find agreement with other iterators
                 foreach (DocIdSetIterator other in others)
                 {
+                    // other.doc may already be equal to doc if we "continued advanceHead"
                     // on the previous iteration and the advance on the lead scorer exactly matched.
                     if (other.DocID() < doc)
                     {
@@ -351,6 +359,8 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
                 Debug.Fail("twoPhaseIterators.Count>0");
             CollectionUtil.TimSort(twoPhaseIterators, ((o1, o2) => Float.Compare(o1.MatchCost(), o2.MatchCost())));
             this.twoPhaseIterators = twoPhaseIterators.ToArray(new TwoPhaseIterator[twoPhaseIterators.Count]);
+            // Compute the matchCost as the total matchCost of the sub iterators.
+            // TODO: This could be too high because the matching is done cheapest first: give the lower
             // matchCosts a higher weight.
             float totalMatchCost = 0;
             foreach (TwoPhaseIterator tpi in twoPhaseIterators)

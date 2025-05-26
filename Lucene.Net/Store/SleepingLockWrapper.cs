@@ -66,6 +66,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public override Org.Apache.Lucene.Store.Lock ObtainLock(string lockName)
     {
         LockObtainFailedException failureReason = null;

@@ -127,6 +127,7 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
         return result.ToString();
     }
 
+    // public helper methods (e.g. for queries)
     /// <summary>
     /// Encode single integer dimension
     /// </summary>
@@ -143,6 +144,7 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
         return NumericUtils.SortableBytesToInt(value, offset);
     }
 
+    // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact integer value.
     /// 

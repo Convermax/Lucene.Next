@@ -32,6 +32,8 @@ public abstract class IntroSelector : Selector
     // Visible for testing.
     internal virtual void Select(int from, int to, int k, int maxDepth)
     {
+        // This code is inspired from IntroSorter#sort, adapted to loop on a single partition.
+        // For efficiency, we must enter the loop with at least 4 entries to be able to skip
         // some boundary tests during the 3-way partitioning.
         int size;
         while ((size = to - from) > 3)
@@ -48,12 +50,16 @@ public abstract class IntroSelector : Selector
             int pivot;
             if (size <= IntroSorter.SINGLE_MEDIAN_THRESHOLD)
             {
+                // Select the pivot with a single median around the middle element.
+                // Do not take the median between [from, mid, last] because it hurts performance
                 // if the order is descending in conjunction with the 3-way partitioning.
                 int range = size >> 2;
                 pivot = Median(mid - range, mid, mid + range);
             }
             else
             {
+                // Select the pivot with a variant of the Tukey's ninther median of medians.
+                // If k is close to the boundaries, select either the lowest or highest median (this variant
                 // is inspired from the interpolation search).
                 int range = size >> 3;
                 int doubleRange = range << 1;

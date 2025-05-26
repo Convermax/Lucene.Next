@@ -442,6 +442,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
+    // This test simulates what happens over time for the query `the quick fox` as collection
     // progresses and the minimum competitive score increases.
     public virtual void TestPartition()
     {

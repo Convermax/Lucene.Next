@@ -47,6 +47,7 @@ public class AssertingScorable : FilterScorable
             return @in;
         }
 
+        // If `in` is Scorer, we need to wrap it as a Scorer instead of Scorable because
         // NumericComparator uses the iterator cost of a Scorer in sort optimization.
         if (@in is Scorer)
         {

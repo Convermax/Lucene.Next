@@ -105,6 +105,7 @@ public class TestTermInSetQuery : LuceneTestCase
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 BytesRef term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(field, term, Store.NO));
+                // Also include a doc values field with a skip-list so we can test doc-value rewrite as
                 // well:
                 doc.Add(SortedSetDocValuesField.IndexedField(field, term));
                 iw.AddDocument(doc);
@@ -227,6 +228,7 @@ public class TestTermInSetQuery : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        // Index the first 10,000 docs all with the term "b" to get some skip list blocks with the range
         // [b, b]:
         for (int i = 0; i < 10000; i++)
         {
@@ -252,6 +254,9 @@ public class TestTermInSetQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
+        // Our query is for (or "a" "c") which should use a skip-list optimization to exclude blocks of
+        // documents that fall outside the range [a, c]. We want to test that they don't incorrectly do
+        // the inverse and include all docs in a block that fall within [a, c] (which is why we have
         // blocks of only "b" docs up-front):
         IList<BytesRef> queryTerms = List.Of(new BytesRef("a"), new BytesRef("c"));
         Query q1 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "field", queryTerms);

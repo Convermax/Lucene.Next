@@ -118,6 +118,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         }
         else
         {
+            // no progress so far => already at a block boundary but no full block to
             // get
             if (!(index == originalIndex))
                 Debug.Fail("index==originalIndex");
@@ -173,6 +174,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         }
         else
         {
+            // no progress so far => already at a block boundary but no full block to
             // set
             if (!(index == originalIndex))
                 Debug.Fail("index==originalIndex");
@@ -191,6 +193,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         int valuesPerBlock = 64 / bitsPerValue;
         if (toIndex - fromIndex <= valuesPerBlock << 1)
         {
+            // there needs to be at least one full block to set for the block
             // approach to be worth trying
             base.Fill(fromIndex, toIndex, val);
             return;

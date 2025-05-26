@@ -301,6 +301,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     protected override IndexSearcher GetCurrentSearcher()
     {
+        // Test doesn't assert deletions until the end, so we
         // can randomize whether dels must be applied
         SearcherManager nrt;
         if (Random().NextBoolean())
@@ -317,6 +318,9 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     protected override void ReleaseSearcher(IndexSearcher s)
     {
+        // NOTE: a bit iffy... technically you should release
+        // against the same SearcherManager you acquired from... but
+        // both impls just decRef the underlying reader so we
         // can get away w/ cheating:
         nrtNoDeletes.Release(s);
     }
@@ -355,7 +359,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         t.Start();
         // wait in addDocument to let some reopens go through
         writer.waitAfterUpdate = true;
-        long lastGen = writer.UpdateDocument(new Term("foo", "bar"), doc);
+        long lastGen = writer.UpdateDocument(new Term("foo", "bar"), doc); // once this returns the doc is already reflected in the last reopen
         // We now eagerly resolve deletes so the manager should see it after update:
         AssertTrue(manager.IsSearcherCurrent());
         IndexSearcher searcher = manager.Acquire();
@@ -551,9 +555,11 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     }
 
     // Relies on wall clock time, so it can easily false-fail when the machine is otherwise busy:
+    [AwaitsFix(bugUrl: "https://issues.apache.org/jira/browse/LUCENE-5737")]
     public virtual // LUCENE-5461
  void TestCRTReopen()
     {
+        // test behaving badly
         // should be high enough
         int maxStaleSecs = 20;
         // build crap data just to store it.
@@ -622,6 +628,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 IndexCommit ic = sdp.Snapshot();
                 foreach (string name in ic.GetFileNames())
                 {
+                    // distribute, and backup
                     // System.out.println(names);
                     AssertTrue(SlowFileExists(this.pclass.dir, name));
                 }

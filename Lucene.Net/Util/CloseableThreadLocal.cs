@@ -23,10 +23,14 @@ namespace Org.Apache.Lucene.Util;
 public class CloseableThreadLocal<T> : IDisposable
 {
     private ThreadLocal<WeakReference<T>> t = new ThreadLocal();
+    // Use a WeakHashMap so that if a Thread exits and is
     // GC'able, its entry may be removed:
     private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap();
     // Increase this to decrease frequency of purging in get:
     private static int PURGE_MULTIPLIER = 20;
+    // On each get or set we decrement this; when it hits 0 we
+    // purge.  After purge, we set this to
+    // PURGE_MULTIPLIER * stillAliveCount.  This keeps
     // amortized cost of purging linear.
     private readonly AtomicInt32 countUntilPurge = new AtomicInt32(PURGE_MULTIPLIER);
     protected virtual T InitialValue()
@@ -107,8 +111,11 @@ public class CloseableThreadLocal<T> : IDisposable
 
     public virtual void Dispose()
     {
+        // Clear the hard refs; then, the only remaining refs to
+        // all values we were storing are weak (unless somewhere
         // else is still using them) and so GC may reclaim them:
         hardRefs = null;
+        // Take care of the current thread right now; others will be
         // taken care of via the WeakReferences.
         if (t != null)
         {

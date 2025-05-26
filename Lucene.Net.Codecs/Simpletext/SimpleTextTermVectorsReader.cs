@@ -50,7 +50,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                 }
                 catch (Exception t)
                 {
-                }
+                } // ensure we throw our original exception
             }
         }
 
@@ -64,6 +64,8 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         this.@in = @in;
     }
 
+    // we don't actually write a .tvx-like index, instead we read the
+    // vectors file in entirety up-front and save the offsets
     // so we can seek to the data later.
     private void ReadIndex(int maxDoc)
     {

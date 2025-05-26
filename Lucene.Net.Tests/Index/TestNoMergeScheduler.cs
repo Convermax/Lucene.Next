@@ -40,9 +40,15 @@ public class TestNoMergeScheduler : LuceneTestCase
 
     public virtual void TestMethodsOverridden()
     {
+        // Ensures that all methods of MergeScheduler are overridden. That's
+        // important to ensure that NoMergeScheduler overrides everything, so that
         // no unexpected behavior/error occurs
         foreach (Method m in typeof(NoMergeScheduler).GetMethods())
         {
+            // getDeclaredMethods() returns just those methods that are declared on
+            // NoMergeScheduler. getMethods() returns those that are visible in that
+            // context, including ones from Object. So just filter out Object. If in
+            // the future MergeScheduler will extend a different class than Object,
             // this will need to change.
             if (m.GetDeclaringClass() != typeof(object))
             {

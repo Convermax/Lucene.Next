@@ -101,6 +101,7 @@ public class TestTwoPhaseCommitTool : LuceneTestCase
 
     public virtual void TestRollback()
     {
+        // tests that rollback is called if failure occurs at any stage
         // between [3, 10]
         int numObjects = Random().NextInt(8) + 3;
         TwoPhaseCommitImpl[] objects = new TwoPhaseCommitImpl[numObjects];

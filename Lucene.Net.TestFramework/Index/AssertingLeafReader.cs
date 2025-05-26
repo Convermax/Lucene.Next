@@ -313,6 +313,7 @@ public class AssertingLeafReader : FilterLeafReader
             return new AssertingImpactsEnum(base.Impacts(flags));
         }
 
+        // TODO: we should separately track if we are 'at the end' ?
         // someone should not call next() after it returns null!!!!
         public override BytesRef Next()
         {
@@ -1675,6 +1676,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             if (!(--docBudget >= 0))
                 Debug.Fail("called add() more times than the last call to grow() reserved");
+            // This method, not filtering each hit, should only be invoked when the cell is inside the
             // query shape:
             if (!(lastCompareResult == null || lastCompareResult == Relation.CELL_INSIDE_QUERY))
                 Debug.Fail("lastCompareResult==null||lastCompareResult==Relation.CELL_INSIDE_QUERY");
@@ -1685,6 +1687,7 @@ public class AssertingLeafReader : FilterLeafReader
         {
             if (!(--docBudget >= 0))
                 Debug.Fail("called add() more times than the last call to grow() reserved");
+            // This method, to filter each doc's value, should only be invoked when the cell crosses the
             // query shape:
             if (!(lastCompareResult == null || lastCompareResult == PointValues.Relation.CELL_CROSSES_QUERY))
                 Debug.Fail("lastCompareResult==null||lastCompareResult==PointValues.Relation.CELL_CROSSES_QUERY");
@@ -1702,6 +1705,7 @@ public class AssertingLeafReader : FilterLeafReader
                 lastCompareResult = null;
             }
 
+            // TODO: we should assert that this "matches" whatever relation the last call to compare had
             // returned
             if (!(packedValue.Length == numDataDims * bytesPerDim))
                 Debug.Fail("packedValue.length==numDataDims*bytesPerDim");

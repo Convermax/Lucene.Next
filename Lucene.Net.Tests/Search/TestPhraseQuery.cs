@@ -133,6 +133,7 @@ public class TestPhraseQuery : LuceneTestCase
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("in order", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
+        // Ensures slop of 1 does not work for phrases out of order;
         // must be at least 2.
         query = new PhraseQuery(1, "field", "two", "one");
         hits = searcher.Search(query, 1000).scoreDocs;
@@ -276,6 +277,7 @@ public class TestPhraseQuery : LuceneTestCase
         PhraseQuery query = new PhraseQuery(int.MaxValue, "field", "firstname", "lastname");
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
+        // Make sure that those matches where the terms appear closer to
         // each other get a higher score:
         AssertEquals(1, hits[0].score, 0.01);
         AssertEquals(0, hits[0].doc);
@@ -363,6 +365,7 @@ public class TestPhraseQuery : LuceneTestCase
     /// </summary>
     public virtual void TestPalyndrome2()
     {
+        // search on non palyndrome, find phrase with no slop, using exact phrase scorer
         // to use exact phrase scorer
         query = new PhraseQuery("field", "two", "three");
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
@@ -370,6 +373,7 @@ public class TestPhraseQuery : LuceneTestCase
         float score0 = hits[0].score;
         // System.out.println("(exact) field: two three: "+score0);
         QueryUtils.Check(Random(), query, searcher);
+        // search on non palyndrome, find phrase with slop 2, though no slop required here.
         // to use sloppy scorer
         query = new PhraseQuery("field", "two", "three");
         hits = searcher.Search(query, 1000).scoreDocs;
@@ -379,17 +383,23 @@ public class TestPhraseQuery : LuceneTestCase
         AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, SCORE_COMP_THRESH);
         QueryUtils.Check(Random(), query, searcher);
         // search ordered in palyndrome, find it twice
-        query = new PhraseQuery(2, "palindrome", "two", "three");
+        query = new PhraseQuery(2, "palindrome", "two", "three"); // must be at least two for both ordered and reversed to match
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
+        // float score2 = hits[0].score;
         // System.out.println("palindrome: two three: "+score2);
         QueryUtils.Check(Random(), query, searcher);
+        // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
+        // assertTrue("ordered scores higher in palindrome",score1+SCORE_COMP_THRESH<score2);
         // search reveresed in palyndrome, find it twice
-        query = new PhraseQuery(2, "palindrome", "three", "two");
+        query = new PhraseQuery(2, "palindrome", "three", "two"); // must be at least two for both ordered and reversed to match
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
+        // float score3 = hits[0].score;
         // System.out.println("palindrome: three two: "+score3);
-        QueryUtils.Check(Random(), query, searcher);
+        QueryUtils.Check(Random(), query, searcher); // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
+    // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
+    // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
     }
 
     /// <summary>
@@ -401,6 +411,7 @@ public class TestPhraseQuery : LuceneTestCase
     /// </summary>
     public virtual void TestPalyndrome3()
     {
+        // search on non palyndrome, find phrase with no slop, using exact phrase scorer
         // slop=0 to use exact phrase scorer
         query = new PhraseQuery(0, "field", "one", "two", "three");
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
@@ -410,6 +421,7 @@ public class TestPhraseQuery : LuceneTestCase
         QueryUtils.Check(Random(), query, searcher);
         // just make sure no exc:
         searcher.Explain(query, 0);
+        // search on non palyndrome, find phrase with slop 3, though no slop required here.
         // slop=4 to use sloppy scorer
         query = new PhraseQuery(4, "field", "one", "two", "three");
         hits = searcher.Search(query, 1000).scoreDocs;
@@ -418,20 +430,28 @@ public class TestPhraseQuery : LuceneTestCase
         // System.out.println("(sloppy) field: one two three: "+score1);
         AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, SCORE_COMP_THRESH);
         QueryUtils.Check(Random(), query, searcher);
+        // search ordered in palyndrome, find it twice
         // slop must be at least four for both ordered and reversed to match
         query = new PhraseQuery(4, "palindrome", "one", "two", "three");
         hits = searcher.Search(query, 1000).scoreDocs;
         // just make sure no exc:
         searcher.Explain(query, 0);
         AssertEquals("just sloppy enough", 1, hits.Length);
+        // float score2 = hits[0].score;
         // System.out.println("palindrome: one two three: "+score2);
         QueryUtils.Check(Random(), query, searcher);
+        // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
+        // assertTrue("ordered scores higher in palindrome",score1+SCORE_COMP_THRESH<score2);
+        // search reveresed in palyndrome, find it twice
         // must be at least four for both ordered and reversed to match
         query = new PhraseQuery(4, "palindrome", "three", "two", "one");
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
+        // float score3 = hits[0].score;
         // System.out.println("palindrome: three two one: "+score3);
-        QueryUtils.Check(Random(), query, searcher);
+        QueryUtils.Check(Random(), query, searcher); // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
+    // assertTrue("reversed scores higher in palindrome",score1+SCORE_COMP_THRESH<score3);
+    // assertEquals("ordered or reversed does not matter",score2, score3, SCORE_COMP_THRESH);
     }
 
     // LUCENE-1280
@@ -808,7 +828,7 @@ public class TestPhraseQuery : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100);
+        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -840,8 +860,8 @@ public class TestPhraseQuery : LuceneTestCase
             )
             {
                 Query query = new PhraseQuery("foo", NewBytesRef(firstTerm), NewBytesRef(secondTerm));
-                TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
-                TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 10);
+                TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue); // COMPLETE
+                TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 10); // TOP_SCORES
                 TopDocs complete = searcher.Search(query, completeManager);
                 TopDocs topScores = searcher.Search(query, topScoresManager);
                 CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);

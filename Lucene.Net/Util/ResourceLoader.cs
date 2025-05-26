@@ -30,7 +30,10 @@ public interface ResourceLoader
     /// Finds class of the name and expected type
     /// </summary>
     Type FindClass<T>(string cname, Type expectedType);
-    // TODO: fix exception handling
+    /// <summary>
+    /// Creates an instance of the name and expected type
+    /// </summary>
+     // TODO: fix exception handling
     T NewInstance<T>(string cname, Type expectedType)
     {
         Type clazz = FindClass(cname, expectedType);

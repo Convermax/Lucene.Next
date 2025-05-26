@@ -46,6 +46,7 @@ internal abstract class DisjunctionScorer : Scorer
         bool hasApproximation = false;
         float sumMatchCost = 0;
         long sumApproxCost = 0;
+        // Compute matchCost as the average over the matchCost of the subScorers.
         // This is weighted by the cost, which is an expected number of matching documents.
         foreach (DisiWrapper w in this.subScorers)
         {
@@ -155,6 +156,7 @@ internal abstract class DisjunctionScorer : Scorer
                 return true;
             }
 
+            // verify subs that have an two-phase iterator
             // least-costly ones first
             while (unverifiedMatches.Count() > 0)
             {

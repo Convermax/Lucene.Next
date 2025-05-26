@@ -284,11 +284,20 @@ public class TestKnnGraph : LuceneTestCase
             IndexData(iw);
             using (Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw))
             {
+                // results are ordered by score (descending) and docid (ascending);
+                // This is the insertion order:
+                // column major, origin at upper left
+                //  0 15  5 20 10
+                //  3 18  8 23 13
+                //  6 21 11  1 16
+                //  9 24 14  4 19
+                // 12  2 17  7 22
                 /* For this small graph the "search" is exhaustive, so this mostly tests the APIs, the
                  * orientation of the various priority queues, the scoring function, but not so much the
                  * approximate KNN search algorithm
                  */
                 AssertGraphSearch(new int[] { 0, 15, 3, 18, 5 }, new float[] { 0F, 0.1F }, dr);
+                // Tiebreaking by docid must be done after search.
                 // assertGraphSearch(new int[]{11, 1, 8, 14, 21}, new float[]{2, 2}, dr);
                 AssertGraphSearch(new int[] { 15, 18, 0, 3, 5 }, new float[] { 0.3F, 0.8F }, dr);
             }
@@ -297,6 +306,10 @@ public class TestKnnGraph : LuceneTestCase
 
     private void IndexData(Org.Apache.Lucene.Index.IndexWriter iw)
     {
+        // Add a document for every cartesian point in an NxN square so we can
+        // easily know which are the nearest neighbors to every point. Insert by iterating
+        // using a prime number that is not a divisor of N*N so that we will hit each point once,
+        // and chosen so that points will be inserted in a deterministic
         // but somewhat distributed pattern
         int n = 5, stepSize = 17;
         float[][] values = new float[n * n][];
@@ -428,6 +441,11 @@ public class TestKnnGraph : LuceneTestCase
         AssertConsistentGraph(iw, values, KNN_GRAPH_FIELD);
     }
 
+    // For each leaf, verify that its graph nodes are 1-1 with vectors, that the vectors are the
+    // expected values, and that the graph is fully connected and symmetric.
+    // NOTE: when we impose max-fanout on the graph it wil no longer be symmetric, but should still
+    // be fully connected. Is there any other invariant we can test? Well, we can check that max
+    // fanout is respected. We can test *desirable* properties of the graph like small-world
     // (the graph diameter should be tightly bounded).
     private void AssertConsistentGraph(Org.Apache.Lucene.Index.IndexWriter iw, float[][] values, string vectorField)
     {
@@ -458,6 +476,7 @@ public class TestKnnGraph : LuceneTestCase
                     continue;
                 }
 
+                // assert vector values:
                 // stored vector values are the same as original
                 int nextDocWithVectors = 0;
                 StoredFields storedFields = reader.StoredFields();
@@ -494,6 +513,14 @@ public class TestKnnGraph : LuceneTestCase
                     AssertEquals(NO_MORE_DOCS, iterator.DocID());
                 }
 
+                // assert graph values:
+                // For each level of the graph assert that:
+                // 1. There are no orphan nodes without any friends
+                // 2. If orphans are found, than the level must contain only 0 or a single node
+                // 3. If the number of nodes on the level doesn't exceed maxConnOnLevel, assert that the
+                // graph is
+                //   fully connected, i.e. any node is reachable from any other node.
+                // 4. If the number of nodes on the level exceeds maxConnOnLevel, assert that maxConnOnLevel
                 // is respected.
                 for (int level = 0; level < graphValues.NumLevels(); level++)
                 {
@@ -538,6 +565,7 @@ public class TestKnnGraph : LuceneTestCase
                         AssertFalse("Graph has orphan nodes with no friends on level [" + level + "]", foundOrphan);
                         if (maxConnOnLevel > countOnLevel)
                         {
+                            // assert that the graph is fully connected,
                             // i.e. any node can be reached from any other node
                             AssertConnected(graphOnLevel);
                         }

@@ -697,10 +697,14 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     public override void TestMergeStability()
     {
+        // TODO: can we improve this base test to just have subclasses declare the extensions to check,
+        // rather than a blacklist to exclude? we need to index stuff to get norms, but we dont care
+        // about testing
         // the PFs actually doing that...
         AssumeTrue("The MockRandom PF randomizes content on the fly, so we can't check it", false);
     }
 
+    // TODO: test thread safety (e.g. across different fields) explicitly here
     /*
      * LUCENE-6006: Tests undead norms.
      *                                 .....
@@ -751,6 +755,8 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         w.ForceMerge(1);
         IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
         AssertFalse(r.HasDeletions());
+        // Confusingly, norms should exist, and should all be 0, even though we deleted all docs that
+        // had the field "content".  They should not
         // be undead:
         NumericDocValues norms = MultiDocValues.GetNormValues(r, "content");
         AssertNotNull(norms);

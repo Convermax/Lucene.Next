@@ -180,6 +180,9 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestBooleanQueryContainingSingleTermPrefixQuery()
     {
+        // this tests against bug 33161 (now fixed)
+        // In order to cause the bug, the outer query must have more than one term
+        // and all terms required.
         // The contained PhraseMultiQuery must contain exactly one term array.
         Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
@@ -310,6 +313,12 @@ public class TestMultiPhraseQuery : LuceneTestCase
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
         MultiPhraseQuery.Builder mpqb = new MultiPhraseQuery.Builder();
+        // mpq.setSlop(1);
+        // NOTE: not great that if we do the else clause here we
+        // get different scores!  MultiPhraseQuery counts that
+        // phrase as occurring twice per doc (it should be 1, I
+        // think?).  This is because MultipleTermPositions is able to
+        // return the same position more than once (0, in this
         // case):
         if (true)
         {

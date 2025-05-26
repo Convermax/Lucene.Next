@@ -41,8 +41,14 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// List of currently active {@link MergeThread}s.
     /// </summary>
     protected readonly IList<MergeThread> mergeThreads = new List();
+    // Max number of merge threads allowed to be running at
+    // once.  When there are more merges then this, we
+    // forcefully pause the larger ones, letting the smaller
+    // ones run, up until maxMergeCount merges at which point
+    // we forcefully pause incoming threads (that presumably
     // are the ones causing so much merging).
     private int maxThreadCount = AUTO_DETECT_MERGES_AND_THREADS;
+    // Max number of merges we accept before forcefully
     // throttling the incoming threads
     private int maxMergeCount = AUTO_DETECT_MERGES_AND_THREADS;
     /// <summary>
@@ -153,6 +159,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             else
             {
                 int coreCount = Runtime.GetRuntime().AvailableProcessors();
+                // Let tests override this to help reproducing a failure on a machine that has a different
                 // core count than the one where the test originally failed:
                 try
                 {
@@ -321,6 +328,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
             throw new InvalidOperationException("wrapForMerge should be called from MergeThread. Current thread: " + mergeThread);
         }
 
+        // Return a wrapped Directory which has rate-limited output.
+        // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
+        // and throttling is required, each thread will be throttled independently.
         // The implication of this, is that the total IO rate could be higher than the target rate.
         RateLimiter rateLimiter = ((MergeThread)(mergeThread)).rateLimiter;
         return new AnonymousFilterDirectory(@in, rateLimiter);
@@ -331,6 +341,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
         public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
         {
             EnsureOpen();
+            // This Directory is only supposed to be used during merging,
+            // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
             if (!(context.Context() == IOContext.Context.MERGE))
                 Debug.Fail("got context=" + context.Context());
@@ -338,9 +350,15 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
 
         private readonly Org.Apache.Lucene.Store.Directory @in;
-        private readonly // The implication of this, is that the total IO rate could be higher than the target rate.
+        private readonly // Return a wrapped Directory which has rate-limited output.
+        // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
+        // and throttling is required, each thread will be throttled independently.
+        // The implication of this, is that the total IO rate could be higher than the target rate.
         RateLimiter rateLimiter;
-        public AnonymousFilterDirectory(Org.Apache.Lucene.Store.Directory @in, // The implication of this, is that the total IO rate could be higher than the target rate.
+        public AnonymousFilterDirectory(Org.Apache.Lucene.Store.Directory @in, // Return a wrapped Directory which has rate-limited output.
+        // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
+        // and throttling is required, each thread will be throttled independently.
+        // The implication of this, is that the total IO rate could be higher than the target rate.
         RateLimiter rateLimiter) : base(@in)
         {
             this.@in = @in;
@@ -357,6 +375,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
+            // Only look at threads that are alive & not in the
             // process of stopping (ie have an active merge):
             IList<MergeThread> activeMerges = new List();
             int threadIdx = 0;
@@ -547,6 +566,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 {
                     foreach (MergeThread t in mergeThreads)
                     {
+                        // In case a merge thread is calling us, don't try to sync on
                         // itself, since that will never finish!
                         if (t.IsAlive() && t != Thread.CurrentThread())
                         {
@@ -632,6 +652,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 Message("  index(source): " + mergeSource.ToString());
             }
 
+            // Iterate, pulling from the IndexWriter's queue of
             // pending merges, until it's empty:
             while (true)
             {
@@ -654,6 +675,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 bool success = false;
                 try
                 {
+                    // OK to spawn a new merge thread to handle this
                     // merge:
                     MergeThread newMergeThread = GetMergeThread(mergeSource, merge);
                     mergeThreads.Add(newMergeThread);
@@ -697,6 +719,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 if (mergeThreads.Contains(Thread.CurrentThread()))
                 {
+                    // Never stall a merge thread since this blocks the thread from
+                    // finishing and calling updateMergeThreads, and blocking it
                     // accomplishes nothing anyway (it's not really a segment producer):
                     return false;
                 }
@@ -768,6 +792,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
+            // the merge call as well as the merge thread handling in the finally
+            // block must be sync'd on CMS otherwise stalling decisions might cause
             // us to miss pending merges
             if (!(mergeThreads.Contains(Thread.CurrentThread())))
                 Debug.Fail("caller is not a merge thread");
@@ -787,6 +813,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 RemoveMergeThread();
                 UpdateMergeThreads();
+                // In case we had stalled indexing, we can now wake up
                 // and possibly unstall:
                 NotifyAll();
             }
@@ -845,7 +872,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 }
                 else if (this.pclass.suppressExceptions == false)
                 {
-                    this.pclass.// testing.
+                    this.pclass.// suppressExceptions is normally only set during
+                    // testing.
                     HandleMergeException(exc);
                 }
             }
@@ -929,11 +957,14 @@ public class ConcurrentMergeScheduler : MergeScheduler
             double mergeMB = BytesToMB(newMerge.estimatedMergeBytes);
             if (mergeMB < MIN_BIG_MERGE_MB)
             {
+                // Only watch non-trivial merges for throttling; this is safe because the MP must eventually
                 // have to do larger merges:
                 return;
             }
 
             long now = System.NanoTime();
+            // Simplistic closed-loop feedback control: if we find any other similarly
+            // sized merges running, then we are falling behind, so we bump up the
             // IO throttle, else we lower it:
             bool newBacklog = IsBacklog(now, newMerge);
             bool curBacklog = false;
@@ -1075,6 +1106,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         public virtual void Execute(Runnable command)
         {
             bool isThreadAvailable;
+            // we need to check if a thread is available before submitting the task to the executor
             // synchronize on CMS to get an accurate count of current threads
             lock (this)
             {
@@ -1105,6 +1137,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         if (suppressExceptions == false)
                         {
+                            // suppressExceptions is normally only set during
                             // testing.
                             HandleMergeException(exc);
                         }

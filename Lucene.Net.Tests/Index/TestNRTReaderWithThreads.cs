@@ -99,6 +99,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
                     }
                     else if (type == 1)
                     {
+                        // we may or may not delete because the term may not exist,
                         // however we're opening and closing the reader rapidly
                         IndexReader reader = DirectoryReader.Open(writer);
                         int id = r.NextInt(this.pclass.seq.IntValue());

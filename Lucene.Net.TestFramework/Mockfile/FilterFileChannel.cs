@@ -121,6 +121,7 @@ public abstract class FilterFileChannel : FileChannel
 
     protected virtual void ImplCloseChannel()
     {
+        // we can't call implCloseChannel, but calling this instead is "ok":
         // http://mail.openjdk.java.net/pipermail/nio-dev/2015-September/003322.html
         @delegate.Dispose();
     }

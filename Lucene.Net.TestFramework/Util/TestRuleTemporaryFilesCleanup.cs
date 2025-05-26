@@ -130,6 +130,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
             }
         }
 
+        // otherwise, wrap with mockfilesystems for additional checks. some
         // of these have side effects (e.g. concurrency) so it doesn't always happen.
         if (random.NextInt(10) > 0)
         {
@@ -197,6 +198,8 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
             cleanupQueue.Clear();
         }
 
+        // Only check and throw an IOException on un-removable files if the test
+        // was successful. Otherwise just report the path of temporary files
         // and leave them there.
         if (failureMarker.WasSuccessful())
         {

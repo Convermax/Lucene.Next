@@ -61,7 +61,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         for (int i = 0; i < data.Length; i++)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(NewField("id", String.ValueOf(i), customType));
+            doc.Add(NewField("id", String.ValueOf(i), customType)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewField("all", "all", customType));
             if (null != data[i])
@@ -168,7 +168,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         // hits one doc
         bq.Add(dummyTerm, BooleanClause.Occur.SHOULD);
-        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE), BooleanClause.Occur.SHOULD);
+        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE), BooleanClause.Occur.SHOULD); // hits no docs
         result = search.Search(bq.Build(), 1000).scoreDocs;
         int numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
@@ -181,7 +181,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         bq = new BooleanQuery.Builder();
         // hits one doc
         bq.Add(dummyTerm, BooleanClause.Occur.SHOULD);
-        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE), BooleanClause.Occur.SHOULD);
+        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE), BooleanClause.Occur.SHOULD); // hits no docs
         result = search.Search(bq.Build(), 1000).scoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
@@ -193,7 +193,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         bq = new BooleanQuery.Builder();
         // hits one doc
         bq.Add(dummyTerm, BooleanClause.Occur.SHOULD);
-        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_REWRITE), BooleanClause.Occur.SHOULD);
+        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_REWRITE), BooleanClause.Occur.SHOULD); // hits no docs
         result = search.Search(bq.Build(), 1000).scoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);

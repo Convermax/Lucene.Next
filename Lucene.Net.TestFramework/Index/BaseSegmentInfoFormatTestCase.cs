@@ -534,6 +534,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         AssertSame(expected.dir, actual.dir);
         AssertEquals(expected.name, actual.name);
         AssertEquals(expected.Files(), actual.Files());
+        // we don't assert this, because SI format has nothing to do with it... set by SIS
         // assertSame(expected.getCodec(), actual.getCodec());
         AssertEquals(expected.GetDiagnostics(), actual.GetDiagnostics());
         AssertEquals(expected.MaxDoc(), actual.MaxDoc());

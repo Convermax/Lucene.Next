@@ -205,6 +205,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                 return false;
             }
 
+            // Once we reach the interval size, we will keep accepting documents if
+            // - next doc value is not a multi-value
+            // - current accumulator only contains a single value and next value is the same value
             // - the accumulator is dense and the next doc keeps the density (no gaps)
             return valueCount > 1 || minValue != maxValue || minValue != nextValue || docCount != nextDoc - minDocID;
         }
@@ -326,6 +329,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             int levels = GetLevels(index, totalAccumulators);
             // write the number of levels
             data.WriteByte((byte)(levels));
+            // write intervals in reverse order. This is done so we don't
             // need to read all of them in case of slipping
             for (int level = levels - 1; level >= 0; level--)
             {
@@ -398,6 +402,8 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                 {
                     if (v < long.MinValue / 2 || v > long.MaxValue / 2)
                     {
+                        // in that case v - minValue might overflow and make the GCD computation return
+                        // wrong results. Since these extreme values are unlikely, we just discard
                         // GCD computation for them
                         gcd = 1;
                     }
@@ -446,6 +452,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             Debug.Fail("blockMinMax.spaceInBits<=minMax.spaceInBits");
         if (numDocsWithValue == 0)
         {
+            // meta[-2, 0]: No documents with values
             // docsWithFieldOffset
             meta.WriteLong(-2);
             // docsWithFieldLength
@@ -457,6 +464,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
         else if (numDocsWithValue == maxDoc)
         {
+            // meta[-1, 0]: All documents has values
             // docsWithFieldOffset
             meta.WriteLong(-1);
             // docsWithFieldLength
@@ -864,6 +872,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                 }
 
                 writer.Add(data.GetFilePointer() - start);
+                // Write the first term both to the index output, and to the buffer where we'll use it as a
                 // dictionary for compression
                 data.WriteVInt(term.length);
                 data.WriteBytes(term.bytes, term.offset, term.length);

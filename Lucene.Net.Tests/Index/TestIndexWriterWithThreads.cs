@@ -46,6 +46,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             this.syncStart = syncStart;
         }
 
+        [SuppressForbidden(reason: "Thread sleep")]
         public virtual void Run()
         {
             try
@@ -87,6 +88,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         ioe.PrintStackTrace(System.@out);
                     }
 
+                    // System.out.println(Thread.currentThread().getName() + ": hit exc");
                     // ioe.printStackTrace(System.out);
                     if (ioe.GetMessage().StartsWith("fake disk full at") || ioe.GetMessage().Equals("now failing on purpose"))
                     {
@@ -135,6 +137,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         }
     }
 
+    // LUCENE-1130: make sure immediate disk full on creating
+    // an IndexWriter (hit during DWPT#updateDocuments()), with
     // multiple threads, is OK:
     public virtual void TestImmediateDiskFullWithThreads()
     {
@@ -162,11 +166,13 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             syncStart.Await();
             for (int i = 0; i < NUM_THREADS; i++)
             {
+                // Without fix for LUCENE-1130: one of the
                 // threads will hang
                 threads[i].Join();
                 AssertTrue("hit unexpected Throwable", threads[i].error == null);
             }
 
+            // Make sure once disk space is avail again, we can
             // cleanly close:
             dir.SetMaxSizeInBytes(0);
             try
@@ -187,7 +193,11 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         }
     }
 
+    // LUCENE-1130: make sure we can close() even while
+    // threads are trying to add documents.  Strictly
+    // speaking, this isn't valid us of Lucene's APIs, but we
     // still want to be robust to this case:
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestCloseWithThreads()
     {
         int NUM_THREADS = 3;
@@ -245,6 +255,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             // Make sure threads that are adding docs are not hung:
             for (int i = 0; i < NUM_THREADS; i++)
             {
+                // Without fix for LUCENE-1130: one of the
                 // threads will hang
                 threads[i].Join();
                 // [DW] this is unreachable once join() returns a thread cannot be alive.
@@ -267,6 +278,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         }
     }
 
+    // Runs test, with multiple threads, using the specific
     // failure to trigger an IOException
     public virtual void _testMultipleThreadsFailure(MockDirectoryWrapper.Failure failure)
     {
@@ -343,6 +355,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         }
     }
 
+    // Runs test, with one thread, using the specific failure
     // to trigger an IOException
     public virtual void _testSingleThreadFailure(MockDirectoryWrapper.Failure failure)
     {
@@ -400,6 +413,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
         public override void Eval(MockDirectoryWrapper dir)
         {
+            // Since we throw exc during abort, eg when IW is
+            // attempting to delete files, we will leave
             // leftovers:
             dir.SetAssertNoUnrefencedFilesOnClose(false);
             if (doFail)
@@ -411,6 +426,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         doFail = false;
                     }
 
+                    // System.out.println(Thread.currentThread().getName() + ": now fail");
                     // new Throwable().printStackTrace(System.out);
                     throw new System.IO.IOException("now failing on purpose");
                 }
@@ -418,24 +434,28 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         }
     }
 
+    // LUCENE-1130: make sure initial IOException, and then 2nd
     // IOException during rollback(), is OK:
     public virtual void TestIOExceptionDuringAbort()
     {
         _testSingleThreadFailure(new FailOnlyOnAbortOrFlush(false));
     }
 
+    // LUCENE-1130: make sure initial IOException, and then 2nd
     // IOException during rollback(), is OK:
     public virtual void TestIOExceptionDuringAbortOnlyOnce()
     {
         _testSingleThreadFailure(new FailOnlyOnAbortOrFlush(true));
     }
 
+    // LUCENE-1130: make sure initial IOException, and then 2nd
     // IOException during rollback(), with multiple threads, is OK:
     public virtual void TestIOExceptionDuringAbortWithThreads()
     {
         _testMultipleThreadsFailure(new FailOnlyOnAbortOrFlush(false));
     }
 
+    // LUCENE-1130: make sure initial IOException, and then 2nd
     // IOException during rollback(), with multiple threads, is OK:
     public virtual void TestIOExceptionDuringAbortWithThreadsOnlyOnce()
     {
@@ -459,6 +479,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 {
                     if (onlyOnce)
                         doFail = false;
+                    // System.out.println(Thread.currentThread().getName() + ": NOW FAIL: onlyOnce=" +
+                    // onlyOnce);
                     // new Throwable().printStackTrace(System.out);
                     throw new System.IO.IOException("now failing on purpose");
                 }
@@ -490,6 +512,9 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         _testMultipleThreadsFailure(new FailOnlyInWriteSegment(true));
     }
 
+    //  LUCENE-3365: Test adding two documents with the same field from two different IndexWriters
+    //  that we attempt to open at the same time.  As long as the first IndexWriter completes
+    //  and closes before the second IndexWriter time's out trying to get the Lock,
     //  we should see both documents
     public virtual void TestOpenTwoIndexWritersOnDifferentThreads()
     {
@@ -558,6 +583,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         writerRef.Set(new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(analyzer)));
+        // Make initial commit so the test doesn't trip "corrupt first commit" when virus checker
         // refuses to delete partial segments_N file:
         writerRef.Get().Commit();
         LineFileDocs docs = new LineFileDocs(Random());

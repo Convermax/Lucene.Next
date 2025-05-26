@@ -32,6 +32,7 @@ public class TestFuzzyTermOnShortTerms : LuceneTestCase
     private static readonly string FIELD = "field";
     public virtual void Test()
     {
+        // proves rule that edit distance between the two terms
         // must be > smaller term for there to be a match
         Analyzer a = GetAnalyzer();
         // these work

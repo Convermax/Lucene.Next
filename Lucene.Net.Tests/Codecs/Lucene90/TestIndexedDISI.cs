@@ -42,8 +42,11 @@ public class TestIndexedDISI : LuceneTestCase
         int B = 65536;
         int maxDoc = B * 11;
         Org.Apache.Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
+        // block 0: EMPTY
         // block 1: SPARSE
         set.Set(B + 5);
+        // block 2: EMPTY
+        // block 3: EMPTY
         // block 4: SPARSE
         set.Set(B * 4 + 5);
         for (int i = 0; i < B; i++)
@@ -125,8 +128,8 @@ public class TestIndexedDISI : LuceneTestCase
             IndexedDISI disi = new IndexedDISI(@in, 0, @in.Length(), jumpTableentryCount, denseRankPower, cardinality);
             // Advance 1 docID beyond end
             AssertFalse("There should be no set bit beyond the valid docID range", disi.AdvanceExact(set.length()));
-            disi.Advance(doc);
-            AssertEquals("The index when advancing beyond the last defined docID should be correct", index, disi.Index() + 1);
+            disi.Advance(doc); // Should be the special docID signifyin NO_MORE_DOCS from the BitSetIterator
+            AssertEquals("The index when advancing beyond the last defined docID should be correct", index, disi.Index() + 1); // disi.index()+1 as the while-loop also counts the NO_MORE_DOCS
         }
     }
 
@@ -141,11 +144,12 @@ public class TestIndexedDISI : LuceneTestCase
         }
     }
 
+    // When doing merges in Lucene80NormsProducer, IndexedDISI are created from slices where the
     // offset is not 0
     public virtual void TestPositionNotZero()
     {
         int BLOCKS = 10;
-        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7));
+        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         Org.Apache.Lucene.Util.BitSet set = CreateSetWithRandomBlocks(BLOCKS);
         using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
         {
@@ -162,6 +166,7 @@ public class TestIndexedDISI : LuceneTestCase
                 blockData.Seek(Random().NextInt((int)(blockData.Length())));
                 RandomAccessInput jumpTable = IndexedDISI.CreateJumpTable(fullInput, 0, fullInput.Length(), jumpTableEntryCount);
                 IndexedDISI disi = new IndexedDISI(blockData, jumpTable, jumpTableEntryCount, denseRankPower, cardinality);
+                // This failed at some point during LUCENE-8585 development as it did not reset the slice
                 // position
                 disi.AdvanceExact(BLOCKS * 65536 - 1);
             }
@@ -227,7 +232,7 @@ public class TestIndexedDISI : LuceneTestCase
     private void DoTestAllSingleJump(Org.Apache.Lucene.Util.BitSet set, Org.Apache.Lucene.Store.Directory dir)
     {
         int cardinality = set.Cardinality();
-        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7));
+        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         long length;
         int jumpTableentryCount;
         using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
@@ -329,7 +334,7 @@ public class TestIndexedDISI : LuceneTestCase
         {
             FixedBitSet set = new FixedBitSet(200000);
             int start = 65536 + Random().NextInt(100);
-            byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7));
+            byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
             // we set MAX_ARRAY_LENGTH bits so the encoding will be sparse
             set[start] = start + IndexedDISI.MAX_ARRAY_LENGTH;
             long length;
@@ -453,11 +458,11 @@ public class TestIndexedDISI : LuceneTestCase
         {
             ExpectThrows(typeof(ArgumentException), (() =>
             {
-                CreateAndOpenDISI(denseRankPower, (byte)(8));
+                CreateAndOpenDISI(denseRankPower, (byte)(8)); // Illegal write, legal read (should not reach read)
             }));
             ExpectThrows(typeof(ArgumentException), (() =>
             {
-                CreateAndOpenDISI((byte)(8), denseRankPower);
+                CreateAndOpenDISI((byte)(8), denseRankPower); // Legal write, illegal read (should reach read)
             }));
         }
     }
@@ -479,14 +484,14 @@ public class TestIndexedDISI : LuceneTestCase
             using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
             {
                 new IndexedDISI(@in, 0, length, jumpTableEntryCount, denseRankPowerRead, set.Cardinality());
-            }
+            } // This tests the legality of the denseRankPower only, so we don't do anything with the disi
         }
     }
 
     public virtual void TestOneDocMissingFixed()
     {
         int maxDoc = 9699;
-        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7));
+        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         FixedBitSet set = new FixedBitSet(maxDoc);
         set[0] = maxDoc;
         set.Clear(1345);
@@ -545,7 +550,7 @@ public class TestIndexedDISI : LuceneTestCase
     private void DoTest(Org.Apache.Lucene.Util.BitSet set, Org.Apache.Lucene.Store.Directory dir)
     {
         int cardinality = set.Cardinality();
-        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7));
+        byte denseRankPower = Rarely() ? -1 : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         long length;
         int jumpTableentryCount;
         using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
@@ -627,6 +632,7 @@ public class TestIndexedDISI : LuceneTestCase
             else if (random.NextBoolean())
             {
                 AssertEquals(doc, disi.NextDoc());
+                // This is a bit strange when doc == NO_MORE_DOCS as the index overcounts in the disi2
                 // while-loop
                 AssertEquals(index, disi.Index());
                 target = doc;

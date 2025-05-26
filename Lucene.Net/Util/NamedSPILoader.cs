@@ -63,6 +63,8 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
         foreach (S service in ServiceLoader.Load(clazz, classloader))
         {
             string name = service.GetName();
+            // only add the first one for each name, later services will be ignored
+            // this allows to place services before others in classpath to make
             // them used instead of others
             if (!services.ContainsKey(name))
             {

@@ -37,6 +37,7 @@ public class NamedThreadFactory : ThreadFactory
         this.threadNamePrefix = String.Format(Locale.ROOT, NAME_PATTERN, CheckPrefix(threadNamePrefix), threadPoolNumber.GetAndIncrement());
     }
 
+    [SuppressForbidden(reason: "security manager")]
     private static ThreadGroup GetThreadGroup()
     {
         SecurityManager s = System.GetSecurityManager();

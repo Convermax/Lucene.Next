@@ -244,6 +244,8 @@ public sealed class DocValues
         return new SingletonSortedNumericDocValues(dv);
     }
 
+    // some helpers, for transition from fieldcache apis.
+    // as opposed to the LeafReader apis (which must be strict for consistency), these are lenient
     // helper method: to give a nice error when LeafReader.getXXXDocValues returns null.
     private static void CheckField(LeafReader @in, string field, params DocValuesType[] expected)
     {

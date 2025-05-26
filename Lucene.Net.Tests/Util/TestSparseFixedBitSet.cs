@@ -71,6 +71,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
 
     public virtual void TestApproximateCardinalityOnDenseSet()
     {
+        // this tests that things work as expected in approximateCardinality when
         // all longs are different than 0, in which case we divide by zero
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
         SparseFixedBitSet set = new SparseFixedBitSet(numDocs);
@@ -108,6 +109,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         copy.Or(DocIdSetIterator.All(size));
         AssertTrue(copy.RamBytesUsed() > original.RamBytesUsed());
         AssertTrue(copy.RamBytesUsed() > size / (sizeof(byte) * 8));
+        // Check that both "copy" strategies result in bit sets with
         // (roughly) same memory usage as original
         Org.Apache.Lucene.Util.BitSet setCopy = CopyOf(original, size);
         AssertEquals(setCopy.RamBytesUsed(), original.RamBytesUsed());

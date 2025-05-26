@@ -71,6 +71,8 @@ public sealed class LowercaseAsciiCompression
 
         if (!(numExceptions <= maxExceptions))
             Debug.Fail("numExceptions<=maxExceptions");
+        // 2. Now move all bytes to the [0,0x40) range (6 bits). This loop gets auto-vectorized on
+        // JDK13+.
         // ignores exceptions
         int compressedLen = len - (len >>> 2);
         if (!(compressedLen < len))
@@ -117,6 +119,8 @@ public sealed class LowercaseAsciiCompression
                 {
                     while (i - previousExceptionIndex > 0xFF)
                     {
+                        // We record deltas between exceptions as bytes, so we need to create
+                        // "artificial" exceptions if the delta between two of them is greater
                         // than the maximum unsigned byte value.
                         @out.WriteByte((byte)(0xFF));
                         previousExceptionIndex += 0xFF;

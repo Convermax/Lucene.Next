@@ -43,6 +43,7 @@ public class TestNearest : LuceneTestCase
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
         Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
         FieldDoc hit = (FieldDoc)(LatLonPoint.Nearest(s, "point", 40, 50, 1).scoreDocs[0]);
@@ -50,6 +51,7 @@ public class TestNearest : LuceneTestCase
         r.Dispose();
         w.DeleteDocuments(new Term("id", "0"));
         r = w.GetReader();
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         s = NewSearcher(r, false);
         hit = (FieldDoc)(LatLonPoint.Nearest(s, "point", 40, 50, 1).scoreDocs[0]);
@@ -72,6 +74,7 @@ public class TestNearest : LuceneTestCase
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
         Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
         FieldDoc hit = (FieldDoc)(LatLonPoint.Nearest(s, "point", 40, 50, 1).scoreDocs[0]);
@@ -80,6 +83,7 @@ public class TestNearest : LuceneTestCase
         w.DeleteDocuments(new Term("id", "0"));
         w.DeleteDocuments(new Term("id", "1"));
         r = w.GetReader();
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         s = NewSearcher(r, false);
         AssertEquals(0, LatLonPoint.Nearest(s, "point", 40, 50, 1).scoreDocs.Length);
@@ -101,6 +105,7 @@ public class TestNearest : LuceneTestCase
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         ScoreDoc[] hits = LatLonPoint.Nearest(NewSearcher(r, false), "point", 45, 50, 2).scoreDocs;
         AssertEquals("0", r.StoredFields().Document(hits[0].doc).GetField("id").StringValue());
@@ -115,6 +120,7 @@ public class TestNearest : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
         Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         AssertEquals(0, LatLonPoint.Nearest(NewSearcher(r, false), "point", 40, 50, 1).scoreDocs.Length);
         r.Dispose();
@@ -173,6 +179,7 @@ public class TestNearest : LuceneTestCase
             System.@out.Println("TEST: reader=" + r);
         }
 
+        // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
         int iters = AtLeast(100);

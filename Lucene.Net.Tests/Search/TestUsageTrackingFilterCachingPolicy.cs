@@ -101,7 +101,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
             searcher.Count(bq);
         }
 
-        AssertEquals(1, cache.GetCacheSize());
+        AssertEquals(1, cache.GetCacheSize()); // q1 and q2 still not cached since we do not pull scorers on them
         searcher.Count(q1);
         // q1 used on its own -> cached
         AssertEquals(2, cache.GetCacheSize());

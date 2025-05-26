@@ -150,11 +150,12 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     break;
                 }
 
+                // if (DEBUG) System.out.println("write field=" + fieldInfo.name + " term=" +
                 // ToStringUtils.bytesRefToString(term));
                 termsWriter.Write(term, termsEnum, norms);
             }
 
-            termsWriter.Finish();
+            termsWriter.Finish(); // if (DEBUG) System.out.println("\nBTTW.write done seg=" + segment + " field=" + field);
         }
     }
 
@@ -202,6 +203,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
     {
         if (!(l >= 0))
             Debug.Fail("l>=0");
+        // Keep zero bits on most significant byte to have more chance to get prefix bytes shared.
         // e.g. we expect 0x7FFF stored as [0x81, 0xFF, 0x7F] but not [0xFF, 0xFF, 0x40]
         int bytesNeeded = ((sizeof(long) * 8) - Long.NumberOfLeadingZeros(l) - 1) / 7 + 1;
         l <<= (sizeof(long) * 8) - bytesNeeded * 7;
@@ -264,6 +266,9 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     PendingBlock sub = blocks[i];
                     if (!(sub.floorLeadByte != -1))
                         Debug.Fail("sub.floorLeadByte!=-1");
+                    // if (DEBUG) {
+                    //  System.out.println("    write floorLeadByte=" +
+                    // Integer.toHexString(sub.floorLeadByte&0xff));
                     // }
                     scratchBytes.WriteByte((byte)(sub.floorLeadByte));
                     if (!(sub.fp > fp))
@@ -298,6 +303,9 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             }
 
             FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).SuffixRAMLimitMB(0).DataOutput(GetOnHeapReaderWriter(pageBits)).SetVersion(fstVersion).Build();
+            // if (DEBUG) {
+            //  System.out.println("  compile index for prefix=" + prefix);
+            // }
             // indexBuilder.DEBUG = false;
             byte[] bytes = scratchBytes.ToArrayCopy();
             if (!(bytes.Length > 0))
@@ -320,9 +328,16 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
 
             index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (!(subIndices == null))
-                Debug.Fail("subIndices==null");
+                Debug.Fail("subIndices==null"); /*
+      Writer w = new OutputStreamWriter(new FileOutputStream("out.dot"));
+      Util.toDot(index, w, false, false);
+      System.out.println("SAVED to out.dot");
+      w.close();
+      */
         }
 
+        // TODO: maybe we could add bulk-add method to
+        // Builder?  Takes FST and unions it w/ current
         // FST.
         private void Append(FSTCompiler<BytesRef> fstCompiler, FST<BytesRef> subIndex, IntsRefBuilder scratchIntsRef)
         {
@@ -330,6 +345,9 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             BytesRefFSTEnum.InputOutput<BytesRef> indexEnt;
             while ((indexEnt = subIndexEnum.Next()) != null)
             {
+                // if (DEBUG) {
+                //  System.out.println("      add sub=" + indexEnt.input + " " + indexEnt.input + " output="
+                // + indexEnt.output);
                 // }
                 fstCompiler.Add(Util.ToIntsRef(indexEnt.input, scratchIntsRef), indexEnt.output);
             }
@@ -386,9 +404,16 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         internal readonly FixedBitSet docsSeen;
         internal long sumTotalTermFreq;
         internal long sumDocFreq;
+        // Records index into pending where the current prefix at that
+        // length "started"; for example, if current term starts with 't',
+        // startsByPrefix[0] is the index into pending for the first
+        // term/sub-block starting with 't'.  We use this to figure out when
         // to write a new block:
         private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
         private int[] prefixStarts = new int[8];
+        // Pending stack of terms and blocks.  As terms arrive (in sorted order)
+        // we append to this stack, and once the top of the stack has enough
+        // terms starting with a common prefix, we write a new block with
         // those terms and replace those terms in the stack with a new block:
         private readonly IList<PendingEntry> pending = new List();
         // Reused in writeBlocks:
@@ -402,10 +427,18 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         {
             if (!(count > 0))
                 Debug.Fail("count>0");
+            // if (DEBUG2) {
+            //  BytesRef br = new BytesRef(lastTerm.bytes());
+            //  br.length = prefixLength;
+            //  System.out.println("writeBlocks: seg=" + segment + " prefix=" +
+            // ToStringUtils.bytesRefToString(br) + " count=" + count);
+            // }
             // Root block better write all remaining pending entries:
             if (!(prefixLength > 0 || count == pending.Count))
                 Debug.Fail("prefixLength>0||count==pending.Count");
             int lastSuffixLeadLabel = -1;
+            // True if we saw at least one term in this block (we record if a block
+            // only points to sub-blocks in the terms index so we can avoid seeking
             // to it when we are looking for a term):
             bool hasTerms = false;
             bool hasSubBlocks = false;
@@ -422,6 +455,8 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     PendingTerm term = (PendingTerm)(ent);
                     if (term.termBytes.Length == prefixLength)
                     {
+                        // Suffix is 0, i.e. prefix 'foo' and term is
+                        // 'foo' so the term has empty string suffix
                         // in this block
                         if (!(lastSuffixLeadLabel == -1))
                             Debug.Fail("i=" + i + " lastSuffixLeadLabel=" + lastSuffixLeadLabel);
@@ -445,6 +480,14 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     int itemsInBlock = i - nextBlockStart;
                     if (itemsInBlock >= this.pclass.minItemsInBlock && end - nextBlockStart > this.pclass.maxItemsInBlock)
                     {
+                        // The count is too large for one block, so we must break it into "floor" blocks, where
+                        // we record
+                        // the leading label of the suffix of the first term in each floor block, so at search
+                        // time we can
+                        // jump to the right floor block.  We just use a naive greedy segmenter here: make a new
+                        // floor
+                        // block as soon as we have at least minItemsInBlock.  This is not always best: it often
+                        // produces
                         // a too-small block as the final block:
                         bool isFloor = itemsInBlock < count;
                         newBlocks.Add(WriteBlock(prefixLength, isFloor, nextFloorLeadLabel, nextBlockStart, i, hasTerms, hasSubBlocks));
@@ -517,6 +560,11 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             BytesRef prefix = new BytesRef(prefixLength + (hasFloorLeadLabel ? 1 : 0));
             Array.Copy(lastTerm.Get().bytes, 0, prefix.bytes, 0, prefixLength);
             prefix.length = prefixLength;
+            // if (DEBUG2) System.out.println("    writeBlock field=" + fieldInfo.name + " prefix=" +
+            // ToStringUtils.bytesRefToString(prefix) + " fp=" + startFP + " isFloor=" + isFloor +
+            // " isLastInFloor=" + (end == pending.size()) + " floorLeadLabel=" + floorLeadLabel +
+            // " start=" + start + " end=" + end + " hasTerms=" + hasTerms + " hasSubBlocks=" +
+            // hasSubBlocks);
             // Write block header:
             int numEntries = end - start;
             int code = numEntries << 1;
@@ -527,6 +575,16 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             }
 
             this.pclass.termsOut.WriteVInt(code);
+            /*
+             if (DEBUG) {
+             System.out.println("  writeBlock " + (isFloor ? "(floor) " : "") + "seg=" + segment + " pending.size()=" +
+             pending.size() + " prefixLength=" + prefixLength + " indexPrefix=" + ToStringUtils.bytesRefToString(prefix) +
+             " entCount=" + (end-start+1) + " startFP=" + startFP + (isFloor ? (" floorLeadLabel=" + Integer.toHexString(floorLeadLabel)) : ""));
+             }
+             */
+            // 1st pass: pack term suffix bytes into byte[] blob
+            // TODO: cutover to bulk int codec... simple64?
+            // We optimize the leaf block case (block has only terms), writing a more
             // compact format in this case:
             bool isLeafBlock = hasSubBlocks == false;
             IList<FST<BytesRef>> subIndices;
@@ -546,6 +604,13 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                         Debug.Fail(term + " prefix=" + prefix);
                     BlockTermState state = term.state;
                     int suffix = term.termBytes.Length - prefixLength;
+                    // if (DEBUG2) {
+                    //  BytesRef suffixBytes = new BytesRef(suffix);
+                    //  System.arraycopy(term.termBytes, prefixLength, suffixBytes.bytes, 0, suffix);
+                    //  suffixBytes.length = suffix;
+                    //  System.out.println("    write term suffix=" +
+                    // ToStringUtils.bytesRefToString(suffixBytes));
+                    // }
                     // For leaf block we write suffix straight
                     suffixLengthsWriter.WriteVInt(suffix);
                     suffixWriter.Append(term.termBytes, prefixLength, suffix);
@@ -579,7 +644,14 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                         suffixWriter.Append(term.termBytes, prefixLength, suffix);
                         // Write term stats, to separate byte[] blob:
                         statsWriter.Add(state.docFreq, state.totalTermFreq);
-                        this.pclass.// Write term meta data
+                        this.pclass.// TODO: now that terms dict "sees" these longs,
+                        // we can explore better column-stride encodings
+                        // to encode all long[0]s for this block at
+                        // once, all long[1]s, etc., e.g. using
+                        // Simple64.  Alternatively, we could interleave
+                        // stats + meta ... no reason to have them
+                        // separate anymore:
+                        // Write term meta data
                         postingsWriter.EncodeTerm(metaWriter, fieldInfo, state, absolute);
                         absolute = false;
                     }
@@ -593,6 +665,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                             Debug.Fail("StringHelper.StartsWith(block.prefix,prefix)");
                         if (!(suffix > 0))
                             Debug.Fail("suffix>0");
+                        // For non-leaf block we borrow 1 bit to record
                         // if entry is term or sub-block:f
                         suffixLengthsWriter.WriteVInt((suffix << 1) | 1);
                         suffixWriter.Append(block.prefix.bytes, prefixLength, suffix);
@@ -610,11 +683,21 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     Debug.Fail("subIndices.Count!=0");
             }
 
+            // Write suffixes byte[] blob to terms dict output, either uncompressed, compressed with LZ4
             // or with LowercaseAsciiCompression.
             CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
+            // If there are 2 suffix bytes or less per term, then we don't bother compressing as suffix
+            // are unlikely what
+            // makes the terms dictionary large, and it also tends to be frequently the case for dense IDs
+            // like
+            // auto-increment IDs, so not compressing in that case helps not hurt ID lookups by too much.
+            // We also only start compressing when the prefix length is greater than 2 since blocks whose
+            // prefix length is
             // 1 or 2 always all get visited when running a fuzzy query whose max number of edits is 2.
             if (suffixWriter.Length() > 2 * numEntries && prefixLength > 2)
             {
+                // LZ4 inserts references whenever it sees duplicate strings of 4 chars or more, so only try
+                // it out if the
                 // average suffix length is greater than 6.
                 if (suffixWriter.Length() > 6 * numEntries)
                 {
@@ -751,13 +834,16 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 prefixLength = 0;
             }
 
+            // if (DEBUG) System.out.println("  shared=" + pos + "  lastTerm.length=" + lastTerm.length);
             // Close the "abandoned" suffix now:
             for (int i = lastTerm.Length() - 1; i >= prefixLength; i--)
             {
+                // How many items on top of the stack share the current suffix
                 // we are closing:
                 int prefixTopSize = pending.Count - prefixStarts[i];
                 if (prefixTopSize >= this.pclass.minItemsInBlock)
                 {
+                    // if (DEBUG) System.out.println("pushTerm i=" + i + " prefixTopSize=" + prefixTopSize +
                     // " minItemsInBlock=" + minItemsInBlock);
                     WriteBlocks(i + 1, prefixTopSize);
                     prefixStarts[i] -= prefixTopSize - 1;
@@ -783,8 +869,12 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         {
             if (numTerms > 0)
             {
+                // if (DEBUG) System.out.println("BTTW: finish prefixStarts=" +
+                // DummyArrays.toString(prefixStarts));
                 // Add empty term to force closing of all final blocks:
                 PushTerm(new BytesRef());
+                // TODO: if pending.size() is already 1 with a non-zero prefix length
+                // we can save writing a "degenerate" root block, but we have to
                 // fix all the places that assume the root block's prefix is the empty string:
                 PushTerm(new BytesRef());
                 WriteBlocks(0, pending.Count);
@@ -816,7 +906,16 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 WriteBytesRef(metaOut, new BytesRef(lastPendingTerm.termBytes));
                 metaOut.WriteVLong(this.pclass.indexOut.GetFilePointer());
                 // Write FST to index
-                root.index.Save(metaOut, this.pclass.indexOut);
+                root.index.Save(metaOut, this.pclass.indexOut); // System.out.println("  write FST " + indexStartFP + " field=" + fieldInfo.name);
+            /*
+        if (DEBUG) {
+          final String dotFileName = segment + "_" + fieldInfo.name + ".dot";
+          Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
+          Util.toDot(root.index, w, false, false);
+          System.out.println("SAVED to " + dotFileName);
+          w.close();
+        }
+        */
             }
             else
             {

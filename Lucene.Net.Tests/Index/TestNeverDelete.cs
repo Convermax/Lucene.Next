@@ -28,6 +28,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 public class TestNeverDelete : LuceneTestCase
 {
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestIndexing()
     {
         System.IO.DirectoryInfo tmpDir = CreateTempDir("TestNeverDelete");

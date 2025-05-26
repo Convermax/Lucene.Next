@@ -109,6 +109,7 @@ public class TestSegmentTermDocs : LuceneTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         PostingsEnum tdocs = TestUtil.Docs(Random(), reader, ta.Field(), new BytesRef(ta.Text()), null, PostingsEnum.FREQS);
+        // without optimization (assumption skipInterval == 16)
         // with next
         AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(0, tdocs.DocID());
@@ -132,6 +133,7 @@ public class TestSegmentTermDocs : LuceneTestCase
         AssertTrue(tdocs.Advance(9) != DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(9, tdocs.DocID());
         AssertFalse(tdocs.Advance(10) != DocIdSetIterator.NO_MORE_DOCS);
+        // exactly skipInterval documents and therefore with optimization
         // with next
         tdocs = TestUtil.Docs(Random(), reader, tb.Field(), new BytesRef(tb.Text()), null, PostingsEnum.FREQS);
         AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
@@ -160,6 +162,7 @@ public class TestSegmentTermDocs : LuceneTestCase
         AssertTrue(tdocs.Advance(25) != DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(25, tdocs.DocID());
         AssertFalse(tdocs.Advance(26) != DocIdSetIterator.NO_MORE_DOCS);
+        // much more than skipInterval documents and therefore with optimization
         // with next
         tdocs = TestUtil.Docs(Random(), reader, tc.Field(), new BytesRef(tc.Text()), null, PostingsEnum.FREQS);
         AssertTrue(tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);

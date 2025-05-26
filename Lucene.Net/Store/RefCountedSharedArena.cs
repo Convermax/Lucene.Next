@@ -27,11 +27,13 @@ internal sealed class RefCountedSharedArena : Arena
     private static readonly int CLOSED = 0;
     // minimum value, beyond which permits are exhausted
     private static readonly int REMAINING_UNIT = 1 << 16;
+    // acquire decrement; effectively decrements permits and increments ref count
     // 0xffff
     private static readonly int ACQUIRE_DECREMENT = REMAINING_UNIT - 1;
     private readonly string segmentName;
     private readonly Runnable onClose;
     private readonly Arena arena;
+    // high 16 bits contain the total remaining acquires; monotonically decreasing
     // low 16 bit contain the current ref count
     private readonly AtomicInt32 state;
     internal RefCountedSharedArena(string segmentName, Runnable onClose) : this(segmentName, onClose, DEFAULT_MAX_PERMITS)

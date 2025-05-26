@@ -55,6 +55,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
                 if (VERBOSE)
                 {
+                    // Do this ourselves instead of relying on LTC so
                     // we see incrementing messageID:
                     iwc.SetInfoStream(new PrintStreamInfoStream(System.@out));
                 }
@@ -110,6 +111,11 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 }
 
                 w = null;
+                // NOTE: This is O(N^2)!  Only enable for temporary debugging:
+                // dir.setRandomIOExceptionRateOnOpen(0.0);
+                // _TestUtil.checkIndex(dir);
+                // dir.setRandomIOExceptionRateOnOpen(rate);
+                // Verify numDocs only increases, to catch IndexWriter
                 // accidentally deleting the index:
                 dir.SetRandomIOExceptionRateOnOpen(0);
                 AssertTrue(DirectoryReader.IndexExists(dir));
@@ -147,6 +153,8 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
 
                 if (w != null)
                 {
+                    // NOTE: leave random IO exceptions enabled here,
+                    // to verify that rollback does not try to write
                     // anything:
                     w.Rollback();
                 }
@@ -161,6 +169,8 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
 
                 if (w != null)
                 {
+                    // NOTE: leave random IO exceptions enabled here,
+                    // to verify that rollback does not try to write
                     // anything:
                     w.Rollback();
                 }
@@ -175,6 +185,8 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
 
                 if (w != null)
                 {
+                    // NOTE: leave random IO exceptions enabled here,
+                    // to verify that rollback does not try to write
                     // anything:
                     w.Rollback();
                 }
@@ -182,6 +194,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
 
             if (any && r == null && Random().NextBoolean())
             {
+                // Make a copy of a non-empty index so we can use
                 // it to addIndexes later:
                 dir.SetRandomIOExceptionRateOnOpen(0);
                 r = DirectoryReader.Open(dir);
@@ -197,6 +210,9 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 }
 
                 dirCopy.Sync(files);
+                // Have IW kiss the dir so we remove any leftover
+                // files ... we can easily have leftover files at
+                // the time we take a copy because we are holding
                 // open a reader:
                 new Org.Apache.Lucene.Index.IndexWriter(dirCopy, NewIndexWriterConfig(new MockAnalyzer(Random()))).Dispose();
                 dirCopy.SetRandomIOExceptionRate(rate);

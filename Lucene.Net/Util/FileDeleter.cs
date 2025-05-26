@@ -199,6 +199,11 @@ public sealed class FileDeleter
         HashSet<string> toDelete = new HashSet();
         foreach (string fileName in files)
         {
+            // NOTE: it's very unusual yet possible for the
+            // refCount to be present and 0: it can happen if you
+            // open IW on a crashed index, and it removes a bunch
+            // of unref'd files, and then you add new docs / do
+            // merging, and it reuses that segment name.
             // TestCrash.testCrashAfterReopen can hit this:
             if (Exists(fileName) == false)
             {
@@ -240,6 +245,8 @@ public sealed class FileDeleter
             messenger.Accept(MsgType.FILE, "now delete " + toDelete.Count + " files: " + toDelete);
         }
 
+        // First pass: delete any segments_N files.  We do these first to be certain stale commit points
+        // are removed
         // before we remove any files they reference, in case we crash right now:
         foreach (string fileName in toDelete)
         {
@@ -251,6 +258,7 @@ public sealed class FileDeleter
             }
         }
 
+        // Only delete other files if we were able to remove the segments_N files; this way we never
         // leave a corrupt commit in the index even in the presense of virus checkers:
         foreach (string fileName in toDelete)
         {

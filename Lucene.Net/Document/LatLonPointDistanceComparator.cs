@@ -34,6 +34,8 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
     internal double bottom;
     internal double topValue;
     internal SortedNumericDocValues currentDocs;
+    // current bounding box(es) for the bottom distance on the PQ.
+    // these are pre-encoded with LatLonPoint's encoding and
     // used to exclude uncompetitive hits faster.
     internal int minLon = int.MinValue;
     internal int maxLon = int.MaxValue;
@@ -65,10 +67,13 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
     public virtual void SetBottom(int slot)
     {
         bottom = values[slot];
+        // make bounding box(es) to exclude non-competitive hits, but start
+        // sampling if we get called way too much: don't make gobs of bounding
         // boxes if comparator hits a worst case order (e.g. backwards distance order)
         if (setBottomCounter < 1024 || (setBottomCounter & 0x3F) == 0x3F)
         {
             Rectangle box = Rectangle.FromPointDistance(latitude, longitude, Haversin2(bottom));
+            // pre-encode our box to our integer encoding, so we don't have to decode
             // to double values for uncompetitive hits. This has some cost!
             minLat = EncodeLatitude(box.minLat);
             maxLat = EncodeLatitude(box.maxLat);
@@ -191,6 +196,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
         return Double.Compare(topValue, Haversin2(SortKey(doc)));
     }
 
+    // TODO: optimize for single-valued case?
     // TODO: do all kinds of other optimizations!
     internal virtual double SortKey(int doc)
     {
@@ -216,6 +222,8 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
         return minValue;
     }
 
+    // second half of the haversin calculation, used to convert results from haversin1 (used
+    // internally
     // for sorting) for display purposes.
     internal static double Haversin2(double partial)
     {

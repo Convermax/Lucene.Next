@@ -270,7 +270,11 @@ public class TestPackedInts : LuceneTestCase
                 else
                 {
                     PackedInts.Copy(packed1, offset, packed2, offset, len, random.NextInt(10 * len));
-                }
+                } /*
+        for(int i=0;i<valueCount;i++) {
+          assertEquals("value " + i, packed1.get(i), packed2.get(i));
+        }
+        */
             }
 
             for (int i = 0; i < valueCount; i++)
@@ -382,6 +386,7 @@ public class TestPackedInts : LuceneTestCase
      
      NOTE: this test allocates 256 MB
      */
+    [SkippableFact("See LUCENE-4488")]
     public virtual void TestIntOverflow()
     {
         int INDEX = (int)(Math.Pow(2, 30)) + 1;
@@ -986,7 +991,7 @@ public class TestPackedInts : LuceneTestCase
                     long minValue = TestUtil.NextLong(Random(), long.MinValue, long.MaxValue - PackedInts.MaxValue(bpv));
                     for (int i = 0; i < arr.Length; ++i)
                     {
-                        arr[i] = minValue + inc * i + Random().NextLong() & PackedInts.MaxValue(bpv);
+                        arr[i] = minValue + inc * i + Random().NextLong() & PackedInts.MaxValue(bpv); // _TestUtil.nextLong is too slow
                     }
                 }
 

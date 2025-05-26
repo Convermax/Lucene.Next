@@ -59,6 +59,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         SearcherFactory factory = new AnonymousSearcherFactory(es);
         if (Random().NextBoolean())
         {
+            // TODO: can we randomize the applyAllDeletes?  But
+            // somehow for final searcher we must apply
             // deletes...
             mgr = new SearcherManager(writer, factory);
             isNRT = true;
@@ -92,6 +94,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     protected override void DoSearching(ExecutorService es, int maxIterations)
     {
         ThreadWrapper reopenThread = new AnonymousThreadWrapper(this, maxIterations);
@@ -103,6 +106,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
+        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
             try
@@ -156,6 +160,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     {
         if (Random().NextInt(10) == 7)
         {
+            // NOTE: not best practice to call maybeRefresh
+            // synchronous to your search threads, but still we
+            // test as apps will presumably do this for
             // simplicity:
             if (mgr.MaybeRefresh())
             {
@@ -168,6 +175,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
             while (pastSearchers.Count != 0 && Random().NextDouble() < 0.25)
             {
+                // 1/4 of the time pull an old searcher, ie, simulate
+                // a user doing a follow-on action on a previous
+                // search (drilling down/up, clicking next/prev page,
                 // etc.)
                 long token = pastSearchers[Random().NextInt(pastSearchers.Count)];
                 s = lifetimeMGR.Acquire(token);
@@ -474,6 +484,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestMaybeRefreshBlockingLock()
     {
+        // make sure that maybeRefreshBlocking releases the lock, otherwise other
         // threads cannot obtain it.
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);

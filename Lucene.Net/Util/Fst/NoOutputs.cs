@@ -26,6 +26,7 @@ public sealed class NoOutputs : Outputs<object>
     internal static readonly object NO_OUTPUT = new Anonymousobject();
     private sealed class Anonymousobject : object
     {
+        // NodeHash calls hashCode for this output; we fix this
         // so we get deterministic hashing.
         public override int GetHashCode()
         {
@@ -90,6 +91,7 @@ public sealed class NoOutputs : Outputs<object>
 
     public override object Read(Org.Apache.Lucene.Store.DataInput @in)
     {
+        // assert false;
         // return null;
         return NO_OUTPUT;
     }

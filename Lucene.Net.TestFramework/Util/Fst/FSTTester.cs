@@ -94,6 +94,8 @@ public class FSTTester<T>
         }
         else
         {
+            // we want to mix in limited-alphabet symbols so
+            // we get more sharing of the nodes given how few
             // terms we are testing...
             term = SimpleRandomString(random);
         }
@@ -179,6 +181,9 @@ public class FSTTester<T>
         }
     }
 
+    // runs the term, returning the output, or null if term
+    // isn't accepted.  if prefixLength is non-null it must be
+    // length 1 int array; prefixLength[0] is set to the length
     // of the term prefix that matches
     private T Run(FST<T> fst, IntsRef term, int[] prefixLength)
     {
@@ -199,6 +204,8 @@ public class FSTTester<T>
                 label = term.ints[term.offset + i];
             }
 
+            // System.out.println("   loop i=" + i + " label=" + label + " output=" +
+            // fst.outputs.outputToString(output) + " curArc: target=" + arc.target + " isFinal?=" +
             // arc.isFinal());
             if (fst.FindTargetArc(label, arc, arc, fstReader) == null)
             {
@@ -392,6 +399,8 @@ public class FSTTester<T>
         }
 
         AssertNotNull(fst);
+        // visit valid pairs in order -- make sure all words
+        // are accepted, and FSTEnum's next() steps through
         // them correctly
         if (LuceneTestCase.VERBOSE)
         {
@@ -467,6 +476,7 @@ public class FSTTester<T>
                     if (pos < 0)
                     {
                         pos = -(pos + 1);
+                        // ok doesn't exist
                         // System.out.println("  seek " + inputToString(inputMode, term));
                         IntsRefFSTEnum.InputOutput<T> seekResult;
                         if (random.NextInt(3) == 0)
@@ -501,6 +511,7 @@ public class FSTTester<T>
 
                         if (pos != -1 && pos < pairs.Count)
                         {
+                            // System.out.println("    got " + inputToString(inputMode,seekResult.input) + "
                             // output=" + fst.outputs.outputToString(seekResult.output));
                             AssertNotNull("got null but expected term=" + InputToString(inputMode, pairs[pos].input), seekResult);
                             if (LuceneTestCase.VERBOSE)
@@ -513,6 +524,7 @@ public class FSTTester<T>
                         }
                         else
                         {
+                            // seeked before start or beyond end
                             // System.out.println("seek=" + seekTerm);
                             AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.input)), seekResult);
                             if (LuceneTestCase.VERBOSE)
@@ -687,7 +699,23 @@ public class FSTTester<T>
                 {
                     AssertFalse(isDone);
                     AssertEquals(pairs[upto].input, fstEnum.Current().input);
-                    AssertTrue(OutputsEqual(pairs[upto].output, fstEnum.Current().output));
+                    AssertTrue(OutputsEqual(pairs[upto].output, fstEnum.Current().output)); /*
+            if (upto < pairs.size()-1) {
+            int tryCount = 0;
+            while(tryCount < 10) {
+            final IntsRef t = toIntsRef(getRandomString(), inputMode);
+            if (pairs.get(upto).input.compareTo(t) < 0) {
+            final boolean expected = t.compareTo(pairs.get(upto+1).input) < 0;
+            if (LuceneTestCase.VERBOSE) {
+            System.out.println("TEST: call beforeNext(" + inputToString(inputMode, t) + "); current=" + inputToString(inputMode, pairs.get(upto).input) + " next=" + inputToString(inputMode, pairs.get(upto+1).input) + " expected=" + expected);
+            }
+            assertEquals(expected, fstEnum.beforeNext(t));
+            break;
+            }
+            tryCount++;
+            }
+            }
+          */
                 }
             }
         }

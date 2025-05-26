@@ -396,6 +396,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             FlushOffsets(fieldNums);
             // payload lengths for all terms, when enabled
             FlushPayloadLengths();
+            // compress terms and payloads and write them to the output
             // using ByteBuffersDataInput reduce memory copy
             ByteBuffersDataInput content = termSuffixes.ToDataInput();
             compressor.Compress(content, vectorsStream);
@@ -872,6 +873,8 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         curField.totalPositions += numProx;
     }
 
+    // bulk merge is scary: its caused corruption bugs in the past.
+    // we try to be extra safe with this impl, but add an escape hatch to
     // have a workaround for undiscovered bugs.
     internal static readonly string BULK_MERGE_ENABLED_SYSPROP = typeof(Lucene90CompressingTermVectorsWriter).GetName() + ".enableBulkMerge";
     internal static readonly bool BULK_MERGE_ENABLED;
@@ -930,6 +933,10 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             rawDocs.Seek(fromPointer);
             do
             {
+                // iterate over each chunk. we use the vectors index to find chunk boundaries,
+                // read the docstart + doccount from the chunk header (we write a new header, since doc
+                // numbers will change),
+                // and just copy the bytes directly.
                 // read header
                 int @base = rawDocs.ReadVInt();
                 if (@base != docID)
@@ -951,6 +958,8 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                     throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
                 }
 
+                // copy bytes until the next chunk boundary (or end of chunk data).
+                // using the stored fields index for this isn't the most efficient, but fast enough
                 // and is a source of redundancy for detecting bad things.
                 long end;
                 if (docID == sub.maxDoc)
@@ -1050,6 +1059,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     /// </summary>
     internal bool TooDirty(Lucene90CompressingTermVectorsReader candidate)
     {
+        // A segment is considered dirty only if it has enough dirty docs to make a full block
         // AND more than 1% blocks are dirty.
         return candidate.GetNumDirtyDocs() > maxDocsPerChunk && candidate.GetNumDirtyChunks() * 100 > candidate.GetNumChunks();
     }

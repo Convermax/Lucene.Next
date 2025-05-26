@@ -107,6 +107,9 @@ internal sealed class PendingSoftDeletes : PendingDeletes
 
     internal override bool WriteLiveDocs(Org.Apache.Lucene.Store.Directory dir)
     {
+        // we need to set this here to make sure our stats in SCI are up-to-date otherwise we might hit
+        // an assertion
+        // when the hard deletes are set since we need to account for docs that used to be only
         // soft-delete but now hard-deleted
         this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
         base.DropChanges();
@@ -121,6 +124,8 @@ internal sealed class PendingSoftDeletes : PendingDeletes
 
     internal override void DropChanges()
     {
+        // don't reset anything here - this is called after a merge (successful or not) to prevent
+        // rewriting the deleted docs to disk. we only pass it on and reset the number of pending
         // deletes
         hardDeletes.DropChanges();
     }
@@ -145,7 +150,9 @@ internal sealed class PendingSoftDeletes : PendingDeletes
                 if (bits.GetAndClear(docID))
                 {
                     // doc is live - clear it
-                    newDeletes++;
+                    newDeletes++; // now that we know we deleted it and we fully control the hard deletes we can do correct
+                // accounting
+                // below.
                 }
             }
             else
@@ -211,6 +218,10 @@ internal sealed class PendingSoftDeletes : PendingDeletes
         {
             FieldInfos fieldInfos = ReadFieldInfos();
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
+            // we try to only open a reader if it's really necessary i.e. indices that are mainly append
+            // only might have
+            // big segments that don't even have any docs in the soft deletes field. In such a case it's
+            // simply
             // enough to look at the FieldInfo for the field and check if the field has DocValues
             if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.NONE)
             {
@@ -219,6 +230,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
             }
             else
             {
+                // we are safe here since we don't have any doc values for the soft-delete field on disk
                 // no need to open a new reader
                 dvGeneration = fieldInfo == null ? -1 : fieldInfo.GetDocValuesGen();
             }
@@ -227,7 +239,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
 
     internal override bool IsFullyDeleted(IOSupplier<CodecReader> readerIOSupplier)
     {
-        EnsureInitialized(readerIOSupplier);
+        EnsureInitialized(readerIOSupplier); // initialize to ensure we have accurate counts - only needed in the
         // soft-delete case
         return base.IsFullyDeleted(readerIOSupplier);
     }

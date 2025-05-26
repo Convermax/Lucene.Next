@@ -55,6 +55,10 @@ public sealed class BKDRadixSelector
         this.maxPointsSortInHeap = maxPointsSortInHeap;
         this.tempDir = tempDir;
         this.tempFileNamePrefix = tempFileNamePrefix;
+        // Selection and sorting is done in a given dimension. In case the value of the dimension are
+        // equal
+        // between two points we tie break first using the data-only dimensions and if those are still
+        // equal
         // we tie-break on the docID. Here we account for all bytes used in the process.
         this.bytesSorted = config.BytesPerDim() + (config.NumDims() - config.NumIndexDims()) * config.BytesPerDim() + sizeof(int);
         int numberOfPointsOffline = MAX_SIZE_OFFLINE_BUFFER / config.BytesPerDoc();
@@ -138,6 +142,7 @@ public sealed class BKDRadixSelector
                 if (commonPrefixPosition == dimCommonPrefix)
                 {
                     histogram[GetBucket(offset, commonPrefixPosition, pointValue)]++;
+                    // we do not need to check for common prefix anymore,
                     // just finish the histogram and break
                     for (long j = i + 1; j < to; j++)
                     {
@@ -603,6 +608,7 @@ public sealed class BKDRadixSelector
 
     internal PointWriter GetPointWriter(long count, string desc)
     {
+        // As we recurse, we hold two on-heap point writers at any point. Therefore the
         // max size for these objects is half of the total points we can have on-heap.
         if (count <= maxPointsSortInHeap / 2)
         {

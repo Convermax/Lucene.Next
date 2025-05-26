@@ -174,6 +174,7 @@ public class PrefixCodedTerms : Accountable
             builder.SetLength(prefix + suffix);
         }
 
+        // Copied from parent-class because javadoc doesn't do it for some reason
         /// <summary>
         /// Returns current field. This method should not be called after iteration is done. Note that
         /// you may use == to detect a change in field.
@@ -183,6 +184,7 @@ public class PrefixCodedTerms : Accountable
             return field;
         }
 
+        // Copied from parent-class because javadoc doesn't do it for some reason
         /// <summary>
         /// Del gen of the current term.
         /// </summary>

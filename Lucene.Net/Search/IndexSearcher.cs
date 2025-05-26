@@ -31,6 +31,9 @@ public class IndexSearcher
     private static QueryCache DEFAULT_QUERY_CACHE;
     private static QueryCachingPolicy DEFAULT_CACHING_POLICY = new UsageTrackingQueryCachingPolicy();
     private QueryTimeout queryTimeout = null;
+    // partialResult may be set on one of the threads of the executor. It may be correct to not make
+    // this variable volatile since joining these threads should ensure a happens-before relationship
+    // that guarantees that writes become visible on the main thread, but making the variable volatile
     // shouldn't hurt either.
     private volatile bool partialResult = false;
     static IndexSearcher()
@@ -54,6 +57,7 @@ public class IndexSearcher
     private static readonly int MAX_SEGMENTS_PER_SLICE = 5;
     // package private for testing!
     internal readonly IndexReader reader;
+    // NOTE: these members might change in incompatible ways
     // in the next release
     protected readonly IndexReaderContext readerContext;
     protected readonly IList<LeafReaderContext> leafContexts;
@@ -314,6 +318,7 @@ public class IndexSearcher
                 {
                     if (!(group == null))
                         Debug.Fail("group==null");
+                    // if the segment does not fit in a single slice, we split it into maximum 5 partitions of
                     // equal size
                     int numSlices = Math.Min(5, Math.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
                     int numDocs = ctx.Reader().MaxDoc() / numSlices;
@@ -339,6 +344,10 @@ public class IndexSearcher
 
                     group.Add(LeafReaderContextPartition.CreateForEntireSegment(ctx));
                     currentSliceNumDocs += ctx.Reader().MaxDoc();
+                    // We only split a segment when it does not fit entirely in a slice. We don't partition
+                    // the
+                    // segment that makes the current slice (which holds multiple segments) go over
+                    // maxDocsPerSlice. This means that a slice either contains multiple entire segments, or a
                     // single partition of a segment.
                     if (group.Count >= maxSegmentsPerSlice || currentSliceNumDocs > maxDocsPerSlice)
                     {
@@ -476,7 +485,7 @@ public class IndexSearcher
             int countTerm2 = Count(queries[1]);
             if (countTerm1 == 0 || countTerm2 == 0)
             {
-                return Math.Max(countTerm1, countTerm2);
+                return Math.Max(countTerm1, countTerm2); // Only apply optimization if the intersection is significantly smaller than the union
             }
             else if ((double)(Math.Min(countTerm1, countTerm2)) / Math.Max(countTerm1, countTerm2) < 0.1)
             {
@@ -558,6 +567,7 @@ public class IndexSearcher
     /// @deprecatedThis method is being deprecated in favor of {@link IndexSearcher#search(Query,
     ///     CollectorManager)} due to its support for concurrency in IndexSearcher
     /// </remarks>
+    [Obsolete("Obsolete")]
     public virtual void Search(Query query, Collector collector)
     {
         query = Rewrite(query, collector.ScoreMode().NeedsScores());
@@ -637,6 +647,7 @@ public class IndexSearcher
     {
         if (after != null && !(after is FieldDoc))
         {
+            // TODO: if we fix type safety of TopFieldDocs we can
             // remove this
             throw new ArgumentException("after must be a FieldDoc; got " + after);
         }
@@ -690,6 +701,7 @@ public class IndexSearcher
         LeafSlice[] leafSlices = GetSlices();
         if (leafSlices.Length == 0)
         {
+            // there are no segments, nothing to offload to the executor, but we do need to call reduce to
             // create some kind of empty result
             if (!(leafContexts.IsEmpty()))
                 Debug.Fail("leafContexts.IsEmpty()");
@@ -772,6 +784,7 @@ public class IndexSearcher
         }
         catch (CollectionTerminatedException e)
         {
+            // there is no doc of interest in this reader context
             // continue with the following leaf
             return;
         }
@@ -799,6 +812,7 @@ public class IndexSearcher
             }
         }
 
+        // Note: this is called if collection ran successfully, including the above special cases of
         // CollectionTerminatedException and TimeExceededException, but no other exception.
         leafCollector.Finish();
     }
@@ -939,7 +953,11 @@ public class IndexSearcher
         return weight;
     }
 
-    /* sugar for #getReader().getTopReaderContext() */
+    /// <summary>
+    /// Returns this searcher's top-level {@link IndexReaderContext}.
+    /// </summary>
+    /// <remarks>@seeIndexReader#getContext()</remarks>
+     /* sugar for #getReader().getTopReaderContext() */
     public virtual IndexReaderContext GetTopReaderContext()
     {
         return readerContext;
@@ -993,6 +1011,7 @@ public class IndexSearcher
         public readonly int minDocId;
         public readonly int maxDocId;
         public readonly LeafReaderContext ctx;
+        // we keep track of maxDocs separately because we use NO_MORE_DOCS as upper bound when targeting
         // the entire segment. We use this only in tests.
         private readonly int maxDocs;
         private LeafReaderContextPartition(LeafReaderContext leafReaderContext, int minDocId, int maxDocId, int maxDocs)

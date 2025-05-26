@@ -128,6 +128,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
                     continue;
                 }
 
+                // Values are sorted, so the first ord that is >= minOrd is our best
                 // candidate
                 return ord <= maxOrd;
             }

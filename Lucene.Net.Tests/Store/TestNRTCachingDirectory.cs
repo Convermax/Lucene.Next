@@ -31,6 +31,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Store;
 public class TestNRTCachingDirectory : BaseDirectoryTestCase
 {
+    // TODO: RAMDir used here, because it's still too slow to use e.g. SimpleFS
+    // for the threads tests... maybe because of the synchronization in listAll?
     // would be good to investigate further...
     protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
@@ -77,8 +79,9 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
 
                 AssertEquals(1 + docCount, r.NumDocs());
                 IndexSearcher s = NewSearcher(r);
+                // Just make sure search can run; we can't assert
                 // totHits since it could be 0
-                s.Search(new TermQuery(new Term("body", "the")), 10);
+                s.Search(new TermQuery(new Term("body", "the")), 10); // System.out.println("tot hits " + hits.totalHits);
             }
         }
 
@@ -107,6 +110,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         docs.Dispose();
     }
 
+    // NOTE: not a test; just here to make sure the code frag
     // in the javadocs is correct!
     public virtual void VerifyCompiles()
     {

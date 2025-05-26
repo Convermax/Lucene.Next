@@ -58,6 +58,7 @@ public class FieldDoc : ScoreDoc
     // A convenience method for debugging.
     public override string ToString()
     {
+        // super.toString returns the doc and score information, so just add the
         // fields information
         StringBuilder sb = new StringBuilder(base.ToString());
         sb.Append(" fields=");

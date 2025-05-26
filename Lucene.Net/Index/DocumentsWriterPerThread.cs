@@ -209,10 +209,17 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
                     }
                     else if (segmentInfo.GetIndexSort() != null && iterator.HasNext() && indexMajorVersionCreated >= Version.LUCENE_10_0_0.major)
                     {
+                        // sort is configured but parent field is missing, yet we have a doc-block
+                        // yet we must not fail if this index was created in an earlier version where this
                         // behavior was permitted.
                         throw new ArgumentException("a parent field must be set in order to use document blocks with index sorting; see IndexWriterConfig#setParentField");
                     }
 
+                    // Even on exception, the document is still added (but marked
+                    // deleted), so we don't need to un-reserve at that point.
+                    // Aborting exceptions will actually "lose" more than one
+                    // document, so the counter will be "wrong" in that case, but
+                    // it's very hard to fix (we can't easily distinguish aborting
                     // vs non-aborting exceptions):
                     ReserveOneDoc();
                     try
@@ -238,6 +245,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             {
                 if (!allDocsIndexed && !aborted)
                 {
+                    // the iterator threw an exception that is not aborting
                     // go and mark all docs from this block as deleted
                     DeleteLastDocs(numDocsInRAM - docsInRamBefore);
                 }
@@ -294,6 +302,16 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
 
     private long FinishDocuments(DocumentsWriterDeleteQueue.Node<object> deleteNode, int docIdUpTo)
     {
+        /*
+         * here we actually finish the document in two steps 1. push the delete into
+         * the queue and update our slice. 2. increment the DWPT private document
+         * id.
+         *
+         * the updated slice we get from 1. holds all the deletes that have occurred
+         * since we updated the slice the last time.
+         */
+        // Apply delTerm only after all indexing has
+        // succeeded, but apply it only to docs prior to when
         // this batch started:
         long seqNo;
         if (deleteNode != null)
@@ -321,6 +339,12 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         return seqNo;
     }
 
+    // This method marks the last N docs as deleted. This is used
+    // in the case of a non-aborting exception. There are several cases
+    // where we fail a document ie. due to an exception during analysis
+    // that causes the doc to be rejected but won't cause the DWPT to be
+    // stale nor the entire IW to abort and shutdown. In such a case
+    // we only mark these docs as deleted and turn it into a livedocs
     // during flush
     private void DeleteLastDocs(int docCount)
     {
@@ -330,7 +354,15 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         for (int docId = from; docId < to; docId++)
         {
             deleteDocIDs[numDeletedDocIds++] = docId;
-        }
+        } // NOTE: we do not trigger flush here.  This is
+    // potentially a RAM leak, if you have an app that tries
+    // to add docs but every single doc always hits a
+    // non-aborting exception.  Allowing a flush here gets
+    // very messy because we are only invoked when handling
+    // exceptions so to do this properly, while handling an
+    // exception we'd have to go off and flush new deletes
+    // which is risky (likely would hit some other
+    // confounding exception).
     }
 
     /// <summary>
@@ -379,6 +411,8 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
         double startMBUsed = lastCommittedBytesUsed / 1024 / 1024;
+        // Apply delete-by-docID now (delete-byDocID only
+        // happens when an exception is hit processing that
         // doc, eg if analyzer has some problem w/ the text):
         if (numDeletedDocIds > 0)
         {
@@ -434,6 +468,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
                     Debug.Fail("flushState.segmentInfo.MaxDoc()>=flushState.softDelCountOnFlush+flushState.delCountOnFlush");
             }
 
+            // We clear this here because we already resolved them (private to this segment) when writing
             // postings:
             pendingUpdates.ClearDeleteTerms();
             segmentInfo.SetFiles(new HashSet(directory.GetCreatedFiles()));
@@ -550,8 +585,15 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
                 newSegment.info.SetUseCompoundFile(true);
             }
 
+            // Have codec write SegmentInfo.  Must do this after
+            // creating CFS so that 1) .si isn't slurped into CFS,
+            // and 2) .si reflects useCompoundFile=true change
             // above:
             codec.SegmentInfoFormat().Write(directory, newSegment.info, context);
+            // TODO: ideally we would freeze newSegment here!!
+            // because any changes after writing the .si will be
+            // lost...
+            // Must write deleted docs after the CFS so we don't
             // slurp the del file into CFS:
             if (flushedSegment.liveDocs != null)
             {
@@ -725,12 +767,12 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         return hasFlushed.Get() == true;
     }
 
-    public override void EnsureValid()
+    public override void Dispose()
     {
         throw new NotImplementedException();
     }
 
-    public override void Dispose()
+    public override void EnsureValid()
     {
         throw new NotImplementedException();
     }

@@ -63,6 +63,7 @@ internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         frozen = true;
         // this operation is costly, so we want to compute it once and cache
         this.byteBuffers = dataOutput.ToWriteableBufferList();
+        // ensure the ByteBuffer internal array is accessible. The call to toWriteableBufferList() above
         // would ensure that it is accessible.
         if (!(byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())))
             Debug.Fail("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");

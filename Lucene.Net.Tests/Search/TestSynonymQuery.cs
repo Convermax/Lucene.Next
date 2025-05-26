@@ -326,7 +326,7 @@ public class TestSynonymQuery : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100);
+        int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -358,8 +358,8 @@ public class TestSynonymQuery : LuceneTestCase
             float boost1 = Random().NextBoolean() ? Math.Max(Random().NextFloat(), Float.MIN_NORMAL) : 1F;
             float boost2 = Random().NextBoolean() ? Math.Max(Random().NextFloat(), Float.MIN_NORMAL) : 1F;
             Query query = new SynonymQuery.Builder("foo").AddTerm(new Term("foo", Convert.ToString(term1)), boost1).AddTerm(new Term("foo", Convert.ToString(term2)), boost2).Build();
-            TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
-            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1);
+            TopScoreDocCollectorManager completeManager = new TopScoreDocCollectorManager(10, int.MaxValue); // COMPLETE
+            TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 1); // TOP_SCORES
             TopDocs complete = searcher.Search(query, completeManager);
             TopDocs topScores = searcher.Search(query, topScoresManager);
             CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);

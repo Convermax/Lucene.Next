@@ -48,6 +48,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
                 c = float.MinValue;
                 break;
             case 2:
+                // maximum value
                 // we just limit the test to "reasonable" c values but don't enforce this anywhere.
                 c = int.MaxValue;
                 break;
@@ -98,6 +99,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
                 mu = float.MinValue;
                 break;
             case 2:
+                // maximum value
                 // we just limit the test to "reasonable" mu values but don't enforce this anywhere.
                 mu = int.MaxValue;
                 break;

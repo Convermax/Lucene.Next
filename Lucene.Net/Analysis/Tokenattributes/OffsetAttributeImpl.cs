@@ -55,6 +55,7 @@ public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
 
     public override void Clear()
     {
+        // TODO: we could use -1 as default here?  Then we can
         // assert in setOffset...
         startOffset = 0;
         endOffset = 0;

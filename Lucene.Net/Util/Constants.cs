@@ -129,12 +129,14 @@ public sealed class Constants
             string value = GetSysProp("lucene.useVectorFMA", "auto");
             if ("auto".Equals(value))
             {
+                // newer Neoverse cores have their act together
                 // the problem is just apple silicon (this is a practical heuristic)
                 if (OS_ARCH.Equals("aarch64") && MAC_OS_X == false)
                 {
                     return true;
                 }
 
+                // zen cores or newer, its a wash, turn it on as it doesn't hurt
                 // starts to yield gains for vectors only at zen4+
                 if (HAS_SSE4A && MAX_VECTOR_SIZE >= 32)
                 {
@@ -164,12 +166,14 @@ public sealed class Constants
             string value = GetSysProp("lucene.useScalarFMA", "auto");
             if ("auto".Equals(value))
             {
+                // newer Neoverse cores have their act together
                 // the problem is just apple silicon (this is a practical heuristic)
                 if (OS_ARCH.Equals("aarch64") && MAC_OS_X == false)
                 {
                     return true;
                 }
 
+                // latency becomes 4 for the Zen3 (0x19h), but still a wash
                 // until the Zen4 anyway, and big drop on previous zens:
                 if (HAS_SSE4A && MAX_VECTOR_SIZE >= 64)
                 {
@@ -231,6 +235,7 @@ public sealed class Constants
     }
 
     // Extracted to a method to be able to apply the SuppressForbidden annotation
+    [SuppressForbidden(reason: "security manager")]
     private static T DoPrivileged<T>(PrivilegedAction<T> action)
     {
         return AccessController.DoPrivileged(action);

@@ -82,6 +82,7 @@ internal class DirectPackedReader : PackedInts.ReaderImpl
                     rawValue = @in.ReadLong();
                     break;
                 case 9:
+                    // We must be very careful not to shift out relevant bits. So we account for right shift
                     // we would normally do on return here, and reset it.
                     rawValue = (@in.ReadLong() << (8 - shiftRightBits)) | ((@in.ReadByte() & 0xFF) >>> shiftRightBits);
                     shiftRightBits = 0;

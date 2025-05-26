@@ -47,10 +47,15 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     // for testing
     internal bool alwaysCorrupt;
     internal readonly AtomicInt32 inputCloneCount = new AtomicInt32();
+    // use this for tracking files for crash.
     // additionally: provides debugging information in case you leave one open
     private Dictionary<IDisposable, Exception> openFileHandles = Collections.SynchronizedMap(new IdentityHashMap<IDisposable, Exception>());
+    // NOTE: we cannot initialize the Map here due to the
+    // order in which our constructor actually does this
+    // member initialization vs when it calls super.  It seems
     // like super is called, then our members are initialized:
     private Dictionary<string, int> openFiles;
+    // Only tracked if noDeleteOpenFile is true: if an attempt
     // is made to delete an open file, we enroll it here.
     private HashSet<string> openFilesDeleted;
     private void Init()
@@ -72,6 +77,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
     public MockDirectoryWrapper(Random random, Org.Apache.Lucene.Store.Directory @delegate) : base(@delegate)
     {
+        // must make a private random since our methods are
+        // called from different threads; else test failures may
         // not be reproducible from the original seed
         this.randomState = new Random(random.NextInt());
         this.throttledOutput = new ThrottledIndexOutput(ThrottledIndexOutput.MBitsToBytes(40 + randomState.NextInt(10)), 1 + randomState.NextInt(5), null);
@@ -163,6 +170,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 throw new System.IO.IOException("cannot sync after crash");
             }
 
+            // always pass thru fsync, directories rely on this.
             // 90% of time, we use DisableFsyncFS which omits the real calls.
             foreach (string name in names)
             {
@@ -242,6 +250,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             long size = 0;
             foreach (string file in @in.ListAll())
             {
+                // hack 2: see TODO in ExtrasFS (ideally it would always return 0 byte
                 // size for extras it creates, even though the size of non-regular files is not defined)
                 if (!file.StartsWith("extra"))
                 {
@@ -329,8 +338,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
+            // TODO: we should also mess with any recent file renames, file deletions, if
+            // syncMetaData was not called!!
+            // Must make a copy because we change the incoming unsyncedFiles
             // when we create temp files, delete, etc., below:
             IList<string> filesToCorrupt = new List(files);
+            // sort the files otherwise we have reproducibility issues
             // across JVMs if the incoming collection is a hashSet etc.
             CollectionUtil.TimSort(filesToCorrupt);
             foreach (string name in filesToCorrupt)
@@ -386,6 +399,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     case 2:
                     {
                         action = "partially truncated";
+                        // Partially Truncate the file:
+                        // First, make temp file and copy only half this
                         // file over:
                         string tempFileName = null;
                         try
@@ -527,6 +542,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             openFiles = new Dictionary();
             openFilesForWrite = new HashSet();
             openFilesDeleted = new HashSet();
+            // first force-close all files, so we can corrupt on windows etc.
             // clone the file map, as these guys want to remove themselves on close.
             Dictionary<IDisposable, Exception> m = new IdentityHashMap(openFileHandles);
             foreach (IDisposable f in m.KeySet())
@@ -697,6 +713,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
+    // sets the cause of the incoming ioe to be the stack
     // trace when the offending file name was opened
     private T FillOpenTrace<T>(T t, string name, bool input)
         where T : Exception
@@ -952,6 +969,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             bool success = false;
             try
             {
+                // files that we tried to delete, but couldn't because readers were open.
+                // all that matters is that we tried! (they will eventually go away)
                 //   still open when we tried to delete
                 MaybeYield();
                 if (openFiles == null)
@@ -970,6 +989,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         cause = stacktraces.Next();
                     }
 
+                    // RuntimeException instead of IOException because
                     // super() does not throw IOException currently:
                     throw new Exception("MockDirectoryWrapper: cannot close: there are still " + openFiles.Count + " open files: " + openFiles, cause);
                 }
@@ -1004,6 +1024,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             System.@out.Println("\nNOTE: MockDirectoryWrapper: now run CheckIndex");
                         }
 
+                        // Methods in MockDirectoryWrapper hold locks on this, which will cause deadlock when
+                        // TestUtil#checkIndex checks segment concurrently using another thread, but making
+                        // call back to synchronized methods such as MockDirectoryWrapper#fileLength.
                         // Hence passing concurrent = false to this method to turn off concurrent checks.
                         TestUtil.CheckIndex(this, GetLevelForCheckOnClose(), true, false, null);
                     }
@@ -1021,6 +1044,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         string[] startFiles = allFiles.ToArray(new string[0]);
                         Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
                         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
+                        // We must do this before opening writer otherwise writer will be angry if there are
                         // pending deletions:
                         TestUtil.DisableVirusChecker(@in);
                         new Org.Apache.Lucene.Index.IndexWriter(@in, iwc).Rollback();
@@ -1246,7 +1270,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         lock (this)
         {
             MaybeYield();
-            return base.ObtainLock(name);
+            return base.ObtainLock(name); // TODO: consider mocking locks, but not all the time, can hide bugs
         }
     }
 

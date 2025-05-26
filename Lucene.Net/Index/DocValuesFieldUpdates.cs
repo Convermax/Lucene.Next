@@ -52,7 +52,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             throw new NotSupportedException();
         }
 
-        public abstract override int NextDoc();
+        public abstract override int NextDoc(); // no IOException
         /// <summary>
         /// Returns a long value for the current document if this iterator is a long iterator.
         /// </summary>
@@ -315,7 +315,10 @@ internal abstract class DocValuesFieldUpdates : Accountable
     /// a long value iterator or binary value
     /// </summary>
     internal abstract void Add(int docId, IEnumerator iterator);
-    // TODO: also use this for merging, instead of having to write through to disk first
+    /// <summary>
+    /// Returns an {@link Iterator} over the updated documents and their values.
+    /// </summary>
+     // TODO: also use this for merging, instead of having to write through to disk first
     internal abstract IEnumerator GetEnumerator();
     /// <summary>
     /// Freezes internal data structures and sorts updates by docID for efficient iteration.
@@ -338,6 +341,10 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
             if (size > 0)
             {
+                // We need a stable sort but InPlaceMergeSorter performs lots of swaps
+                // which hurts performance due to all the packed ints we are using.
+                // Another option would be TimSorter, but it needs additional API (copy to
+                // temp storage, compare with item in temp storage, etc.) so we instead
                 // use quicksort and record ords of each update to guarantee stability.
                 PackedInts.Mutable ords = PackedInts.GetMutable(size, PackedInts.BitsRequired(size - 1), PackedInts.DEFAULT);
                 for (int i = 0; i < size; ++i)
@@ -362,6 +369,9 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
         protected override int Compare(int i, int j)
         {
+            // increasing docID order:
+            // NOTE: we can have ties here, when the same docID was updated in the same segment, in
+            // which case we rely on sort being
             // stable and preserving original order so the last update to that docID wins
             int cmp = Long.Compare(this.pclass.docs[i] >>> 1, this.pclass.docs[j] >>> 1);
             if (cmp == 0)
@@ -392,9 +402,17 @@ internal abstract class DocValuesFieldUpdates : Accountable
         }
 
         private readonly DocValuesFieldUpdates pclass;
-        private readonly // use quicksort and record ords of each update to guarantee stability.
+        private readonly // We need a stable sort but InPlaceMergeSorter performs lots of swaps
+        // which hurts performance due to all the packed ints we are using.
+        // Another option would be TimSorter, but it needs additional API (copy to
+        // temp storage, compare with item in temp storage, etc.) so we instead
+        // use quicksort and record ords of each update to guarantee stability.
         PackedInts.Mutable ords;
-        public AnonymousIntroSorter(DocValuesFieldUpdates pclass, // use quicksort and record ords of each update to guarantee stability.
+        public AnonymousIntroSorter(DocValuesFieldUpdates pclass, // We need a stable sort but InPlaceMergeSorter performs lots of swaps
+        // which hurts performance due to all the packed ints we are using.
+        // Another option would be TimSorter, but it needs additional API (copy to
+        // temp storage, compare with item in temp storage, etc.) so we instead
+        // use quicksort and record ords of each update to guarantee stability.
         PackedInts.Mutable ords)
         {
             this.pclass = pclass;

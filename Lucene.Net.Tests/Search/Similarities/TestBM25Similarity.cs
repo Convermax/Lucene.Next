@@ -81,6 +81,8 @@ public class TestBM25Similarity : BaseSimilarityTestCase
                 k1 = float.MinValue;
                 break;
             case 2:
+                // maximum value
+                // upper bounds on individual term's score is 43.262806 * (k1 + 1) * boost
                 // we just limit the test to "reasonable" k1 values but don't enforce this anywhere.
                 k1 = int.MaxValue;
                 break;

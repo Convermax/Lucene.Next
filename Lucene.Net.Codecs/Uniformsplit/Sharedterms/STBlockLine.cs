@@ -125,6 +125,9 @@ public class STBlockLine : BlockLine
                 int readFieldId = termStatesInput.ReadVInt();
                 if (!isFieldInList && readFieldId > fieldId)
                 {
+                    // As the list of fieldIds is sorted we can return early if we find fieldId greater than
+                    // the seeked one.
+                    // But if we found the seeked one, we have to read all the list to get to the term state
                     // part afterward (there is no jump offset).
                     return null;
                 }

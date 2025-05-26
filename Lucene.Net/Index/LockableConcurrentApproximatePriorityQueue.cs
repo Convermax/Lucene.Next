@@ -48,7 +48,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
             if (entry != null)
             {
                 return entry;
-            }
+            } // If an entry has been added to the queue in the meantime, try again.
         }
         while (addAndUnlockCount != addAndUnlockCounter.Get());
         return null;

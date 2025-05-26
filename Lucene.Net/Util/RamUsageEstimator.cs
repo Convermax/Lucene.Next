@@ -105,6 +105,7 @@ public sealed class RamUsageEstimator
         if (Constants.JRE_IS_64BIT)
         {
             JVM_IS_HOTSPOT_64BIT = HotspotVMOptions.IS_HOTSPOT_VM;
+            // Try to get compressed oops and object alignment (the default seems to be 8 on Hotspot);
             // (this only works on 64 bit, on 32 bits the alignment and reference size is fixed):
             COMPRESSED_REFS_ENABLED = HotspotVMOptions["UseCompressedOops"].Map(bool.ValueOf()).OrElse(false);
             NUM_BYTES_OBJECT_ALIGNMENT = HotspotVMOptions["ObjectAlignmentInBytes"].Map(@int.ValueOf()).OrElse(8);
@@ -138,7 +139,7 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Approximate memory usage that we assign to a LinkedHashMap entry.
     /// </summary>
-    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2 * NUM_BYTES_OBJECT_REF;
+    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2 * NUM_BYTES_OBJECT_REF; // previous & next references
     /// <summary>
     /// Aligns an object size to be the next multiple of {@link #NUM_BYTES_OBJECT_ALIGNMENT}.
     /// </summary>
@@ -569,6 +570,7 @@ public sealed class RamUsageEstimator
             return 0;
         }
 
+        // may not be true in Java 9+ and CompactStrings - but we have no way to determine this
         // char[] + hashCode
         long size = STRING_SIZE + (long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * s.Length();
         return AlignObjectSize(size);
@@ -638,7 +640,10 @@ public sealed class RamUsageEstimator
         return SizeOf(arr);
     }
 
-    // Use this method instead of #shallowSizeOf(Object) to avoid costly reflection
+    /// <summary>
+    /// Returns the shallow size in bytes of the Object[] object.
+    /// </summary>
+     // Use this method instead of #shallowSizeOf(Object) to avoid costly reflection
     public static long ShallowSizeOf(object[] arr)
     {
         return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(NUM_BYTES_OBJECT_REF) * arr.Length);
@@ -707,6 +712,7 @@ public sealed class RamUsageEstimator
     }
 
     // Extracted to a method to give the SuppressForbidden annotation the smallest possible scope
+    [SuppressForbidden(reason: "security manager")]
     private static T DoPrivileged<T>(PrivilegedAction<T> action)
     {
         return AccessController.DoPrivileged(action);

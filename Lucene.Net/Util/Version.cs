@@ -37,6 +37,9 @@ public sealed class Version
     /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
     /// </summary>
     public static readonly Org.Apache.Lucene.Util.Version LUCENE_11_0_0 = new Org.Apache.Lucene.Util.Version(11, 0, 0);
+    // To add a new version:
+    //  * Only add above this comment
+    //  * If the new version is the newest, change LATEST below and deprecate the previous LATEST
     /// <summary>
     /// <b>WARNING</b>: if you use this setting, and then upgrade to a newer release of Lucene, sizable
     /// changes may happen. If backwards compatibility is important then you should instead explicitly
@@ -221,6 +224,8 @@ public sealed class Version
     /// Prerelease version, currently 0 (alpha), 1 (beta), or 2 (final)
     /// </summary>
     public readonly int prerelease;
+    // stores the version pieces, with most significant pieces in high bits
+    // ie:  | 1 byte | 1 byte | 1 byte |   2 bits   |
     //         major   minor    bugfix   prerelease
     private readonly int encodedValue;
     private Version(int major, int minor, int bugfix) : this(major, minor, bugfix, 0)
@@ -233,6 +238,7 @@ public sealed class Version
         this.minor = minor;
         this.bugfix = bugfix;
         this.prerelease = prerelease;
+        // NOTE: do not enforce major version so we remain future proof, except to
         // make sure it fits in the 8 bits we encode it into:
         if (major > 255 || major < 0)
         {

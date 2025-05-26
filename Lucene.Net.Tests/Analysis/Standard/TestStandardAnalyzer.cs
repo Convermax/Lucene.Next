@@ -28,9 +28,11 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Analysis.Standard;
 public class TestStandardAnalyzer : BaseTokenStreamTestCase
 {
+    // LUCENE-5897: slow tokenization of strings of the form
     // (\p{WB:ExtendNumLet}[\p{WB:Format}\p{WB:Extend}]*)+
     public virtual void TestLargePartiallyMatchingToken()
     {
+        // TODO: get these lists of chars matching a property from ICU4J
         // http://www.unicode.org/Public/6.3.0/ucd/auxiliary/WordBreakProperty.txt
         char[] WordBreak_ExtendNumLet_chars = "_‿⁀⁔︳︴﹍﹎﹏＿".ToCharArray();
         // http://www.unicode.org/Public/6.3.0/ucd/auxiliary/WordBreakProperty.txt
@@ -541,14 +543,17 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestMid()
     {
+        // ':' is in \p{WB:MidLetter}, which should trigger a split unless there is a Letter char on
         // both sides
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "A:B", new string[] { "A:B" });
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "A::B", new string[] { "A", "B" });
+        // '.' is in \p{WB:MidNumLet}, which should trigger a split unless there is a Letter or Numeric
         // char on both sides
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "1.2", new string[] { "1.2" });
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "A.B", new string[] { "A.B" });
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "1..2", new string[] { "1", "2" });
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "A..B", new string[] { "A", "B" });
+        // ',' is in \p{WB:MidNum}, which should trigger a split unless there is a Numeric char on both
         // sides
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "1,2", new string[] { "1,2" });
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "1,,2", new string[] { "1", "2" });
@@ -717,6 +722,8 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
 
         ts.End();
         ts.Dispose();
+        // Tokens from a spoon-feed reader should be the same as from a normal reader
+        // The 9th char is a high surrogate, so the 9-max-chars spoon-feed reader will split the
         // surrogate pair at a read boundary
         System.IO.TextReader reader = new SpoonFeedMaxCharsReaderWrapper(9, new System.IO.StringReader(text));
         ts = a.TokenStream("dummy", reader);

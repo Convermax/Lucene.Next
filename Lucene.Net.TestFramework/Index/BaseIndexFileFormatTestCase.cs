@@ -47,11 +47,13 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // don't follow references to the top-level reader
         EXCLUDED_CLASSES.Add(typeof(IndexReader));
         EXCLUDED_CLASSES.Add(typeof(IndexReaderContext));
+        // usually small but can bump memory usage for
         // memory-efficient things like stored fields
         EXCLUDED_CLASSES.Add(typeof(FieldInfos));
         EXCLUDED_CLASSES.Add(typeof(Org.Apache.Lucene.Index.SegmentInfo));
         EXCLUDED_CLASSES.Add(typeof(SegmentCommitInfo));
         EXCLUDED_CLASSES.Add(typeof(FieldInfo));
+        // constant overhead is typically due to strings
         // TODO: can we remove this and still pass the test consistently
         EXCLUDED_CLASSES.Add(typeof(string));
     }
@@ -74,6 +76,9 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 }
             }
 
+            // we have no way to estimate the size of these things in codecs although
+            // something like a Collections.newSetFromMap(new HashMap<>()) uses quite
+            // some memory... So for now the test ignores the overhead of such
             // collections but can we do better?
             long v;
             if (o is Collection)
@@ -95,6 +100,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 v = base.AccumulateObject(o, shallowSize, fieldValues, references);
                 foreach (object r in references)
                 {
+                    // AssertingCodec adds Thread references to make sure objects are consumed in the right
                     // thread
                     if (r is ThreadWrapper == false)
                     {
@@ -199,6 +205,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     {
         AssumeTrue("merge is not stable", MergeIsStable());
         Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        // do not use newMergePolicy that might return a MockMergePolicy that ignores the no-CFS ratio
         // do not use RIW which will change things up!
         MergePolicy mp = NewTieredMergePolicy();
         mp.SetNoCFSRatio(0);
@@ -252,6 +259,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         iw.AddDocument(oneDoc);
         LeafReader oneDocReader = GetOnlyLeafReader(DirectoryReader.Open(iw));
         iw.Dispose();
+        // now feed to codec apis manually
+        // we use FSDir, things like ramdir are not guaranteed to cause fails if you write to them after
         // close(), etc
         Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
         Codec codec = GetCodec();
@@ -546,6 +555,11 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Tests exception handling on write and openInput/createOutput
+    /// </summary>
+     // TODO: this is really not ideal. each BaseXXXTestCase should have unit tests doing this.
+    // but we use this shotgun approach to prevent bugs in the meantime: it just ensures the
     // codec does not corrupt the index or leak file handles.
     public virtual void TestRandomExceptions()
     {
@@ -585,7 +599,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 catch (ObjectDisposedException ace)
                 {
                     // OK: writer was closed by abort; we just reopen now:
-                    dir.SetRandomIOExceptionRateOnOpen(0);
+                    dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration
                     AssertTrue(INDEX_WRITER_ACCESS.IsDeleterClosed(iw));
                     AssertTrue(allowAlreadyClosed);
                     allowAlreadyClosed = false;
@@ -612,7 +626,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                             try
                             {
                                 ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
-                                dir.SetRandomIOExceptionRateOnOpen(0);
+                                dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration
                                 TestUtil.CheckReader(ir);
                             }
                             finally
@@ -622,7 +636,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                         }
                         else
                         {
-                            dir.SetRandomIOExceptionRateOnOpen(0);
+                            dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration:
                             // or we make slowExists angry and trip a scarier assert!
                             iw.Commit();
                         }
@@ -635,7 +649,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     catch (ObjectDisposedException ace)
                     {
                         // OK: writer was closed by abort; we just reopen now:
-                        dir.SetRandomIOExceptionRateOnOpen(0);
+                        dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration
                         AssertTrue(INDEX_WRITER_ACCESS.IsDeleterClosed(iw));
                         AssertTrue(allowAlreadyClosed);
                         allowAlreadyClosed = false;
@@ -655,7 +669,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
             try
             {
-                dir.SetRandomIOExceptionRateOnOpen(0);
+                dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration:
                 // or we make slowExists angry and trip a scarier assert!
                 iw.Dispose();
             }

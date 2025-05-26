@@ -94,6 +94,7 @@ public class TokenStreamToDot
             {
                 int startOffset = offsetAtt.StartOffset();
                 int endOffset = offsetAtt.EndOffset();
+                // System.out.println("start=" + startOffset + " end=" + endOffset + " len=" +
                 // inputText.length());
                 if (inputText != null)
                 {
@@ -116,6 +117,7 @@ public class TokenStreamToDot
         @in.End();
         if (lastEndPos != -1)
         {
+            // TODO: should we output any final text (from end
             // offsets) on this arc...?
             WriteNode(-2, null);
             WriteArc(lastEndPos, -2, null, null);
@@ -165,6 +167,7 @@ public class TokenStreamToDot
         @out.Println("  graph [ fontsize=30 labelloc=\"t\" label=\"\" splines=true overlap=false rankdir = \"LR\" ];");
         @out.Println("  // A2 paper size");
         @out.Println("  size = \"34.4,16.5\";");
+        // out.println("  // try to fill paper");
         // out.println("  ratio = fill;");
         @out.Println("  edge [ fontname=\"" + FONT_NAME + "\" fontcolor=\"red\" color=\"#606060\" ]");
         @out.Println("  node [ style=\"filled\" fillcolor=\"#e8e8f0\" shape=\"Mrecord\" fontname=\"" + FONT_NAME + "\" ]");

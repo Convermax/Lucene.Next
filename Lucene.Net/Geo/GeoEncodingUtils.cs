@@ -222,6 +222,7 @@ public sealed class GeoEncodingUtils
             long maxLon2 = (long)(maxLon) - int.MinValue;
             if (shapeMaxLon < shapeMinLon)
             {
+                // crosses dateline
                 // wrap
                 maxLon2 += 1 << 32;
             }
@@ -257,6 +258,9 @@ public sealed class GeoEncodingUtils
     {
         if (!(a <= b))
             Debug.Fail("a<=b");
+        // We enforce a shift of at least 1 so that when we work with unsigned ints
+        // by doing (lat - MIN_VALUE), the result of the shift (lat - MIN_VALUE) >>> shift
+        // can be used for comparisons without particular care: the sign bit has
         // been cleared so comparisons work the same for signed and unsigned ints
         for (int shift = 1;; ++shift)
         {

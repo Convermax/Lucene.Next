@@ -53,6 +53,9 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
         DummyArrays.Sort(points, new AnonymousIComparer());
         AssertNotSame(points, reader.points);
         AssertEquals(points.Length, reader.points.length);
+        // Check doc IDs are in ascending order.
+        // If doc IDs are already increasing, StableMSBRadixSorter should keep doc ID's ordering.
+        // If doc IDs are not ordered, StableMSBRadixSorter should compare doc ID to guarantee the
         // ordering.
         Point prevPoint = null;
         for (int i = 0; i < points.Length; i++)

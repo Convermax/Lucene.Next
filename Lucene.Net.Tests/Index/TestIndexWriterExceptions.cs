@@ -204,6 +204,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 }
 
                 this.pclass.doFail.Set(null);
+                // After a possible exception (above) I should be able
+                // to add a new document without hitting an
                 // exception:
                 try
                 {
@@ -253,7 +255,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetEnableChecks(false);
+        analyzer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
         Org.Apache.Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.1).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1());
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
@@ -301,7 +303,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetEnableChecks(false);
+        analyzer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
         Org.Apache.Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.2).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1());
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
@@ -422,7 +424,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
             TokenStream stream = tokenizer;
             if (doCrash.Get())
             {
@@ -521,6 +523,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         Term t = new Term("content", "aa");
         AssertEquals(3, reader.DocFreq(t));
+        // Make sure the doc that hit the exception was marked
         // as deleted:
         PostingsEnum tdocs = TestUtil.Docs(Random(), reader, t.Field(), new BytesRef(t.Text()), null, 0);
         Bits liveDocs = MultiBits.GetLiveDocs(reader);
@@ -564,7 +567,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional
             // cases.
             return new TokenStreamComponents(tokenizer, new AnonymousTokenFilter(tokenizer));
         }
@@ -635,6 +638,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
+            // don't allow a sudden merge to clean up the deleted
             // doc below:
             LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
             lmp.SetMergeFactor(Math.Max(lmp.GetMergeFactor(), 5));
@@ -730,7 +734,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
             return new TokenStreamComponents(tokenizer, new CrashingFilter(fieldName, tokenizer));
         }
     }
@@ -768,7 +772,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
             return new TokenStreamComponents(tokenizer, new CrashingFilter(fieldName, tokenizer));
         }
     }
@@ -856,13 +860,18 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
             return new TokenStreamComponents(tokenizer, new CrashingFilter(fieldName, tokenizer));
         }
     }
 
     private sealed class AnonymousFilterMergePolicy1 : FilterMergePolicy
     {
+        // don't use a merge policy here they depend on the DWPThreadPool and its
+        // max thread states etc.
+        // we also need to keep fully deleted segments since otherwise we clean up
+        // fully deleted ones and if we
+        // flush the one that has only the failed document the docFreq checks will
         // be off below.
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
@@ -943,6 +952,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
     }
 
+    // TODO: these are also in TestIndexWriter... add a simple doc-writing method
     // like this to LuceneTestCase?
     private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer)
     {
@@ -1265,6 +1275,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         dir.Dispose();
     }
 
+    // Simulate a corrupt index by removing last byte of
+    // latest segments file and make sure we get an
     // IOException trying to open the index:
     public virtual void TestSimulatedCorruptIndex1()
     {
@@ -1303,6 +1315,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         dir.Dispose();
     }
 
+    // Simulate a corrupt index by removing one of the
+    // files and make sure we get an IOException trying to
     // open the index:
     public virtual void TestSimulatedCorruptIndex2()
     {
@@ -1477,7 +1491,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
                 tokenizer.SetReader(new System.IO.StringReader("crash me on the 4th token"));
-                tokenizer.SetEnableChecks(false);
+                tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
                 Org.Apache.Lucene.Document.Field f = new Org.Apache.Lucene.Document.Field("crash", new CrashingFilter("crash", tokenizer), TextField.TYPE_NOT_STORED);
                 doc.Add(f);
             }
@@ -1553,7 +1567,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
                 tokenizer.SetReader(new System.IO.StringReader("crash me on the 4th token"));
-                tokenizer.SetEnableChecks(false);
+                tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
                 Org.Apache.Lucene.Document.Field f = new Org.Apache.Lucene.Document.Field("crash", new CrashingFilter("crash", tokenizer), TextField.TYPE_NOT_STORED);
                 doc.Add(f);
             }
@@ -1829,6 +1843,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         d.Dispose();
     }
 
+    // See LUCENE-4870 TooManyOpenFiles errors are thrown as
     // FNFExceptions which can trigger data loss.
     public virtual void TestTooManyFileException()
     {
@@ -2171,6 +2186,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         AssertTrue(didFail.Get());
         if (ms is ConcurrentMergeScheduler)
         {
+            // Sneaky: CMS's merge thread will be concurrently rolling back IW due
+            // to the tragedy, with this main thread, so we have to wait here
             // to ensure the rollback has finished, else MDW still sees open files:
             ((ConcurrentMergeScheduler)(ms)).Sync();
         }
@@ -2376,7 +2393,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            tokenizer.SetEnableChecks(false);
+            tokenizer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
             TokenStream stream = new CrashingFilter(fieldName, tokenizer);
             return new TokenStreamComponents(tokenizer, stream);
         }

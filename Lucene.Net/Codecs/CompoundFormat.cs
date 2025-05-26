@@ -24,11 +24,16 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs;
 public abstract class CompoundFormat
 {
-    // Explicitly declared so that we have non-empty javadoc
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+     // Explicitly declared so that we have non-empty javadoc
     protected CompoundFormat()
     {
     }
 
+    // TODO: this is very minimal. If we need more methods,
+    // we can add 'producer' classes.
     /// <summary>
     /// Returns a Directory view (read-only) for the compound files in this segment
     /// </summary>

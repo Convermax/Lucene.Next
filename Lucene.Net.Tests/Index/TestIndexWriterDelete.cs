@@ -459,6 +459,8 @@ public class TestIndexWriterDelete : LuceneTestCase
         dir.Dispose();
     }
 
+    // Verify that we can call deleteAll repeatedly without leaking field numbers such that we trigger
+    // OOME
     // on creation of FieldInfos. See https://issues.apache.org/jira/browse/LUCENE-9617
     public virtual void TestDeleteAllRepeated()
     {
@@ -541,12 +543,14 @@ public class TestIndexWriterDelete : LuceneTestCase
         return hitCount;
     }
 
+    // TODO: can we fix MockDirectoryWrapper disk full checking to be more efficient (not recompute on
     // every write)?
     public virtual void TestDeletesOnDiskFull()
     {
         DoTestOperationsOnDiskFull(false);
     }
 
+    // TODO: can we fix MockDirectoryWrapper disk full checking to be more efficient (not recompute on
     // every write)?
     public virtual void TestUpdatesOnDiskFull()
     {
@@ -591,6 +595,9 @@ public class TestIndexWriterDelete : LuceneTestCase
             dir.SetAllowRandomFileNotFoundException(false);
             Org.Apache.Lucene.Index.IndexWriter modifier = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetMaxBufferedDocs(1000).SetMergeScheduler(new ConcurrentMergeScheduler()));
             ((ConcurrentMergeScheduler)(modifier.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+            // For each disk size, first try to commit against
+            // dir that will hit random IOExceptions & disk
+            // full; after, give it infinite disk space & turn
             // off random IOExceptions & retry w/ same reader:
             bool success = false;
             for (int x = 0; x < 2; x++)
@@ -663,7 +670,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                             else
                             {
                                 // deletes
-                                modifier.DeleteDocuments(new Term("id", Convert.ToString(docId)));
+                                modifier.DeleteDocuments(new Term("id", Convert.ToString(docId))); // modifier.setNorm(docId, "contents", (float)2.0);
                             }
 
                             docId += 12;
@@ -710,6 +717,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 dir.SetMaxSizeInBytes(0);
                 if (!success)
                 {
+                    // Must force the close else the writer can have
                     // open files which cause exc in MockRAMDir.close
                     if (VERBOSE)
                     {
@@ -727,6 +735,9 @@ public class TestIndexWriterDelete : LuceneTestCase
 
                 dir.SetRandomIOExceptionRate(randomIOExceptionRate);
                 dir.SetMaxSizeInBytes(maxSizeInBytes);
+                // Finally, verify index is not corrupt, and, if
+                // we succeeded, we see all docs changed, and if
+                // we failed, we see either all docs or no docs
                 // changed (transactional semantics):
                 IndexReader newReader = null;
                 try
@@ -760,12 +771,18 @@ public class TestIndexWriterDelete : LuceneTestCase
                     }
                     else if (x == 1 && result2 != START_COUNT && result2 != END_COUNT)
                     {
+                        // It's possible that the first exception was
+                        // "recoverable" wrt pending deletes, in which
+                        // case the pending deletes are retained and
+                        // then re-flushing (with plenty of disk
+                        // space) will succeed in flushing the
                         // deletes:
                         Fail(testName + ": method did not throw exception but hits.length for search on term 'aaa' is " + result2 + " instead of expected " + START_COUNT + " or " + END_COUNT);
                     }
                 }
                 else
                 {
+                    // On hitting exception we still may have added
                     // all docs:
                     if (result2 != START_COUNT && result2 != END_COUNT)
                     {
@@ -1098,6 +1115,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     // TODO: this test can hit pathological cases (IW settings?) where it runs for far too long
     public virtual void TestIndexingThenDeleting()
     {
+        // TODO: move this test to its own class and just @SuppressCodecs?
         // TODO: is it enough to just use newFSDirectory?
         string fieldFormat = TestUtil.GetPostingsFormat("field");
         AssumeFalse("This test cannot run with SimpleText codec", fieldFormat.Equals("SimpleText"));
@@ -1155,10 +1173,14 @@ public class TestIndexWriterDelete : LuceneTestCase
         }
     }
 
+    // LUCENE-3340: make sure deletes that we don't apply
+    // during flush (ie are just pushed into the stream) are
     // in fact later flushed due to their RAM usage:
     public virtual void TestFlushPushedDeletesByRAM()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        // Cannot use RandomIndexWriter because we don't want to
+        // ever call commit() for this test:
         // note: tiny RAM buffer used, as with a 1MB buffer the test is too slow (flush @ 128,999)
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5F).SetMaxBufferedDocs(1000).SetMergePolicy(NoMergePolicy.INSTANCE).SetReaderPooling(false));
         int count = 0;
@@ -1174,11 +1196,13 @@ public class TestIndexWriterDelete : LuceneTestCase
             }
             else
             {
+                // These get buffered, taking up RAM, but delete
                 // nothing when applied:
                 delTerm = new Term("id", "x" + count);
             }
 
             w.UpdateDocument(delTerm, doc);
+            // Eventually segment 0 should get a del docs:
             // TODO: fix this test
             if (SlowFileExists(dir, "_0_1.del") || SlowFileExists(dir, "_0_1.liv"))
             {
@@ -1191,6 +1215,8 @@ public class TestIndexWriterDelete : LuceneTestCase
             }
 
             count++;
+            // Today we applyDeletes @ count=21553; even if we make
+            // sizable improvements to RAM efficiency of buffered
             // del term we're unlikely to go over 100K:
             if (count > 100000)
             {
@@ -1202,10 +1228,12 @@ public class TestIndexWriterDelete : LuceneTestCase
         dir.Dispose();
     }
 
+    // Make sure buffered (pushed) deletes don't use up so
     // much RAM that it forces long tail of tiny segments:
     public virtual void TestApplyDeletesOnFlush()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        // Cannot use RandomIndexWriter because we don't want to
         // ever call commit() for this test:
         AtomicInt32 docsInSegment = new AtomicInt32();
         AtomicBoolean closing = new AtomicBoolean();
@@ -1261,10 +1289,12 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         private readonly Org.Apache.Lucene.Store.Directory dir;
         private readonly Org.Apache.Lucene.Index.IndexWriterConfig conf;
-        private readonly // ever call commit() for this test:
+        private readonly // Cannot use RandomIndexWriter because we don't want to
+        // ever call commit() for this test:
         AtomicInt32 docsInSegment;
         private readonly AtomicBoolean sawAfterFlush;
-        public AnonymousOrgApacheLuceneIndexIndexWriter(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf, // ever call commit() for this test:
+        public AnonymousOrgApacheLuceneIndexIndexWriter(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf, // Cannot use RandomIndexWriter because we don't want to
+        // ever call commit() for this test:
         AtomicInt32 docsInSegment, AtomicBoolean sawAfterFlush) : base(dir, conf)
         {
             this.dir = dir;
@@ -1464,6 +1494,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         }
 
         w.Commit();
+        // Deleting 18 out of the 20 docs in the first segment make it the same "level" as the other 9
         // which should cause a merge to kick off:
         for (int i = 0; i < 18; i++)
         {

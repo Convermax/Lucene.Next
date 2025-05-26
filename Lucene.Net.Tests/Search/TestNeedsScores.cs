@@ -45,6 +45,7 @@ public class TestNeedsScores : LuceneTestCase
 
         reader = iw.GetReader();
         searcher = NewSearcher(reader);
+        // Needed so that the cache doesn't consume weights with ScoreMode.COMPLETE_NO_SCORES for the
         // purpose of populating the cache.
         searcher.SetQueryCache(null);
         iw.Dispose();
@@ -76,11 +77,13 @@ public class TestNeedsScores : LuceneTestCase
     public virtual void TestConstantScoreQuery()
     {
         Query term = new TermQuery(new Term("field", "this"));
+        // Counting queries and top-score queries that compute the hit count should use
         // COMPLETE_NO_SCORES
         Query constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.COMPLETE_NO_SCORES));
         AssertEquals(5, searcher.Count(constantScore));
         TopDocs hits = searcher.Search(constantScore, new TopScoreDocCollectorManager(5, null, int.MaxValue, true));
         AssertEquals(5, hits.totalHits.Value());
+        // Queries that support dynamic pruning like top-score or top-doc queries that do not compute
         // the hit count should use TOP_DOCS
         constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.TOP_DOCS));
         AssertEquals(5, searcher.Search(constantScore, 5).totalHits.Value());

@@ -87,9 +87,11 @@ public class TestDirectoryReader : LuceneTestCase
         te3.SeekCeil(new BytesRef("wow"));
         td = TestUtil.Docs(Random(), te3, td, 0);
         int ret = 0;
+        // This should blow up if we forget to check that the TermEnum is from the same
         // reader as the TermDocs.
         while (td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
             ret += td.DocID();
+        // really a dummy assert to ensure that we got some docs and to ensure that
         // nothing is eliminated by hotspot
         AssertTrue(ret > 0);
         readers1[0].Dispose();
@@ -248,6 +250,7 @@ public class TestDirectoryReader : LuceneTestCase
         AssertTrue(allFieldNames.Contains("tvposition"));
         AssertTrue(allFieldNames.Contains("tvoffset"));
         AssertTrue(allFieldNames.Contains("tvpositionoffset"));
+        // verify that only indexed fields were returned
         // 6 original + the 5 termvector fields
         AssertEquals(11, indexedFieldNames.Count);
         AssertTrue(indexedFieldNames.Contains("keyword"));
@@ -261,10 +264,12 @@ public class TestDirectoryReader : LuceneTestCase
         AssertTrue(indexedFieldNames.Contains("tvposition"));
         AssertTrue(indexedFieldNames.Contains("tvoffset"));
         AssertTrue(indexedFieldNames.Contains("tvpositionoffset"));
+        // verify that only unindexed fields were returned
         // the following fields
         AssertEquals(2, notIndexedFieldNames.Count);
         AssertTrue(notIndexedFieldNames.Contains("unindexed"));
         AssertTrue(notIndexedFieldNames.Contains("unindexed2"));
+        // verify index term vector fields
         // 4 field has term vector only
         AssertEquals(tvFieldNames.ToString(), 4, tvFieldNames.Count);
         AssertTrue(tvFieldNames.Contains("termvector"));
@@ -277,6 +282,7 @@ public class TestDirectoryReader : LuceneTestCase
         Org.Apache.Lucene.Store.Directory d = NewDirectory();
         // set up writer
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        // want to get some more segments here
         // new termvector fields
         int mergeFactor = ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).GetMergeFactor();
         FieldType customType5 = new FieldType(TextField.TYPE_STORED);
@@ -411,6 +417,7 @@ public class TestDirectoryReader : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(dir);
         reader1.Dispose();
         dir.Dispose();
+        // The following will fail if reader did not close
         // all files
         IOUtils.Rm(dirFile);
     }
@@ -645,6 +652,8 @@ public class TestDirectoryReader : LuceneTestCase
         return doc;
     }
 
+    // LUCENE-1468 -- make sure on attempting to open an
+    // DirectoryReader on a non-existent directory, you get a
     // good exception
     public virtual void TestNoDir()
     {
@@ -757,6 +766,7 @@ public class TestDirectoryReader : LuceneTestCase
         dir.Dispose();
     }
 
+    // Make sure totalTermFreq works correctly in the terms
     // dict cache
     public virtual void TestTotalTermFreqCached()
     {
@@ -911,6 +921,7 @@ public class TestDirectoryReader : LuceneTestCase
         dir.Dispose();
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestStressTryIncRef()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();

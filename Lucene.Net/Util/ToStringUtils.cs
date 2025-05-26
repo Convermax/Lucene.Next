@@ -73,11 +73,13 @@ public sealed class ToStringUtils
         }
         catch (InvalidOperationException t)
         {
+            // If BytesRef isn't actually UTF-8, or it's e.g. a prefix of UTF-8
             // that ends mid-unicode-char, we fall back to hex:
             return b.ToString();
         }
         catch (Exception t)
         {
+            // If BytesRef isn't actually UTF-8, or it's e.g. a prefix of UTF-8
             // that ends mid-unicode-char, we fall back to hex:
             return b.ToString();
         }

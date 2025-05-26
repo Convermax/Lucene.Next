@@ -72,6 +72,8 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
         return new Lucene99HnswScalarQuantizedVectorsFormat(Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, bits, bits == 4 ? Random().NextBoolean() : false, confidenceInterval, null);
     }
 
+    // verifies it's fine to change your mind on the number of bits quantization you want for the same
+    // field in the same index by changing up the Codec.  This is allowed because at merge time we
     // requantize the vectors.
     public virtual void TestMixedQuantizedBits()
     {
@@ -121,6 +123,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
         }
     }
 
+    // verifies you can change your mind and enable quantization on a previously indexed vector field
     // without quantization
     public virtual void TestMixedQuantizedUnQuantized()
     {
@@ -268,6 +271,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
             for (int i = 0; i < numVectors; i++)
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                // randomly reuse a vector, this ensures the underlying codec doesn't rely on the array
                 // reference
                 float[] v;
                 if (Random().NextBoolean())
@@ -358,9 +362,11 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
         ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswScalarQuantizedVectorsFormat(20, 100, 1, 7, false, null, new SameThreadExecutorService())));
     }
 
+    // Ensures that all expected vector similarity functions are translatable
     // in the format.
     public virtual void TestVectorSimilarityFuncs()
     {
+        // This does not necessarily have to be all similarity functions, but
         // differences should be considered carefully.
         var expectedValues = DummyArrays.Stream(VectorSimilarityFunction.Values()).ToList();
         AssertEquals(Lucene99HnswVectorsReader.SIMILARITY_FUNCTIONS, expectedValues);

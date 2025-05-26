@@ -96,6 +96,7 @@ public class BKDReader : PointValues
 
         this.indexIn = indexIn;
         this.@in = dataIn;
+        // for only one leaf, balanced and unbalanced trees can be handled the same way
         // we set it to unbalanced.
         this.isTreeBalanced = numLeaves != 1 && IsTreeBalanced();
     }
@@ -184,6 +185,10 @@ public class BKDReader : PointValues
         private readonly int[] rightNodePositions;
         // holds the splitDim position for each level:
         private readonly int[] splitDimsPos;
+        // true if the per-dim delta we read for the node at this level is a negative offset vs. the
+        // last split on this dim; this is a packed
+        // 2D array, i.e. to access array[level][dim] you read from negativeDeltas[level*numDims+dim].
+        // this will be true if the last time we
         // split on this dimension, we next pushed to the left sub-tree:
         private readonly bool[] negativeDeltas;
         // holds the packed per-level split values
@@ -245,6 +250,7 @@ public class BKDReader : PointValues
             rightMostLeafNode = (1 << treeDepth - 1) - 1;
             int lastLeafNodePointCount = Math.ToIntExact(pointCount % config.MaxPointsInLeafNode());
             this.lastLeafNodePointCount = lastLeafNodePointCount == 0 ? config.MaxPointsInLeafNode() : lastLeafNodePointCount;
+            // scratch objects, reused between clones so NN search are not creating those objects
             // in every clone.
             this.scratchIterator = scratchIterator;
             this.commonPrefixLengths = commonPrefixLengths;
@@ -669,6 +675,10 @@ public class BKDReader : PointValues
 
         private int GetTreeDepth(int numLeaves)
         {
+            // First +1 because all the non-leave nodes makes another power
+            // of 2; e.g. to have a fully balanced tree with 4 leaves you
+            // need a depth=3 tree:
+            // Second +1 because MathUtil.log computes floor of the logarithm; e.g.
             // with 5 leaves you need a depth=4 tree:
             return MathUtil.Log(numLeaves, 2) + 2;
         }
@@ -684,6 +694,11 @@ public class BKDReader : PointValues
                 // Copy common prefixes before reading adjusted box
                 Array.Copy(minPackedValue, 0, maxPackedValue, 0, config.PackedIndexBytesLength());
                 ReadMinMax(commonPrefixLengths, minPackedValue, maxPackedValue, @in);
+                // The index gives us range of values for each dimension, but the actual range of values
+                // might be much more narrow than what the index told us, so we double check the relation
+                // here, which is cheap yet might help figure out that the block either entirely matches
+                // or does not match at all. This is especially more likely in the case that there are
+                // multiple dimensions that have correlation, ie. splitting on one dimension also
                 // significantly changes the range of values in another dimension.
                 PointValues.Relation r = visitor.Compare(minPackedValue, maxPackedValue);
                 if (r == PointValues.Relation.CELL_OUTSIDE_QUERY)
@@ -738,6 +753,11 @@ public class BKDReader : PointValues
                     // Copy common prefixes before reading adjusted box
                     Array.Copy(minPackedValue, 0, maxPackedValue, 0, config.PackedIndexBytesLength());
                     ReadMinMax(commonPrefixLengths, minPackedValue, maxPackedValue, @in);
+                    // The index gives us range of values for each dimension, but the actual range of values
+                    // might be much more narrow than what the index told us, so we double check the relation
+                    // here, which is cheap yet might help figure out that the block either entirely matches
+                    // or does not match at all. This is especially more likely in the case that there are
+                    // multiple dimensions that have correlation, ie. splitting on one dimension also
                     // significantly changes the range of values in another dimension.
                     PointValues.Relation r = visitor.Compare(minPackedValue, maxPackedValue);
                     if (r == PointValues.Relation.CELL_OUTSIDE_QUERY)
@@ -817,6 +837,7 @@ public class BKDReader : PointValues
 
         private void VisitCompressedDocValues(int[] commonPrefixLengths, byte[] scratchPackedValue, IndexInput @in, BKDReaderDocIDSetIterator scratchIterator, int count, PointValues.IntersectVisitor visitor, int compressedDim)
         {
+            // the byte at `compressedByteOffset` is compressed using run-length compression,
             // other suffix bytes are stored verbatim
             int compressedByteOffset = compressedDim * config.BytesPerDim() + commonPrefixLengths[compressedDim];
             commonPrefixLengths[compressedDim]++;
@@ -865,7 +886,7 @@ public class BKDReader : PointValues
                 if (prefix > 0)
                 {
                     @in.ReadBytes(scratchPackedValue, dim * config.BytesPerDim(), prefix);
-                }
+                } // System.out.println("R: " + dim + " of " + numDims + " prefix=" + prefix);
             }
         }
 

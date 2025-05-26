@@ -25,6 +25,7 @@ namespace Org.Apache.Lucene.Index;
 internal sealed class DocumentsWriterFlushQueue
 {
     private readonly Queue<FlushTicket> queue = new ArrayDeque();
+    // we track tickets separately since count must be present even before the ticket is
     // constructed ie. queue.size would not reflect it.
     private readonly AtomicInt32 ticketCount = new AtomicInt32();
     private readonly ReentrantLock purgeLock = new ReentrantLock();
@@ -77,6 +78,7 @@ internal sealed class DocumentsWriterFlushQueue
         {
             if (!(ticket.hasSegment))
                 Debug.Fail("ticket.hasSegment");
+            // the actual flush is done asynchronously and once done the FlushedSegment
             // is passed to the flush ticket
             ticket.SetSegment(segment);
         }

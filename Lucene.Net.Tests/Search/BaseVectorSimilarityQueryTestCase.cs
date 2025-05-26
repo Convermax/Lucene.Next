@@ -237,6 +237,9 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             ScoreDoc[] scoreDocs1 = searcher.Search(query1, numDocs).scoreDocs;
             Query query2 = new BoostQuery(query1, boost);
             ScoreDoc[] scoreDocs2 = searcher.Search(query2, numDocs).scoreDocs;
+            // Check that original scores and boosted scores are equal considering the delta to account
+            // for floating point precision limitations. Don't take the exact result order into
+            // consideration as for small original scores with tiny differences
             // the boosted scores can be become the same, which might affect the result order.
             AssertEquals(scoreDocs1.Length, scoreDocs2.Length);
             for (int i = 0; i < scoreDocs1.Length; i++)
@@ -320,6 +323,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore(vectors))
         using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(indexStore, NewIndexWriterConfig()))
         {
+            // Force merge because smaller segments have few filtered docs and often fall back to exact
             // search, making this test flaky
             w.ForceMerge(1);
             w.Commit();
@@ -356,7 +360,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             // Do not score all docs
             searcher.SetTimeout(new CountingQueryTimeout(numDocs - 1));
             int count = searcher.Count(query);
-            AssertTrue("0 < count=" + count + " < numDocs=" + numDocs, count > 0 && count < numDocs);
+            AssertTrue("0 < count=" + count + " < numDocs=" + numDocs, count > 0 && count < numDocs); // Expect partial results
             // Test timeout with filter
             int numFiltered = Random().NextInt(numDocs / 2, numDocs);
             Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
@@ -364,9 +368,9 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             // Set a timeout which is never met
             searcher.SetTimeout((() => false));
             AssertEquals(numFiltered, searcher.Count(filteredQuery));
-            searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1));
+            searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1)); // Timeout before scoring all filtered docs
             int filteredCount = searcher.Count(filteredQuery);
-            AssertTrue("0 < filteredCount=" + filteredCount + " < numFiltered=" + numFiltered, filteredCount > 0 && filteredCount < numFiltered);
+            AssertTrue("0 < filteredCount=" + filteredCount + " < numFiltered=" + numFiltered, filteredCount > 0 && filteredCount < numFiltered); // Expect partial results
         }
     }
 

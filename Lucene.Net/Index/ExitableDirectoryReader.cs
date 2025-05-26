@@ -97,6 +97,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return new ExitableTerms(terms, queryTimeout);
         }
 
+        // this impl does not change deletes or data so we can delegate the
         // CacheHelpers
         public override CacheHelper GetReaderCacheHelper()
         {
@@ -427,6 +428,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
         {
+            // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
             // match all docs to allow timeout checking.
             Bits updatedAcceptDocs = acceptDocs == null ? new Bits.MatchAllBits(MaxDoc()) : acceptDocs;
             Bits timeoutCheckingAcceptDocs = new AnonymousBits(this, updatedAcceptDocs);
@@ -453,9 +455,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
 
             private readonly ExitableFilterAtomicReader pclass;
-            private readonly // match all docs to allow timeout checking.
+            private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+            // match all docs to allow timeout checking.
             Bits updatedAcceptDocs;
-            public AnonymousBits(ExitableFilterAtomicReader pclass, // match all docs to allow timeout checking.
+            public AnonymousBits(ExitableFilterAtomicReader pclass, // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+            // match all docs to allow timeout checking.
             Bits updatedAcceptDocs)
             {
                 this.pclass = pclass;
@@ -465,6 +469,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
         {
+            // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
             // match all docs to allow timeout checking.
             Bits updatedAcceptDocs = acceptDocs == null ? new Bits.MatchAllBits(MaxDoc()) : acceptDocs;
             Bits timeoutCheckingAcceptDocs = new AnonymousBits1(this, updatedAcceptDocs);
@@ -491,9 +496,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
 
             private readonly ExitableFilterAtomicReader pclass;
-            private readonly // match all docs to allow timeout checking.
+            private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+            // match all docs to allow timeout checking.
             Bits updatedAcceptDocs;
-            public AnonymousBits1(ExitableFilterAtomicReader pclass, // match all docs to allow timeout checking.
+            public AnonymousBits1(ExitableFilterAtomicReader pclass, // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+            // match all docs to allow timeout checking.
             Bits updatedAcceptDocs)
             {
                 this.pclass = pclass;
@@ -977,6 +984,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// </summary>
     public class ExitableTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
+        // Create bit mask in the form of 0000 1111 for efficient checking
         // 15
         private static readonly int NUM_CALLS_PER_TIMEOUT_CHECK = (1 << 4) - 1;
         private int calls;

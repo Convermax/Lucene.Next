@@ -97,6 +97,7 @@ public class TestCharArraySet : LuceneTestCase
         AssertTrue(set.Contains(new string (findme, 1, 4)));
     }
 
+    [SuppressForbidden(reason: "Explicitly checking new Integers")]
     public virtual void TestObjectContains()
     {
         CharArraySet set = new CharArraySet(10, true);
@@ -157,6 +158,10 @@ public class TestCharArraySet : LuceneTestCase
         ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.Add((object)(NOT_IN_SET))));
         AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
         AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        // This test was changed in 3.1, as a contains() call on the given Collection using the
+        // "correct" iterator's
+        // current key (now a char[]) on a Set<String> would not hit any element of the CAS and therefor
+        // never call
         // remove() on the iterator
         ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RemoveAll(new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true))));
         AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
@@ -194,6 +199,7 @@ public class TestCharArraySet : LuceneTestCase
     {
         string missing = "Term %s is missing in the set";
         string falsePos = "Term %s is in the set but shouldn't";
+        // for reference see
         // http://unicode.org/cldr/utility/list-unicodeset.jsp?a=[[%3ACase_Sensitive%3DTrue%3A]%26[^[\u0000-\uFFFF]]]&esc=on
         string[] upperArr = new string[]
         {

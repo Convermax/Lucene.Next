@@ -240,6 +240,7 @@ public class TestLRUQueryCache : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestLRUEviction()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -357,13 +358,16 @@ public class TestLRUQueryCache : LuceneTestCase
         dir.Dispose();
     }
 
+    // This test makes sure that by making the same assumptions as LRUQueryCache, RAMUsageTester
     // computes the same memory usage.
+    [AwaitsFix(bugUrl: "https://issues.apache.org/jira/browse/LUCENE-7595")]
     public virtual void TestRamBytesUsedAgreesWithRamUsageTester()
     {
         LRUQueryCache queryCache = new LRUQueryCache(1 + Random().NextInt(5), 1 + Random().NextInt(10000), ((context) => Random().NextBoolean()), Float.POSITIVE_INFINITY);
         // an accumulator that only sums up memory usage of referenced filters and doc id sets
         RamUsageTester.Accumulator acc = new AnonymousAccumulator();
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        // serial merges so that segments do not get closed while we are measuring ram usage
         // with RamUsageTester
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -493,7 +497,11 @@ public class TestLRUQueryCache : LuceneTestCase
         }
     }
 
+    // Test what happens when the cache contains only filters and doc id sets
+    // that require very little memory. In that case most of the memory is taken
+    // by the cache itself, not cache entries, and we want to make sure that
     // memory usage is not grossly underestimated.
+    [AwaitsFix(bugUrl: "https://issues.apache.org/jira/browse/LUCENE-7595")]
     public virtual void TestRamBytesUsedConstantEntryOverhead()
     {
         LRUQueryCache queryCache = new LRUQueryCache(1000000, 10000000, ((context) => true), Float.POSITIVE_INFINITY);
@@ -1232,6 +1240,7 @@ public class TestLRUQueryCache : LuceneTestCase
         }
     }
 
+    [AwaitsFix(bugUrl: "https://issues.apache.org/jira/browse/LUCENE-7604")]
     public virtual void TestDetectMutatedQueries()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -1852,6 +1861,9 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.Commit();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        // IMPORTANT:
+        // Don't use newSearcher(), because that will sometimes use an ExecutorService, and
+        // we need to be single threaded to ensure that LRUQueryCache doesn't skip the cache
         // due to thread contention
         IndexSearcher searcher = new AssertingIndexSearcher(Random(), reader);
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
@@ -1869,7 +1881,7 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(doc);
         reader.Dispose();
         reader = DirectoryReader.Open(w);
-        searcher = new AssertingIndexSearcher(Random(), reader);
+        searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
         searcher.SetQueryCache(cache);
         AssertEquals(2, searcher.Count(query));
@@ -1877,7 +1889,7 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertEquals(2, query.scorerCreatedCount.Get());
         reader.Dispose();
         reader = DirectoryReader.Open(w);
-        searcher = new AssertingIndexSearcher(Random(), reader);
+        searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
         searcher.SetQueryCache(cache);
         AssertEquals(2, searcher.Count(query));
@@ -1886,11 +1898,11 @@ public class TestLRUQueryCache : LuceneTestCase
         w.UpdateNumericDocValue(new Term("text", "text"), "field", 2);
         reader.Dispose();
         reader = DirectoryReader.Open(w);
-        searcher = new AssertingIndexSearcher(Random(), reader);
+        searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
         searcher.SetQueryCache(cache);
         AssertEquals(2, searcher.Count(query));
-        AssertEquals(3, query.scorerCreatedCount.Get());
+        AssertEquals(3, query.scorerCreatedCount.Get()); // second segment no longer cached due to DV update
         AssertEquals(2, searcher.Count(query));
         // still no caching
         AssertEquals(4, query.scorerCreatedCount.Get());

@@ -115,6 +115,10 @@ internal sealed class BooleanWeight : Weight
         }
         else
         {
+            // Replicating the same floating-point errors as the scorer does is quite
+            // complex (essentially because of how ReqOptSumScorer casts intermediate
+            // contributions to the score to floats), so in order to make sure that
+            // explanations have the same value as the score, we pull a scorer and
             // use it to compute the score.
             Scorer scorer = Scorer(context);
             int advanced = scorer.GetEnumerator().Advance(doc);
@@ -170,6 +174,8 @@ internal sealed class BooleanWeight : Weight
         return MatchesUtils.FromSubMatches(matches);
     }
 
+    // Return a BulkScorer for the optional clauses only,
+    // or null if it is not applicable
     // pkg-private for forcing use of BooleanScorer in tests
     internal BulkScorer OptionalBulkScorer(LeafReaderContext context)
     {
@@ -261,6 +267,8 @@ internal sealed class BooleanWeight : Weight
         }
         else
         {
+            // The query has a non-zero min-should match. We could handles some cases, e.g.
+            // minShouldMatch=N and we can find N SHOULD clauses that match all docs, but are there
             // real-world queries that would benefit from Lucene handling this case?
             positiveCount = -1;
         }
@@ -311,6 +319,7 @@ internal sealed class BooleanWeight : Weight
             int count = weightedClause.weight.Count(context);
             if (count == -1 || count == 0)
             {
+                // If the count of one clause is unknown, then the count of the conjunction is unknown too.
                 // If one clause doesn't match any docs then the conjunction doesn't match any docs either.
                 return count;
             }
@@ -319,11 +328,13 @@ internal sealed class BooleanWeight : Weight
             }
             else if (reqCount == numDocs)
             {
+                // all clauses seen so far match all docs, so the count of the new clause is also the count
                 // of the conjunction
                 reqCount = count;
             }
             else
             {
+                // We have two clauses whose count is in [1, numDocs), we can't figure out the number of
                 // docs that match the conjunction without running the query.
                 return -1;
             }
@@ -351,6 +362,7 @@ internal sealed class BooleanWeight : Weight
             int count = weightedClause.weight.Count(context);
             if (count == -1)
             {
+                // If one clause has a number of matches that is unknown, let's be more aggressive to check
                 // whether remain clauses could match all docs.
                 unknownCount = true;
                 continue;
@@ -365,16 +377,20 @@ internal sealed class BooleanWeight : Weight
             }
             else if (optCount == 0)
             {
+                // This is the first clause we see that has a non-zero count, it becomes the count of the
                 // disjunction.
                 optCount = count;
             }
             else
             {
+                // We have two clauses whose count is in [1, numDocs), we can't figure out the number of
                 // docs that match the disjunction without running the query.
                 unknownCount = true;
             }
         }
 
+        // If at least one of clauses has a number of matches that is unknown and no clause matches all
+        // docs, then the number of matches of
         // the disjunction is unknown
         return unknownCount ? -1 : optCount;
     }
@@ -383,6 +399,8 @@ internal sealed class BooleanWeight : Weight
     {
         if (query.Clauses().Count > AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
         {
+            // Disallow caching large boolean queries to not encourage users
+            // to build large boolean queries as a workaround to the fact that
             // we disallow caching large TermInSetQueries.
             return false;
         }
@@ -439,6 +457,8 @@ internal sealed class BooleanWeight : Weight
         }
         else if (scorers[Occur.SHOULD].Count < minShouldMatch)
         {
+            // either >1 req scorer, or there are 0 req scorers and at least 1
+            // optional scorer. Therefore if there are not enough optional scorers
             // no documents will be matched by the query
             return null;
         }

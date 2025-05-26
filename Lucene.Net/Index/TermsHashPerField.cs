@@ -29,6 +29,12 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     private readonly IntBlockPool intPool;
     internal readonly ByteBlockPool bytePool;
     private readonly ByteSlicePool slicePool;
+    // for each term we store an integer per stream that points into the bytePool above
+    // the address is updated once data is written to the stream to point to the next free offset
+    // in the terms stream. The start address for the stream is stored in
+    // postingsArray.byteStarts[termId]
+    // This is initialized in the #addTerm method, either to a brand new per term stream if the term
+    // is new or
     // to the addresses where the term stream was written to when we saw it the last time.
     private int[] termStreamAddressBuffer;
     private int streamAddressOffset;
@@ -109,12 +115,17 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     }
 
     private bool doNextCall;
+    // Secondary entry point (for 2nd & subsequent TermsHash),
+    // because token text has already been "interned" into
+    // textStart, so we hash by textStart.  term vectors use
     // this API.
     private void Add(int textStart, int docID)
     {
         int termID = bytesHash.AddByPoolOffset(textStart);
         if (termID >= 0)
         {
+            // New posting
+            // First time we are seeing this token since we last
             // flushed the hash.
             InitStreamSlices(termID, docID);
         }
@@ -134,6 +145,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         // Init stream slices
         if (streamCount + intPool.intUpto > IntBlockPool.INT_BLOCK_SIZE)
         {
+            // not enough space remaining in this buffer -- jump to next buffer and lose this remaining
             // piece
             intPool.NextBuffer();
         }
@@ -151,6 +163,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         postingsArray.addressOffset[termID] = streamAddressOffset + intPool.intOffset;
         for (int i = 0; i < streamCount; i++)
         {
+            // initialize each stream with a slice we start with ByteBlockPool.FIRST_LEVEL_SIZE)
             // and grow as we need more space. see ByteBlockPool.LEVEL_SIZE_ARRAY
             int upto = slicePool.NewSlice(ByteSlicePool.FIRST_LEVEL_SIZE);
             termStreamAddressBuffer[streamAddressOffset + i] = upto + bytePool.byteOffset;
@@ -176,11 +189,15 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     {
         if (!(AssertDocId(docID)))
             Debug.Fail("AssertDocId(docID)");
+        // We are first in the chain so we must "intern" the
+        // term text into textStart address
         // Get the text & hash of this term.
         int termID = bytesHash.Add(termBytes);
+        // System.out.println("add term=" + termBytesRef.utf8ToString() + " doc=" + docState.docID + "
         // termID=" + termID);
         if (termID >= 0)
         {
+            // New posting
             // Init stream slices
             InitStreamSlices(termID, docID);
         }

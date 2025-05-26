@@ -234,6 +234,7 @@ public class QueryBuilder
     {
         if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
             Debug.Fail("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
+        // Use the analyzer to get all the tokens, and then build an appropriate
         // query based on the analysis chain.
         try
         {
@@ -621,6 +622,8 @@ public class QueryBuilder
     {
         source.Reset();
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
+        // Creates a boolean query from the graph token stream by extracting all the
+        // finite strings from the graph and using them to create phrase queries with
         // the appropriate slop.
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         IEnumerator<TokenStream> it = graph.GetFiniteStrings();

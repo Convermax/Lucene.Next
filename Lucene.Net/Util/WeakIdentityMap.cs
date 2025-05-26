@@ -153,6 +153,7 @@ public sealed class WeakIdentityMap<K, V>
     {
         Reap();
         IEnumerator<IdentityWeakReference> iterator = backingStore.KeySet().GetEnumerator();
+        // IMPORTANT: Don't use oal.util.FilterIterator here:
         // We need *strong* reference to current key after setNext()!!!
         return new AnonymousIEnumerator(iterator);
     }

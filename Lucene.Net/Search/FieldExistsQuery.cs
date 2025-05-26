@@ -244,6 +244,7 @@ public class FieldExistsQuery : Query
 
             if (fieldInfo.HasNorms())
             {
+                // the field indexes norms
                 // If every field has a value then we can shortcut
                 if (reader.GetDocCount(this.pclass.field) == reader.MaxDoc())
                 {

@@ -618,6 +618,7 @@ public sealed class CheckIndex : IDisposable
     public Status CheckIndex(IList<string> onlySegments)
     {
         ExecutorService executorService = null;
+        // if threadCount == 1, then no executor is created and use the main thread to do index checking
         // sequentially
         if (threadCount > 1)
         {
@@ -682,6 +683,8 @@ public sealed class CheckIndex : IDisposable
             }
         }
 
+        // Sort descending by generation so that we always attempt to read the last commit first.  This
+        // way if an index has a broken last commit AND a broken old commit, we report the last commit
         // error first:
         allSegmentsFiles.Sort(((a, b) =>
         {
@@ -696,6 +699,8 @@ public sealed class CheckIndex : IDisposable
             SegmentInfos infos;
             try
             {
+                // Do not use SegmentInfos.read(Directory) since the spooky
+                // retrying it does is not necessary here (we hold the write lock):
                 // always open old indices if codecs are around
                 infos = SegmentInfos.ReadCommit(dir, fileName, 0);
             }
@@ -733,6 +738,8 @@ public sealed class CheckIndex : IDisposable
             }
         }
 
+        // we know there is a lastSegmentsFileName, so we must've attempted to load it in the above for
+        // loop.  if it failed to load, we threw the exception (fastFail == true) or we returned the
         // failure (fastFail == false).  so if we get here, we should // always have a valid lastCommit:
         if (!(lastCommit != null))
             Debug.Fail("lastCommit!=null");
@@ -863,6 +870,7 @@ public sealed class CheckIndex : IDisposable
                 segmentCommitInfos.Add(sci);
             }
 
+            // sort segmentCommitInfos by segment size, as smaller segment tends to finish faster, and
             // hence its output can be printed out faster
             segmentCommitInfos.Sort(((info1, info2) =>
             {
@@ -913,6 +921,7 @@ public sealed class CheckIndex : IDisposable
                 }
                 catch (InterruptedException e)
                 {
+                    // the segment test output should come before interrupted exception message that follows,
                     // hence it's not emitted from finally clause
                     Msg(infoStream, output);
                     Msg(infoStream, "ERROR: Interrupted exception occurred when getting segment check result for segment " + info.info.name);
@@ -1041,6 +1050,7 @@ public sealed class CheckIndex : IDisposable
 
             segInfoStat.numFiles = info.Files().Count;
             segInfoStat.sizeMB = info.SizeInBytes() / (1024 * 1024);
+            // nf#format is not thread-safe, and would generate random non-valid results in concurrent
             // setting
             lock (nf)
             {
@@ -1142,6 +1152,11 @@ public sealed class CheckIndex : IDisposable
                     segInfoStat.softDeletesStatus = CheckSoftDeletes(softDeletesField, info, reader, infoStream, failFast);
                 }
 
+                // Rethrow the first exception we encountered
+                //  This will cause stats for failed segments to be incremented properly
+                // We won't be able to (easily) stop check running in another thread, so we may as well
+                // wait for all of them to complete before we proceed, and that we don't throw
+                // CheckIndexException
                 // below while the segment part check may still print out messages
                 if (segInfoStat.liveDocStatus.error != null)
                 {
@@ -1267,6 +1282,7 @@ public sealed class CheckIndex : IDisposable
                     int cmp = 0;
                     for (int i = 0; i < comparators.Length; i++)
                     {
+                        // TODO: would be better if copy() didn't cause a term lookup in TermOrdVal & co,
                         // the segments are always the same here...
                         comparators[i].Copy(0, prevDoc);
                         comparators[i].SetBottom(0);
@@ -1503,6 +1519,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             lastField = field;
+            // check that the field is in fieldinfos, and is indexed.
             // TODO: add a separate test to check this for different reader impls
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
             if (fieldInfo == null)
@@ -1515,6 +1532,9 @@ public sealed class CheckIndex : IDisposable
                 throw new CheckIndexException("fieldsEnum inconsistent with fieldInfos, isIndexed == false for: " + field);
             }
 
+            // TODO: really the codec should not return a field
+            // from FieldsEnum if it has no Terms... but we do
+            // this today:
             // assert fields.terms(field) != null;
             computedFieldCount++;
             Terms terms = fields.Terms(field);
@@ -1620,6 +1640,7 @@ public sealed class CheckIndex : IDisposable
 
                 if (!(term.IsValid()))
                     Debug.Fail("term.IsValid()");
+                // make sure terms arrive in order according to
                 // the comp
                 if (lastTerm == null)
                 {
@@ -1716,6 +1737,8 @@ public sealed class CheckIndex : IDisposable
 
                     if (hasFreqs == false)
                     {
+                        // When a field didn't index freq, it must
+                        // consistently "lie" and pretend that freq was
                         // 1:
                         if (postings.Freq() != 1)
                         {
@@ -1897,6 +1920,9 @@ public sealed class CheckIndex : IDisposable
                                 {
                                     int startOffset = postings.StartOffset();
                                     int endOffset = postings.EndOffset();
+                                    // NOTE: we cannot enforce any bounds whatsoever on vectors... they were a
+                                    // free-for-all before?
+                                    // but for offsets in the postings lists these checks are fine: they were always
                                     // enforced by IndexWriter
                                     if (isVectors == false)
                                     {
@@ -1982,9 +2008,11 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
+                // Checking score blocks is heavy, we only do it on long postings lists, on every 1024th
                 // term or if slow checks are enabled.
                 if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS || docFreq > 1024 || (status.termCount + status.delTermCount) % 1024 == 0)
                 {
+                    // First check max scores and block uptos
                     // But only if slow checks are enabled since we visit all docs
                     if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
                     {
@@ -2172,6 +2200,8 @@ public sealed class CheckIndex : IDisposable
                     {
                         if (liveDocs != null && liveDocs[doc] == false)
                         {
+                            // Norms may only be out of sync with terms on deleted documents.
+                            // This happens when a document fails indexing and in that case it
                             // should be immediately marked as deleted by the IndexWriter.
                             continue;
                         }
@@ -2196,6 +2226,8 @@ public sealed class CheckIndex : IDisposable
                     {
                         if (liveDocs != null && liveDocs[doc] == false)
                         {
+                            // Norms may only be out of sync with terms on deleted documents.
+                            // This happens when a document fails indexing and in that case it
                             // should be immediately marked as deleted by the IndexWriter.
                             continue;
                         }
@@ -2290,6 +2322,7 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
+                // Test Terms#intersect
                 // An automaton that should match a good number of terms
                 Org.Apache.Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
                 BytesRef startTerm = null;
@@ -2482,6 +2515,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.TermIndexStatus TestPostings(CodecReader reader, System.IO.Stream infoStream, bool verbose, int level, bool failFast)
     {
+        // TODO: we should go and verify term vectors match, if the Level is high enough to
         // include slow checks
         Status.TermIndexStatus status;
         int maxDoc = reader.MaxDoc();
@@ -2882,17 +2916,23 @@ public sealed class CheckIndex : IDisposable
                 // Compare to last cell:
                 if (comparator.Compare(packedValue, offset, lastMinPackedValue, offset) < 0)
                 {
+                    // This doc's point, in this dimension, is lower than the minimum value of the last cell
                     // checked:
                     throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
 
                 if (comparator.Compare(packedValue, offset, lastMaxPackedValue, offset) > 0)
                 {
+                    // This doc's point, in this dimension, is greater than the maximum value of the last cell
                     // checked:
                     throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
             }
 
+            // In the 1D data case, PointValues must make a single in-order sweep through all values, and
+            // tie-break by
+            // increasing docID:
+            // for data dimension > 1, leaves are sorted by the dimension with the lowest cardinality to
             // improve block compression
             if (numDataDims == 1)
             {
@@ -2950,6 +2990,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
+            // We always pretend the query shape is so complex that it crosses every cell, so
             // that packedValue is passed for every document
             return PointValues.Relation.CELL_CROSSES_QUERY;
         }
@@ -3005,6 +3046,7 @@ public sealed class CheckIndex : IDisposable
             StoredFieldsReader storedFields = reader.GetFieldsReader().GetMergeInstance();
             for (int j = 0; j < reader.MaxDoc(); ++j)
             {
+                // Intentionally pull even deleted documents to
                 // make sure they too are not corrupt:
                 DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor();
                 if ((j & 0x03) == 0)
@@ -3604,6 +3646,8 @@ public sealed class CheckIndex : IDisposable
                         vectorsReader.Prefetch(j);
                     }
 
+                    // Intentionally pull/visit (but don't count in
+                    // stats) deleted documents to make sure they too
                     // are not corrupt:
                     Fields tfv = vectorsReader[j];
                     if (tfv != null)
@@ -3714,6 +3758,7 @@ public sealed class CheckIndex : IDisposable
                                                     }
                                                 }
 
+                                                // Call the methods to at least make
                                                 // sure they don't throw exc:
                                                 int startOffset = postings.StartOffset();
                                                 int endOffset = postings.EndOffset();
@@ -3743,6 +3788,7 @@ public sealed class CheckIndex : IDisposable
                                                 {
                                                     if (payload == null)
                                                     {
+                                                        // we have payloads, but not at this position.
                                                         // postings has payloads too, it should not have one at this position
                                                         if (postingsDocs.GetPayload() != null)
                                                         {
@@ -3751,6 +3797,7 @@ public sealed class CheckIndex : IDisposable
                                                     }
                                                     else
                                                     {
+                                                        // we have payloads, and one at this position
                                                         // postings should also have one at this position, with the same bytes.
                                                         if (postingsDocs.GetPayload() == null)
                                                         {
@@ -3915,6 +3962,7 @@ public sealed class CheckIndex : IDisposable
     }
 
     // actual main: returns exit code instead of terminating JVM (for easy testing)
+    [SuppressForbidden(reason: "System.out required: command line tool")]
     private static int DoMain(string[] args)
     {
         Options opts;
@@ -4013,6 +4061,7 @@ public sealed class CheckIndex : IDisposable
     /// <param name = "args">The command line arguments</param>
     /// <returns>An Options struct</returns>
     /// <exception cref = "IllegalArgumentException">if any of the CLI args are invalid</exception>
+    [SuppressForbidden(reason: "System.err required: command line tool")]
     public static Options ParseOptions(string[] args)
     {
         Options opts = new Options();
@@ -4126,10 +4175,12 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     /// <param name = "opts">The options to use for this check</param>
     /// <returns>0 iff the index is clean, 1 otherwise</returns>
+    [SuppressForbidden(reason: "Thread sleep")]
     public int DoCheck(Options opts)
     {
         SetLevel(opts.level);
         SetInfoStream(opts.@out, opts.verbose);
+        // user provided thread count via command line argument, overriding the default with user
         // provided value
         if (opts.threadCount > 0)
         {

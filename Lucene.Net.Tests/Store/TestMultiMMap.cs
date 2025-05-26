@@ -51,6 +51,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
                 long posAfterEOF = size + 123;
                 var eof = ExpectThrows(typeof(System.IO.EndOfStreamException), (() => @in.Seek(posAfterEOF)));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos=%d)", posAfterEOF)));
+                // this test verifies that the invalid position is transformed back to original one for
                 // exception by slicing:
                 IndexInput slice = @in.Slice("slice", 33, sliceSize + 15);
                 // ensure that the slice uses multi-mmap:
@@ -152,6 +153,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
             AssertEquals(new BytesRef(bytes), new BytesRef(actual));
             // reinit:
             ii.Seek(0);
+            // check impl (we must check size < chunksize: currently, if size==chunkSize, we get 2
             // buffers, the second one empty:
             AssertCorrectImpl(size < chunkSize, ii);
             // clone tests:
@@ -164,6 +166,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
             int offset = Random().NextInt(size - 1) + 1;
             sliceSize = Random().NextInt(size - offset + 1);
             slice = ii.Slice("slice", offset, sliceSize);
+            // System.out.println(offset + "/" + sliceSize + " chunkSize=" + chunkSize + " " +
             // slice.getClass());
             AssertCorrectImpl(offset % chunkSize + sliceSize < chunkSize, slice);
             ii.Dispose();

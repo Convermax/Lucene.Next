@@ -186,6 +186,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         }
     }
 
+    // Verify: do stress test, by opening IndexReaders and
+    // IndexWriters over & over in 2 threads and making sure
     // no unexpected exceptions are raised:
     public virtual void TestStressLocks()
     {
@@ -274,6 +276,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 {
                     if (Constants.WINDOWS && t is UnauthorizedAccessException)
                     {
+                        // LUCENE-6684: suppress this: on Windows, a file in the curious "pending delete" state
+                        // can
+                        // cause this exc on IW init, where one thread/process deleted an old
+                        // segments_N, but the delete hasn't finished yet because other threads/processes
                         // still have it open
                         printStream.Println("TEST: AccessDeniedException on init writer");
                         t.PrintStackTrace(printStream);

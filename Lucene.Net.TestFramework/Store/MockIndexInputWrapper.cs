@@ -63,6 +63,8 @@ public class MockIndexInputWrapper : FilterIndexInput
         closed = true;
         using (IDisposable @delegate = @in)
         {
+            // Pending resolution on LUCENE-686 we may want to
+            // remove the conditional check so we also track that
             // all clones get closed:
             if (!(@delegate != null))
                 Debug.Fail("@delegate!=null");
@@ -77,6 +79,7 @@ public class MockIndexInputWrapper : FilterIndexInput
 
     private void EnsureOpen()
     {
+        // TODO: not great this is a volatile read (closed) ... we should deploy heavy JVM voodoo like
         // SwitchPoint to avoid this
         if (closed)
         {
@@ -108,6 +111,9 @@ public class MockIndexInputWrapper : FilterIndexInput
         dir.inputCloneCount.IncrementAndGet();
         IndexInput iiclone = @in.Clone();
         MockIndexInputWrapper clone = new MockIndexInputWrapper(dir, name, iiclone, parent != null ? parent : this, confined);
+        // Pending resolution on LUCENE-686 we may want to
+        // uncomment this code so that we also track that all
+        // clones get closed:
         /*
          synchronized(dir.openFiles) {
          if (dir.openFiles.containsKey(name)) {

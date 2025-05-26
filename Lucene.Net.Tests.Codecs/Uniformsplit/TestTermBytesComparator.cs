@@ -111,6 +111,7 @@ public class TestTermBytesComparator : LuceneTestCase
 
         protected override void InitializeHeader(BytesRef searchedTerm, long targetBlockStartFP)
         {
+            // Force blockStartFP to an impossible value so we never trigger the optimization
             // that keeps the current block with our mock block reader.
             blockStartFP = long.MinValue;
             base.InitializeHeader(searchedTerm, targetBlockStartFP);

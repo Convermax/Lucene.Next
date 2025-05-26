@@ -332,6 +332,9 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                                         break;
                                 }
 
+                                // we need to be 2nd float value at a minimum, the pairwise test will check
+                                // MIN_VALUE in this case.
+                                // this avoids testing frequencies of 0 which seem wrong to allow (we should enforce
                                 // computeSlopFactor etc)
                                 if (freqCandidate <= float.MinValue)
                                 {
@@ -342,6 +345,10 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                             }
                         }
 
+                        // we just limit the test to "reasonable" boost values but don't enforce this anywhere.
+                        // too big, and you are asking for overflow. that's hard for a sim to enforce (but
+                        // definitely possible)
+                        // for now, we just want to detect overflow where its a real bug/hazard in the
                         // computation with reasonable inputs.
                         float boost;
                         switch (random.NextInt(5))
@@ -408,6 +415,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 CheckHits.VerifyExplanation("<test query>", 0, score, true, explanation);
             }
 
+            // check score(freq-1), given the same norm it should be <= score(freq) [scores non-decreasing
             // for more term occurrences]
             float prevFreq;
             if (Random().NextBoolean() && freq == (int)(freq) && freq > 1 && term.DocFreq() > 1)
@@ -448,6 +456,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 Fail("score(" + prevFreq + ")=" + prevScore + " > score(" + freq + ")=" + score);
             }
 
+            // check score(norm-1), given the same freq it should be >= score(norm) [scores non-decreasing
             // as docs get shorter]
             if (norm > 1)
             {
@@ -479,6 +488,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 }
             }
 
+            // check score(term-1), given the same freq/norm it should be >= score(term) [scores
             // non-decreasing as terms get rarer]
             if (term.DocFreq() > 1 && freq < term.TotalTermFreq())
             {

@@ -78,6 +78,8 @@ public sealed class DirectMonotonicWriter
         for (int i = 0; i < bufferSize; ++i)
         {
             buffer[i] -= min;
+            // use | will change nothing when it comes to computing required bits
+            // but has the benefit of working fine with negative values too
             // (in case of overflow)
             maxDelta |= buffer[i];
         }

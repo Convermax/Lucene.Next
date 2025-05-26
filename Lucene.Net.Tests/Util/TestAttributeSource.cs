@@ -64,6 +64,7 @@ public class TestAttributeSource : LuceneTestCase
         // init a third instance missing one Attribute
         AttributeSource src3 = new AttributeSource();
         termAtt = src3.AddAttribute(typeof(CharTermAttribute));
+        // The third instance is missing the TypeAttribute, so restoreState() should throw
         // IllegalArgumentException
         ExpectThrows(typeof(ArgumentException), (() =>
         {

@@ -100,6 +100,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         fsDir.Dispose();
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     private void RunTest(Random random, Org.Apache.Lucene.Store.Directory dir)
     {
         int maxIterations = TEST_NIGHTLY ? 100 : 10;
@@ -113,6 +114,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         writer.Commit();
         ThreadWrapper t = new AnonymousThreadWrapper(maxIterations, writer);
         t.Start();
+        // While the above indexing thread is running, take many
         // backups:
         do
         {
@@ -121,6 +123,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
         while (t.IsAlive());
         t.Join();
+        // Add one more document to force writer to commit a
+        // final segment, so deletion policy has a chance to
         // delete again:
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
@@ -129,6 +133,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         customType.SetStoreTermVectorOffsets(true);
         doc.Add(NewField("content", "aaa", customType));
         writer.AddDocument(doc);
+        // Make sure we don't have any leftover files in the
         // directory:
         writer.Dispose();
         TestIndexWriter.AssertNoUnreferencedFiles(dir, "some files were not deleted but should have been");
@@ -136,6 +141,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
+        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
             int iterations = 0;
@@ -208,6 +214,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
         finally
         {
+            // Make sure to release the snapshot, otherwise these
+            // files will never be deleted during this IndexWriter
             // session:
             dp.Release(snapshot);
         }
@@ -215,16 +223,24 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     private void CopyFiles(Org.Apache.Lucene.Store.Directory dir, IndexCommit cp)
     {
+        // While we hold the snapshot, and nomatter how long
+        // we take to do the backup, the IndexWriter will
         // never delete the files in the snapshot:
         Collection<string> files = cp.GetFileNames();
         foreach (string fileName in files)
         {
+            // NOTE: in a real backup you would not use
+            // readFile; you would need to use something else
+            // that copies the file to a backup location.  This
+            // could even be a spawned shell process (eg "tar",
+            // "zip") that takes the list of files and builds a
             // backup.
             ReadFile(dir, fileName);
         }
     }
 
     internal byte[] buffer = new byte[4096];
+    [SuppressForbidden(reason: "Thread sleep")]
     private void ReadFile(Org.Apache.Lucene.Store.Directory dir, string name)
     {
         IndexInput input = dir.OpenInput(name, IOContext.READONCE);
@@ -243,6 +259,10 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
                 bytesLeft -= numToRead;
             }
 
+            // Don't do this in your real backups!  This is just
+            // to force a backup to take a somewhat long time, to
+            // make sure we are exercising the fact that the
+            // IndexWriter should not delete this file even when I
             // take my time reading it.
             Thread.Sleep(1);
         }
@@ -374,6 +394,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         PrepareIndexAndSnapshots(sdp, writer, 1);
+        // Create another commit - we must do that, because otherwise the "snapshot"
         // files will still remain in the index, since it's the last commit.
         writer.AddDocument(new Org.Apache.Lucene.Document.Document());
         writer.Commit();
@@ -410,6 +431,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     public virtual void TestMissingCommits()
     {
+        // Tests the behavior of SDP when commits that are given at ctor are missing
         // on onInit().
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
@@ -420,6 +442,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // create another commit, not snapshotted.
         writer.AddDocument(new Org.Apache.Lucene.Document.Document());
         writer.Dispose();
+        // open a new writer w/ KeepOnlyLastCommit policy, so it will delete "s1"
         // commit.
         new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), null)).Dispose();
         AssertFalse("snapshotted commit should not exist", SlowFileExists(dir, s1.GetSegmentsFileName()));

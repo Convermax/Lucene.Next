@@ -252,6 +252,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         dir.Dispose();
     }
 
+    // TODO: try to refactor this and some termsenum tests into the base class.
+    // to do this we need to fix the test class to get a DVF not a Codec so we can setup
     // the postings format correctly.
     private void DoTestTermsEnumRandom(int numDocs, Func<string> valuesProducer)
     {
@@ -552,9 +554,12 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         DoTestSparseNumericBlocksOfVariousBitsPerValue(Random().NextDouble());
     }
 
+    // The LUCENE-8585 jump-tables enables O(1) skipping of IndexedDISI blocks, DENSE block lookup
     // and numeric multi blocks. This test focuses on testing these jumps.
     public virtual void TestNumericFieldJumpTables()
     {
+        // IndexedDISI block skipping only activated if target >= current+2, so we need at least 5
+        // blocks to
         // trigger consecutive block skips
         int maxDoc = AtLeast(5 * 65536);
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -586,7 +591,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         iw.Commit();
         iw.Dispose();
         AssertDVIterate(dir);
-        AssertDVAdvance(dir, Rarely() ? 1 : 7);
+        AssertDVAdvance(dir, Rarely() ? 1 : 7); // 1 is heavy (~20 s), so we do it rarely. 7 is a lot faster (8 s)
         dir.Dispose();
     }
 
@@ -615,6 +620,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             if (i == Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE)
             {
+                // change the range of the random generated values on block boundaries, so we exercise
                 // different bits-per-value for each block, and encourage block compression
                 maxDelta = 1 << Random().NextInt(5);
                 i = 0;
@@ -751,7 +757,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         writer.Dispose();
         // compare
         AssertDVIterate(dir);
-        AssertDVAdvance(dir, 1);
+        AssertDVAdvance(dir, 1); // Tests all jump-lengths from 1 to maxDoc (quite slow ~= 1 minute for 200K docs)
         dir.Dispose();
     }
 
@@ -952,6 +958,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
     }
 
+    // Exercise the logic that leverages the first term of a block as a dictionary for suffixes of
     // other terms
     public virtual void TestTermsEnumDictionary()
     {
@@ -980,14 +987,17 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         directory.Dispose();
     }
 
+    // Testing termsEnum seekCeil edge case, where inconsistent internal state led to
+    // IndexOutOfBoundsException
     // see https://github.com/apache/lucene/pull/12555 for details
     public virtual void TestTermsEnumConsistency()
     {
-        int numTerms = Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE + 10;
+        int numTerms = Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE + 10; // need more than one block of unique terms.
         Org.Apache.Lucene.Store.Directory directory = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        // for simplicity, we will generate sorted list of terms which are a) unique b) all greater than
         // the term that we want to use for the test
         char termA = 'A';
         Func<int, string> stringSupplier = ((int n) =>
@@ -1010,6 +1020,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             iwriter.AddDocument(doc);
         }
 
+        // merging to one segment to make sure we have more than one block (TERMS_DICT_BLOCK_LZ4_SIZE)
         // in a segment, to trigger next block decompression.
         iwriter.ForceMerge(1);
         iwriter.Dispose();

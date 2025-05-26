@@ -26,6 +26,7 @@ namespace Org.Apache.Lucene.Store;
 public sealed class TestRateLimiter : LuceneTestCase
 {
     // LUCENE-6075
+    [SuppressForbidden(reason: "Thread sleep")]
     public void TestOverflowInt()
     {
         ThreadWrapper t = new AnonymousThreadWrapper();
@@ -67,8 +68,10 @@ public sealed class TestRateLimiter : LuceneTestCase
 
         long endNS = System.NanoTime();
         double actualMBPerSec = (totBytes.Get() / 1024 / 1024) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+        // TODO: this may false trip .... could be we can only assert that it never exceeds the max, so
         // slow jenkins doesn't trip:
         double ratio = actualMBPerSec / targetMBPerSec;
+        // Only enforce that it wasn't too fast; if machine is bogged down (can't schedule threads /
         // sleep properly) then it may falsely be too slow:
         AssumeTrue("actualMBPerSec=" + actualMBPerSec + " targetMBPerSec=" + targetMBPerSec, 0.9 <= ratio);
         AssertTrue("targetMBPerSec=" + targetMBPerSec + " actualMBPerSec=" + actualMBPerSec, ratio <= 1.1);

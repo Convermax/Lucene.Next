@@ -30,6 +30,7 @@ internal class StoredFieldsConsumer
     internal readonly Org.Apache.Lucene.Store.Directory directory;
     internal readonly Org.Apache.Lucene.Index.SegmentInfo info;
     internal StoredFieldsWriter writer;
+    // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
     internal Accountable accountable = Accountable.NULL_ACCOUNTABLE;
     private int lastDoc;
@@ -45,6 +46,7 @@ internal class StoredFieldsConsumer
     {
         if (writer == null)
         {
+            // TODO can we allocate this in the ctor? we call start document for every doc
             // anyway
             this.writer = codec.StoredFieldsFormat().FieldsWriter(directory, info, IOContext.DEFAULT);
             accountable = writer;

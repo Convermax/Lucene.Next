@@ -69,6 +69,7 @@ public class TestNFARunAutomaton : LuceneTestCase
 
             for (int round = 0; round < 20; round++)
             {
+                // test order of accepted strings and random (likely rejected) strings alternatively to make
                 // sure caching system works correctly
                 if (Random().NextBoolean())
                 {

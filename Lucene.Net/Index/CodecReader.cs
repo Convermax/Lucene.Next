@@ -124,6 +124,8 @@ public abstract class CodecReader : LeafReader
         return GetPostingsReader().Terms(field);
     }
 
+    // returns the FieldInfo that corresponds to the given field and type, or
+    // null if the field does not exist, or not indexed as the requested
     // DovDocValuesType.
     private FieldInfo GetDVField(string field, DocValuesType type)
     {

@@ -86,6 +86,7 @@ public class TestQueryRescorer : LuceneTestCase
         IndexSearcher searcher = GetSearcher(reader);
         searcher.SetSimilarity(new BM25Similarity());
         TopDocs hits = searcher.Search(termQuery, numDocs);
+        // Next, use a more specific phrase query that will return different scores
         // from the above term query
         string wordTwo = RandomPicks.RandomFrom(Random(), dictionary);
         PhraseQuery phraseQuery = new PhraseQuery(1, fieldName, wordOne, wordTwo);
@@ -115,6 +116,7 @@ public class TestQueryRescorer : LuceneTestCase
         searcher.SetSimilarity(new BM25Similarity());
         TopDocs hits1 = searcher.Search(termQuery, numDocs);
         TopDocs hits2 = searcher.Search(termQuery, numDocs);
+        // Next, use a more specific phrase query that will return different scores
         // from the above term query
         string wordTwo = RandomPicks.RandomFrom(Random(), dictionary);
         PhraseQuery phraseQuery = new PhraseQuery(1, fieldName, wordOne, wordTwo);
@@ -225,6 +227,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertEquals(2, hits.totalHits.Value());
         AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        // Now, resort using PhraseQuery, but with an
         // opposite-world combine:
         PhraseQuery pq = new PhraseQuery(5, "field", "wizard", "oz");
         TopDocs hits2 = new AnonymousQueryRescorer(pq).Rescore(searcher, hits, 10);
@@ -395,6 +398,7 @@ public class TestQueryRescorer : LuceneTestCase
         bool fail = false;
         for (int i = 0; i < numHits; i++)
         {
+            // System.out.println("expected=" + expected[i] + " vs " + hits2.scoreDocs[i].doc + " v=" +
             // idToNum[Integer.parseInt(r.storedFields().document(expected[i]).get("id"))]);
             if (expected[i].IntValue() != hits2.scoreDocs[i].doc)
             {

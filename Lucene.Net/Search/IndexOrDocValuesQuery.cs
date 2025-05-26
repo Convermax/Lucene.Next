@@ -114,6 +114,9 @@ public sealed class IndexOrDocValuesQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
+            // At equal costs, doc values tend to be worse than points since they
+            // still need to perform one comparison per document while points can
+            // do much better than that given how values are organized. So we give
             // an arbitrary 8x penalty to doc values.
             long threshold = Cost() >>> 3;
             if (threshold <= leadCost)
@@ -128,6 +131,7 @@ public sealed class IndexOrDocValuesQuery : Query
 
         public override BulkScorer BulkScorer()
         {
+            // Bulk scorers need to consume the entire set of docs, so using an
             // index structure should perform better
             return indexScorerSupplier.BulkScorer();
         }
@@ -185,6 +189,7 @@ public sealed class IndexOrDocValuesQuery : Query
 
         public override bool IsCacheable(LeafReaderContext ctx)
         {
+            // Both index and dv query should return the same values, so we can use
             // the index query's cachehelper here
             return indexWeight.IsCacheable(ctx);
         }

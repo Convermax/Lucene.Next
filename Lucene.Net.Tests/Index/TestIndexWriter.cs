@@ -123,6 +123,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.AddDocument(doc);
     }
 
+    // TODO: we have the logic in MDW to do this check, and it's better, because it knows about files
     //   it tried to delete but couldn't: we should replace this!!!!
     public static void AssertNoUnreferencedFiles(Org.Apache.Lucene.Store.Directory dir, string message)
     {
@@ -137,6 +138,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
+    // Make sure we can open an index for create even when a
     // reader holds it open (this fails pre lock-less commits on Windows):
     public virtual void TestCreateWithReader()
     {
@@ -494,6 +496,8 @@ public class TestIndexWriter : LuceneTestCase
             }
 
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+            // LogMergePolicy lmp = (LogMergePolicy) writer.getConfig().getMergePolicy();
+            // lmp.setMergeFactor(2);
             // lmp.setNoCFSRatio(0.0);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             string contents = "aa bb cc dd ee ff gg hh ii jj kk";
@@ -527,6 +531,7 @@ public class TestIndexWriter : LuceneTestCase
             if (0 == i % 4)
             {
                 writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+                // LogMergePolicy lmp2 = (LogMergePolicy) writer.getConfig().getMergePolicy();
                 // lmp2.setNoCFSRatio(0.0);
                 writer.ForceMerge(1);
                 writer.Dispose();
@@ -761,6 +766,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             this.id = id;
             this.random = new Random(Random().NextLong());
+            // make a little directory for addIndexes
             // LUCENE-2239: won't work with NIOFS/MMAP
             adder = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
             Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random));
@@ -821,6 +827,9 @@ public class TestIndexWriter : LuceneTestCase
                     {
                         if (w != null)
                         {
+                            // If interrupt arrives inside here, it's fine: we will cycle back
+                            // and the first thing we do is try to close again,
+                            // i.e. we'll never try to open a new writer until this one successfully closes:
                             // w.rollback();
                             try
                             {
@@ -911,12 +920,19 @@ public class TestIndexWriter : LuceneTestCase
                         w.Dispose();
                         w = null;
                         DirectoryReader.Open(dir).Dispose();
+                        // Strangely, if we interrupt a thread before all classes are loaded,
+                        // the class loader seems to do scary things with the interrupt status.
+                        // In java 1.5, it'll throw an incorrect ClassNotFoundException.
+                        // In java 1.6, it'll silently clear the interrupt.
+                        // So, on first iteration through here we don't open ourselves up for interrupts
                         // until we've done the above loop.
                         allowInterrupt = true;
                     }
                 }
                 catch (ThreadInterruptedException re)
                 {
+                    // NOTE: important to leave this verbosity/noise on!!
+                    // This test doesn't repro easily so when Jenkins hits a fail
                     // we need to study where the interrupts struck!
                     log.Println("TEST thread " + id + ": got interrupt");
                     re.PrintStackTrace(log);
@@ -1034,11 +1050,14 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestThreadInterruptDeadlock()
     {
         IndexerThreadInterrupt t = new IndexerThreadInterrupt(1);
         t.SetDaemon(true);
         t.Start();
+        // Force class loader to load ThreadInterruptedException up front...
+        // else we can see a false failure if 2nd interrupt arrives while class loader is trying to
         // init this class (in servicing a first interrupt):
         AssertTrue(new ThreadInterruptedException(new InterruptedException()).GetCause() is InterruptedException);
         // issue 100 interrupts to child thread
@@ -1185,6 +1204,8 @@ public class TestIndexWriter : LuceneTestCase
             System.IO.DirectoryInfo path = CreateTempDir();
             WindowsFS provider = new WindowsFS(path.GetFileSystem());
             System.IO.DirectoryInfo indexPath = provider.WrapPath(path);
+            // NOTE: on Unix, we cannot use MMapDir, because WindowsFS doesn't see/think it keeps file
+            // handles open. Yet, on Windows, we MUST use MMapDir because the Windows OS will in fact
             // prevent file deletion for us, and fails otherwise:
             FSDirectory dir;
             if (Constants.WINDOWS)
@@ -1241,8 +1262,11 @@ public class TestIndexWriter : LuceneTestCase
             IndexReader r2 = DirectoryReader.OpenIfChanged(r);
             AssertNotNull(r2);
             AssertNotSame(r, r2);
+            // NOTE: here we rely on "Windows" behavior, i.e. even though IW wanted to delete _0.cfs
+            // since it was merged away, because we have a reader open against this file,
             // it should still be here:
             AssertTrue(Files.Exists(indexPath.Resolve("_0.cfs")));
+            // forceMerge created this
             // assertTrue(files.contains("_2.cfs"));
             w.DeleteUnusedFiles();
             // r still holds this file open
@@ -1268,6 +1292,7 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestDeleteUnusedFiles2()
     {
+        // Validates that iw.deleteUnusedFiles() also deletes unused index commits
         // in case a deletion policy which holds onto commits is used.
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
@@ -1300,6 +1325,8 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestEmptyFSDirWithNoLock()
     {
+        // Tests that if FSDir is opened w/ a NoLockFactory (or SingleInstanceLF),
+        // then IndexWriter ctor succeeds. Previously (LUCENE-2386) it failed
         // when listAll() was called in IndexFileDeleter.
         Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("emptyFSDirNoLock"), NoLockFactory.INSTANCE);
         new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()))).Dispose();
@@ -1310,6 +1337,8 @@ public class TestIndexWriter : LuceneTestCase
     {
         // TODO: generalize this test
         AssumeFalse("test makes assumptions about file counts", Codec.GetDefault() is SimpleTextCodec);
+        // Tests that if IW is created over an empty Directory, some documents are
+        // indexed, flushed (but not committed) and then IW rolls back, then no
         // files are left in the Directory.
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         string[] origFiles = dir.ListAll();
@@ -1485,6 +1514,7 @@ public class TestIndexWriter : LuceneTestCase
         reader.Dispose();
         dir.Dispose();
         dir = NewDirectory();
+        // Make sure we can add a document with exactly the maximum length term,
         // and search on that term:
         doc = new Org.Apache.Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
@@ -1561,6 +1591,8 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestWhetherDeleteAllDeletesWriteLock()
     {
+        // Must use SimpleFSLockFactory...
+        // NativeFSLockFactory somehow "knows" a lock is held against write.lock
         // even if you remove that file:
         Org.Apache.Lucene.Store.Directory d = NewFSDirectory(CreateTempDir("TestIndexWriter.testWhetherDeleteAllDeletesWriteLock"), SimpleFSLockFactory.INSTANCE);
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), d);
@@ -1891,6 +1923,7 @@ public class TestIndexWriter : LuceneTestCase
         r = DirectoryReader.Open(dir);
         AssertEquals("value1", r.GetIndexCommit().GetUserData()["key"]);
         r.Dispose();
+        // now should commit the second commitData - there was a bug where
         // IndexWriter.finishCommit overrode the second commitData
         writer.Commit();
         r = DirectoryReader.Open(dir);
@@ -1976,6 +2009,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.SetLiveCommitData(new AnonymousDictionary5().EntrySet());
         AssertEquals("value2", GetLiveCommitData(writer)["key"]);
         writer.Dispose();
+        // validate that when opening writer from older snapshotted index commit,
         // the old commit data is visible
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewSnapshotIndexWriterConfig(null).SetOpenMode(OpenMode.APPEND).SetIndexCommit(indexCommit));
         AssertEquals("value", GetLiveCommitData(writer)["key"]);
@@ -2393,12 +2427,13 @@ public class TestIndexWriter : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-        AssertTrue(writer.HasUncommittedChanges());
+        AssertTrue(writer.HasUncommittedChanges()); // this will be true because a commit will create an empty
         // index
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(NewTextField("myfield", "a b c", Field.Store.NO));
         writer.AddDocument(doc);
         AssertTrue(writer.HasUncommittedChanges());
+        // Must commit, waitForMerges, commit again, to be
         // certain that hasUncommittedChanges returns false:
         writer.Commit();
         writer.WaitForMerges();
@@ -2477,6 +2512,7 @@ public class TestIndexWriter : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new TextField("a", "foo", Field.Store.NO));
         w.AddDocument(doc);
+        // Should not delete the document;
         // with LUCENE-5239 the "foo" from the 2nd delete term would incorrectly match field a's "foo":
         w.DeleteDocuments(new Term("a", "xxx"));
         w.DeleteDocuments(new Term("b", "foo"));
@@ -2613,6 +2649,7 @@ public class TestIndexWriter : LuceneTestCase
     /// <summary>
     /// Make sure that close waits for any still-running commits.
     /// </summary>
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestCloseDuringCommit()
     {
         CountDownLatch startCommit = new CountDownLatch(1);
@@ -2676,6 +2713,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
+    // LUCENE-5895:
     /// <summary>
     /// Make sure we see ids per segment and per commit.
     /// </summary>
@@ -3004,6 +3042,7 @@ public class TestIndexWriter : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             w.Commit();
             reader = DirectoryReader.Open(w);
+            // we pull this commit to open it again later to check that we fail if a future file delete is
             // pending
             indexCommit = reader.GetIndexCommit();
             w.Dispose();
@@ -3082,6 +3121,7 @@ public class TestIndexWriter : LuceneTestCase
         dir.Dispose();
     }
 
+    [SkippableFact("requires running tests with biggish heap")]
     public virtual void TestMassiveField()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -4674,6 +4714,7 @@ public class TestIndexWriter : LuceneTestCase
             }));
             DocumentsWriterDeleteQueue deleteQueue = writer.docWriter.deleteQueue;
             refreshThread.Start();
+            // now we wait until the refresh has swapped the deleted queue and assert that
             // we see an accurate seqId
             while (writer.docWriter.deleteQueue == deleteQueue)
             {

@@ -66,6 +66,7 @@ public abstract class KnnVectorValues
     /// </summary>
     public virtual Bits GetAcceptOrds(Bits acceptDocs)
     {
+        // FIXME: change default to return acceptDocs and provide this impl
         // somewhere more specialized (in every non-dense impl).
         if (acceptDocs == null)
         {

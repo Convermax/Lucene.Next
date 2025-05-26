@@ -83,6 +83,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     }
 
     private readonly IList<FieldMetaData> fields = new List();
+    // private final String segment;
     /// <summary>
     /// Create a new writer. The number of items (terms or sub-blocks) per block will aim to be between
     /// minItemsPerBlock and maxItemsPerBlock, though in some cases the blocks may be smaller than the
@@ -106,6 +107,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             indexOut = state.directory.CreateOutput(termsIndexFileName, state.context);
             CodecUtil.WriteIndexHeader(indexOut, TERMS_INDEX_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             this.postingsWriter = postingsWriter;
+            // segment = state.segmentInfo.name;
+            // System.out.println("BTW.init seg=" + state.segmentName);
             // have consumer write its format/header
             postingsWriter.Init(@out, state);
             success = true;
@@ -227,6 +230,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 Debug.Fail("this==blocks[0]");
             if (!(scratchBytes.Count() == 0))
                 Debug.Fail("scratchBytes.Count==0");
+            // TODO: try writing the leading vLong in MSB order
+            // (opposite of what Lucene does today), for better
             // outputs sharing in the FST
             long lastSumTotalTermCount = 0;
             long sumTotalTermCount = totalTermCount;
@@ -239,8 +244,12 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     PendingBlock sub = blocks[i];
                     if (!(sub.floorLeadByte != -1))
                         Debug.Fail("sub.floorLeadByte!=-1");
+                    // if (DEBUG) {
+                    //  System.out.println("    write floorLeadByte=" +
+                    // Integer.toHexString(sub.floorLeadByte&0xff));
                     // }
                     scratchBytes.WriteByte((byte)(sub.floorLeadByte));
+                    // System.out.println("  write floor byte=" + (byte) sub.floorLeadByte + " ordShift=" +
                     // sumTotalTermCount);
                     scratchBytes.WriteVLong(sumTotalTermCount - lastSumTotalTermCount);
                     lastSumTotalTermCount = sumTotalTermCount;
@@ -252,6 +261,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             }
 
             FSTCompiler<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
+            // if (DEBUG) {
+            //  System.out.println("  compile index for prefix=" + prefix);
+            // }
             // indexBuilder.DEBUG = false;
             byte[] bytes = scratchBytes.ToArrayCopy();
             if (!(bytes.Length > 0))
@@ -279,9 +291,16 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 Debug.Fail("sumTotalTermCount==totFloorTermCount");
             index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (!(subIndices == null))
-                Debug.Fail("subIndices==null");
+                Debug.Fail("subIndices==null"); /*
+      Writer w = new OutputStreamWriter(new FileOutputStream("out.dot"));
+      Util.toDot(index, w, false, false);
+      System.out.println("SAVED to out.dot");
+      w.close();
+      */
         }
 
+        // TODO: maybe we could add bulk-add method to
+        // Builder?  Takes FST and unions it w/ current
         // FST.
         private void Append(FSTCompiler<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler, FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndex, long termOrdOffset, IntsRefBuilder scratchIntsRef)
         {
@@ -289,10 +308,15 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             BytesRefFSTEnum.InputOutput<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> indexEnt;
             while ((indexEnt = subIndexEnum.Next()) != null)
             {
+                // if (DEBUG) {
+                //  System.out.println("      add sub=" + indexEnt.input + " " + indexEnt.input + " output="
+                // + indexEnt.output);
                 // }
                 Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = indexEnt.output;
                 // long blockTermCount = output.endOrd - output.startOrd + 1;
                 Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.Bytes(), termOrdOffset + output.StartOrd(), output.EndOrd() - termOrdOffset);
+                // System.out.println("  append sub=" + indexEnt.input + " output=" + indexEnt.output +
+                // " termOrdOffset=" + termOrdOffset + " blockTermCount=" + blockTermCount  + " newOutput="
                 // + newOutput  + " endOrd=" + (termOrdOffset+long.MaxValue-output.endOrd));
                 fstCompiler.Add(Util.ToIntsRef(indexEnt.input, scratchIntsRef), newOutput);
             }
@@ -309,9 +333,16 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         internal long sumTotalTermFreq;
         internal long sumDocFreq;
         internal long indexStartFP;
+        // Records index into pending where the current prefix at that
+        // length "started"; for example, if current term starts with 't',
+        // startsByPrefix[0] is the index into pending for the first
+        // term/sub-block starting with 't'.  We use this to figure out when
         // to write a new block:
         private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
         private int[] prefixStarts = new int[8];
+        // Pending stack of terms and blocks.  As terms arrive (in sorted order)
+        // we append to this stack, and once the top of the stack has enough
+        // terms starting with a common prefix, we write a new block with
         // those terms and replace those terms in the stack with a new block:
         private readonly IList<PendingEntry> pending = new List();
         // Reused in writeBlocks:
@@ -325,10 +356,20 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         {
             if (!(count > 0))
                 Debug.Fail("count>0");
+            /*
+             if (DEBUG) {
+             BytesRef br = new BytesRef(lastTerm.bytes);
+             br.offset = lastTerm.offset;
+             br.length = prefixLength;
+             System.out.println("writeBlocks: " + br.utf8ToString() + " count=" + count);
+             }
+             */
             // Root block better write all remaining pending entries:
             if (!(prefixLength > 0 || count == pending.Count))
                 Debug.Fail("prefixLength>0||count==pending.Count");
             int lastSuffixLeadLabel = -1;
+            // True if we saw at least one term in this block (we record if a block
+            // only points to sub-blocks in the terms index so we can avoid seeking
             // to it when we are looking for a term):
             bool hasTerms = false;
             bool hasSubBlocks = false;
@@ -345,6 +386,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     PendingTerm term = (PendingTerm)(ent);
                     if (term.termBytes.Length == prefixLength)
                     {
+                        // Suffix is 0, i.e. prefix 'foo' and term is
+                        // 'foo' so the term has empty string suffix
                         // in this block
                         if (!(lastSuffixLeadLabel == -1))
                             Debug.Fail("lastSuffixLeadLabel==-1");
@@ -368,6 +411,14 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     int itemsInBlock = i - nextBlockStart;
                     if (itemsInBlock >= this.pclass.minItemsInBlock && end - nextBlockStart > this.pclass.maxItemsInBlock)
                     {
+                        // The count is too large for one block, so we must break it into "floor" blocks, where
+                        // we record
+                        // the leading label of the suffix of the first term in each floor block, so at search
+                        // time we can
+                        // jump to the right floor block.  We just use a naive greedy segmenter here: make a new
+                        // floor
+                        // block as soon as we have at least minItemsInBlock.  This is not always best: it often
+                        // produces
                         // a too-small block as the final block:
                         bool isFloor = itemsInBlock < count;
                         newBlocks.Add(WriteBlock(prefixLength, isFloor, nextFloorLeadLabel, nextBlockStart, i, hasTerms, hasSubBlocks));
@@ -437,6 +488,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 
             this.pclass.@out.WriteVInt(code);
             IList<SubIndex> subIndices;
+            // We optimize the leaf block case (block has only terms), writing a more
             // compact format in this case:
             bool isLeafBlock = hasSubBlocks == false;
             // Number of terms in this block and all sub-blocks (recursively)
@@ -456,6 +508,14 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                         Debug.Fail(term + " prefix=" + prefix);
                     BlockTermState state = term.state;
                     int suffix = term.termBytes.Length - prefixLength;
+                    /*
+                     if (DEBUG) {
+                     BytesRef suffixBytes = new BytesRef(suffix);
+                     System.arraycopy(term.term.bytes, prefixLength, suffixBytes.bytes, 0, suffix);
+                     suffixBytes.length = suffix;
+                     System.out.println("    write term suffix=" + suffixBytes);
+                     }
+                     */
                     // For leaf block we write suffix straight
                     suffixWriter.WriteVInt(suffix);
                     suffixWriter.WriteBytes(term.termBytes, prefixLength, suffix);
@@ -492,6 +552,15 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                             Debug.Fail(term + " prefix=" + prefix);
                         BlockTermState state = term.state;
                         int suffix = term.termBytes.Length - prefixLength;
+                        /*
+                         if (DEBUG) {
+                         BytesRef suffixBytes = new BytesRef(suffix);
+                         System.arraycopy(term.term.bytes, prefixLength, suffixBytes.bytes, 0, suffix);
+                         suffixBytes.length = suffix;
+                         System.out.println("    write term suffix=" + suffixBytes);
+                         }
+                         */
+                        // For non-leaf block we borrow 1 bit to record
                         // if entry is term or sub-block
                         suffixWriter.WriteVInt(suffix << 1);
                         suffixWriter.WriteBytes(term.termBytes, prefixLength, suffix);
@@ -506,7 +575,14 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                             statsWriter.WriteVLong(state.totalTermFreq - state.docFreq);
                         }
 
-                        this.pclass.// Write term meta data
+                        this.pclass.// TODO: now that terms dict "sees" these longs,
+                        // we can explore better column-stride encodings
+                        // to encode all long[0]s for this block at
+                        // once, all long[1]s, etc., e.g. using
+                        // Simple64.  Alternatively, we could interleave
+                        // stats + meta ... no reason to have them
+                        // separate anymore:
+                        // Write term meta data
                         postingsWriter.EncodeTerm(metaWriter, fieldInfo, state, absolute);
                         absolute = false;
                         totalTermCount++;
@@ -519,6 +595,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                         int suffix = block.prefix.length - prefixLength;
                         if (!(suffix > 0))
                             Debug.Fail("suffix>0");
+                        // For non-leaf block we borrow 1 bit to record
                         // if entry is term or sub-block
                         suffixWriter.WriteVInt((suffix << 1) | 1);
                         suffixWriter.WriteBytes(block.prefix.bytes, prefixLength, suffix);
@@ -537,7 +614,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     Debug.Fail("subIndices.Count!=0");
             }
 
-            this.pclass.// Write suffixes byte[] blob to terms dict output:
+            this.pclass.// TODO: we could block-write the term suffix pointers;
+            // this would take more space but would enable binary
+            // search on lookup
+            // Write suffixes byte[] blob to terms dict output:
             @out.WriteVInt((int)((suffixWriter.Count() << 1)) | (isLeafBlock ? 1 : 0));
             suffixWriter.CopyTo(this.pclass.@out);
             suffixWriter.Reset();
@@ -605,13 +685,16 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 pos++;
             }
 
+            // if (DEBUG) System.out.println("  shared=" + pos + "  lastTerm.length=" + lastTerm.length);
             // Close the "abandoned" suffix now:
             for (int i = lastTerm.Length() - 1; i >= pos; i--)
             {
+                // How many items on top of the stack share the current suffix
                 // we are closing:
                 int prefixTopSize = pending.Count - prefixStarts[i];
                 if (prefixTopSize >= this.pclass.minItemsInBlock)
                 {
+                    // if (DEBUG) System.out.println("pushTerm i=" + i + " prefixTopSize=" + prefixTopSize +
                     // " minItemsInBlock=" + minItemsInBlock);
                     WriteBlocks(i + 1, prefixTopSize);
                     prefixStarts[i] -= prefixTopSize - 1;
@@ -637,6 +720,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         {
             if (numTerms > 0)
             {
+                // if (DEBUG) System.out.println("BTTW.finish pending.size()=" + pending.size());
+                // TODO: if pending.size() is already 1 with a non-zero prefix length
+                // we can save writing a "degenerate" root block, but we have to
                 // fix all the places that assume the root block's prefix is the empty string:
                 WriteBlocks(0, pending.Count);
                 // We better have one final "root" block:
@@ -687,6 +773,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             @out.WriteVInt(fields.Count);
             foreach (FieldMetaData field in fields)
             {
+                // System.out.println("  field " + field.fieldInfo.name + " " + field.numTerms + " terms
                 // longsSize=" + field.longsSize);
                 @out.WriteVInt(field.fieldInfo.number);
                 if (!(field.numTerms > 0))

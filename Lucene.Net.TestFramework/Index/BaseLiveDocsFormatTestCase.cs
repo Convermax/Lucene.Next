@@ -68,6 +68,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         TestSerialization(maxDoc, 1, true);
     }
 
+    [Monster("Uses lots of memory")]
     public virtual void TestOverflow()
     {
         TestSerialization(IndexWriter.MAX_DOCS, IndexWriter.MAX_DOCS - 7, false);

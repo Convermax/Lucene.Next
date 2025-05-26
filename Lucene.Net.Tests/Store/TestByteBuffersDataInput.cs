@@ -191,6 +191,7 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         AssertEquals(0, @in.Slice((int)(dst.Count), 0).Length());
     }
 
+    [Timeout(millis: 5000)]
     public void TestEofOnArrayReadPastBufferSize()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -210,6 +211,7 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
     // https://issues.apache.org/jira/browse/LUCENE-8625
     public void TestSlicingLargeBuffers()
     {
+        // Simulate a "large" (> 4GB) input by duplicating
         // buffers with the same content.
         int MB = 1024 * 1024;
         byte[] pageBytes = RandomBytesOfLength(4 * MB);

@@ -72,11 +72,13 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             if (this is Org.Apache.Lucene.Index.DirectoryReader)
             {
+                // A single index has too many documents and it is corrupt (IndexWriter prevents this as of
                 // LUCENE-6299)
                 throw new Org.Apache.Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, DummyArrays.ToString(subReaders));
             }
             else
             {
+                // Caller is building a MultiReader and it has too many documents; this case is just illegal
                 // arguments:
                 throw new ArgumentException("Too many documents: composite IndexReaders cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc);
             }
@@ -131,6 +133,14 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
     public override int NumDocs()
     {
+        // Don't call ensureOpen() here (it could affect performance)
+        // We want to compute numDocs() lazily so that creating a wrapper that hides
+        // some documents isn't slow at wrapping time, but on the first time that
+        // numDocs() is called. This can help as there are lots of use-cases of a
+        // reader that don't involve calling numDocs().
+        // However it's not crucial to make sure that we don't call numDocs() more
+        // than once on the sub readers, since they likely cache numDocs() anyway,
+        // hence the opaque read.
         // http://gee.cs.oswego.edu/dl/html/j9mm.html#opaquesec.
         int numDocs = this.numDocs.GetOpaque();
         if (numDocs == -1)

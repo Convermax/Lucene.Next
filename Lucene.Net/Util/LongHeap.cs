@@ -224,7 +224,11 @@ public sealed class LongHeap
         return heap[i];
     }
 
-    // pkg-private for testing
+    /// <summary>
+    /// This method returns the internal heap array.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+     // pkg-private for testing
     internal long[] GetHeapArray()
     {
         return heap;

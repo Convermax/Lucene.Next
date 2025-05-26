@@ -28,6 +28,7 @@ public class TieredMergePolicy : MergePolicy
     /// </summary>
     /// <remarks>@seeMergePolicy#setNoCFSRatio</remarks>
     public static readonly double DEFAULT_NO_CFS_RATIO = 0.1;
+    // User-specified maxMergeAtOnce. In practice we always take the min of its
     // value and segsPerTier to avoid suboptimal merging.
     private int maxMergeAtOnce = 10;
     private long maxMergedSegmentBytes = 5 * 1024 * 1024 * 1024;
@@ -73,6 +74,8 @@ public class TieredMergePolicy : MergePolicy
         return maxMergeAtOnce;
     }
 
+    // TODO: should addIndexes do explicit merging, too?  And,
+    // if user calls IW.maybeMerge "explicitly"
     /// <summary>
     /// Maximum sized segment to produce during normal merging. This setting is approximate: the
     /// estimate of the merged segment size is made by summing sizes of to-be-merged segments
@@ -338,6 +341,7 @@ public class TieredMergePolicy : MergePolicy
             {
                 mergingBytes += segSizeDocs.sizeInBytes;
                 iter.Remove();
+                // if this segment is merging, then its deletes are being reclaimed already.
                 // only count live docs in the total max doc
                 totalMaxDoc += segSizeDocs.maxDoc - segSizeDocs.delCount;
             }
@@ -357,12 +361,17 @@ public class TieredMergePolicy : MergePolicy
             Debug.Fail("totalDelDocs>=0");
         double totalDelPct = 100 * (double)(totalDelDocs) / totalMaxDoc;
         int allowedDelCount = (int)((deletesPctAllowed * totalMaxDoc / 100));
+        // If we have too-large segments, grace them out of the maximum segment count
         // If we're above certain thresholds of deleted docs, we can merge very large segments.
         int tooBigCount = 0;
+        // We relax merging for the bigger segments for concurrency reasons, as we want to have several
         // segments on the highest tier without over-merging on the lower tiers.
         int concurrencyCount = 0;
         iter = sortedInfos.GetEnumerator();
         double allowedSegCount = 0;
+        // remove large segments from consideration under two conditions.
+        // 1> Overall percent deleted docs relatively small and this segment is larger than 50%
+        // maxSegSize
         // 2> overall percent deleted docs large and this segment is large and has few deleted docs
         while (iter.HasNext())
         {
@@ -377,6 +386,7 @@ public class TieredMergePolicy : MergePolicy
             }
             else if (concurrencyCount + tooBigCount < targetSearchConcurrency - 1)
             {
+                // Make sure we count a whole segment for the first targetSearchConcurrency-1 segments to
                 // avoid over merging on the lower levels.
                 concurrencyCount++;
                 allowedSegCount++;
@@ -403,6 +413,7 @@ public class TieredMergePolicy : MergePolicy
             levelSize = Math.Min(maxMergedSegmentBytes, levelSize * mergeFactor);
         }
 
+        // allowedSegCount may occasionally be less than segsPerTier
         // if segment sizes are below the floor size
         allowedSegCount = Math.Max(allowedSegCount, Math.Max(segsPerTier, targetSearchConcurrency));
         int allowedDocCount = GetMaxAllowedDocs(totalMaxDoc, totalDelDocs);
@@ -436,10 +447,18 @@ public class TieredMergePolicy : MergePolicy
 
         HashSet<SegmentCommitInfo> toBeMerged = new HashSet();
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        // Cycle to possibly select more than one merge:
+        // The trigger point for total deleted documents in the index leads to a bunch of large segment
+        // merges at the same time. So only put one large merge in the list of merges per cycle. We'll
+        // pick up another
         // merge next time around.
         bool haveOneLargeMerge = false;
         while (true)
         {
+            // Gather eligible segments for merging, ie segments
+            // not already being merged and not already picked (by
+            // prior iteration of this loop) for merging:
+            // Remove ineligible segments. These are either already being merged or already picked by
             // prior iterations
             IEnumerator<SegmentSizeAndDocs> iter = sortedEligible.GetEnumerator();
             while (iter.HasNext())
@@ -486,15 +505,23 @@ public class TieredMergePolicy : MergePolicy
                     int segDocCount = segSizeDocs.maxDoc - segSizeDocs.delCount;
                     if (totAfterMergeBytes + segBytes > maxMergedSegmentBytes || (totAfterMergeBytes > floorSegmentBytes && docCountThisMerge + segDocCount > allowedDocCount))
                     {
+                        // Only set hitTooLarge when reaching the maximum byte size, as this will create
+                        // segments of the maximum size which will no longer be eligible for merging for a long
                         // time (until they accumulate enough deletes).
                         hitTooLarge |= totAfterMergeBytes + segBytes > maxMergedSegmentBytes;
                         if (candidate.Count == 0)
                         {
+                            // We should never have something coming in that _cannot_ be merged, so handle
                             // singleton merges
                             candidate.Add(segSizeDocs.segInfo);
                             bytesThisMerge += segBytes;
                         }
 
+                        // NOTE: we continue, so that we can try
+                        // "packing" smaller segments into this merge
+                        // to see if we can get closer to the max
+                        // size; this in general is not perfect since
+                        // this is really "bin packing" and we'd have
                         // to try different permutations.
                         continue;
                     }
@@ -505,22 +532,33 @@ public class TieredMergePolicy : MergePolicy
                     totAfterMergeBytes += segBytes;
                 }
 
+                // We should never see an empty candidate: we iterated over maxMergeAtOnce
                 // segments, and already pre-excluded the too-large segments:
                 if (!(candidate.Count > 0))
                     Debug.Fail("candidate.Count>0");
                 SegmentSizeAndDocs maxCandidateSegmentSize = segInfosSizes[candidate[0]];
                 if (hitTooLarge == false && mergeType == MERGE_TYPE.NATURAL && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
                 {
+                    // Ignore any merge where the resulting segment is not at least 50% larger than the
+                    // biggest input segment.
+                    // Otherwise we could run into pathological O(N^2) merging where merges keep rewriting
+                    // again and again the biggest input segment into a segment that is barely bigger.
+                    // The only exception we make is when the merge would reclaim lots of deletes in the
+                    // biggest segment. This is important for cases when lots of documents get deleted at once
                     // without introducing new segments of a similar size for instance.
                     continue;
                 }
 
+                // A singleton merge with no deletes makes no sense. We can get here when forceMerge is
                 // looping around...
                 if (candidate.Count == 1 && maxCandidateSegmentSize.delCount == 0)
                 {
                     continue;
                 }
 
+                // If we didn't find a too-large merge and have a list of candidates
+                // whose length is less than the merge factor, it means we are reaching
+                // the tail of the list of segments and will only find smaller merges.
                 // Stop here.
                 if (bestScore != null && hitTooLarge == false && candidate.Count < mergeFactor)
                 {
@@ -547,6 +585,10 @@ public class TieredMergePolicy : MergePolicy
                 return spec;
             }
 
+            // The mergeType == FORCE_MERGE_DELETES behaves as the code does currently and can create a
+            // large number of
+            // concurrent big merges. If we make findForcedDeletesMerges behave as findForcedMerges and
+            // cycle through
             // we should remove this.
             if (haveOneLargeMerge == false || bestTooLarge == false || mergeType == MERGE_TYPE.FORCE_MERGE_DELETES)
             {
@@ -564,6 +606,7 @@ public class TieredMergePolicy : MergePolicy
                 }
             }
 
+            // whether we're going to return this list in the spec of not, we need to remove it from
             // consideration on the next loop.
             toBeMerged.AddAll(best);
         }
@@ -585,10 +628,18 @@ public class TieredMergePolicy : MergePolicy
             totBeforeMergeBytes += info.SizeInBytes();
         }
 
+        // Roughly measure "skew" of the merge, i.e. how
+        // "balanced" the merge is (whether the segments are
+        // about the same size), which can range from
+        // 1.0/numSegsBeingMerged (good) to 1.0 (poor). Heavily
+        // lopsided merges (skew near 1.0) is no good; it means
         // O(N^2) merge cost over time:
         double skew;
         if (hitTooLarge)
         {
+            // Pretend the merge has perfect skew; skew doesn't
+            // matter in this case because this merge will not
+            // "cascade" and so it cannot lead to N^2 merge cost
             // over time:
             int mergeFactor = (int)(Math.Min(maxMergeAtOnce, segsPerTier));
             skew = 1 / mergeFactor;
@@ -598,8 +649,12 @@ public class TieredMergePolicy : MergePolicy
             skew = ((double)(FloorSize(segmentsSizes[candidate[0]].sizeInBytes))) / totAfterMergeBytesFloored;
         }
 
+        // Strongly favor merges with less skew (smaller
         // mergeScore is better):
         double mergeScore = skew;
+        // Gently favor smaller merges over bigger ones.  We
+        // don't want to make this exponent too large else we
+        // can end up doing poor merges of small segments in
         // order to avoid the large merges:
         mergeScore *= Math.Pow((double)(totAfterMergeBytes), 0.05);
         // Strongly favor merges that reclaim deletes:
@@ -622,11 +677,21 @@ public class TieredMergePolicy : MergePolicy
         }
 
         private readonly double finalMergeScore;
-        private readonly // O(N^2) merge cost over time:
+        private readonly // Roughly measure "skew" of the merge, i.e. how
+        // "balanced" the merge is (whether the segments are
+        // about the same size), which can range from
+        // 1.0/numSegsBeingMerged (good) to 1.0 (poor). Heavily
+        // lopsided merges (skew near 1.0) is no good; it means
+        // O(N^2) merge cost over time:
         double skew;
         private readonly // Strongly favor merges that reclaim deletes:
         double nonDelRatio;
-        public AnonymousMergeScore(double finalMergeScore, // O(N^2) merge cost over time:
+        public AnonymousMergeScore(double finalMergeScore, // Roughly measure "skew" of the merge, i.e. how
+        // "balanced" the merge is (whether the segments are
+        // about the same size), which can range from
+        // 1.0/numSegsBeingMerged (good) to 1.0 (poor). Heavily
+        // lopsided merges (skew near 1.0) is no good; it means
+        // O(N^2) merge cost over time:
         double skew, // Strongly favor merges that reclaim deletes:
         double nonDelRatio)
         {
@@ -646,6 +711,8 @@ public class TieredMergePolicy : MergePolicy
         IList<SegmentSizeAndDocs> sortedSizeAndDocs = GetSortedBySegmentSize(infos, mergeContext);
         long totalMergeBytes = 0;
         HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        // Trim the list down, remove if we're respecting max segment size and it's not original.
+        // Presumably it's been merged before and is close enough to the max segment size we
         // shouldn't add it in again.
         IEnumerator<SegmentSizeAndDocs> iter = sortedSizeAndDocs.GetEnumerator();
         bool forceMergeRunning = false;
@@ -680,6 +747,12 @@ public class TieredMergePolicy : MergePolicy
         else if (maxSegmentCount != int.MaxValue)
         {
             maxMergeBytes = Math.Max((long)((((double)(totalMergeBytes) / (double)(maxSegmentCount)))), maxMergedSegmentBytes);
+            // Fudge this up a bit so we have a better chance of not having to do a second pass of merging
+            // to get
+            // down to the requested target segment count. If we use the exact size, it's almost
+            // guaranteed
+            // that the segments selected below won't fit perfectly and we'll be left with more segments
+            // than
             // we want and have to re-merge in the code at the bottom of this method.
             maxMergeBytes = (long)(((double)(maxMergeBytes) * 1.25));
         }
@@ -743,6 +816,10 @@ public class TieredMergePolicy : MergePolicy
         int startingSegmentCount = sortedSizeAndDocs.Count;
         if (forceMergeRunning)
         {
+            // hmm this is a little dangerous -- if a user kicks off a forceMerge, it is taking forever,
+            // lots of
+            // new indexing/segments happened since, and they want to kick off another to ensure those
+            // newly
             // indexed segments partake in the force merge, they (silently) won't due to this?
             return null;
         }
@@ -773,6 +850,8 @@ public class TieredMergePolicy : MergePolicy
                 SegmentCommitInfo current = sortedSizeAndDocs[index].segInfo;
                 int initialCandidateSize = candidate.Count;
                 long currentSegmentSize = current.SizeInBytes();
+                // We either add to the bin because there's space or because the it is the smallest possible
+                // bin since
                 // decrementing the index will move us to even larger segments.
                 if (currentCandidateBytes + currentSegmentSize <= maxMergeBytes || initialCandidateSize < 2)
                 {
@@ -781,6 +860,7 @@ public class TieredMergePolicy : MergePolicy
                     currentCandidateBytes += currentSegmentSize;
                     if (initialCandidateSize > 0)
                     {
+                        // Any merge that handles two or more segments reduces the resulting number of segments
                         // by the number of segments handled - 1
                         --resultingSegments;
                     }
@@ -792,6 +872,8 @@ public class TieredMergePolicy : MergePolicy
             }
 
             int candidateSize = candidate.Count;
+            // While a force merge is running, only merges that cover the maximum allowed number of
+            // segments or that create a segment close to the
             // maximum allowed segment sized are permitted
             if (candidateSize > 1 && (forceMergeRunning == false || currentCandidateBytes > 0.7 * maxMergeBytes))
             {
@@ -822,6 +904,7 @@ public class TieredMergePolicy : MergePolicy
             Message("findForcedDeletesMerges infos=" + SegString(mergeContext, infos) + " forceMergeDeletesPctAllowed=" + forceMergeDeletesPctAllowed, mergeContext);
         }
 
+        // First do a quick check that there's any work to do.
         // NOTE: this makes BaseMergePOlicyTestCase.testFindForcedDeletesMerges work
         HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         bool haveWork = false;

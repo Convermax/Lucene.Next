@@ -24,6 +24,7 @@ namespace Org.Apache.Lucene.Store;
 public class LockStressTest
 {
     internal static readonly string LOCK_FILE_NAME = "test.lock";
+    [SuppressForbidden(reason: "System.out required: command line tool")]
     public static void Main(string[] args)
     {
         if (args.Length != 7)
@@ -44,6 +45,7 @@ public class LockStressTest
         System.Exit(exitCode);
     }
 
+    [SuppressForbidden(reason: "System.out required: command line tool")]
     private static int Run(int myID, string verifierHost, int verifierPort, string lockFactoryClassName, System.IO.DirectoryInfo lockDirPath, int sleepTimeMS, int count)
     {
         if (myID < 0 || myID > 255)
@@ -53,6 +55,7 @@ public class LockStressTest
         }
 
         LockFactory lockFactory = GetNewLockFactory(lockFactoryClassName);
+        // we test the lock factory directly, so we don't need it on the directory itself (the directory
         // is just for testing)
         FSDirectory lockDir = new NIOFSDirectory(lockDirPath, NoLockFactory.INSTANCE);
         InetSocketAddress addr = new InetSocketAddress(verifierHost, verifierPort);

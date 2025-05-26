@@ -140,10 +140,15 @@ public class OrdToDocDISIReaderConfiguration
     }
 
     internal readonly int size;
+    // the following four variables used to read docIds encoded by IndexDISI
+    // special values of docsWithFieldOffset are -1 and -2
+    // -1 : dense
+    // -2 : empty
     // other: sparse
     internal readonly short jumpTableEntryCount;
     internal readonly long docsWithFieldOffset, docsWithFieldLength;
     internal readonly byte denseRankPower;
+    // the following four variables used to read ordToDoc encoded by DirectMonotonicWriter
     // note that only spare case needs to store ordToDoc
     internal readonly long addressesOffset, addressesLength;
     internal readonly DirectMonotonicReader.Meta meta;

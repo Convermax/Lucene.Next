@@ -76,6 +76,7 @@ public class TestPriorityQueue : LuceneTestCase
             indexes.Add(e.index);
         }
 
+        // All elements are "equal" so we should have exactly the indexes of those elements that were
         // added first.
         MatcherAssert.AssertThat(indexes, Matchers.ContainsInAnyOrder(0, 1, 2, 3, 4));
     }
@@ -250,6 +251,7 @@ public class TestPriorityQueue : LuceneTestCase
             int newLeast = pq.Top();
             if ((lastLeast != null) && (newLeast != newEntry) && (newLeast != lastLeast))
             {
+                // If there has been a change of least entry and it wasn't our new
                 // addition we expect the scores to increase
                 AssertTrue(newLeast <= newEntry);
                 AssertTrue(newLeast >= lastLeast);
@@ -258,6 +260,7 @@ public class TestPriorityQueue : LuceneTestCase
             lastLeast = newLeast;
         }
 
+        // Try many random additions to existing entries - we should always see
         // increasing scores in the lowest entry in the PQ
         for (int p = 0; p < 500000; p++)
         {
@@ -273,6 +276,8 @@ public class TestPriorityQueue : LuceneTestCase
             int newLeast = pq.Top();
             if ((objectToRemove != lastLeast) && (lastLeast != null) && (newLeast != newEntry))
             {
+                // If there has been a change of least entry and it wasn't our new
+                // addition or the loss of our randomly removed entry we expect the
                 // scores to increase
                 AssertTrue(newLeast <= newEntry);
                 AssertTrue(newLeast >= lastLeast);

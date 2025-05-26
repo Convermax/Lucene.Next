@@ -59,6 +59,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
     }
 
+    [SuppressForbidden(reason: "Uses FMA only where fast and carefully contained")]
     private static float Fma(float a, float b, float c)
     {
         if (Constants.HAS_FAST_SCALAR_FMA)
@@ -97,6 +98,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     private float DotProductBody(float[] a, float[] b, int limit)
     {
         int i = 0;
+        // vector loop is unrolled 4x (4 accumulators in parallel)
         // we don't know how many the cpu can do at once, some can do 2, some 4
         FloatVector acc1 = FloatVector.Zero(FLOAT_SPECIES);
         FloatVector acc2 = FloatVector.Zero(FLOAT_SPECIES);
@@ -170,6 +172,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     private float[] CosineBody(float[] a, float[] b, int limit)
     {
         int i = 0;
+        // vector loop is unrolled 2x (2 accumulators in parallel)
         // each iteration has 3 FMAs, so its a lot already, no need to unroll more
         FloatVector sum1 = FloatVector.Zero(FLOAT_SPECIES);
         FloatVector sum2 = FloatVector.Zero(FLOAT_SPECIES);
@@ -239,6 +242,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     private float SquareDistanceBody(float[] a, float[] b, int limit)
     {
         int i = 0;
+        // vector loop is unrolled 4x (4 accumulators in parallel)
         // we don't know how many the cpu can do at once, some can do 2, some 4
         FloatVector acc1 = FloatVector.Zero(FLOAT_SPECIES);
         FloatVector acc2 = FloatVector.Zero(FLOAT_SPECIES);
@@ -295,6 +299,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             Debug.Fail("a.ByteSize()==b.ByteSize()");
         int i = 0;
         int res = 0;
+        // only vectorize if we'll at least enter the loop a single time, and we have at least 128-bit
         // vectors (256-bit on intel to dodge performance landmines)
         if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
         {
@@ -609,6 +614,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         int sum = 0;
         int norm1 = 0;
         int norm2 = 0;
+        // only vectorize if we'll at least enter the loop a single time, and we have at least 128-bit
         // vectors (256-bit on intel to dodge performance landmines)
         if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
         {
@@ -760,6 +766,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             Debug.Fail("a.ByteSize()==b.ByteSize()");
         int i = 0;
         int res = 0;
+        // only vectorize if we'll at least enter the loop a single time, and we have at least 128-bit
         // vectors (256-bit on intel to dodge performance landmines)
         if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
         {
@@ -795,6 +802,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         {
             ByteVector va8 = ByteVector.FromMemorySegment(BYTE_SPECIES, a, i, LITTLE_ENDIAN);
             ByteVector vb8 = ByteVector.FromMemorySegment(BYTE_SPECIES, b, i, LITTLE_ENDIAN);
+            // 32-bit sub, multiply, and add into accumulators
             // TODO: uses AVX-512 heavy multiply on zmm, should we just use 256-bit vectors on AVX-512?
             Vector<int> va32 = va8.ConvertShape(B2I, INT_SPECIES, 0);
             Vector<int> vb32 = vb8.ConvertShape(B2I, INT_SPECIES, 0);
@@ -811,6 +819,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// </summary>
     private static int SquareDistanceBody128(MemorySegment a, MemorySegment b, int limit)
     {
+        // 128-bit implementation, which must "split up" vectors due to widening conversions
         // it doesn't help to do the overlapping read trick, due to 32-bit multiply in the formula
         IntVector acc1 = IntVector.Zero(IntVector.SPECIES_128);
         IntVector acc2 = IntVector.Zero(IntVector.SPECIES_128);

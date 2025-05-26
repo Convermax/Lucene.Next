@@ -194,6 +194,7 @@ public class HnswGraphSearcher
             }
         }
 
+        // A bound that holds the minimum similarity to the query vector that a candidate vector must
         // have to be considered.
         float minAcceptedSimilarity = results.MinCompetitiveSimilarity();
         while (candidates.Count() > 0 && results.EarlyTerminated() == false)

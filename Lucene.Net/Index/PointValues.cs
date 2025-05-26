@@ -337,10 +337,12 @@ public abstract class PointValues
                 // This cell is fully outside the query shape: stop recursing
                 break;
             case CELL_INSIDE_QUERY:
+                // This cell is fully inside the query shape: recursively add all points in this cell
                 // without filtering
                 pointTree.VisitDocIDs(visitor);
                 break;
             case CELL_CROSSES_QUERY:
+                // The cell crosses the shape boundary, or the cell fully contains the query, so we fall
                 // through and do full filtering:
                 if (pointTree.MoveToChild())
                 {
@@ -353,6 +355,8 @@ public abstract class PointValues
                 }
                 else
                 {
+                    // TODO: we can assert that the first value here in fact matches what the pointTree
+                    // claimed?
                     // Leaf node; scan and filter all points in this block:
                     pointTree.VisitDocValues(visitor);
                 }
@@ -455,11 +459,17 @@ public abstract class PointValues
         }
         else if (size == docCount || estimatedPointCount == 0)
         {
+            // if the point count estimate is 0 or we have only single values
             // return this estimate
             return estimatedPointCount;
         }
         else
         {
+            // in case of multi values estimate the number of docs using the solution provided in
+            // https://math.stackexchange.com/questions/1175295/urn-problem-probability-of-drawing-balls-of-k-unique-colors
+            // then approximate the solution for points per doc << size() which results in the expression
+            // D * (1 - ((N - n) / N)^(N/D))
+            // where D is the total number of docs, N the total number of points and n the estimated point
             // count
             long docEstimate = (long)((docCount * (1 - Math.Pow((size - estimatedPointCount) / size, size / docCount))));
             return docEstimate == 0 ? 1 : docEstimate;

@@ -59,6 +59,7 @@ public sealed class JavaLoggingInfoStream : InfoStream
 
     public override void Message(string component, string message)
     {
+        // We pass null as class/method name, because it is irrelevant and useless anyways.
         // This prevents stack trace inspection.
         GetLogger(component).Logp(level, null, null, message);
     }

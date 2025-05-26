@@ -217,6 +217,7 @@ public class TestIndexableField : LuceneTestCase
         }
     }
 
+    // Silly test showing how to index documents w/o using Lucene's core
     // Document nor Field class
     public virtual void TestArbitraryFields()
     {
@@ -325,7 +326,7 @@ public class TestIndexableField : LuceneTestCase
                         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
                         AssertEquals(1, dpEnum.Freq());
                         AssertEquals(0, dpEnum.NextPosition());
-                        AssertNull(termsEnum.Next());
+                        AssertNull(termsEnum.Next()); // TODO: offsets
                     }
                     else
                     {

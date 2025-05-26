@@ -129,6 +129,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     /// </summary>
     protected virtual float MatchCost()
     {
+        // multiply comparisons (estimated 60) by number of terms (averaged at 100)
         // todo: revisit
         return 60 * 100;
     }

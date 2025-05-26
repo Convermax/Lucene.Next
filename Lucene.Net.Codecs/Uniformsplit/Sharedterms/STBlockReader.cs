@@ -43,7 +43,7 @@ public class STBlockReader : BlockReader
             {
                 // No more terms.
                 return null;
-            }
+            } // Check if the term occurs for the searched field.
         }
         while (!TermOccursInField());
         // The term occurs for the searched field.
@@ -80,6 +80,7 @@ public class STBlockReader : BlockReader
         {
             if (!TermOccursInField())
             {
+                // The term does not occur for the field.
                 // We have to move the iterator to the next valid term for the field.
                 BytesRef nextTerm = Next();
                 seekStatus = nextTerm == null ? SeekStatus.END : SeekStatus.NOT_FOUND;

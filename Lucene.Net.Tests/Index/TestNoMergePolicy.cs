@@ -47,9 +47,15 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
 
     public virtual void TestMethodsOverridden()
     {
+        // Ensures that all methods of MergePolicy are overridden. That's important
+        // to ensure that NoMergePolicy overrides everything, so that no unexpected
         // behavior/error occurs
         foreach (Method m in typeof(NoMergePolicy).GetMethods())
         {
+            // getDeclaredMethods() returns just those methods that are declared on
+            // NoMergePolicy. getMethods() returns those that are visible in that
+            // context, including ones from Object. So just filter out Object. If in
+            // the future MergePolicy will extend a different class than Object, this
             // will need to change.
             if (m.GetName().Equals("clone"))
             {

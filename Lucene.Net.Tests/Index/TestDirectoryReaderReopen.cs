@@ -69,6 +69,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
     }
 
+    // LUCENE-1228: IndexWriter.commit() does not update the index version
+    // populate an index in iterations.
+    // at the end of every iteration, commit the index and reopen/recreate the reader.
+    // in each iteration verify the work of previous iteration.
     // try this once with reopen once recreate, on both RAMDir and FSDir.
     public virtual void TestCommitReopen()
     {
@@ -152,6 +156,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader index1 = test.OpenReader();
         Org.Apache.Lucene.Index.DirectoryReader index2 = test.OpenReader();
         TestDirectoryReader.AssertIndexEquals(index1, index2);
+        // verify that reopen() does not return a new reader instance
         // in case the index has no changes
         ReaderCouple couple = RefreshReader(index2, false);
         AssertTrue(couple.refreshedReader == index2);
@@ -599,6 +604,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         AssertEquals(0, reader.GetRefCount());
         if (checkSubReaders && reader is CompositeReader)
         {
+            // we cannot use reader context here, as reader is
             // already closed and calling getTopReaderContext() throws AlreadyClosed!
             IList<IndexReader> subReaders = ((CompositeReader)(reader)).GetSequentialSubReaders();
             foreach (IndexReader r in subReaders)
@@ -725,12 +731,14 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.Commit();
         // Open reader w/ one segment w/ 2 docs:
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        // Delete 1 doc from the segment:
         // System.out.println("TEST: now delete");
         w.DeleteDocuments(new Term("id", "id"));
         // System.out.println("TEST: now commit");
         w.Commit();
         // Fail when reopen tries to open the live docs file:
         dir.FailOn(new AnonymousFailure());
+        // Now reopen:
         // System.out.println("TEST: now reopen");
         ExpectThrows(typeof(FakeIOException), (() =>
         {
@@ -753,6 +761,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 return;
             }
 
+            // System.out.println("failOn: ");
             // new Throwable().printStackTrace(System.out);
             if (CallStackContainsAnyOf("readLiveDocs"))
             {
@@ -1014,6 +1023,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         dir.Dispose();
     }
 
+    // LUCENE-5931: we make a "best effort" to catch this abuse and throw a clear(er)
     // exception than what would otherwise look like hard to explain index corruption during searching
     public virtual void TestDeleteIndexFilesWhileReaderStillOpen()
     {
@@ -1025,6 +1035,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         // Creates single segment index:
         w.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        // Abuse: remove all files while reader is open; one is supposed to use IW.deleteAll, or open a
         // new IW with OpenMode.CREATE instead:
         foreach (string file in dir.ListAll())
         {

@@ -109,6 +109,9 @@ public class GrowableWriter : PackedInts.Mutable
         long max = 0;
         for (int i = off, end = off + len; i < end; ++i)
         {
+            // bitwise or is nice because either all values are positive and the
+            // or-ed result will require as many bits per value as the max of the
+            // values, or one of them is negative and the result will be negative,
             // forcing GrowableWriter to use 64 bits per value
             max |= arr[i];
         }

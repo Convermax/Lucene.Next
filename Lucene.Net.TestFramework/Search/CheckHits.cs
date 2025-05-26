@@ -333,7 +333,16 @@ public class CheckHits
     }
 
     private static readonly Regex COMPUTED_FROM_PATTERN = Pattern.Compile(".*, computed as .* from:");
-    // TODO: speed up this method to not be so slow
+    /// <summary>
+    /// Assert that an explanation has the expected score, and optionally that its sub-details
+    /// max/sum/factor match to that score.
+    /// </summary>
+    /// <param name = "q">String representation of the query for assertion messages</param>
+    /// <param name = "doc">Document ID for assertion messages</param>
+    /// <param name = "score">Real score value of doc with query q</param>
+    /// <param name = "deep">indicates whether a deep comparison of sub-Explanation details should be executed</param>
+    /// <param name = "expl">The Explanation to match against score</param>
+     // TODO: speed up this method to not be so slow
     public static void VerifyExplanation(string q, int doc, float score, bool deep, Explanation expl)
     {
         float value = expl.GetValue().FloatValue();
@@ -367,6 +376,8 @@ public class CheckHits
         {
             if (detail.Length == 1 && COMPUTED_FROM_PATTERN.Matcher(descr).Matches() == false)
             {
+                // simple containment, unless it's a freq of: (which lets a query explain how the freq is
+                // calculated),
                 // just verify contained expl has same score
                 if (expl.GetDescription().EndsWith("with freq of:") == false && (score >= 0 || expl.GetDescription().EndsWith("times others of:") == false))
                 {
@@ -375,6 +386,8 @@ public class CheckHits
             }
             else
             {
+                // explanation must either:
+                // - end with one of: "product of:", "sum of:", "max of:", or
                 // - have "max plus <x> times others" (where <x> is float).
                 float x = 0;
                 bool productOf = descr.EndsWith("product of:");
@@ -423,6 +436,10 @@ public class CheckHits
                     max = Math.Max(max, dval);
                     if (sumOf)
                     {
+                        // "sum of" is used by BooleanQuery. Making it accurate is not
+                        // easy since ReqOptSumScorer casts some intermediate
+                        // contributions to the score to a float before doing another sum.
+                        // So we introduce some (reasonable) leniency.
                         // TODO: remove this leniency
                         maxError += Math.Ulp(dval) * 2;
                     }
@@ -595,6 +612,8 @@ public class CheckHits
         private readonly Weight weight;
         private LeafReaderContext context;
         internal int lastCheckedDoc = -1;
+        // with intra-segment concurrency, we may start from a doc id that isn't -1. We need to make
+        // sure that we don't go outside of the bounds of the current slice, meaning -1 can't be
         // reliably used to signal that we are collecting the first doc for a given segment partition.
         internal bool collectedOnce = false;
         public MatchesAsserter(Query query, IndexSearcher searcher)
@@ -639,8 +658,8 @@ public class CheckHits
     private static void DoCheckTopScores(Query query, IndexSearcher searcher, int numHits)
     {
         bool supportsConcurrency = searcher.GetSlices().Length > 1;
-        TopScoreDocCollectorManager complete = new TopScoreDocCollectorManager(numHits, null, int.MaxValue, supportsConcurrency);
-        TopScoreDocCollectorManager topScores = new TopScoreDocCollectorManager(numHits, null, 1, supportsConcurrency);
+        TopScoreDocCollectorManager complete = new TopScoreDocCollectorManager(numHits, null, int.MaxValue, supportsConcurrency); // COMPLETE
+        TopScoreDocCollectorManager topScores = new TopScoreDocCollectorManager(numHits, null, 1, supportsConcurrency); // TOP_SCORES
         TopDocs completeTopDocs = searcher.Search(query, complete);
         TopDocs topScoresTopDocs = searcher.Search(query, topScores);
         CheckEqual(query, completeTopDocs.scoreDocs, topScoresTopDocs.scoreDocs);

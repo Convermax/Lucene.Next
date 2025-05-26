@@ -104,6 +104,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override void NewTerm(int termID, int docID)
     {
+        // First time we're seeing this term since the last
         // flush
         Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
         postings.lastDocIDs[termID] = docID;
@@ -167,6 +168,9 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         {
             if (!(docID > postings.lastDocIDs[termID]))
                 Debug.Fail("id: " + docID + " postings ID: " + postings.lastDocIDs[termID] + " termID: " + termID);
+            // Term not yet seen in the current doc but previously
+            // seen in other doc(s) since the last flush
+            // Now that we know doc freq for previous doc,
             // write it & lastDocCode
             if (1 == postings.termFreqs[termID])
             {
@@ -265,7 +269,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             {
                 if (!(!writeOffsets))
                     Debug.Fail("!writeOffsets");
-            }
+            } // System.out.println("PA init freqs=" + writeFreqs + " pos=" + writeProx + " offs=" +
+        // writeOffsets);
         }
 
         // # times this term occurs in the current doc

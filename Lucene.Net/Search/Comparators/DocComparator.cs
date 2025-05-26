@@ -50,6 +50,8 @@ public class DocComparator : FieldComparator<int>
 
     public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
+        // TODO: can we "map" our docIDs to the current
+        // reader? saves having to then subtract on every
         // compare call
         return new DocLeafComparator(context);
     }
@@ -83,6 +85,9 @@ public class DocComparator : FieldComparator<int>
             this.docBase = context.docBase;
             if (this.pclass.enableSkipping)
             {
+                // Skip docs before topValue, but include docs starting with topValue.
+                // Including topValue is necessary when doing sort on [_doc, other fields]
+                // in a distributed search where there are docs from different indices
                 // with the same docID.
                 this.minDoc = this.pclass.topValue;
                 this.maxDoc = context.Reader().MaxDoc();
@@ -180,6 +185,9 @@ public class DocComparator : FieldComparator<int>
                 return;
             if (this.pclass.bottomValueSet)
             {
+                // since we've collected top N matches, we can early terminate
+                // Currently early termination on _doc is also implemented in TopFieldCollector, but this
+                // will be removed
                 // once all bulk scores uses collectors' iterators
                 competitiveIterator = DocIdSetIterator.Empty();
             }

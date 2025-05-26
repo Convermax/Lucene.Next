@@ -262,6 +262,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             this.boost = boost;
             this.pointValues = pointValues;
             this.docValues = docValues;
+            // initially use doc values in order to iterate all documents that have
             // a value for this field
             this.it = docValues;
         }
@@ -327,6 +328,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             long distance = Math.Max(v, this.pclass.origin) - Math.Min(v, this.pclass.origin);
             if (distance < 0)
             {
+                // underflow
                 // treat distances that are greater than MAX_VALUE as MAX_VALUE
                 distance = long.MaxValue;
             }
@@ -336,6 +338,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
         public override DocIdSetIterator GetEnumerator()
         {
+            // add indirection so that if 'it' is updated then it will
             // be taken into account
             return new AnonymousDocIdSetIterator(this);
         }

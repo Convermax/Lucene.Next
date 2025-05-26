@@ -74,6 +74,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             allowedSegCount++;
         }
 
+        // below we make the assumption that segments that reached the max segment
         // size divided by 2 don't need merging anymore
         int mergeFactor = (int)(Math.Min(tmp.GetSegmentsPerTier(), tmp.GetMaxMergeAtOnce()));
         while (true)
@@ -91,6 +92,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         allowedSegCount = Math.Max(allowedSegCount, tmp.GetSegmentsPerTier());
+        // It's ok to be over the allowed segment count if none of the most balanced merges are balanced
         // enough
         bool hasBalancedMerges = false;
         for (int i = 0; i < segmentSizes.Count - mergeFactor; ++i)
@@ -114,6 +116,9 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             }
         }
 
+        // There can be more segments if we can't merge docs because they are balanced between segments.
+        // At least the
+        //  2 smallest segments should be mergeable.
         // should be 2 segments to merge
         int maxDocsPerSegment = tmp.GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount);
         IList<int> segmentDocs = infos.AsList().Stream().Map(((info) => info.info.MaxDoc() - info.GetDelCount())).Sorted().ToList();
@@ -217,6 +222,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             w.ForceMerge(targetCount);
             double maxSegmentSize = Math.Max(tmp.GetMaxMergedSegmentMB(), tmp.GetFloorSegmentMB());
             long max125Pct = (long)(((maxSegmentSize * 1024 * 1024) * 1.25));
+            // Other than in the case where the target count is 1 we can't say much except no segment
             // should be > 125% of max seg size.
             if (targetCount == 1)
             {
@@ -224,6 +230,15 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             }
             else
             {
+                // why can't we say much? Well...
+                // 1> the random numbers generated above mean we could have 10 segments and a target max
+                // count of, say, 9. we
+                //    could get there by combining only 2 segments. So tests like "no pair of segments
+                // should total less than
+                //    125% max segment size" aren't valid.
+                //
+                // 2> We could have 10 segments and a target count of 2. In that case there could be 5
+                // segments resulting.
                 //    as long as they're all < 125% max seg size, that's valid.
                 foreach (SegmentCommitInfo info in w.CloneSegmentInfos())
                 {
@@ -278,15 +293,18 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         dir.Dispose();
     }
 
+    // LUCENE-7976 makes findForceMergeDeletes and findForcedDeletes respect max segment size by
     // default, so ensure that this works.
     public virtual void TestForcedMergesRespectSegSize()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         TieredMergePolicy tmp = new TieredMergePolicy();
+        // Empirically, 100 docs the size below give us segments of 3,330 bytes. It's not all that
+        // reliable in terms
         // of how big a segment _can_ get, so set it to prevent merges on commit.
         double mbSize = 0.004;
-        long maxSegBytes = (long)(((1024 * 1024)));
+        long maxSegBytes = (long)(((1024 * 1024))); // fudge it up, we're trying to catch egregious errors and segbytes
         // don't really reflect the number for original merges.
         tmp.SetMaxMergedSegmentMB(mbSize);
         conf.SetMaxBufferedDocs(100);
@@ -311,12 +329,17 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         w.ForceMerge(int.MaxValue);
         CheckSegmentsInExpectations(w, segNamesBefore, true);
         CheckSegmentSizeNotExceeded(w.CloneSegmentInfos(), maxSegBytes);
+        // Delete 12-17% of each segment and expungeDeletes. This should result in:
+        // > the same number of segments as before.
+        // > no segments larger than maxSegmentSize.
         // > no deleted docs left.
         int remainingDocs = numDocs - DeletePctDocsFromEachSeg(w, Random().NextInt(5) + 12, true);
         w.ForceMergeDeletes();
         w.Commit();
         CheckSegmentSizeNotExceeded(w.CloneSegmentInfos(), maxSegBytes);
         AssertFalse("There should be no deleted docs in the index.", w.HasDeletions());
+        // Check that deleting _fewer_ than 10% doesn't merge inappropriately. Nothing should be merged
+        // since no segment
         // has had more than 10% of its docs deleted.
         segNamesBefore = GetSegmentNames(w);
         int deletedThisPass = DeletePctDocsFromEachSeg(w, Random().NextInt(4) + 3, false);
@@ -326,9 +349,11 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         CheckSegmentsInExpectations(w, segNamesBefore, false);
         AssertEquals("NumDocs should reflect removed documents ", remainingDocs, w.GetDocStats().numDocs);
         AssertTrue("Should still be deleted docs in the index", w.GetDocStats().numDocs < w.GetDocStats().maxDoc);
+        // This time, forceMerge. By default, this should respect max segment size.
         // Will change for LUCENE-8236
         w.ForceMerge(int.MaxValue);
         CheckSegmentSizeNotExceeded(w.CloneSegmentInfos(), maxSegBytes);
+        // Now forceMerge down to one segment, there should be exactly remainingDocs in exactly one
         // segment.
         w.ForceMerge(1);
         AssertEquals("There should be exactly one segment now", 1, w.GetSegmentCount());
@@ -348,6 +373,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         w.ForceMergeDeletes();
         AssertEquals("There should still be only one segment. ", 1, w.GetSegmentCount());
         AssertEquals("The segment should have no deleted documents", w.GetDocStats().numDocs, w.GetDocStats().maxDoc);
+        // sanity check, at this point we should have an over`-large segment, we know we have exactly
         // one.
         AssertTrue("Our single segment should have quite a few docs", w.GetDocStats().numDocs > 1000);
         deletedThisPass = DeletePctDocsFromEachSeg(w, (w.GetDocStats().numDocs * 60) / 100, true);
@@ -391,9 +417,12 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         return count;
     }
 
+    // verify that all merges in the spec do not create a final merged segment size too much bigger
     // than the configured maxMergedSegmentSizeMb
     private static void AssertMaxMergedSize(Org.Apache.Lucene.Index.MergePolicy.MergeSpecification specification, double maxMergedSegmentSizeMB, double indexTotalSizeInMB, int maxMergedSegmentCount)
     {
+        // When the two configs conflict, TMP favors the requested number of segments. I.e., it will
+        // produce
         // too-large (> maxMergedSegmentMB) merged segments.
         double maxMBPerSegment = indexTotalSizeInMB / maxMergedSegmentCount;
         foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge merge in specification.merges)
@@ -405,12 +434,16 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
                 mergeTotalSizeInBytes += segment.SizeInBytes();
             }
 
+            // we allow up to 50% "violation" of the configured maxMergedSegmentSizeMb (why? TMP itself is
+            // on only adding 25% fudge factor):
             // TODO: drop this fudge factor back down to 25% -- TooMuchFudgeException!
             long limitBytes = (long)((1024 * 1024 * Math.Max(maxMBPerSegment, maxMergedSegmentSizeMB) * 1.5));
             AssertTrue("mergeTotalSizeInBytes=" + mergeTotalSizeInBytes + " limitBytes=" + limitBytes + " maxMergedSegmentSizeMb=" + maxMergedSegmentSizeMB, mergeTotalSizeInBytes < limitBytes);
         }
     }
 
+    // LUCENE-8688 reports that force-merges merged more segments that necessary to respect
+    // maxSegmentCount as a result
     // of LUCENE-7976, so we ensure that it only does the minimum number of merges here.
     public virtual void TestForcedMergesUseLeastNumberOfMerges()
     {
@@ -445,6 +478,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);
+        // verify we achieved exactly the max segment count post-force-merge (which is a bit odd -- the
+        // API only ensures <= segments, not ==)
         // TODO: change this to a <= equality like the last assert below?
         AssertEquals(maxSegmentCountAfterForceMerge, PostMergesSegmentCount(infos.Count, specification));
         // now create many segments index, containing 0.1 MB sized segments
@@ -472,6 +507,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertTrue(PostMergesSegmentCount(infos.Count, specification) >= maxSegmentCountAfterForceMerge);
     }
 
+    // Make sure that TieredMergePolicy doesn't do the final merge while there are merges ongoing, but
+    // does do non-final
     // merges while merges are ongoing.
     public virtual void TestForcedMergeWithPending()
     {
@@ -488,6 +525,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         mergeContext.SetMergingSegments(Collections.Singleton(infos.AsList()[0]));
         int expectedCount = Random().NextInt(10) + 3;
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, expectedCount, SegmentsToMerge(infos), mergeContext);
+        // Since we have fewer than 30 (the max merge count) segments more than the final size this
         // would have been the final merge, so we check that it was prevented.
         AssertNull(specification);
     }
@@ -521,12 +559,14 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             return;
         }
 
+        // forceMerge merged a tiny segment into a not-quite-max-sized segment so check that:
         // Two segments in the before list have been merged into one segment in the after list.
         if (segNamesAfter.Count != segNamesBefore.Count - 1)
         {
             Fail("forceMerge didn't merge a small and large segment into one segment as expected: " + segNamesBefore + " After list: " + segNamesAfter);
         }
 
+        // There should be exactly two segments in the before not in after and one in after not in
         // before.
         IList<string> testBefore = new List(segNamesBefore);
         IList<string> testAfter = new List(segNamesAfter);
@@ -567,16 +607,22 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         return toDelete.Count;
     }
 
+    // Get me some Ids to delete.
+    // So far this supposes that there are no deleted docs in the segment.
+    // When the numbers of docs in segments is small, rounding matters. So tests that want over a
+    // percentage
     // pass "true" for roundUp, tests that want to be sure they're under some limit pass false.
     private IList<Term> GetRandTerms(LeafReaderContext ctx, int pct, bool roundUp)
     {
         AssertFalse("This method assumes no deleted documents", ctx.Reader().HasDeletions());
+        // The indeterminate last segment is a pain, if we're there the number of docs is much less than
         // we expect
         IList<Term> ret = new List(100);
         double numDocs = ctx.Reader().NumDocs();
         double tmp = (numDocs * (double)(pct)) / 100;
         if (tmp <= 1)
         {
+            // Calculations break down for segments with very few documents, the "tail end
             // Charlie"
             return ret;
         }
@@ -587,6 +633,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         Terms terms = ctx.Reader().Terms("id");
         Org.Apache.Lucene.Index.TermsEnum iter = terms.GetEnumerator();
         int counter = 0;
+        // Small numbers are tricky, they're subject to off-by-one errors. bail if we're going to exceed
         // our target if we add another doc.
         int lim = (int)((numDocs * (double)(pct) / 100));
         if (roundUp)
@@ -608,6 +655,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     {
         foreach (SegmentCommitInfo info in infos)
         {
+            // assertTrue("Found an unexpectedly large segment: " + info.toString(), info.info.maxDoc() -
             // info.getDelCount() <= docLim);
             AssertTrue("Found an unexpectedly large segment: " + info.ToString(), info.SizeInBytes() <= maxSegBytes);
         }
@@ -646,7 +694,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             tmp.SetMaxCFSSegmentSizeMB(-2);
-        }));
+        })); // TODO: Add more checks for other non-double setters!
     }
 
     // LUCENE-5668
@@ -665,6 +713,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         for (int i = 0; i < 15000 * RANDOM_MULTIPLIER; i++)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            // Incompressible content so that merging 10 segments of size x creates a segment whose size
             // is about 10x
             byte[] idBytes = new byte[128];
             Random().NextBytes(idBytes);
@@ -694,12 +743,12 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int i = 0;
         for (int j = 0; j < 30; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 1024, IndexWriter.SOURCE_MERGE));
+            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 1024, IndexWriter.SOURCE_MERGE)); // max size
         }
 
         for (int j = 0; j < 8; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SOURCE_FLUSH));
+            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SOURCE_FLUSH)); // 102MB flushes
         }
 
         // Only 8 segments on 1 tier in addition to the max-size segments, nothing to do
@@ -707,9 +756,10 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertNull(mergeSpec);
         for (int j = 0; j < 5; ++j)
         {
-            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SOURCE_FLUSH));
+            infos.Add(MakeSegmentCommitInfo("_" + i, 1000, 0, 102, IndexWriter.SOURCE_FLUSH)); // 102MB flushes
         }
 
+        // Now 13 segments on 1 tier in addition to the max-size segments, 10 of them should get merged
         // in one merge
         mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(SegmentCommitInfo.GetDelCount()));
         AssertNotNull(mergeSpec);
@@ -740,6 +790,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     public override void TestSimulateAppendOnly()
     {
         TieredMergePolicy mergePolicy = MergePolicy();
+        // Avoid low values of the max merged segment size which prevent this merge policy from scaling
         // well
         mergePolicy.SetMaxMergedSegmentMB(TestUtil.NextInt(Random(), 1024, 10 * 1024));
         DoTestSimulateAppendOnly(mergePolicy, 100000000, 10000);
@@ -748,6 +799,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     public override void TestSimulateUpdates()
     {
         TieredMergePolicy mergePolicy = MergePolicy();
+        // Avoid low values of the max merged segment size which prevent this merge policy from scaling
         // well
         mergePolicy.SetMaxMergedSegmentMB(TestUtil.NextInt(Random(), 1024, 10 * 1024));
         int numDocs = TEST_NIGHTLY ? AtLeast(10000000) : AtLeast(1000000);

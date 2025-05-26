@@ -28,7 +28,11 @@ public sealed class LZ4
     {
     }
 
-    // maximum distance of a reference
+    /// <summary>
+    /// Window size: this is the maximum supported distance between two strings so that LZ4 can replace
+    /// the second one by a reference to the first one.
+    /// </summary>
+     // maximum distance of a reference
     public static readonly int MAX_DISTANCE = 1 << 16;
     internal static readonly int MEMORY_USAGE = 14;
     // minimum length of a match
@@ -435,6 +439,9 @@ public sealed class LZ4
             Objects.CheckFromIndexSize(off, len, bytes.Length);
             if (end - @base < chainTable.Length)
             {
+                // The last call to compress was done on less than 64kB, let's not reset
+                // the hashTable and only reset the relevant parts of the chainTable.
+                // This helps avoid slowing down calling compress() many times on short
                 // inputs.
                 int startOffset = @base & MASK;
                 int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
@@ -450,6 +457,7 @@ public sealed class LZ4
             }
             else
             {
+                // The last call to compress was done on a large enough amount of data
                 // that it's fine to reset both tables
                 DummyArrays.Fill(hashTable, -1);
                 DummyArrays.Fill(chainTable, (short)(0xFFFF));

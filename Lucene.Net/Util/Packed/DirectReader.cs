@@ -183,6 +183,7 @@ public class DirectReader
             }
             else
             {
+                // bitsPerValue is 12, 20 or 28
                 // Read values 2 by 2
                 int numBytesFor2Values = bitsPerValue * 2 / (sizeof(byte) * 8);
                 long mask = (1 << bitsPerValue) - 1;

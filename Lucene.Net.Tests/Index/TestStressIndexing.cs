@@ -129,6 +129,7 @@ public class TestStressIndexing : LuceneTestCase
         modifier.Commit();
         TimedThread[] threads = new TimedThread[4];
         int numThread = 0;
+        // One modifier that writes 10 docs then removes 5, over
         // and over:
         IndexerThread indexerThread = new IndexerThread(modifier, threads);
         threads[numThread++] = indexerThread;
@@ -136,6 +137,7 @@ public class TestStressIndexing : LuceneTestCase
         IndexerThread indexerThread2 = new IndexerThread(modifier, threads);
         threads[numThread++] = indexerThread2;
         indexerThread2.Start();
+        // Two searchers that constantly just re-instantiate the
         // searcher:
         SearcherThread searcherThread1 = new SearcherThread(directory, threads);
         threads[numThread++] = searcherThread1;
@@ -147,7 +149,9 @@ public class TestStressIndexing : LuceneTestCase
             threads[i].Join();
         modifier.Dispose();
         for (int i = 0; i < numThread; i++)
-            AssertTrue(!threads[i].failed);
+            AssertTrue(!threads[i].failed); // System.out.println("    Writer: " + indexerThread.count + " iterations");
+    // System.out.println("Searcher 1: " + searcherThread1.count + " searchers created");
+    // System.out.println("Searcher 2: " + searcherThread2.count + " searchers created");
     }
 
     /* */

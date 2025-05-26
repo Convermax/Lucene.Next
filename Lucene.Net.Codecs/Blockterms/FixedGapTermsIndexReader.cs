@@ -27,6 +27,10 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Blockterms;
 public class FixedGapTermsIndexReader : TermsIndexReaderBase
 {
+    // NOTE: long is overkill here, but we use this in a
+    // number of places to multiply out the actual ord, and we
+    // will overflow int during those multiplies.  So to avoid
+    // having to upgrade each multiple to long in multiple
     // places (error-prone), we use long here:
     private readonly long indexInterval;
     private readonly int packedIntsVersion;
@@ -61,11 +65,12 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
             }
 
+            // System.out.println("FGR: init seg=" + segment + " div=" + indexDivisor + " nF=" +
             // numFields);
             for (int i = 0; i < numFields; i++)
             {
                 int field = @in.ReadVInt();
-                long numIndexTerms = @in.ReadVInt();
+                long numIndexTerms = @in.ReadVInt(); // TODO: change this to a vLong if we fix writer to support > 2B index
                 // terms
                 if (numIndexTerms < 0)
                 {
@@ -207,6 +212,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
     private sealed class FieldIndexData : Accountable
     {
+        // where this field's terms begin in the packed byte[]
         // data
         internal readonly long termBytesStart;
         // offset into index termBytes

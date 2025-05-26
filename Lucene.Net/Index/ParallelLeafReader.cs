@@ -122,12 +122,15 @@ public class ParallelLeafReader : LeafReader
                 {
                     builder.Add(fieldInfo, fieldInfo.GetDocValuesGen());
                     fieldToReader.Put(fieldInfo.name, reader);
+                    // only add these if the reader responsible for that field name is the current:
+                    // TODO consider populating 1st leaf with vectors even if the field name has been seen on
                     // a previous leaf
                     if (fieldInfo.HasTermVectors())
                     {
                         tvFieldToReader.Put(fieldInfo.name, reader);
                     }
 
+                    // TODO consider populating 1st leaf with terms even if the field name has been seen on a
                     // previous leaf
                     if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
                     {
@@ -292,6 +295,8 @@ public class ParallelLeafReader : LeafReader
 
     public override CacheHelper GetCoreCacheHelper()
     {
+        // ParallelReader instances can be short-lived, which would make caching trappy
+        // so we do not cache on them, unless they wrap a single reader in which
         // case we delegate
         if (parallelReaders.Length == 1 && storedFieldsReaders.Length == 1 && parallelReaders[0] == storedFieldsReaders[0])
         {
@@ -303,6 +308,8 @@ public class ParallelLeafReader : LeafReader
 
     public override CacheHelper GetReaderCacheHelper()
     {
+        // ParallelReader instances can be short-lived, which would make caching trappy
+        // so we do not cache on them, unless they wrap a single reader in which
         // case we delegate
         if (parallelReaders.Length == 1 && storedFieldsReaders.Length == 1 && parallelReaders[0] == storedFieldsReaders[0])
         {
@@ -332,6 +339,7 @@ public class ParallelLeafReader : LeafReader
     {
         public override void Prefetch(int docID)
         {
+            // Prefetch all vectors. Note that this may be wasteful if the consumer doesn't need to read
             // all the fields but we have no way to know what fields the consumer needs.
             foreach (TermVectors termVectors in readerToTermVectors.Values())
             {

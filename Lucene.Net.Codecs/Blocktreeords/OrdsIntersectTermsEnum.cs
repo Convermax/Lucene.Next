@@ -39,9 +39,13 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
     private readonly FST.BytesReader fstReader;
     internal readonly OrdsFieldReader fr;
     private BytesRef savedStartTerm;
+    // TODO: in some cases we can filter by length?  eg
     // regexp foo*bar must be at least length 6 bytes
     public OrdsIntersectTermsEnum(OrdsFieldReader fr, CompiledAutomaton compiled, BytesRef startTerm)
     {
+        // if (DEBUG) {
+        //   System.out.println("\nintEnum.init seg=" + segment + " commonSuffix=" +
+        // ToStringUtils.bytesRefToString(compiled.commonSuffixRef));
         // }
         this.fr = fr;
         this.byteRunnable = compiled.GetByteRunnable();
@@ -146,6 +150,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         f.prefix = currentFrame.prefix + currentFrame.suffix;
         // if (DEBUG) System.out.println("    pushFrame state=" + state + " prefix=" + f.prefix);
         f.SetState(state);
+        // Walk the arc through the index -- we only
+        // "bother" with this so we can get the floor data
+        // from the index and skip floor blocks when
         // possible:
         FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = currentFrame.arc;
         int idx = currentFrame.prefix;
@@ -155,6 +162,8 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         while (idx < f.prefix)
         {
             int target = term.bytes[idx] & 0xff;
+            // TODO: we could be more efficient for the next()
+            // case by using current arc as starting point,
             // passed to findTargetArc
             arc = fr.index.FindTargetArc(target, arc, GetArc(1 + idx), fstReader);
             if (!(arc != null))
@@ -215,6 +224,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         return state;
     }
 
+    // NOTE: specialized to only doing the first-time
+    // seek, but we could generalize it to allow
+    // arbitrary seekExact/Ceil.  Note that this is a
     // seekFloor!
     private void SeekToStartTerm(BytesRef target)
     {
@@ -239,6 +251,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                 long saveLastSubFP = currentFrame.lastSubFP;
                 int saveTermBlockOrd = currentFrame.termState.termBlockOrd;
                 bool isSubBlock = currentFrame.Next();
+                // if (DEBUG) System.out.println("    cycle ent=" + currentFrame.nextEnt + " (of " +
+                // currentFrame.entCount + ") prefix=" + currentFrame.prefix + " suffix=" +
+                // currentFrame.suffix + " isBlock=" + isSubBlock + " firstLabel=" + (currentFrame.suffix ==
                 // 0 ? "" : (currentFrame.suffixBytes[currentFrame.startBytePos])&0xff));
                 term.length = currentFrame.prefix + currentFrame.suffix;
                 if (term.bytes.Length < term.length)
@@ -249,6 +264,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                 Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.bytes, currentFrame.prefix, currentFrame.suffix);
                 if (isSubBlock && StringHelper.StartsWith(target, term))
                 {
+                    // Recurse
                     // if (DEBUG) System.out.println("      recurse!");
                     currentFrame = PushFrame(GetState());
                     break;
@@ -268,6 +284,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                             }
                             else
                             {
+                                // if (DEBUG) System.out.println("  return term=" +
                                 // ToStringUtils.bytesRefToString(term));
                                 return;
                             }
@@ -277,11 +294,15 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     }
                     else if (cmp == 0)
                     {
+                        // if (DEBUG) System.out.println("  return term=" +
                         // ToStringUtils.bytesRefToString(term));
                         return;
                     }
                     else
                     {
+                        // Fallback to prior entry: the semantics of
+                        // this method is that the first call to
+                        // next() will return the term after the
                         // requested term
                         currentFrame.nextEnt--;
                         currentFrame.lastSubFP = saveLastSubFP;
@@ -291,6 +312,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                         currentFrame.termState.termBlockOrd = saveTermBlockOrd;
                         Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.bytes, currentFrame.prefix, currentFrame.suffix);
                         term.length = currentFrame.prefix + currentFrame.suffix;
+                        // If the last entry was a block we don't
+                        // need to bother recursing and pushing to
+                        // the last term under it because the first
                         // next() will simply skip the frame anyway
                         return;
                     }
@@ -313,7 +337,13 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     if (!currentFrame.isLastInFloor)
                     {
                         // if (DEBUG) System.out.println("    next-floor-block");
-                        currentFrame.LoadNextFloorBlock();
+                        currentFrame.LoadNextFloorBlock(); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
+                    // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
+                    // currentFrame.prefix)) +
+                    // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor +
+                    // " fp=" + currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
+                    // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
+                    // currentFrame.outputPrefix);
                     }
                     else
                     {
@@ -326,7 +356,13 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                         long lastFP = currentFrame.fpOrig;
                         currentFrame = stack[currentFrame.ord - 1];
                         if (!(currentFrame.lastSubFP == lastFP))
-                            Debug.Fail("currentFrame.lastSubFP==lastFP");
+                            Debug.Fail("currentFrame.lastSubFP==lastFP"); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
+                    // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
+                    // currentFrame.prefix)) +
+                    // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor +
+                    // " fp=" + currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
+                    // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
+                    // currentFrame.outputPrefix);
                     }
                 }
 
@@ -338,6 +374,12 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     {
                         if (currentFrame.transitionIndex >= currentFrame.transitionCount - 1)
                         {
+                            // Stop processing this frame -- no further
+                            // matches are possible because we've moved
+                            // beyond what the max transition will allow
+                            // if (DEBUG) System.out.println("      break: trans=" +
+                            // (currentFrame.transitions.length == 0 ? "n/a" :
+                            // currentFrame.transitions[currentFrame.transitionIndex]));
                             // sneaky!  forces a pop above
                             currentFrame.isLastInFloor = true;
                             currentFrame.nextEnt = currentFrame.entCount;
@@ -346,7 +388,8 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
                         currentFrame.transitionIndex++;
                         transitionAccessor.GetNextTransition(currentFrame.transition);
-                        currentFrame.curTransitionMax = currentFrame.transition.max;
+                        currentFrame.curTransitionMax = currentFrame.transition.max; // if (DEBUG) System.out.println("      next trans=" +
+                    // currentFrame.transitions[currentFrame.transitionIndex]);
                     }
                 }
 
@@ -356,6 +399,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     int termLen = currentFrame.prefix + currentFrame.suffix;
                     if (termLen < commonSuffixRef.length)
                     {
+                        // No match
+                        // if (DEBUG) {
+                        //   System.out.println("      skip: common suffix length");
                         // }
                         continue;
                     }
@@ -369,6 +415,8 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     int commonSuffixBytesPos = 0;
                     if (lenInPrefix > 0)
                     {
+                        // A prefix of the common suffix overlaps with
+                        // the suffix of the block prefix so we first
                         // test whether the prefix part matches:
                         byte[] termBytes = term.bytes;
                         int termBytesPos = currentFrame.prefix - lenInPrefix;
@@ -379,6 +427,8 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                         {
                             if (termBytes[termBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                             {
+                                // if (DEBUG) {
+                                //   System.out.println("      skip: common suffix mismatch (in prefix)");
                                 // }
                                 continue;
                             }
@@ -397,12 +447,19 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     {
                         if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
                         {
+                            // if (DEBUG) {
+                            //   System.out.println("      skip: common suffix mismatch");
                             // }
                             continue;
                         }
                     }
                 }
 
+                // TODO: maybe we should do the same linear test
+                // that AutomatonTermsEnum does, so that if we
+                // reach a part of the automaton where .* is
+                // "temporarily" accepted, we just blindly .next()
+                // until the limit
                 // See if the term prefix matches the automaton:
                 int state = currentFrame.state;
                 for (int idx = 0; idx < currentFrame.suffix; idx++)
@@ -410,6 +467,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     state = byteRunnable.Step(state, currentFrame.suffixBytes[currentFrame.startBytePos + idx] & 0xff);
                     if (state == -1)
                     {
+                        // No match
                         // System.out.println("    no s=" + state);
                         continue;
                     }
@@ -420,13 +478,22 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
                 if (isSubBlock)
                 {
+                    // Match!  Recurse:
+                    // if (DEBUG) System.out.println("      sub-block match to state=" + state + "; recurse fp="
                     // + currentFrame.lastSubFP);
                     CopyTerm();
-                    currentFrame = PushFrame(state);
+                    currentFrame = PushFrame(state); // if (DEBUG) System.out.println("\n  frame ord=" + currentFrame.ord + " prefix=" +
+                // ToStringUtils.bytesRefToString(new BytesRef(term.bytes, term.offset,
+                // currentFrame.prefix)) +
+                // " state=" + currentFrame.state + " lastInFloor?=" + currentFrame.isLastInFloor + " fp=" +
+                // currentFrame.fp + " trans=" + (currentFrame.transitions.length == 0 ? "n/a" :
+                // currentFrame.transitions[currentFrame.transitionIndex]) + " outputPrefix=" +
+                // currentFrame.outputPrefix);
                 }
                 else if (byteRunnable.IsAccept(state))
                 {
                     CopyTerm();
+                    // if (DEBUG) System.out.println("      term match to state=" + state + "; return term=" +
                     // ToStringUtils.bytesRefToString(term));
                     if (!(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
                         Debug.Fail("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
@@ -440,6 +507,8 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
     private void CopyTerm()
     {
+        // System.out.println("      copyTerm cur.prefix=" + currentFrame.prefix + " cur.suffix=" +
+        // currentFrame.suffix + " first=" + (char)
         // currentFrame.suffixBytes[currentFrame.startBytePos]);
         int len = currentFrame.prefix + currentFrame.suffix;
         if (term.bytes.Length < len)

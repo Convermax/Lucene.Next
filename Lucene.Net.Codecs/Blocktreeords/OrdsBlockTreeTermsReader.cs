@@ -29,6 +29,8 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tio)
     internal readonly IndexInput @in;
+    // private static final boolean DEBUG = BlockTreeTermsWriter.DEBUG;
+    // Reads the terms dict entries, to gather state to
     // produce DocsEnum on demand
     internal readonly PostingsReaderBase postingsReader;
     private readonly TreeMap<string, OrdsFieldReader> fields = new TreeMap();
@@ -57,6 +59,9 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             CodecUtil.ChecksumEntireFile(indexIn);
             // Have PostingsReader init itself
             postingsReader.Init(@in, state);
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(@in);
             // Read per-field details
@@ -157,6 +162,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
         }
         finally
         {
+            // Clear so refs to terms index is GCable even if
             // app hangs onto us:
             fields.Clear();
         }

@@ -42,6 +42,8 @@ internal sealed class MemorySegmentPostingDecodingUtil : PostingDecodingUtil
     {
         if (count < LONG_SPECIES.length())
         {
+            // Not enough data to vectorize without going out-of-bounds. In practice, this branch is never
+            // used if the bit width is 256, and is used for 2 and 3 bits per value if the bit width is
             // 512.
             base.SplitLongs(count, b, bShift, dec, bMask, c, cIndex, cMask);
             return;

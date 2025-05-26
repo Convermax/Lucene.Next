@@ -39,6 +39,8 @@ public sealed class TaskExecutor
             }
             catch (RejectedExecutionException rejectedExecutionException)
             {
+                // execute directly on the current thread in case of rejection to ensure a rejecting
+                // executor only reduces parallelism and does not
                 // result in failure
                 r.Run();
             }
@@ -121,6 +123,7 @@ public sealed class TaskExecutor
                  */
                 if (startedOrCancelled.CompareAndSet(false, true))
                 {
+                    // task is cancelled hence it has no results to return. That's fine: they would be
                     // ignored anyway.
                     Set(null);
                     return true;
@@ -143,6 +146,7 @@ public sealed class TaskExecutor
             int count = futures.Count;
             // taskId provides the first index of an un-executed task in #futures
             AtomicInt32 taskId = new AtomicInt32(0);
+            // we fork execution count - 1 tasks to execute at least one task on the current thread to
             // minimize needless forking and blocking of the current thread
             if (count > 1)
             {
@@ -160,6 +164,9 @@ public sealed class TaskExecutor
                 }
             }
 
+            // try to execute as many tasks as possible on the current thread to minimize context
+            // switching in case of long running concurrent
+            // tasks as well as dead-locking if the current thread is part of #executor for executors that
             // have limited or no parallelism
             int id;
             while ((id = taskId.GetAndIncrement()) < count)

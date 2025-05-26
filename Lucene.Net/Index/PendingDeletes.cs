@@ -28,6 +28,7 @@ internal class PendingDeletes
     protected readonly SegmentCommitInfo info;
     // Read-only live docs, null until live docs are initialized or if all docs are alive
     private Bits liveDocs;
+    // Writeable live docs, null if this instance is not ready to accept writes, in which
     // case getMutableBits needs to be called
     private FixedBitSet writeableLiveDocs;
     protected int pendingDeleteCount;
@@ -51,11 +52,15 @@ internal class PendingDeletes
 
     protected virtual FixedBitSet GetMutableBits()
     {
+        // if we pull mutable bits but we haven't been initialized something is completely off.
         // this means we receive deletes without having the bitset that is on-disk ready to be cloned
         if (!(liveDocsInitialized))
             Debug.Fail("can't delete if liveDocs are not initialized");
         if (writeableLiveDocs == null)
         {
+            // Copy on write: this means we've cloned a
+            // SegmentReader sharing the current liveDocs
+            // instance; must now make a private clone so we can
             // change it:
             if (liveDocs != null)
             {
@@ -132,6 +137,8 @@ internal class PendingDeletes
                 Debug.Fail("writeableLiveDocs==null");
             if (reader.HasDeletions())
             {
+                // we only initialize this once either in the ctor or here
+                // if we use the live docs from a reader it has to be in a situation where we don't
                 // have any existing live docs
                 if (!(pendingDeleteCount == 0))
                     Debug.Fail("pendingDeleteCount: " + pendingDeleteCount);
@@ -195,8 +202,12 @@ internal class PendingDeletes
         // We have new deletes
         if (!(liveDocs.Length() == info.info.MaxDoc()))
             Debug.Fail("liveDocs.Length()==info.info.MaxDoc()");
+        // Do this so we can delete any created files on
+        // exception; this saves all codecs from having to do
         // it:
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
+        // We can write directly to the actual name (vs to a
+        // .tmp & renaming it) because the file is not live
         // until segments file is written:
         bool success = false;
         try
@@ -209,6 +220,7 @@ internal class PendingDeletes
         {
             if (!success)
             {
+                // Advance only the nextWriteDelGen so that a 2nd
                 // attempt to write will write to a new file
                 info.AdvanceNextWriteDelGen();
                 // Delete any partially created file(s):
@@ -219,6 +231,8 @@ internal class PendingDeletes
             }
         }
 
+        // If we hit an exc in the line above (eg disk full)
+        // then info's delGen remains pointing to the previous
         // (successfully written) del docs:
         info.AdvanceDelGen();
         info.SetDelCount(info.GetDelCount() + pendingDeleteCount);

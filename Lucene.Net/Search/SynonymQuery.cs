@@ -387,6 +387,7 @@ public sealed class SynonymQuery : Query
                         queue.Add(wrapper);
                     }
 
+                    // Even though it is called approximation, it is accurate since none of
                     // the sub iterators are two-phase iterators.
                     DocIdSetIterator iterator = new DisjunctionDISIApproximation(queue);
                     float[] boosts = new float[impacts.Count];
@@ -400,6 +401,8 @@ public sealed class SynonymQuery : Query
                     ImpactsDISI impactsDisi = new ImpactsDISI(iterator, maxScoreCache);
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                     {
+                        // TODO: only do this when this is the top-level scoring clause
+                        // (ScorerSupplier#setTopLevelScoringClause) to save the overhead of wrapping with
                         // ImpactsDISI when it would not help
                         iterator = impactsDisi;
                     }
@@ -513,6 +516,7 @@ public sealed class SynonymQuery : Query
                     int impactsLevel = GetLevel(impacts[i], docIdUpTo);
                     if (impactsLevel == -1)
                     {
+                        // One instance doesn't have impacts that cover up to docIdUpTo
                         // Return impacts that trigger the maximum score
                         return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
                     }
@@ -533,7 +537,7 @@ public sealed class SynonymQuery : Query
             }
 
             if (!(toMerge.Count > 0))
-                Debug.Fail("toMerge.Count>0");
+                Debug.Fail("toMerge.Count>0"); // otherwise it would mean the docID is > docIdUpTo, which is wrong
             if (toMerge.Count == 1)
             {
                 // common if one synonym is common and the other one is rare
@@ -572,7 +576,7 @@ public sealed class SynonymQuery : Query
                     if (freqUpperBound > prevImpact.freq)
                     {
                         mergedImpacts.Add(new Org.Apache.Lucene.Index.Impact(freqUpperBound, norm));
-                    }
+                    } // otherwise the previous impact is already more competitive
                 }
             }
             while (top.current != null);
@@ -618,6 +622,7 @@ public sealed class SynonymQuery : Query
         public Impacts GetImpacts()
         {
             Impacts[] impacts = new Impacts[impactsEnums.length];
+            // Use the impacts that have the lower next boundary as a lead.
             // It will decide on the number of levels and the block boundaries.
             Impacts tmpLead = null;
             for (int i = 0; i < impactsEnums.length; ++i)

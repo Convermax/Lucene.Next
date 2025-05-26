@@ -24,6 +24,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Lucene99;
 public class Lucene99ScalarQuantizedVectorsFormat : FlatVectorsFormat
 {
+    // The bits that are allowed for scalar quantization
+    // We only allow signed byte (7), and half-byte (4)
+    // NOTE: we used to allow 8 bits as well, but it was broken so we removed it
     // (https://github.com/apache/lucene/issues/13519)
     private static readonly int ALLOWED_BITS = (1 << 7) | (1 << 4);
     public static readonly string QUANTIZED_VECTOR_COMPONENT = "QVEC";

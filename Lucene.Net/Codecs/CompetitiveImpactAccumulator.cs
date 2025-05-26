@@ -23,8 +23,12 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs;
 public sealed class CompetitiveImpactAccumulator
 {
+    // We speed up accumulation for common norm values with this array that maps
+    // norm values in -128..127 to the maximum frequency observed for these norm
     // values
     private readonly int[] maxFreqs;
+    // This TreeSet stores competitive (freq,norm) pairs for norm values that fall
+    // outside of -128..127. It is always empty with the default similarity, which
     // encodes norms as bytes.
     private readonly TreeSet<Org.Apache.Lucene.Index.Impact> otherFreqNormPairs;
     /// <summary>
@@ -160,6 +164,7 @@ public sealed class CompetitiveImpactAccumulator
         }
         else
         {
+            // some entries have a greater freq but a less competitive norm, so we
             // don't know which one will trigger greater scores, still add to the tree
             freqNormPairs.Add(newEntry);
         }

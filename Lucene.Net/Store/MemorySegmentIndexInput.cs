@@ -36,7 +36,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
     internal readonly Arena arena;
     internal readonly MemorySegment[] segments;
     internal int curSegmentIndex = -1;
-    internal MemorySegment curSegment;
+    internal MemorySegment curSegment; // redundant for speed: segments[curSegmentIndex], also marker if closed!
     // relative to curSegment, not globally
     internal long curPosition;
     internal int consecutivePrefetchHitCount;
@@ -96,12 +96,15 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
 
     internal virtual ObjectDisposedException AlreadyClosed(Exception e)
     {
+        // we use NPE to signal if this input is closed (to not have checks everywhere). If NPE happens,
+        // we check the "is closed" condition explicitly by checking that our "curSegment" is null.
         // Care must be taken to not leak the NPE to code outside MemorySegmentIndexInput!
         if (this.curSegment == null)
         {
             return new ObjectDisposedException("Already closed: " + this);
         }
 
+        // in Java 22 or later we can check the isAlive status of all segments
         // (see https://bugs.openjdk.org/browse/JDK-8310644):
         if (Arrays.Stream(segments).AllMatch(((s) => s.Scope().IsAlive())) == false)
         {
@@ -115,6 +118,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             return new ObjectDisposedException("Already closed: " + this, e);
         }
 
+        // otherwise rethrow unmodified NPE/ISE (as it possibly a bug with passing a null parameter to
         // the IndexInput method):
         throw e;
     }
@@ -360,6 +364,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
     public override void Seek(long pos)
     {
         EnsureOpen();
+        // we use >> here to preserve negative, so we will catch AIOOBE,
         // in case pos + offset overflows.
         int si = (int)((pos >> chunkSizePower));
         try
@@ -391,6 +396,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         Objects.CheckFromIndexSize(offset, length, Length());
         if (BitUtil.IsZeroOrPowerOfTwo(consecutivePrefetchHitCount++) == false)
         {
+            // We've had enough consecutive hits on the page cache that this number is neither zero nor a
+            // power of two. There is a good chance that a good chunk of this index input is cached in
+            // physical memory. Let's skip the overhead of the madvise system call, we'll be trying again
             // on the next power of two of the counter.
             return;
         }
@@ -424,10 +432,13 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             // Compute the intersection of the current segment and the region that should be advised.
             if (offset + length > segment.ByteSize())
             {
+                // Only advise bytes that are stored in the current segment. There may be bytes on the
+                // next segment but this case is rare enough that we don't try to optimize it and keep
                 // things simple instead.
                 length = segment.ByteSize() - offset;
             }
 
+            // Now align offset with the page size, this is required for madvise.
             // Compute the offset of the current position in the OS's page.
             long offsetInPage = (segment.Address() + offset) % nativeAccess.GetPageSize();
             offset -= offsetInPage;
@@ -690,6 +701,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         long sliceEnd = offset + length;
         int startIndex = (int)((offset >>> chunkSizePower));
         int endIndex = (int)((sliceEnd >>> chunkSizePower));
+        // we always allocate one more slice, the last one may be a 0 byte one after truncating with
         // asSlice():
         MemorySegment[] slices = ArrayUtil.CopyOfSubArray(segments, startIndex, endIndex + 1);
         // set the last segment's limit for the sliced view.
@@ -718,6 +730,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             return;
         }
 
+        // the master IndexInput has an Arena and is able
+        // to release all resources (unmap segments) - a
+        // side effect is that other threads still using clones
         // will throw IllegalStateException
         if (arena != null)
         {

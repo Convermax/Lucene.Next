@@ -181,7 +181,10 @@ public abstract class MergePolicy
         internal int maxNumSegments = -1;
         // used by IndexWriter to drop readers while closing
         internal bool usesPooledReaders;
-        // used by IndexWriter
+        /// <summary>
+        /// Estimated size in bytes of the merged segment.
+        /// </summary>
+         // used by IndexWriter
         public volatile long estimatedMergeBytes;
         // Sum of sizeInBytes of all SegmentInfos; set by IW.mergeInit
         internal volatile long totalMergeBytes;
@@ -529,12 +532,14 @@ public abstract class MergePolicy
             {
                 foreach (SegmentCommitInfo info in segments)
                 {
+                    // Hold onto the "live" reader; we will use this to
                     // commit merged deletes
                     readers.Add(readerFactory.Apply(info));
                 }
             }
             finally
             {
+                // ensure we assign this to close them in the case of an exception
                 // we do a copy here to ensure that mergeReaders are an immutable list
                 this.mergeReaders = List.CopyOf(readers);
             }
@@ -574,6 +579,7 @@ public abstract class MergePolicy
             merges.Add(merge);
         }
 
+        // TODO: deprecate me (dir is never used!  and is sometimes difficult to provide!)
         /// <summary>
         /// Returns a description of the merges in this specification.
         /// </summary>

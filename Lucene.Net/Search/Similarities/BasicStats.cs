@@ -44,6 +44,7 @@ public class BasicStats
     /// The total number of occurrences of this term across all documents.
     /// </summary>
     protected long totalTermFreq;
+    // -------------------------- Boost-related stuff --------------------------
     /// <summary>
     /// A query boost. Should be applied as a multiplicative factor to the score.
     /// </summary>
@@ -57,6 +58,7 @@ public class BasicStats
         this.boost = boost;
     }
 
+    // ------------------------- Getter/setter methods -------------------------
     /// <summary>
     /// Returns the number of documents.
     /// </summary>

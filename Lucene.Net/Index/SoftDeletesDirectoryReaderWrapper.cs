@@ -101,6 +101,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             CacheHelper readerCacheHelper = reader.GetReaderCacheHelper();
             if (readerCacheHelper != null && mapping.ContainsKey(readerCacheHelper.GetKey()))
             {
+                // if the reader cache helper didn't change and we have it in the cache don't bother
                 // creating a new one
                 return mapping[readerCacheHelper.GetKey()];
             }
@@ -160,7 +161,11 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
                 int numDocs = segmentInfo.info.MaxDoc() - segmentInfo.GetSoftDelCount() - segmentInfo.GetDelCount();
                 if (!(numDocs == expectedNumDocs))
                     Debug.Fail("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
-            }
+            } // in the NRT case we don't have accurate numbers for getDelCount and getSoftDelCount since
+        // they might not be
+        // flushed to disk when this reader is opened. We don't necessarily flush deleted doc on
+        // reopen but
+        // we do for docValues.
         }
 
         return true;

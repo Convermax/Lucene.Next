@@ -39,7 +39,7 @@ public abstract class MultiTermQuery : Query
         /// <remarks>@seeMultiTermQuery#getTermsEnum(Terms, AttributeSource)</remarks>
         protected virtual Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(MultiTermQuery query, Terms terms, AttributeSource atts)
         {
-            return query.GetTermsEnum(terms, atts);
+            return query.GetTermsEnum(terms, atts); // allow RewriteMethod subclasses to pull a TermsEnum from the MTQ
         }
     }
 

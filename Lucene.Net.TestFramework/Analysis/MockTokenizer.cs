@@ -34,7 +34,10 @@ public class MockTokenizer : Tokenizer
     /// Acts Similar to KeywordTokenizer. TODO: Keyword returns an "empty" token for an empty reader...
     /// </summary>
     public static readonly CharacterRunAutomaton KEYWORD = new CharacterRunAutomaton(Operations.Determinize(new RegExp(".*").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
-    // the ugly regex below is incomplete Unicode 5.2 [:Letter:]
+    /// <summary>
+    /// Acts like LetterTokenizer.
+    /// </summary>
+     // the ugly regex below is incomplete Unicode 5.2 [:Letter:]
     public static readonly CharacterRunAutomaton SIMPLE = new CharacterRunAutomaton(Operations.Determinize(new RegExp("[A-Za-zªµºÀ-ÖØ-öø-ˁ一-鿌]+").ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
     /// <summary>
     /// Limit the default token length to a size that doesn't cause random analyzer failures on
@@ -51,9 +54,13 @@ public class MockTokenizer : Tokenizer
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
     private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
     internal int off = 0;
+    // buffered state (previous codepoint and offset). we replay this once we
+    // hit a reject state in case it's permissible as the start of a new term.
     // -1 indicates empty buffer
     internal int bufferedCodePoint = -1;
     internal int bufferedOff = -1;
+    // TODO: "register" with LuceneTestCase to ensure all streams are closed() ?
+    // currently, we can only check that the lifecycle is correct if someone is reusing,
     // but not for "one-offs".
     private enum State
     {
@@ -113,6 +120,7 @@ public class MockTokenizer : Tokenizer
     {
     }
 
+    // we allow some checks (e.g. state machine) to be turned off.
     // turning off checks just means we suppress exceptions from them
     private void Fail(string message)
     {
@@ -346,6 +354,8 @@ public class MockTokenizer : Tokenizer
         try
         {
             base.Dispose();
+            // in some exceptional cases (e.g. TestIndexWriterExceptions) a test can prematurely close()
+            // these tests should disable this check, by default we check the normal workflow.
             // TODO: investigate the CachingTokenFilter "double-close"... for now we ignore this
             if (!(streamState == State.END || streamState == State.CLOSE))
             {
@@ -380,6 +390,8 @@ public class MockTokenizer : Tokenizer
             base.End();
             int finalOffset = CorrectOffset(off);
             offsetAtt.SetOffset(finalOffset, finalOffset);
+            // some tokenizers, such as limiting tokenizers, call end() before incrementToken() returns
+            // false.
             // these tests should disable this check (in general you should consume the entire stream)
             if (streamState != State.INCREMENT_FALSE)
             {

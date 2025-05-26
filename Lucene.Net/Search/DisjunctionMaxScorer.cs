@@ -110,6 +110,9 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
         }
         else
         {
+            // The error of sums depends on the order in which values are summed up. In
+            // order to avoid this issue, we compute an upper bound of the value that
+            // the sum may take. If the max relative error is b, then it means that two
             // sums are always within 2*b of each other.
             otherScoreSum *= (1 + 2 * MathUtil.SumRelativeErrorBound(subScorers.Count - 1));
             return (float)((scoreMax + otherScoreSum * tieBreakerMultiplier));

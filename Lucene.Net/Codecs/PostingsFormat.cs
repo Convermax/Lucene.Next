@@ -66,6 +66,7 @@ public abstract class PostingsFormat : NamedSPILoader.NamedSPI
     /// <param name = "name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
     protected PostingsFormat(string name)
     {
+        // TODO: can we somehow detect name conflicts here?  Two different classes trying to claim the
         // same name?  Otherwise you see confusing errors...
         NamedSPILoader.CheckServiceName(name);
         this.name = name;

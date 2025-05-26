@@ -68,7 +68,7 @@ public class TestCompiledAutomaton : LuceneTestCase
             foreach (BytesRef t in termBytes)
             {
                 System.@out.Println("  " + t.Utf8ToString());
-            }
+            } // System.out.println(c.utf8.toDot());
         }
 
         for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)

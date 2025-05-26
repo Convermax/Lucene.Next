@@ -63,6 +63,7 @@ public class TestSmallFloat : LuceneTestCase
         return (byte)(((exponent << 3) | mantissa));
     }
 
+    // This is the original lucene floatToBytes (from v1.3)
     // except with the underflow detection bug fixed for values like 5.8123817E-10f
     internal static byte Orig_floatToByte(float f)
     {
@@ -114,8 +115,8 @@ public class TestSmallFloat : LuceneTestCase
         AssertEquals(1, SmallFloat.FloatToByte315(5.8123817E-10F));
         // test some constants
         AssertEquals(0, SmallFloat.FloatToByte315(0));
-        AssertEquals(1, SmallFloat.FloatToByte315(float.MinValue));
-        AssertEquals(255, SmallFloat.FloatToByte315(float.MaxValue) & 0xff);
+        AssertEquals(1, SmallFloat.FloatToByte315(float.MinValue)); // underflow rounds up to smallest positive
+        AssertEquals(255, SmallFloat.FloatToByte315(float.MaxValue) & 0xff); // overflow rounds down to largest positive
         AssertEquals(255, SmallFloat.FloatToByte315(Float.POSITIVE_INFINITY) & 0xff);
         // all negatives map to 0
         AssertEquals(0, SmallFloat.FloatToByte315(-float.MinValue));
@@ -198,6 +199,7 @@ public class TestSmallFloat : LuceneTestCase
         }
     }
 
+    [SkippableFact("One-time test.")]
     public virtual void TestAllFloats()
     {
         for (int i = int.MinValue;; i++)

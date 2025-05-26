@@ -81,6 +81,7 @@ public sealed class TestUtil
             while ((entry = zipInput.GetNextEntry()) != null)
             {
                 System.IO.DirectoryInfo targetFile = destDir.Resolve(entry.GetName());
+                // be on the safe side: do not rely on that directories are always extracted
                 // before their children (although this makes sense, but is it guaranteed?)
                 Files.CreateDirectories(targetFile.GetParent());
                 if (!entry.IsDirectory())
@@ -270,6 +271,7 @@ public sealed class TestUtil
             output = new System.IO.MemoryStream(1024);
         }
 
+        // TODO: actually use the dir's locking, unless test uses a special method?
         // some tests e.g. exception tests become much more complicated if they have to close the writer
         using (CheckIndex checker = new CheckIndex(dir, NoLockFactory.INSTANCE.ObtainLock(dir, "bogus")))
         {
@@ -353,6 +355,7 @@ public sealed class TestUtil
         }
     }
 
+    // used by TestUtil.checkReader to check some things really unrelated to the index,
     // just looking for bugs in indexreader implementations.
     private static void CheckReaderSanity(LeafReader reader)
     {
@@ -367,6 +370,7 @@ public sealed class TestUtil
                 }
             }
 
+            // reader shouldn't return docValues if the field does not have them
             // reader shouldn't return multiple docvalues types for the same field.
             switch (info.GetDocValuesType())
             {
@@ -443,9 +447,14 @@ public sealed class TestUtil
         int yInt = Float.FloatToRawIntBits(y);
         if ((xInt ^ yInt) < 0)
         {
+            // Numbers have opposite signs, take care of overflow.
             // Remove the sign bit to obtain the absolute ULP above zero.
             int deltaPlus = xInt & int.MaxValue;
             int deltaMinus = yInt & int.MaxValue;
+            // Note:
+            // If either value is NaN, the exponent bits are set to (255 << 23) and the
+            // distance above 0.0 is always above a short ULP error. So omit the test
+            // for NaN and return directly.
             // Avoid possible overflow from adding the deltas by splitting the comparison
             return deltaPlus <= maxUlps && deltaMinus <= (maxUlps - deltaPlus);
         }
@@ -478,9 +487,14 @@ public sealed class TestUtil
         long yInt = BitConverter.DoubleToRawInt64Bits(y);
         if ((xInt ^ yInt) < 0)
         {
+            // Numbers have opposite signs, take care of overflow.
             // Remove the sign bit to obtain the absolute ULP above zero.
             long deltaPlus = xInt & long.MaxValue;
             long deltaMinus = yInt & long.MaxValue;
+            // Note:
+            // If either value is NaN, the exponent bits are set to (2047L << 52) and the
+            // distance above 0.0 is always above an integer ULP error. So omit the test
+            // for NaN and return directly.
             // Avoid possible overflow from adding the deltas by splitting the comparison
             return deltaPlus <= maxUlps && deltaMinus <= (maxUlps - deltaPlus);
         }
@@ -616,6 +630,7 @@ public sealed class TestUtil
             int t = random.NextInt(5);
             if (0 == t && i < length - 1)
             {
+                // Make a surrogate pair
                 // High surrogate
                 chars[i++] = (char)(NextInt(random, 0xd800, 0xdbff));
                 // Low surrogate
@@ -1637,6 +1652,7 @@ public sealed class TestUtil
             }
             else if (4 == t)
             {
+                // Make a surrogate pair
                 // High surrogate
                 buffer[i++] = (char)(NextInt(r, 0xd800, 0xdbff));
                 // Low surrogate
@@ -1673,6 +1689,8 @@ public sealed class TestUtil
     /// </summary>
     public static Codec AlwaysPostingsFormat(PostingsFormat format)
     {
+        // TODO: we really need for postings impls etc to announce themselves
+        // (and maybe their params, too) to infostream on flush and merge.
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
@@ -1702,6 +1720,8 @@ public sealed class TestUtil
     /// </summary>
     public static Codec AlwaysDocValuesFormat(DocValuesFormat format)
     {
+        // TODO: we really need for docvalues impls etc to announce themselves
+        // (and maybe their params, too) to infostream on flush and merge.
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
@@ -1779,6 +1799,7 @@ public sealed class TestUtil
         return new Lucene90DocValuesFormat();
     }
 
+    // TODO: generalize all 'test-checks-for-crazy-codecs' to
     // annotations (LUCENE-3489)
     public static string GetPostingsFormat(string field)
     {
@@ -1944,6 +1965,8 @@ public sealed class TestUtil
         }
     }
 
+    // NOTE: this is likely buggy, and cannot clone fields
+    // with tokenStreamValues, etc.  Use at your own risk!!
     // TODO: is there a pre-existing way to do this!!!
     public static Org.Apache.Lucene.Document.Document CloneDocument(Org.Apache.Lucene.Document.Document doc1)
     {
@@ -2001,6 +2024,8 @@ public sealed class TestUtil
         return doc2;
     }
 
+    // Returns a DocsEnum, but randomly sometimes uses a
+    // DocsAndFreqsEnum, DocsAndPositionsEnum.  Returns null
     // if field/term doesn't exist:
     public static PostingsEnum Docs(Random random, IndexReader r, string field, BytesRef term, PostingsEnum reuse, int flags)
     {
@@ -2022,6 +2047,8 @@ public sealed class TestUtil
     // Returns a PostingsEnum with random features available
     public static PostingsEnum Docs(Random random, Org.Apache.Lucene.Index.TermsEnum termsEnum, PostingsEnum reuse, int flags)
     {
+        // TODO: simplify this method? it would be easier to randomly either use the flags passed, or do
+        // the random selection,
         // FREQS should be part fo the random selection instead of outside on its own?
         if (random.NextBoolean())
         {
@@ -2120,6 +2147,7 @@ public sealed class TestUtil
                     System.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
                 }
 
+                // Make sure the result of applying the pattern to a string with extended
                 // unicode characters is a valid utf16 string. See LUCENE-4078 for discussion.
                 if (replacement != null && UnicodeUtil.ValidUTF16String(replacement))
                 {
@@ -2142,6 +2170,7 @@ public sealed class TestUtil
             return RandomSubString(random, random.NextInt(maxLength), simple);
         }
 
+        // otherwise, try to make it more realistic with 'words' since most tests use MockTokenizer
         // first decide how big the string will really be: 0..n
         maxLength = random.NextInt(maxLength);
         int avgWordLength = TestUtil.NextInt(random, 3, 8);
@@ -2251,11 +2280,15 @@ public sealed class TestUtil
             }
             catch (InvalidOperationException t)
             {
+                // If BytesRef isn't actually UTF8, or it's e.g. a
+                // prefix of UTF8 that ends mid-unicode-char, we
                 // fall back to hex:
                 return br.ToString();
             }
             catch (ArgumentException t)
             {
+                // If BytesRef isn't actually UTF8, or it's e.g. a
+                // prefix of UTF8 that ends mid-unicode-char, we
                 // fall back to hex:
                 return br.ToString();
             }

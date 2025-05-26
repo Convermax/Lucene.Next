@@ -105,6 +105,7 @@ public class TestTransactions : LuceneTestCase
         {
             Org.Apache.Lucene.Index.IndexWriter writer1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(3).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(2)));
             ((ConcurrentMergeScheduler)(writer1.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+            // Intentionally use different params so flush/merge
             // happen @ different times
             Org.Apache.Lucene.Index.IndexWriter writer2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(3)));
             ((ConcurrentMergeScheduler)(writer2.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
@@ -272,6 +273,7 @@ public class TestTransactions : LuceneTestCase
         dir2.FailOn(new RandomFailure());
         dir1.SetFailOnOpenInput(false);
         dir2.SetFailOnOpenInput(false);
+        // We throw exceptions in deleteFile, which creates
         // leftover files:
         dir1.SetAssertNoUnrefencedFilesOnClose(false);
         dir2.SetAssertNoUnrefencedFilesOnClose(false);

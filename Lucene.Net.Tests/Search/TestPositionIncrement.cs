@@ -89,6 +89,7 @@ public class TestPositionIncrement : LuceneTestCase
         q = builder.Build();
         hits = searcher.Search(q, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
+        // phrase query should fail for non existing searched term
         // even if there exist another searched terms in the same searched position.
         builder = new PhraseQuery.Builder();
         builder.Add(new Term("field", "3"), 0);
@@ -96,6 +97,7 @@ public class TestPositionIncrement : LuceneTestCase
         q = builder.Build();
         hits = searcher.Search(q, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
+        // multi-phrase query should succed for non existing searched term
         // because there exist another searched terms in the same searched position.
         MultiPhraseQuery.Builder mqb = new MultiPhraseQuery.Builder();
         mqb.Add(new Term[] { new Term("field", "3"), new Term("field", "9") }, 0);

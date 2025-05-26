@@ -54,6 +54,7 @@ public class PrintStreamInfoStream : InfoStream
         }
     }
 
+    [SuppressForbidden(reason: "System.out/err detection")]
     public virtual bool IsSystemStream()
     {
         return stream == System.@out || stream == System.err;

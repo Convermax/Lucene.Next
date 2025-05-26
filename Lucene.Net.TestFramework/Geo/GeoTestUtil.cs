@@ -41,6 +41,16 @@ public class GeoTestUtil
         return NextDoubleInternal(MIN_LON_INCL, MAX_LON_INCL);
     }
 
+    /// <summary>
+    /// Returns next double within range.
+    /// 
+    /// <p>Don't pass huge numbers or infinity or anything like that yet. may have bugs!
+    /// </summary>
+     // the goal is to adjust random number generation to test edges, create more duplicates, create
+    // "one-offs" in floating point space, etc.
+    // we do this by first picking a good "base value" (explicitly targeting edges, zero if allowed,
+    // or "discrete values"). but it also
+    // ensures we pick any double in the range and generally still produces randomish looking numbers.
     // then we sometimes perturb that by one ulp.
     private static double NextDoubleInternal(double low, double high)
     {
@@ -294,6 +304,10 @@ public class GeoTestUtil
         }
     }
 
+    /// <summary>
+    /// Returns next point (lat/lon) for testing near a Polygon
+    /// </summary>
+     // see http://www-ma2.upc.es/geoc/Schirra-pointPolygon.pdf for more info on some of these
     // strategies
     public static double[] NextPointNear(Polygon polygon)
     {
@@ -436,6 +450,8 @@ public class GeoTestUtil
             double factor = 2;
             double step = 1;
             int last = 0;
+            // System.out.println("angle " + angle + " slope=" + slope);
+            // Iterate out along one spoke until we hone in on the point that's nearly exactly
             // radiusMeters from the center:
             while (true)
             {
@@ -445,6 +461,7 @@ public class GeoTestUtil
                 double lon = centerLon + x * factor;
                 GeoUtils.CheckLongitude(lon);
                 double distanceMeters = SloppyMath.HaversinMeters(centerLat, centerLon, lat, lon);
+                // System.out.println("  iter lat=" + lat + " lon=" + lon + " distance=" + distanceMeters +
                 // " vs " + radiusMeters);
                 if (Math.Abs(distanceMeters - radiusMeters) < 0.1)
                 {
@@ -456,6 +473,7 @@ public class GeoTestUtil
 
                 if (distanceMeters > radiusMeters)
                 {
+                    // too big
                     // System.out.println("    smaller");
                     factor -= step;
                     if (last == 1)
@@ -468,6 +486,7 @@ public class GeoTestUtil
                 }
                 else if (distanceMeters < radiusMeters)
                 {
+                    // too small
                     // System.out.println("    bigger");
                     factor += step;
                     if (last == -1)
@@ -661,7 +680,8 @@ public class GeoTestUtil
                     }
 
                     lats.Add(lat);
-                    lons.Add(lon);
+                    lons.Add(lon); // System.out.println("    lat=" + lats.get(lats.size()-1) + " lon=" +
+                // lons.get(lons.size()-1));
                 }
 
                 // close it
@@ -823,6 +843,42 @@ public class GeoTestUtil
         return sb.ToString();
     }
 
+    /// <summary>
+    /// Simple slow point in polygon check (for testing)
+    /// </summary>
+     // direct port of PNPOLY C code (https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html)
+    // this allows us to improve the code yet still ensure we have its properties
+    // it is under the BSD license
+    // (https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html#License%20to%20Use)
+    //
+    // Copyright (c) 1970-2003, Wm. Randolph Franklin
+    //
+    // Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+    // and associated
+    // documentation files (the "Software"), to deal in the Software without restriction, including
+    // without limitation
+    // the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+    // the Software, and
+    // to permit persons to whom the Software is furnished to do so, subject to the following
+    // conditions:
+    //
+    // 1. Redistributions of source code must retain the above copyright
+    //    notice, this list of conditions and the following disclaimers.
+    // 2. Redistributions in binary form must reproduce the above copyright
+    //    notice in the documentation and/or other materials provided with
+    //    the distribution.
+    // 3. The name of W. Randolph Franklin may not be used to endorse or
+    //    promote products derived from this Software without specific
+    //    prior written permission.
+    //
+    // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+    // BUT NOT LIMITED
+    // TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    // NO EVENT SHALL
+    // THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+    // IN AN ACTION OF
+    // CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+    // OR OTHER DEALINGS
     // IN THE SOFTWARE.
     public static bool ContainsSlowly(Polygon polygon, double latitude, double longitude)
     {

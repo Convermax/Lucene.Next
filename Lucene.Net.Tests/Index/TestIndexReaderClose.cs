@@ -156,6 +156,7 @@ public class TestIndexReaderClose : LuceneTestCase
         }
 
         AssertEquals(numListeners, counter.Get());
+        // make sure listeners are registered on the wrapped reader and that closing any of them has the
         // same effect
         if (Random().NextBoolean())
         {

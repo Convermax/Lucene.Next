@@ -243,6 +243,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
         internal object o1, o2;
     }
 
+    // same as RamUsageTester.sizeOf but tries to not take into account resources
     // that might be shared across instances
     private long RamBytesUsed(DocIdSet set, int length)
     {

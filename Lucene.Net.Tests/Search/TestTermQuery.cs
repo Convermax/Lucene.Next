@@ -66,8 +66,9 @@ public class TestTermQuery : LuceneTestCase
         Query query = new TermQuery(new Term("foo", "bar"));
         InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() => noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE, 1)));
         AssertEquals("no seek", e.GetMessage());
-        noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1);
+        noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1); // no exception
         IndexSearcher searcher = new IndexSearcher(reader);
+        // use a collector rather than searcher.count() which would just read the
         // doc freq instead of creating a scorer
         int totalHits = searcher.Search(query, DummyTotalHitCountCollector.CreateManager());
         AssertEquals(1, totalHits);

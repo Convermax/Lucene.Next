@@ -48,6 +48,8 @@ public class TestGeoEncodingUtils : LuceneTestCase
             // test within the range
             if (encoded != int.MaxValue)
             {
+                // this is the next representable value
+                // all double values between [min .. max) should encode to the current integer
                 // all double values between (min .. max] should encodeCeil to the next integer.
                 double max = min + LATITUDE_DECODE;
                 AssertEquals(max, DecodeLatitude(encoded + 1), 0);
@@ -97,6 +99,8 @@ public class TestGeoEncodingUtils : LuceneTestCase
             // test within the range
             if (encoded != int.MaxValue)
             {
+                // this is the next representable value
+                // all double values between [min .. max) should encode to the current integer
                 // all double values between (min .. max] should encodeCeil to the next integer.
                 double max = min + LONGITUDE_DECODE;
                 AssertEquals(max, DecodeLongitude(encoded + 1), 0);

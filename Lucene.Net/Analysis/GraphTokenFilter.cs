@@ -167,6 +167,7 @@ public abstract class GraphTokenFilter : TokenFilter
     public override void Reset()
     {
         input.Reset();
+        // new attributes can be added between reset() calls, so we can't reuse
         // token objects from a previous run
         tokenPool.Clear();
         cacheSize = 0;

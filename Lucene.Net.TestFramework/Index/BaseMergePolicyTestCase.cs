@@ -523,6 +523,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         AtomicInt64 segNameGenerator = new AtomicInt64();
         MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        // Both the docs per flush and doc size are small because these are the typical cases that used
         // to trigger pathological O(n^2) merging due to floor segment sizes
         double avgDocSizeMB = 10 / 1024 / 1024;
         int maxDocsPerFlush = 3;
@@ -553,6 +554,9 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         }
 
         double writeAmplification = (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten;
+        // Assuming a merge factor of 2, which is the value that triggers the most write amplification,
+        // the total write amplification would be ~ log(numFlushes)/log(2). We allow merge policies to
+        // have a write amplification up to log(numFlushes)/log(1.5). Greater values would indicate a
         // problem with the merge policy.
         double maxAllowedWriteAmplification = Math.Log(numFlushes) / Math.Log(1.5);
         AssertTrue(writeAmplification < maxAllowedWriteAmplification);

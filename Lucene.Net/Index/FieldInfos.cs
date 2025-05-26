@@ -137,6 +137,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
         this.parentField = parentField;
         if (fieldNumberStrictlyAscending && maxFieldNumber == infos.Length - 1)
         {
+            // The input FieldInfo[] contains all fields numbered from 0 to infos.length - 1, and they are
+            // sorted, use it directly. This is an optimization when reading a segment with all fields
             // since the FieldInfo[] is sorted.
             byNumber = infos;
             values = DummyArrays.AsList(byNumber);
@@ -164,6 +166,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
             {
                 if (!fieldNumberStrictlyAscending)
                 {
+                    // The below code is faster than
+                    // DummyArrays.stream(byNumber).filter(Objects::nonNull).toList(),
                     // mainly when the input FieldInfo[] is small compared to maxFieldNumber.
                     DummyArrays.Sort(infos, ((fi1, fi2) => Integer.Compare(fi1.number, fi2.number)));
                 }
@@ -341,7 +345,10 @@ public class FieldInfos : IEnumerable<FieldInfo>
         return byName.Count;
     }
 
-    // TODO: what happens if in fact a different order is used?
+    /// <summary>
+    /// Returns an iterator over all the fieldinfo objects present, ordered by ascending field number
+    /// </summary>
+     // TODO: what happens if in fact a different order is used?
     public virtual IEnumerator<FieldInfo> GetEnumerator()
     {
         return values.GetEnumerator();
@@ -384,6 +391,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
     {
     }
 
+    // We use this to enforce that a given field never
+    // changes DV type, even across segments / IndexWriter
     // sessions:
     private record FieldProperties(int number, IndexOptions indexOptions, IndexOptionsProperties indexOptionsProperties, DocValuesType docValuesType, DocValuesSkipIndexType docValuesSkipIndex, FieldDimensions fieldDimensions, FieldVectorProperties fieldVectorProperties)
     {
@@ -393,6 +402,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
     {
         private readonly IntObjectHashMap<string> numberToName;
         private readonly Dictionary<string, FieldProperties> fieldProperties;
+        // TODO: we should similarly catch an attempt to turn
+        // norms back on after they were already committed; today
         // we silently discard the norm but this is badly trappy
         private int lowestUnassignedFieldNumber = -1;
         // The soft-deletes field from IWC to enforce a single soft-deletes field
@@ -506,6 +517,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
             }
             else if (fieldName.Equals(parentFieldName))
             {
+                // isParent == false
+                // this would be the case if the current index has a parent field that is
                 // not a parent field in the incoming index (think addIndices)
                 throw new ArgumentException("can't add [" + fieldName + "] as non parent document field; this IndexWriter is configured with [" + parentFieldName + "] as parent document field");
             }
@@ -740,6 +753,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 return curFi;
             }
 
+            // This field wasn't yet added to this in-RAM segment's FieldInfo,
+            // so now we get a global number for this field.
+            // If the field was seen before then we'll get the same name and number,
             // else we'll allocate a new one
             if (!(AssertNotFinished()))
                 Debug.Fail("AssertNotFinished()");

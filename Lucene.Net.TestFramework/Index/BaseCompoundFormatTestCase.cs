@@ -383,6 +383,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         dir.Dispose();
     }
 
+    // Make sure we don't somehow use more than 1 descriptor
     // when reading a CFS with many subs:
     public virtual void TestManySubFiles()
     {
@@ -503,6 +504,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         be2 = e2.ReadByte();
         ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
+        // Finally, make sure the first set didn't move
         // Now make sure the first one didn't move
         AssertEquals(1911, e1.GetFilePointer());
         AssertEquals(1911, a1.GetFilePointer());
@@ -574,6 +576,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         be2 = e2.ReadByte();
         ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
+        // Finally, make sure the first set didn't move
         // Now make sure the first one didn't move
         AssertEquals(1911, e1.GetFilePointer());
         AssertEquals(1911, a1.GetFilePointer());
@@ -765,6 +768,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         AssumeTrue("test does not work with CFS", true);
     }
 
+    // LUCENE-6311: make sure the resource name inside a compound file confesses that it's inside a
     // compound file
     public virtual void TestResourceNameInsideCompoundFile()
     {

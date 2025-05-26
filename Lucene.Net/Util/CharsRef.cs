@@ -165,6 +165,7 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
+    [Obsolete("Obsolete")]
     public static IComparer<CharsRef> GetUTF16SortedAsUTF8Comparator()
     {
         return utf16SortedAsUTF8SortOrder;
@@ -213,7 +214,7 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
                 }
 
                 /* now aChar and bChar are in code point order */
-                return (int)(aChar) - (int)(bChar);
+                return (int)(aChar) - (int)(bChar); /* int must be 32 bits wide */
             }
 
             // One is a prefix of the other, or, they are equal:

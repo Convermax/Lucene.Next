@@ -69,6 +69,7 @@ public class TestTermVectors : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory target = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = CreateWriter(target);
+        // with maxBufferedDocs=2, this results in two segments, so that forceMerge
         // actually does something.
         for (int i = 0; i < 4; i++)
         {

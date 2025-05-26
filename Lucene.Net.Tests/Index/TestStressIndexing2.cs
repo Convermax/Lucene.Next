@@ -236,7 +236,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 d1.Add(fields[i]);
             }
 
-            w.AddDocument(d1);
+            w.AddDocument(d1); // System.out.println("indexing "+d1);
         }
 
         w.Dispose();
@@ -332,6 +332,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Terms terms2 = MultiTerms.GetTerms(r2, idField);
         if (terms2 == null)
         {
+            // make sure r1 is in fact empty (eg has only all
             // deleted docs):
             Bits liveDocs = MultiBits.GetLiveDocs(r1);
             PostingsEnum docs = null;
@@ -485,6 +486,8 @@ public class TestStressIndexing2 : LuceneTestCase
             }
         }
 
+        // System.out.println("TEST: done match id");
+        // Verify postings
         // System.out.println("TEST: create te1");
         IEnumerator<string> fields1Enum = FieldInfos.GetIndexedFields(r1).Stream().Sorted().GetEnumerator();
         IEnumerator<string> fields2Enum = FieldInfos.GetIndexedFields(r2).Stream().Sorted().GetEnumerator();
@@ -677,6 +680,8 @@ public class TestStressIndexing2 : LuceneTestCase
                     AssertTrue(terms2.HasPositions());
                     int docID1 = dpEnum1.NextDoc();
                     dpEnum2.NextDoc();
+                    // docIDs are not supposed to be equal
+                    // int docID2 = dpEnum2.nextDoc();
                     // assertEquals(docID1, docID2);
                     AssertTrue(docID1 != DocIdSetIterator.NO_MORE_DOCS);
                     int freq1 = dpEnum1.Freq();
@@ -706,6 +711,8 @@ public class TestStressIndexing2 : LuceneTestCase
                     AssertNotNull(dEnum2);
                     int docID1 = dEnum1.NextDoc();
                     dEnum2.NextDoc();
+                    // docIDs are not supposed to be equal
+                    // int docID2 = dEnum2.nextDoc();
                     // assertEquals(docID1, docID2);
                     AssertTrue(docID1 != DocIdSetIterator.NO_MORE_DOCS);
                     int freq1 = dEnum1.Freq();
@@ -757,6 +764,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 int t = NextInt(5);
                 if (0 == t && i < end - 1)
                 {
+                    // Make a surrogate pair
                     // High surrogate
                     buffer[i++] = (char)(NextInt(0xd800, 0xdc00));
                     // Low surrogate

@@ -68,6 +68,7 @@ public sealed class CannedBinaryTokenStream : TokenStream
         if (upto < tokens.Length)
         {
             BinaryToken token = tokens[upto++];
+            // TODO: can we just capture/restoreState so
             // we get all attrs...?
             ClearAttributes();
             termAtt.SetBytesRef(token.term);

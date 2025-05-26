@@ -22,8 +22,15 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Tests.Mockfile;
 public class WindowsFS : HandleTrackingFS
 {
+    // This map also supports fileKey -> Path -> counts
+    // which is important to effectively support renames etc.
+    // in the rename case we have to transfer ownership but need to make sure we only transfer
+    // ownership for
     // the path we rename ie. hardlinks will still resolve to the same key
     internal readonly Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>> openFiles = new Dictionary();
+    // TODO: try to make this as realistic as possible... it depends e.g. how you
+    // open files, if you map them, etc, if you can delete them (Uwe knows the rules)
+    // TODO: add case-insensitivity
     /// <summary>
     /// Create a new instance, wrapping the delegate filesystem to act like Windows.
     /// </summary>
@@ -47,6 +54,7 @@ public class WindowsFS : HandleTrackingFS
         lock (openFiles)
         {
             object key = GetKey(path);
+            // we have to read the key under the lock otherwise me might leak the openFile handle
             // if we concurrently delete or move this file.
             Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((k) => new Dictionary()));
             pathMap.Put(path, pathMap.ComputeIfAbsent(path, ((p) => 0)).IntValue() + 1);
@@ -138,6 +146,10 @@ public class WindowsFS : HandleTrackingFS
                 object newKey = GetKey(target);
                 if (newKey.Equals(key) == false)
                 {
+                    // we need to transfer ownership here if we have open files on this file since the
+                    // getKey() method will
+                    // return a different i-node next time we call it with the target path and our onClose
+                    // method will
                     // trip an assert
                     Dictionary<System.IO.DirectoryInfo, int> map = openFiles[key];
                     if (map != null)

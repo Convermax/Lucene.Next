@@ -336,6 +336,7 @@ public class TestPointValues : LuceneTestCase
         dir.Dispose();
     }
 
+    // Write point values, one segment with Lucene84, another with SimpleText, then forceMerge with
     // SimpleText
     public virtual void TestDifferentCodecs1()
     {
@@ -358,6 +359,7 @@ public class TestPointValues : LuceneTestCase
         dir.Dispose();
     }
 
+    // Write point values, one segment with Lucene84, another with SimpleText, then forceMerge with
     // Lucene84
     public virtual void TestDifferentCodecs2()
     {

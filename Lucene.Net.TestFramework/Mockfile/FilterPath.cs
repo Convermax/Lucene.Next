@@ -185,6 +185,7 @@ public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.Directo
         return Wrap(@delegate.ToRealPath(options));
     }
 
+    [SuppressForbidden(reason: "Abstract API requires to use java.io.File")]
     public virtual File ToFile()
     {
         // TODO: should we throw exception here?

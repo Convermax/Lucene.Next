@@ -61,6 +61,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 MergeScheduler ms = writer.GetConfig().GetMergeScheduler();
                 if (ms is ConcurrentMergeScheduler)
                 {
+                    // This test intentionally produces exceptions
+                    // in the threads that CMS launches; we don't
                     // want to pollute test output with these.
                     ((ConcurrentMergeScheduler)(ms)).SetSuppressExceptions();
                 }
@@ -80,6 +82,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     try
                     {
+                        // when calling commit(), if the writer is asynchronously closed
+                        // by a fatal tragedy (e.g. from disk-full-on-merge with CMS),
+                        // then we may receive either AlreadyClosedException OR IllegalStateException,
                         // depending on when it happens.
                         writer.Commit();
                         indexExists = true;
@@ -195,6 +200,10 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         }
     }
 
+    // TODO: make @Nightly variant that provokes more disk
+    // fulls
+    // TODO: have test fail if on any given top
+    // iter there was not a single IOE hit
     /*
      Test: make sure when we run out of disk space or hit
      random IOExceptions in any of the addIndexes(*) calls
@@ -208,6 +217,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         int START_COUNT = 57;
         int NUM_DIR = TEST_NIGHTLY ? 50 : 5;
         int END_COUNT = START_COUNT + NUM_DIR * (TEST_NIGHTLY ? 25 : 5);
+        // Build up a bunch of dirs that have indexes which we
         // will then merge together by calling addIndexes(*):
         Org.Apache.Lucene.Store.Directory[] dirs = new Org.Apache.Lucene.Store.Directory[NUM_DIR];
         long inputDiskUsage = 0;
@@ -228,6 +238,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             }
         }
 
+        // Now, build a starting index that has START_COUNT docs.  We
         // will then try to addIndexes into a copy of this:
         MockDirectoryWrapper startDir = NewMockDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(startDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -245,6 +256,16 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
         AssertEquals("first number of hits", 57, hits.Length);
         reader.Dispose();
+        // Iterate with larger and larger amounts of free
+        // disk space.  With little free disk space,
+        // addIndexes will certainly run out of space &
+        // fail.  Verify that when this happens, index is
+        // not corrupt and index in fact has added no
+        // documents.  Then, we increase disk space by 2000
+        // bytes each iteration.  At some point there is
+        // enough free disk space and addIndexes should
+        // succeed and index should show all documents were
+        // added.
         // String[] files = startDir.listAll();
         long diskUsage = startDir.SizeInBytes();
         long startDiskUsage = 0;
@@ -297,6 +318,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     MergeScheduler ms = writer.GetConfig().GetMergeScheduler();
                     if (ms is ConcurrentMergeScheduler)
                     {
+                        // This test intentionally produces exceptions
+                        // in the threads that CMS launches; we don't
                         // want to pollute test output with these.
                         if (0 == x)
                         {
@@ -474,6 +497,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         System.@out.Println("  now test readers");
                     }
 
+                    // Finally, verify index is not corrupt, and, if
+                    // we succeeded, we see all docs added, and if we
+                    // failed, we see either all docs or no docs added
                     // (transactional semantics):
                     dir.SetRandomIOExceptionRateOnOpen(0);
                     try
@@ -496,6 +522,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     else
                     {
+                        // On hitting exception we still may have added
                         // all docs:
                         if (result != START_COUNT && result != END_COUNT)
                         {
@@ -525,6 +552,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     else
                     {
+                        // On hitting exception we still may have added
                         // all docs:
                         if (result2 != result)
                         {
@@ -552,6 +580,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 if (done)
                 {
+                    // Javadocs state that temp free Directory space
+                    // required is at most 2X total input size of
                     // indices so let's make sure:
                     AssertTrue("max free Directory space required exceeded 1X the total input index sizes during " + methodName + ": max temp usage = " + (dir.GetMaxUsedSizeInBytes() - startDiskUsage) + " bytes vs limit=" + (2 * (startDiskUsage + inputDiskUsage)) + "; starting disk usage = " + startDiskUsage + " bytes; " + "input index disk usage = " + inputDiskUsage + " bytes", (dir.GetMaxUsedSizeInBytes() - startDiskUsage) < 2 * (startDiskUsage + inputDiskUsage));
                 }
@@ -601,6 +631,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     public virtual void TestCorruptionAfterDiskFullDuringMerge()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
+        // IndexWriter w = new IndexWriter(dir, newIndexWriterConfig(new
         // MockAnalyzer(random)).setReaderPooling(true));
         LogDocMergePolicy mp = new LogDocMergePolicy();
         mp.SetMergeFactor(2);
@@ -638,6 +669,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         }
     }
 
+    // LUCENE-1130: make sure immediate disk full on creating
+    // an IndexWriter (hit during DWPT#updateDocuments()) is
     // OK:
     public virtual void TestImmediateDiskFull()
     {
@@ -658,6 +691,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         dir.Dispose();
     }
 
+    // TODO: these are also in TestIndexWriter... add a simple doc-writing method
     // like this to LuceneTestCase?
     private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer)
     {

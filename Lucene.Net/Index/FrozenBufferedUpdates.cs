@@ -24,6 +24,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 internal sealed class FrozenBufferedUpdates
 {
+    /* NOTE: we now apply this frozen packet immediately on creation, yet this process is heavy, and runs
+     * in multiple threads, and this compression is sizable (~8.3% of the original size), so it's important
+     * we run this before applying the deletes/updates. */
     /* Query we often undercount (say 24 bytes), plus int. */
     internal static readonly int BYTES_PER_DEL_QUERY = RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(int) + 24;
     // Terms, in sorted order:
@@ -47,6 +50,7 @@ internal sealed class FrozenBufferedUpdates
     private long delGen = -1;
     // non-null iff this frozen packet represents
     internal readonly SegmentCommitInfo privateSegment;
+    // a segment private deletes. in that case is should
     // only have Queries and doc values updates
     private readonly InfoStream infoStream;
     public FrozenBufferedUpdates(InfoStream infoStream, BufferedUpdates updates, SegmentCommitInfo privateSegment)
@@ -68,6 +72,9 @@ internal sealed class FrozenBufferedUpdates
             upto++;
         }
 
+        // TODO if a Term affects multiple fields, we could keep the updates key'd by Term
+        // so that it maps to all fields it affects, sorted by their docUpto, and traverse
+        // that Term only once, applying the update to all fields that still need to be
         // updated.
         updates.fieldUpdates.Values().ForEach(FieldUpdatesBuffer.Finish());
         this.fieldUpdates = Map.CopyOf(updates.fieldUpdates);
@@ -163,6 +170,8 @@ internal sealed class FrozenBufferedUpdates
 
             if (segState.rld.RefCount() == 1)
             {
+                // This means we are the only remaining reference to this segment, meaning
+                // it was merged away while we were running, so we can safely skip running
                 // because we will run on the newly merged segment next:
                 continue;
             }
@@ -185,6 +194,7 @@ internal sealed class FrozenBufferedUpdates
     private static long ApplyDocValuesUpdates(BufferedUpdatesStream.SegmentState segState, Dictionary<string, FieldUpdatesBuffer> updates, long delGen, bool segmentPrivateDeletes)
     {
         long updateCount = 0;
+        // We first write all our updates private, and only in the end publish to the ReadersAndUpdates
         // */
         IList<DocValuesFieldUpdates> resolvedUpdates = new List();
         foreach (KeyValuePair<string, FieldUpdatesBuffer> fieldUpdate in updates.EntrySet())
@@ -198,6 +208,15 @@ internal sealed class FrozenBufferedUpdates
             TermDocsIterator termDocsIterator = new TermDocsIterator(segState.reader, iterator.IsSortedTerms());
             while ((bufferedUpdate = iterator.Next()) != null)
             {
+                // TODO: we traverse the terms in update order (not term order) so that we
+                // apply the updates in the correct order, i.e. if two terms update the
+                // same document, the last one that came in wins, irrespective of the
+                // terms lexical order.
+                // we can apply the updates in terms order if we keep an updatesGen (and
+                // increment it with every update) and attach it to each NumericUpdate. Note
+                // that we cannot rely only on docIDUpto because an app may send two updates
+                // which will get same docIDUpto, yet will still need to respect the order
+                // those updates arrived.
                 // TODO: we could at least *collate* by field?
                 DocIdSetIterator docIdSetIterator = termDocsIterator.NextTerm(bufferedUpdate.termField, bufferedUpdate.termValue);
                 if (docIdSetIterator != null)
@@ -266,6 +285,7 @@ internal sealed class FrozenBufferedUpdates
                     Bits acceptDocs = segState.rld.GetLiveDocs();
                     if (segState.rld.sortMap != null && segmentPrivateDeletes)
                     {
+                        // This segment was sorted on flush; we must apply seg-private deletes carefully in this
                         // case:
                         int doc;
                         while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -336,6 +356,8 @@ internal sealed class FrozenBufferedUpdates
 
             if (segState.rld.RefCount() == 1)
             {
+                // This means we are the only remaining reference to this segment, meaning
+                // it was merged away while we were running, so we can safely skip running
                 // because we will run on the newly merged segment next:
                 continue;
             }
@@ -368,6 +390,7 @@ internal sealed class FrozenBufferedUpdates
                     {
                         if (!(privateSegment != null))
                             Debug.Fail("privateSegment!=null");
+                        // This segment was sorted on flush; we must apply seg-private deletes carefully in this
                         // case:
                         int docID;
                         while ((docID = it.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -429,6 +452,8 @@ internal sealed class FrozenBufferedUpdates
 
             if (segState.rld.RefCount() == 1)
             {
+                // This means we are the only remaining reference to this segment, meaning
+                // it was merged away while we were running, so we can safely skip running
                 // because we will run on the newly merged segment next:
                 continue;
             }
@@ -444,6 +469,10 @@ internal sealed class FrozenBufferedUpdates
                     int docID;
                     while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
+                        // NOTE: there is no limit check on the docID
+                        // when deleting by Term (unlike by Query)
+                        // because on flush we apply all Term deletes to
+                        // each segment.  So all Term deleting here is
                         // against prior segments:
                         if (segState.rld.Delete(docID))
                         {
@@ -581,6 +610,8 @@ internal sealed class FrozenBufferedUpdates
                 {
                     if (!(AssertSorted(term)))
                         Debug.Fail("AssertSorted(term)");
+                    // in the sorted case we can take advantage of the "seeking forward" property
+                    // this allows us depending on the term dict impl to reuse data-structures internally
                     // which speed up iteration over terms and docs significantly.
                     int cmp = term.CompareTo(readerTerm);
                     if (cmp < 0)

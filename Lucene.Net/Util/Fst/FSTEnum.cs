@@ -69,6 +69,7 @@ internal abstract class FSTEnum<T>
             int cmp = GetCurrentLabel() - GetTargetLabel();
             if (cmp < 0)
             {
+                // seek forward
                 // System.out.println("    seek fwd");
                 break;
             }
@@ -82,7 +83,7 @@ internal abstract class FSTEnum<T>
             }
 
             upto++;
-        }
+        } // System.out.println("  fall through upto=" + upto);
     }
 
     protected virtual void DoNext()
@@ -96,6 +97,8 @@ internal abstract class FSTEnum<T>
         }
         else
         {
+            // pop
+            // System.out.println("  check pop curArc target=" + arcs[upto].target + " label=" +
             // arcs[upto].label + " isLast?=" + arcs[upto].isLast());
             while (arcs[upto].IsLast())
             {
@@ -113,18 +116,29 @@ internal abstract class FSTEnum<T>
         PushFirst();
     }
 
+    // TODO: should we return a status here (SEEK_FOUND / SEEK_NOT_FOUND /
+    // SEEK_END)?  saves the eq check above?
     /// <summary>
     /// Seeks to smallest term that's &gt;= target.
     /// </summary>
     protected virtual void DoSeekCeil()
     {
+        // System.out.println("    advance len=" + target.length + " curlen=" + current.length);
+        // TODO: possibly caller could/should provide common
+        // prefix length?  ie this work may be redundant if
+        // caller is in fact intersecting against its own
+        // automaton
+        // System.out.println("FE.seekCeil upto=" + upto);
+        // Save time by starting at the end of the shared prefix
         // b/w our current term & the target:
         RewindPrefix();
         FST.Arc<T> arc = GetArc(upto);
+        // System.out.println("  init targetLabel=" + targetLabel);
         // Now scan forward, matching the new suffix of the target
         while (arc != null)
         {
             int targetLabel = GetTargetLabel();
+            // System.out.println("  cycle upto=" + upto + " arc.label=" + arc.label + " (" + (char)
             // arc.label + ") vs targetLabel=" + targetLabel);
             if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
             {
@@ -262,6 +276,7 @@ internal abstract class FSTEnum<T>
             fst.ReadArcByIndex(arc, @in, idx - 1);
             if (!(arc.IsLast()))
                 Debug.Fail("arc.IsLast()");
+            // Dead end (target is after the last arc);
             // rollback to last fork then push
             upto--;
             while (true)
@@ -272,6 +287,7 @@ internal abstract class FSTEnum<T>
                 }
 
                 FST.Arc<T> prevArc = GetArc(upto);
+                // System.out.println("  rollback upto=" + upto + " arc.label=" + prevArc.label + "
                 // isLast?=" + prevArc.isLast());
                 if (!prevArc.IsLast())
                 {
@@ -317,6 +333,7 @@ internal abstract class FSTEnum<T>
         }
         else if (arc.IsLast())
         {
+            // Dead end (target is after the last arc);
             // rollback to last fork then push
             upto--;
             while (true)
@@ -327,6 +344,7 @@ internal abstract class FSTEnum<T>
                 }
 
                 FST.Arc<T> prevArc = GetArc(upto);
+                // System.out.println("  rollback upto=" + upto + " arc.label=" + prevArc.label + "
                 // isLast?=" + prevArc.isLast());
                 if (!prevArc.IsLast())
                 {
@@ -340,6 +358,7 @@ internal abstract class FSTEnum<T>
         }
         else
         {
+            // keep scanning
             // System.out.println("    next scan");
             fst.ReadNextArc(arc, fstReader);
         }
@@ -347,17 +366,28 @@ internal abstract class FSTEnum<T>
         return arc;
     }
 
+    // Todo: should we return a status here (SEEK_FOUND / SEEK_NOT_FOUND /
+    // SEEK_END)?  saves the eq check above?
     /// <summary>
     /// Seeks to largest term that's &lt;= target.
     /// </summary>
     internal virtual void DoSeekFloor()
     {
+        // TODO: possibly caller could/should provide common
+        // prefix length?  ie this work may be redundant if
+        // caller is in fact intersecting against its own
+        // automaton
+        // System.out.println("FE: seek floor upto=" + upto);
+        // Save CPU by starting at the end of the shared prefix
         // b/w our current term & the target:
         RewindPrefix();
         FST.Arc<T> arc = GetArc(upto);
+        // System.out.println("FE: init targetLabel=" + targetLabel);
         // Now scan forward, matching the new suffix of the target
         while (arc != null)
         {
+            // System.out.println("  cycle upto=" + upto + " arc.label=" + arc.label + " (" + (char)
+            // arc.label + ") targetLabel=" + targetLabel + " isLast?=" + arc.isLast() + " bba=" +
             // arc.bytesPerArc);
             int targetLabel = GetTargetLabel();
             if (arc.BytesPerArc() != 0 && arc.Label() != FST.END_LABEL)
@@ -492,6 +522,7 @@ internal abstract class FSTEnum<T>
             }
 
             FST.Arc<T> prevArc = GetArc(upto);
+            // System.out.println("  rollback upto=" + upto + " arc.label=" + prevArc.label + "
             // isLast?=" + prevArc.isLast());
             if (!prevArc.IsLast())
             {
@@ -663,6 +694,7 @@ internal abstract class FSTEnum<T>
         int idx = Util.BinarySearch(fst, arc, targetLabel);
         if (idx >= 0)
         {
+            // Match -- recurse
             // System.out.println("  match!  arcIdx=" + idx);
             fst.ReadArcByIndex(arc, @in, idx);
             if (!(arc.ArcIdx() == idx))
@@ -714,13 +746,18 @@ internal abstract class FSTEnum<T>
         }
         else if (arc.Label() > targetLabel)
         {
+            // TODO: if each arc could somehow read the arc just
+            // before, we can save this re-scan.  The ceil case
+            // doesn't need this because it reads the next arc
             // instead:
             while (true)
             {
+                // First, walk backwards until we find a first arc
                 // that's before our target label:
                 fst.ReadFirstTargetArc(GetArc(upto - 1), arc, fstReader);
                 if (arc.Label() < targetLabel)
                 {
+                    // Then, scan forwards to the arc just before
                     // the targetLabel:
                     while (!arc.IsLast() && fst.ReadNextArcLabel(arc, fstReader) < targetLabel)
                     {
@@ -743,6 +780,7 @@ internal abstract class FSTEnum<T>
         }
         else if (!arc.IsLast())
         {
+            // System.out.println("  check next label=" + fst.readNextArcLabel(arc) + " (" + (char)
             // fst.readNextArcLabel(arc) + ")");
             if (fst.ReadNextArcLabel(arc, fstReader) > targetLabel)
             {
@@ -767,6 +805,12 @@ internal abstract class FSTEnum<T>
     /// </summary>
     internal virtual bool DoSeekExact()
     {
+        // TODO: possibly caller could/should provide common
+        // prefix length?  ie this work may be redundant if
+        // caller is in fact intersecting against its own
+        // automaton
+        // System.out.println("FE: seek exact upto=" + upto);
+        // Save time by starting at the end of the shared prefix
         // b/w our current term & the target:
         RewindPrefix();
         // System.out.println("FE: after rewind upto=" + upto);
@@ -779,6 +823,8 @@ internal abstract class FSTEnum<T>
             FST.Arc<T> nextArc = fst.FindTargetArc(targetLabel, arc, GetArc(upto), fstReader);
             if (nextArc == null)
             {
+                // short circuit
+                // upto--;
                 // upto = 0;
                 fst.ReadFirstTargetArc(arc, GetArc(upto), fstReader);
                 // System.out.println("  no match upto=" + upto);
@@ -789,6 +835,7 @@ internal abstract class FSTEnum<T>
             output[upto] = fst.outputs.Add(output[upto - 1], nextArc.Output());
             if (targetLabel == FST.END_LABEL)
             {
+                // System.out.println("  return found; upto=" + upto + " output=" + output[upto] + "
                 // nextArc=" + nextArc.isLast());
                 return true;
             }
@@ -819,6 +866,7 @@ internal abstract class FSTEnum<T>
         }
     }
 
+    // Appends current arc, and then recurses from its target,
     // appending first arc all the way to the final node
     private void PushFirst()
     {
@@ -834,6 +882,7 @@ internal abstract class FSTEnum<T>
                 break;
             }
 
+            // System.out.println("  pushFirst label=" + (char) arc.label + " upto=" + upto + " output=" +
             // fst.outputs.outputToString(output[upto]));
             SetCurrentLabel(arc.Label());
             Incr();
@@ -843,6 +892,7 @@ internal abstract class FSTEnum<T>
         }
     }
 
+    // Recurses from current arc, appending last arc all the
     // way to the first final node
     private void PushLast()
     {

@@ -52,7 +52,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
                 }
                 catch (Exception t)
                 {
-                }
+                } // ensure we throw our original exception
             }
         }
 
@@ -67,6 +67,8 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         this.fieldInfos = fieldInfos;
     }
 
+    // we don't actually write a .fdx-like index, instead we read the
+    // stored fields file in entirety up-front and save the offsets
     // so we can seek to the documents later.
     private void ReadIndex(int size)
     {

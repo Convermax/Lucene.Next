@@ -343,6 +343,7 @@ public abstract class Weight : SegmentCacheable
             }
             else
             {
+                // The scorer has an approximation, so run the approximation first, then check acceptDocs,
                 // then confirm
                 for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
                 {

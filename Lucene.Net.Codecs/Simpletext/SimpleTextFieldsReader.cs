@@ -760,7 +760,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             docCount = visitedDocs.Cardinality();
-            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()); /*
+      PrintStream ps = new PrintStream("out.dot");
+      fst.toDot(ps);
+      ps.close();
+      System.out.println("SAVED out.dot");
+      */ // System.out.println("FST " + fst.sizeInBytes());
         }
 
         public override string ToString()

@@ -61,12 +61,12 @@ public class TestStressNRT : LuceneTestCase
         int deleteByQueryPercent = Random().NextInt(25);
         int ndocs = AtLeast(50);
         int nWriteThreads = TestUtil.NextInt(Random(), 1, TEST_NIGHTLY ? 10 : 5);
-        int maxConcurrentCommits = TestUtil.NextInt(Random(), 1, TEST_NIGHTLY ? 10 : 5);
+        int maxConcurrentCommits = TestUtil.NextInt(Random(), 1, TEST_NIGHTLY ? 10 : 5); // number of committers at a time... needed if we want to avoid commit errors
         // due to exceeding the max
         bool useSoftDeletes = Random().NextInt(10) < 3;
         bool tombstones = Random().NextBoolean();
         // query variables
-        AtomicInt64 operations = new AtomicInt64(AtLeast(10000));
+        AtomicInt64 operations = new AtomicInt64(AtLeast(10000)); // number of query operations to perform in total
         int nReadThreads = TestUtil.NextInt(Random(), 1, TEST_NIGHTLY ? 10 : 5);
         InitModel(ndocs);
         FieldType storedOnlyType = new FieldType();
@@ -158,7 +158,7 @@ public class TestStressNRT : LuceneTestCase
                                 version = this.pclass.snapshotCount++;
                                 oldReader = this.pclass.reader;
                                 // increment the reference since we will use this for
-                                oldReader.IncRef();
+                                oldReader.IncRef(); // reopening
                             }
 
                             Org.Apache.Lucene.Index.DirectoryReader newReader;
@@ -201,6 +201,7 @@ public class TestStressNRT : LuceneTestCase
                                 newReader = DirectoryReader.OpenIfChanged(oldReader);
                             }
 
+                            // Code below assumes newReader comes w/
                             // extra ref:
                             if (newReader == null)
                             {
@@ -211,6 +212,9 @@ public class TestStressNRT : LuceneTestCase
                             oldReader.DecRef();
                             lock (this)
                             {
+                                // install the new reader if it's newest (and check the current version
+                                // since another reader may have already been installed)
+                                // System.out.println(Thread.currentThread().getName() + ": newVersion=" +
                                 // newReader.getVersion());
                                 if (!(newReader.GetRefCount() > 0))
                                     Debug.Fail("newReader.GetRefCount()>0");
@@ -225,6 +229,8 @@ public class TestStressNRT : LuceneTestCase
 
                                     this.pclass.reader.DecRef();
                                     this.pclass.reader = newReader;
+                                    // Silly: forces fieldInfos to be
+                                    // loaded so we don't hit IOE on later
                                     // reader.toString
                                     newReader.ToString();
                                     // install this snapshot only if it's newer than the current one
@@ -265,6 +271,7 @@ public class TestStressNRT : LuceneTestCase
                     {
                         int id = rand.NextInt(ndocs);
                         object sync = this.pclass.syncArr[id];
+                        // set the lastId before we actually change it sometimes to try and
                         // uncover more race conditions between writing and reading
                         bool before = Random().NextBoolean();
                         if (before)
@@ -272,6 +279,8 @@ public class TestStressNRT : LuceneTestCase
                             this.pclass.lastId = id;
                         }
 
+                        // We can't concurrently update the same document and retain our invariants of
+                        // increasing values
                         // since we can't guarantee what order the updates will be executed.
                         lock (sync)
                         {
@@ -279,6 +288,7 @@ public class TestStressNRT : LuceneTestCase
                             long nextVal = Math.Abs(val) + 1;
                             if (oper < commitPercent + deletePercent)
                             {
+                                // assertU("<delete><id>" + id + "</id></delete>");
                                 // add tombstone first
                                 if (tombstones)
                                 {
@@ -298,6 +308,7 @@ public class TestStressNRT : LuceneTestCase
                             }
                             else if (oper < commitPercent + deletePercent + deleteByQueryPercent)
                             {
+                                // assertU("<delete><query>id:" + id + "</query></delete>");
                                 // add tombstone first
                                 if (tombstones)
                                 {
@@ -419,6 +430,8 @@ public class TestStressNRT : LuceneTestCase
                     IndexSearcher searcher;
                     if (r == lastReader)
                     {
+                        // Just re-use lastSearcher, else
+                        // newSearcher may create too many thread
                         // pools (ExecutorService):
                         searcher = lastSearcher;
                     }

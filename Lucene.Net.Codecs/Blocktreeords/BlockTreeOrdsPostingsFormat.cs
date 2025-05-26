@@ -29,7 +29,10 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
 {
     private readonly int minTermBlockSize;
     private readonly int maxTermBlockSize;
-    // NOTE: must be multiple of 64 because of PackedInts long-aligned encoding/decoding
+    /// <summary>
+    /// Fixed packed block size, number of integers encoded in a single packed block.
+    /// </summary>
+     // NOTE: must be multiple of 64 because of PackedInts long-aligned encoding/decoding
     public static readonly int BLOCK_SIZE = 128;
     /// <summary>
     /// Creates {@code Lucene41PostingsFormat} with default settings.

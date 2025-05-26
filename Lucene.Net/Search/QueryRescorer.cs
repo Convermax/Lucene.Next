@@ -115,6 +115,7 @@ public abstract class QueryRescorer : Rescorer
             }
             else
             {
+                // This subtraction can't overflow int
                 // because docIDs are >= 0:
                 return a.doc - b.doc;
             }

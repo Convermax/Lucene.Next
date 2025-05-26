@@ -67,6 +67,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
             }
         }
 
+        // For scorers above the lead index, we take the minimum
         // boundary.
         Scorer leadScorer = scorers[leadIndex];
         int upTo = leadScorer.AdvanceShallow(Math.Max(leadScorer.DocID(), target));
@@ -79,6 +80,8 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
             }
         }
 
+        // If the maximum scoring clauses are beyond `target`, then we use their
+        // docID as a boundary. It helps not consider them when computing the
         // maximum score and get a lower score upper bound.
         for (int i = scorers.Length - 1; i > leadIndex; --i)
         {

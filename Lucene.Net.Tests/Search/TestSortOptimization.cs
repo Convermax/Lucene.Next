@@ -109,7 +109,7 @@ public class TestSortOptimization : LuceneTestCase
             TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(new Sort(FIELD_SCORE, sortField), numHits, totalHitsThreshold);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertEquals(topDocs.totalHits.Value(), numDocs);
+            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         }
 
         reader.Dispose();
@@ -143,7 +143,7 @@ public class TestSortOptimization : LuceneTestCase
         int totalHitsThreshold = 3;
         TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
         TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
-        AssertEquals(topDocs.scoreDocs.Length, numHits);
+        AssertEquals(topDocs.scoreDocs.Length, numHits); // sort still works and returns expected number of docs
         for (int i = 0; i < numHits; i++)
         {
             FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
@@ -151,7 +151,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(i, ((long)(fieldDoc.fields[0])).IntValue());
         }
 
-        AssertEquals(topDocs.totalHits.Value(), numDocs);
+        AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         reader.Dispose();
         dir.Dispose();
     }
@@ -185,6 +185,7 @@ public class TestSortOptimization : LuceneTestCase
         int numHits = 3;
         int totalHitsThreshold = 3;
         {
+            // test that optimization is run when missing value setting of SortField is competitive with
             // Puring.GREATER_THAN_OR_EQUAL_TO
             SortField sortField = new SortField("my_field", SortField.Type.LONG);
             // set a competitive missing value
@@ -197,6 +198,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // test that optimization is not run when missing value setting of SortField is competitive
             // with Puring.SKIP
             SortField sortField1 = new SortField("my_field1", SortField.Type.LONG);
             SortField sortField2 = new SortField("my_field2", SortField.Type.LONG);
@@ -208,7 +210,7 @@ public class TestSortOptimization : LuceneTestCase
             CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertEquals(topDocs.totalHits.Value(), numDocs);
+            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         }
 
         {
@@ -224,6 +226,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // test that optimization is not run when missing value setting of SortField is competitive
             // with after on asc order
             long afterValue = long.MaxValue;
             int afterDocID = 10 + Random().NextInt(1000);
@@ -239,6 +242,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // test that optimization is not run when missing value setting of SortField is competitive
             // with after on desc order
             long afterValue = long.MaxValue;
             int afterDocID = 10 + Random().NextInt(1000);
@@ -254,6 +258,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // test that optimization is run when missing value setting of SortField is NOT competitive
             // with after on asc order
             long afterValue = 3;
             FieldDoc after = new FieldDoc(3, Float.NaN, new long[] { afterValue });
@@ -270,6 +275,8 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            // expect to skip all but the first leaf in the BKD tree in the first segment as well as the
+            // second segment
             // doc-0 has no target field, so we need to minus 1
             int expectedSkipped = (7001 - 512 - 1) + (numDocs - 7001);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs - expectedSkipped + 1);
@@ -321,6 +328,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // Test that sort on sorted numeric field without sort optimization and with sort optimization
             // produce the same results
             SortField sortField = new SortField("my_field", SortField.Type.LONG, true);
             // missing value is not competitive
@@ -373,10 +381,11 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 1; i <= numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new NumericDocValuesField("my_field1", 100));
+            doc.Add(new NumericDocValuesField("my_field1", 100)); // all docs have the same value of my_field1
             doc.Add(new IntPoint("my_field1", 100));
-            doc.Add(new NumericDocValuesField("my_field2", numDocs - i));
+            doc.Add(new NumericDocValuesField("my_field2", numDocs - i)); // diff values for the field my_field2
             writer.AddDocument(doc);
+            // if there is only one segment, we could test that totalHits must always equal (numHits + 1)
             // two segments
             if (i == 7000 && Random().NextBoolean())
                 writer.Flush();
@@ -389,6 +398,7 @@ public class TestSortOptimization : LuceneTestCase
         int numHits = 3;
         int totalHitsThreshold = 3;
         {
+            // test that sorting on a single field with equal values uses the optimization with
             // GREATER_THAN_OR_EQUAL_TO
             SortField sortField = new SortField("my_field1", SortField.Type.INT);
             Sort sort = new Sort(sortField);
@@ -411,6 +421,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // test that sorting on a single field with equal values and after parameter
             // use the optimization with GREATER_THAN_OR_EQUAL_TO
             int afterValue = 100;
             int afterDocID = 10 + Random().NextInt(1000);
@@ -431,6 +442,7 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         {
+            // test that sorting on main field with equal values + another field for tie breaks doesn't
             // use optimization with Pruning.GREATER_THAN
             SortField sortField1 = new SortField("my_field1", SortField.Type.INT);
             SortField sortField2 = new SortField("my_field2", SortField.Type.INT);
@@ -448,7 +460,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertEquals(topDocs.totalHits.Value(), numDocs);
+            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         }
 
         reader.Dispose();
@@ -971,6 +983,7 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
+    // Test that sort on sorted numeric field without sort optimization and
     // with sort optimization produce the same results
     public virtual void TestSortOptimizationOnSortedNumericField()
     {
@@ -1204,7 +1217,7 @@ public class TestSortOptimization : LuceneTestCase
             sortField.SetMissingValue(SortField.STRING_LAST);
             Sort sort = new Sort(FIELD_SCORE, sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
-            AssertEquals(topDocs.totalHits.Value(), numDocs);
+            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         }
     }
 
@@ -1227,6 +1240,7 @@ public class TestSortOptimization : LuceneTestCase
     {
         TopDocs topDocs = AssertSearchHits(reader, sort, n, after);
         SortField[] sortField2 = ArrayUtil.GrowExact(sort.GetSort(), sort.GetSort().Length + 1);
+        // A secondary sort on reverse doc ID is the best way to catch bugs if the comparator filters
         // too aggressively
         sortField2[sortField2.Length - 1] = new SortField(null, Type.DOC, true);
         FieldDoc after2 = null;

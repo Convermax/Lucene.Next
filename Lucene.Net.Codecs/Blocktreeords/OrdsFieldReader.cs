@@ -62,7 +62,15 @@ internal sealed class OrdsFieldReader : Terms
             IndexInput clone = indexIn.Clone();
             // System.out.println("start=" + indexStartFP + " field=" + fieldInfo.name);
             clone.Seek(indexStartFP);
-            index = new FST(ReadMetadata(clone, OrdsBlockTreeTermsWriter.FST_OUTPUTS), clone);
+            index = new FST(ReadMetadata(clone, OrdsBlockTreeTermsWriter.FST_OUTPUTS), clone); /*
+      if (true) {
+        final String dotFileName = "/tmp/" + parent.segment + "_" + fieldInfo.name + ".dot";
+        Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
+        Util.toDot(index, w, false, false);
+        System.out.println("FST INDEX: SAVED to " + dotFileName);
+        w.close();
+      }
+      */
         }
         else
         {

@@ -75,6 +75,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     {
         VerifyParams(maxMBSortInHeap, totalPointCount);
         this.config = config;
+        // We use tracking dir to deal with removing files on exception, so each place that
         // creates temp files doesn't need crazy try/finally/sucess logic:
         this.tempDir = new TrackingDirectoryWrapper(tempDir);
         this.tempFileNamePrefix = tempFileNamePrefix;
@@ -127,6 +128,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         {
             if (!(pointWriter == null))
                 Debug.Fail("Point writer is already initialized");
+            // total point count is an estimation but the final point count must be equal or lower to that
             // number.
             if (totalPointCount > maxPointsSortInHeap)
             {
@@ -326,6 +328,8 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
             if (leafCount == this.pclass.config.MaxPointsInLeafNode())
             {
+                // We write a block once we hit exactly the max count ... this is different from
+                // when we flush a new segment, where we write between max/2 and max per leaf block,
                 // so merged segments will behave differently from newly flushed segments:
                 WriteLeafBlock();
                 leafCount = 0;
@@ -377,6 +381,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             valueCount += leafCount;
             if (leafBlockFPs.Count > 0)
             {
+                // Save the first (minimum) value in each leaf block except the first, to build the split
                 // value index in the end:
                 leafBlockStartValues.Add(ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()));
             }
@@ -435,9 +440,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     // TODO: there must be a simpler way?
     private void RotateToTree(int nodeID, int offset, int count, byte[] index, IList<byte[]> leafBlockStartValues)
     {
+        // System.out.println("ROTATE: nodeID=" + nodeID + " offset=" + offset + " count=" + count + "
         // bpd=" + config.bytesPerDim() + " index.length=" + index.length);
         if (count == 1)
         {
+            // Leaf index node
+            // System.out.println("  leaf index node");
             // System.out.println("  index[" + nodeID + "] = blockStartValues[" + offset + "]");
             Array.Copy(leafBlockStartValues[offset], 0, index, nodeID * (1 + config.BytesPerDim()) + 1, config.BytesPerDim());
         }
@@ -459,6 +467,9 @@ internal sealed class SimpleTextBKDWriter : IDisposable
                     int leftHalf = (totalCount - 1) / 2 + lastLeftCount;
                     int rootOffset = offset + leftHalf;
                     Array.Copy(leafBlockStartValues[rootOffset], 0, index, nodeID * (1 + config.BytesPerDim()) + 1, config.BytesPerDim());
+                    // System.out.println("  index[" + nodeID + "] = blockStartValues[" + rootOffset + "]");
+                    // TODO: we could optimize/specialize, when we know it's simply fully balanced binary tree
+                    // under here, to save this while loop on each recursion
                     // Recurse left
                     RotateToTree(2 * nodeID, offset, leftHalf, index, leafBlockStartValues);
                     // Recurse right
@@ -491,6 +502,10 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// </summary>
     public long Finish(Org.Apache.Lucene.Store.IndexOutput @out)
     {
+        // System.out.println("\nBKDTreeWriter.finish pointCount=" + pointCount + " out=" + out + "
+        // heapWriter=" + heapPointWriter);
+        // TODO: specialize the 1D case?  it's much faster at indexing time (no partitioning on
+        // recurse...)
         // Catch user silliness:
         if (pointCount == 0)
         {
@@ -520,8 +535,13 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
         int numLeaves = (int)(innerNodeCount);
         CheckMaxLeafNodeCount(numLeaves);
+        // NOTE: we could save the 1+ here, to use a bit less heap at search time, but then we'd need a
+        // somewhat costly check at each
+        // step of the recursion to recompute the split dim:
+        // Indexed by nodeID, but first (root) nodeID is 1.  We do 1+ because the lead byte at each
         // recursion says which dim we split on.
         byte[] splitPackedValues = new byte[Math.MultiplyExact(numLeaves, 1 + config.BytesPerDim())];
+        // +1 because leaf count is power of 2 (e.g. 8), and innerNodeCount is power of 2 minus 1 (e.g.
         // 7)
         long[] leafBlockFPs = new long[numLeaves];
         // Make sure the math above "worked":
@@ -663,6 +683,9 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     {
         if (!(priorException != null))
             Debug.Fail("priorException!=null");
+        // TODO: we could improve this, to always validate checksum as we recurse, if we shared left and
+        // right reader after recursing to children, and possibly within recursed children,
+        // since all together they make a single pass through the file.  But this is a sizable re-org,
         // and would mean leaving readers (IndexInputs) open for longer:
         if (writer is OfflinePointWriter)
         {
@@ -835,6 +858,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
         else
         {
+            // inner node
             // compute the split dimension and partition around it
             int splitDim = Split(minPackedValue, maxPackedValue);
             int mid = (from + to + 1) >>> 1;
@@ -890,10 +914,15 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     {
         if (nodeID >= leafNodeOffset)
         {
+            // Leaf node: write block
+            // We can write the block in any order so by default we write it sorted by the dimension that
+            // has the
+            // least number of unique bytes at commonPrefixLengths[dim], which makes compression more
             // efficient
             HeapPointWriter heapSource;
             if (points.Writer() is HeapPointWriter == false)
             {
+                // Adversarial cases can cause this, e.g. merging big segments with most of the points
                 // deleted
                 heapSource = SwitchToHeap(points.Writer());
             }
@@ -945,6 +974,8 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             radixSelector.HeapRadixSort(heapSource, from, to, sortedDim, commonPrefixLengths[sortedDim]);
             // Save the block file pointer:
             leafBlockFPs[nodeID - leafNodeOffset] = @out.GetFilePointer();
+            // System.out.println("  write leaf block @ fp=" + out.getFilePointer());
+            // Write docIDs first, as their own chunk, so that at intersect time we can add all docIDs w/o
             // loading the values:
             int count = to - from;
             if (!(count > 0))
@@ -957,6 +988,9 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             }
 
             WriteLeafBlockDocs(@out, spareDocIds, 0, count);
+            // TODO: minor opto: we don't really have to write the actual common prefixes, because
+            // BKDReader on recursing can regenerate it for us
+            // from the index, much like how terms dict does so from the FST:
             // Write the full values:
             IntFunction<BytesRef> packedValues = new AnonymousIntFunction2(this, heapSource, from);
             if (!(ValuesInOrderAndBounds(count, sortedDim, minPackedValue, maxPackedValue, packedValues, docIDs, 0)))
@@ -999,6 +1033,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             Array.Copy(splitValue, 0, maxSplitPackedValue, splitDim * config.BytesPerDim(), config.BytesPerDim());
             // Recurse on left tree:
             Build(2 * nodeID, leafNodeOffset, pathSlices[0], @out, radixSelector, minPackedValue, maxSplitPackedValue, splitPackedValues, leafBlockFPs, spareDocIds);
+            // TODO: we could "tail recurse" here?  have our parent discard its refs as we recurse right?
             // Recurse on right tree:
             Build(2 * nodeID + 1, leafNodeOffset, pathSlices[1], @out, radixSelector, minSplitPackedValue, maxPackedValue, splitPackedValues, leafBlockFPs, spareDocIds);
         }
@@ -1019,10 +1054,18 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
 
         private readonly SimpleTextBKDWriter pclass;
-        private readonly // efficient
+        private readonly // Leaf node: write block
+        // We can write the block in any order so by default we write it sorted by the dimension that
+        // has the
+        // least number of unique bytes at commonPrefixLengths[dim], which makes compression more
+        // efficient
         HeapPointWriter heapSource;
         private readonly int from;
-        public AnonymousIntFunction2(SimpleTextBKDWriter pclass, // efficient
+        public AnonymousIntFunction2(SimpleTextBKDWriter pclass, // Leaf node: write block
+        // We can write the block in any order so by default we write it sorted by the dimension that
+        // has the
+        // least number of unique bytes at commonPrefixLengths[dim], which makes compression more
+        // efficient
         HeapPointWriter heapSource, int from)
         {
             this.pclass = pclass;

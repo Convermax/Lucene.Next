@@ -92,7 +92,10 @@ public class TestIntObjectHashMap : LuceneTestCase
         return value;
     }
 
-    /*  */
+    /// <summary>
+    /// Create a new array of a given type and copy the arguments to this array.
+    /// </summary>
+     /*  */
     private object[] NewvArray(params object[] elements)
     {
         return elements;

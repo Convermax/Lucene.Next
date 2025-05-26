@@ -83,6 +83,8 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
     {
         if (reader.GetFieldInfos().FieldInfo(field) == null)
         {
+            // Returning null when the field doesn't exist in the segment allows us to return a null
+            // Scorer, which is
             // just a bit more efficient:
             return null;
         }

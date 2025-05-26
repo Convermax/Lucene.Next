@@ -75,6 +75,8 @@ public class EarthDebugger
     }
 
     private static double MAX_KM_PER_STEP = 100;
+    // Web GL earth connects dots by tunneling under the earth, so we approximate a great circle by
+    // sampling it, to minimize how deep in the
     // earth each segment tunnels:
     private int GetStepCount(double minLat, double maxLat, double minLon, double maxLon)
     {
@@ -238,6 +240,7 @@ public class EarthDebugger
                     double distanceMeters = SloppyMath.HaversinMeters(centerLat, centerLon, lat, lon);
                     if (last == 1 && distanceMeters < lastDistanceMeters)
                     {
+                        // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
                         angle += 360 / steps;
                         continue;
@@ -245,12 +248,14 @@ public class EarthDebugger
 
                     if (last == -1 && distanceMeters > lastDistanceMeters)
                     {
+                        // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
                         angle += 360 / steps;
                         continue;
                     }
 
                     lastDistanceMeters = distanceMeters;
+                    // System.out.println("  iter lat=" + lat + " lon=" + lon + " distance=" + distanceMeters +
                     // " vs " + radiusMeters);
                     if (Math.Abs(distanceMeters - radiusMeters) < 0.1)
                     {
@@ -260,6 +265,7 @@ public class EarthDebugger
 
                     if (distanceMeters > radiusMeters)
                     {
+                        // too big
                         // System.out.println("    smaller");
                         factor -= step;
                         if (last == 1)
@@ -272,6 +278,7 @@ public class EarthDebugger
                     }
                     else if (distanceMeters < radiusMeters)
                     {
+                        // too small
                         // System.out.println("    bigger");
                         factor += step;
                         if (last == -1)

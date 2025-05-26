@@ -35,6 +35,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
     protected override Org.Apache.Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
         System.IO.DirectoryInfo lockDir = dir.GetDirectory();
+        // Ensure that lockDir exists and is a directory.
         // note: this will fail if lockDir is a symlink
         Files.CreateDirectories(lockDir);
         System.IO.DirectoryInfo lockFile = lockDir.Resolve(lockName);
@@ -45,6 +46,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
         catch (System.IO.IOException ignore)
         {
+            // we must create the file to have a truly canonical path.
             // if it's already created, we don't care. if it cant be created, it will fail below.
             creationException = ignore;
         }
@@ -57,6 +59,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
         catch (System.IO.IOException e)
         {
+            // if we couldn't resolve the lock file, it might be because we couldn't create it.
             // so append any exception from createFile as a suppressed exception, in case its useful
             if (creationException != null)
             {
@@ -89,6 +92,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
             {
                 if (@lock == null)
                 {
+                    // not successful - clear up and move out
                     // TODO: addSuppressed
                     IOUtils.CloseWhileHandlingException(channel);
                     // clear LOCK_HELD last
@@ -145,6 +149,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
                 throw new ObjectDisposedException("FileLock invalidated by an external force: " + this);
             }
 
+            // try to validate the underlying file descriptor.
             // this will throw IOException if something is wrong.
             long size = channel.Count();
             if (size != 0)
@@ -152,6 +157,8 @@ public sealed class NativeFSLockFactory : FSLockFactory
                 throw new ObjectDisposedException("Unexpected lock file size: " + size + ", (lock=" + this + ")");
             }
 
+            // try to validate the backing file name, that it still exists,
+            // and has the same creation time as when we obtained the lock.
             // if it differs, someone deleted our lock file (and we are ineffective)
             FileTime ctime = Files.ReadAttributes(path, typeof(BasicFileAttributes)).CreationTime();
             if (!creationTime.Equals(ctime))
@@ -169,6 +176,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
                     return;
                 }
 
+                // NOTE: we don't validate, as unlike SimpleFSLockFactory, we can't break others locks
                 // first release the lock, then the channel
                 try
                 {

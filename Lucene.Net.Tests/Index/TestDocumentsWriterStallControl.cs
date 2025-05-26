@@ -45,6 +45,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         Join(waitThreads);
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestRandom()
     {
         DocumentsWriterStallControl ctrl = new DocumentsWriterStallControl();
@@ -193,6 +194,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     private void AssertState(int numReleasers, int numStallers, int numWaiters, ThreadWrapper[] threads, DocumentsWriterStallControl ctrl)
     {
         int millisToSleep = 100;
@@ -335,6 +337,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         return true;
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public static void Start(ThreadWrapper[] tostart)
     {
         foreach (ThreadWrapper thread in tostart)
@@ -382,6 +385,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     /// <summary>
     /// Waits for all incoming threads to be in wait() methods.
     /// </summary>
+    [SuppressForbidden(reason: "Thread sleep")]
     public static void AwaitState(Thread.State state, params ThreadWrapper[] threads)
     {
         while (true)

@@ -119,6 +119,8 @@ public class RandomApproximationQuery : Query
         {
             if (scorer.DocID() > target && twoPhaseView.Approximation().DocID() != scorer.DocID())
             {
+                // The random approximation can return doc ids that are not present in the underlying
+                // scorer. These additional doc ids are always *before* the next matching doc so we
                 // cannot use them to shallow advance the main scorer which is already ahead.
                 target = scorer.DocID();
             }

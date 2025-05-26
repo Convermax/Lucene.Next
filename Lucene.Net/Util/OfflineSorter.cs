@@ -92,6 +92,7 @@ public class OfflineSorter
         public static BufferSize Automatic()
         {
             Runtime rt = Runtime.GetRuntime();
+            // take sizes in "conservative" order
             // max allocated
             long max = rt.MaxMemory();
             // currently allocated
@@ -319,6 +320,8 @@ public class OfflineSorter
                     }
                 }
 
+                // TODO: we shouldn't have to do this?  Can't we return a merged reader to
+                // the caller, who often consumes the result just once, instead?
                 // Merge all partitions down to 1 (basically a forceMerge(1)):
                 while (segments.Count > 1)
                 {
@@ -340,6 +343,7 @@ public class OfflineSorter
                     result = GetPartition(segments[0]).fileName;
                 }
 
+                // We should be explicitly removing all intermediate files ourselves unless there is an
                 // exception:
                 if (!(trackingDir.GetCreatedFiles().Count == 1 && trackingDir.GetCreatedFiles().Contains(result)))
                     Debug.Fail("trackingDir.GetCreatedFiles().Count==1&&trackingDir.GetCreatedFiles().Contains(result)");
@@ -493,6 +497,7 @@ public class OfflineSorter
                     }
 
                     buffer.Append(item);
+                    // Account for the created objects.
                     // (buffer slots do not account to buffer size.)
                     if (bufferBytesUsed.Get() > ramBufferSize.bytes)
                     {
@@ -549,6 +554,7 @@ public class OfflineSorter
     public class ByteSequencesWriter : IDisposable
     {
         protected readonly Org.Apache.Lucene.Store.IndexOutput @out;
+        // TODO: this should optimize the fixed width case as well
         /// <summary>
         /// Constructs a ByteSequencesWriter to the provided DataOutput
         /// </summary>
@@ -785,6 +791,9 @@ public class OfflineSorter
                         queue.InsertWithOverflow(new FileAndTop(i, item));
                     }
 
+                    // Unix utility sort() uses ordered array of files to pick the next line from, updating
+                    // it as it reads new lines. The PQ used here is a more elegant solution and has
+                    // a nicer theoretical complexity bound :) The entire sorting process is I/O bound anyway
                     // so it shouldn't make much of a difference (didn't check).
                     FileAndTop top;
                     while ((top = queue.Top()) != null)

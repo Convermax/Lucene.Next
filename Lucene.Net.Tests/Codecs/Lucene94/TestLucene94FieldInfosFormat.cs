@@ -31,9 +31,11 @@ public class TestLucene94FieldInfosFormat : BaseFieldInfoFormatTestCase
         return TestUtil.GetDefaultCodec();
     }
 
+    // Ensures that all expected vector similarity functions are translatable
     // in the format.
     public virtual void TestVectorSimilarityFuncs()
     {
+        // This does not necessarily have to be all similarity functions, but
         // differences should be considered carefully.
         var expectedValues = DummyArrays.Stream(VectorSimilarityFunction.Values()).ToList();
         AssertEquals(Lucene94FieldInfosFormat.SIMILARITY_FUNCTIONS, expectedValues);

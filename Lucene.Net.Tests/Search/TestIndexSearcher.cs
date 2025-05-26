@@ -249,6 +249,7 @@ public class TestIndexSearcher : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             w.AddDocument(new Org.Apache.Lucene.Document.Document());
+            // manually flush, so we get to create multiple segments almost all the times, as well as
             // multiple slices
             w.Flush();
         }

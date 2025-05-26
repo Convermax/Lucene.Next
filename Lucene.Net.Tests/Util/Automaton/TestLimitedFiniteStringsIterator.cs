@@ -29,6 +29,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 {
     public virtual void TestRandomFiniteStrings()
     {
+        // Just makes sure we can run on any random finite
         // automaton:
         int iters = AtLeast(100);
         for (int i = 0; i < iters; i++)
@@ -36,8 +37,11 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
             Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             try
             {
+                // Must pass a limit because the random automaton
                 // can accept MANY strings:
-                GetFiniteStrings(new LimitedFiniteStringsIterator(a, TestUtil.NextInt(Random(), 1, 1000)));
+                GetFiniteStrings(new LimitedFiniteStringsIterator(a, TestUtil.NextInt(Random(), 1, 1000))); // NOTE: cannot do this, because the method is not
+            // guaranteed to detect cycles when you have a limit
+            // assertTrue(AutomatonTestUtil.isFinite(a));
             }
             catch (ArgumentException iae)
             {

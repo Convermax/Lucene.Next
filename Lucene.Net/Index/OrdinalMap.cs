@@ -181,6 +181,7 @@ public class OrdinalMap : Accountable
     public readonly IndexReader.CacheKey owner;
     // number of global ordinals
     internal readonly long valueCount;
+    // globalOrd -> (globalOrd - segmentOrd) where segmentOrd is the ordinal in the first segment
     // that contains this term
     internal readonly Org.Apache.Lucene.Util.LongValues globalOrdDeltas;
     // globalOrd -> first segment container
@@ -236,9 +237,12 @@ public class OrdinalMap : Accountable
     /// <exception cref = "IOException">throws IOException</exception>
     internal OrdinalMap(IndexReader.CacheKey owner, Org.Apache.Lucene.Index.TermsEnum[] subs, SegmentMap segmentMap, float acceptableOverheadRatio)
     {
+        // create the ordinal mappings by pulling a termsenum over each sub's
         // unique terms, and walking a multitermsenum over those
         this.owner = owner;
         this.segmentMap = segmentMap;
+        // even though we accept an overhead ratio, we keep these ones with COMPACT
+        // since they are only used to resolve values given a global ord, which is
         // slow anyway
         PackedLongValues.Builder globalOrdDeltas = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         PackedLongValues.Builder firstSegments = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
@@ -276,6 +280,8 @@ public class OrdinalMap : Accountable
                 long segmentOrd = top.termsEnum.Ord();
                 long delta = globalOrd - segmentOrd;
                 int segmentIndex = top.subIndex;
+                // We compute the least segment where the term occurs. In case the
+                // first segment contains most (or better all) values, this will
                 // help save significant memory
                 if (segmentIndex < firstSegmentIndex)
                 {
@@ -284,9 +290,12 @@ public class OrdinalMap : Accountable
                 }
 
                 ordDeltaBits[segmentIndex] |= delta;
+                // for each per-segment ord, map it back to the global term; the while loop is needed
+                // in case the incoming TermsEnums don't have compact ordinals (some ordinal values
                 // are skipped), which can happen e.g. with a FilteredTermsEnum:
                 if (!(segmentOrds[segmentIndex] <= segmentOrd))
                     Debug.Fail("segmentOrds[segmentIndex]<=segmentOrd");
+                // TODO: we could specialize this case (the while loop is not needed when the ords
                 // are compact)
                 do
                 {
@@ -324,6 +333,7 @@ public class OrdinalMap : Accountable
 
         long ramBytesUsed = BASE_RAM_BYTES_USED + segmentMap.RamBytesUsed();
         this.valueCount = globalOrd;
+        // If the first segment contains all of the global ords, then we can apply a small optimization
         // and hardcode the first segment indices and global ord deltas as all zeroes.
         if (ordDeltaBits.Length > 0 && ordDeltaBits[0] == 0 && firstSegmentBits == 0)
         {
@@ -347,6 +357,7 @@ public class OrdinalMap : Accountable
             PackedLongValues deltas = ordDeltas[i].Build();
             if (ordDeltaBits[i] == 0)
             {
+                // segment ords perfectly match global ordinals
                 // likely in case of low cardinalities and large segments
                 segmentToGlobalOrds[i] = LongValues.IDENTITY;
             }
@@ -455,6 +466,7 @@ public class OrdinalMap : Accountable
     {
         IList<Accountable> resources = new List();
         resources.Add(Accountables.NamedAccountable("segment map", segmentMap));
+        // TODO: would be nice to return the ordinal and segment maps too, but it's not straightforward
         //  because of optimizations.
         return resources;
     }

@@ -33,6 +33,7 @@ internal sealed class CloseableDirectory : IDisposable
 
     public void Dispose()
     {
+        // We only attempt to check open/closed state if there were no other test
         // failures.
         try
         {

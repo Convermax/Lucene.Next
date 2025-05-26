@@ -25,6 +25,7 @@ namespace Org.Apache.Lucene.Store;
 [LuceneTestCase.SuppressFileSystems("*")]
 public class TestStressLockFactories : LuceneTestCase
 {
+    [SuppressForbidden(reason: "ProcessBuilder only allows to redirect to java.io.File")]
     private static ProcessBuilder ApplyRedirection(ProcessBuilder pb, int client, System.IO.DirectoryInfo dir)
     {
         if (VERBOSE)

@@ -92,6 +92,7 @@ public class TestDoc : LuceneTestCase
         Org.Apache.Lucene.Store.Directory directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
         {
+            // We create unreferenced files (we don't even write
             // a segments file):
             ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
         }
@@ -117,6 +118,7 @@ public class TestDoc : LuceneTestCase
         directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
         {
+            // We create unreferenced files (we don't even write
             // a segments file):
             ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
         }

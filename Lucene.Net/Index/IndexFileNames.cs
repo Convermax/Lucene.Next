@@ -61,6 +61,8 @@ public sealed class IndexFileNames
         {
             if (!(gen > 0))
                 Debug.Fail("gen>0");
+            // The '6' part in the length is: 1 for '.', 1 for '_' and 4 as estimate
+            // to the gen length as string (hopefully an upper limit so SB won't
             // expand in the middle.
             StringBuilder res = new StringBuilder(@base.Length() + 6 + ext.Length()).Append(@base).Append('_').Append(Convert.ToString(gen, Character.MAX_RADIX));
             if (ext.Length() > 0)
@@ -117,6 +119,7 @@ public sealed class IndexFileNames
     /// </summary>
     public static bool MatchesExtension(string filename, string ext)
     {
+        // It doesn't make a difference whether we allocate a StringBuilder ourself
         // or not, since there's only 1 '+' operator.
         return filename.EndsWith("." + ext);
     }
@@ -163,6 +166,10 @@ public sealed class IndexFileNames
         if (!(filename.StartsWith("_")))
             Debug.Fail("filename.StartsWith(\"_\")");
         string[] parts = StripExtension(filename).Substring(1).Split("_");
+        // 4 cases:
+        // segment.ext
+        // segment_gen.ext
+        // segment_codec_suffix.ext
         // segment_gen_codec_suffix.ext
         if (parts.Length == 2 || parts.Length == 4)
         {

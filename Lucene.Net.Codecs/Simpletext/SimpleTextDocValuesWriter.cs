@@ -31,6 +31,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     internal static readonly BytesRef FIELD = new BytesRef("field ");
     internal static readonly BytesRef TYPE = new BytesRef("  type ");
     internal static readonly BytesRef DOCCOUNT = new BytesRef("  doccount ");
+    // used for numerics
     // for deltas
     internal static readonly BytesRef ORIGIN = new BytesRef("  origin ");
     internal static readonly BytesRef MINVALUE = new BytesRef("  minalue ");
@@ -49,6 +50,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     private readonly HashSet<string> fieldsSeen = new HashSet();
     public SimpleTextDocValuesWriter(SegmentWriteState state, string ext)
     {
+        // System.out.println("WRITE: " + IndexFileNames.segmentFileName(state.segmentInfo.name,
         // state.segmentSuffix, ext) + " " + state.segmentInfo.maxDoc() + " docs");
         data = state.directory.CreateOutput(IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, ext), state.context);
         numDocs = state.segmentInfo.MaxDoc();
@@ -103,6 +105,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, ORIGIN);
         SimpleTextUtil.Write(data, Convert.ToString(minValue), scratch);
         SimpleTextUtil.WriteNewline(data);
+        // build up our fixed-width "simple text packed ints"
         // format
         BigInteger maxBig = BigInteger.ValueOf(maxValue);
         BigInteger minBig = BigInteger.ValueOf(minValue);
@@ -314,6 +317,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             SimpleTextUtil.Write(data, LENGTH);
             SimpleTextUtil.Write(data, encoder.Format(value.length), scratch);
             SimpleTextUtil.WriteNewline(data);
+            // write bytes -- don't use SimpleText.write
             // because it escapes:
             data.WriteBytes(value.bytes, value.offset, value.length);
             // pad to fit
@@ -508,6 +512,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
         DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        // compute ord pattern: this is funny, we encode all values for all docs to find the maximum
         // length
         int maxOrdListLength = 0;
         StringBuilder sb2 = new StringBuilder();
@@ -547,6 +552,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             SimpleTextUtil.Write(data, LENGTH);
             SimpleTextUtil.Write(data, encoder.Format(value.length), scratch);
             SimpleTextUtil.WriteNewline(data);
+            // write bytes -- don't use SimpleText.write
             // because it escapes:
             data.WriteBytes(value.bytes, value.offset, value.length);
             // pad to fit

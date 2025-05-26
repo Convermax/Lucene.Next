@@ -30,11 +30,12 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         while (!t.IsAlive())
         {
             Thread.Yield();
-        }
+        } // once alive, leave it to run outside of the test scope.
     }
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
+        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
             try
@@ -90,11 +91,15 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         }
     }
 
+    [Timeout(millis: 500)]
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestTimeout()
     {
         Thread.Sleep(5000);
     }
 
+    [Timeout(millis: 1000)]
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestZombie()
     {
         while (true)

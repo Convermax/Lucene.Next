@@ -27,6 +27,7 @@ namespace Org.Apache.Lucene.Util.Quantization;
 public class ScalarQuantizer
 {
     public static readonly int SCALAR_QUANTIZATION_SAMPLE_SIZE = 25000;
+    // 20*dimension provides protection from extreme confidence intervals
     // and also prevents humongous allocations
     internal static readonly int SCRATCH_SIZE = 20;
     private readonly float alpha;
@@ -88,11 +89,15 @@ public class ScalarQuantizer
     {
         if (!(dest == null || destIndex < dest.Length))
             Debug.Fail("dest==null||destIndex<dest.length");
+        // Make sure the value is within the quantile range, cutting off the tails
+        // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -
         // minQuantile)
         float dx = v - minQuantile;
         float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
+        // Scale the value to the range [0, 127], this is our quantized value
         // scale = 127/(maxQuantile - minQuantile)
         float dxs = scale * dxc;
+        // We multiply by `alpha` here to get the quantized value back into the original range
         // to aid in calculating the corrective offset
         float dxq = Math.Round(dxs) * alpha;
         if (dest != null)
@@ -100,6 +105,10 @@ public class ScalarQuantizer
             dest[destIndex] = (byte)(Math.Round(dxs));
         }
 
+        // Calculate the corrective offset that needs to be applied to the score
+        // in addition to the `byte * minQuantile * alpha` term in the equation
+        // we add the `(dx - dxq) * dxq` term to account for the fact that the quantized value
+        // will be rounded to the nearest whole number and lose some accuracy
         // Additionally, we account for the global correction of `minQuantile^2` in the equation
         return minQuantile * (v - minQuantile / 2F) + (dx - dxq) * dxq;
     }
@@ -258,6 +267,8 @@ public class ScalarQuantizer
                 }
             }
 
+            // Note, we purposefully don't use the rest of the scratch state if we have fewer than
+            // `SCRATCH_SIZE` vectors, mainly because if we are sampling so few vectors then we don't
             // want to be adversely affected by the extreme confidence intervals over small sample sizes
             return new ScalarQuantizer((float)(lowerSum[0]) / count, (float)(upperSum[0]) / count, bits);
         }
@@ -376,6 +387,8 @@ public class ScalarQuantizer
             idx++;
         }
 
+        // Now we need to find the best candidate pair by correlating the true quantized nearest
+        // neighbor scores
         // with the float vector scores
         IList<ScoreDocsAndScoreVariance> nearestNeighbors = FindNearestNeighbors(sampledDocs, function);
         float[] bestPair = CandidateGridSearch(nearestNeighbors, sampledDocs, lowerCandidates, upperCandidates, function, bits);
@@ -672,6 +685,7 @@ public class ScalarQuantizer
                 ScoreDocsAndScoreVariance scoreDocsAndScoreVariance = nearestNeighbors[i];
                 ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.ScoreDocs();
                 float scoreVariance = scoreDocsAndScoreVariance.scoreVariance;
+                // calculate the score for the vector against its nearest neighbors but with quantized
                 // scores now
                 errors.Reset();
                 foreach (ScoreDoc scoreDoc in scoreDocs)

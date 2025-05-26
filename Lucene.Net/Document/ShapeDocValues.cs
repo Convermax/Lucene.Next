@@ -182,7 +182,8 @@ internal abstract class ShapeDocValues
     /// </summary>
     public static Query NewGeometryQuery(string field, ShapeField.QueryRelation relation, params object[] geometries)
     {
-        return null;
+        return null; // TODO
+    //  return new ShapeDocValuesQuery(field, relation, geometries);
     }
 
     public virtual Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D component)
@@ -259,6 +260,7 @@ internal abstract class ShapeDocValues
             minX = Math.Min(minX, node.minX);
             maxY = Math.Max(maxY, node.maxY);
             maxX = Math.Max(maxX, node.maxX);
+            // compute the running centroid stats
             // non-zero if any components are triangles
             totalSignedArea += node.signedArea;
             // non-zero if any components are line segments
@@ -304,6 +306,8 @@ internal abstract class ShapeDocValues
         }
         else if (highestType == TYPE.LINE)
         {
+            // numerator is sum of segment midPoints times segment length
+            // divide by total length per
             // https://www.ae.msstate.edu/vlsm/shape/centroid_of_a_line/straight.htm
             root.midX = numXLin;
             root.midY = numYLin;
@@ -315,6 +319,7 @@ internal abstract class ShapeDocValues
         }
         else
         {
+            // numerator is sum of triangle centroids times triangle signed area
             // divide by total signed area per http://www.faqs.org/faqs/graphics/algorithms-faq/
             root.midX = numXPly;
             root.midY = numYPly;
@@ -440,9 +445,15 @@ internal abstract class ShapeDocValues
         /// </summary>
         private double midX;
         private double midY;
-        private readonly double signedArea;
+        private readonly double signedArea; // Units are encoded space. This is only used to compute centroid
+        // in encoded space. DO NOT USE THIS FOR GEOGRAPHICAL SPATIAL AREA
+        // triangles are guaranteed CCW so this will always be positive
+        // unless the component is a point or line
         // Units are encoded space. This is only used to compute centroid
         private readonly double length;
+        // in encoded space. DO NOT USE THIS FOR GEOGRAPHICAL DISTANCE
+        // this will always be positive unless the component is a
+        // point or triangle
         // the highest dimensional type
         private Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType;
         /// <summary>
@@ -568,8 +579,10 @@ internal abstract class ShapeDocValues
         /// </summary>
         private void WriteNode(TreeNode node)
         {
+            // write subtree total size
             // variable
             output.WriteVInt(node.byteSize);
+            // write max bounds
             // variable
             WriteBounds(node);
             // 1 byte
@@ -665,6 +678,7 @@ internal abstract class ShapeDocValues
         /// data input array to read the docvalue data
         /// </summary>
         private readonly ByteArrayDataInput data;
+        // scratch classes
         // scratch bbox instance
         private readonly BBox bbox;
         /// <summary>
@@ -890,6 +904,7 @@ internal abstract class ShapeDocValues
                     return r;
                 }
 
+                // traverse the tessellation tree
                 // skip the centroid & highest dimension
                 SkipCentroid();
                 SkipHighestDimension();
@@ -938,6 +953,7 @@ internal abstract class ShapeDocValues
         /// </summary>
         private Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D queryComponent2D, bool splitX, int pMaxX, int pMaxY, int nodeSize)
         {
+            // mark the data position because we need to subtract the maxX, maxY, and header from node
             // bytesize
             int prePos = dvReader.data.GetPosition();
             // read the minX and minY

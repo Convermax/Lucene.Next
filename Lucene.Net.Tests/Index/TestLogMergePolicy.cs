@@ -43,7 +43,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         foreach (SegmentCommitInfo info in infos)
         {
             AssertTrue(mp.Size(info, mockMergeContext) / mp.GetMergeFactor() < mp.maxMergeSize);
-        }
+        } // TODO: what else can we check?
     }
 
     protected override void AssertMerge(MergePolicy policy, Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merge)
@@ -218,6 +218,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 2000, 0, 0, IndexWriter.SOURCE_MERGE));
         }
 
+        // LogMergePolicy used to have a bug that would make it exclude the first mergeFactor segments
         // from merging if any of them was above the maximum merged size
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);

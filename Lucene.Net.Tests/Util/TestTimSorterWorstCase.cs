@@ -27,6 +27,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
 {
     public virtual void TestWorstCaseStackSize()
     {
+        // we need large arrays to be able to reproduce this bug
         // but not so big we blow up available heap.
         int length;
         if (TEST_NIGHTLY)
@@ -110,6 +111,10 @@ public class TestTimSorterWorstCase : LuceneTestCase
         return CreateArray(length, runs);
     }
 
+    //
+    // Code below is borrowed from
+    // https://github.com/abstools/java-timsort-bug/blob/master/TestTimSort.java
+    //
     /// <summary>
     /// Fills <code>runs</code> with a sequence of run lengths of the form<br>
     /// Y_n x_{n,1} x_{n,2} ... x_{n,l_n} <br>

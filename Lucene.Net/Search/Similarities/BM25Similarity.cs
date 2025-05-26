@@ -229,6 +229,14 @@ public class BM25Similarity : Similarity
 
         public override float Score(float freq, long encodedNorm)
         {
+            // In order to guarantee monotonicity with both freq and norm without
+            // promoting to doubles, we rewrite freq / (freq + norm) to
+            // 1 - 1 / (1 + freq * 1/norm).
+            // freq * 1/norm is guaranteed to be monotonic for both freq and norm due
+            // to the fact that multiplication and division round to the nearest
+            // float. And then monotonicity is preserved through composition via
+            // x -> 1 + x and x -> 1 - 1/x.
+            // Finally we expand weight * (1 - 1 / (1 + freq * 1/norm)) to
             // weight - weight / (1 + freq * 1/norm), which runs slightly faster.
             float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
             return weight - weight / (1F + freq * normInverse);
@@ -240,6 +248,7 @@ public class BM25Similarity : Similarity
             Explanation tfExpl = ExplainTF(freq, encodedNorm);
             subs.Add(tfExpl);
             float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
+            // not using "product of" since the rewrite that we do in score()
             // introduces a small rounding error that CheckHits complains about
             return Explanation.Match(weight - weight / (1F + freq.GetValue().FloatValue() * normInverse), "score(freq=" + freq.GetValue() + "), computed as boost * idf * tf from:", subs);
         }

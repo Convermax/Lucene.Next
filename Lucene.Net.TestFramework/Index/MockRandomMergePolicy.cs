@@ -30,6 +30,7 @@ public class MockRandomMergePolicy : MergePolicy
     internal bool doNonBulkMerges = true;
     public MockRandomMergePolicy(Random random)
     {
+        // fork a private random, since we are called
         // unpredictably from threads:
         this.random = new Random(random.NextLong());
     }
@@ -92,6 +93,7 @@ public class MockRandomMergePolicy : MergePolicy
         if (eligibleSegments.Count > 1 || (eligibleSegments.Count == 1 && IsMerged(segmentInfos, eligibleSegments[0], mergeContext) == false))
         {
             mergeSpec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+            // Already shuffled having come out of a set but
             // shuffle again for good measure:
             Collections.Shuffle(eligibleSegments, random);
             int upto = 0;
@@ -195,6 +197,8 @@ public class MockRandomMergePolicy : MergePolicy
 
         public override CodecReader WrapForMerge(CodecReader reader)
         {
+            // wrap it (e.g. prevent bulk merge etc)
+            // TODO: cut this over to FilterCodecReader api, we can explicitly
             // enable/disable bulk merge for portions of the index we want.
             int thingToDo = r.NextInt(7);
             if (thingToDo == 0)
@@ -209,6 +213,9 @@ public class MockRandomMergePolicy : MergePolicy
             }
             else if (thingToDo == 1)
             {
+                // renumber fields
+                // NOTE: currently this only "blocks" bulk merges just by
+                // being a FilterReader. But it might find bugs elsewhere,
                 // and maybe the situation can be improved in the future.
                 if (LuceneTestCase.VERBOSE)
                 {

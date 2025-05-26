@@ -27,6 +27,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
     public static readonly int DEFAULT_PAGE_SIZE = 256;
     internal static readonly int MIN_PAGE_SIZE = 64;
+    // More than 1M doesn't really makes sense with these appending buffers
     // since their goal is to try to have small numbers of bits per value
     internal static readonly int MAX_PAGE_SIZE = 1 << 20;
     /// <summary>

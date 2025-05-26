@@ -48,6 +48,7 @@ public class PostingDecodingUtil
     /// </summary>
     public virtual void SplitLongs(int count, long[] b, int bShift, int dec, long bMask, long[] c, int cIndex, long cMask)
     {
+        // Default implementation, which takes advantage of the C2 compiler's loop unrolling and
         // auto-vectorization.
         @in.ReadLongs(c, cIndex, count);
         int maxIter = (bShift - 1) / dec;

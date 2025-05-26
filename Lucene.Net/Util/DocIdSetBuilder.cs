@@ -132,6 +132,7 @@ public sealed class DocIdSetBuilder
         this.multivalued = docCount < 0 || docCount != valueCount;
         if (docCount <= 0 || valueCount < 0)
         {
+            // assume one value per doc, this means the cost will be overestimated
             // if the docs are actually multi-valued
             this.numValuesPerDoc = 1;
         }
@@ -143,6 +144,9 @@ public sealed class DocIdSetBuilder
 
         if (!(numValuesPerDoc >= 1))
             Debug.Fail("valueCount=" + valueCount + " docCount=" + docCount);
+        // For ridiculously small sets, we'll just use a sorted int[]
+        // maxDoc >>> 7 is a good value if you want to save memory, lower values
+        // such as maxDoc >>> 11 should provide faster building but at the expense
         // of using a full bitset even for quite sparse data
         this.threshold = maxDoc >>> 7;
         this.bitSet = null;
@@ -234,8 +238,10 @@ public sealed class DocIdSetBuilder
 
     private int AdditionalCapacity(int numDocs)
     {
+        // exponential growth: the new array has a size equal to the sum of what
         // has been allocated so far
         int c = totalAllocated;
+        // but is also >= numDocs + 1 so that we can store the next batch of docs
         // (plus an empty slot so that we are more likely to reuse the array in build())
         c = Math.Max(numDocs + 1, c);
         // avoid cold starts

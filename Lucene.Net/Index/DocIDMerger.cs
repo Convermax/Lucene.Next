@@ -212,6 +212,7 @@ public abstract class DocIDMerger<T>
             {
                 if (first)
                 {
+                    // by setting mappedDocID = -1, this entry is guaranteed to be the top of the queue
                     // so the first call to next() will advance it
                     sub.mappedDocID = -1;
                     current = sub;
@@ -220,7 +221,7 @@ public abstract class DocIDMerger<T>
                 else if (sub.NextMappedDoc() != NO_MORE_DOCS)
                 {
                     queue.Add(sub);
-                }
+                } // else all docs in this sub were deleted; do not add it to the queue!
             }
 
             SetQueueMinDocID();
@@ -231,6 +232,7 @@ public abstract class DocIDMerger<T>
             int nextDoc = current.NextMappedDoc();
             if (nextDoc < queueMinDocID)
             {
+                // This should be the common case when index sorting is either disabled, or enabled on a
                 // low-cardinality field, or enabled on a field that correlates with index order.
                 return current;
             }

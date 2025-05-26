@@ -90,6 +90,8 @@ internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexI
                 throw ConvertMapFailedIOException(ioe, resourceDescription, segSize);
             }
 
+            // if preload apply it without madvise.
+            // skip madvise if the address of our segment is not page-aligned (small segments due to
             // internal FileChannel logic)
             if (preload)
             {

@@ -53,6 +53,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal long termOrdOrig;
     // 1 + ordinal of the current term
     internal long termOrd;
+    // True if this block is either not a floor block,
     // or, it's the last sub-block of a floor block
     internal bool isLastInFloor;
     // True if all entries are terms
@@ -89,6 +90,8 @@ internal sealed class OrdsIntersectTermsEnumFrame
         {
             fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
             numFollowFloorBlocks--;
+            // if (DEBUG) System.out.println("    skip floor block2!  nextFloorLabel=" + (char)
+            // nextFloorLabel + " vs target=" + (char) transitions[transitionIndex].getMin() + " newFP=" +
             // fp + " numFollowFloorBlocks=" + numFollowFloorBlocks);
             if (numFollowFloorBlocks != 0)
             {
@@ -98,7 +101,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
             else
             {
                 nextFloorLabel = 256;
-            }
+            } // if (DEBUG) System.out.println("    nextFloorLabel=" + (char) nextFloorLabel);
         }
         while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.min);
         Load(null);
@@ -140,6 +143,9 @@ internal sealed class OrdsIntersectTermsEnumFrame
                 numFollowFloorBlocks = floorDataReader.ReadVInt();
                 nextFloorLabel = floorDataReader.ReadByte() & 0xff;
                 termOrd = termOrdOrig + floorDataReader.ReadVLong();
+                // if (DEBUG) System.out.println("    numFollowFloorBlocks=" + numFollowFloorBlocks + "
+                // nextFloorLabel=" + nextFloorLabel);
+                // If current state is accept, we must process
                 // first block in case it has empty suffix:
                 if (!ite.byteRunnable.IsAccept(state))
                 {
@@ -150,6 +156,8 @@ internal sealed class OrdsIntersectTermsEnumFrame
                     {
                         fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
                         numFollowFloorBlocks--;
+                        // if (DEBUG) System.out.println("    skip floor block!  nextFloorLabel=" + (char)
+                        // nextFloorLabel + " vs target=" + (char) transitions[0].getMin() + " newFP=" + fp + "
                         // numFollowFloorBlocks=" + numFollowFloorBlocks);
                         if (numFollowFloorBlocks != 0)
                         {
@@ -175,6 +183,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         code = ite.@in.ReadVInt();
         isLeafBlock = (code & 1) != 0;
         int numBytes = code >>> 1;
+        // if (DEBUG) System.out.println("      entCount=" + entCount + " lastInFloor?=" + isLastInFloor
         // + " leafBlock?=" + isLeafBlock + " numSuffixBytes=" + numBytes);
         if (suffixBytes.Length < numBytes)
         {
@@ -211,6 +220,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         bytesReader.Reset(bytes, 0, numBytes);
         if (!isLastInFloor)
         {
+            // Sub-blocks of a single floor block are always
             // written one after another -- tail recurse:
             fpEnd = ite.@in.GetFilePointer();
         }
@@ -224,6 +234,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     // Decodes next entry; returns true if it's a sub-block
     public bool NextLeaf()
     {
+        // if (DEBUG) System.out.println("  frame.next ord=" + ord + " nextEnt=" + nextEnt + "
         // entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
             Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
@@ -236,6 +247,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
 
     public bool NextNonLeaf()
     {
+        // if (DEBUG) System.out.println("  frame.next ord=" + ord + " nextEnt=" + nextEnt + "
         // entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
             Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
@@ -275,6 +287,13 @@ internal sealed class OrdsIntersectTermsEnumFrame
         // TODO: better API would be "jump straight to term=N"???
         while (metaDataUpto < limit)
         {
+            // TODO: we could make "tiers" of metadata, ie,
+            // decode docFreq/totalTF but don't decode postings
+            // metadata; this way caller could get
+            // docFreq/totalTF w/o paying decode cost for
+            // postings
+            // TODO: if docFreq were bulk decoded we could
+            // just skipN here:
             // stats
             termState.docFreq = statsReader.ReadVInt();
             // if (DEBUG) System.out.println("    dF=" + state.docFreq);
@@ -285,7 +304,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
             }
             else
             {
-                termState.totalTermFreq = termState.docFreq + statsReader.ReadVLong();
+                termState.totalTermFreq = termState.docFreq + statsReader.ReadVLong(); // if (DEBUG) System.out.println("    totTF=" + state.totalTermFreq);
             }
 
             // metadata

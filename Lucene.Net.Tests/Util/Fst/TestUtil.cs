@@ -26,6 +26,7 @@ public class TestUtil : LuceneTestCase
 {
     public virtual void TestBinarySearch()
     {
+        // Create a node with 8 arcs spanning (z-A) and ensure it is encoded as a packed array
         // requiring binary search.
         IList<string> letters = DummyArrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
         FST<object> fst = BuildFST(letters, true, false);

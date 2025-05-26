@@ -58,8 +58,11 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
             }
         }
 
+        // finally add our own synthetic readers, so we close or decRef them, too (it does not matter
         // what we do)
         completeReaderSet.AddAll(GetSequentialSubReaders());
+        // ParallelReader instances can be short-lived, which would make caching trappy
+        // so we do not cache on them, unless they wrap a single reader in which
         // case we delegate
         if (readers.Length == 1 && storedFieldReaders.Length == 1 && readers[0] == storedFieldReaders[0])
         {
@@ -93,6 +96,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 
             Validate(readers, maxDoc, leafMaxDoc);
             Validate(storedFieldsReaders, maxDoc, leafMaxDoc);
+            // flatten structure of each Composite to just LeafReader[]
             // and combine parallel structure with ParallelLeafReaders:
             LeafReader[] wrappedLeaves = new LeafReader[noLeaves];
             for (int i = 0; i < wrappedLeaves.Length; i++)
@@ -109,6 +113,8 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
                     storedSubs[j] = storedFieldsReaders[j].Leaves()[i].Reader();
                 }
 
+                // We pass true for closeSubs and we prevent touching of subreaders in doClose():
+                // By this the synthetic throw-away readers used here are completely invisible to
                 // ref-counting
                 wrappedLeaves[i] = new AnonymousParallelLeafReader(true, subs, storedSubs);
             }

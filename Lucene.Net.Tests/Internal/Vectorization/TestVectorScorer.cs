@@ -365,6 +365,7 @@ public class TestVectorScorer : LuceneTestCase
                             Debug.Fail("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
+                        // these assertion assumes that the supplier and scorer's toString will have float
                         // in it, since it's based on float vectors.
                         AssertTrue(supplier1.ToString().ToLowerCase(ROOT).Contains("float"));
                         AssertTrue(supplier2.ToString().ToLowerCase(ROOT).Contains("float"));

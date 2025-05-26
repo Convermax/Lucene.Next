@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Store;
 public class TestDirectory : LuceneTestCase
 {
+    // Test that different instances of FSDirectory can coexist on the same
     // path, can read, write, and lock files.
     public virtual void TestDirectInstantiation()
     {

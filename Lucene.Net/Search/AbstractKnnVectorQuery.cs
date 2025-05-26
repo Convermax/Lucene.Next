@@ -112,10 +112,12 @@ internal abstract class AbstractKnnVectorQuery : Query
         QueryTimeout queryTimeout = timeLimitingKnnCollectorManager.GetQueryTimeout();
         if (cost <= k)
         {
+            // If there are <= k possible matches, short-circuit and perform exact search, since HNSW
             // must always visit at least k documents
             return ExactSearch(ctx, new BitSetIterator(acceptDocs, cost), queryTimeout);
         }
 
+        // Perform the approximate kNN search
         // We pass cost + 1 here to account for the edge case when we explore exactly cost vectors
         TopDocs results = ApproximateSearch(ctx, acceptDocs, cost + 1, timeLimitingKnnCollectorManager);
         if (results.totalHits.Relation() == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout.ShouldExit()))

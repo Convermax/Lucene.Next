@@ -39,6 +39,8 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         if (tmpDirectory != null)
         {
             TermVectorsReader reader = TEMP_TERM_VECTORS_FORMAT.VectorsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT);
+            // Don't pull a merge instance, since merge instances optimize for
+            // sequential access while term vectors will likely be accessed in random
             // order here.
             TermVectorsWriter writer = codec.TermVectorsFormat().VectorsWriter(state.directory, state.segmentInfo, state.context);
             try
@@ -138,6 +140,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             int numTerms = (int)(terms.Count);
             if (numTerms == -1)
             {
+                // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
                 // function
                 numTerms = 0;
                 termsEnum = terms.GetEnumerator();

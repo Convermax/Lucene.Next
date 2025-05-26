@@ -212,6 +212,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         private readonly int docCount;
         private readonly long sumDocFreq;
         private int skipCount;
+        // TODO: maybe make a separate builder?  These are only
         // used during load:
         private int count;
         private int[] sameCounts = new int[10];
@@ -379,6 +380,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         payloads = null;
                     }
 
+                    // Use separate int[] for the postings for high-freq
                     // terms:
                     int upto = 0;
                     while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NO_MORE_DOCS)
@@ -625,6 +627,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
             else
             {
+                // Normally we'd grow at a slight exponential... but
+                // given that the skips themselves are already log(N)
+                // we can grow by only 1 and still have amortized
                 // linear time:
                 int[] newSkips = new int[term.skips.Length + 1];
                 Array.Copy(term.skips, 0, newSkips, 0, term.skips.Length);
@@ -725,9 +730,11 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return state;
             }
 
+            // If non-negative, exact match; else, -ord-1, where ord
             // is where you would insert the term.
             private int FindTerm(BytesRef term)
             {
+                // Just do binary search: should be (constant factor)
                 // faster than using the skip list:
                 int low = 0;
                 int high = this.pclass.terms.length - 1;
@@ -756,8 +763,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
             {
+                // TODO: we should use the skip pointers; should be
+                // faster than bin search; we should also hold
+                // & reuse current state so seeking forwards is
                 // faster
                 int ord = FindTerm(term);
+                // if (DEBUG) {
+                //   System.out.println("  find term=" + term.utf8ToString() + " ord=" + ord);
                 // }
                 if (ord >= 0)
                 {
@@ -779,6 +791,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override bool SeekExact(BytesRef term)
             {
+                // TODO: we should use the skip pointers; should be
+                // faster than bin search; we should also hold
+                // & reuse current state so seeking forwards is
                 // faster
                 int ord = FindTerm(term);
                 if (ord >= 0)
@@ -843,6 +858,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override PostingsEnum Postings(PostingsEnum reuse, int flags)
             {
+                // TODO: implement reuse
+                // it's hairy!
                 // TODO: the logic of which enum impl to choose should be refactored to be simpler...
                 if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
                 {
@@ -977,6 +994,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         docsEnum = new HighFreqDocsEnum();
                     }
 
+                    // System.out.println("  DE for term=" + new BytesRef(terms[termOrd].term).utf8ToString()
                     // + ": " + term.docIDs.length + " docs");
                     return docsEnum.Reset(term.docIDs, term.freqs);
                 }
@@ -1063,6 +1081,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                         Debug.Fail("states[i].transitionMax<=255");
                                 }
 
+                                // Skip forwards until we find a term matching
                                 // the label at this position:
                                 while (termOrd < this.pclass.terms.length)
                                 {
@@ -1072,6 +1091,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     int termLength = this.pclass.termOffsets[1 + termOrd] - termOffset;
                                     if (termOrd == states[stateUpto].changeOrd)
                                     {
+                                        // if (DEBUG) {
+                                        //   System.out.println("  end push return");
                                         // }
                                         stateUpto--;
                                         termOrd--;
@@ -1081,11 +1102,15 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     if (termLength == i)
                                     {
                                         termOrd++;
-                                        skipUpto = 0;
+                                        skipUpto = 0; // if (DEBUG) {
+                                    //   System.out.println("    term too short; next term");
+                                    // }
                                     }
                                     else if (label < (this.pclass.termBytes[termOffset + i] & 0xFF))
                                     {
                                         termOrd--;
+                                        // if (DEBUG) {
+                                        //   System.out.println("  no match; already beyond; return termOrd=" + termOrd);
                                         // }
                                         stateUpto -= skipUpto;
                                         if (!(stateUpto >= 0))
@@ -1094,6 +1119,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     }
                                     else if (label == (this.pclass.termBytes[termOffset + i] & 0xFF))
                                     {
+                                        // if (DEBUG) {
+                                        //   System.out.println("    label[" + i + "] matches");
                                         // }
                                         if (skipUpto < numSkips)
                                         {
@@ -1109,11 +1136,22 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                             transitionAccessor.InitTransition(states[stateUpto].state, states[stateUpto].transition);
                                             states[stateUpto].transitionUpto = -1;
                                             states[stateUpto].transitionMax = -1;
+                                            // System.out.println("  push " + states[stateUpto].transitions.length + "
+                                            // trans");
+                                            // if (DEBUG) {
+                                            //   System.out.println("    push skip; changeOrd=" +
+                                            // states[stateUpto].changeOrd);
+                                            // }
                                             // Match next label at this same term:
                                             continue;
                                         }
                                         else
                                         {
+                                            // if (DEBUG) {
+                                            //   System.out.println("    linear scan");
+                                            // }
+                                            // Index exhausted: just scan now (the
+                                            // number of scans required will be less
                                             // than the minSkipCount):
                                             int startTermOrd = termOrd;
                                             while (termOrd < this.pclass.terms.length && this.pclass.Compare(termOrd, startTerm) <= 0)
@@ -1127,6 +1165,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                                 Debug.Fail("termOrd-startTermOrd<minSkipCount");
                                             termOrd--;
                                             stateUpto -= skipUpto;
+                                            // if (DEBUG) {
+                                            //   System.out.println("  end termOrd=" + termOrd);
                                             // }
                                             return;
                                         }
@@ -1135,10 +1175,14 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     {
                                         if (skipUpto < numSkips)
                                         {
-                                            termOrd = this.pclass.skips[skipOffset + skipUpto];
+                                            termOrd = this.pclass.skips[skipOffset + skipUpto]; // if (DEBUG) {
+                                        //   System.out.println("  no match; skip to termOrd=" + termOrd);
+                                        // }
                                         }
                                         else
                                         {
+                                            // if (DEBUG) {
+                                            //   System.out.println("  no match; next term");
                                             // }
                                             termOrd++;
                                         }
@@ -1147,8 +1191,11 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     }
                                 }
 
+                                // startTerm is >= last term so enum will not
                                 // return any terms:
                                 termOrd--;
+                                // if (DEBUG) {
+                                //   System.out.println("  beyond end; no terms will match");
                                 // }
                                 return;
                             }
@@ -1163,7 +1210,10 @@ public sealed class DirectPostingsFormat : PostingsFormat
                             stateUpto -= skipUpto;
                             termOrd--;
                         }
-                    }
+                    } // if (DEBUG) {
+                //   System.out.println("  loop end; return termOrd=" + termOrd + " stateUpto=" +
+                // stateUpto);
+                // }
                 }
             }
 
@@ -1187,6 +1237,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     // Special-case empty string:
                     if (!(stateUpto == 0))
                         Debug.Fail("stateUpto==0");
+                    // if (DEBUG) {
+                    //   System.out.println("  visit empty string");
                     // }
                     if (byteRunnable.IsAccept(states[0].state))
                     {
@@ -1202,9 +1254,14 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 nextTerm:
                     while (true)
                     {
+                        // if (DEBUG) {
+                        //   System.out.println("  cycle termOrd=" + termOrd + " stateUpto=" + stateUpto + "
+                        // skipUpto=" + skipUpto);
                         // }
                         if (termOrd == this.pclass.terms.length)
                         {
+                            // if (DEBUG) {
+                            //   System.out.println("  return END");
                             // }
                             return null;
                         }
@@ -1212,6 +1269,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         State state = states[stateUpto];
                         if (termOrd == state.changeOrd)
                         {
+                            // Pop:
+                            // if (DEBUG) {
+                            //   System.out.println("  pop stateUpto=" + stateUpto);
                             // }
                             stateUpto--;
                             continue;
@@ -1228,10 +1288,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         int label = this.pclass.termBytes[termOffset + stateUpto] & 0xFF;
                         while (label > state.transitionMax)
                         {
+                            // System.out.println("  label=" + label + " vs max=" + state.transitionMax + "
                             // transUpto=" + state.transitionUpto + " vs " + state.transitions.length);
                             state.transitionUpto++;
                             if (state.transitionUpto == state.transitionCount)
                             {
+                                // We've exhausted transitions leaving this
+                                // state; force pop+next/skip now:
                                 // System.out.println("forcepop: stateUpto=" + stateUpto);
                                 if (stateUpto == 0)
                                 {
@@ -1242,6 +1305,10 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 {
                                     if (!(state.changeOrd > termOrd))
                                         Debug.Fail("state.changeOrd>termOrd");
+                                    // if (DEBUG) {
+                                    //   System.out.println("  jumpend " + (state.changeOrd - termOrd));
+                                    // }
+                                    // System.out.println("  jump to termOrd=" + states[stateUpto].changeOrd + " vs " +
                                     // termOrd);
                                     termOrd = states[stateUpto].changeOrd;
                                     skipUpto = 0;
@@ -1269,6 +1336,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         int targetLabel = state.transitionMin;
                         if ((this.pclass.termBytes[termOffset + stateUpto] & 0xFF) < targetLabel)
                         {
+                            // if (DEBUG) {
+                            //   System.out.println("    do bin search");
+                            // }
                             // int startTermOrd = termOrd;
                             int low = termOrd + 1;
                             int high = state.changeOrd - 1;
@@ -1278,6 +1348,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 {
                                     // Label not found
                                     termOrd = low;
+                                    // if (DEBUG) {
+                                    //   System.out.println("      advanced by " + (termOrd - startTermOrd));
+                                    // }
                                     // System.out.println("  jump " + (termOrd - startTermOrd));
                                     skipUpto = 0;
                                     continue;
@@ -1285,6 +1358,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
                                 int mid = (low + high) >>> 1;
                                 int cmp = (this.pclass.termBytes[this.pclass.termOffsets[mid] + stateUpto] & 0xFF) - targetLabel;
+                                // if (DEBUG) {
+                                //   System.out.println("      bin: check label=" + (char) (termBytes[termOffsets[low]
+                                // + stateUpto] & 0xFF) + " ord=" + mid);
                                 // }
                                 if (cmp < 0)
                                 {
@@ -1296,6 +1372,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 }
                                 else
                                 {
+                                    // Label found; walk backwards to first
                                     // occurrence:
                                     while (mid > termOrd && (this.pclass.termBytes[this.pclass.termOffsets[mid - 1] + stateUpto] & 0xFF) == targetLabel)
                                     {
@@ -1303,6 +1380,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     }
 
                                     termOrd = mid;
+                                    // if (DEBUG) {
+                                    //   System.out.println("      advanced by " + (termOrd - startTermOrd));
+                                    // }
                                     // System.out.println("  jump " + (termOrd - startTermOrd));
                                     skipUpto = 0;
                                     continue;
@@ -1313,9 +1393,14 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         int nextState = byteRunnable.Step(states[stateUpto].state, label);
                         if (nextState == -1)
                         {
+                            // Skip
+                            // if (DEBUG) {
+                            //   System.out.println("  automaton doesn't accept; skip");
                             // }
                             if (skipUpto < numSkips)
                             {
+                                // if (DEBUG) {
+                                //   System.out.println("  jump " + (skips[skipOffset+skipUpto]-1 - termOrd));
                                 // }
                                 termOrd = this.pclass.skips[skipOffset + skipUpto];
                             }
@@ -1338,18 +1423,26 @@ public sealed class DirectPostingsFormat : PostingsFormat
                             states[stateUpto].transitionMax = -1;
                             if (stateUpto == termLength)
                             {
+                                // if (DEBUG) {
+                                //   System.out.println("  term ends after push");
                                 // }
                                 if (byteRunnable.IsAccept(nextState))
                                 {
+                                    // if (DEBUG) {
+                                    //   System.out.println("  automaton accepts: return");
                                     // }
                                     scratch.bytes = this.pclass.termBytes;
                                     scratch.offset = this.pclass.termOffsets[termOrd];
                                     scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                                    // if (DEBUG) {
+                                    //   System.out.println("  ret " + scratch.utf8ToString());
                                     // }
                                     return scratch;
                                 }
                                 else
                                 {
+                                    // if (DEBUG) {
+                                    //   System.out.println("  automaton rejects: nextTerm");
                                     // }
                                     termOrd++;
                                     skipUpto = 0;
@@ -1390,6 +1483,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 {
                                     termOrd++;
                                     skipUpto = 0;
+                                    // if (DEBUG) {
+                                    //   System.out.println("  nomatch tail; next term");
                                     // }
                                     continue;
                                 }
@@ -1402,13 +1497,18 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 scratch.bytes = this.pclass.termBytes;
                                 scratch.offset = this.pclass.termOffsets[termOrd];
                                 scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                                // if (DEBUG) {
+                                //   System.out.println("  match tail; return " + scratch.utf8ToString());
+                                //   System.out.println("  ret2 " + scratch.utf8ToString());
                                 // }
                                 return scratch;
                             }
                             else
                             {
                                 termOrd++;
-                                skipUpto = 0;
+                                skipUpto = 0; // if (DEBUG) {
+                            //   System.out.println("  nomatch tail; next term");
+                            // }
                             }
                         }
                     }
@@ -1457,6 +1557,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override PostingsEnum Postings(PostingsEnum reuse, int flags)
             {
+                // TODO: implement reuse
+                // it's hairy!
                 // TODO: the logic of which enum impl to choose should be refactored to be simpler...
                 if (this.pclass.hasPos && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
                 {
@@ -1511,6 +1613,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 else
                 {
                     HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                    //  System.out.println("DE for term=" + new BytesRef(terms[termOrd].term).utf8ToString() +
                     // ": " + term.docIDs.length + " docs");
                     return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);
                 }
@@ -1601,6 +1704,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override int Advance(int target)
         {
+            // Linear scan, but this is low-freq term so it won't
             // be costly:
             return SlowAdvance(target);
         }
@@ -1682,6 +1786,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override int Advance(int target)
         {
+            // Linear scan, but this is low-freq term so it won't
             // be costly:
             return SlowAdvance(target);
         }
@@ -1701,7 +1806,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
         private int freq;
         public LowFreqDocsEnum(int posMult)
         {
-            this.posMult = posMult;
+            this.posMult = posMult; // if (DEBUG) {
+        //   System.out.println("LowFreqDE: posMult=" + posMult);
+        // }
         }
 
         public bool CanReuse(int posMult)
@@ -1721,6 +1828,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
         public override int NextDoc()
         {
             upto += 2 + freq * posMult;
+            // if (DEBUG) {
+            //   System.out.println("  nextDoc freq=" + freq + " upto=" + upto + " vs " +
+            // postings.length);
             // }
             if (upto < postings.Length)
             {
@@ -1778,6 +1888,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override int Advance(int target)
         {
+            // Linear scan, but this is low-freq term so it won't
             // be costly:
             return SlowAdvance(target);
         }
@@ -1999,6 +2110,35 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override int Advance(int target)
         {
+            /*
+             upto++;
+             if (upto == docIDs.length) {
+             return docID = NO_MORE_DOCS;
+             }
+             final int index = DummyArrays.binarySearch(docIDs, upto, docIDs.length, target);
+             if (index < 0) {
+             upto = -index - 1;
+             } else {
+             upto = index;
+             }
+             if (liveDocs != null) {
+             while (upto < docIDs.length) {
+             if (liveDocs.get(docIDs[upto])) {
+             break;
+             }
+             upto++;
+             }
+             }
+             if (upto == docIDs.length) {
+             return NO_MORE_DOCS;
+             } else {
+             return docID = docIDs[upto];
+             }
+             */
+            // System.out.println("  advance target=" + target + " cur=" + docID() + " upto=" + upto + "
+            // of " + docIDs.length);
+            // if (DEBUG) {
+            //   System.out.println("advance target=" + target + " len=" + docIDs.length);
             // }
             upto++;
             if (upto == docIDs.Length)
@@ -2006,6 +2146,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return docID = NO_MORE_DOCS;
             }
 
+            // First "grow" outwards, since most advances are to
             // nearby docs:
             int inc = 10;
             int nextUpto = upto + 10;
@@ -2036,6 +2177,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             {
                 if (low > high)
                 {
+                    // Not exactly found
                     // System.out.println("    break: no match");
                     upto = low;
                     break;
@@ -2184,6 +2326,36 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override int Advance(int target)
         {
+            /*
+             upto++;
+             if (upto == docIDs.length) {
+             return NO_MORE_DOCS;
+             }
+             final int index = DummyArrays.binarySearch(docIDs, upto, docIDs.length, target);
+             if (index < 0) {
+             upto = -index - 1;
+             } else {
+             upto = index;
+             }
+             if (liveDocs != null) {
+             while (upto < docIDs.length) {
+             if (liveDocs.get(docIDs[upto])) {
+             break;
+             }
+             upto++;
+             }
+             }
+             posUpto = hasOffsets ? -3 : -1;
+             if (upto == docIDs.length) {
+             return NO_MORE_DOCS;
+             } else {
+             return docID();
+             }
+             */
+            // System.out.println("  advance target=" + target + " cur=" + docID() + " upto=" + upto + "
+            // of " + docIDs.length);
+            // if (DEBUG) {
+            //   System.out.println("advance target=" + target + " len=" + docIDs.length);
             // }
             upto++;
             if (upto == docIDs.Length)
@@ -2191,6 +2363,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return docID = NO_MORE_DOCS;
             }
 
+            // First "grow" outwards, since most advances are to
             // nearby docs:
             int inc = 10;
             int nextUpto = upto + 10;
@@ -2221,6 +2394,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             {
                 if (low > high)
                 {
+                    // Not exactly found
                     // System.out.println("    break: no match");
                     upto = low;
                     break;

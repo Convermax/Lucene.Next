@@ -32,6 +32,12 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// Minimum buffer size allowed
     /// </summary>
     public static readonly int MIN_BUFFER_SIZE = 8;
+    // The normal read buffer size defaults to 1024, but
+    // increasing this during merging seems to yield
+    // performance gains.  However we don't want to increase
+    // it too much because there are quite a few
+    // BufferedIndexInputs created during merging.  See
+    // LUCENE-888 for details.
     /// <summary>
     /// A buffer size for merges set to {@value #MERGE_BUFFER_SIZE}.
     /// </summary>
@@ -108,6 +114,8 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             // and now, read the remaining 'len' bytes:
             if (useBuffer && len < bufferSize)
             {
+                // If the amount left to read is small enough, and
+                // we are allowed to use our buffer, do it in the usual
                 // buffered way: fill the buffer and copy from it:
                 Refill();
                 if (buffer.Remaining() < len)
@@ -123,6 +131,12 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             }
             else
             {
+                // The amount left to read is larger than the buffer
+                // or we've been asked to not use our buffer -
+                // there's no performance reason not to read it all
+                // at once. Note that unlike the previous code of
+                // this function, there is no need to do a seek
+                // here, because there's no need to reread what we
                 // had in the buffer.
                 long after = bufferStart + buffer.Position() + len;
                 if (after > Length())
@@ -252,6 +266,8 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         }
     }
 
+    // Computes an offset into the current buffer from an absolute position to read
+    // `width` bytes from.  If the buffer does not contain the position, then we
     // readjust the bufferStart and refill.
     private long ResolvePositionInBuffer(long pos, int width)
     {
@@ -263,6 +279,9 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
         if (index < 0)
         {
+            // if we're moving backwards, then try and fill up the previous page rather than
+            // starting again at the current pos, to avoid successive backwards reads reloading
+            // the same data over and over again.  We also check that we can read `width`
             // bytes without going over the end of the buffer
             bufferStart = Math.Max(bufferStart - bufferSize, pos + width - bufferSize);
             bufferStart = Math.Max(bufferStart, 0);
@@ -344,7 +363,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             throw new System.IO.EndOfStreamException("read past EOF: " + this);
         if (buffer == EMPTY_BYTEBUFFER)
         {
-            buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LITTLE_ENDIAN);
+            buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LITTLE_ENDIAN); // allocate buffer lazily
             SeekInternal(bufferStart);
         }
 

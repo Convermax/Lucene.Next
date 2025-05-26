@@ -46,6 +46,7 @@ public sealed class ByteArrayDataInput : Org.Apache.Lucene.Store.DataInput
         Reset(bytes, 0, bytes.Length);
     }
 
+    // NOTE: sets pos to 0, which is not right if you had
     // called reset w/ non-zero offset!!
     public void Rewind()
     {

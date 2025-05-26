@@ -22,6 +22,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
 {
+    // after that many levels of recursion we fall back to introsort anyway
+    // this is used as a protection against the fact that radix sort performs
+    // worse when there are long common prefixes (probably because of cache
     // locality)
     protected static readonly int LEVEL_THRESHOLD = 8;
     // size of histograms: 256 + 1 to indicate that the string is finished
@@ -176,6 +179,8 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         int commonPrefixLength = ComputeCommonPrefixLengthAndBuildHistogram(from, to, k, histogram);
         if (commonPrefixLength > 0)
         {
+            // if there are no more chars to compare or if all entries fell into the
+            // first bucket (which means strings are shorter than k) then we are done
             // otherwise recurse
             if (k + commonPrefixLength < maxLength && histogram[0] < to - from)
             {
@@ -194,6 +199,7 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         endOffsets = startOffsets;
         if (k + 1 < maxLength)
         {
+            // recurse on all but the first bucket since all keys are equals in this
             // bucket (we already compared all bytes)
             for (int prev = endOffsets[0], i = 1; i < HISTOGRAM_SIZE; ++i)
             {
@@ -243,6 +249,12 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         return ByteAt(i, k) + 1;
     }
 
+    /// <summary>
+    /// Build a histogram of the number of values per {@link #getBucket(int, int) bucket} and return a
+    /// common prefix length for all visited values.
+    /// </summary>
+    /// <remarks>@see#buildHistogram</remarks>
+     // This method, and its namesakes, have been manually split to work around a JVM crash.
     // See https://github.com/apache/lucene/issues/12898
     private int ComputeCommonPrefixLengthAndBuildHistogram(int from, int to, int k, int[] histogram)
     {

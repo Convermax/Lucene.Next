@@ -48,6 +48,7 @@ public class TestSloppyMath : LuceneTestCase
         AssertEquals(StrictMath.Cos(-Math.PI * 2 / 3), Cos(-Math.PI * 2 / 3), COS_DELTA);
         AssertEquals(StrictMath.Cos(Math.PI / 6), Cos(Math.PI / 6), COS_DELTA);
         AssertEquals(StrictMath.Cos(-Math.PI / 6), Cos(-Math.PI / 6), COS_DELTA);
+        // testing purely random longs is inefficent, as for stupid parameters we just
         // pass thru to Math.cos() instead of doing some huperduper arg reduction
         for (int i = 0; i < 10000; i++)
         {

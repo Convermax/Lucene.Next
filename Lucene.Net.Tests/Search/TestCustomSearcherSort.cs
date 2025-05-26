@@ -45,10 +45,12 @@ public class TestCustomSearcherSort : LuceneTestCase
         RandomGen random = new RandomGen(Random());
         for (int i = 0; i < INDEX_SIZE; ++i)
         {
+            // don't decrease; if to low the
             // problem doesn't show up
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             if ((i % 5) != 0)
             {
+                // some documents must not have an entry in the first
                 // sort field
                 doc.Add(new SortedDocValuesField("publicationDate_", new BytesRef(random.GetLuceneDate())));
             }
@@ -81,6 +83,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     /// </summary>
     public virtual void TestFieldSortCustomSearcher()
     {
+        // log("Run testFieldSortCustomSearcher");
         // define the sort criteria
         Sort custSort = new Sort(new SortField("publicationDate_", SortField.Type.STRING), SortField.FIELD_SCORE);
         IndexSearcher searcher = new CustomSearcher(reader, 2);
@@ -93,6 +96,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     /// </summary>
     public virtual void TestFieldSortSingleSearcher()
     {
+        // log("Run testFieldSortSingleSearcher");
         // define the sort criteria
         Sort custSort = new Sort(new SortField("publicationDate_", SortField.Type.STRING), SortField.FIELD_SCORE);
         IndexSearcher searcher = new CustomSearcher(reader, 2);
@@ -108,10 +112,11 @@ public class TestCustomSearcherSort : LuceneTestCase
         // check for duplicates
         CheckHits(hitsByRank, "Sort by rank: ");
         Dictionary<int, int> resultMap = new TreeMap();
+        // store hits in TreeMap - TreeMap does not allow duplicates; existing
         // entries are silently overwritten
         for (int hitid = 0; hitid < hitsByRank.Length; ++hitid)
         {
-            resultMap.Put(Integer.ValueOf(hitsByRank[hitid].doc), Integer.ValueOf(hitid));
+            resultMap.Put(Integer.ValueOf(hitsByRank[hitid].doc), Integer.ValueOf(hitid)); // Value: Hits-Objekt Index
         }
 
         // now make a query using the sort criteria
@@ -123,6 +128,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         {
             // document ID
             int idHitDate = Integer.ValueOf(resultSort[hitid].doc);
+            // from sorted
             // search
             if (!resultMap.ContainsKey(idHitDate))
             {
@@ -131,6 +137,10 @@ public class TestCustomSearcherSort : LuceneTestCase
 
             // same ID must be in the
             AssertTrue(resultMap.ContainsKey(idHitDate));
+            // Map from the rank-sorted
+            // search
+            // every hit must appear once in both result sets --> remove it from the
+            // Map.
             // At the end the Map must be empty!
             resultMap.Remove(idHitDate);
         }

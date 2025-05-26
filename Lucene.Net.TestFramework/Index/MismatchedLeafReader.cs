@@ -91,6 +91,10 @@ public class MismatchedLeafReader : FilterLeafReader
         return new FieldInfos(shuffled.ToArray(new FieldInfo[shuffled.Count]));
     }
 
+    /// <summary>
+    /// StoredFieldsVisitor that remaps actual field numbers to our new shuffled ones.
+    /// </summary>
+     // TODO: its strange this part of our IR api exposes FieldInfo,
     // no other "user-accessible" codec apis do this?
     internal class MismatchedVisitor : StoredFieldVisitor
     {

@@ -86,6 +86,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             // TODO test thread safety of buildIndex too
             FieldsProducer fieldsProducer = postingsTester.BuildIndex(GetCodec(), dir, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, indexPayloads, false);
             postingsTester.TestFields(fieldsProducer);
+            // NOTE: you can also test "weaker" index options than
             // you indexed with:
             postingsTester.TestTerms(fieldsProducer, EnumSet.AllOf(typeof(RandomPostingsTester.Option)), IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, false);
             fieldsProducer.Dispose();
@@ -227,6 +228,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         dir.Dispose();
     }
 
+    // tests that ghost fields still work
     // TODO: can this be improved?
     public virtual void TestGhosts()
     {
@@ -245,6 +247,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         iw.ForceMerge(1);
         Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
+        // Ghost busting terms dict impls will have
         // fields.size() == 0; all others must be == 1:
         AssertTrue(ar.GetFieldInfos().Count() <= 1);
         Terms terms = ar.Terms("ghostField");
@@ -391,6 +394,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         iw.DeleteDocuments(new Term("id", "0"));
         // first force merge creates a level 1 ghost field
         iw.ForceMerge(1);
+        // second force merge creates a level 2 ghost field, causing MultiFields to include
+        // "suggest_field" in its iteration, yet a null Terms is returned (no documents have
         // this field anymore)
         iw.AddDocument(new Org.Apache.Lucene.Document.Document());
         iw.ForceMerge(1);
@@ -408,6 +413,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         internal int docFreq;
     }
 
+    // LUCENE-5123: make sure we can visit postings twice
     // during flush/merge
     public virtual void TestInvertedWrite()
     {
@@ -415,6 +421,9 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        // Must be concurrent because thread(s) can be merging
+        // while up to one thread flushes, and each of those
+        // threads iterates over the map while the flushing
         // thread might be adding to it:
         Dictionary<string, TermFreqs> termFreqs = new ConcurrentDictionary();
         AtomicInt64 sumDocFreq = new AtomicInt64();
@@ -479,11 +488,18 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         {
             fieldsConsumer.Write(fields, norms);
             bool isMerge = state.context.Context() == IOContext.Context.MERGE;
+            // We only use one thread for flushing
             // in this test:
             if (!(isMerge || Thread.CurrentThread() == mainThread))
                 Debug.Fail("isMerge||Thread.CurrentThread()==mainThread");
+            // We iterate the provided TermsEnum
+            // twice, so we excercise this new freedom
+            // with the inverted API; if
+            // addOnSecondPass is true, we add up
             // term stats on the 2nd iteration:
             bool addOnSecondPass = Random().NextBoolean();
+            // System.out.println("write isMerge=" + isMerge + " 2ndPass=" +
+            // addOnSecondPass);
             // Gather our own stats:
             Terms terms = fields.Terms("body");
             if (!(terms != null))
@@ -521,6 +537,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 string termString = term.Utf8ToString();
+                // During merge we should only see terms
+                // we had already seen during a
                 // previous flush:
                 AssertTrue(isMerge == false || termFreqs.ContainsKey(termString));
                 if (isMerge == false)
@@ -541,6 +559,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                     else if (termFreqs.ContainsKey(termString) == false)
                     {
+                        // Add placeholder (2nd pass will
                         // set its counts):
                         termFreqs.Put(termString, new TermFreqs());
                     }
@@ -590,6 +609,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                         sumTotalTermFreq.AddAndGet(totalTermFreq);
                     }
 
+                    // System.out.println("  term=" + term + " docFreq=" + docFreq + " ttDF=" +
                     // termToDocFreq.get(term));
                     AssertTrue(docFreq <= termFreqs[term].docFreq);
                     AssertTrue(totalTermFreq <= termFreqs[term].totalTermFreq);
@@ -1569,6 +1589,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                 int numDocs = AtLeast(10000);
                 for (int i = 0; i < numDocs; ++i)
                 {
+                    // Only keep the body field, and don't index term vectors on it, we only care about
                     // postings
                     Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
                     IndexableField body = doc.GetField("body");

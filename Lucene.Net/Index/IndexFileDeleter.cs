@@ -75,6 +75,7 @@ internal sealed class IndexFileDeleter : IDisposable
         this.directoryOrig = directoryOrig;
         this.directory = directory;
         this.fileDeleter = new FileDeleter(directory, this.LogInfo());
+        // First pass: walk the files and initialize our ref
         // counts:
         CommitPoint currentCommitPoint = null;
         if (currentSegmentsFile != null)
@@ -89,6 +90,8 @@ internal sealed class IndexFileDeleter : IDisposable
                     fileDeleter.InitRefCount(fileName);
                     if (fileName.StartsWith(IndexFileNames.SEGMENTS))
                     {
+                        // This is a commit (segments or segments_N), and
+                        // it's valid (<= the max gen).  Load it, then
                         // incref all files it refers to:
                         if (infoStream.IsEnabled("IFD"))
                         {
@@ -115,6 +118,12 @@ internal sealed class IndexFileDeleter : IDisposable
 
         if (currentCommitPoint == null && currentSegmentsFile != null && initialIndexExists)
         {
+            // We did not in fact see the segments_N file
+            // corresponding to the segmentInfos that was passed
+            // in.  Yet, it must exist, because our caller holds
+            // the write lock.  This can happen when the directory
+            // listing was stale (eg when index accessed via NFS
+            // client with stale directory listing cache).  So we
             // try now to explicitly open this commit point:
             SegmentInfos sis = null;
             try
@@ -138,6 +147,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
         if (isReaderInit)
         {
+            // Incoming SegmentInfos may have NRT changes not yet visible in the latest commit, so we have
             // to protect its files from deletion too:
             Checkpoint(segmentInfos, false);
         }
@@ -153,6 +163,8 @@ internal sealed class IndexFileDeleter : IDisposable
 
         // refCounts only includes "normal" filenames (does not include write.lock)
         InflateGens(segmentInfos, relevantFiles, infoStream);
+        // Now delete anything with ref count at 0.  These are
+        // presumably abandoned files eg due to crash of
         // IndexWriter.
         HashSet<string> toDelete = fileDeleter.GetUnrefedFiles();
         foreach (string fileName in toDelete)
@@ -169,8 +181,10 @@ internal sealed class IndexFileDeleter : IDisposable
         }
 
         fileDeleter.DeleteFilesIfNoRef(toDelete);
+        // Finally, give policy a chance to remove things on
         // startup:
         policy.OnInit(commits);
+        // Always protect the incoming segmentInfos since
         // sometime it may not be the most recent commit
         Checkpoint(segmentInfos, false);
         if (currentCommitPoint == null)
@@ -194,6 +208,10 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         long maxSegmentGen = long.MinValue;
         long maxSegmentName = long.MinValue;
+        // Confusingly, this is the union of liveDocs, field infos, doc values
+        // (and maybe others, in the future) gens.  This is somewhat messy,
+        // since it means DV updates will suddenly write to the next gen after
+        // live docs' gen, for example, but we don't have the APIs to ask the
         // codec which file is which:
         Dictionary<string, long> maxPerSegmentGen = new Dictionary();
         foreach (string fileName in files)
@@ -304,6 +322,7 @@ internal sealed class IndexFileDeleter : IDisposable
     internal void EnsureOpen()
     {
         writer.EnsureOpen(false);
+        // since we allow 'closing' state, we must still check this, we could be closing because we hit
         // e.g. OOM
         if (writer.GetTragicException() != null)
         {
@@ -334,6 +353,7 @@ internal sealed class IndexFileDeleter : IDisposable
         int size = commitsToDelete.Count;
         if (size > 0)
         {
+            // First decref all files that had been referred to by
             // the now-deleted commits:
             Exception firstThrowable = null;
             for (int i = 0; i < size; i++)
@@ -554,6 +574,7 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         if (!(Locked()))
             Debug.Fail("Locked()");
+        // If this is a commit point, also incRef the
         // segments_N file:
         foreach (string fileName in segmentInfos.Files(isCommit))
         {

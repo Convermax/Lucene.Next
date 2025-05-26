@@ -63,6 +63,7 @@ public class FSTDictionary : IndexDictionary
             long numBytes = input.ReadVLong();
             BytesRef decodedBytes = blockDecoder.Decode(input, numBytes);
             fstDataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
+            // OffHeapFSTStore.init() requires a DataInput which is an instance of IndexInput.
             // When the block is decoded we must load the FST on heap.
             isFSTOnHeap = true;
         }
@@ -128,6 +129,8 @@ public class FSTDictionary : IndexDictionary
 
         public virtual IndexDictionary.Browser Get()
         {
+            // This double-check idiom does not require the dictionary to be volatile
+            // because it is immutable. See section "Double-Checked Locking Immutable Objects"
             // of https://www.cs.umd.edu/~pugh/java/memoryModel/DoubleCheckedLocking.html.
             if (dictionary == null)
             {

@@ -30,7 +30,9 @@ namespace Org.Apache.Lucene.Index;
 [TimeoutSuite(millis: 24 * TimeUnits.HOUR)]
 public class TestIndexWriterMaxDocs : LuceneTestCase
 {
+    // The two hour time was achieved on a Linux 3.13 system with these specs:
     // 3-core AMD at 2.5Ghz, 12 GB RAM, 5GB test heap, 2 test JVMs, 2TB SATA.
+    [Monster("takes over two hours")]
     public virtual void TestExactlyAtTrueLimit()
     {
         Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("2BDocs3"));
@@ -39,7 +41,11 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         doc.Add(NewStringField("field", "text", Field.Store.NO));
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
         {
-            iw.AddDocument(doc);
+            iw.AddDocument(doc); /*
+      if (i%1000000 == 0) {
+        System.out.println((i/1000000) + " M docs...");
+      }
+      */
         }
 
         iw.Commit();
@@ -212,6 +218,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         }
     }
 
+    // Tests that 100% deleted segments (which IW "specializes" by dropping entirely) are not
     // mis-counted
     public virtual void TestReclaimedDeletesWholeSegments()
     {
@@ -374,7 +381,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         dir2.Dispose();
     }
 
-    // TODO: can we use the setter to lower the amount of docs to be written here?
+    /// <summary>
+    /// LUCENE-6299: Test if addindexes(Dir[]) prevents exceeding max docs.
+    /// </summary>
+     // TODO: can we use the setter to lower the amount of docs to be written here?
     public virtual void TestAddTooManyIndexesDir()
     {
         // we cheat and add the same one over again... IW wants a write lock on each

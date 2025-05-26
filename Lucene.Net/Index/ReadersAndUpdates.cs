@@ -25,20 +25,30 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 internal sealed class ReadersAndUpdates
 {
+    // Not final because we replace (clone) when we need to
     // change it and it's been shared:
     internal readonly SegmentCommitInfo info;
     // Tracks how many consumers are using this instance:
     private readonly AtomicInt32 refCount = new AtomicInt32(1);
     // Set once (null, and then maybe set, and never set again):
     private SegmentReader reader;
+    // How many further deletions we've done against
     // liveDocs vs when we loaded it or last wrote it:
     private readonly PendingDeletes pendingDeletes;
     // the major version this index was created with
     private readonly int indexCreatedVersionMajor;
+    // Indicates whether this segment is currently being merged. While a segment
+    // is merging, all field updates are also registered in the
+    // mergingDVUpdates map. Also, calls to writeFieldUpdates merge the
+    // updates with mergingDVUpdates.
+    // That way, when the segment is done merging, IndexWriter can apply the
     // updates on the merged segment too.
     private bool isMerging = false;
+    // Holds resolved (to docIDs) doc values updates that have not yet been
     // written to the index
     private readonly Dictionary<string, IList<DocValuesFieldUpdates>> pendingDVUpdates = new Dictionary();
+    // Holds resolved (to docIDs) doc values updates that were resolved while
+    // this segment was being merged; at the end of the merge we carry over
     // these updates (remapping their docIDs) to the newly merged segment
     private readonly Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = new Dictionary();
     // Only set if there are doc values updates against this segment, and the index is sorted:
@@ -205,6 +215,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
+            // TODO: can we somehow use IOUtils here...?  problem is
             // we are calling .decRef not .close)...
             if (reader != null)
             {
@@ -274,6 +285,7 @@ internal sealed class ReadersAndUpdates
 
             if (pendingDeletes.NeedsRefresh(reader))
             {
+                // we have a reader but its live-docs are out of sync. let's create a temporary one that we
                 // never share
                 SwapNewReaderWithLatestLiveDocs();
             }
@@ -308,12 +320,20 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
+            // Discard (don't save) changes when we are dropping
+            // the reader; this is used only on the sub-readers
+            // after a successful merge.  If deletes had
+            // accumulated on those sub-readers while the merge
+            // is running, by now we have carried forward those
+            // deletes onto the newly merged segment, so we can
             // discard them on the sub-readers:
             pendingDeletes.DropChanges();
             DropMergingUpdates();
         }
     }
 
+    // Commit live docs (writes new _X_N.del files) and field updates (writes new
+    // _X_N updates files) to the directory; returns true if it wrote any file
     // and false if there were no new deletes or updates to write:
     public bool WriteLiveDocs(Org.Apache.Lucene.Store.Directory dir)
     {
@@ -603,6 +623,8 @@ internal sealed class ReadersAndUpdates
         {
             long nextFieldInfosGen = info.GetNextFieldInfosGen();
             string segmentSuffix = Convert.ToString(nextFieldInfosGen, Character.MAX_RADIX);
+            // we write approximately that many bytes (based on Lucene46DVF):
+            // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
             long estInfosSize = 40 + 90 * fieldInfos.Count();
             Org.Apache.Lucene.Store.IOContext infosContext = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), estInfosSize));
@@ -641,12 +663,14 @@ internal sealed class ReadersAndUpdates
                 return false;
             }
 
+            // Do this so we can delete any created files on
             // exception; this saves all codecs from having to do it:
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
             bool success = false;
             try
             {
                 Codec codec = info.info.GetCodec();
+                // reader could be null e.g. for a just merged segment (from
                 // IndexWriter.commitMergedDeletes).
                 SegmentReader reader;
                 if (this.reader == null)
@@ -661,11 +685,15 @@ internal sealed class ReadersAndUpdates
 
                 try
                 {
+                    // clone FieldInfos so that we can update their dvGen separately from
                     // the reader's infos and write them to a new fieldInfos_gen file.
                     int maxFieldNumber = -1;
                     Dictionary<string, FieldInfo> byName = new Dictionary();
                     foreach (FieldInfo fi in reader.GetFieldInfos())
                     {
+                        // cannot use builder.add(fi) because it does not preserve
+                        // the local field number. Field numbers can be different from
+                        // the global ones if the segment was created externally (and added to
                         // this index with IndexWriter#addIndexes(Directory)).
                         byName.Put(fi.name, CloneFieldInfo(fi, fi.number));
                         maxFieldNumber = Math.Max(fi.number, maxFieldNumber);
@@ -684,6 +712,7 @@ internal sealed class ReadersAndUpdates
                         }
                         else
                         {
+                            // the field is not present in this segment so we clone the global field
                             // (which is guaranteed to exist) and remaps its field number locally.
                             FieldInfo fi = fieldNumbers.ConstructFieldInfo(update.field, update.type, maxFieldNumber + 1);
                             if (!(fi != null))
@@ -712,6 +741,7 @@ internal sealed class ReadersAndUpdates
             {
                 if (success == false)
                 {
+                    // Advance only the nextWriteFieldInfosGen and nextWriteDocValuesGen, so
                     // that a 2nd attempt to write will write to a new file
                     info.AdvanceNextWriteFieldInfosGen();
                     info.AdvanceNextWriteDocValuesGen();
@@ -762,6 +792,9 @@ internal sealed class ReadersAndUpdates
             if (!(fieldInfosFiles != null))
                 Debug.Fail("fieldInfosFiles!=null");
             info.SetFieldInfosFiles(fieldInfosFiles);
+            // update the doc-values updates files. the files map each field to its set
+            // of files, hence we copy from the existing map all fields w/ updates that
+            // were not updated in this session, and add new mappings for fields that
             // were updated now.
             if (!(newDVFiles.IsEmpty() == false))
                 Debug.Fail("newDVFiles.IsEmpty()==false");
@@ -828,6 +861,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
+            // This ensures any newly resolved doc value updates while we are merging are
             // saved for re-applying after this segment is done merging:
             if (isMerging == false)
             {
@@ -853,6 +887,9 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
+            // We must carry over any still-pending DV updates because they were not
+            // successfully written, e.g. because there was a hole in the delGens,
+            // or they arrived after we wrote all DVs for merge but before we set
             // isMerging here:
             foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
             {
@@ -900,6 +937,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
+            // We must atomically (in single sync'd block) clear isMerging when we return the DV updates
             // otherwise we can lose updates:
             isMerging = false;
             return mergingDVUpdates;

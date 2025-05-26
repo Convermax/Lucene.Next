@@ -297,6 +297,7 @@ public class MMapDirectory : FSDirectory
         try
         {
             var cls = lookup.FindClass("org.apache.lucene.store.MemorySegmentIndexInputProvider");
+            // we use method handles, so we do not need to deal with setAccessible as we have private
             // access through the lookup:
             var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void), typeof(int)));
             try

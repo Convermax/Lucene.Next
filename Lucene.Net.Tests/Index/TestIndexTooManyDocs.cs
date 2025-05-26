@@ -36,7 +36,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         int numMaxDoc = 25;
         Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig();
-        config.SetRAMBufferSizeMB(1E-06);
+        config.SetRAMBufferSizeMB(1E-06); // force lots of small segments and logs of concurrent deletes
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
         try
         {

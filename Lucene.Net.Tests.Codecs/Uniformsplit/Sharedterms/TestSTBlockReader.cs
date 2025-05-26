@@ -282,6 +282,7 @@ public class TestSTBlockReader : LuceneTestCase
 
         protected override void InitializeHeader(BytesRef searchedTerm, long startBlockLinePos)
         {
+            // Force blockStartFP to an impossible value so we never trigger the optimization
             // that keeps the current block with our mock block reader.
             blockStartFP = -1;
             base.InitializeHeader(searchedTerm, startBlockLinePos);

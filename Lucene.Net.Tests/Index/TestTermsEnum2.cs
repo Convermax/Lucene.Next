@@ -93,6 +93,9 @@ public class TestTermsEnum2 : LuceneTestCase
             }
 
             Org.Apache.Lucene.Util.Automaton.Automaton alternate = Automata.MakeStringUnion(matchedTerms);
+            // System.out.println("match " + matchedTerms.size() + " " + alternate.getNumberOfStates() + "
+            // states, sigma=" + alternate.getStartPoints().length);
+            // AutomatonTestUtil.minimizeSimple(alternate);
             // System.out.println("minimize done");
             AutomatonQuery a1 = new AutomatonQuery(new Term("field", ""), automaton);
             AutomatonQuery a2 = new AutomatonQuery(new Term("field", ""), alternate);

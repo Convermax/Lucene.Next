@@ -47,7 +47,7 @@ public class TestFilterIterator : LuceneTestCase
             return false;
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -57,7 +57,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -78,7 +78,7 @@ public class TestFilterIterator : LuceneTestCase
             return "a".Equals(s);
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -88,7 +88,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -109,7 +109,7 @@ public class TestFilterIterator : LuceneTestCase
             return "a".Equals(s);
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -119,7 +119,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -140,7 +140,7 @@ public class TestFilterIterator : LuceneTestCase
             return "b".Equals(s);
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -150,7 +150,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -171,7 +171,7 @@ public class TestFilterIterator : LuceneTestCase
             return "b".Equals(s);
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -181,7 +181,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -206,7 +206,7 @@ public class TestFilterIterator : LuceneTestCase
             return true;
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -216,7 +216,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -238,7 +238,7 @@ public class TestFilterIterator : LuceneTestCase
             return true;
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -248,7 +248,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -271,7 +271,7 @@ public class TestFilterIterator : LuceneTestCase
             return true;
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -281,7 +281,7 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }

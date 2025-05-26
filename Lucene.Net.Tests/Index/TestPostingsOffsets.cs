@@ -172,7 +172,7 @@ public class TestPostingsOffsets : LuceneTestCase
                         AssertNotNull(dp.GetPayload());
                         BytesRef payload = dp.GetPayload();
                         AssertTrue(payload.Utf8ToString().StartsWith("pos:"));
-                    }
+                    } // note: withPayloads=false doesnt necessarily mean we dont have them from MockAnalyzer!
                 }
             }
         }
@@ -205,7 +205,7 @@ public class TestPostingsOffsets : LuceneTestCase
                     AssertNotNull(dp.GetPayload());
                     BytesRef payload = dp.GetPayload();
                     AssertTrue(payload.Utf8ToString().StartsWith("pos:"));
-                }
+                } // note: withPayloads=false doesnt necessarily mean we dont have them from MockAnalyzer!
             }
         }
 
@@ -228,6 +228,7 @@ public class TestPostingsOffsets : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = AtLeast(20);
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        // TODO: randomize what IndexOptions we use; also test
         // changing this up in one IW buffered segment...:
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         if (Random().NextBoolean())
@@ -292,7 +293,9 @@ public class TestPostingsOffsets : LuceneTestCase
                 pos += posIncr;
                 // stuff abs position into type:
                 token.SetType("" + pos);
-                offset += offIncr + tokenOffset;
+                offset += offIncr + tokenOffset; // System.out.println("  " + token + " posIncr=" + token.getPositionIncrement() + " pos=" +
+            // pos + " off=" + token.startOffset() + "/" + token.endOffset() + " (freq=" +
+            // postingsByDoc.get(docCount).size() + ")");
             }
 
             doc.Add(new Org.Apache.Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray(new Token[tokens.Count])), ft));
@@ -337,6 +340,7 @@ public class TestPostingsOffsets : LuceneTestCase
                     while ((doc = docs.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
                         IList<Token> expected = actualTokens[term][docIDToID[doc]];
+                        // System.out.println("      doc=" + docIDToID[doc] + " docID=" + doc + " " +
                         // expected.size() + " freq");
                         AssertNotNull(expected);
                         AssertEquals(expected.Count, docs.Freq());
@@ -379,7 +383,7 @@ public class TestPostingsOffsets : LuceneTestCase
                         }
                     }
                 }
-            }
+            } // TODO: test advance:
         }
 
         r.Dispose();

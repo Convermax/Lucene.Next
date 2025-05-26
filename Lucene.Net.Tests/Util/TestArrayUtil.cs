@@ -145,6 +145,7 @@ public class TestArrayUtil : LuceneTestCase
             ArrayUtil.IntroSort(a1, Collections.ReverseOrder());
             DummyArrays.Sort(a2, Collections.ReverseOrder());
             AssertArrayEquals(a2, a1);
+            // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
             ArrayUtil.IntroSort(a1);
             DummyArrays.Sort(a2);
@@ -164,6 +165,7 @@ public class TestArrayUtil : LuceneTestCase
         return a;
     }
 
+    // This is a test for LUCENE-3054 (which fails without the merge sort fall back with stack
     // overflow in most cases)
     public virtual void TestQuickToHeapSortFallback()
     {
@@ -191,6 +193,7 @@ public class TestArrayUtil : LuceneTestCase
             ArrayUtil.TimSort(a1, Collections.ReverseOrder());
             DummyArrays.Sort(a2, Collections.ReverseOrder());
             AssertArrayEquals(a2, a1);
+            // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
             ArrayUtil.TimSort(a1);
             DummyArrays.Sort(a2);
@@ -217,6 +220,9 @@ public class TestArrayUtil : LuceneTestCase
         Item[] items = new Item[100];
         for (int i = 0; i < items.Length; i++)
         {
+            // half of the items have value but same order. The value of this items is sorted,
+            // so they should always be in order after sorting.
+            // The other half has defined order, but no (-1) value (they should appear after
             // all above, when sorted).
             bool equal = rnd.NextBoolean();
             items[i] = new Item(equal ? (i + 1) : -1, equal ? 0 : (rnd.NextInt(1000) + 1));
@@ -249,6 +255,9 @@ public class TestArrayUtil : LuceneTestCase
         Item[] items = new Item[100];
         for (int i = 0; i < items.Length; i++)
         {
+            // half of the items have value but same order. The value of this items is sorted,
+            // so they should always be in order after sorting.
+            // The other half has defined order, but no (-1) value (they should appear after
             // all above, when sorted).
             bool equal = rnd.NextBoolean();
             items[i] = new Item(equal ? (i + 1) : -1, equal ? 0 : (rnd.NextInt(1000) + 1));

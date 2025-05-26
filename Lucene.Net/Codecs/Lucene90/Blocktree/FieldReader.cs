@@ -52,6 +52,9 @@ public sealed class FieldReader : Terms
         this.docCount = docCount;
         this.minTerm = minTerm;
         this.maxTerm = maxTerm;
+        // if (DEBUG) {
+        //   System.out.println("BTTR: seg=" + segment + " field=" + fieldInfo.name + " rootBlockCode="
+        // + rootCode + " divisor=" + indexDivisor);
         // }
         rootBlockFP = ReadVLongOutput(new ByteArrayDataInput(rootCode.bytes, rootCode.offset, rootCode.length)) >>> Lucene90BlockTreeTermsReader.OUTPUT_FLAGS_NUM_BITS;
         // Initialize FST always off-heap.
@@ -195,6 +198,10 @@ public sealed class FieldReader : Terms
 
     public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
+        // if (DEBUG) System.out.println("  FieldReader.intersect startTerm=" +
+        // ToStringUtils.bytesRefToString(startTerm));
+        // System.out.println("intersect: " + compiled.type + " a=" + compiled.automaton);
+        // TODO: we could push "it's a range" or "it's a prefix" down into IntersectTermsEnum?
         // can we optimize knowing that...?
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
         {

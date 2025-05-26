@@ -34,6 +34,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Tests.Analysis;
 public abstract class BaseTokenStreamTestCase : LuceneTestCase
 {
+    // some helpers to test Analyzers and TokenStreams:
     /// <summary>
     /// Attribute that records if it was cleared or not. This is used for testing that
     /// clearAttributes() was called correctly.
@@ -88,6 +89,9 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         }
     }
 
+    // graphOffsetsAreCorrect validates:
+    //   - graph offsets are correct (all tokens leaving from
+    //     pos X have the same startOffset; all tokens
     //     arriving to pos Y have the same endOffset)
     public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, int finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads, int[] flags, float[] boost)
     {
@@ -98,6 +102,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         {
             AssertTrue("has no CharTermAttribute", ts.HasAttribute(typeof(CharTermAttribute)));
             termAtt = ts.GetAttribute(typeof(CharTermAttribute));
+            // every UTF-16 character-based TokenStream MUST provide a TermToBytesRefAttribute,
             // implemented by same instance like the CharTermAttribute:
             AssertTrue("has no TermToBytesRefAttribute", ts.HasAttribute(typeof(TermToBytesRefAttribute)));
             TermToBytesRefAttribute bytesAtt = ts.GetAttribute(typeof(TermToBytesRefAttribute));
@@ -281,6 +286,9 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 lastStartOffset = offsetAtt.StartOffset();
                 if (graphOffsetsAreCorrect && posLengthAtt != null && posIncrAtt != null)
                 {
+                    // Validate offset consistency in the graph, ie
+                    // all tokens leaving from a certain pos have the
+                    // same startOffset, and all tokens arriving to a
                     // certain pos have the same endOffset:
                     int posInc = posIncrAtt.GetPositionIncrement();
                     pos += posInc;
@@ -288,10 +296,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     if (!posToStartOffset.ContainsKey(pos))
                     {
                         // First time we've seen a token leaving from this position:
-                        posToStartOffset.Put(pos, startOffset);
+                        posToStartOffset.Put(pos, startOffset); // System.out.println("  + s " + pos + " -> " + startOffset);
                     }
                     else
                     {
+                        // We've seen a token leaving from this position
+                        // before; verify the startOffset is the same:
                         // System.out.println("  + vs " + pos + " -> " + startOffset);
                         AssertEquals(i + " inconsistent startOffset: pos=" + pos + " posLen=" + posLength + " token=" + termAtt, posToStartOffset[pos].IntValue(), startOffset);
                     }
@@ -300,10 +310,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     if (!posToEndOffset.ContainsKey(endPos))
                     {
                         // First time we've seen a token arriving to this position:
-                        posToEndOffset.Put(endPos, endOffset);
+                        posToEndOffset.Put(endPos, endOffset); // System.out.println("  + e " + endPos + " -> " + endOffset);
                     }
                     else
                     {
+                        // We've seen a token arriving to this position
+                        // before; verify the endOffset is the same:
                         // System.out.println("  + ve " + endPos + " -> " + endOffset);
                         AssertEquals("inconsistent endOffset " + i + " pos=" + pos + " posLen=" + posLength + " token=" + termAtt, posToEndOffset[endPos].IntValue(), endOffset);
                     }
@@ -632,6 +644,8 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         internal readonly bool graphOffsetsAreCorrect;
         internal readonly RandomIndexWriter iw;
         internal readonly CountDownLatch latch;
+        // NOTE: not volatile because we don't want the tests to
+        // add memory barriers (ie alter how threads
         // interact)... so this is just "best effort":
         public bool failed;
         internal AnalysisThread(long seed, CountDownLatch latch, Analyzer a, int iterations, int maxWordLength, bool useCharFilter, bool simple, bool graphOffsetsAreCorrect, RandomIndexWriter iw)
@@ -653,6 +667,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             try
             {
                 latch.Await();
+                // see the part in checkRandomData where it replays the same text again
                 // to verify reproducability/reuse: hopefully this would catch thread hazards.
                 CheckRandomData(new Random(seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
                 success = true;
@@ -692,6 +707,8 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         try
         {
             CheckRandomData(new Random(seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
+            // now test with multiple threads: note we do the EXACT same thing we did before in each
+            // thread,
             // so this should only really fail from another thread if it's an actual thread problem
             int numThreads = TestUtil.NextInt(random, 2, 4);
             CountDownLatch startingGun = new CountDownLatch(1);
@@ -823,6 +840,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             }
             catch (Exception t)
             {
+                // TODO: really we should pass a random seed to
                 // checkAnalysisConsistency then print it here too:
                 System.err.Println("TEST FAIL: useCharFilter=" + useCharFilter + " text='" + Escape(text) + "'");
                 Rethrow.Rethrow(t);
@@ -839,6 +857,8 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             int c = s.CharAt(charUpto);
             if (c == 0xa)
             {
+                // Strangely, you cannot put \ u000A into Java
+                // sources (not in a comment nor a string
                 // constant)...:
                 sb.Append("\\n");
             }
@@ -861,6 +881,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             }
             else
             {
+                // TODO: we can make ascii easier to read if we
                 // don't escape...
                 sb.Append(String.Format(Locale.ROOT, "\\u%04x", c));
             }
@@ -926,6 +947,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         // verify reusing is "reproducable" and also get the normal tokenstream sanity checks
         if (!tokens.IsEmpty())
         {
+            // KWTokenizer (for example) can produce a token
             // even when input is length 0:
             if (text.Length() != 0)
             {
@@ -943,6 +965,14 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     reader = evilReader;
                     try
                     {
+                        // NOTE: some Tokenizers go and read characters
+                        // when you call .setReader(Reader), eg
+                        // PatternTokenizer.  This is a bit
+                        // iffy... (really, they should only
+                        // pull from the Reader when you call
+                        // .incremenToken(), I think?), but we
+                        // currently allow it, so, we must call
+                        // a.tokenStream inside the try since we may
                         // hit the exc on init:
                         ts = a.TokenStream("dummy", useCharFilter ? new MockCharFilter(reader, remainder) : reader);
                         ts.Reset();
@@ -963,6 +993,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     }
                     catch (InvalidOperationException ise)
                     {
+                        // Catch & ignore MockTokenizer's
                         // anger...
                         if (ise.GetMessage().Contains("end() called in wrong state="))
                         {
@@ -998,6 +1029,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     }
                     catch (InvalidOperationException ise)
                     {
+                        // Catch & ignore MockTokenizer's
                         // anger...
                         if (ise.GetMessage().Contains("end() called in wrong state="))
                         {

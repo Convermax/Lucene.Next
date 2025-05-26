@@ -73,6 +73,8 @@ public class TestStopFilter : BaseTokenStreamTestCase
             sb.Append(token).Append(' ');
             if (i == 0 || rand.NextBoolean())
             {
+                // with probability 0.5 will tell if this is a stopword or
+                // no - adding always the first token to make sure that the
                 // list of stopwords is not empty;
                 stopwords.Add(token);
                 stopwordPositions.Add(i);
@@ -118,12 +120,17 @@ public class TestStopFilter : BaseTokenStreamTestCase
         IList<string> stopwords = new List(numberOfTokens);
         IList<int> stopwordPositions = new List();
         GenerateTestSetWithStopwordsAndStopwordPositions(numberOfTokens, sb, stopwords, stopwordPositions);
+        // we want to make sure that concatenating two list of stopwords
+        // produce the same results of using one unique list of stopwords.
+        // So we first generate a list of stopwords:
+        // e.g.: [a, b, c, d, e]
+        // and then we split the list in two disjoint partitions
         // e.g. [a, c, e] [b, d]
         int partition = Random().NextInt(stopwords.Count);
         Collections.Shuffle(stopwords, Random());
         IList<string> stopwordsRandomPartition = stopwords.SubList(0, partition);
         HashSet<string> stopwordsRemaining = new HashSet(stopwords);
-        stopwordsRemaining.RemoveAll(stopwordsRandomPartition);
+        stopwordsRemaining.RemoveAll(stopwordsRandomPartition); // remove the first partition from all the stopwords
         CharArraySet firstStopSet = StopFilter.MakeStopSet(stopwordsRandomPartition);
         LogStopwords("Stopwords-first", stopwordsRandomPartition);
         CharArraySet secondStopSet = StopFilter.MakeStopSet(new List(stopwordsRemaining), false);
@@ -131,9 +138,14 @@ public class TestStopFilter : BaseTokenStreamTestCase
         System.IO.TextReader reader = new System.IO.StringReader(sb.ToString());
         MockTokenizer in1 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         in1.SetReader(reader);
+        // Here we create a stopFilter with the stopwords in the first partition and then we
+        // concatenate it with the stopFilter created with the stopwords in the second partition
         // first part of the set
         StopFilter stopFilter = new StopFilter(in1, firstStopSet);
-        StopFilter concatenatedStopFilter = new StopFilter(stopFilter, secondStopSet);
+        StopFilter concatenatedStopFilter = new StopFilter(stopFilter, secondStopSet); // two stop filters concatenated!
+        // ... and finally we check that the positions of the filtered tokens matched using the
+        // concatenated
+        // stopFilters match the positions of the filtered tokens using the unique original list of
         // stopwords
         DoTestStopwordsPositions(concatenatedStopFilter, stopwordPositions, numberOfTokens);
     }

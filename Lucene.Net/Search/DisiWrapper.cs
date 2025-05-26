@@ -31,8 +31,10 @@ public class DisiWrapper
     public int doc;
     // reference to a next element, see #topList
     public DisiWrapper next;
+    // An approximation of the iterator, or the iterator itself if it does not
     // support two-phase iteration
     public readonly DocIdSetIterator approximation;
+    // A two-phase view of the iterator, or null if the iterator does not support
     // two-phase iteration
     public readonly TwoPhaseIterator twoPhaseView;
     // For WANDScorer

@@ -29,6 +29,7 @@ public sealed class UnicodeUtil
     /// <p>WARNING: This is not a valid UTF8 Term
     /// </summary>
     public static readonly BytesRef BIG_TERM = new BytesRef(new byte[] { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 });
+    // TODO this is unrelated here find a better place for it
     // no instance
     private UnicodeUtil()
     {
@@ -74,6 +75,7 @@ public sealed class UnicodeUtil
             }
             else
             {
+                // surrogate pair
                 // confirm valid high surrogate
                 if (code < 0xDC00 && i < end)
                 {
@@ -91,6 +93,7 @@ public sealed class UnicodeUtil
                     }
                 }
 
+                // replace unpaired surrogate or out-of-order low surrogate
                 // with substitution character
                 @out[upto++] = (byte)(0xEF);
                 @out[upto++] = (byte)(0xBF);
@@ -140,6 +143,7 @@ public sealed class UnicodeUtil
             }
             else
             {
+                // surrogate pair
                 // confirm valid high surrogate
                 if (code < 0xDC00 && (i < end - 1))
                 {
@@ -157,6 +161,7 @@ public sealed class UnicodeUtil
                     }
                 }
 
+                // replace unpaired surrogate or out-of-order low surrogate
                 // with substitution character
                 @out[upto++] = (byte)(0xEF);
                 @out[upto++] = (byte)(0xBF);
@@ -191,6 +196,7 @@ public sealed class UnicodeUtil
             }
             else
             {
+                // surrogate pair
                 // confirm valid high surrogate
                 if (code < 0xDC00 && (i < end - 1))
                 {
@@ -211,6 +217,7 @@ public sealed class UnicodeUtil
         return res;
     }
 
+    // Only called from assert
     /*
      private static boolean matches(char[] source, int offset, int length, byte[] result, int upto) {
      try {
@@ -328,6 +335,11 @@ public sealed class UnicodeUtil
         return true;
     }
 
+    // Borrowed from Python's 3.1.2 sources,
+    // Objects/unicodeobject.c, and modified (see commented
+    // out section, and the -1s) to disallow the reserved for
+    // future (RFC 3629) 5/6 byte sequence characters, and
+    // invalid 0xFE and 0xFF bytes.
     /// <summary>
     /// Map UTF-8 encoded prefix byte to sequence length. -1 (0xFF) means illegal prefix. see RFC 2279
     /// for details
@@ -336,6 +348,7 @@ public sealed class UnicodeUtil
     static UnicodeUtil()
     {
         int v = int.MinValue;
+        // Build the codes from a rectangular array, otherwise the formatter
         // puts each value on a single line. Hard to fix in any other way.
         utf8CodeLength = DummyArrays.Stream(new int[][] { new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }, new[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }, new[] { 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 }, new[] { 4, 4, 4, 4, 4, 4, 4, 4 } }).FlatMapToInt(Arrays.Stream()).ToArray();
     }
@@ -382,7 +395,7 @@ public sealed class UnicodeUtil
                 {
                     pos += 4;
                     continue;
-                }
+                } // fallthrough, consider 5 and 6 byte sequences invalid.
             }
 
             // Anything not covered above is invalid UTF8.
@@ -605,7 +618,15 @@ public sealed class UnicodeUtil
         return sb.ToString();
     }
 
-    // TODO: broken if chars.offset != 0
+    /// <summary>
+    /// Interprets the given byte array as UTF-8 and converts to UTF-16. It is the responsibility of
+    /// the caller to make sure that the destination array is large enough.
+    /// 
+    /// <p>NOTE: Full characters are read, even if this reads past the length passed (and can result in
+    /// an ArrayOutOfBoundsException if invalid UTF-8 is passed). Explicit checks for valid UTF-8 are
+    /// not performed.
+    /// </summary>
+     // TODO: broken if chars.offset != 0
     public static int UTF8toUTF16(byte[] utf8, int offset, int length, char[] @out)
     {
         int out_offset = 0;

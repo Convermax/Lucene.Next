@@ -120,6 +120,7 @@ public abstract class MultiLevelSkipListWriter
         if (!(df % skipInterval == 0))
             Debug.Fail("df%skipInterval==0");
         int numLevels = 1;
+        // This optimizes the most common case i.e. numLevels = 1, it does a single modulo check to
         // catch that case
         if (df % windowLength == 0)
         {

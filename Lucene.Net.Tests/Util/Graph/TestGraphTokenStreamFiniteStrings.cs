@@ -427,6 +427,7 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 
     public virtual void TestMultipleSidePaths()
     {
+        // 0   1        2    3         4    5  6         7  8
         // the ny:4/new york wifi:5/wi fi:4 [] wifi:2/wi fi network
         TokenStream ts = new CannedTokenStream(Token("the", 1, 1), Token("ny", 1, 4), Token("new", 0, 1), Token("york", 1, 1), Token("wifi", 1, 5), Token("wi", 0, 1), Token("fi", 1, 4), Token("wifi", 2, 2), Token("wi", 0, 1), Token("fi", 1, 1), Token("network", 1, 1));
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(ts);
@@ -471,6 +472,7 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 
     public virtual void TestSidePathWithGap()
     {
+        // 0    1               2  3  4             5
         // king alfred:3/alfred [] [] great/awesome ruled
         CannedTokenStream cts = new CannedTokenStream(Token("king", 1, 1), Token("alfred", 1, 4), Token("alfred", 0, 1), Token("great", 3, 1), Token("awesome", 0, 1), Token("ruled", 1, 1));
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(cts);

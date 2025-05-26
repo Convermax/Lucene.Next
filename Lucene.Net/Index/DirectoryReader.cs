@@ -251,6 +251,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
                 SegmentInfos sis = null;
                 try
                 {
+                    // IOException allowed to throw there, in case
                     // segments_N is corrupt
                     sis = SegmentInfos.ReadCommit(dir, fileName, 0);
                 }
@@ -281,6 +282,18 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <returns><code>true</code> if an index exists; <code>false</code> otherwise</returns>
     public static bool IndexExists(Org.Apache.Lucene.Store.Directory directory)
     {
+        // LUCENE-2812, LUCENE-2727, LUCENE-4738: this logic will
+        // return true in cases that should arguably be false,
+        // such as only IW.prepareCommit has been called, or a
+        // corrupt first commit, but it's too deadly to make
+        // this logic "smarter" and risk accidentally returning
+        // false due to various cases like file description
+        // exhaustion, access denied, etc., because in that
+        // case IndexWriter may delete the entire index.  It's
+        // safer to err towards "index exists" than try to be
+        // smart about detecting not-yet-fully-committed or
+        // corrupt indices.  This means that IndexWriter will
+        // throw an exception on such indices and the app must
         // resolve the situation manually:
         string[] files = directory.ListAll();
         string prefix = IndexFileNames.SEGMENTS + "_";
@@ -315,6 +328,8 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     public Org.Apache.Lucene.Store.Directory Directory()
     {
+        // Don't ensureOpen here -- in certain cases, when a
+        // cloned/reopened reader needs to commit, it may call
         // this method on the closed original reader
         return directory;
     }

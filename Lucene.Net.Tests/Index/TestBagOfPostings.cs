@@ -95,7 +95,9 @@ public class TestBagOfPostings : LuceneTestCase
         while ((term = termsEnum.Next()) != null)
         {
             int value = int.Parse(term.Utf8ToString());
-            AssertEquals(value, termsEnum.DocFreq());
+            AssertEquals(value, termsEnum.DocFreq()); // don't really need to check more than this, as CheckIndex
+        // will verify that docFreq == actual number of documents seen
+        // from a postingsEnum.
         }
 
         ir.Dispose();

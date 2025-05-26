@@ -160,6 +160,8 @@ public class BlockReader : BaseTermsEnum, Accountable
 
     protected virtual bool IsCurrentTerm(BytesRef searchedTerm)
     {
+        // Optimization and also required to not search with the same BytesRef
+        // instance as the BytesRef used to read the block line (BlockLine.Serializer).
         // Indeed getCurrentTerm() is allowed to return the same BytesRef instance.
         return searchedTerm.Equals(Term());
     }
@@ -219,6 +221,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             BytesRef lineTerm = lineTermBytes.GetTerm();
             if (!(lineTerm.offset == 0))
                 Debug.Fail("lineTerm.offset==0");
+            // Equivalent to comparing with BytesRef.compareTo(),
             // but faster since we start comparing from min(comparisonOffset, suffixOffset).
             int suffixOffset = lineTermBytes.GetSuffixOffset();
             int start = Math.Min(comparisonOffset, suffixOffset);
@@ -258,6 +261,8 @@ public class BlockReader : BaseTermsEnum, Accountable
     {
         if (lineIndexInBlock != 0)
         {
+            // Don't try to compare and jump if we are not positioned at the first line.
+            // This can happen if we seek in the same current block and we continue
             // scanning from the current line (see initializeHeader()).
             return -1;
         }
@@ -366,6 +371,7 @@ public class BlockReader : BaseTermsEnum, Accountable
 
         if (ReadLineInBlock() == null)
         {
+            // No more line in the current block.
             // Read the next block starting at the current file pointer in the block file.
             InitializeHeader(null, blockInput.GetFilePointer());
             if (blockHeader == null)
@@ -390,6 +396,7 @@ public class BlockReader : BaseTermsEnum, Accountable
         InitializeBlockReadLazily();
         if (blockStartFP == targetBlockStartFP)
         {
+            // Optimization: If the block to read is already the current block, then
             // reuse it directly without reading nor decoding the block bytes.
             if (blockHeader == null)
             {
@@ -398,6 +405,9 @@ public class BlockReader : BaseTermsEnum, Accountable
 
             if (searchedTerm == null || blockLine == null || searchedTerm.CompareTo(blockLine.GetTermBytes().GetTerm()) <= 0)
             {
+                // If the searched term precedes lexicographically the current term,
+                // then reset the position to the first term line of the block.
+                // If the searched term equals the current term, we also need to reset
                 // to scan again the current line.
                 blockReadBuffer.SetPosition(blockFirstLineStart);
                 lineIndexInBlock = 0;

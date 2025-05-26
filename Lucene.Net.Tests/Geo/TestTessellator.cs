@@ -31,6 +31,7 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestLinesIntersect()
     {
         Rectangle rect = NextBoxNotCrossingDateline();
+        // simple case; test intersecting diagonals
         // note: we don't quantize because the tessellator operates on non quantized vertices
         AssertTrue(Tessellator.LinesIntersect(rect.minLon, rect.minLat, rect.maxLon, rect.maxLat, rect.maxLon, rect.minLat, rect.minLon, rect.maxLat));
         // test closest encoded value
@@ -598,7 +599,7 @@ public class TestTessellator : LuceneTestCase
         foreach (Polygon polygon in polygons)
         {
             IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            AssertEquals(Area(polygon), Area(tessellation), 0);
+            AssertEquals(Area(polygon), Area(tessellation), 0); // don't check edges as it takes several minutes
         }
     }
 
@@ -609,7 +610,7 @@ public class TestTessellator : LuceneTestCase
         foreach (Polygon polygon in polygons)
         {
             IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            AssertEquals(Area(polygon), Area(tessellation), 0);
+            AssertEquals(Area(polygon), Area(tessellation), 0); // don't check edges as it takes several minutes
         }
     }
 

@@ -105,10 +105,13 @@ public class TestTopDocsMerge : LuceneTestCase
             shardResultMapping.Put(i, topDocs[i]);
         }
 
+        // shuffle the entire thing such that we don't get 1 to 1 mapping of shard index to index in the
+        // array
         // -- well likely ;)
         Collections.Shuffle(topDocs, Random());
         int from = Random().NextInt(numHitsTotal - 1);
         int size = 1 + Random().NextInt(numHitsTotal - from);
+        // passing false here means TopDocs.merge uses the incoming ScoreDoc.shardIndex
         // that we already set, instead of the position of that TopDocs in the array:
         TopDocs merge = TopDocs.Merge(from, size, topDocs.ToArray(new TopDocs[0]));
         AssertTrue(merge.scoreDocs.Length > 0);
@@ -203,6 +206,7 @@ public class TestTopDocsMerge : LuceneTestCase
             w.Dispose();
         }
 
+        // NOTE: sometimes reader has just one segment, which is
         // important to test
         IndexSearcher searcher = NewSearcher(reader);
         IndexReaderContext ctx = searcher.GetTopReaderContext();
@@ -283,6 +287,8 @@ public class TestTopDocsMerge : LuceneTestCase
                     TopDocs tempTopHits = searcher.Search(query, new TopScoreDocCollectorManager(numHits, int.MaxValue));
                     if (from < tempTopHits.scoreDocs.Length)
                     {
+                        // Can't use TopDocs#topDocs(start, howMany), since it has different behaviour when
+                        // start >= hitCount
                         // than TopDocs#merge currently has
                         ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, tempTopHits.scoreDocs.Length - from)];
                         Array.Copy(tempTopHits.scoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
@@ -308,6 +314,8 @@ public class TestTopDocsMerge : LuceneTestCase
                     size = numHits - from;
                     if (from < topFieldDocs.scoreDocs.Length)
                     {
+                        // Can't use TopDocs#topDocs(start, howMany), since it has different behaviour when
+                        // start >= hitCount
                         // than TopDocs#merge currently has
                         ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, topFieldDocs.scoreDocs.Length - from)];
                         Array.Copy(topFieldDocs.scoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);

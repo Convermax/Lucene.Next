@@ -161,6 +161,7 @@ public class TestMSBRadixSorter : LuceneTestCase
         HashSet<BytesRef> substringsSet = new HashSet();
         // how many strings to make
         int stringCount = AtLeast(10000);
+        // System.out.println("letterCount=" + letterCount + " substringCount=" + substringCount + "
         // stringCount=" + stringCount);
         while (substringsSet.Count < substringCount)
         {
@@ -172,7 +173,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             }
 
             BytesRef br = new BytesRef(bytes);
-            substringsSet.Add(br);
+            substringsSet.Add(br); // System.out.println("add substring count=" + substringsSet.size() + ": " + br);
         }
 
         BytesRef[] substrings = substringsSet.ToArray(new BytesRef[substringsSet.Count]);

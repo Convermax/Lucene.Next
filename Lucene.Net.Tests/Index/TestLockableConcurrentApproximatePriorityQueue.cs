@@ -58,12 +58,12 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public override void EnsureValid()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void EnsureValid()
         {
             throw new NotImplementedException();
         }

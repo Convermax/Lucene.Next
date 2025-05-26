@@ -141,6 +141,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         }
     }
 
+    // TODO: This is pretty heavy-weight. If we have TermInSetQuery directly extend AutomatonQuery
     // we won't have to do this (see GH#12176).
     private ByteRunAutomaton AsByteRunAutomaton()
     {
@@ -151,6 +152,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         }
         catch (System.IO.IOException e)
         {
+            // Shouldn't happen since termData.iterator() provides an interator implementation that
             // never throws:
             throw new System.IO.IOException(e);
         }
@@ -163,6 +165,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     private bool EqualsTo(TermInSetQuery other)
     {
+        // no need to check 'field' explicitly since it is encoded in 'termData'
         // termData might be heavy to compare so check the hash code first
         return termDataHashCode == other.termDataHashCode && termData.Equals(other.termData);
     }
@@ -225,6 +228,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
         protected override AcceptStatus Accept(BytesRef term)
         {
+            // next() our iterator until it is >= the incoming term
             // if it matches exactly, it's a hit, otherwise it's a miss
             int cmp = 0;
             while (seekTerm != null && (cmp = seekTerm.CompareTo(term)) < 0)

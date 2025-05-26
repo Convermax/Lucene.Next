@@ -46,6 +46,7 @@ public class SimpleTextNormsFormat : NormsFormat
         private readonly SimpleTextDocValuesReader impl;
         public SimpleTextNormsProducer(SegmentReadState state)
         {
+            // All we do is change the extension from .dat -> .len;
             // otherwise this is a normal simple doc values file:
             impl = new SimpleTextDocValuesReader(state, NORMS_SEG_EXTENSION);
         }
@@ -82,6 +83,7 @@ public class SimpleTextNormsFormat : NormsFormat
         private readonly SimpleTextDocValuesWriter impl;
         public SimpleTextNormsConsumer(SegmentWriteState state)
         {
+            // All we do is change the extension from .dat -> .len;
             // otherwise this is a normal simple doc values file:
             impl = new SimpleTextDocValuesWriter(state, NORMS_SEG_EXTENSION);
         }

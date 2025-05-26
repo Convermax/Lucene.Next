@@ -68,6 +68,7 @@ public class TestDeterminism : LuceneTestCase
         // a minus a = empty
         Org.Apache.Lucene.Util.Automaton.Automaton empty = Operations.Minus(a, a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(Operations.IsEmpty(empty));
+        // as long as don't accept the empty string
         // then optional(a) - empty = a
         if (!Operations.Run(a, ""))
         {

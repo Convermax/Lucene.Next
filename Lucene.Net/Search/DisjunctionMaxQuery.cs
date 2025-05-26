@@ -82,7 +82,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         /// <summary>
         /// The Weights for our subqueries, in 1-1 correspondence with disjuncts
         /// </summary>
-        protected readonly List<Weight> weights = new List();
+        protected readonly List<Weight> weights = new List(); // The Weight's for our subqueries, in 1-1 correspondence with disjuncts
         private readonly ScoreMode scoreMode;
         /// <summary>
         /// Construct the Weight for this Query searched by searcher. Recursively construct subquery
@@ -175,6 +175,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
                 {
                     foreach (ScorerSupplier ss in scorerSuppliers)
                     {
+                        // sub scorers need to be able to skip too as calls to setMinCompetitiveScore get
                         // propagated
                         ss.SetTopLevelScoringClause();
                     }
@@ -194,6 +195,8 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         {
             if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
             {
+                // Disallow caching large dismax queries to not encourage users
+                // to build large dismax queries as a workaround to the fact that
                 // we disallow caching large TermInSetQueries.
                 return false;
             }
@@ -257,6 +260,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         private readonly DisjunctionMaxQuery pclass;
     }
 
+    // end of DisjunctionMaxWeight inner class
     /// <summary>
     /// Create the Weight used to score us
     /// </summary>

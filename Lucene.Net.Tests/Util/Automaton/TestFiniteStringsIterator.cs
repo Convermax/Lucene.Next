@@ -52,6 +52,8 @@ public class TestFiniteStringsIterator : LuceneTestCase
             }
         }
 
+        // TODO: we could sometimes use
+        // DaciukMihovAutomatonBuilder here
         // TODO: what other random things can we do here...
         Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(automata);
         if (Random().NextBoolean())

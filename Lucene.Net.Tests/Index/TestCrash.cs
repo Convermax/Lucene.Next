@@ -62,15 +62,20 @@ public class TestCrash : LuceneTestCase
 
     public virtual void TestCrashWhileIndexing()
     {
+        // This test relies on being able to open a reader before any commit
+        // happened, so we must create an initial commit just to allow that, but
         // before any documents were added.
         Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
+        // We create leftover files because merging could be
         // running when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         Crash(writer);
         IndexReader reader = DirectoryReader.Open(dir);
         AssertTrue(reader.NumDocs() < 157);
         reader.Dispose();
+        // Make a new dir, copying from the crashed dir, and
+        // open IW on it, to confirm IW "recovers" after a
         // crash:
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory(dir);
         dir.Dispose();
@@ -80,6 +85,8 @@ public class TestCrash : LuceneTestCase
 
     public virtual void TestWriterAfterCrash()
     {
+        // This test relies on being able to open a reader before any commit
+        // happened, so we must create an initial commit just to allow that, but
         // before any documents were added.
         if (VERBOSE)
         {
@@ -93,6 +100,7 @@ public class TestCrash : LuceneTestCase
         }
 
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
+        // We create leftover files because merging could be
         // running / store files could be open when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         if (VERBOSE)
@@ -106,6 +114,8 @@ public class TestCrash : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         AssertTrue(reader.NumDocs() < 314);
         reader.Dispose();
+        // Make a new dir, copying from the crashed dir, and
+        // open IW on it, to confirm IW "recovers" after a
         // crash:
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory(dir);
         dir.Dispose();
@@ -117,6 +127,7 @@ public class TestCrash : LuceneTestCase
     {
         Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), false);
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
+        // We create leftover files because merging could be
         // running when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         writer.Dispose();
@@ -126,6 +137,8 @@ public class TestCrash : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         AssertTrue(reader.NumDocs() >= 157);
         reader.Dispose();
+        // Make a new dir, copying from the crashed dir, and
+        // open IW on it, to confirm IW "recovers" after a
         // crash:
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory(dir);
         dir.Dispose();

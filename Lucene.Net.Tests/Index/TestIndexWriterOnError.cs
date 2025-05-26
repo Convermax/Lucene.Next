@@ -261,6 +261,8 @@ public class TestIndexWriterOnError : LuceneTestCase
         {
             log.Println("\nTEST: got expected fake exc:" + e.GetMessage());
             e.PrintStackTrace(log);
+            // TODO: remove rollback here, and add this assert to ensure "full OOM protection" anywhere IW
+            // does writes
             // assertTrue("hit OOM but writer is still open, WTF: ", writer.isClosed());
             try
             {

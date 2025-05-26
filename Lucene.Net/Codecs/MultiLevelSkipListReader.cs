@@ -112,6 +112,7 @@ public abstract class MultiLevelSkipListReader : IDisposable
     /// </summary>
     public virtual int SkipTo(int target)
     {
+        // walk up the levels until highest level is found that has a skip
         // for this target
         int level = 0;
         while (level < numberOfSkipLevels - 1 && target > skipDoc[level + 1])
@@ -145,6 +146,7 @@ public abstract class MultiLevelSkipListReader : IDisposable
 
     private bool LoadNextSkip(int level)
     {
+        // we have to skip, the target document is greater than the current
         // skip list entry
         SetLastSkipData(level);
         numSkipped[level] += skipInterval[level];

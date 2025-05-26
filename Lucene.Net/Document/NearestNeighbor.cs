@@ -134,6 +134,7 @@ internal class NearestNeighbor
                 return;
             }
 
+            // Use the haversin sort key when comparing hits, as it is faster to compute than the true
             // distance.
             double distanceSortKey = SloppyMath.HaversinSortKey(pointLat, pointLon, docLatitude, docLongitude);
             int fullDocID = curDocBase + docID;
@@ -141,6 +142,7 @@ internal class NearestNeighbor
             {
                 // queue already full
                 NearestHit hit = hitQueue.Peek();
+                // System.out.println("      bottom distanceSortKey=" + hit.distanceSortKey);
                 // we don't collect docs in order here, so we must also test the tie-break case ourselves:
                 if (distanceSortKey < hit.distanceSortKey || (distanceSortKey == hit.distanceSortKey && fullDocID < hit.docID))
                 {
@@ -157,7 +159,7 @@ internal class NearestNeighbor
                 NearestHit hit = new NearestHit();
                 hit.docID = fullDocID;
                 hit.distanceSortKey = distanceSortKey;
-                hitQueue.Offer(hit);
+                hitQueue.Offer(hit); // System.out.println("      ** keep1, now bottom=" + hit);
             }
         }
 
@@ -196,6 +198,9 @@ internal class NearestNeighbor
 
     public static NearestHit[] Nearest(double pointLat, double pointLon, IList<PointValues> readers, IList<Bits> liveDocs, IntArrayList docBases, int n)
     {
+        // System.out.println("NEAREST: readers=" + readers + " liveDocs=" + liveDocs + " pointLat=" +
+        // pointLat + " pointLon=" + pointLon);
+        // Holds closest collected points seen so far:
         // TODO: if we used lucene's PQ we could just updateTop instead of poll/offer:
         PriorityQueue<NearestHit> hitQueue = new PriorityQueue(n, ((a, b) =>
         {
@@ -233,13 +238,16 @@ internal class NearestNeighbor
 
             if (cell.index.MoveToChild() == false)
             {
+                // System.out.println("    leaf");
                 // Leaf block: visit all points and possibly collect them:
                 visitor.curDocBase = docBases[cell.readerIndex];
                 visitor.curLiveDocs = liveDocs[cell.readerIndex];
-                cell.index.VisitDocValues(visitor);
+                cell.index.VisitDocValues(visitor); // System.out.println("    now " + hitQueue.size() + " hits");
             }
             else
             {
+                // System.out.println("    non-leaf");
+                // Non-leaf block: split into two cells and put them back into the queue:
                 // we must clone the index so that we can recurse left and right "concurrently":
                 Org.Apache.Lucene.Index.PointValues.PointTree newIndex = cell.index.Clone();
                 cellQueue.Offer(new Cell(newIndex, cell.readerIndex, newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), ApproxBestDistance(newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), pointLat, pointLon)));

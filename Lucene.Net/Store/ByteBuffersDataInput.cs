@@ -74,6 +74,7 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
 
     public long RamBytesUsed()
     {
+        // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for what the type of buffer is (direct vs. heap-based).
         return (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) * blocks.Length + DummyArrays.Stream(blocks).MapToLong(((buf) => buf.Capacity())).Sum();
     }
@@ -251,6 +252,9 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
     {
         ByteBuffer block = blocks[BlockIndex(pos)];
         int blockOffset = BlockOffset(pos);
+        // We MUST save the return value to local variable, could not use pos += readGroupVInt(...).
+        // because `pos +=` in java will move current value(not address) of pos to register first,
+        // then call the function, but we will update pos value in function via readByte(), then
         // `pos +=` will use an old pos value plus return value, thereby missing 1 byte.
         int len = GroupVIntUtil.ReadGroupVInt(this, block.Limit() - blockOffset, ((p) => block.GetInt((int)(p))), blockOffset, dst, offset);
         pos += len;

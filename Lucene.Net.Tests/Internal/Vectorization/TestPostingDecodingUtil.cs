@@ -65,6 +65,8 @@ public class TestPostingDecodingUtil : LuceneTestCase
                     int cIndex = Random().NextInt(64);
                     long cMask = Random().NextLong();
                     long startFP = Random().NextInt(4);
+                    // Work on a slice that has just the right number of bytes to make the test fail with an
+                    // index-out-of-bounds in case the implementation reads more than the allowed number of
                     // padding bytes.
                     IndexInput slice = @in.Slice("test", 0, startFP + count * sizeof(long) );
                     PostingDecodingUtil defaultUtil = new PostingDecodingUtil(slice);

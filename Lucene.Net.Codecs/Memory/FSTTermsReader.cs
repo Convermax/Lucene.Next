@@ -230,7 +230,7 @@ public class FSTTermsReader : FieldsProducer
             internal BaseTermsEnum()
             {
                 this.state = this.pclass.pclass.postingsReader.NewTermState();
-                this.bytesReader = new ByteArrayDataInput();
+                this.bytesReader = new ByteArrayDataInput(); // NOTE: metadata will only be initialized in child class
             }
 
             public override TermState TermState()
@@ -751,7 +751,7 @@ public class FSTTermsReader : FieldsProducer
             internal void PushFrame(Frame frame)
             {
                 term = Grow(frame.fstArc.Label());
-                level++;
+                level++; // if (TEST) System.out.println("  term=" + term + " level=" + level);
             }
 
             internal Frame PopFrame()

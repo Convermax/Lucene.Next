@@ -26,6 +26,7 @@ namespace Org.Apache.Lucene.Codecs;
 public class TestCodecLoadingDeadlock : DummyAssert
 {
     private static readonly int MAX_TIME_SECONDS = 30;
+    [SuppressForbidden(reason: "Uses Path.toFile because ProcessBuilder requires it.")]
     public virtual void TestDeadlock()
     {
         // pick random codec names for stress test in separate process:
@@ -81,6 +82,7 @@ public class TestCodecLoadingDeadlock : DummyAssert
         {
             try
             {
+                // Await a common barrier point for all threads and then
                 // run racy code. This is intentional.
                 barrier.Await();
                 switch (taskNo % 7)

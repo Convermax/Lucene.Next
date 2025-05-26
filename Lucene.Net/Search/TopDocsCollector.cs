@@ -84,6 +84,8 @@ public abstract class TopDocsCollector<T> : Collector
     /// </summary>
     protected virtual int TopDocsSize()
     {
+        // In case pq was populated with sentinel values, there might be less
+        // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
         return totalHits < pq.Count() ? totalHits : pq.Count();
     }
@@ -93,6 +95,8 @@ public abstract class TopDocsCollector<T> : Collector
     /// </summary>
     public virtual TopDocs TopDocs()
     {
+        // In case pq was populated with sentinel values, there might be less
+        // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
         return TopDocs(0, TopDocsSize());
     }
@@ -109,6 +113,8 @@ public abstract class TopDocsCollector<T> : Collector
     /// </summary>
     public virtual TopDocs TopDocs(int start)
     {
+        // In case pq was populated with sentinel values, there might be less
+        // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
         return TopDocs(start, TopDocsSize());
     }
@@ -128,6 +134,8 @@ public abstract class TopDocsCollector<T> : Collector
     /// </summary>
     public virtual TopDocs TopDocs(int start, int howMany)
     {
+        // In case pq was populated with sentinel values, there might be less
+        // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
         int size = TopDocsSize();
         if (howMany < 0)
@@ -148,6 +156,10 @@ public abstract class TopDocsCollector<T> : Collector
         // We know that start < pqsize, so just fix howMany.
         howMany = Math.Min(size - start, howMany);
         ScoreDoc[] results = new ScoreDoc[howMany];
+        // pq's pop() returns the 'least' element in the queue, therefore need
+        // to discard the first ones, until we reach the requested range.
+        // Note that this loop will usually not be executed, since the common usage
+        // should be that the caller asks for the last howMany results. However it's
         // needed here for completeness.
         for (int i = pq.Count() - start - howMany; i > 0; i--)
         {

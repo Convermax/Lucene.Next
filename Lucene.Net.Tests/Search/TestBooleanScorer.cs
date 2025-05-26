@@ -175,6 +175,7 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestOptimizeTopLevelClauseOrNull()
     {
+        // When there is a single non-null scorer, this scorer should be used
         // directly
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
@@ -249,6 +250,7 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestSparseClauseOptimization()
     {
+        // When some windows have only one scorer that can match, the scorer will
         // directly call the collector in this window
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);

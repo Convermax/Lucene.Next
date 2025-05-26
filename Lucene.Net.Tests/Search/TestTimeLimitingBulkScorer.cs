@@ -78,10 +78,12 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
             AssertTrue("Rate should only go up", difference >= lastInterval);
             // make sure no documents end up being skipped
             AssertTrue("Documents skipped", lastMax == min);
+            // the difference should be exactly the step except the last run where the difference is
             // smaller since there are not enough docs
             AssertTrue("Incorrect rate encountered", max == MAX_DOCS ? expectedInterval >= difference : expectedInterval == difference);
             lastMax = max;
             lastInterval = difference;
+            // use integer sum since the exponential growth formula yields different result due to
             // rounding
             expectedInterval = expectedInterval + expectedInterval / 2;
             // overflow - stop at the previous one

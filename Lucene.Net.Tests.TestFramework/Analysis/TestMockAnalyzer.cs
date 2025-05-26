@@ -62,10 +62,12 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         AssertAnalyzesTo(a, "a-bc123 defg+hijklmn567opqrstuv78wxy_z ", new string[] { "a-bc123 defg+hijklmn567opqrstuv78wxy_z " });
         AssertAnalyzesTo(a, "aba4cadaba-Shazam", new string[] { "aba4cadaba-Shazam" });
         AssertAnalyzesTo(a, "break+on/Nothing", new string[] { "break+on/Nothing" });
+        // currently though emits no tokens for empty string: maybe we can do it,
         // but we don't want to emit tokens infinitely...
         AssertAnalyzesTo(a, "", new string[0]);
     }
 
+    // Test some regular expressions as tokenization patterns
     /// <summary>
     /// Test a configuration where each character is a term
     /// </summary>

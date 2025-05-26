@@ -163,7 +163,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             {
                 if (scorer is Scorer)
                 {
-                    leadCost = ((Scorer)(scorer)).GetEnumerator().Cost();
+                    leadCost = ((Scorer)(scorer)).GetEnumerator().Cost(); // starting iterator cost is the scorer's cost
                 }
                 else
                 {
@@ -181,6 +181,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             UpdateCompetitiveIterator();
         }
 
+        // update its iterator to include possibly only docs that are "stronger" than the current bottom
         // entry
         private void UpdateCompetitiveIterator()
         {
@@ -362,10 +363,12 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
         private bool IsMissingValueCompetitive()
         {
+            // if queue is full, compare with bottom first,
             // if competitive, then check if we can compare with topValue
             if (this.pclass.queueFull)
             {
                 int result = Long.Compare(this.pclass.missingValueAsLong, BottomAsComparableLong());
+                // in reverse (desc) sort missingValue is competitive when it's greater or equal to bottom,
                 // in asc sort missingValue is competitive when it's smaller or equal to bottom
                 bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result < 0 : result <= 0);
                 if (competitive == false)
@@ -377,6 +380,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             if (leafTopSet)
             {
                 int result = Long.Compare(this.pclass.missingValueAsLong, TopAsComparableLong());
+                // in reverse (desc) sort missingValue is competitive when it's smaller or equal to
+                // topValue,
                 // in asc sort missingValue is competitive when it's greater or equal to topValue
                 return this.pclass.reverse ? (result <= 0) : (result >= 0);
             }
@@ -670,6 +675,9 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             long max = this.pclass.SortableBytesToLong(maxPackedValue);
             if (min > maxInclusive || max < minInclusive)
             {
+                // 1. cmp ==0 and pruning==Pruning.GREATER_THAN_OR_EQUAL_TO : if the sort is
+                // ascending then maxValueAsLong is bottom's next less value, so it is competitive
+                // 2. cmp ==0 and pruning==Pruning.GREATER_THAN: maxValueAsLong equals to
                 // bottom, but there are multiple comparators, so it could be competitive
                 return PointValues.Relation.CELL_OUTSIDE_QUERY;
             }

@@ -50,6 +50,7 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
         {
             int posInc = posIncAtt.GetPositionIncrement();
             int nextPos = pos + posInc;
+            // Carefully inject a hole only where it won't mess up
             // the graph:
             if (posInc > 0 && maxPos <= nextPos && random.NextInt(5) == 3)
             {
@@ -66,5 +67,5 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
         {
             return false;
         }
-    }
+    } // TODO: end?
 }

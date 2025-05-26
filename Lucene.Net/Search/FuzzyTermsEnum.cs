@@ -28,8 +28,13 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     // NOTE: we can't subclass FilteredTermsEnum here because we need to sometimes change actualEnum:
     private Org.Apache.Lucene.Index.TermsEnum actualEnum;
     private readonly AttributeSource atts;
+    // We use this to communicate the score (boost) of the current matched term we are on back to
+    // MultiTermQuery.TopTermsBlendedFreqScoringRewrite that is collecting the best (default 50)
     // matched terms:
     private readonly BoostAttribute boostAtt;
+    // MultiTermQuery.TopTermsBlendedFreqScoringRewrite tells us the worst boost still in its queue
+    // using this att,
+    // which we use to know when we can reduce the automaton from ed=2 to ed=1, or ed=0 if only single
     // top term is collected:
     private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt;
     private readonly CompiledAutomaton[] automata;
@@ -39,6 +44,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     private float bottom;
     private BytesRef bottomTerm;
     private BytesRef queuedBottom;
+    // Maximum number of edits we will accept.  This is either 2 or 1 (or, degenerately, 0) passed by
+    // the user originally,
+    // but as we collect terms, we can lower this (e.g. from 2 to 1) if we detect that the term queue
+    // is full, and all
     // collected terms are ed=1:
     private int maxEdits;
     /// <summary>
@@ -143,8 +152,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     private void BottomChanged(BytesRef lastTerm)
     {
         int oldMaxEdits = maxEdits;
+        // true if the last term encountered is lexicographically equal or after the bottom term in the
         // PQ
         bool termAfter = bottomTerm == null || (lastTerm != null && lastTerm.CompareTo(bottomTerm) >= 0);
+        // as long as the max non-competitive boost is >= the max boost
         // for some edit distance, keep dropping the max edit distance.
         while (maxEdits > 0)
         {
@@ -159,6 +170,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
 
         if (oldMaxEdits != maxEdits || lastTerm == null)
         {
+            // This is a very powerful optimization: the maximum edit distance has changed.  This happens
+            // because we collect only the top scoring
+            // N (= 50, by default) terms, and if e.g. maxEdits=2, and the queue is now full of matching
+            // terms, and we notice that the worst entry
             // in that queue is ed=1, then we can switch the automata here to ed=1 which is a big speedup.
             actualEnum = GetAutomatonEnum(maxEdits, lastTerm);
         }
@@ -181,6 +196,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         }
 
         int ed = maxEdits;
+        // we know the outer DFA always matches.
         // now compute exact edit distance
         while (ed > 0)
         {
@@ -213,6 +229,9 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         {
             this.bottom = bottom;
             this.bottomTerm = bottomTerm;
+            // clone the term before potentially doing something with it
+            // this is a rare but wonderful occurrence anyway
+            // We must delay bottomChanged until the next next() call otherwise we mess up docFreq(),
             // etc., for the current term:
             queuedBottom = BytesRef.DeepCopyOf(term);
         }

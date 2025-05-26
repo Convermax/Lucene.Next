@@ -28,6 +28,7 @@ public class TestUpgradeIndexMergePolicy : BaseMergePolicyTestCase
     public override MergePolicy MergePolicy()
     {
         TieredMergePolicy @in = NewTieredMergePolicy();
+        // Avoid low values of the max merged segment size which prevent this merge policy from
         // scaling well
         @in.SetMaxMergedSegmentMB(TestUtil.NextInt(Random(), 1024, 10 * 1024));
         return new UpgradeIndexMergePolicy(@in);

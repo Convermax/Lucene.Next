@@ -333,6 +333,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
                 {
                     if (queryRelation == QueryRelation.CONTAINS && RectCrossesDateline(rect))
                     {
+                        // For contains we need to call the validator for each section.
                         // It is only expected if both sides are contained.
                         Component2D left = ToRectangle2D(minX, GeoUtils.MAX_LON_INCL, minY, maxY);
                         Component2D right = ToRectangle2D(GeoUtils.MIN_LON_INCL, maxX, minY, maxY);

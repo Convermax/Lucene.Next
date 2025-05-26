@@ -50,6 +50,8 @@ public sealed class MockTokenFilter : TokenFilter
 
     public override bool IncrementToken()
     {
+        // TODO: fix me when posInc=false, to work like FilteringTokenFilter in that case and not return
+        // initial token with posInc=0 ever
         // return the first non-stop word found
         skippedPositions = 0;
         while (input.IncrementToken())

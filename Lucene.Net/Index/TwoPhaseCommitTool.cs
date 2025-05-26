@@ -64,6 +64,7 @@ public sealed class TwoPhaseCommitTool
     {
         foreach (TwoPhaseCommit tpc in objects)
         {
+            // ignore any exception that occurs during rollback - we want to ensure
             // all objects are rolled-back.
             if (tpc != null)
             {
@@ -110,6 +111,7 @@ public sealed class TwoPhaseCommitTool
         }
         catch (Exception t)
         {
+            // first object that fails results in rollback all of them and
             // throwing an exception.
             Rollback(objects);
             throw new PrepareCommitFailException(t, tpc);
@@ -129,6 +131,7 @@ public sealed class TwoPhaseCommitTool
         }
         catch (Exception t)
         {
+            // first object that fails results in rollback all of them and
             // throwing an exception.
             Rollback(objects);
             throw new CommitFailException(t, tpc);

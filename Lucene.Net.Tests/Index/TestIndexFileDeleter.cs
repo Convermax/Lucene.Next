@@ -63,14 +63,23 @@ public class TestIndexFileDeleter : LuceneTestCase
         Org.Apache.Lucene.Index.SegmentInfo si0 = sis.Info(0).info;
         Org.Apache.Lucene.Index.SegmentInfo si1 = sis.Info(1).info;
         Org.Apache.Lucene.Index.SegmentInfo si3 = sis.Info(3).info;
+        // Now, artificially create an extra .del file & extra
         // .s0 file:
         string[] files = dir.ListAll();
+        /*
+         for(int j=0;j<files.length;j++) {
+         System.out.println(j + ": " + files[j]);
+         }
+         */
         // TODO: fix this test better
         string ext = ".liv";
+        // Create a bogus separate del file for a
         // segment that already has a separate del file:
         CopyFile(dir, "_0_1" + ext, "_0_2" + ext);
+        // Create a bogus separate del file for a
         // segment that does not yet have a separate del file:
         CopyFile(dir, "_0_1" + ext, "_1_1" + ext);
+        // Create a bogus separate del file for a
         // non-existent segment:
         CopyFile(dir, "_0_1" + ext, "_188_1" + ext);
         string[] cfsFiles0 = si0.GetCodec() is SimpleTextCodec ? new string[]
@@ -87,6 +96,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         CopyFile(dir, cfsFiles0[0], "_188.cfs");
         // Create a bogus fnm file when the CFS already exists:
         CopyFile(dir, cfsFiles0[0], "_0.fnm");
+        // Create a bogus cfs file shadowing a non-cfs segment:
         // TODO: assert is bogus (relies upon codec-specific filenames)
         AssertTrue(SlowFileExists(dir, "_3.fdt") || SlowFileExists(dir, "_3.fld"));
         string[] cfsFiles3 = si3.GetCodec() is SimpleTextCodec ? new string[]
@@ -340,6 +350,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         dir.Dispose();
     }
 
+    // IFD's inflater is "raw" and expects to only see codec files,
     // and rightfully so, it filters them out.
     internal static void InflateGens(SegmentInfos sis, Collection<string> files, InfoStream stream)
     {
@@ -376,6 +387,8 @@ public class TestIndexFileDeleter : LuceneTestCase
         }
 
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
+        // Since we hit exc during merging, a partial
+        // forceMerge can easily return when there are still
         // too many segments in the index:
         w.SetDoRandomForceMergeAssert(false);
         doFailExc.Set(true);
@@ -448,6 +461,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         }
     }
 
+    // LUCENE-6835: make sure best-effort to not create an "apparently but not really" corrupt index
     // is working:
     public virtual void TestExcInDeleteFile()
     {

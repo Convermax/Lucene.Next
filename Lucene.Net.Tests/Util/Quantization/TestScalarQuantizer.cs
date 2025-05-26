@@ -57,6 +57,8 @@ public class TestScalarQuantizer : LuceneTestCase
                 }
 
                 ScalarQuantizer scalarQuantizer = Random().NextBoolean() ? ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits) : ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, function, numVecs, bits);
+                // We simply assert that we created a scalar quantizer and didn't trip any assertions
+                // the quality of the quantization might be poor, but this is expected as sampling size is
                 // tiny
                 AssertNotNull(scalarQuantizer);
             }

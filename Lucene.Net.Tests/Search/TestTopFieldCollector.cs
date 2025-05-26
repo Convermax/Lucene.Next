@@ -77,6 +77,10 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestSortWithoutFillFields()
     {
+        // There was previously a bug in TopFieldCollector when fillFields was set
+        // to false - the same doc and score was set in ScoreDoc[] array. This test
+        // asserts that if fillFields is false, the documents are set properly. It
+        // does not use Searcher's default search methods (with Sort) since all set
         // fillFields to true.
         Sort[] sort = new Sort[]
         {
@@ -149,6 +153,7 @@ public class TestTopFieldCollector : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Query q = new MatchAllDocsQuery();
+            // check that setting trackTotalHits to false does not throw an NPE because
             // the index is not sorted
             TopFieldCollectorManager manager;
             if (i % 2 == 0)

@@ -262,6 +262,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         {
             lock (this)
             {
+                // Suppress the delete request if this commit point is
                 // currently snapshotted.
                 if (!this.pclass.refCounts.ContainsKey(cp.GetGeneration()))
                 {

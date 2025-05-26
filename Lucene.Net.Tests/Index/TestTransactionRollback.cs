@@ -77,6 +77,7 @@ public class TestTransactionRollback : LuceneTestCase
     private void CheckExpecteds(Org.Apache.Lucene.Util.BitSet expecteds)
     {
         IndexReader r = DirectoryReader.Open(dir);
+        // Perhaps not the most efficient approach but meets our
         // needs here.
         Bits liveDocs = MultiBits.GetLiveDocs(r);
         StoredFields storedFields = r.StoredFields();
@@ -148,6 +149,8 @@ public class TestTransactionRollback : LuceneTestCase
                 Dictionary<string, string> userData = commit.GetUserData();
                 if (userData.Count > 0)
                 {
+                    // Label for a commit point is "Records 1-30"
+                    // This code reads the last id ("30" in this example) and deletes it
                     // if it is after the desired rollback point
                     string x = userData["index"];
                     string lastVal = x.Substring(x.LastIndexOf('-') + 1);
@@ -177,6 +180,7 @@ public class TestTransactionRollback : LuceneTestCase
     {
         for (int i = 0; i < 2; i++)
         {
+            // Unless you specify a prior commit point, rollback
             // should not work:
             new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
             IndexReader r = DirectoryReader.Open(dir);

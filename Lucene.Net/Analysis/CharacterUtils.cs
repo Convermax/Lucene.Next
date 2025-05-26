@@ -176,6 +176,7 @@ public sealed class CharacterUtils
         bool result = buffer.length == numChars;
         if (buffer.length < numChars)
         {
+            // We failed to fill the buffer. Even if the last char is a high
             // surrogate, there is nothing we can do
             return result;
         }
@@ -221,6 +222,7 @@ public sealed class CharacterUtils
         private readonly char[] buffer;
         private int offset;
         private int length;
+        // NOTE: not private so outer class can access without
         // $access methods:
         internal char lastTrailingHighSurrogate;
         internal CharacterBuffer(char[] buffer, int offset, int length)

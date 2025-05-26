@@ -33,6 +33,7 @@ namespace Org.Apache.Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestLongPostings : LuceneTestCase
 {
+    // Produces a realistic unicode random string that
     // survives MockAnalyzer unchanged:
     private string GetRandomTerm(string other)
     {
@@ -56,6 +57,7 @@ public class TestLongPostings : LuceneTestCase
                     BytesRef termBytes = termAtt.GetBytesRef();
                     if (count == 0 && !termBytes.Utf8ToString().Equals(s))
                     {
+                        // The value was changed during analysis.  Keep iterating so the
                         // tokenStream is exhausted.
                         changed = true;
                     }
@@ -75,6 +77,7 @@ public class TestLongPostings : LuceneTestCase
 
     public virtual void TestLongPostings()
     {
+        // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):
         Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
@@ -87,7 +90,14 @@ public class TestLongPostings : LuceneTestCase
         string s2 = GetRandomTerm(s1);
         if (VERBOSE)
         {
-            System.@out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
+            System.@out.Println("\nTEST: s1=" + s1 + " s2=" + s2); /*
+      for(int idx=0;idx<s1.length();idx++) {
+        System.out.println("  s1 ch=0x" + Integer.toHexString(s1.charAt(idx)));
+      }
+      for(int idx=0;idx<s2.length();idx++) {
+        System.out.println("  s2 ch=0x" + Integer.toHexString(s2.charAt(idx)));
+      }
+      */
         }
 
         FixedBitSet isS1 = new FixedBitSet(NUM_DOCS);
@@ -294,6 +304,7 @@ public class TestLongPostings : LuceneTestCase
 
     public virtual void DoTestLongPostingsNoPositions(IndexOptions options)
     {
+        // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):
         Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
@@ -306,7 +317,14 @@ public class TestLongPostings : LuceneTestCase
         string s2 = GetRandomTerm(s1);
         if (VERBOSE)
         {
-            System.@out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
+            System.@out.Println("\nTEST: s1=" + s1 + " s2=" + s2); /*
+      for(int idx=0;idx<s1.length();idx++) {
+        System.out.println("  s1 ch=0x" + Integer.toHexString(s1.charAt(idx)));
+      }
+      for(int idx=0;idx<s2.length();idx++) {
+        System.out.println("  s2 ch=0x" + Integer.toHexString(s2.charAt(idx)));
+      }
+      */
         }
 
         FixedBitSet isS1 = new FixedBitSet(NUM_DOCS);

@@ -82,6 +82,7 @@ internal class AssertingWeight : FilterWeight
             if (!(getCalled == false))
                 Debug.Fail("getCalled==false");
             BulkScorer inScorer;
+            // We explicitly test both the delegate's bulk scorer, and also the normal scorer.
             // This ensures that normal scorers are sometimes tested with an asserting wrapper.
             if (Usually(this.pclass.random))
             {

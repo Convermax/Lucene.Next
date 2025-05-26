@@ -57,6 +57,7 @@ public class TestByteBuffersDirectory : BaseDirectoryTestCase
         }
     }
 
+    [ParametersFactory(argumentFormatting: "impl=%2$s")]
     public static IEnumerable<object[]> ParametersWithCustomName()
     {
         return DummyArrays.AsList(new object[][] { new[] { (Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), ByteBuffersDataOutput.New(), ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS))), "many buffers (heap)" }, new[] { (Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), ByteBuffersDataOutput.New(), ByteBuffersDirectory.OUTPUT_AS_ONE_BUFFER))), "one buffer (heap)" }, new[] { (Func<ByteBuffersDirectory>)((() => new ByteBuffersDirectory(new SingleInstanceLockFactory(), ByteBuffersDataOutput.New(), ByteBuffersDirectory.OUTPUT_AS_BYTE_ARRAY))), "byte array (heap)" } });

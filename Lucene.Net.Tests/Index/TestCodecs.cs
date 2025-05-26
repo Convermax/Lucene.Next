@@ -222,6 +222,8 @@ public class TestCodecs : LuceneTestCase
             BytesRef term = termsEnum.Next();
             AssertNotNull(term);
             AssertEquals(terms[i].text2, term.Utf8ToString());
+            // do this twice to stress test the codec's reuse, ie,
+            // make sure it properly fully resets (rewinds) its
             // internal state:
             for (int iter = 0; iter < 2; iter++)
             {
@@ -457,6 +459,7 @@ public class TestCodecs : LuceneTestCase
                 // Seek to non-existent empty-string term
                 status = termsEnum.SeekCeil(new BytesRef(""));
                 AssertNotNull(status);
+                // assertEquals(TermsEnum.SeekStatus.NOT_FOUND, status);
                 // Make sure we're now pointing to first term
                 AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(field.terms[0].text2)));
                 // Test docs enum
@@ -470,6 +473,7 @@ public class TestCodecs : LuceneTestCase
                         PostingsEnum postings;
                         if (!field.omitTF)
                         {
+                            // TODO: we should randomize which postings features are available, but
                             // need to coordinate this with the checks below that rely on such features
                             postings = termsEnum.Postings(null, PostingsEnum.ALL);
                         }
@@ -929,6 +933,7 @@ public class TestCodecs : LuceneTestCase
 
     public virtual void TestDocsOnlyFreq()
     {
+        // tests that when fields are indexed with DOCS_ONLY, the Codec
         // returns 1 in docsEnum.freq()
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Random random = Random();

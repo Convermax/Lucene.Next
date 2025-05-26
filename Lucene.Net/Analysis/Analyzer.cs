@@ -26,6 +26,7 @@ namespace Org.Apache.Lucene.Analysis;
 public abstract class Analyzer : IDisposable
 {
     private readonly ReuseStrategy reuseStrategy;
+    // non final as it gets nulled if closed; pkg private for access by ReuseStrategy's final helper
     // methods:
     internal CloseableThreadLocal<object> storedValue = new CloseableThreadLocal();
     /// <summary>
@@ -368,7 +369,10 @@ public abstract class Analyzer : IDisposable
     /// </summary>
     public abstract class ReuseStrategy
     {
-        // Explicitly declared so that we have non-empty javadoc
+        /// <summary>
+        /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+        /// </summary>
+         // Explicitly declared so that we have non-empty javadoc
         protected ReuseStrategy()
         {
         }

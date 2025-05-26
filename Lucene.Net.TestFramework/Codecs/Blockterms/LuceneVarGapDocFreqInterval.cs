@@ -41,6 +41,9 @@ public sealed class LuceneVarGapDocFreqInterval : PostingsFormat
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
         PostingsWriterBase docs = new Lucene912PostingsWriter(state);
+        // TODO: should we make the terms index more easily
+        // pluggable?  Ie so that this codec would record which
+        // index impl was used, and switch on loading?
         // Or... you must make a new Codec for this?
         TermsIndexWriterBase indexWriter;
         bool success = false;
@@ -60,6 +63,7 @@ public sealed class LuceneVarGapDocFreqInterval : PostingsFormat
         success = false;
         try
         {
+            // Must use BlockTermsWriter (not BlockTree) because
             // BlockTree doens't support ords (yet)...
             FieldsConsumer ret = new BlockTermsWriter(indexWriter, state, docs);
             success = true;

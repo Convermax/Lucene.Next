@@ -285,6 +285,7 @@ public sealed class ForUtil
         }
     }
 
+    // mark values in array as final longs to avoid the cost of reading array, arrays should only be
     // used when the idx is a variable
     internal static readonly long MASK8_1 = MASKS8[1];
     internal static readonly long MASK8_2 = MASKS8[2];

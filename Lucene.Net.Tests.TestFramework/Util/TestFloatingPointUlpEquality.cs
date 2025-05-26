@@ -61,12 +61,14 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertFalse(DoubleUlpEquals(0, Double.NaN, 0));
         AssertFalse(DoubleUlpEquals(Double.NaN, Double.POSITIVE_INFINITY, 0));
         AssertFalse(DoubleUlpEquals(Double.NaN, Double.NEGATIVE_INFINITY, 0));
+        // Create a NaN representation 1 ulp above infinity.
         // This hits not equal coverage for binary representations within the ulp but using NaN.
         double nan = BitConverter.Int64BitsToDouble(BitConverter.DoubleToRawInt64Bits(Double.POSITIVE_INFINITY) + 1);
         AssertFalse(DoubleUlpEquals(nan, Double.POSITIVE_INFINITY, 1));
         AssertFalse(DoubleUlpEquals(Double.POSITIVE_INFINITY, nan, 1));
         AssertFalse(DoubleUlpEquals(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, int.MaxValue));
         AssertFalse(DoubleUlpEquals(0, Double.MaxValue, int.MaxValue));
+        // Here: f == 5.304989477E-315;
         // it is used to test the maximum ULP distance between two opposite sign numbers.
         double f = BitConverter.Int64BitsToDouble(1 << 30);
         AssertFalse(DoubleUlpEquals(-f, f, int.MaxValue));
@@ -118,13 +120,16 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertFalse(FloatUlpEquals(Float.NaN, Float.POSITIVE_INFINITY, (short)(0)));
         AssertFalse(FloatUlpEquals(Float.NaN, Float.NEGATIVE_INFINITY, (short)(0)));
         AssertFalse(FloatUlpEquals(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, (short)(32767)));
+        // The 31-bit integer specification of the max positive ULP allows an extremely
         // large range of a 23-bit mantissa and 8-bit exponent
         AssertTrue(FloatUlpEquals(0, float.MaxValue, (short)(32767)));
+        // Here: f == 2;
         // it is used to test the maximum ULP distance between two opposite sign numbers.
         float f = Float.IntBitsToFloat(1 << 30);
         AssertFalse(FloatUlpEquals(-f, f, (short)(32767)));
         AssertTrue(FloatUlpEquals(-f, Math.NextDown(f), (short)(32767)));
         AssertTrue(FloatUlpEquals(Math.NextUp(-f), f, (short)(32767)));
+        // Maximum distance between same sign finite numbers is not possible as the upper
         // limit is NaN. Check that it is not equal to anything.
         float f2 = Float.IntBitsToFloat(int.MaxValue);
         AssertEquals(Double.NaN, f2, 0);

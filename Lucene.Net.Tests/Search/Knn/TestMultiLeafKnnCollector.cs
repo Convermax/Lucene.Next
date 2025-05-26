@@ -40,9 +40,13 @@ public class TestMultiLeafKnnCollector : LuceneTestCase
             collector1.Collect(0, 100F + i);
         }
 
+        // The global heap should be updated since k hits were collected, and have a min score of
         // 100:
         AssertEquals(100F, globalHeap.Peek(), 0F);
         AssertEquals(100F, collector1.MinCompetitiveSimilarity(), 0F);
+        // Collect k (7) hits in collector2 with only two that are competitive (200 and 300),
+        // which also forces an update of the global heap with collector2's hits. This is a tricky
+        // case where the heap will not be fully ordered, so it ensures global queue updates don't
         // incorrectly short-circuit (see GH#13462):
         collector2.Collect(0, 10F);
         collector2.Collect(0, 11F);
@@ -51,6 +55,8 @@ public class TestMultiLeafKnnCollector : LuceneTestCase
         collector2.Collect(0, 200F);
         collector2.Collect(0, 14F);
         collector2.Collect(0, 300F);
+        // At this point, our global heap should contain [102, 103, 104, 105, 106, 200, 300] since
+        // values 200 and 300 from collector2 should have pushed out 100 and 101 from collector1.
         // The min value on the global heap should be 102:
         AssertEquals(102F, globalHeap.Peek(), 0F);
         AssertEquals(102F, collector2.MinCompetitiveSimilarity(), 0F);

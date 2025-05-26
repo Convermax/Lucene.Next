@@ -215,6 +215,7 @@ public class TestGeoUtils : LuceneTestCase
         }
     }
 
+    // TODO: does not really belong here, but we test it like this for now
     // we can make a fake IndexReader to send boxes directly to Point visitors instead?
     public virtual void TestCircleOpto()
     {
@@ -261,7 +262,7 @@ public class TestGeoUtils : LuceneTestCase
                 int minLonCol = random.NextInt(4);
                 double lonMin = RandomInRange(random, lonBounds[minLonCol], lonBounds[minLonCol + 1]);
                 // now choose a lower right corner
-                int minLatMaxRow = maxLatRow == 3 ? 3 : maxLatRow + 1;
+                int minLatMaxRow = maxLatRow == 3 ? 3 : maxLatRow + 1; // make sure it will at least cross into the bbox
                 int minLatRow = random.NextInt(minLatMaxRow);
                 double latMin = RandomInRange(random, latBounds[minLatRow], Math.Min(latBounds[minLatRow + 1], latMax));
                 // make sure it will at least cross into the bbox

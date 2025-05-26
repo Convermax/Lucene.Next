@@ -51,6 +51,9 @@ public class TestStableMSBRadixSorter : LuceneTestCase
         new AnonymousStableMSBRadixSorter(maxLength, finalMaxLength, refs).Sort(0, len);
         BytesRef[] actual = ArrayUtil.CopyOfSubArray(refs, 0, len);
         AssertArrayEquals(expected, actual);
+        // Verify that the arrays are not only equal after sorting with Arrays#sort and
+        // StableMSBRadixSorter
+        // but also that they have the very same instance at every index.
         // This is different from MSBRadixSorter which does not guarantee ordering of the same value.
         AssertEquals(expected.Length, actual.Length);
         for (int i = 0; i < expected.Length; i++)
@@ -186,6 +189,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
         HashSet<BytesRef> substringsSet = new HashSet();
         // how many strings to make
         int stringCount = AtLeast(10000);
+        // System.out.println("letterCount=" + letterCount + " substringCount=" + substringCount + "
         // stringCount=" + stringCount);
         while (substringsSet.Count < substringCount)
         {
@@ -197,7 +201,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
             }
 
             BytesRef br = new BytesRef(bytes);
-            substringsSet.Add(br);
+            substringsSet.Add(br); // System.out.println("add substring count=" + substringsSet.size() + ": " + br);
         }
 
         BytesRef[] substrings = substringsSet.ToArray(new BytesRef[substringsSet.Count]);

@@ -111,6 +111,7 @@ public class TestLiveFieldValues : LuceneTestCase
                 {
                     // Add/update a document
                     Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    // Threads must not update the same id at the
                     // same time:
                     if (threadRandom.NextDouble() <= addChance)
                     {

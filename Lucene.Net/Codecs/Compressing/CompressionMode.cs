@@ -60,6 +60,8 @@ public abstract class CompressionMode
     {
         public override Compressor NewCompressor()
         {
+            // notes:
+            // 3 is the highest level that doesn't have lazy match evaluation
             // 6 is the default, higher than that is just a waste of cpu
             return new DeflateCompressor(6);
         }
@@ -204,6 +206,7 @@ public abstract class CompressionMode
             }
 
             int compressedLength = @in.ReadVInt();
+            // pad with extra "dummy byte": see javadocs for using Inflater(true)
             // we do it for compliance, but it's unnecessary for years in zlib.
             int paddedLength = compressedLength + 1;
             compressed = ArrayUtil.GrowNoCopy(compressed, paddedLength);

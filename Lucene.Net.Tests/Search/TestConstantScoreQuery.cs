@@ -110,6 +110,7 @@ public class TestConstantScoreQuery : LuceneTestCase
             }
             catch (Exception e)
             {
+                // If FakeScorer returns UnsupportedOperationException
                 // We catch Exception here to deal with the (impossible) IOException too
                 return s;
             }
@@ -131,6 +132,7 @@ public class TestConstantScoreQuery : LuceneTestCase
             writer.AddDocument(doc);
             reader = writer.GetReader();
             writer.Dispose();
+            // we don't wrap with AssertingIndexSearcher in order to have the original scorer in
             // setScorer.
             searcher = NewSearcher(reader, true, false);
             // to assert on scorer impl
@@ -143,6 +145,7 @@ public class TestConstantScoreQuery : LuceneTestCase
             BoostQuery csqbq = new BoostQuery(new ConstantScoreQuery(bq.Build()), 17F);
             CheckHits(searcher, csq1, csq1.GetBoost(), typeof(TermScorer));
             CheckHits(searcher, csq2, csq2.GetBoost(), typeof(TermScorer));
+            // for the combined BQ, the scorer should always be BooleanScorer's BucketScorer, because our
             // scorer supports out-of order collection!
             Type bucketScorerClass = typeof(Score);
             CheckHits(searcher, csqbq, csqbq.GetBoost(), bucketScorerClass);

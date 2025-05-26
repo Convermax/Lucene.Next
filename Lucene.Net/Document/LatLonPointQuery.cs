@@ -73,6 +73,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
     protected override SpatialVisitor GetSpatialVisitor()
     {
         GeoEncodingUtils.Component2DPredicate component2DPredicate = GeoEncodingUtils.CreateComponentPredicate(queryComponent2D);
+        // bounding box over all geometries, this can speed up tree intersection/cheaply improve
         // approximation for complex multi-geometries
         int minLat = EncodeLatitude(queryComponent2D.GetMinY());
         int maxLat = EncodeLatitude(queryComponent2D.GetMaxY());
@@ -125,12 +126,14 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
         private readonly LatLonPointQuery pclass;
         private readonly int maxLat;
-        private readonly // approximation for complex multi-geometries
+        private readonly // bounding box over all geometries, this can speed up tree intersection/cheaply improve
+        // approximation for complex multi-geometries
         int minLat;
         private readonly int maxLon;
         private readonly int minLon;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousSpatialVisitor(LatLonPointQuery pclass, int maxLat, // approximation for complex multi-geometries
+        public AnonymousSpatialVisitor(LatLonPointQuery pclass, int maxLat, // bounding box over all geometries, this can speed up tree intersection/cheaply improve
+        // approximation for complex multi-geometries
         int minLat, int maxLon, int minLon, GeoEncodingUtils.Component2DPredicate component2DPredicate)
         {
             this.pclass = pclass;

@@ -106,7 +106,13 @@ public sealed class PagedBytes : Accountable
             return blocks[index][offset];
         }
 
-        // TODO: this really needs to be refactored into fieldcacheimpl
+        /// <summary>
+        /// Reads length as 1 or 2 byte vInt prefix, starting at <i>start</i>.
+        /// 
+        /// <p><b>Note:</b> this method does not support slices spanning across block borders.
+        /// </summary>
+        /// <remarks>@lucene.internal</remarks>
+         // TODO: this really needs to be refactored into fieldcacheimpl
         public void Fill(BytesRef b, long start)
         {
             int index = (int)((start >> blockBits));
@@ -219,7 +225,7 @@ public sealed class PagedBytes : Accountable
             upto = 0;
             left = blockSize;
             if (!(bytes.length <= blockSize))
-                Debug.Fail("bytes.length<=blockSize");
+                Debug.Fail("bytes.length<=blockSize"); // TODO: we could also support variable block sizes
         }
 
         @out.bytes = currentBlock;
@@ -291,7 +297,10 @@ public sealed class PagedBytes : Accountable
         return size;
     }
 
-    // TODO: this really needs to be refactored into fieldcacheimpl!
+    /// <summary>
+    /// Copy bytes in, writing the length as a 1 or 2 byte vInt prefix.
+    /// </summary>
+     // TODO: this really needs to be refactored into fieldcacheimpl!
     public long CopyUsingLengthPrefix(BytesRef bytes)
     {
         if (bytes.length >= 32768)

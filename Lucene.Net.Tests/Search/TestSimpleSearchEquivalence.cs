@@ -25,6 +25,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
 {
+    // TODO: we could go a little crazy for a lot of these,
+    // but these are just simple minimal cases in case something
+    // goes horribly wrong. Put more intense tests elsewhere.
     /// <summary>
     /// A ⊆ (A B)
     /// </summary>
@@ -196,6 +199,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = null;
+        // semantics differ from SpanNear: SloppyPhrase handles repeats,
         // so we must ensure t1 != t2
         do
         {

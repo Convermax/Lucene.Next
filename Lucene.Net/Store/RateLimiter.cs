@@ -92,6 +92,7 @@ public abstract class RateLimiter
         /// way too long!
         /// </summary>
         /// <returns>the pause time in nano seconds</returns>
+        [SuppressForbidden(reason: "Thread sleep")]
         public override long Pause(long bytes)
         {
             long startNS = System.NanoTime();
@@ -100,10 +101,15 @@ public abstract class RateLimiter
             // Sync'd to read + write lastNS:
             lock (this)
             {
+                // Time we should sleep until; this is purely instantaneous
+                // rate (just adds seconds onto the last time we had paused to);
                 // maybe we should also offer decayed recent history one?
                 targetNS = lastNS + (long)((1000000000 * secondsToPause));
                 if (startNS >= targetNS)
                 {
+                    // OK, current time is already beyond the target sleep time,
+                    // no pausing to do.
+                    // Set to startNS, not targetNS, to enforce the instant rate, not
                     // the "averaaged over all history" rate:
                     lastNS = startNS;
                     return 0;
@@ -113,6 +119,7 @@ public abstract class RateLimiter
             }
 
             long curNS = startNS;
+            // While loop because Thread.sleep doesn't always sleep
             // enough:
             while (true)
             {
@@ -121,6 +128,8 @@ public abstract class RateLimiter
                 {
                     try
                     {
+                        // NOTE: except maybe on real-time JVMs, minimum realistic sleep time
+                        // is 1 msec; if you pass just 1 nsec the default impl rounds
                         // this up to 1 msec:
                         int sleepNS;
                         int sleepMS;

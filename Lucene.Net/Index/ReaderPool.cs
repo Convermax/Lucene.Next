@@ -32,6 +32,17 @@ internal sealed class ReaderPool : IDisposable
     private readonly InfoStream infoStream;
     private readonly SegmentInfos segmentInfos;
     private readonly string softDeletesField;
+    // This is a "write once" variable (like the organic dye
+    // on a DVD-R that may or may not be heated by a laser and
+    // then cooled to permanently record the event): it's
+    // false, by default until {@link #enableReaderPooling()}
+    // is called for the first time,
+    // at which point it's switched to true and never changes
+    // back to false.  Once this is true, we hold open and
+    // reuse SegmentReader instances internally for applying
+    // deletes, doing merges, and reopening near real-time
+    // readers.
+    // in practice this should be called once the readers are likely
     // to be needed and reused ie if IndexWriter#getReader is called.
     private volatile bool poolReaders;
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
@@ -46,6 +57,8 @@ internal sealed class ReaderPool : IDisposable
         this.softDeletesField = softDeletesField;
         if (reader != null)
         {
+            // Pre-enroll all segment readers into the reader pool; this is necessary so
+            // any in-memory NRT live docs are correctly carried over, and so NRT readers
             // pulled from this IW share the same segment reader:
             IList<LeafReaderContext> leaves = reader.Leaves();
             if (!(segmentInfos.Count() == leaves.Count()))
@@ -167,6 +180,7 @@ internal sealed class ReaderPool : IDisposable
             rld.DecRef();
             if (rld.RefCount() == 0)
             {
+                // This happens if the segment was just merged away,
                 // while a buffered deletes packet was still applying deletes/updates to it.
                 if (!(readerMap.ContainsKey(rld.info) == false))
                     Debug.Fail("seg=" + rld.info + " has refCount 0 but still unexpectedly exists in the reader pool");
@@ -178,12 +192,19 @@ internal sealed class ReaderPool : IDisposable
                     Debug.Fail("refCount=" + rld.RefCount() + " reader=" + rld.info);
                 if (poolReaders == false && rld.RefCount() == 1 && readerMap.ContainsKey(rld.info))
                 {
+                    // This is the last ref to this RLD, and we're not
                     // pooling, so remove it:
                     if (rld.WriteLiveDocs(directory))
                     {
                         // Make sure we only write del docs for a live segment:
                         if (!(assertInfoLive == false || AssertInfoIsLive(rld.info)))
                             Debug.Fail("assertInfoLive==false||AssertInfoIsLive(rld.info)");
+                        // Must checkpoint because we just
+                        // created new _X_N.del and field updates files;
+                        // don't call IW.checkpoint because that also
+                        // increments SIS.version, which we do not want to
+                        // do here: it was done previously (after we
+                        // invoked BDS.applyDeletes), whereas here all we
                         // did was move the state to disk:
                         changed = true;
                     }
@@ -228,6 +249,7 @@ internal sealed class ReaderPool : IDisposable
         Collection<ReadersAndUpdates> copy;
         lock (this)
         {
+            // this needs to be protected by the reader pool lock otherwise we hit
             // ConcurrentModificationException
             copy = new HashSet(readerMap.Values());
         }
@@ -281,6 +303,10 @@ internal sealed class ReaderPool : IDisposable
                 readersByRam = new List(readerMap.Count);
                 foreach (ReadersAndUpdates rld in readerMap.Values())
                 {
+                    // we have to record the RAM usage once and then sort
+                    // since the RAM usage can change concurrently and that will confuse the sort or hit an
+                    // assertion
+                    // the we can acquire here is not enough we would need to lock all ReadersAndUpdates to make
                     // sure it doesn't change
                     readersByRam.Add(new RamRecordingHolder(rld));
                 }
@@ -315,8 +341,14 @@ internal sealed class ReaderPool : IDisposable
             while (it.HasNext())
             {
                 ReadersAndUpdates rld = it.Next().GetValue();
+                // Important to remove as-we-go, not with .clear()
+                // in the end, in case we hit an exception;
+                // otherwise we could over-decref if close() is
                 // called again:
                 it.Remove();
+                // NOTE: it is allowed that these decRefs do not
+                // actually close the SRs; this happens when a
+                // near real-time reader is kept open after the
                 // IndexWriter instance is closed:
                 try
                 {
@@ -360,6 +392,12 @@ internal sealed class ReaderPool : IDisposable
                         // Make sure we only write del docs for a live segment:
                         if (!(AssertInfoIsLive(info)))
                             Debug.Fail("AssertInfoIsLive(info)");
+                        // Must checkpoint because we just
+                        // created new _X_N.del and field updates files;
+                        // don't call IW.checkpoint because that also
+                        // increments SIS.version, which we do not want to
+                        // do here: it was done previously (after we
+                        // invoked BDS.applyDeletes), whereas here all we
                         // did was move the state to disk:
                         atLeastOneChange = true;
                     }
@@ -448,6 +486,7 @@ internal sealed class ReaderPool : IDisposable
         return softDeletesField == null ? new PendingDeletes(reader, info) : new PendingSoftDeletes(softDeletesField, reader, info);
     }
 
+    // Make sure that every segment appears only once in the
     // pool:
     private bool NoDups()
     {

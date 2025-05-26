@@ -29,6 +29,7 @@ public sealed class MultiLeafKnnCollector : KnnCollector
     private static readonly int DEFAULT_INTERVAL = 0xff;
     // the global queue of the highest similarities collected so far across all segments
     private readonly BlockingFloatHeap globalSimilarityQueue;
+    // the local queue of the highest similarities if we are not competitive globally
     // the size of this queue is defined by greediness
     private readonly FloatHeap nonCompetitiveQueue;
     // the queue of the local similarities to periodically update with the global queue
@@ -120,6 +121,8 @@ public sealed class MultiLeafKnnCollector : KnnCollector
             // as we've collected k results, we can start do periodic updates with the global queue
             if (firstKResultsCollected || (subCollector.VisitedCount() & interval) == 0)
             {
+                // BlockingFloatHeap#offer requires input to be sorted in ascending order, so we can't
+                // pass in the underlying updatesQueue array as-is since it is only partially ordered
                 // (see GH#13462):
                 int len = updatesQueue.Count();
                 if (len > 0)

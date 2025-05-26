@@ -109,6 +109,8 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
                 data.CopyBytes(@in, numBytesToCopy);
                 // verify footer (checksum) matches for the incoming file we are copying
                 long checksum = CodecUtil.CheckFooter(@in);
+                // this is poached from CodecUtil.writeFooter, but we need to use our own checksum, not
+                // data.getChecksum(), but I think
                 // adding a public method to CodecUtil to do that is somewhat dangerous:
                 CodecUtil.WriteBEInt(data, CodecUtil.FOOTER_MAGIC);
                 CodecUtil.WriteBEInt(data, 0);

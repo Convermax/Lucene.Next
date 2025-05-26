@@ -141,8 +141,8 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     private void WriteSortingField(FieldWriter<object> fieldData, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
     {
-        int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()];
-        int[] oldOrdMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()];
+        int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // new ord to old ord
+        int[] oldOrdMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // old ord to new ord
         MapOldOrdToNewOrd(fieldData.GetDocsWithFieldSet(), sortMap, oldOrdMap, ordMap, null);
         // write graph
         long vectorIndexOffset = vectorIndex.GetFilePointer();
@@ -267,6 +267,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
 
         DummyArrays.Sort(nnodes, 0, size);
+        // Now that we have sorted, do delta encoding to minimize the required bits to store the
         // information
         for (int i = size - 1; i > 0; --i)
         {
@@ -288,6 +289,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         try
         {
             long vectorIndexOffset = vectorIndex.GetFilePointer();
+            // build the graph using the temporary vector data
+            // we use Lucene99HnswVectorsReader.DenseOffHeapVectorValues for the graph construction
+            // doesn't need to know docIds
             // TODO: separate random access vector values from DocIdSetIterator?
             OnHeapHnswGraph graph = null;
             int[][] vectorIndexNodeOffsets = null;
@@ -360,6 +364,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 // Destructively modify; it's ok we are discarding it after this
                 int[] nnodes = neighbors.Nodes();
                 DummyArrays.Sort(nnodes, 0, size);
+                // Now that we have sorted, do delta encoding to minimize the required bits to store the
                 // information
                 for (int i = size - 1; i > 0; --i)
                 {

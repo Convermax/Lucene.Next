@@ -144,6 +144,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         int numOps = AtLeast(100);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        // We must have a starting commit for this test because whenever we rollback with
         // an NRT reader, the commit before that NRT reader must exist
         w.Commit();
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -434,6 +435,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(w);
         AssertEquals(3, r2.MaxDoc());
         IOUtils.Dispose(r2, w);
+        // r is not stale because, even though we've committed the original writer since it was open, we
         // are keeping all commit points:
         iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());

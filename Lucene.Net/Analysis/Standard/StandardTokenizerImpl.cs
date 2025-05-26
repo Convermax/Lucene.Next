@@ -318,6 +318,7 @@ public sealed class StandardTokenizerImpl
     /// Whether the user-EOF-code has already been executed.
     /// </summary>
     private bool zzEOFDone;
+    /* user code: */
     /// <summary>
     /// Alphanumeric sequences
     /// </summary>
@@ -452,6 +453,7 @@ public sealed class StandardTokenizerImpl
                 }
                 else
                 {
+                    // There is room in the buffer for at least one more char
                     // Expecting to read a paired low surrogate char
                     int c = zzReader.Read();
                     if (c == -1)
@@ -728,7 +730,7 @@ public sealed class StandardTokenizerImpl
                     case 1:
                     {
                         /* Break so we don't hit fall-through warning: */
-                        break;
+                        break; /* Not numeric, word, ideographic, hiragana, emoji or SE Asian -- ignore it. */
                     }
 
                     case 10:

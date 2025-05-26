@@ -39,7 +39,7 @@ public class NGramPhraseQuery : Query
     {
         Term[] terms = phraseQuery.GetTerms();
         int[] positions = phraseQuery.GetPositions();
-        bool isOptimizable = phraseQuery.GetSlop() == 0 && n >= 2 && terms.Length >= 3;
+        bool isOptimizable = phraseQuery.GetSlop() == 0 && n >= 2 && terms.Length >= 3; // short ones can't be optimized
         if (isOptimizable)
         {
             for (int i = 1; i < positions.Length; ++i)

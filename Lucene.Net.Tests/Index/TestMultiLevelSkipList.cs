@@ -77,6 +77,8 @@ public class TestMultiLevelSkipList : LuceneTestCase
             CheckSkipTo(tp, 17, 190);
             // one skip on level 1, two on level 0
             CheckSkipTo(tp, 287, 200);
+            // this test would fail if we had only one skip level,
+            // because than more bytes would be read from the freqStream
             // one skip on level 2
             CheckSkipTo(tp, 4800, 250);
         }
@@ -131,6 +133,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
     }
 
     private int counter = 0;
+    // Simply extends IndexInput in a way that we are able to count the number
     // of bytes read
     internal class CountingStream : FilterIndexInput
     {

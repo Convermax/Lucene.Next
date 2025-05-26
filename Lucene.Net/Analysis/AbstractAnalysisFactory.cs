@@ -316,6 +316,7 @@ public abstract class AbstractAnalysisFactory
         CharArraySet words = null;
         if (files.Count > 0)
         {
+            // default stopwords list has 35 or so words, but maybe don't make it that
             // big to start
             words = new CharArraySet(files.Count * 10, ignoreCase);
             foreach (string file in files)
@@ -346,6 +347,7 @@ public abstract class AbstractAnalysisFactory
         CharArraySet words = null;
         if (files.Count > 0)
         {
+            // default stopwords list has 35 or so words, but maybe don't make it that
             // big to start
             words = new CharArraySet(files.Count * 10, ignoreCase);
             foreach (string file in files)

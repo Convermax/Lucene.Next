@@ -43,6 +43,7 @@ public sealed class KeepOnlyLastCommitDeletionPolicy : IndexDeletionPolicy
     /// </summary>
     public override void OnCommit(IList<IndexCommit> commits)
     {
+        // Note that commits.size() should normally be 2 (if not
         // called by onInit above):
         int size = commits.Count;
         for (int i = 0; i < size - 1; i++)

@@ -136,6 +136,7 @@ internal class Packed64 : PackedInts.MutableImpl
     {
         // The abstract index in a contiguous bit stream
         long majorBitPos = (long)(index) * bitsPerValue;
+        // The index in the backing long-array
         // / BLOCK_SIZE
         int elementPos = (int)((majorBitPos >>> BLOCK_BITS));
         // The number of value-bits in the second long
@@ -227,6 +228,7 @@ internal class Packed64 : PackedInts.MutableImpl
         int span = toIndex - fromIndex;
         if (span <= 3 * nAlignedValues)
         {
+            // there needs be at least 2 * nAlignedValues aligned values for the
             // block approach to be worth trying
             base.Fill(fromIndex, toIndex, val);
             return;
@@ -244,6 +246,8 @@ internal class Packed64 : PackedInts.MutableImpl
 
         if (!(fromIndex % nAlignedValues == 0))
             Debug.Fail("fromIndex%nAlignedValues==0");
+        // compute the long[] blocks for nAlignedValues consecutive values and
+        // use them to set as many values as possible without applying any mask
         // or shift
         int nAlignedBlocks = (nAlignedValues * bitsPerValue) >> 6;
         long[] nAlignedValuesBlocks;

@@ -49,6 +49,7 @@ public sealed class ByteBlockPool : Accountable
     /// </summary>
     public abstract class Allocator
     {
+        // TODO: ByteBlockPool assume the blockSize is always {@link BYTE_BLOCK_SIZE}, but this class
         // allow arbitrary value of blockSize. We should make them consistent.
         protected readonly int blockSize;
         protected Allocator(int blockSize)
@@ -118,7 +119,10 @@ public sealed class ByteBlockPool : Accountable
     /// Array of buffers currently used in the pool. Buffers are allocated if needed.
     /// </summary>
     private byte[][] buffers = new byte[10][];
-    // Which buffer we are upto
+    /// <summary>
+    /// index into the buffers array pointing to the current buffer used as the head
+    /// </summary>
+     // Which buffer we are upto
     private int bufferUpto = -1;
     /// <summary>
     /// Where we are in the head buffer.

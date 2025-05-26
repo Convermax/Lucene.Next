@@ -24,6 +24,7 @@ internal sealed class MultiLeafFieldComparator : LeafFieldComparator
 {
     private readonly LeafFieldComparator[] comparators;
     private readonly int[] reverseMul;
+    // we extract the first comparator to avoid array access in the common case
     // that the first comparator compares worse than the bottom entry in the queue
     private readonly LeafFieldComparator firstComparator;
     private readonly int firstReverseMul;

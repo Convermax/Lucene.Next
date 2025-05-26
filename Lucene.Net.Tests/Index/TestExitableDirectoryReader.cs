@@ -52,6 +52,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
             /// <summary>
             /// Sleep between iterations to timeout things.
             /// </summary>
+            [SuppressForbidden(reason: "Thread sleep")]
             public override BytesRef Next()
             {
                 try
@@ -113,6 +114,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
         IndexReader reader;
         IndexSearcher searcher;
         Query query = new PrefixQuery(new Term("default", "o"));
+        // Set a fairly high timeout value (infinite) and expect the query to complete in that time
+        // frame.
+        // Not checking the validity of the result, all we are bothered about in this test is the timing
         // out.
         directoryReader = DirectoryReader.Open(directory);
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, InfiniteQueryTimeout());
@@ -130,6 +134,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
             slowSearcher.Search(query, 10);
         }));
         reader.Dispose();
+        // Set a fairly high timeout value (infinite) and expect the query to complete in that time
+        // frame.
+        // Not checking the validity of the result, all we are bothered about in this test is the timing
         // out.
         directoryReader = DirectoryReader.Open(directory);
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, InfiniteQueryTimeout());
@@ -164,6 +171,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 IndexReader reader;
                 IndexSearcher searcher;
                 Query query = new PrefixQuery(new Term("default", "term"));
+                // Set a fairly high timeout value (infinite) and expect the query to complete in that time
+                // frame.
+                // Not checking the validity of the result, but checking the sampling kicks in to reduce the
                 // number of timeout check
                 CountingQueryTimeout queryTimeout = new CountingQueryTimeout();
                 directoryReader = DirectoryReader.Open(directory);
@@ -172,6 +182,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 searcher = new IndexSearcher(reader);
                 searcher.Search(query, 300);
                 reader.Dispose();
+                // The number of sampled query time out check here depends on two factors:
+                // 1. ExitableDirectoryReader.ExitableTermsEnum.NUM_CALLS_PER_TIMEOUT_CHECK
                 // 2. MultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD
                 AssertEquals(5, queryTimeout.GetShouldExitCallCount());
             }
@@ -203,6 +215,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
         IndexReader reader;
         IndexSearcher searcher;
         Query query = IntPoint.NewRangeQuery("default", 10, 20);
+        // Set a fairly high timeout value (infinite) and expect the query to complete in that time
+        // frame.
+        // Not checking the validity of the result, all we are bothered about in this test is the timing
         // out.
         directoryReader = DirectoryReader.Open(directory);
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, InfiniteQueryTimeout());
@@ -220,6 +235,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
             slowSearcher.Search(query, 10);
         }));
         reader.Dispose();
+        // Set a fairly high timeout value (infinite) and expect the query to complete in that time
+        // frame.
+        // Not checking the validity of the result, all we are bothered about in this test is the timing
         // out.
         directoryReader = DirectoryReader.Open(directory);
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, InfiniteQueryTimeout());

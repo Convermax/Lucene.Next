@@ -62,6 +62,8 @@ public sealed class CannedTokenStream : TokenStream
         if (upto < tokens.Length)
         {
             ClearAttributes();
+            // NOTE: this looks weird, casting offsetAtt to Token, but because we are using the Token
+            // class's AttributeFactory, all attributes are
             // in fact backed by the Token class, so we just copy the current token into our Token:
             tokens[upto++].CopyTo((Token)(offsetAtt));
             return true;

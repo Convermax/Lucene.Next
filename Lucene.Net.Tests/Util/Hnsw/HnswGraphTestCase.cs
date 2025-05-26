@@ -61,6 +61,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
             FLOAT32 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (float[])(query))};
     }
 
+    // Tests writing segments of various sizes and merging to ensure there are no errors
     // in the HNSW graph merging logic.
     public virtual void TestRandomReadWriteAndMerge()
     {
@@ -209,6 +210,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
         {
             int nVec = 0, indexedDoc = 0;
+            // Don't merge randomly, create a single segment because we rely on the docid ordering for
             // this test
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec1(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec()));
             using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
@@ -312,6 +314,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                 OUTER:
                     for (int i = 0; i < 10; i++)
                     {
+                        // ask to explore a lot of candidates to ensure the same returned hits,
                         // as graphs of 2 indices are organized differently
                         Query query = KnnQuery("vector", RandomVector(dim), 60);
                         int searchSize = 5;
@@ -319,6 +322,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                         IList<int> docs1 = new List(searchSize);
                         IList<string> ids2 = new List(searchSize);
                         IList<int> docs2 = new List(searchSize);
+                        // Check if a duplicate score exists in n+1, if so, this test is invalid
                         // Else, continue to fail on ID equality as this test failed
                         TopDocs topDocs = searcher.Search(query, searchSize + 1);
                         float lastScore = -1;
@@ -435,6 +439,8 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
     }
 
+    // Make sure we actually approximately find the closest k elements. Mostly this is about
+    // ensuring that we have all the distance functions, comparators, priority queues and so on
     // oriented in the right directions
     public virtual void TestAknnDiverse()
     {
@@ -454,6 +460,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
             sum += node.doc;
         }
 
+        // We expect to get approximately 100% recall;
         // the lowest docIds are closest to zero; sum(0,9) = 45
         AssertTrue("sum(result docs)=" + sum, sum < 75);
         for (int i = 0; i < nDoc; i++)
@@ -488,6 +495,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
             sum += node.doc;
         }
 
+        // We expect to get approximately 100% recall;
         // the lowest docIds are closest to zero; sum(0,9) = 45
         AssertTrue("sum(result docs)=" + sum, sum < 75);
     }
@@ -532,6 +540,8 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         KnnVectorValues finalVectorValues = VectorValues(totalSize, dim, initializerVectors, docIdOffset);
         int[] initializerOrdMap = CreateOffsetOrdinalMap(initializerSize, finalVectorValues, docIdOffset);
         RandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
+        // we cannot call getNodesOnLevel before the graph reaches the size it claimed, so here we
+        // create
         // another graph to do the assertion
         OnHeapHnswGraph graphAfterInit = InitializedHnswGraphBuilder.InitGraph(10, initializerGraph, initializerOrdMap, initializerGraph.Count);
         HnswGraphBuilder finalBuilder = InitializedHnswGraphBuilder.FromGraph(finalscorerSupplier, 10, 30, seed, initializerGraph, initializerOrdMap, BitSet.Of(DocIdSetIterator.Range(docIdOffset, initializerSize + docIdOffset), totalSize + 1), totalSize);
@@ -557,6 +567,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         RandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
         HnswGraphBuilder finalBuilder = InitializedHnswGraphBuilder.FromGraph(finalscorerSupplier, 10, 30, seed, initializerGraph, initializerOrdMap, BitSet.Of(DocIdSetIterator.Range(docIdOffset, initializerSize + docIdOffset), totalSize + 1), totalSize);
         AssertGraphInitializedFromGraph(finalBuilder.GetGraph(), initializerGraph, initializerOrdMap);
+        // Confirm that the graph is appropriately constructed by checking that the nodes in the old
         // graph are present in the levels of the new graph
         OnHeapHnswGraph finalGraph = finalBuilder.Build(finalVectorValues.Count);
         AssertGraphContainsGraph(finalGraph, initializerGraph, initializerOrdMap);
@@ -576,6 +587,8 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
     private void AssertGraphInitializedFromGraph(HnswGraph g, HnswGraph initializer, int[] newOrdinals)
     {
         AssertEquals("the number of levels in the graphs are different!", initializer.NumLevels(), g.NumLevels());
+        // Confirm that the size of the new graph includes all nodes up to an including the max new
+        // ordinal in the old to
         // new ordinal mapping
         AssertEquals("the number of nodes in the graphs are different!", initializer.Count, g.Count);
         // assert that the neighbors from the old graph are successfully transferred to the new graph
@@ -618,6 +631,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     private int[] CreateOffsetOrdinalMap(int docIdSize, KnnVectorValues totalVectorValues, int docIdOffset)
     {
+        // Compute the offset for the ordinal map to be the number of non-null vectors in the total
         // vector values before the docIdOffset
         int ordinalOffset = 0;
         KnnVectorValues.DocIndexIterator it = totalVectorValues.GetEnumerator();
@@ -697,6 +711,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         builder.AddGraphNode(0);
         builder.AddGraphNode(1);
         builder.AddGraphNode(2);
+        // now every node has tried to attach every other node as a neighbor, but
         // some were excluded based on diversity check.
         AssertLevel0Neighbors(builder.hnsw, 0, 1, 2);
         AssertLevel0Neighbors(builder.hnsw, 1, 0);
@@ -729,6 +744,9 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
     public virtual void TestDiversityFallback()
     {
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        // Some test cases can't be exercised in two dimensions;
+        // in particular if a new neighbor displaces an existing neighbor
+        // by being closer to the target, yet none of the existing neighbors is closer to the new vector
         // than to the target -- ie they all remain diverse, so we simply drop the farthest one.
         float[][] values = new[]
         {

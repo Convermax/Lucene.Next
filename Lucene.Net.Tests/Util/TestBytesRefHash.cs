@@ -205,6 +205,7 @@ public class TestBytesRefHash : LuceneTestCase
 
             for (int iter = 0; iter < 3; iter++)
             {
+                // Test duplicate sort on a BytesRefHash instance work well. This makes no sense but some
                 // users need that.
                 int[] sort = hash.Sort();
                 AssertTrue(strings.Count < sort.Length);
@@ -392,6 +393,7 @@ public class TestBytesRefHash : LuceneTestCase
         }
     }
 
+    [Test(expected: typeof(MaxBytesLengthExceededException))]
     public virtual void TestLargeValue()
     {
         int[] sizes = new int[]

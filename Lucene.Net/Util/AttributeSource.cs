@@ -52,6 +52,7 @@ public class AttributeSource
         }
     }
 
+    // These two maps must always be in sync!!!
     // So they are private, final and read-only from the outside (read-only iterators)
     private readonly Dictionary<Type, AttributeImpl> attributes;
     private readonly Dictionary<Type, AttributeImpl> attributeImpls;
@@ -194,6 +195,7 @@ public class AttributeSource
         protected Type[] ComputeValue(Type clazz)
         {
             HashSet<Type> intfSet = new LinkedHashSet();
+            // find all interfaces that this attribute instance implements
             // and that extend the Attribute interface
             do
             {

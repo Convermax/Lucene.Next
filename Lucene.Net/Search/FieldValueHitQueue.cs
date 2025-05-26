@@ -126,6 +126,10 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
     // prevent instantiation and extension.
     private FieldValueHitQueue(SortField[] fields, int size) : base(size)
     {
+        // When we get here, fields.length is guaranteed to be > 0, therefore no
+        // need to check it again.
+        // All these are required by this class's API - need to return arrays.
+        // Therefore, even in the case of a single comparator, create an array
         // anyway.
         this.fields = fields;
         int numComparators = fields.Length;

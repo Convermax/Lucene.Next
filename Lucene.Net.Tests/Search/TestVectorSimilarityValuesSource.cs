@@ -99,6 +99,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             1F,
             -10F
         };
+        // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1F, 2F, 3F }, floatQueryVector));
@@ -132,6 +133,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             1F,
             -8.5F
         };
+        // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField2");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DOT_PRODUCT.Compare(new float[] { 2.2F, -3.2F, -3.1F }, floatQueryVector));
@@ -157,6 +159,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             -1.6F,
             38F
         };
+        // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField3");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.COSINE.Compare(new float[] { 4.5F, 10.3F, -7F }, floatQueryVector));
@@ -182,6 +185,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             -6F,
             -10F
         };
+        // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField4");
         AssertTrue(dv.AdvanceExact(0));

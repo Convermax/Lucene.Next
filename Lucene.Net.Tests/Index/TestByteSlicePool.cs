@@ -249,7 +249,7 @@ public class TestByteSlicePool : LuceneTestCase
     {
         ByteBlockPool blockPool = new ByteBlockPool(new RecyclingByteBlockAllocator());
         ByteSlicePool slicePool = new ByteSlicePool(blockPool);
-        int nIterations = TestUtil.NextInt(Random(), 1, 3);
+        int nIterations = TestUtil.NextInt(Random(), 1, 3); // 1-3 iterations with buffer resets in between
         for (int iter = 0; iter < nIterations; iter++)
         {
             // 2 or 3 writers and readers
@@ -310,6 +310,8 @@ public class TestByteSlicePool : LuceneTestCase
                 AssertArrayEquals(sliceWriters[i].randomData, sliceReaders[i].readData);
             }
 
+            // We don't rely on the buffers being filled with zeros because the SliceWriter keeps the
+            // slice length as state, but ByteSlicePool.allocKnownSizeSlice asserts on zeros in the
             // buffer.
             blockPool.Reset(true, Random().NextBoolean());
         }

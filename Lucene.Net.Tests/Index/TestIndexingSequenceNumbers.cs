@@ -177,11 +177,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 10);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
+        // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List();
         object commitLock = new object ();
         IList<Operation> commits = new List();
+        // multiple threads update the same set of documents, and we randomly commit, recording the
+        // commit seqNo and then opening each commit in
         // the end to verify it reflects the correct updates
         for (int i = 0; i < threads.Length; i++)
         {
@@ -243,6 +246,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             IndexSearcher s = new IndexSearcher(r);
             for (int id = 0; id < idCount; id++)
             {
+                // System.out.println("TEST: check id=" + id + " expectedThreadID=" +
                 // expectedThreadIDs[id]);
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 if (expectedThreadIDs[id] != -1)
@@ -360,7 +364,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
         }
 
-        private readonly // threadCount=" + threads.length);
+        private readonly // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
+        // threadCount=" + threads.length);
         CountDownLatch startingGun;
         private readonly int opCount;
         private readonly int threadID;
@@ -370,7 +375,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         private readonly IList<Operation> commits;
         private readonly int idCount;
         private readonly IList<Operation> ops;
-        public AnonymousThreadWrapper1(// threadCount=" + threads.length);
+        public AnonymousThreadWrapper1(// System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
+        // threadCount=" + threads.length);
         CountDownLatch startingGun, int opCount, int threadID, object commitLock, // Cannot use RIW since it randomly commits:
         Org.Apache.Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
         {
@@ -401,6 +407,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
+        // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List();
@@ -423,6 +430,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             ops1.Add(op);
         }
 
+        // multiple threads update the same set of documents, and we randomly commit, recording the
+        // commit seqNo and then opening each commit in
         // the end to verify it reflects the correct updates
         for (int i = 0; i < threads.Length; i++)
         {
@@ -489,6 +498,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             IndexSearcher s = new IndexSearcher(r);
             for (int id = 0; id < idCount; id++)
             {
+                // System.out.println("TEST: check id=" + id + " expectedThreadID=" +
                 // expectedThreadIDs[id]);
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 NumericDocValues docValues = MultiDocValues.GetNumericValues(r, "thread");
@@ -563,7 +573,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
         }
 
-        private readonly // threadCount=" + threads.length);
+        private readonly // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
+        // threadCount=" + threads.length);
         CountDownLatch startingGun;
         private readonly int opCount;
         private readonly int threadID;
@@ -573,7 +584,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         private readonly IList<Operation> commits;
         private readonly int idCount;
         private readonly IList<Operation> ops;
-        public AnonymousThreadWrapper2(// threadCount=" + threads.length);
+        public AnonymousThreadWrapper2(// System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
+        // threadCount=" + threads.length);
         CountDownLatch startingGun, int opCount, int threadID, object commitLock, // Cannot use RIW since it randomly commits:
         Org.Apache.Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
         {
@@ -599,6 +611,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
+        // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List();
@@ -638,6 +651,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         {
             // this commit point should reflect all operations <= this seqNo
             long commitSeqNo = commits[i].seqNo;
+            // System.out.println("  commit " + i + ": seqNo=" + commitSeqNo + " segs=" +
+            // indexCommits.get(i));
             // first find the highest seqNo of the last delete op, for each id, prior to this commit:
             DummyArrays.Fill(lastDelSeqNos, -1);
             for (int threadID = 0; threadID < threadOps.Count; threadID++)
@@ -673,6 +688,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             IndexSearcher s = new IndexSearcher(r);
             for (int id = 0; id < idCount; id++)
             {
+                // System.out.println("TEST: check id=" + id + " expectedThreadID=" +
                 // expectedThreadIDs[id]);
                 int actualCount = s.Count(new TermQuery(new Term("id", "" + id)));
                 if (expectedCounts[id] != actualCount)
@@ -790,7 +806,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
         }
 
-        private readonly // threadCount=" + threads.length);
+        private readonly // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
+        // threadCount=" + threads.length);
         CountDownLatch startingGun;
         private readonly int opCount;
         private readonly int threadID;
@@ -800,7 +817,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         private readonly IList<Operation> commits;
         private readonly int idCount;
         private readonly IList<Operation> ops;
-        public AnonymousThreadWrapper3(// threadCount=" + threads.length);
+        public AnonymousThreadWrapper3(// System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
+        // threadCount=" + threads.length);
         CountDownLatch startingGun, int opCount, int threadID, object commitLock, // Cannot use RIW since it randomly commits:
         Org.Apache.Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
         {

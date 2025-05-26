@@ -84,6 +84,20 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     /// described in LUCENE-1282.
     /// </summary>
     public abstract void Finish(int numDocs);
+    /// <summary>
+    /// Called by IndexWriter when writing new segments.
+    /// 
+    /// <p>This is an expert API that allows the codec to consume positions and offsets directly from
+    /// the indexer.
+    /// 
+    /// <p>The default implementation calls {@link #addPosition(int, int, int, BytesRef)}, but
+    /// subclasses can override this if they want to efficiently write all the positions, then all the
+    /// offsets, for example.
+    /// 
+    /// <p>NOTE: This API is extremely expert and subject to change or removal!!!
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+     // TODO: we should probably nuke this and make a more efficient 4.x format
     // PreFlex-RW could then be slow and buffer (it's only used in tests...)
     public virtual void AddProx(int numProx, Org.Apache.Lucene.Store.DataInput positions, Org.Apache.Lucene.Store.DataInput offsets)
     {
@@ -196,6 +210,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
                 break;
             }
 
+            // NOTE: it's very important to first assign to vectors then pass it to
             // termVectorsWriter.addAllDocVectors; see LUCENE-1282
             Fields vectors;
             if (sub.reader == null)
@@ -266,6 +281,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             int numTerms = (int)(terms.Count);
             if (numTerms == -1)
             {
+                // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
                 // function
                 numTerms = 0;
                 termsEnum = terms.GetEnumerator();

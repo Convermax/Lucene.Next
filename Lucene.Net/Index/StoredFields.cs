@@ -46,6 +46,22 @@ public abstract class StoredFields
     {
     }
 
+    /// <summary>
+    /// Returns the stored fields of the <code>n</code><sup>th</sup> <code>Document</code> in this
+    /// index. This is just sugar for using {@link DocumentStoredFieldVisitor}.
+    /// 
+    /// <p><b>NOTE:</b> for performance reasons, this method does not check if the requested document
+    /// is deleted, and therefore asking for a deleted document may yield unspecified results. Usually
+    /// this is not required, however you can test if the doc is deleted by checking the {@link Bits}
+    /// returned from {@link MultiBits#getLiveDocs}.
+    /// 
+    /// <p><b>NOTE:</b> only the content of a field is returned, if that field was stored during
+    /// indexing. Metadata like boost, omitNorm, IndexOptions, tokenized, etc., are not preserved.
+    /// </summary>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+     // TODO: we need a separate StoredField, so that the
+    // Document returned here contains that class not
     // IndexableField
     public Org.Apache.Lucene.Document.Document Document(int docID)
     {

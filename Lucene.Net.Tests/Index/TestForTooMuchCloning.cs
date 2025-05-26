@@ -29,6 +29,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 public class TestForTooMuchCloning : LuceneTestCase
 {
+    // Make sure we don't clone IndexInputs too frequently
     // during merging and searching:
     public virtual void Test()
     {
@@ -58,10 +59,18 @@ public class TestForTooMuchCloning : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         // important: set this after newSearcher, it might have run checkindex
         int cloneCount = dir.GetInputCloneCount();
+        // dir.setVerboseClone(true);
+        // MTQ that matches all terms so the AUTO_REWRITE should
+        // cutover to filter rewrite and reuse a single DocsEnum
         // across all terms;
         TopDocs hits = s.Search(new TermRangeQuery("field", new BytesRef(), new BytesRef("\uffff"), true, true), 10);
         AssertTrue(hits.totalHits.Value() > 0);
         int queryCloneCount = dir.GetInputCloneCount() - cloneCount;
+        // System.out.println("query clone count=" + queryCloneCount);
+        // It is rather difficult to reliably predict how many query clone calls will be performed. One
+        // important factor is the number of segment partitions being searched, but it depends as well
+        // on the terms being indexed, and the distribution of the matches across the documents, which
+        // affects how the query gets rewritten and the subsequent number of clone calls it will
         // perform.
         AssertTrue("too many calls to IndexInput.clone during TermRangeQuery: " + queryCloneCount, queryCloneCount <= Math.Max(s.GetLeafContexts().Count, s.GetSlices().Length) * 5);
         r.Dispose();

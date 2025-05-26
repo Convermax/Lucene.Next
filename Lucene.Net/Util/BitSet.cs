@@ -95,6 +95,7 @@ public abstract class BitSet : Bits, Accountable
     /// </summary>
     public virtual int NextSetBit(int index)
     {
+        // Default implementation. Subclasses may be able to override with a more performant
         // implementation.
         return NextSetBit(index, Length());
     }

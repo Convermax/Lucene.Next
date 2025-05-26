@@ -81,7 +81,12 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         elementsCount += length;
     }
 
-    /*  */
+    /// <summary>
+    /// Vararg-signature method for adding elements at the end of the list.
+    /// 
+    /// <p><b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
+    /// </summary>
+     /*  */
     public void Add(params float[] elements)
     {
         Add(elements, 0, elements.Length);
@@ -496,12 +501,12 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
             return cursor;
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -517,7 +522,11 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         return new ValueIterator(buffer, Size());
     }
 
-    /*  */
+    /// <summary>
+    /// Create a list from a variable number of arguments or an array of <code>int</code>. The elements
+    /// are copied from the argument to the internal buffer.
+    /// </summary>
+     /*  */
     public static FloatArrayList From(params float[] elements)
     {
         FloatArrayList list = new FloatArrayList(elements.Length);

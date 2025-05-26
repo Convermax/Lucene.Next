@@ -213,6 +213,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
             return;
         b.Append(" -D").Append(key).Append("=");
         string v = value.ToString();
+        // Add simplistic quoting. This varies a lot from system to system and between
         // shells... ANT should have some code for doing it properly.
         if (Pattern.Compile("[\\s=']").Matcher(v).Find())
         {

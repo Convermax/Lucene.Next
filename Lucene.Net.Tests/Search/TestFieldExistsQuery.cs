@@ -319,6 +319,8 @@ public class TestFieldExistsQuery : LuceneTestCase
         for (int i = 0; i < randomNumDocs; i++)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            // We select most documents randomly but keep two documents:
+            //  * #0 ensures we will delete at least one document (with long between 0 and 9)
             //  * #10 ensures we will keep at least one document (with long greater than 9)
             if (i == 0 || i == 10 || Random().NextBoolean())
             {
@@ -546,6 +548,9 @@ public class TestFieldExistsQuery : LuceneTestCase
         AssertNormsCountWithShortcut(searcher, "text", randomNumDocs);
         AssertNormsCountWithShortcut(searcher, "doesNotExist", 0);
         ExpectThrows(typeof(InvalidOperationException), (() => searcher.Count(new FieldExistsQuery("text_n"))));
+        // docs that have a text field that analyzes to an empty token
+        // stream still have a recorded norm value but don't show up in
+        // Reader.getDocCount(field), so we can't use the shortcut for
         // these fields
         AssertNormsCountWithoutShortcut(searcher, "text_s", randomNumDocs);
         // We can still shortcut with deleted docs
@@ -770,6 +775,8 @@ public class TestFieldExistsQuery : LuceneTestCase
             doc.Add(new LongPoint("long", 17));
             doc.Add(new NumericDocValuesField("long", 17));
             iw.AddDocument(doc);
+            // add another document before the flush, otherwise the segment only has the document that
+            // we are going to delete and the merge simply ignores the segment without carrying over its
             // field infos
             iw.AddDocument(new Org.Apache.Lucene.Document.Document());
             // make sure there are two segments or force merge will be a no-op
@@ -797,6 +804,8 @@ public class TestFieldExistsQuery : LuceneTestCase
             doc.Add(new StringField("str", "foo", Store.NO));
             doc.Add(new SortedDocValuesField("str", new BytesRef("foo")));
             iw.AddDocument(doc);
+            // add another document before the flush, otherwise the segment only has the document that
+            // we are going to delete and the merge simply ignores the segment without carrying over its
             // field infos
             iw.AddDocument(new Org.Apache.Lucene.Document.Document());
             // make sure there are two segments or force merge will be a no-op

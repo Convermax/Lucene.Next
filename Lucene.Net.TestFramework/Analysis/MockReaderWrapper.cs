@@ -70,6 +70,7 @@ public class MockReaderWrapper : System.IO.TextReader
         }
         else
         {
+            // Spoon-feed: intentionally maybe return less than
             // the consumer asked for
             realLen = TestUtil.NextInt(random, 1, len);
         }

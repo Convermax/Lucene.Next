@@ -114,6 +114,7 @@ public class TestTopDocsCollector : LuceneTestCase
         private readonly TestTopDocsCollector pclass;
     }
 
+    // Scores array to be used by MyTopDocsCollector. If it is changed, MAX_SCORE
     // must also change.
     private static readonly float[] scores = new float[]
     {
@@ -175,6 +176,7 @@ public class TestTopDocsCollector : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
+        // populate an index with 30 documents, this should be enough for the test.
         // The documents have no content - the test uses MatchAllDocsQuery().
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
@@ -271,6 +273,7 @@ public class TestTopDocsCollector : LuceneTestCase
         AssertEquals("Number of hits requested must be greater than 0 but value was -1", expected.GetMessage());
     }
 
+    // This does not test the PQ's correctness, but whether topDocs()
     // implementations return the results in decreasing score order.
     public virtual void TestResultsOrder()
     {

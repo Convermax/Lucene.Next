@@ -144,6 +144,8 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
     {
         if (freq > MAX_FREQ)
         {
+            // This is never used in practice but callers of the SimScorer API might
+            // occasionally call it on eg. float.MaxValue to compute the max score
             // so we need to be consistent.
             return float.MaxValue;
         }
@@ -331,6 +333,8 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
             public override float Score(float freq, long norm)
             {
                 float f = DecodeFeatureValue(freq);
+                // should be f / (f + k) but we rewrite it to
+                // 1 - k / (f + k) to make sure it doesn't decrease
                 // with f in spite of rounding
                 return weight * (1 - this.pclass.pivot / (f + this.pclass.pivot));
             }
@@ -396,6 +400,8 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
             public override float Score(float freq, long norm)
             {
                 float f = DecodeFeatureValue(freq);
+                // should be f^a / (f^a + k^a) but we rewrite it to
+                // 1 - k^a / (f + k^a) to make sure it doesn't decrease
                 // with f in spite of rounding
                 return (float)((weight * (1 - this.pclass.pivotPa / (Math.Pow(f, this.pclass.a) + this.pclass.pivotPa))));
             }
@@ -585,6 +591,9 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
         TermStates states = TermStates.Build(searcher, term, true);
         if (states.DocFreq() == 0)
         {
+            // avoid division by 0
+            // The return value doesn't matter much here, the term doesn't exist,
+            // it will never be used for scoring. Just Make sure to return a legal
             // value.
             return 1;
         }

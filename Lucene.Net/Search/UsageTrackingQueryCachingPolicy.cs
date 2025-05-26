@@ -27,6 +27,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     private static readonly int SENTINEL = int.MinValue;
     private static bool IsPointQuery(Query query)
     {
+        // we need to check for super classes because we occasionally use anonymous
         // sub classes of eg. PointRangeQuery
         for (Type clazz = query.GetType(); clazz != typeof(Query); clazz = clazz.GetSuperclass())
         {
@@ -42,6 +43,8 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
 
     internal static bool IsCostly(Query query)
     {
+        // This does not measure the cost of iterating over the filter (for this we
+        // already have the DocIdSetIterator#cost API) but the cost to build the
         // DocIdSet in the first place
         return query is MultiTermQuery || query is MultiTermQueryConstantScoreBlendedWrapper || query is MultiTermQueryConstantScoreWrapper || query is TermInSetQuery || IsPointQuery(query);
     }
@@ -66,6 +69,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             return true;
         }
 
+        // For the below queries, it's cheap to notice they cannot match any docs so
         // we do not bother caching them.
         if (query is MatchNoDocsQuery)
         {
@@ -133,6 +137,10 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             int minFrequency = 5;
             if (query is BooleanQuery || query is DisjunctionMaxQuery)
             {
+                // Say you keep reusing a boolean query that looks like "A OR B" and
+                // never use the A and B queries out of that context. 5 times after it
+                // has been used, we would cache both A, B and A OR B, which is
+                // wasteful. So instead we cache compound queries a bit earlier so that
                 // we would only cache "A OR B" in that case.
                 minFrequency--;
             }
@@ -152,8 +160,11 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             return;
         }
 
+        // call hashCode outside of sync block
         // in case it's somewhat expensive:
         int hashCode = query.GetHashCode();
+        // we only track hash codes to avoid holding references to possible
+        // large queries; this may cause rare false positives, but at worse
         // this just means we cache a query that was not in fact used enough:
         lock (this)
         {
@@ -167,6 +178,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             Debug.Fail("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
             Debug.Fail("queryisConstantScoreQuery==false");
+        // call hashCode outside of sync block
         // in case it's somewhat expensive:
         int hashCode = query.GetHashCode();
         lock (this)

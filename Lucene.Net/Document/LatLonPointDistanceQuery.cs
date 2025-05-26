@@ -63,6 +63,7 @@ internal sealed class LatLonPointDistanceQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         Rectangle box = Rectangle.FromPointDistance(latitude, longitude, radiusMeters);
+        // create bounding box(es) for the distance range
         // these are pre-encoded with LatLonPoint's encoding
         int minLat = EncodeLatitude(box.minLat);
         int maxLat = EncodeLatitude(box.maxLat);
@@ -100,6 +101,8 @@ internal sealed class LatLonPointDistanceQuery : Query
         {
             if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
             {
+                // If all docs have exactly one value and the cost is greater
+                // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the range
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
                 result[0] = reader.MaxDoc();
@@ -298,6 +301,12 @@ internal sealed class LatLonPointDistanceQuery : Query
             return distancePredicate.Test(lat, lon);
         }
 
+        // algorithm: we create a bounding box (two bounding boxes if we cross the dateline).
+        // 1. check our bounding box(es) first. if the subtree is entirely outside of those, bail.
+        // 2. check if the subtree is disjoint. it may cross the bounding box but not intersect with
+        // circle
+        // 3. see if the subtree is fully contained. if the subtree is enormous along the x axis,
+        // wrapping half way around the world, etc: then this can't work, just go to step 4.
         // 4. recurse naively (subtrees crossing over circle edge)
         private Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
@@ -344,7 +353,8 @@ internal sealed class LatLonPointDistanceQuery : Query
         private readonly float boost;
         private readonly LatLonPointDistanceQuery pclass;
         private readonly int maxLat;
-        private readonly // these are pre-encoded with LatLonPoint's encoding
+        private readonly // create bounding box(es) for the distance range
+        // these are pre-encoded with LatLonPoint's encoding
         int minLat;
         private readonly int maxLon;
         private readonly int minLon;
@@ -353,7 +363,8 @@ internal sealed class LatLonPointDistanceQuery : Query
         private readonly // compute exact sort key: avoid any asin() computations
         double sortKey;
         private readonly double axisLat;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, LatLonPointDistanceQuery pclass, int maxLat, // these are pre-encoded with LatLonPoint's encoding
+        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, LatLonPointDistanceQuery pclass, int maxLat, // create bounding box(es) for the distance range
+        // these are pre-encoded with LatLonPoint's encoding
         int minLat, int maxLon, int minLon, // second set of longitude ranges to check (for cross-dateline case)
         int minLon2, // compute exact sort key: avoid any asin() computations
         double sortKey, double axisLat) : base(query, boost)

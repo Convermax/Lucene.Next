@@ -28,8 +28,11 @@ public class LRUQueryCache : QueryCache, Accountable
     private readonly int maxSize;
     private readonly long maxRamBytesUsed;
     private readonly Predicate<LeafReaderContext> leavesToCache;
+    // maps queries that are contained in the cache to a singleton so that this
     // cache does not store several copies of the same query
     private readonly Dictionary<Query, Query> uniqueQueries;
+    // The contract between this set and the per-leaf caches is that per-leaf caches
+    // are only allowed to store sub-sets of the queries that are contained in
     // mostRecentlyUsedQueries. This is why write operations are performed under a lock
     private readonly HashSet<Query> mostRecentlyUsedQueries;
     private readonly Dictionary<IndexReader.CacheKey, LeafCache> cache;
@@ -38,6 +41,7 @@ public class LRUQueryCache : QueryCache, Accountable
     private readonly float skipCacheFactor;
     private readonly LongAdder hitCount;
     private readonly LongAdder missCount;
+    // these variables are volatile so that we do not need to sync reads
     // but increments need to be performed under the lock
     private volatile long ramBytesUsed;
     private volatile long cacheCount;
@@ -318,6 +322,7 @@ public class LRUQueryCache : QueryCache, Accountable
                 iterator.Remove();
                 if (size == mostRecentlyUsedQueries.Count)
                 {
+                    // size did not decrease, because the hash of the query changed since it has been
                     // put into the cache
                     throw new ConcurrentModificationException("Removal from the cache failed! This " + "is probably due to a query which has been modified after having been put into " + " the cache or a badly implemented clone(). Query class: [" + query.GetType() + "], query: [" + query + "]");
                 }
@@ -400,6 +405,7 @@ public class LRUQueryCache : QueryCache, Accountable
         try
         {
             cache.Clear();
+            // Note that this also clears the uniqueQueries map since mostRecentlyUsedQueries is the
             // uniqueQueries.keySet view:
             mostRecentlyUsedQueries.Clear();
             OnClear();
@@ -474,6 +480,7 @@ public class LRUQueryCache : QueryCache, Accountable
         }
     }
 
+    // pkg-private for testing
     // return the list of cached queries in LRU order
     internal virtual IList<Query> CachedQueries()
     {
@@ -524,6 +531,7 @@ public class LRUQueryCache : QueryCache, Accountable
     {
         if (scorer.Cost() * 100 >= maxDoc)
         {
+            // FixedBitSet is faster for dense sets and will enable the random-access
             // optimization in ConjunctionDISI
             return CacheIntoBitSet(scorer, maxDoc);
         }
@@ -746,6 +754,7 @@ public class LRUQueryCache : QueryCache, Accountable
     {
         private readonly Weight @in;
         private readonly QueryCachingPolicy policy;
+        // we use an AtomicBoolean because Weight.scorer may be called from multiple
         // threads when IndexSearcher is created with threads
         private readonly AtomicBoolean used;
         internal CachingWrapperWeight(Weight @in, QueryCachingPolicy policy) : base(@in.GetQuery(), 1F)
@@ -765,6 +774,10 @@ public class LRUQueryCache : QueryCache, Accountable
             // The worst-case (dense) is a bit set which needs one bit per document
             long worstCaseRamUsage = maxDoc / 8;
             long totalRamAvailable = this.pclass.maxRamBytesUsed;
+            // Imagine the worst-case that a cache entry is large than the size of
+            // the cache: not only will this entry be trashed immediately but it
+            // will also evict all current entries from the cache. For this reason
+            // we only cache on an IndexReader if we have available room for
             // 5 different filters on this reader to avoid excessive trashing
             return worstCaseRamUsage * 5 < totalRamAvailable;
         }
@@ -790,6 +803,7 @@ public class LRUQueryCache : QueryCache, Accountable
                 return @in.ScorerSupplier(context);
             }
 
+            // Short-circuit: Check whether this segment is eligible for caching
             // before we take a lock because of #get
             if (ShouldCache(context) == false)
             {
@@ -870,6 +884,7 @@ public class LRUQueryCache : QueryCache, Accountable
                 DocIdSetIterator disi = cached.GetEnumerator();
                 if (disi == null)
                 {
+                    // docIdSet.iterator() is allowed to return null when empty but we want a non-null
                     // iterator here
                     disi = DocIdSetIterator.Empty();
                 }
@@ -936,6 +951,7 @@ public class LRUQueryCache : QueryCache, Accountable
                 return @in.Count(context);
             }
 
+            // Short-circuit: Check whether this segment is eligible for caching
             // before we take a lock because of #get
             if (ShouldCache(context) == false)
             {

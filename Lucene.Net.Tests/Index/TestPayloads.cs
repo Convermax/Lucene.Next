@@ -45,6 +45,7 @@ public class TestPayloads : LuceneTestCase
         }
     }
 
+    // Tests whether the DocumentWriter and SegmentMerger correctly enable the
     // payload bit in the FieldInfo
     public virtual void TestPayloadFieldBit()
     {
@@ -54,9 +55,13 @@ public class TestPayloads : LuceneTestCase
         Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
         // this field won't have any payloads
         d.Add(NewTextField("f1", "This field has no payloads", Field.Store.NO));
+        // this field will have payloads in all docs, however not for all term positions,
+        // so this field is used to check if the DocumentWriter correctly enables the payloads bit
         // even if only some term positions have payloads
         d.Add(NewTextField("f2", "This field has payloads in all docs", Field.Store.NO));
         d.Add(NewTextField("f2", "This field has payloads in all docs NO PAYLOAD", Field.Store.NO));
+        // this field is used to verify if the SegmentMerger enables payloads for a field if it has
+        // payloads
         // enabled in only some documents
         d.Add(NewTextField("f3", "This field has payloads in some docs", Field.Store.NO));
         // only add payload data for field f2
@@ -70,6 +75,8 @@ public class TestPayloads : LuceneTestCase
         AssertTrue("Payload field bit should be set.", fi.FieldInfo("f2").HasPayloads());
         AssertFalse("Payload field bit should not be set.", fi.FieldInfo("f3").HasPayloads());
         reader.Dispose();
+        // now we add another document which has payloads for field f3 and verify if the SegmentMerger
+        // enabled payloads for that field
         // Clear payload state for each field
         analyzer = new PayloadAnalyzer();
         writer = new Org.Apache.Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
@@ -103,6 +110,7 @@ public class TestPayloads : LuceneTestCase
         dir.Dispose();
     }
 
+    // builds an index with payloads in the given Directory and performs
     // different tests to verify the payload encoding
     private void PerformTest(Org.Apache.Lucene.Store.Directory dir)
     {
@@ -127,6 +135,7 @@ public class TestPayloads : LuceneTestCase
         byte[] payloadData = GenerateRandomData(payloadDataLength);
         Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
         d.Add(NewTextField(fieldName, content, Field.Store.NO));
+        // add the same document multiple times to have the same payload lengths for all
         // occurrences within two consecutive skip intervals
         int offset = 0;
         for (int i = 0; i < 2 * numDocs; i++)
@@ -192,6 +201,7 @@ public class TestPayloads : LuceneTestCase
         PostingsEnum tp = MultiTerms.GetTermPostingsEnum(reader, terms[0].Field(), new BytesRef(terms[0].Text()));
         tp.NextDoc();
         tp.NextPosition();
+        // NOTE: prior rev of this test was failing to first
         // call next here:
         tp.NextDoc();
         // now we don't read this payload

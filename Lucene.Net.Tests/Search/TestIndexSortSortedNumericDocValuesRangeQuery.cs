@@ -417,6 +417,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query query = CreateQuery("field", 0, 0);
         Weight weight = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+        // Check that the two-phase iterator is not null, indicating that we've fallen
         // back to SortedNumericDocValuesField.newSlowRangeQuery.
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {

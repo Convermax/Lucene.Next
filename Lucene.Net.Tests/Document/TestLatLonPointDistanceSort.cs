@@ -115,6 +115,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         }
     }
 
+    // result class used for testing. holds an id+distance.
     // we sort these with DummyArrays.sort and compare with lucene's results
     internal class Result : IComparable<Result>
     {
@@ -186,6 +187,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             {
                 double latRaw = GeoTestUtil.NextLatitude();
                 double lonRaw = GeoTestUtil.NextLongitude();
+                // pre-normalize up front, so we can just use quantized value for testing and do simple
                 // exact comparisons
                 double lat = DecodeLatitude(EncodeLatitude(latRaw));
                 double lon = DecodeLongitude(EncodeLongitude(lonRaw));

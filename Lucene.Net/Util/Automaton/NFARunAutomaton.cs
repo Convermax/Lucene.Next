@@ -38,7 +38,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     private readonly int alphabetSize;
     // map from char number to class
     internal readonly int[] classmap;
-    private readonly Operations.PointTransitionSet transitionSet = new Operations.PointTransitionSet();
+    private readonly Operations.PointTransitionSet transitionSet = new Operations.PointTransitionSet(); // reusable
     // reusable
     private readonly StateSet statesSet = new StateSet(5);
     /// <summary>
@@ -416,7 +416,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 return;
             }
 
-            this.pclass.transitionSet.Sort();
+            this.pclass.transitionSet.Sort(); // TODO: could use a PQ (heap) instead, since transitions for each state are
             this.pclass.// sorted
             statesSet.Reset();
             int lastPoint = -1;
@@ -447,6 +447,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                         Debug.Fail("(charClass==points.length&&point==alphabetSize)||points[charClass]==point");
                 }
 
+                // process transitions that end on this point
                 // (closes an overlapping interval)
                 int[] transitions = this.pclass.transitionSet.points[i].ends.transitions;
                 int limit = this.pclass.transitionSet.points[i].ends.next;
@@ -457,6 +458,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 }
 
                 this.pclass.transitionSet.points[i].ends.next = 0;
+                // process transitions that start on this point
                 // (opens a new interval)
                 transitions = this.pclass.transitionSet.points[i].starts.transitions;
                 limit = this.pclass.transitionSet.points[i].starts.next;
@@ -473,7 +475,8 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             if (!(this.pclass.statesSet.Count() == 0))
                 Debug.Fail("statesSet.Count==0");
             if (!(computedTransitions >= charClass))
-                Debug.Fail("computedTransitions>=charClass");
+                Debug.Fail("computedTransitions>=charClass"); // it's also possible that some transitions after the charClass has already
+            // been explored
             // no more outgoing transitions, set rest of transition to MISSING
             if (!(charClass == transitions.Length || transitions[charClass] == MISSING || transitions[charClass] == NOT_COMPUTED))
                 Debug.Fail("charClass==transitions.length||transitions[charClass]==MISSING||transitions[charClass]==NOT_COMPUTED");

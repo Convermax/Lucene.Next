@@ -100,6 +100,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        // Avoid mockRandomMP since it may cause non-optimal merges that make the
         // number of points per leaf hard to predict
         while (iwc.GetMergePolicy() is MockRandomMergePolicy)
         {
@@ -110,7 +111,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         byte[] pointValue = new byte[3];
         byte[] uniquePointValue = new byte[3];
         Random().NextBytes(uniquePointValue);
-        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(500);
+        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(500); // at night, make sure we have several leaves
         bool multiValues = Random().NextBoolean();
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
@@ -152,10 +153,11 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         AssertEquals(0, points.EstimatePointCount(noPointsVisitor));
         AssertEquals(0, points.EstimateDocCount(noPointsVisitor));
         Org.Apache.Lucene.Index.PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(uniquePointValue);
+        // If only one point matches, then the point count is (maxPointsInLeafNode + 1) / 2
         // in general, or maybe 2x that if the point is a split value
         long pointCount = points.EstimatePointCount(onePointMatchVisitor);
         long lastNodePointCount = totalValues % maxPointsInLeafNode;
-        AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2));
+        AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2)); // if the point is a split value and one leaf is not fully populated
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
@@ -229,6 +231,8 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
     }
 
+    // The tree is always balanced in the N dims case, and leaves are
+    // not all full so things are a bit different
     // TODO: clean up the math/estimation here rather than suppress so many warnings
     public virtual void TestEstimatePointCount2Dims()
     {
@@ -242,7 +246,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         uniquePointValue[1] = new byte[3];
         Random().NextBytes(uniquePointValue[0]);
         Random().NextBytes(uniquePointValue[1]);
-        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(1000);
+        int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(1000); // in nightly, make sure we have several leaves
         bool multiValues = Random().NextBoolean();
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)

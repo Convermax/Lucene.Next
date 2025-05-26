@@ -41,7 +41,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     internal static readonly string CODEC_NAME = "VariableGapTermsIndex";
     internal static readonly int VERSION_START = 4;
     internal static readonly int VERSION_CURRENT = VERSION_START;
-    private readonly FieldInfos fieldInfos;
+    private readonly FieldInfos fieldInfos; // unread
     private readonly IndexTermSelector policy;
     /// <summary>
     /// Hook for selecting which terms should be placed in the terms index.
@@ -171,6 +171,8 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
     /// </summary>
     protected virtual int IndexedTermPrefixLength(BytesRef priorTerm, BytesRef indexedTerm)
     {
+        // As long as codec sorts terms in unicode codepoint
+        // order, we can safely strip off the non-distinguishing
         // suffix to save RAM in the loaded terms index.
         int idxTermOffset = indexedTerm.offset;
         int priorTermOffset = priorTerm.offset;
@@ -200,6 +202,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
             fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
+            //// System.out.println("VGW: field=" + fieldInfo.name);
             // Always put empty string in
             fstCompiler.Add(new IntsRef(), termsFilePointer);
             startTermsFilePointer = termsFilePointer;
@@ -207,6 +210,8 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override bool CheckIndexTerm(BytesRef text, TermStats stats)
         {
+            // System.out.println("VGW: index term=" + text.utf8ToString());
+            // NOTE: we must force the first term per field to be
             // indexed, in case policy doesn't:
             if (this.pclass.policy.IsIndexTerm(text, stats) || first)
             {

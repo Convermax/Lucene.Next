@@ -66,7 +66,7 @@ public class FieldType : IndexableFieldType
         if (@ref.GetAttributes() != null)
         {
             this.attributes = new Dictionary(@ref.GetAttributes());
-        }
+        } // Do not copy frozen!
     }
 
     /// <summary>

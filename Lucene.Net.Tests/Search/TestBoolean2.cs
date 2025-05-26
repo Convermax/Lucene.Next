@@ -73,6 +73,7 @@ public class TestBoolean2 : LuceneTestCase
 
     public static void BeforeClass()
     {
+        // in some runs, test immediate adjacency of matches - in others, force a full bucket gap
         // between docs
         NUM_FILLER_DOCS = Random().NextBoolean() ? 0 : BooleanScorer.SIZE;
         PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, (NUM_FILLER_DOCS / 2));
@@ -118,6 +119,7 @@ public class TestBoolean2 : LuceneTestCase
         writer.Dispose();
         littleReader = DirectoryReader.Open(directory);
         searcher = NewSearcher(littleReader);
+        // this is intentionally using the baseline sim, because it compares against bigSearcher (which
         // uses a random one)
         searcher.SetSimilarity(new ClassicSimilarity());
         // make a copy of our index using a single segment
@@ -246,12 +248,15 @@ public class TestBoolean2 : LuceneTestCase
         }
 
         int topDocsToCheck = AtLeast(1000);
+        // The asserting searcher will sometimes return the bulk scorer and
+        // sometimes return a default impl around the scorer so that we can
         // compare BS1 and BS2
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
         ScoreDoc[] hits1 = searcher.Search(query, collectorManager).scoreDocs;
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
         ScoreDoc[] hits2 = searcher.Search(query, collectorManager).scoreDocs;
         CheckHits.CheckHitsQuery(query, hits1, hits2, expDocNrs);
+        // Since we have no deleted docs, we should also be able to verify identical matches &
         // scores against an single segment copy of our index
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
         TopDocs topDocs = singleSegmentSearcher.Search(query, collectorManager);
@@ -264,6 +269,7 @@ public class TestBoolean2 : LuceneTestCase
         hits1 = bigSearcher.Search(query, collectorManager).scoreDocs;
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
         hits2 = bigSearcher.Search(query, collectorManager).scoreDocs;
+        // NOTE: just comparing results, not vetting against expDocNrs
         // since we have dups in bigSearcher
         CheckHits.CheckEqual(query, hits1, hits2);
     }
@@ -414,12 +420,14 @@ public class TestBoolean2 : LuceneTestCase
             {
                 int level = Random().NextInt(3);
                 q1 = RandBoolQuery(new Random(Random().NextLong()), Random().NextBoolean(), level, field, vals, null).Build();
+                // Can't sort by relevance since floating point numbers may not quite
                 // match up.
                 Sort sort = Sort.INDEXORDER;
                 // baseline sim
                 QueryUtils.Check(Random(), q1, searcher);
                 try
                 {
+                    // a little hackish, QueryUtils.check is too costly to do on bigSearcher in this loop.
                     // random sim
                     searcher.SetSimilarity(bigSearcher.GetSimilarity());
                     QueryUtils.Check(Random(), q1, searcher);
@@ -450,15 +458,17 @@ public class TestBoolean2 : LuceneTestCase
             // For easier debugging
             System.@out.Println("failed query: " + q1);
             throw e;
-        }
+        } // System.out.println("Total hits:"+tot);
     }
 
+    // used to set properties or change every BooleanQuery
     // generated from randBoolQuery.
     public interface Callback
     {
         void PostCreate(BooleanQuery.Builder q);
     }
 
+    // Random rnd is passed in so that the exact same random query may be created
     // more than once.
     public static BooleanQuery.Builder RandBoolQuery(Random rnd, bool allowMust, int level, string field, string[] vals, Callback cb)
     {

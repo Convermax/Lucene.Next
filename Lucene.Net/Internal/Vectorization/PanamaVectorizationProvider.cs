@@ -25,7 +25,11 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Internal.Vectorization;
 internal sealed class PanamaVectorizationProvider : VectorizationProvider
 {
+    // NOTE: Avoid static fields or initializers which rely on the vector API, as these initializers
+    // would get called before we have a chance to perform sanity checks around the vector API in the
+    // constructor of this class. Put them in PanamaVectorConstants instead.
     // Extracted to a method to be able to apply the SuppressForbidden annotation
+    [SuppressForbidden(reason: "security manager")]
     private static T DoPrivileged<T>(PrivilegedAction<T> action)
     {
         return AccessController.DoPrivileged(action);

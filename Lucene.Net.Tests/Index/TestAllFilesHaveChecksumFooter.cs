@@ -33,6 +33,7 @@ public class TestAllFilesHaveChecksumFooter : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
+        // Use LineFileDocs so we (hopefully) get most Lucene features
         // tested, e.g. IntPoint was recently added to it:
         LineFileDocs docs = new LineFileDocs(Random());
         for (int i = 0; i < 100; i++)

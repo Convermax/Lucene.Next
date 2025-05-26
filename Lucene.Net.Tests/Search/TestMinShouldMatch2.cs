@@ -363,6 +363,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
         }
     }
 
+    // TODO: more tests
+    // a slow min-should match scorer that uses a docvalues field.
+    // later, we can make debugging easier as it can record the set of ords it currently matched
     // and e.g. print out their values and so on for the document
     internal class SlowMinShouldMatchScorer : Scorer
     {

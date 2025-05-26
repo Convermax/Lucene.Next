@@ -63,6 +63,7 @@ public class TestBlockingFloatHeap : LuceneTestCase
         AssertEquals(sum, sum2, 0.01);
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestMultipleThreads()
     {
         ThreadWrapper[] threads = new ThreadWrapper[RandomIntBetween(3, 20)];

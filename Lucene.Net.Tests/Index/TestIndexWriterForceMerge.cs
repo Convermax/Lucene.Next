@@ -105,6 +105,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     public virtual void TestForceMergeTempSpaceUsage()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
+        // don't use MockAnalyzer, variable length payloads can cause merge to make things bigger,
+        // since things are optimized for fixed length case. this is a problem for MemoryPF's encoding.
         // (it might have other problems too)
         Analyzer analyzer = new AnonymousAnalyzer();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
@@ -118,6 +120,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             TestIndexWriter.AddDocWithIndex(writer, j);
         }
 
+        // force one extra segment w/ different doc store so
         // we see the doc stores get merged
         writer.Commit();
         TestIndexWriter.AddDocWithIndex(writer, 500);
@@ -163,6 +166,9 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             System.@out.Println("TEST: final disk usage = " + finalDiskUsage);
         }
 
+        // The result of the merged index is often smaller, but sometimes it could
+        // be bigger (compression slightly changes, Codec changes etc.). Therefore
+        // we compare the temp space used to the max of the initial and final index
         // size
         long maxStartFinalDiskUsage = Math.Max(startDiskUsage, finalDiskUsage);
         long maxDiskUsage = dir.GetMaxUsedSizeInBytes();
@@ -207,6 +213,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         return sb.ToString();
     }
 
+    // Test calling forceMerge(1, false) whereby forceMerge is kicked
+    // off but we don't wait for it to finish (but
     // writer.close()) does wait
     public virtual void TestBackgroundForceMerge()
     {
@@ -231,6 +239,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
             else
             {
+                // Get another segment to flush so we can verify it is
                 // NOT included in the merging
                 writer.AddDocument(doc);
                 writer.AddDocument(doc);
@@ -246,6 +255,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         dir.Dispose();
     }
 
+    [AwaitsFix(bugUrl: "https://github.com/apache/lucene/issues/13478")]
     public virtual void TestMergePerField()
     {
         Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig();

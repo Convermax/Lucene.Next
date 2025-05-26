@@ -32,6 +32,9 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         private int doc = -1;
         public override float Score()
         {
+            // advance idx on purpose, so that consecutive calls to score will get
+            // different results. This is to emulate computation of a score. If
+            // ScoreCachingWrappingScorer is used, this should not be called more than
             // once per document.
             return idx == scores.Length ? Float.NaN : scores[idx++];
         }

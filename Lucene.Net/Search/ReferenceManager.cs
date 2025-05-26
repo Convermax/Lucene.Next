@@ -124,6 +124,8 @@ public abstract class ReferenceManager<G> : IDisposable
         {
             if (current != null)
             {
+                // make sure we can call this more than once
+                // closeable javadoc says:
                 // if this is already closed then invoking this method has no effect.
                 SwapReference(null);
                 AfterClose();
@@ -145,6 +147,11 @@ public abstract class ReferenceManager<G> : IDisposable
 
     private void DoMaybeRefresh()
     {
+        // it's ok to call lock() here (blocking) because we're supposed to get here
+        // from either maybeRefresh() or maybeRefreshBlocking(), after the lock has
+        // already been obtained. Doing that protects us from an accidental bug
+        // where this method will be called outside the scope of refreshLock.
+        // Per ReentrantLock's javadoc, calling lock() by the same thread more than
         // once is ok, as long as unlock() is called a matching number of times.
         refreshLock.Lock();
         bool refreshed = false;

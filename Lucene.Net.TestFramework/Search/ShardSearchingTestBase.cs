@@ -28,6 +28,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Tests.Search;
 public abstract class ShardSearchingTestBase : LuceneTestCase
 {
+    // TODO: maybe SLM should throw this instead of returning null...
     /// <summary>
     /// Thrown when the lease for a searcher has expired.
     /// </summary>
@@ -71,12 +72,17 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
+    // We share collection stats for these fields on each node
     // reopen:
     private readonly string[] fieldsToShare = new string[]
     {
         "body",
         "title"
     };
+    // Called by one node once it has reopened, to notify all
+    // other nodes.  This is just a mock (since it goes and
+    // directly updates all other nodes, in RAM)... in a real
+    // env this would hit the wire, sending version &
     // collection stats to all other nodes:
     internal virtual void BroadcastNodeReopen(int nodeID, long version, IndexSearcher newSearcher)
     {
@@ -85,6 +91,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             System.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
 
+        // Broadcast new collection stats for this node to all
         // other nodes:
         foreach (string field in fieldsToShare)
         {
@@ -93,6 +100,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             {
                 foreach (NodeState node in nodes)
                 {
+                    // Don't put my own collection stats into the cache;
                     // we pull locally:
                     if (node.myNodeID != nodeID)
                     {
@@ -108,6 +116,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
+    // TODO: broadcastNodeExpire?  then we can purge the
+    // known-stale cache entries...
+    // MOCK: in a real env you have to hit the wire
+    // (send this query to all remote nodes
     // concurrently):
     internal virtual TopDocs SearchNode(int nodeID, long[] nodeVersions, Query q, Sort sort, int numHits, ScoreDoc searchAfter)
     {
@@ -139,6 +151,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
+    // Mock: in a real env, this would hit the wire and get
     // term stats from remote node
     internal virtual Dictionary<Term, TermStatistics> GetNodeTermStats(HashSet<Term> terms, int nodeID, long version)
     {
@@ -205,6 +218,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 original = localSearcher.Rewrite(original);
                 HashSet<Term> terms = new HashSet();
                 original.Visit(QueryVisitor.TermCollector(terms));
+                // Make a single request to remote nodes for term
                 // stats:
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
@@ -276,6 +290,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
             public override CollectionStatistics CollectionStatistics(string field)
             {
+                // TODO: we could compute this on init and cache,
+                // since we are re-inited whenever any nodes have a
                 // new reader
                 long docCount = 0;
                 long sumTotalTermFreq = 0;
@@ -329,6 +345,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 {
                     if (nodeID == myNodeID)
                     {
+                        // My node; run using local shard searcher we
                         // already aquired:
                         shardHits[nodeID] = LocalSearch(query, numHits);
                     }
@@ -360,16 +377,27 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 }
 
                 TopDocs[] shardHits = new TopDocs[nodeVersions.Length];
+                // results are merged in that order: score, shardIndex, doc. therefore we set
+                // after to after.score and depending on the nodeID we set doc to either:
+                // - not collect any more documents with that score (only with worse score)
+                // - collect more documents with that score (and worse) following the last collected
+                // document
                 // - collect all documents with that score (and worse)
                 ScoreDoc shardAfter = new ScoreDoc(after.doc, after.score);
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
                     if (nodeID < after.shardIndex)
                     {
+                        // all documents with after.score were already collected, so collect
                         // only documents with worse scores.
                         NodeState.ShardIndexSearcher s = this.pclass.pclass.nodes[nodeID].Acquire(nodeVersions);
                         try
                         {
+                            // Setting after.doc to reader.maxDoc-1 is a way to tell
+                            // TopScoreDocCollector that no more docs with that score should
+                            // be collected. note that in practice the shard which sends the
+                            // request to a remote shard won't have reader.maxDoc at hand, so
+                            // it will send some arbitrary value which will be fixed on the
                             // other end.
                             shardAfter.doc = s.GetIndexReader().MaxDoc() - 1;
                         }
@@ -380,17 +408,20 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     }
                     else if (nodeID == after.shardIndex)
                     {
+                        // collect all documents following the last collected doc with
                         // after.score + documents with worse scores.
                         shardAfter.doc = after.doc;
                     }
                     else
                     {
+                        // all documents with after.score (and worse) should be collected
                         // because they didn't make it to top-N in the previous round.
                         shardAfter.doc = -1;
                     }
 
                     if (nodeID == myNodeID)
                     {
+                        // My node; run using local shard searcher we
                         // already aquired:
                         shardHits[nodeID] = LocalSearchAfter(shardAfter, query, numHits);
                     }
@@ -402,7 +433,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     for (int i = 0; i < shardHits[nodeID].scoreDocs.Length; i++)
                     {
                         shardHits[nodeID].scoreDocs[i].shardIndex = nodeID;
-                    }
+                    } // System.out.println("  node=" + nodeID + " totHits=" + shardHits[nodeID].totalHits);
                 }
 
                 // Merge:
@@ -423,6 +454,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 {
                     if (nodeID == myNodeID)
                     {
+                        // My node; run using local shard searcher we
                         // already aquired:
                         shardHits[nodeID] = LocalSearch(query, numHits, sort);
                     }
@@ -467,6 +499,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             mgr = new SearcherManager(writer, null);
             searchers = new SearcherLifetimeManager();
+            // Init w/ 0s... caller above will do initial
             // "broadcast" by calling initSearcher:
             currentNodeVersions = new long[numNodes];
         }
@@ -496,6 +529,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             while (true)
             {
                 ShardIndexSearcher s = currentShardSearcher;
+                // In theory the reader could get decRef'd to 0
+                // before we have a chance to incRef, ie if a reopen
+                // happens right after the above line, this thread
+                // gets stalled, and the old IR is closed.  So we
                 // must try/retry until incRef succeeds:
                 if (s.GetIndexReader().TryIncRef())
                 {
@@ -561,6 +598,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         private readonly ShardSearchingTestBase pclass;
     }
 
+    // TODO: make this more realistic, ie, each node should
+    // have its own thread, so we have true node to node
     // concurrency
     private sealed class ChangeIndices : ThreadWrapper
     {

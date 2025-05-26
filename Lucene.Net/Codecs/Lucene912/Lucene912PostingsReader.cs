@@ -109,6 +109,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         string docName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene912PostingsFormat.DOC_EXTENSION);
         try
         {
+            // Postings have a forward-only access pattern, so pass ReadAdvice.NORMAL to perform
             // readahead.
             docIn = state.directory.OpenInput(docName, state.context.WithReadAdvice(ReadAdvice.NORMAL));
             CodecUtil.CheckIndexHeader(docIn, DOC_CODEC, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -341,6 +342,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             indexHasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
             indexHasPos = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
             indexHasOffsetsOrPayloads = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0 || fieldInfo.HasPayloads();
+            // We set the last element of docBuffer to NO_MORE_DOCS, it helps save conditionals in
             // advance()
             docBuffer[BLOCK_SIZE] = NO_MORE_DOCS;
         }
@@ -371,6 +373,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             this.needsFreq = PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS);
             if (indexHasFreq == false || needsFreq == false)
             {
+                // Filling this buffer may not be cheap when doing primary key lookups, so we make sure to
                 // not fill more than `docFreq` entries.
                 DummyArrays.Fill(freqBuffer, 0, Math.Min(ForUtil.BLOCK_SIZE, docFreq), 1);
             }
@@ -658,12 +661,16 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         private int freq;
         // current position
         private int position;
+        // how many positions "behind" we are; nextPosition must
         // skip these to "catch up":
         private long posPendingCount;
         // Where this term's postings start in the .pos file:
         private long posTermStartFP;
+        // Where this term's payloads/offsets start in the .pay
         // file:
         private long payTermStartFP;
+        // File pointer where the last (vInt encoded) pos delta
+        // block is.  We need this to know whether to bulk
         // decode vs vInt decode the block:
         private long lastPosBlockFP;
         // level 0 skip data
@@ -734,6 +741,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 payload = null;
             }
 
+            // We set the last element of docBuffer to NO_MORE_DOCS, it helps save conditionals in
             // advance()
             docBuffer[BLOCK_SIZE] = NO_MORE_DOCS;
         }
@@ -981,6 +989,9 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             while (true)
             {
                 prevDocID = level0LastDocID;
+                // If nextBlockPosFP is less than the current FP, it means that the block of positions for
+                // the first docs of the next block are already decoded. In this case we just accumulate
+                // frequencies into posPendingCount instead of seeking backwards and decoding the same pos
                 // block again.
                 if (level0PosEndFP >= posIn.GetFilePointer())
                 {
@@ -1197,6 +1208,8 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     }
                     else
                     {
+                        // this works, because when writing a vint block we always force the first length to be
+                        // written
                         // skip over lengths
                         pforUtil.Skip(payIn);
                         // read length of payloadBytes
@@ -1217,6 +1230,8 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     }
                     else
                     {
+                        // this works, because when writing a vint block we always force the first length to be
+                        // written
                         // skip over starts
                         pforUtil.Skip(payIn);
                         // skip over lengths
@@ -1338,6 +1353,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             indexHasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
             indexHasPos = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
             indexHasOffsetsOrPayloads = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0 || fieldInfo.HasPayloads();
+            // We set the last element of docBuffer to NO_MORE_DOCS, it helps save conditionals in
             // advance()
             docBuffer[BLOCK_SIZE] = NO_MORE_DOCS;
             docFreq = termState.docFreq;
@@ -1356,6 +1372,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             doc = -1;
             if (indexHasFreq == false)
             {
+                // Filling this buffer may not be cheap when doing primary key lookups, so we make sure to
                 // not fill more than `docFreq` entries.
                 DummyArrays.Fill(freqBuffer, 0, Math.Min(ForUtil.BLOCK_SIZE, docFreq), 1);
             }
@@ -1739,10 +1756,13 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         private int freq;
         // current position
         private int position;
+        // how many positions "behind" we are; nextPosition must
         // skip these to "catch up":
         private long posPendingCount;
         // Where this term's postings start in the .pos file:
         private long posTermStartFP;
+        // File pointer where the last (vInt encoded) pos delta
+        // block is.  We need this to know whether to bulk
         // decode vs vInt decode the block:
         private long lastPosBlockFP;
         // true if we shallow-advanced to a new block that we have not decoded yet
@@ -1776,6 +1796,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             indexHasOffsetsOrPayloads = indexHasOffsets || indexHasPayloads;
             this.posIn = this.posIn.Clone();
             posInUtil = VECTORIZATION_PROVIDER.NewPostingDecodingUtil(posIn);
+            // We set the last element of docBuffer to NO_MORE_DOCS, it helps save conditionals in
             // advance()
             docBuffer[BLOCK_SIZE] = NO_MORE_DOCS;
             docFreq = termState.docFreq;
@@ -1930,6 +1951,9 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             while (true)
             {
                 prevDocID = level0LastDocID;
+                // If nextBlockPosFP is less than the current FP, it means that the block of positions for
+                // the first docs of the next block are already decoded. In this case we just accumulate
+                // frequencies into posPendingCount instead of seeking backwards and decoding the same pos
                 // block again.
                 if (level0PosEndFP >= posIn.GetFilePointer())
                 {
@@ -1971,6 +1995,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                         break;
                     }
 
+                    // skip block
                     // impacts
                     docIn.SkipBytes(docIn.ReadVLong());
                     level0PosEndFP += docIn.ReadVLong();
@@ -2288,9 +2313,13 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             Debug.Fail("state.docFreq>1");
         if (docIn.GetFilePointer() != state.docStartFP)
         {
+            // Don't prefetch if the input is already positioned at the right offset, which suggests that
+            // the caller is streaming the entire inverted index (e.g. for merging), let the read-ahead
+            // logic do its work instead. Note that this heuristic doesn't work for terms that have skip
+            // data, since skip data is stored after the last term, but handling all terms that have <128
             // docs is a good start already.
             docIn.Prefetch(state.docStartFP, 1);
-        }
+        } // Note: we don't prefetch positions or offsets, which are less likely to be needed.
     }
 
     internal class MutableImpactList : AbstractList<Org.Apache.Lucene.Index.Impact>, RandomAccess

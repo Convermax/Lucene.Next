@@ -108,6 +108,7 @@ public class TestLucene912PostingsFormat : BasePostingsFormatTestCase
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.Leaves().Count);
         FieldReader field = (FieldReader)(r.Leaves()[0].Reader().Terms("field"));
+        // We should see exactly two blocks: one root block (prefix empty string) and one block for z*
         // terms (prefix z):
         Stats stats = field.GetStats();
         AssertEquals(0, stats.floorBlockCount);

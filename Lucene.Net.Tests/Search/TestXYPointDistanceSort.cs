@@ -125,6 +125,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
         }
     }
 
+    // result class used for testing. holds an id+distance.
     // we sort these with DummyArrays.sort and compare with lucene's results
     internal class Result : IComparable<Result>
     {

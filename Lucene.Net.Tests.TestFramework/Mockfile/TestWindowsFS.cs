@@ -26,6 +26,9 @@ public class TestWindowsFS : MockFileSystemTestCase
     public override void SetUp()
     {
         base.SetUp();
+        // irony: currently we don't emulate windows well enough to work on windows!
+        // TODO: Can we fork this class and create a new class with only those tests that can run on
+        // Windows and then check if
         // the Lucene WindowsFS error is same as the one OG Windows throws
         AssumeFalse("windows is not supported", Constants.WINDOWS);
     }
@@ -66,7 +69,10 @@ public class TestWindowsFS : MockFileSystemTestCase
         @is.Dispose();
     }
 
-    // TODO: what does windows do here?
+    /// <summary>
+    /// Test Files.rename fails if a file has an open inputstream against it
+    /// </summary>
+     // TODO: what does windows do here?
     public virtual void TestRenameOpenFile()
     {
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
@@ -99,7 +105,7 @@ public class TestWindowsFS : MockFileSystemTestCase
                     using (System.IO.Stream stream = Files.NewOutputStream(file))
                     {
                         opened = true;
-                        stream.Write(0);
+                        stream.Write(0); // just create
                     }
                 }
                 catch (FileNotFoundException ex)
@@ -208,6 +214,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
         if (r.NextBoolean())
         {
+            // We need at least one char after the special char
             // For example, in case of '/' we interpret `foo/` to just be a file `foo` which is valid
             fileName = RandomStrings.RandomAsciiLettersOfLength(r, r.NextInt(10)) + reservedCharacters[r.NextInt(reservedCharacters.Length)] + RandomStrings.RandomAsciiLettersOfLength(r, r.NextInt(1, 10));
         }

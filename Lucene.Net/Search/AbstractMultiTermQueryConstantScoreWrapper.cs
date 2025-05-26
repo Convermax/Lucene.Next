@@ -167,6 +167,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 TermAndState termAndState = new TermAndState(BytesRef.DeepCopyOf(term), state, docFreq, termsEnum.TotalTermFreq());
                 if (fieldDocCount == docFreq)
                 {
+                    // If the term contains every document with a value for the field, we can ignore all
                     // other terms:
                     terms.Clear();
                     terms.Add(termAndState);
@@ -225,6 +226,8 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                     return null;
                 }
 
+                // TODO: Instead of replicating the cost logic of a BooleanQuery we could consider rewriting
+                // to a BQ eagerly at this point and delegating to its cost method (instead of lazily
                 // rewriting on #get). Not sure what the performance hit would be of doing this though.
                 long sumTermCost = 0;
                 foreach (TermAndState collectedTerm in collectedTerms)
@@ -247,6 +250,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 }
                 else
                 {
+                    // Too many terms to rewrite as a simple bq.
                     // Invoke rewriteInner logic to handle rewriting:
                     return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms);
                 }
@@ -273,6 +277,9 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                     scorer = this.pclass.ScorerForIterator(weightOrIterator.iterator);
                 }
 
+                // It's against the API contract to return a null scorer from a non-null ScoreSupplier.
+                // So if our ScoreSupplier was non-null (i.e., thought there might be hits) but we now
+                // find that there are actually no hits, we need to return an empty Scorer as opposed
                 // to null:
                 return Objects.RequireNonNullElseGet(scorer, (() => new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty())));
             }
@@ -294,6 +301,9 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                     bulkScorer = new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.pclass.Score(), this.pclass.scoreMode, weightOrIterator.iterator));
                 }
 
+                // It's against the API contract to return a null scorer from a non-null ScoreSupplier.
+                // So if our ScoreSupplier was non-null (i.e., thought there might be hits) but we now
+                // find that there are actually no hits, we need to return an empty BulkScorer as opposed
                 // to null:
                 return Objects.RequireNonNullElseGet(bulkScorer, (() => new DefaultBulkScorer(new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty()))));
             }
@@ -318,6 +328,16 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
         private static long EstimateCost(Terms terms, long queryTermsCount)
         {
+            // Estimate the cost. If the MTQ can provide its term count, we can do a better job
+            // estimating.
+            // Cost estimation reasoning is:
+            // 1. If we don't know how many query terms there are, we assume that every term could be
+            //    in the MTQ and estimate the work as the total docs across all terms.
+            // 2. If we know how many query terms there are...
+            //    2a. Assume every query term matches at least one document (queryTermsCount).
+            //    2b. Determine the total number of docs beyond the first one for each term.
+            //        That count provides a ceiling on the number of extra docs that could match beyond
+            //        that first one. (We omit the first since it's already been counted in 2a).
             // See: LUCENE-10207
             long cost;
             if (queryTermsCount == -1)

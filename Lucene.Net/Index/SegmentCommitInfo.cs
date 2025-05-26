@@ -35,23 +35,30 @@ public class SegmentCommitInfo
     private int delCount;
     // How many soft-deleted docs in the segment that are not also hard-deleted:
     private int softDelCount;
+    // Generation number of the live docs file (-1 if there
     // are no deletes yet):
     private long delGen;
+    // Normally 1+delGen, unless an exception was hit on last
     // attempt to write:
     private long nextWriteDelGen;
     // Generation number of the FieldInfos (-1 if there are no updates)
     private long fieldInfosGen;
+    // Normally 1+fieldInfosGen, unless an exception was hit on last attempt to
     // write
     private long nextWriteFieldInfosGen;
     // Generation number of the DocValues (-1 if there are no updates)
     private long docValuesGen;
+    // Normally 1+dvGen, unless an exception was hit on last attempt to
     // write
     private long nextWriteDocValuesGen;
     // Track the per-field DocValues update files
     private readonly Dictionary<int, HashSet<string>> dvUpdatesFiles = new Dictionary();
+    // TODO should we add .files() to FieldInfosFormat, like we have on
+    // LiveDocsFormat?
     // track the fieldInfos update files
     private readonly HashSet<string> fieldInfosFiles = new HashSet();
     private volatile long sizeInBytes = -1;
+    // NOTE: only used in-RAM by IW to track buffered deletes;
     // this is never written to/read from the Directory
     private long bufferedDeletesGen = -1;
     /// <summary>
@@ -260,6 +267,8 @@ public class SegmentCommitInfo
     {
         // Start from the wrapped info's files:
         Collection<string> files = new HashSet(info.Files());
+        // TODO we could rely on TrackingDir.getCreatedFiles() (like we do for
+        // updates) and then maybe even be able to remove LiveDocsFormat.files().
         // Must separately add any live docs files:
         if (HasDeletions())
         {
@@ -442,6 +451,9 @@ public class SegmentCommitInfo
     public virtual SegmentCommitInfo Clone()
     {
         SegmentCommitInfo other = new SegmentCommitInfo(info, delCount, softDelCount, delGen, fieldInfosGen, docValuesGen, GetId());
+        // Not clear that we need to carry over nextWriteDelGen
+        // (i.e. do we ever clone after a failed write and
+        // before the next successful write?), but just do it to
         // be safe:
         other.nextWriteDelGen = nextWriteDelGen;
         other.nextWriteFieldInfosGen = nextWriteFieldInfosGen;

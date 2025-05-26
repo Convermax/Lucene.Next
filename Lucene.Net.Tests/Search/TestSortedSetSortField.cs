@@ -131,6 +131,7 @@ public class TestSortedSetSortField : LuceneTestCase
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
         AssertEquals(3, td.totalHits.Value());
+        // 'bar' comes before 'baz'
         // null comes first
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);

@@ -28,6 +28,8 @@ internal abstract class HitsThresholdChecker
     private class GlobalHitsThresholdChecker : HitsThresholdChecker
     {
         private readonly LongAdder globalHitCount = new LongAdder();
+        // Cache whether the threshold has been reached already. It is not volatile or synchronized on
+        // purpose to contain the overhead of reading the value similarly to what String#hashCode()
         // does. This does not affect correctness.
         private bool thresholdReached = false;
         internal GlobalHitsThresholdChecker(int totalHitsThreshold) : base(totalHitsThreshold)

@@ -105,7 +105,8 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             {
                 // might also delete an already deleted document, ok!
                 int deleteDoc = random.NextInt(docID);
-                writer.DeleteDocuments(new Term("id", "doc-" + deleteDoc));
+                writer.DeleteDocuments(new Term("id", "doc-" + deleteDoc)); //        System.out.println("[" + Thread.currentThread().getName() + "]: deleted document:
+            // doc-" + deleteDoc);
             }
 
             // verify reader
@@ -114,11 +115,14 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 writer.Commit();
             }
 
+            //      System.out.println("[" + Thread.currentThread().getName() + "]: reopen reader: " +
             // reader);
             Org.Apache.Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
             AssertNotNull(newReader);
             reader.Dispose();
             reader = newReader;
+            //      System.out.println("[" + Thread.currentThread().getName() + "]: reopened reader: " +
+            // reader);
             // we delete at most one document per round
             AssertTrue(reader.NumDocs() > 0);
             foreach (LeafReaderContext context in reader.Leaves())
@@ -147,6 +151,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     {
                         if (liveDocs == null || liveDocs[doc])
                         {
+                            //              System.out.println("doc=" + (doc + context.docBase) + " f='" + f + "'
                             // vslue=" + getValue(bdv, doc, scratch));
                             if (field < numNDVFields)
                             {
@@ -161,7 +166,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         }
                     }
                 }
-            }
+            } //      System.out.println();
         }
 
         writer.Dispose();
@@ -233,6 +238,11 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         long ctrlValue = control.LongValue();
                         AssertEquals(j, bdv.Advance(j));
                         long bdvValue = TestBinaryDocValuesUpdates.GetValue(bdv) * 2;
+                        //              if (ctrlValue != bdvValue) {
+                        //                System.out.println("seg=" + r + ", f=f" + i + ", doc=" + j + ",
+                        // group=" + r.storedFields().document(j).get("updKey") + ", ctrlValue=" + ctrlValue +
+                        // ", bdvBytes=" +
+                        // scratch);
                         //              }
                         AssertEquals(ctrlValue, bdvValue);
                     }
@@ -265,37 +275,45 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         t = new Term("updKey", "g2");
                     else
                         t = new Term("updKey", "g3");
+                    //              System.out.println("[" + Thread.currentThread().getName() + "]
                     // numUpdates=" + numUpdates + " updateTerm=" + t);
                     int field = Random().NextInt(numFields);
                     string f = "f" + field;
                     string cf = "cf" + field;
                     long updValue = random.NextInt();
+                    //              System.err.println("[" + Thread.currentThread().getName() + "] t="
                     // + t + ", f=" + f + ", updValue=" + updValue);
                     writer.UpdateDocValues(t, new BinaryDocValuesField(f, TestBinaryDocValuesUpdates.ToBytes(updValue)), new NumericDocValuesField(cf, updValue * 2));
                     if (random.NextDouble() < 0.2)
                     {
                         // delete a random document
                         int doc = random.NextInt(numDocs);
+                        //                System.out.println("[" + Thread.currentThread().getName() + "]
                         // deleteDoc=doc" + doc);
                         writer.DeleteDocuments(new Term("id", "doc" + doc));
                     }
 
                     if (random.NextDouble() < 0.05)
                     {
+                        // commit every 20 updates on average
+                        //                  System.out.println("[" + Thread.currentThread().getName() +
                         // "] commit");
                         writer.Commit();
                     }
 
                     if (random.NextDouble() < 0.1)
                     {
+                        // reopen NRT reader (apply updates), on average once every 10
                         // updates
                         if (reader == null)
                         {
+                            //                  System.out.println("[" + Thread.currentThread().getName()
                             // + "] open NRT");
                             reader = DirectoryReader.Open(writer);
                         }
                         else
                         {
+                            //                  System.out.println("[" + Thread.currentThread().getName()
                             // + "] reopen NRT");
                             Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(reader, writer);
                             if (r2 != null)
@@ -429,6 +447,8 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             updateTerms.Add(TestUtil.RandomSimpleString(random));
         }
 
+        //    System.out.println("numDocs=" + numDocs + " numBinaryFields=" + numBinaryFields + "
+        // numTerms=" + numTerms);
         // build a large index with many BDV fields and update terms
         for (int i = 0; i < numDocs; i++)
         {
@@ -451,6 +471,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
         // commit so there's something to apply to
         writer.Commit();
+        // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during binary updates
         writer.GetConfig().SetRAMBufferSizeMB(2048 / 1024 / 1024);
         int numUpdates = AtLeast(100);

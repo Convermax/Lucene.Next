@@ -89,6 +89,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     {
         base.Flush(state, sortMap);
         StoredFieldsReader reader = TEMP_STORED_FIELDS_FORMAT.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT);
+        // Don't pull a merge instance, since merge instances optimize for
         // sequential access while we consume stored fields in random order here.
         StoredFieldsWriter sortWriter = codec.StoredFieldsFormat().FieldsWriter(state.directory, state.segmentInfo, state.context);
         try

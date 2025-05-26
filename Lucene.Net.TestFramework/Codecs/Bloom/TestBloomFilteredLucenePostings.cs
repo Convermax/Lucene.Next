@@ -27,6 +27,7 @@ namespace Org.Apache.Lucene.Tests.Codecs.Bloom;
 public sealed class TestBloomFilteredLucenePostings : PostingsFormat
 {
     private BloomFilteringPostingsFormat @delegate;
+    // Special class used to avoid OOM exceptions where Junit tests create many
     // fields.
     internal class LowMemoryBloomFactory : BloomFilterFactory
     {
@@ -37,6 +38,7 @@ public sealed class TestBloomFilteredLucenePostings : PostingsFormat
 
         public override bool IsSaturated(FuzzySet bloomFilter, FieldInfo fieldInfo)
         {
+            // For test purposes always maintain the BloomFilter - even past the point
             // of usefulness when all bits are set
             return false;
         }

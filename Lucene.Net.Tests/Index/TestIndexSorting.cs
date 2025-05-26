@@ -117,6 +117,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(sortField, new SortField("id", SortField.Type.INT));
         iwc.SetIndexSort(indexSort);
         LogMergePolicy policy = NewLogMergePolicy();
+        // make sure that merge factor is always > 2 and target search concurrency is no more than 1 to
         // avoid creating merges that are accidentally sorted
         policy.SetTargetSearchConcurrency(1);
         if (policy.GetMergeFactor() <= 2)
@@ -269,6 +270,7 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("zzz")));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -305,6 +307,7 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzz")));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -355,6 +358,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new SortedDocValuesField("foo", NewBytesRef("zzz")));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -413,6 +417,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzza")));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzzd")));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -475,6 +480,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new SortedDocValuesField("foo", NewBytesRef("zzz")));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -532,6 +538,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzz")));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzzd")));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -584,6 +591,7 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -621,6 +629,7 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new SortedNumericDocValuesField("foo", 18));
         doc.Add(new SortedNumericDocValuesField("foo", 35));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -669,6 +678,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -726,6 +736,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 27));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -788,6 +799,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -846,6 +858,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 65));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -899,6 +912,7 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -936,6 +950,7 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new SortedNumericDocValuesField("foo", 18));
         doc.Add(new SortedNumericDocValuesField("foo", 34));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -986,6 +1001,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1042,6 +1058,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 187667));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1104,6 +1121,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1162,6 +1180,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 6372));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1214,6 +1233,7 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new DoubleDocValuesField("foo", 18));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -1251,6 +1271,7 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.54)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(27)));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -1300,6 +1321,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new DoubleDocValuesField("foo", 18));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1356,6 +1378,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.76)));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1418,6 +1441,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new DoubleDocValuesField("foo", 18));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1475,6 +1499,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(8262)));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1527,6 +1552,7 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new FloatDocValuesField("foo", 18F));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -1564,6 +1590,7 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(29F)));
         w.AddDocument(doc);
+        // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -1612,6 +1639,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new FloatDocValuesField("foo", 18F));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1668,6 +1696,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726F)));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1730,6 +1759,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new FloatDocValuesField("foo", 18F));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
@@ -1787,6 +1817,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726F)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
             w.AddDocument(doc);
+            // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing

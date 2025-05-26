@@ -200,6 +200,7 @@ public abstract class Terms
         {
             int low = 0;
             int high = 256;
+            // Binary search current digit to find the highest
             // digit before END:
             while (low != high)
             {
@@ -218,6 +219,7 @@ public abstract class Terms
                 }
                 else
                 {
+                    // Scratch was too low; there is at least one term
                     // still after it:
                     if (low == mid)
                     {

@@ -65,6 +65,7 @@ public class TestSimilarityProvider : LuceneTestCase
 
     public virtual void TestBasics()
     {
+        // sanity check of norms writer
         // TODO: generalize
         NumericDocValues fooNorms = MultiDocValues.GetNormValues(reader, "foo");
         NumericDocValues barNorms = MultiDocValues.GetNormValues(reader, "bar");

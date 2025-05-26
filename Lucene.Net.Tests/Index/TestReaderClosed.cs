@@ -38,6 +38,7 @@ public class TestReaderClosed : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         Org.Apache.Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
+        // we generate aweful prefixes: good for testing.
         // but for preflex codec, the test can be very slow, so use less iterations.
         int num = AtLeast(10);
         for (int i = 0; i < num; i++)
@@ -75,6 +76,7 @@ public class TestReaderClosed : LuceneTestCase
     {
         AssertTrue(reader.GetRefCount() > 0);
         LeafReader wrappedReader = new ParallelLeafReader(GetOnlyLeafReader(reader));
+        // We wrap with a OwnCacheKeyMultiReader so that closing the underlying reader
         // does not terminate the threadpool (if that index searcher uses one)
         IndexSearcher searcher = NewSearcher(new OwnCacheKeyMultiReader(wrappedReader));
         TermRangeQuery query = TermRangeQuery.NewStringRange("field", "a", "z", true, true);

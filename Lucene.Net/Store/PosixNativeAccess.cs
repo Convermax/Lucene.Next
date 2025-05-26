@@ -40,6 +40,7 @@ namespace Org.Apache.Lucene.Store;
 internal sealed class PosixNativeAccess : NativeAccess
 {
     private static readonly Logger LOG = Logger.GetLogger(typeof(PosixNativeAccess).GetName());
+    // these constants were extracted from glibc and macos header files - luckily they are the same:
     /// <summary>
     /// No further special treatment.
     /// </summary>

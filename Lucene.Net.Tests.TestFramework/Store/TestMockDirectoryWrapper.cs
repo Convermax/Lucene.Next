@@ -59,6 +59,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         // first write should succeed
         @out.WriteBytes(bytes, bytes.Length);
+        // close() to ensure the written bytes are not buffered and counted
         // against the directory size
         @out.Dispose();
         Org.Apache.Lucene.Store.IndexOutput out2 = dir.CreateOutput("bar", IOContext.DEFAULT);
@@ -71,6 +72,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         // first copy should succeed
         @out.CopyBytes(new ByteArrayDataInput(bytes), bytes.Length);
+        // close() to ensure the written bytes are not buffered and counted
         // against the directory size
         @out.Dispose();
         Org.Apache.Lucene.Store.IndexOutput out3 = dir.CreateOutput("bar", IOContext.DEFAULT);
@@ -141,7 +143,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
                 {
                     @out.WriteInt(i);
                 }
-            }
+            } // MDW.close now corrupts our unsync'd file (foo):
         }
 
         bool changed = false;

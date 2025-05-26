@@ -40,6 +40,10 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     private readonly Dictionary<string, FileEntry> entries;
     private readonly IndexInput handle;
     private int version;
+    /// <summary>
+    /// Create a new CompoundFileDirectory.
+    /// </summary>
+     // TODO: we should just pre-strip "entries" and append segment name up-front like simpletext?
     // this need not be a "general purpose" directory anymore (it only writes index files)
     public Lucene90CompoundReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
     {
@@ -55,8 +59,12 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         try
         {
             CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DATA_CODEC, version, version, si.GetId(), "");
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(handle);
+            // We also validate length, because e.g. if you strip 16 bytes off the .cfs we otherwise
             // would not detect it:
             if (handle.Length() != expectedLength)
             {

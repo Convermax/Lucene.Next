@@ -68,6 +68,8 @@ public class TestOmitNorms : LuceneTestCase
         ram.Dispose();
     }
 
+    // Make sure first adding docs that do not omitNorms for
+    // field X, then adding docs that do omitNorms for that same
     // field,
     public virtual void TestMixedRAM()
     {

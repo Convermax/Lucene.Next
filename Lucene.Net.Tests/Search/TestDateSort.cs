@@ -37,6 +37,7 @@ public class TestDateSort : LuceneTestCase
         // Create an index writer.
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
+        // oldest doc:
         // Add the first document.  text = "Document 1"  dateTime = Oct 10 03:25:22 EDT 2007
         writer.AddDocument(CreateDocument("Document 1", 1192001122000));
         // Add the second document.  text = "Document 2"  dateTime = Oct 10 03:25:26 EDT 2007
@@ -45,6 +46,7 @@ public class TestDateSort : LuceneTestCase
         writer.AddDocument(CreateDocument("Document 3", 1192101133000));
         // Add the fourth document.  text = "Document 4"  dateTime = Oct 11 08:02:09 EDT 2007
         writer.AddDocument(CreateDocument("Document 4", 1192104129000));
+        // latest doc:
         // Add the fifth document.  text = "Document 5"  dateTime = Oct 12 13:25:43 EDT 2007
         writer.AddDocument(CreateDocument("Document 5", 1192209943000));
         reader = writer.GetReader();

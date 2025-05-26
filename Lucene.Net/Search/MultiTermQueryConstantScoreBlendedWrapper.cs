@@ -75,6 +75,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
             do
             {
                 reuse = termsEnum.Postings(reuse, PostingsEnum.NONE);
+                // If a term contains all docs with a value for the specified field, we can discard the
                 // other terms and just use the dense term's postings:
                 int docFreq = termsEnum.DocFreq();
                 if (fieldDocCount == docFreq)
@@ -98,6 +99,8 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
                         otherTerms.Add(dropped);
                     }
 
+                    // Reuse the postings that drop out of the PQ. Note that `dropped` will be null here
+                    // if nothing is evicted, meaning we will _not_ reuse any postings (which is intentional
                     // since we can't reuse postings that are in the PQ).
                     reuse = dropped;
                 }
@@ -138,6 +141,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
     /// </summary>
     private static Scorer WrapWithDummyScorer(Weight weight, DocIdSetIterator disi)
     {
+        // The score and score mode do not actually matter here, except that using TOP_SCORES results
         // in another wrapper object getting created around the disi, so we try to avoid that:
         return new ConstantScoreScorer(1F, ScoreMode.COMPLETE_NO_SCORES, disi);
     }

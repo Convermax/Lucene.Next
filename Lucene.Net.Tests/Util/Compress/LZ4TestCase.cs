@@ -64,7 +64,7 @@ public abstract class LZ4TestCase : LuceneTestCase
 
     private void DoTest(byte[] data, LZ4.HashTable hashTable)
     {
-        int offset = data.Length >= (1 << 16) || Random().NextBoolean() ? Random().NextInt(10) : (1 << 16) - data.Length / 2;
+        int offset = data.Length >= (1 << 16) || Random().NextBoolean() ? Random().NextInt(10) : (1 << 16) - data.Length / 2; // this triggers special reset logic for high compression
         byte[] copy = new byte[data.Length + offset + Random().NextInt(10)];
         Array.Copy(data, 0, copy, offset, data.Length);
         DoTest(copy, offset, data.Length, hashTable);
@@ -95,6 +95,7 @@ public abstract class LZ4TestCase : LuceneTestCase
             // skip literals
             off += literalLen;
             decompressedOff += literalLen;
+            // check that the stream ends with literals and that there are at least
             // 5 of them
             if (off == compressed.Length)
             {
@@ -119,6 +120,7 @@ public abstract class LZ4TestCase : LuceneTestCase
             }
 
             matchLen += LZ4.MIN_MATCH;
+            // if the match ends prematurely, the next sequence should not have
             // literals or this means we are wasting space
             if (decompressedOff + matchLen < length - LZ4.LAST_LITERALS)
             {
@@ -1810,6 +1812,7 @@ public abstract class LZ4TestCase : LuceneTestCase
         DoTestWithDictionary(b, dictOff, dictLen, len, NewHashTable());
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         LZ4.CompressWithDictionary(b, dictOff, dictLen, len, @out, NewHashTable());
+        // The compressed output is smaller than the original input despite being incompressible on its
         // own
         AssertTrue(@out.Count() < len);
     }

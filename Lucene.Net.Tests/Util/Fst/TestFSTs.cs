@@ -104,6 +104,8 @@ public class TestFSTs : LuceneTestCase
 
             DummyArrays.Sort(terms2);
             DoTest(inputMode, terms);
+            // Test pre-determined FST sizes to make sure we haven't lost minimality (at least on this
+            // trivial set of terms):
             // FSA
             {
                 Outputs<object> outputs = NoOutputs.GetSingleton();
@@ -318,6 +320,7 @@ public class TestFSTs : LuceneTestCase
         TestRandomWords(TestUtil.NextInt(Random(), 50000, 60000), 1);
     }
 
+    // Build FST for all unique terms in the test line docs
     // file, up until a doc limit
     public virtual void TestRealTerms()
     {
@@ -437,6 +440,7 @@ public class TestFSTs : LuceneTestCase
             if (ord > 0)
             {
                 Random random = new Random(Random().NextLong());
+                // Now confirm BytesRefFSTEnum and TermsEnum act the
                 // same:
                 BytesRefFSTEnum<long> fstEnum = new BytesRefFSTEnum(fst);
                 int num = AtLeast(1000);
@@ -651,6 +655,11 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
+    // TODO: try experiment: reverse terms before
+    // compressing -- how much smaller?
+    // TODO: can FST be used to index all internal substrings,
+    // mapping to term?
+    // java -cp
     // ../build/codecs/classes/java:../test-framework/lib/randomizedtesting-runner-*.jar:../build/core/classes/test:../build/core/classes/test-framework:../build/core/classes/java:../build/test-framework/classes/java:../test-framework/lib/junit-4.10.jar org.apache.lucene.util.fst.TestFSTs /xold/tmp/allTerms3.txt out
     public static void Main(string[] args)
     {
@@ -852,6 +861,10 @@ public class TestFSTs : LuceneTestCase
 
     public virtual void TestSimple()
     {
+        // Get outputs -- passing true means FST will share
+        // (delta code) the outputs.  This should result in
+        // smaller FST if the outputs grow monotonically.  But
+        // if numbers are "random", false should give smaller
         // final size:
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         // Build an FST mapping BytesRef -> Long
@@ -930,6 +943,7 @@ public class TestFSTs : LuceneTestCase
                 w.AddDocument(doc);
             }
 
+            // w.forceMerge(1);
             // turn writer into reader:
             IndexReader r = w.GetReader();
             IndexSearcher s = NewSearcher(r);
@@ -1191,6 +1205,7 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
+    [SkippableFact("not sure it's possible to get a final state output anymore w/o pruning?")]
     public virtual void TestFinalOutputOnEndState()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
@@ -1217,12 +1232,14 @@ public class TestFSTs : LuceneTestCase
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp/out.dot"));
         Util.ToDot(fst, w, false, false);
         w.Dispose();
+        // System.out.println(w.toString());
         // check for accept state at label t
         AssertTrue(w.ToString().Contains("[label=\"t\" style=\"bold\""));
         // check for accept state at label n
         AssertTrue(w.ToString().Contains("[label=\"n\" style=\"bold\""));
     }
 
+    // https://github.com/apache/lucene/issues/12697
     // Make sure the FST can be saved and loaded with different DataOutput for metadata
     public virtual void TestSaveDifferentMetaOut()
     {
@@ -1234,6 +1251,7 @@ public class TestFSTs : LuceneTestCase
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        // save the FST to DataOutput, here it would not matter whether we are saving to different
         // DataOutput for meta or not
         System.IO.MemoryStream outOS = new System.IO.MemoryStream();
         OutputStreamDataOutput @out = new OutputStreamDataOutput(outOS);
@@ -1256,6 +1274,7 @@ public class TestFSTs : LuceneTestCase
         AssertEquals(17, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("ax"), scratch)).LongValue());
     }
 
+    // Make sure raw FST can differentiate between final vs
     // non-final end nodes
     public virtual void TestNonFinalStopNode()
     {

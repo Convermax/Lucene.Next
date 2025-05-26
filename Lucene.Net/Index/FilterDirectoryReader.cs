@@ -176,6 +176,8 @@ public abstract class FilterDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
 
         public virtual void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener)
         {
+            // here we wrap the listener and call it with our cache key
+            // this is important since this key will be used to cache the reader and otherwise we won't
             // free caches etc.
             @delegate.AddClosedListener(((unused) => listener.OnClose(cacheKey)));
         }

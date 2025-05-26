@@ -72,6 +72,7 @@ internal sealed class FeatureQuery : Query
     {
         if (!scoreMode.NeedsScores())
         {
+            // We don't need scores (e.g. for faceting), and since features are stored as terms,
             // allow TermQuery to optimize in this case
             TermQuery tq = new TermQuery(new Term(fieldName, featureName));
             return searcher.Rewrite(tq).CreateWeight(searcher, scoreMode, boost);

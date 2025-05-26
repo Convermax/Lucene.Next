@@ -191,6 +191,9 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
                     if (doc > upTo)
                     {
+                        // This check is useful when scorers return information about blocks
+                        // that do not actually have any matches. Otherwise `doc` will always
+                        // be in the current block already since it is always the result of
                         // lead.advance(advanceTarget(some_doc_id))
                         int nextTarget = AdvanceTarget(doc);
                         if (nextTarget != doc)
@@ -206,12 +209,14 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                     for (int i = 1; i < this.pclass.approximations.length; ++i)
                     {
                         DocIdSetIterator other = this.pclass.approximations[i];
+                        // other.doc may already be equal to doc if we "continued advanceHead"
                         // on the previous iteration and the advance on the lead scorer exactly matched.
                         if (other.DocID() < doc)
                         {
                             int next = other.Advance(doc);
                             if (next > doc)
                             {
+                                // iterator beyond the current doc - advance lead and continue to the new highest
                                 // doc.
                                 doc = lead.Advance(AdvanceTarget(next));
                                 continue;
@@ -254,8 +259,11 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
     public override int AdvanceShallow(int target)
     {
+        // We use block boundaries of the lead scorer.
+        // It is tempting to fold in other clauses as well to have better bounds of
         // the score, but then there is a risk of not progressing fast enough.
         int result = scorers[0].AdvanceShallow(target);
+        // But we still need to shallow-advance other clauses, in order to have
         // better score upper bounds
         for (int i = 1; i < scorers.Length; ++i)
         {

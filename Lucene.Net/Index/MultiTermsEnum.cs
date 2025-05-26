@@ -131,6 +131,11 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < numSubs; i++)
         {
             bool status;
+            // LUCENE-2130: if we had just seek'd already, prior
+            // to this seek, and the new seek term is after the
+            // previous one, don't try to re-seek this sub if its
+            // current term is already beyond this new seek term.
+            // Doing so is a waste because this sub will simply
             // seek to the same spot.
             if (seekOpt)
             {
@@ -170,6 +175,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             }
         }
 
+        // if at least one sub had exact match to the requested
         // term then we found match
         return numTop > 0;
     }
@@ -190,6 +196,11 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         for (int i = 0; i < numSubs; i++)
         {
             Org.Apache.Lucene.Index.TermsEnum.SeekStatus status;
+            // LUCENE-2130: if we had just seek'd already, prior
+            // to this seek, and the new seek term is after the
+            // previous one, don't try to re-seek this sub if its
+            // current term is already beyond this new seek term.
+            // Doing so is a waste because this sub will simply
             // seek to the same spot.
             if (seekOpt)
             {
@@ -249,6 +260,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         }
         else if (queue.Count() > 0)
         {
+            // no sub had exact match, but at least one sub found
+            // a term after the requested term -- advance to that
             // next term:
             PullTop();
             return SeekStatus.NOT_FOUND;
@@ -271,6 +284,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
 
     private void PullTop()
     {
+        // extract all subs from the queue that have the same
         // top term
         if (!(numTop == 0))
             Debug.Fail("numTop==0");
@@ -301,6 +315,11 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     {
         if (lastSeekExact)
         {
+            // Must seekCeil at this point, so those subs that
+            // didn't have the term can find the following term.
+            // NOTE: we could save some CPU by only seekCeil the
+            // subs that didn't match the last exact seek... but
+            // most impls short-circuit if you seekCeil to term
             // they are already on.
             Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
             if (!(status == SeekStatus.FOUND))
@@ -314,6 +333,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         // gather equal top fields
         if (queue.Count() > 0)
         {
+            // TODO: we could maybe defer this somewhat costly operation until one of the APIs that
             // needs to see the top is invoked (docFreq, postings, etc.)
             PullTop();
         }

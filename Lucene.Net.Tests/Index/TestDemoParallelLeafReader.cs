@@ -74,9 +74,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             w = new Org.Apache.Lucene.Index.IndexWriter(indexDir, iwc);
             w.GetConfig().SetMergedSegmentWarmer(((reader) =>
             {
+                // This will build the parallel index for the merged segment before the merge
+                // becomes visible, so reopen delay is only due to
                 // newly flushed segments:
                 if (DEBUG)
                     System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now warm " + reader);
+                // TODO: it's not great that we pass false here; it means we close the reader &
+                // reopen again for NRT reader; still we did "warm" by
                 // building the parallel index, if necessary
                 GetParallelLeafReader(reader, false, GetCurrentSchemaGen());
             }));
@@ -115,6 +119,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 // We should not be embedding one ParallelLeafReader inside another:
                 AssertFalse(parallelReader is ParallelLeafReader);
                 AssertFalse(reader is ParallelLeafReader);
+                // NOTE: important that parallelReader is first, so if there are field name overlaps,
+                // because changes to the schema
                 // overwrote existing field names, it wins:
                 LeafReader newReader = new AnonymousParallelLeafReader(false, parallelReader, reader);
                 // Because ParallelLeafReader does its own (extra) incRef:
@@ -399,6 +405,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             }
 
                             Reindex(infoSchemaGen, schemaGen, leaf, dir);
+                            // Marker file, telling us this index is in fact done.  This way if we crash while
+                            // doing the reindexing for a given segment, we will
                             // later try again:
                             dir.CreateOutput("done", IOContext.DEFAULT).Dispose();
                         }
@@ -419,17 +427,22 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         if (doCache)
                         {
                             parallelReaders.Put(segIDGen, parLeafReader);
+                            // Our id+gen could have been previously closed, e.g. if it was a merged segment that
+                            // was warmed, so we must clear this else
                             // the pruning may remove our directory:
                             closedSegments.Remove(segIDGen);
                             parLeafReader.GetReaderCacheHelper().AddClosedListener(new ParallelReaderClosed(segIDGen, dir));
                         }
                         else
                         {
+                            // Used only for merged segment warming:
                             // Messy: we close this reader now, instead of leaving open for reuse:
                             if (DEBUG)
                                 System.@out.Println("TEST: now decRef non cached refCount=" + parLeafReader.GetRefCount());
                             parLeafReader.DecRef();
                             dir.Dispose();
+                            // Must do this after dir is closed, else another thread could "rm -rf" while we are
+                            // closing (which makes MDW.close's
                             // checkIndex angry):
                             closedSegments.Add(segIDGen);
                         }
@@ -440,6 +453,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     {
                         if (parReader.TryIncRef() == false)
                         {
+                            // We failed: this reader just got closed by another thread, e.g. refresh thread
+                            // opening a new reader, so this reader is now
                             // closed and we must try again.
                             if (DEBUG)
                                 System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: tryIncRef failed for " + parReader + "; retry");
@@ -448,7 +463,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         }
 
                         if (DEBUG)
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: use existing already opened parReader=" + parReader + " refCount=" + parReader.GetRefCount());
+                            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: use existing already opened parReader=" + parReader + " refCount=" + parReader.GetRefCount()); // checkParallelReader(leaf, parReader, schemaGen);
                     }
 
                     // We return the new reference to caller
@@ -531,6 +546,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 internal readonly long schemaGen;
                 internal ReindexingOneMerge(IList<SegmentCommitInfo> segments) : base(segments)
                 {
+                    // Commit up front to which schemaGen we will merge; we don't want a schema change
                     // sneaking in for some of our leaf readers but not others:
                     schemaGen = this.pclass.pclass.GetMergingSchemaGen();
                     long currentSchemaGen = this.pclass.pclass.GetCurrentSchemaGen();
@@ -629,6 +645,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
             public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
             {
+                // TODO: do we need to force-force this?  Ie, wrapped MP may think index is already
                 // optimized, yet maybe its schemaGen is old?  need test!
                 return Wrap(@in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext));
             }
@@ -1602,5 +1619,5 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         return result;
-    }
+    } // TODO: test exceptions
 }

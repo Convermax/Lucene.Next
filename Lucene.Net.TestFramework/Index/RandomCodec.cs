@@ -53,10 +53,18 @@ public class RandomCodec : AssertingCodec
     /// </summary>
     public HashSet<string> dvFormatNames = new HashSet();
     public readonly HashSet<string> avoidCodecs;
+    /// <summary>
+    /// memorized field to postingsformat mappings
+    /// </summary>
+     // note: we have to sync this map even though it's just for debugging/toString,
+    // otherwise DWPT's .toString() calls that iterate over the map can
     // cause concurrentmodificationexception if indexwriter's infostream is on
     private Dictionary<string, PostingsFormat> previousMappings = Collections.SynchronizedMap(new Dictionary<string, PostingsFormat>());
     private Dictionary<string, DocValuesFormat> previousDVMappings = Collections.SynchronizedMap(new Dictionary<string, DocValuesFormat>());
     private readonly int perFieldSeed;
+    // a little messy: randomize the default codec's parameters here.
+    // with the default values, we have e,g, 512 points in leaf nodes,
+    // which is less effective for testing.
     // TODO: improve how we randomize this...
     private readonly int maxPointsInLeafNode;
     private readonly double maxMBSortInHeap;
@@ -93,6 +101,7 @@ public class RandomCodec : AssertingCodec
             using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count, this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.GetHashCode()))
             {
                 values.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+                // We could have 0 points on merge since all docs with dimensional fields may be
                 // deleted:
                 IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
                 if (finalizer != null)
@@ -163,6 +172,7 @@ public class RandomCodec : AssertingCodec
     {
         this.perFieldSeed = random.NextInt();
         this.avoidCodecs = avoidCodecs;
+        // TODO: make it possible to specify min/max iterms per
         // block via CL:
         int minItemsPerBlock = TestUtil.NextInt(random, 2, 100);
         int maxItemsPerBlock = 2 * (Math.Max(2, minItemsPerBlock - 1)) + random.NextInt(100);
@@ -233,6 +243,7 @@ public class RandomCodec : AssertingCodec
 
         protected override int Split(byte[] minPackedValue, byte[] maxPackedValue, int[] parentDims)
         {
+            // BKD normally defaults by the widest dimension, to try to make as squarish cells as
             // possible, but we just pick a random one ;)
             return random.NextInt(config.NumIndexDims());
         }

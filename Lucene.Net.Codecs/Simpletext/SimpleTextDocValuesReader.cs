@@ -48,6 +48,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     internal readonly Dictionary<string, OneField> fields = new Dictionary();
     public SimpleTextDocValuesReader(SegmentReadState state, string ext)
     {
+        // System.out.println("dir=" + state.directory + " seg=" + state.segmentInfo.name + " file=" +
         // IndexFileNames.segmentFileName(state.segmentInfo.name, state.segmentSuffix, ext));
         data = state.directory.OpenInput(IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, ext), state.context);
         maxDoc = state.segmentInfo.MaxDoc();
@@ -140,6 +141,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
         }
 
+        // We should only be called from above if at least one
         // field has DVs:
         if (!(!fields.IsEmpty()))
             Debug.Fail("!fields.IsEmpty()");
@@ -205,6 +207,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         OneField field = fields[fieldInfo.name];
         if (!(field != null))
             Debug.Fail("field!=null");
+        // SegmentCoreReaders already verifies this field is
         // valid:
         if (!(field != null))
             Debug.Fail("field=" + fieldInfo.name + " fields=" + fields);
@@ -221,6 +224,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             try
             {
+                // System.out.println(Thread.currentThread().getName() + ": get docID=" + docID + " in=" +
                 // in);
                 if (docID < 0 || docID >= this.pclass.maxDoc)
                 {
@@ -339,6 +343,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         lock (this)
         {
             OneField field = fields[fieldInfo.name];
+            // SegmentCoreReaders already verifies this field is
             // valid:
             if (!(field != null))
                 Debug.Fail("field!=null");
@@ -548,6 +553,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     public override SortedDocValues GetSorted(FieldInfo fieldInfo)
     {
         OneField field = fields[fieldInfo.name];
+        // SegmentCoreReaders already verifies this field is
         // valid:
         if (!(field != null))
             Debug.Fail("field!=null");
@@ -761,6 +767,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
     {
         OneField field = fields[fieldInfo.name];
+        // SegmentCoreReaders already verifies this field is
         // valid:
         if (!(field != null))
             Debug.Fail("field!=null");
@@ -890,7 +897,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     /// </summary>
     private void ReadLine()
     {
-        SimpleTextUtil.ReadLine(data, scratch);
+        SimpleTextUtil.ReadLine(data, scratch); // System.out.println("line: " + scratch.utf8ToString());
     }
 
     /// <summary>
@@ -919,6 +926,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         BytesRefBuilder scratch = new BytesRefBuilder();
         IndexInput clone = data.Clone();
         clone.Seek(0);
+        // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
         Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
@@ -943,6 +951,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     {
         bool numeric = fieldInfo.GetDocValuesType() == DocValuesType.NUMERIC || fieldInfo.GetDocValuesType() == DocValuesType.SORTED_NUMERIC;
         OneField field = fields[fieldInfo.name];
+        // SegmentCoreReaders already verifies this field is
         // valid:
         if (!(field != null))
             Debug.Fail("field!=null");

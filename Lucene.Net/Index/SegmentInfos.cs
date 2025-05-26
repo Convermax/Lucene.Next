@@ -50,6 +50,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     private long generation;
     // generation of the "segments_N" file we last successfully read
     private long lastGeneration;
+    // or wrote; this is normally the same as generation except if
+    // there was an IOException that had interrupted a commit
     /// <summary>
     /// Opaque Map&lt;String, String&gt; that user can specify during IndexWriter.commit
     /// </summary>
@@ -265,6 +267,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         int format = -1;
         try
         {
+            // NOTE: as long as we want to throw indexformattooold (vs corruptindexexception), we need
             // to read the magic ourselves.
             int magic = CodecUtil.ReadBEInt(input);
             if (magic != CodecUtil.CODEC_MAGIC)
@@ -488,6 +491,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
     }
 
+    // Only true after prepareCommit has been called and
     // before finishCommit is called
     internal bool pendingCommit;
     private void Write(Org.Apache.Lucene.Store.Directory directory)
@@ -514,8 +518,10 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
             else
             {
+                // We hit an exception above; try to close the file
                 // but suppress any exception:
                 IOUtils.CloseWhileHandlingException(segnOutput);
+                // Try not to leave a truncated segments_N file in
                 // the index:
                 IOUtils.DeleteFilesIgnoringExceptions(directory, segmentFileName);
             }
@@ -539,6 +545,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         if (Size() > 0)
         {
             Org.Apache.Lucene.Util.Version minSegmentVersion = null;
+            // We do a separate loop up front so we can write the minSegmentVersion before
             // any SegmentInfo; this makes it cleaner to throw IndexFormatTooOldExc at read time:
             foreach (SegmentCommitInfo siPerCommit in this)
             {
@@ -589,6 +596,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
 
             CodecUtil.WriteBEInt(@out, softDelCount);
+            // we ensure that there is a valid ID for this SCI just in case
             // this is manually upgraded outside of IW
             byte[] sciId = siPerCommit.GetId();
             if (sciId != null)
@@ -835,8 +843,11 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         if (pendingCommit)
         {
             pendingCommit = false;
+            // we try to clean up our pending_segments_N
+            // Must carefully compute fileName from "generation"
             // since lastGeneration isn't incremented:
             string pending = IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", generation);
+            // Suppress so we keep throwing the original exception
             // in our caller
             IOUtils.DeleteFilesIgnoringExceptions(dir, pending);
         }
@@ -913,6 +924,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 if (successRenameAndSync == false)
                 {
+                    // at this point we already created the file but missed to sync directory let's also
+                    // remove the
                     // renamed file
                     IOUtils.DeleteFilesIgnoringExceptions(dir, dest);
                 }
@@ -1028,7 +1041,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public void Changed()
     {
-        version++;
+        version++; // System.out.println(Thread.currentThread().getName() + ": SIS.change to version=" + version);
+    // new Throwable().printStackTrace(System.out);
     }
 
     internal void SetVersion(long newVersion)
@@ -1038,6 +1052,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             throw new ArgumentException("newVersion (=" + newVersion + ") cannot be less than current version (=" + version + ")");
         }
 
+        // System.out.println(Thread.currentThread().getName() + ": SIS.setVersion change from " +
         // version + " to " + newVersion);
         version = newVersion;
     }
@@ -1078,6 +1093,10 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
         // the rest of the segments in list are duplicates, so don't remove from map, only list!
         segments.SubList(newSegIdx, segments.Count).Clear();
+        // Either we found place to insert segment, or, we did
+        // not, but only because all segments we merged becamee
+        // deleted while we are merging, in which case it should
+        // be the case that the new segment is also all deleted,
         // we insert it at the beginning if it should not be dropped:
         if (!inserted && !dropSegment)
         {
@@ -1104,7 +1123,10 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         this.AddAll(infos);
     }
 
-    // @Override (comment out until Java 6)
+    /// <summary>
+    /// Returns an <b>unmodifiable</b> {@link Iterator} of contained segments in order.
+    /// </summary>
+     // @Override (comment out until Java 6)
     public IEnumerator<SegmentCommitInfo> GetEnumerator()
     {
         return AsList().GetEnumerator();

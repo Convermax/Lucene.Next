@@ -30,14 +30,14 @@ public class TestIOUtils : LuceneTestCase
         System.IO.DirectoryInfo file1 = dir.Resolve("file1");
         Files.CreateFile(file1);
         IOUtils.DeleteFilesIgnoringExceptions(file1);
-        AssertFalse(Files.Exists(file1));
+        AssertFalse(Files.Exists(file1)); // actually deletes
     }
 
     public virtual void TestDontDeleteFileIgnoringExceptions()
     {
         System.IO.DirectoryInfo dir = CreateTempDir();
         System.IO.DirectoryInfo file1 = dir.Resolve("file1");
-        IOUtils.DeleteFilesIgnoringExceptions(file1);
+        IOUtils.DeleteFilesIgnoringExceptions(file1); // no exception
     }
 
     public virtual void TestDeleteTwoFilesIgnoringExceptions()
@@ -48,7 +48,8 @@ public class TestIOUtils : LuceneTestCase
         // only create file2
         Files.CreateFile(file2);
         IOUtils.DeleteFilesIgnoringExceptions(file1, file2);
-        AssertFalse(Files.Exists(file2));
+        AssertFalse(Files.Exists(file2)); // no exception
+    // actually deletes file2
     }
 
     public virtual void TestDeleteFileIfExists()
@@ -57,14 +58,14 @@ public class TestIOUtils : LuceneTestCase
         System.IO.DirectoryInfo file1 = dir.Resolve("file1");
         Files.CreateFile(file1);
         IOUtils.DeleteFilesIfExist(file1);
-        AssertFalse(Files.Exists(file1));
+        AssertFalse(Files.Exists(file1)); // actually deletes
     }
 
     public virtual void TestDontDeleteDoesntExist()
     {
         System.IO.DirectoryInfo dir = CreateTempDir();
         System.IO.DirectoryInfo file1 = dir.Resolve("file1");
-        IOUtils.DeleteFilesIfExist(file1);
+        IOUtils.DeleteFilesIfExist(file1); // no exception
     }
 
     public virtual void TestDeleteTwoFilesIfExist()
@@ -75,7 +76,8 @@ public class TestIOUtils : LuceneTestCase
         // only create file2
         Files.CreateFile(file2);
         IOUtils.DeleteFilesIfExist(file1, file2);
-        AssertFalse(Files.Exists(file2));
+        AssertFalse(Files.Exists(file2)); // no exception
+    // actually deletes file2
     }
 
     public virtual void TestFsyncDirectory()
@@ -84,7 +86,7 @@ public class TestIOUtils : LuceneTestCase
         dir = FilterPath.Unwrap(dir).ToRealPath();
         System.IO.DirectoryInfo devdir = dir.Resolve("dev");
         Files.CreateDirectories(devdir);
-        IOUtils.Fsync(devdir, true);
+        IOUtils.Fsync(devdir, true); // no exception
     }
 
     private sealed class AccessDeniedWhileOpeningDirectoryFileSystem : FilterFileSystemProvider
@@ -139,7 +141,7 @@ public class TestIOUtils : LuceneTestCase
             o.Write("0\n".GetBytes(StandardCharsets.US_ASCII));
         }
 
-        IOUtils.Fsync(somefile, false);
+        IOUtils.Fsync(somefile, false); // no exception
     }
 
     public virtual void TestApplyToAll()

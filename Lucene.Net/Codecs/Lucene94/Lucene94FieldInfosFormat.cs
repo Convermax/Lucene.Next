@@ -141,6 +141,8 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     static Lucene94FieldInfosFormat()
     {
+        // We "mirror" DocValues enum values with the constants below; let's try to ensure if we add a
+        // new DocValuesType while this format is
         // still used for writing, we remember to fix this encoding:
         if (!(DocValuesType.Values().length == 6))
             Debug.Fail("DocValuesType.Values().length==6");
@@ -242,6 +244,9 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         }
     }
 
+    // List of vector similarity functions. This list is defined here, in order
+    // to avoid an undesirable dependency on the declaration and order of values
+    // in VectorSimilarityFunction. The list values and order have been chosen to
     // match that of VectorSimilarityFunction in, at least, Lucene 9.10. Values
     internal static readonly IList<VectorSimilarityFunction> SIMILARITY_FUNCTIONS = List.Of(VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.DOT_PRODUCT, VectorSimilarityFunction.COSINE, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
     internal static VectorSimilarityFunction DistOrdToFunc(byte i)
@@ -269,6 +274,8 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     static Lucene94FieldInfosFormat()
     {
+        // We "mirror" IndexOptions enum values with the constants below; let's try to ensure if we add
+        // a new IndexOption while this format is
         // still used for writing, we remember to fix this encoding:
         if (!(IndexOptions.Values().length == 5))
             Debug.Fail("IndexOptions.Values().length==5");

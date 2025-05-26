@@ -40,7 +40,10 @@ public class PackedInts
     /// No memory overhead at all, but the returned implementation may be slow.
     /// </summary>
     public static readonly float COMPACT = 0F;
-    // 1K
+    /// <summary>
+    /// Default amount of memory to use for bulk operations.
+    /// </summary>
+     // 1K
     public static readonly int DEFAULT_BUFFER_SIZE = 1024;
     public static readonly string CODEC_NAME = "PackedInts";
     public static readonly int VERSION_MONOTONIC_WITHOUT_ZIGZAG = 2;

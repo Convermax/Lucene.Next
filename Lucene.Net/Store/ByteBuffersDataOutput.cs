@@ -70,9 +70,15 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         }
     }
 
-    // 1024 B
+    /// <summary>
+    /// Default {@code minBitsPerBlock}
+    /// </summary>
+     // 1024 B
     public static readonly int DEFAULT_MIN_BITS_PER_BLOCK = 10;
-    //   64 MB
+    /// <summary>
+    /// Default {@code maxBitsPerBlock}
+    /// </summary>
+     //   64 MB
     public static readonly int DEFAULT_MAX_BITS_PER_BLOCK = 26;
     /// <summary>
     /// Smallest {@code minBitsPerBlock} allowed
@@ -295,6 +301,8 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
             return EMPTY_BYTE_ARRAY;
         }
 
+        // We could try to detect single-block, array-based ByteBuffer here
+        // and use DummyArrays.copyOfRange, but I don't think it's worth the extra
         // instance checks.
         long size = Size();
         if (size > int.MaxValue)
@@ -491,6 +499,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
 
     public long RamBytesUsed()
     {
+        // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
         if (!(ramBytesUsed == blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
             Debug.Fail("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
@@ -516,6 +525,10 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         currentBlock = EMPTY;
     }
 
+    /// <summary>
+    /// </summary>
+    /// <returns>Returns a new {@link ByteBuffersDataOutput} with the {@link #reset()} capability.</returns>
+     // TODO: perhaps we can move it out to an utility class (as a supplier of preconfigured
     // instances?)
     public static ByteBuffersDataOutput NewResettableInstance()
     {
@@ -551,6 +564,8 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     {
         if (!(targetBlockBits <= maxBitsPerBlock))
             Debug.Fail("targetBlockBits<=maxBitsPerBlock");
+        // We copy over data blocks to an output with one-larger block bit size.
+        // We also discard references to blocks as we're copying to allow GC to
         // clean up partial results in case of memory pressure.
         ByteBuffersDataOutput cloned = new ByteBuffersDataOutput(targetBlockBits, targetBlockBits, blockAllocate, NO_REUSE);
         ByteBuffer block;
@@ -595,6 +610,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         byte[] buf = new byte[Math.Min(byteLen, UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR * MAX_CHARS_PER_WINDOW)];
         for (int i = 0, end = s.Length(); i < end;)
         {
+            // do one fewer chars than MAX_CHARS_PER_WINDOW in case we run into an unpaired surrogate
             // below and need to increase the step to cover the lower surrogate as well
             int step = Math.Min(end - i, MAX_CHARS_PER_WINDOW - 1);
             if (i + step < end && Character.IsHighSurrogate(s.CharAt(i + step - 1)))

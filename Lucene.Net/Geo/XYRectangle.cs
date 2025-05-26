@@ -98,6 +98,7 @@ public sealed class XYRectangle : XYGeometry
             throw new ArgumentException("radius must be finite, got " + radius);
         }
 
+        // LUCENE-9243: We round up the bounding box to avoid
         // numerical errors.
         float distanceBox = Math.NextUp(radius);
         float minX = Math.Max(-float.MaxValue, x - distanceBox);

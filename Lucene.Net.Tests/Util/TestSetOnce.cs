@@ -34,6 +34,7 @@ public class TestSetOnce : LuceneTestCase
             RAND = new Random(random.NextLong());
         }
 
+        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
             try
@@ -48,6 +49,7 @@ public class TestSetOnce : LuceneTestCase
             }
             catch (Exception e)
             {
+                // TODO: change exception type
                 // expected.
                 success = false;
             }
@@ -60,6 +62,7 @@ public class TestSetOnce : LuceneTestCase
         AssertNull(set.Get());
     }
 
+    [Test(expected: typeof(AlreadySetException))]
     public virtual void TestSettingCtor()
     {
         SetOnce<int> set = new SetOnce(5);
@@ -67,6 +70,7 @@ public class TestSetOnce : LuceneTestCase
         set.Set(7);
     }
 
+    [Test(expected: typeof(AlreadySetException))]
     public virtual void TestSetOnce()
     {
         SetOnce<int> set = new SetOnce();

@@ -282,6 +282,8 @@ public class TestTermsEnum : LuceneTestCase
         int numIterations = AtLeast(3);
         for (int iter = 0; iter < numIterations; iter++)
         {
+            // TODO: can we also test infinite As here...?
+            // From the random terms, pick some ratio and compile an
             // automaton:
             HashSet<string> acceptTerms = new HashSet();
             TreeSet<BytesRef> sortedAcceptTerms = new TreeSet();
@@ -518,6 +520,7 @@ public class TestTermsEnum : LuceneTestCase
             "xx"
         };
         r = MakeIndex(terms);
+        // r = makeIndex("aa0", "aa1", "aa2", "aa3", "aa4", "aa5", "aa6", "aa7", "aa8", "aa9");
         // First term in first block:
         AssertEquals(1, DocFreq(r, "aa0"));
         AssertEquals(1, DocFreq(r, "aa4"));
@@ -942,6 +945,8 @@ public class TestTermsEnum : LuceneTestCase
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
+        // add empty string to both documents, so that singletonDocID == -1.
+        // For a FST-based term dict, we'll expect to see the first arc is
         // flaged with HAS_FINAL_OUTPUT
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         doc.Add(NewStringField("field", "", Field.Store.NO));

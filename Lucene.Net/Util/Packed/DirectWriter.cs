@@ -132,6 +132,7 @@ public sealed class DirectWriter
         }
         else
         {
+            // bitsPerValue is 12, 20 or 28
             // Write values 2 by 2
             int numBytesFor2Values = bitsPerValue * 2 / (sizeof(byte) * 8);
             for (int i = 0, o = 0; i < upTo; i += 2, o += numBytesFor2Values)
@@ -164,6 +165,9 @@ public sealed class DirectWriter
         if (!(!finished))
             Debug.Fail("!finished");
         Flush();
+        // add padding bytes for fast io
+        // for every number of bits per value, we want to be able to read the entire value in a single
+        // read e.g. for 20 bits per value, we want to be able to read values using ints so we need
         // 32 - 20 = 12 bits of padding
         int paddingBitsNeeded;
         if (bitsPerValue > (sizeof(int) * 8))

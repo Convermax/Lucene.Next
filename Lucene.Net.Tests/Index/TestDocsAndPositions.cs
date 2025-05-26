@@ -71,7 +71,7 @@ public class TestDocsAndPositions : LuceneTestCase
                 int advance = docsAndPosEnum.Advance(Random().NextInt(leafReaderContext.Reader().MaxDoc()));
                 do
                 {
-                    string msg = "Advanced to: " + advance + " current doc: " + docsAndPosEnum.DocID();
+                    string msg = "Advanced to: " + advance + " current doc: " + docsAndPosEnum.DocID(); // TODO: + " usePayloads: " + usePayload;
                     AssertEquals(msg, 4, docsAndPosEnum.Freq());
                     AssertEquals(msg, 0, docsAndPosEnum.NextPosition());
                     AssertEquals(msg, 4, docsAndPosEnum.Freq());
@@ -180,6 +180,7 @@ public class TestDocsAndPositions : LuceneTestCase
 
                     int[] pos = positionsInDoc[leafReaderContext.docBase + docID];
                     AssertEquals(pos.Length, docsAndPosEnum.Freq());
+                    // number of positions read should be random - don't read all of them
                     // allways
                     int howMany = Random().NextInt(20) == 0 ? pos.Length - Random().NextInt(pos.Length) : pos.Length;
                     for (int j = 0; j < howMany; j++)
@@ -353,7 +354,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     initDoc = docsAndPosEnum.Advance(Random().NextInt(maxDoc));
                 }
 
-                string msg = "Iteration: " + i + " initDoc: " + initDoc;
+                string msg = "Iteration: " + i + " initDoc: " + initDoc; // TODO: + " payloads: " + usePayload;
                 AssertEquals(howMany / 2, docsAndPosEnum.Freq());
                 for (int j = 0; j < howMany; j += 2)
                 {

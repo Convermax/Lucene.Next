@@ -118,6 +118,7 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
         }
         else
         {
+            // This is not the final slice (subtract 4 for the
             // forwarding address at the end of this new slice)
             limit = upto + newSize - 4;
         }

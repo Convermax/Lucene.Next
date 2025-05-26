@@ -54,6 +54,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
         stream.Reset();
         CheckTokens(stream);
         AssertTrue(((CachingTokenFilter)(stream)).IsCached());
+        // 2) now add the document to the index and verify if all tokens are indexed
         //    don't reset the stream here, the DocumentWriter should do that implicitly
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();

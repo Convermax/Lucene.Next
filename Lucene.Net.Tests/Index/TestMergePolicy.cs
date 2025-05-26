@@ -92,6 +92,7 @@ public class TestMergePolicy : LuceneTestCase
         }
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestTimeoutLargeNumberOfMerges()
     {
         using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())

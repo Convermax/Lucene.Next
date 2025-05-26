@@ -171,6 +171,7 @@ public class RandomIndexWriter : IDisposable
             System.@out.Println("RIW dir=" + dir);
         }
 
+        // Make sure we sometimes test indices that don't get
         // any forced merges:
         doRandomForceMerge = !(c.GetMergePolicy() is NoMergePolicy) && r.NextBoolean();
     }
@@ -186,6 +187,9 @@ public class RandomIndexWriter : IDisposable
         long seqNo;
         if (r.NextInt(5) == 3)
         {
+            // TODO: maybe, we should simply buffer up added docs
+            // (but we need to clone them), and only when
+            // getReader, commit, etc. are called, we do an
             // addDocuments?  Would be better testing.
             seqNo = w.AddDocuments(new AnonymousIEnumerable());
         }
@@ -474,6 +478,7 @@ public class RandomIndexWriter : IDisposable
             {
                 try
                 {
+                    // make sure we wait for the thread to join otherwise it might still be processing events
                     // and the IW won't be fully closed in the case of a fatal exception
                     thread.Join();
                 }
@@ -657,12 +662,14 @@ public class RandomIndexWriter : IDisposable
                 LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
             }
 
+            // if someone isn't using getReader() API, we want to be sure to
             // forceMerge since presumably they might open a reader on the dir.
             if (getReaderCalled == false && r.NextInt(8) == 2 && INDEX_WRITER_ACCESS.IsClosed(w) == false)
             {
                 DoRandomForceMerge();
                 if (config.GetCommitOnClose() == false)
                 {
+                    // index may have changed, must commit the changes, or otherwise they are discarded by the
                     // call to close()
                     w.Commit();
                 }

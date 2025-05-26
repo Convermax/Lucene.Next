@@ -53,6 +53,8 @@ internal sealed class WANDScorer : Scorer
         else
         {
             double d = f;
+            // Since doubles have more amplitude than floats for the
+            // exponent, the cast produces a normal value.
             // normal double
             if (!(d == 0 || Math.GetExponent(d) >= Double.MIN_EXPONENT))
                 Debug.Fail("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
@@ -71,10 +73,12 @@ internal sealed class WANDScorer : Scorer
             Debug.Fail("Float.IsNaN(maxScore)==false");
         if (!(maxScore >= 0))
             Debug.Fail("maxScore>=0");
+        // NOTE: because doubles have more amplitude than floats for the
         // exponent, the scalb call produces an accurate value.
         double scaled = Math.Scalb((double)(maxScore), scalingFactor);
         if (scaled > MAX_SCALED_SCORE)
         {
+            // This happens if one scorer returns +Infty as a max score, or if the scorer returns greater
             // max scores locally than globally - which shouldn't happen with well-behaved scorers
             return MAX_SCALED_SCORE;
         }
@@ -95,6 +99,7 @@ internal sealed class WANDScorer : Scorer
             Debug.Fail("minScore>=0");
         // like for scaleMaxScore, this scalb call is accurate
         double scaled = Math.Scalb((double)(minScore), scalingFactor);
+        // round down, cast might lower the value again if scaled > long.MaxValue,
         // which is fine
         return (long)(Math.Floor(scaled));
     }
@@ -103,14 +108,18 @@ internal sealed class WANDScorer : Scorer
     // scaled min competitive score
     private long minCompetitiveScore;
     private readonly Scorer[] allScorers;
+    // list of scorers which 'lead' the iteration and are currently
+    // positioned on 'doc'. This is sometimes called the 'pivot' in
     // some descriptions of WAND (Weak AND).
     internal DisiWrapper lead;
     // current doc ID of the leads
     internal int doc;
     // sum of the max scores of scorers in 'lead'
     internal long leadMaxScore;
+    // priority queue of scorers that are too advanced compared to the current
     // doc. Ordered by doc ID.
     internal readonly DisiPriorityQueue head;
+    // priority queue of scorers which are behind the current doc.
     // Ordered by maxScore.
     internal readonly DisiWrapper[] tail;
     // sum of the max scores of scorers in 'tail'
@@ -143,6 +152,13 @@ internal sealed class WANDScorer : Scorer
         tail = new DisiWrapper[scorers.Count];
         if (this.scoreMode == ScoreMode.TOP_SCORES)
         {
+            // To avoid accuracy issues with floating-point numbers, this scorer operates on scaled longs.
+            // How do you choose the scaling factor? The thing is that we want to retain as many
+            // significant bits as possible, but not too many, otherwise operations on longs would be more
+            // precise than the equivalent operations on their unscaled counterparts and we might skip too
+            // many hits. So we compute the maximum possible score produced by this scorer, which is the
+            // sum of the maximum scores of each clause, and compute a scaling factor that would preserve
+            // 24 bits of accuracy - the number of mantissa bits of single-precision floating-point
             // numbers.
             double maxScoreSumDouble = 0;
             foreach (Scorer scorer in scorers)
@@ -168,6 +184,7 @@ internal sealed class WANDScorer : Scorer
         this.cost = CostWithMinShouldMatch(scorers.Stream().Map(Scorer.GetEnumerator()).MapToLong(DocIdSetIterator.Cost()), scorers.Count, minShouldMatch);
     }
 
+    // returns a boolean so that it can be called from assert
     // the return value is useless: it always returns true
     private bool EnsureConsistent()
     {
@@ -210,6 +227,7 @@ internal sealed class WANDScorer : Scorer
 
     public override void SetMinCompetitiveScore(float minScore)
     {
+        // Let this disjunction know about the new min score so that it can skip
         // over clauses that produce low scores.
         if (!(scoreMode == ScoreMode.TOP_SCORES))
             Debug.Fail("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode);
@@ -301,7 +319,8 @@ internal sealed class WANDScorer : Scorer
                 }
                 else
                 {
-                    this.pclass.// advance scorers from the tail
+                    this.pclass.// a match on doc is still possible, try to
+                    // advance scorers from the tail
                     AdvanceTail();
                 }
             }
@@ -403,11 +422,17 @@ internal sealed class WANDScorer : Scorer
     {
         if (head.Count() == 0)
         {
+            // If the head is empty we use the greatest score contributor as a lead
             // like for conjunctions.
             upTo = tail[0].scorer.AdvanceShallow(target);
         }
         else
         {
+            // If we still have entries in 'head', we treat them all as leads and
+            // take the minimum of their next block boundaries as a next boundary.
+            // We don't take entries in 'tail' into account on purpose: 'tail' is
+            // supposed to contain the least score contributors, and taking them
+            // into account might not move the boundary fast enough, so we'll waste
             // CPU re-computing the next boundary all the time.
             int newUpTo = DocIdSetIterator.NO_MORE_DOCS;
             foreach (DisiWrapper w in head)
@@ -433,6 +458,7 @@ internal sealed class WANDScorer : Scorer
             tailMaxScore += w.scaledMaxScore;
         }
 
+        // We need to make sure that entries in 'tail' alone cannot match
         // a competitive hit.
         while (tailSize > 0 && tailMaxScore >= minCompetitiveScore)
         {
@@ -454,12 +480,16 @@ internal sealed class WANDScorer : Scorer
         {
             if (head.Count() == 0)
             {
+                // All clauses could fit in the tail, which means that the sum of the
+                // maximum scores of sub clauses is less than the minimum competitive score.
                 // Move to the next block until this condition becomes false.
                 target = Math.Max(target, upTo + 1);
                 UpdateMaxScores(target);
             }
             else if (head.Top().doc > upTo)
             {
+                // We have a next candidate but it's not in the current block. We need to
+                // move to the next block in order to not miss any potential hits between
                 // `target` and `head.top().doc`.
                 if (!(head.Top().doc >= target))
                     Debug.Fail("head.Top().doc>=target");
@@ -490,6 +520,7 @@ internal sealed class WANDScorer : Scorer
             UpdateMaxScoresIfNecessary(target);
             if (!(upTo >= target))
                 Debug.Fail("upTo>=target");
+            // updateMaxScores tries to move forward until a block with matches is found
             // so if the head is empty it means there are no matches at all anymore
             if (head.Count() == 0)
             {
@@ -500,6 +531,7 @@ internal sealed class WANDScorer : Scorer
             }
         }
 
+        // The top of `head` defines the next potential match
         // pop all documents which are on this doc
         lead = head.Pop();
         lead.next = null;
@@ -538,6 +570,10 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private void AdvanceAllTail()
     {
+        // we return the next doc when the sum of the scores of the potential
+        // matching clauses is high enough but some of the clauses in 'tail' might
+        // match as well
+        // since we are advancing all clauses in tail, we just iterate the array
         // without reorganizing the PQ
         for (int i = tailSize - 1; i >= 0; --i)
         {

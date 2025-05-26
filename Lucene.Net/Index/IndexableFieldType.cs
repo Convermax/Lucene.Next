@@ -27,6 +27,12 @@ public interface IndexableFieldType
     /// True if the field's value should be stored
     /// </summary>
     bool Stored();
+    /// <summary>
+    /// True if this field's value should be analyzed by the {@link Analyzer}.
+    /// 
+    /// <p>This has no effect if {@link #indexOptions()} returns IndexOptions.NONE.
+    /// </summary>
+     // TODO: shouldn't we remove this?  Whether/how a field is
     // tokenized is an impl detail under Field?
     bool Tokenized();
     /// <summary>

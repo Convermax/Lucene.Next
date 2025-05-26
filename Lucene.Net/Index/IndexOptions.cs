@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 public enum IndexOptions
 {
+    // NOTE: order is important here; enum ordinals can be used to compare options.
     /// <summary>
     /// Not indexed
     /// </summary>

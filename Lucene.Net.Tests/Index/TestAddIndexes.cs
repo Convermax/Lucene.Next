@@ -122,6 +122,7 @@ public class TestAddIndexes : LuceneTestCase
         SetUpDirs(dir, aux);
         Org.Apache.Lucene.Index.IndexWriter writer = NewWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         writer.AddIndexes(aux);
+        // Adds 10 docs, then replaces them with another 10
         // docs, so 10 pending deletes:
         for (int i = 0; i < 20; i++)
         {
@@ -155,6 +156,7 @@ public class TestAddIndexes : LuceneTestCase
         Org.Apache.Lucene.Store.Directory aux = NewDirectory();
         SetUpDirs(dir, aux);
         Org.Apache.Lucene.Index.IndexWriter writer = NewWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        // Adds 10 docs, then replaces them with another 10
         // docs, so 10 pending deletes:
         for (int i = 0; i < 20; i++)
         {
@@ -189,6 +191,7 @@ public class TestAddIndexes : LuceneTestCase
         Org.Apache.Lucene.Store.Directory aux = NewDirectory();
         SetUpDirs(dir, aux);
         Org.Apache.Lucene.Index.IndexWriter writer = NewWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        // Adds 10 docs, then replaces them with another 10
         // docs, so 10 pending deletes:
         for (int i = 0; i < 20; i++)
         {
@@ -249,6 +252,8 @@ public class TestAddIndexes : LuceneTestCase
         aux.Dispose();
     }
 
+    // in all the remaining tests, make the doc count of the oldest segment
+    // in dir large so that it is never merged in addIndexes()
     // case 1: no tail segments
     public virtual void TestNoTailSegments()
     {
@@ -521,6 +526,7 @@ public class TestAddIndexes : LuceneTestCase
         dir2.Dispose();
     }
 
+    // TODO: these are also in TestIndexWriter... add a simple doc-writing method
     // like this to LuceneTestCase?
     private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer)
     {
@@ -1047,6 +1053,7 @@ public class TestAddIndexes : LuceneTestCase
         }
     }
 
+    // LUCENE-1335: test simultaneous addIndexes & commits
     // from multiple threads
     public virtual void TestAddIndexesWithThreads()
     {
@@ -1185,6 +1192,7 @@ public class TestAddIndexes : LuceneTestCase
     }
 
     // LUCENE-1335: test simultaneous addIndexes & close
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestAddIndexesWithCloseNoWait()
     {
         int NUM_COPY = 50;
@@ -1209,6 +1217,7 @@ public class TestAddIndexes : LuceneTestCase
     }
 
     // LUCENE-1335: test simultaneous addIndexes & close
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestAddIndexesWithRollback()
     {
         int NUM_COPY = TEST_NIGHTLY ? 50 : 5;
@@ -1368,6 +1377,7 @@ public class TestAddIndexes : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w3 = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         TestUtil.AddIndexesSlowly(w3, readers);
         w3.Dispose();
+        // we should now see segments_X,
         // _Y.cfs,_Y.cfe, _Z.si
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals("Only one compound segment should exist", 1, sis.Count);
@@ -1388,6 +1398,7 @@ public class TestAddIndexes : LuceneTestCase
     public virtual void TestAddIndexMissingCodec()
     {
         BaseDirectoryWrapper toAdd = NewDirectory();
+        // Disable checkIndex, else we get an exception because
         // of the unregistered codec:
         toAdd.SetCheckIndexOnClose(false);
         {
@@ -1488,6 +1499,9 @@ public class TestAddIndexes : LuceneTestCase
         d1.Dispose();
     }
 
+    // Currently it's impossible to end up with a segment with all documents
+    // deleted, as such segments are dropped. Still, to validate that addIndexes
+    // works with such segments, or readers that end up in such state, we fake an
     // all deleted segment.
     public virtual void TestFakeAllDeleted()
     {

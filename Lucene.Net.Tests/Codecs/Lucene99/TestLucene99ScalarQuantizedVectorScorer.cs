@@ -98,6 +98,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
             string fileName = GetTestName() + "-32";
             using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
+                // large negative offset to override any query score correction and
                 // ensure negative values that need to be snapped to `0`
                 var negativeOffset = FloatToByteArray(-50F);
                 byte[] bytes = Concat(vec1, negativeOffset, vec2, negativeOffset);

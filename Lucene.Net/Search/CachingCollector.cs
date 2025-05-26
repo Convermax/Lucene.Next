@@ -27,6 +27,9 @@ public abstract class CachingCollector : FilterCollector
     private static readonly int INITIAL_ARRAY_SIZE = 128;
     private sealed class CachedScorable : Scorable
     {
+        // NOTE: these members are package-private b/c that way accessing them from
+        // the outer class does not incur access check by the JVM. The same
+        // situation would be if they were defined in the outer class as private
         // members.
         internal float score;
         public override float Score()

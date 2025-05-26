@@ -28,10 +28,13 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     // All scorers, sorted by increasing max score.
     internal readonly DisiWrapper[] allScorers;
     private readonly DisiWrapper[] scratch;
+    // These are the last scorers from `allScorers` that are "essential", ie. required for a match to
     // have a competitive score.
     private readonly DisiPriorityQueue essentialQueue;
+    // Index of the first essential scorer, ie. essentialQueue contains all scorers from
     // allScorers[firstEssentialScorer:]. All scorers below this index are non-essential.
     internal int firstEssentialScorer;
+    // Index of the first scorer that is required, this scorer and all following scorers are required
     // for a document to match.
     internal int firstRequiredScorer;
     private readonly long cost;
@@ -62,6 +65,11 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorable);
+        // This scorer computes outer windows based on impacts that are stored in the index. These outer
+        // windows should be small enough to provide good upper bounds of scores, and big enough to make
+        // sure we spend more time collecting docs than recomputing windows.
+        // Then within these outer windows, it creates inner windows of size WINDOW_SIZE that help
+        // collect matches into a bitset and save the overhead of rebalancing the priority queue on
         // every match.
         int outerWindowMin = min;
         outer:
@@ -123,6 +131,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             }
             else if (top2.doc - INNER_WINDOW_SIZE / 2 >= top.doc)
             {
+                // The first half of the window would match a single clause. Let's collect this single
                 // clause until the next doc ID of the next clause.
                 ScoreInnerWindowSingleEssentialClause(collector, acceptDocs, Math.Min(max, top2.doc));
             }
@@ -136,6 +145,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     private void ScoreInnerWindowSingleEssentialClause(LeafCollector collector, Bits acceptDocs, int upTo)
     {
         DisiWrapper top = essentialQueue.Top();
+        // single essential clause in this window, we can iterate it directly and skip the bitset.
         // this is a common case for 2-clauses queries
         for (int doc = top.doc; doc < upTo; doc = top.iterator.NextDoc())
         {
@@ -180,6 +190,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                 }
 
                 double score = lead1.scorer.Score();
+                // We specialize handling the second best scorer, which seems to help a bit with performance.
                 // But this is the exact same logic as in the below for loop.
                 if ((float)(MathUtil.SumUpperBound(score + maxScoreSumAtLead2, allScorers.Length)) < minCompetitiveScore)
                 {
@@ -270,6 +281,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
     private int ComputeOuterWindowMax(int windowMin)
     {
+        // Only use essential scorers to compute the window's max doc ID, in order to avoid constantly
         // recomputing max scores over small windows
         int firstWindowLead = Math.Min(firstEssentialScorer, allScorers.Length - 1);
         int windowMax = DocIdSetIterator.NO_MORE_DOCS;
@@ -292,6 +304,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             {
                 if (scorer.doc < windowMin)
                 {
+                    // Make sure to advance shallow if necessary to get as good score upper bounds as
                     // possible.
                     scorer.scorer.AdvanceShallow(windowMin);
                 }
@@ -336,6 +349,15 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
     internal bool PartitionScorers()
     {
+        // Partitioning scorers is an optimization problem: the optimal set of non-essential scorers is
+        // the subset of scorers whose sum of max window scores is less than the minimum competitive
+        // score that maximizes the sum of costs.
+        // Computing the optimal solution to this problem would take O(2^num_clauses). As a first
+        // approximation, we take the first scorers sorted by max_window_score / cost whose sum of max
+        // scores is less than the minimum competitive scores. In the common case, maximum scores are
+        // inversely correlated with document frequency so this is the same as only sorting by maximum
+        // score, as described in the MAXSCORE paper and gives the optimal solution. However, this can
+        // make a difference when using custom scores (like FuzzyQuery), high query-time boosts, or
         // scoring based on wacky weights.
         Array.Copy(allScorers, 0, scratch, 0, allScorers.Length);
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
@@ -377,6 +399,13 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
         if (firstEssentialScorer == allScorers.Length - 1)
         {
+            // single essential clause
+            // If there is a single essential clause and matching it plus all non-essential clauses but
+            // the best one is not enough to yield a competitive match, the we know that hits must match
+            // both the essential clause and the best non-essential clause. Here are some examples when
+            // this optimization would kick in:
+            //   `quick fox`  when maxscore(quick) = 1, maxscore(fox) = 1, minCompetitiveScore = 1.5
+            //   `the quick fox` when maxscore (the) = 0.1, maxscore(quick) = 1, maxscore(fox) = 1,
             //       minCompetitiveScore = 1.5
             firstRequiredScorer = allScorers.Length - 1;
             double maxRequiredScore = allScorers[firstEssentialScorer].maxWindowScore;
@@ -393,6 +422,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                     break;
                 }
 
+                // The sum of maximum scores ignoring the previous clause is less than the minimum
                 // competitive
                 --firstRequiredScorer;
                 maxRequiredScore += allScorers[firstRequiredScorer].maxWindowScore;

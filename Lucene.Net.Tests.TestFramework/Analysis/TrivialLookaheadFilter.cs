@@ -53,6 +53,9 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
 
     public override bool IncrementToken()
     {
+        // At the outset, getMaxPos is -1. So we'll peek. When we reach the end of the sentence and go
+        // to the
+        // first token of the next sentence, maxPos will be the prev sentence's end token, and we'll go
         // again.
         if (positions.GetMaxPos() < outputPos)
         {

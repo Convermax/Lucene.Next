@@ -146,8 +146,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
     public override void SetTopValue(BytesRef value)
     {
+        // null is fine: it means the last doc of the prior
         // search was missing this value
-        topValue = value;
+        topValue = value; // System.out.println("setTopValue " + topValue);
     }
 
     public override BytesRef Value(int slot)
@@ -321,6 +322,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
             else if (bottomOrd >= docOrd)
             {
+                // the equals case always means bottom is > doc
+                // (because we set bottomOrd to the lower bound in
                 // setBottom):
                 return 1;
             }
@@ -407,11 +410,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
             if (topSameReader)
             {
+                // ord is precisely comparable, even in the equal case
                 // System.out.println("compareTop doc=" + doc + " ord=" + ord + " ret=" + (topOrd-ord));
                 return topOrd - ord;
             }
             else if (ord <= topOrd)
             {
+                // the equals case always means doc is < value
                 // (because we set topOrd to the lower bound)
                 return 1;
             }
@@ -432,6 +437,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 return;
             }
 
+            // This logic to figure out min and max ords is quite complex and verbose, can it be made
             // simpler?
             int minOrd;
             int maxOrd;
@@ -445,6 +451,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     }
                     else
                     {
+                        // In the case when the top value doesn't exist in the segment, topOrd is set as the
+                        // previous ord, and we are only interested in values that compare strictly greater than
                         // this.
                         minOrd = topOrd + 1;
                     }
@@ -474,6 +482,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
                 else if (bottomSameReader)
                 {
+                    // If there is no tie breaker, we can start ignoring values that compare equal to the
                     // current top value too.
                     maxOrd = this.pclass.singleSort ? bottomOrd - 1 : bottomOrd;
                 }
@@ -499,6 +508,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
                 else if (bottomSameReader)
                 {
+                    // If there is no tie breaker, we can start ignoring values that compare equal to the
                     // current top value too.
                     minOrd = this.pclass.singleSort ? bottomOrd + 1 : bottomOrd;
                 }

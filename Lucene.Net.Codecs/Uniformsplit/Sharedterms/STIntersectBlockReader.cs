@@ -44,7 +44,7 @@ public class STIntersectBlockReader : IntersectBlockReader
             {
                 // No more terms.
                 return null;
-            }
+            } // Check if the term occurs for the searched field.
         }
         while (!TermOccursInField());
         // The term occurs for the searched field.

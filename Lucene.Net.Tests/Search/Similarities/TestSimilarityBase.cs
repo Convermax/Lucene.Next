@@ -147,6 +147,7 @@ public class TestSimilarityBase : LuceneTestCase
         }
     }
 
+    // ------------------------------- Unit tests --------------------------------
     /// <summary>
     /// The default number of documents in the unit tests.
     /// </summary>
@@ -416,6 +417,7 @@ public class TestSimilarityBase : LuceneTestCase
         UnitTestCore(stats, FREQ, (int)(stats.GetAvgFieldLength()));
     }
 
+    // ---------------------------- Correctness tests ----------------------------
     /// <summary>
     /// Correctness test for the Dirichlet LM model.
     /// </summary>
@@ -511,6 +513,7 @@ public class TestSimilarityBase : LuceneTestCase
         AssertEquals(sim.ToString() + " score not correct.", gold, score, FLOAT_EPSILON);
     }
 
+    // ---------------------------- Integration tests ----------------------------
     /// <summary>
     /// The "collection" for the integration tests.
     /// </summary>

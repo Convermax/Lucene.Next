@@ -49,6 +49,10 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         lock (this)
         {
+            // this is similar to a semaphore - we need to acquire all permits ie. takenWriterPermits must
+            // be == 0
+            // any call to lockNewWriters() must be followed by unlockNewWriters() otherwise we will
+            // deadlock at some
             // point
             if (!(takenWriterPermits >= 0))
                 Debug.Fail("takenWriterPermits>=0");
@@ -93,6 +97,11 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
                 }
             }
 
+            // we must check if we are closed since this might happen while we are waiting for the writer
+            // permit
+            // and if we miss that we might release a new DWPT even though the pool is closed. Yet, that
+            // wouldn't be the
+            // end of the world it's violating the contract that we don't release any new DWPT after this
             // pool is closed
             EnsureOpen();
             DocumentsWriterPerThread dwpt = dwptFactory.Get();
@@ -103,6 +112,8 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         }
     }
 
+    // TODO: maybe we should try to do load leveling here: we want roughly even numbers
+    // of items (docs, deletes, DV updates) to most take advantage of concurrency while flushing
     /// <summary>
     /// This method is used by DocumentsWriter/FlushControl to obtain a DWPT to do an indexing
     /// operation (add/updateDocument).
@@ -116,6 +127,9 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
             return dwpt;
         }
 
+        // newWriter() adds the DWPT to the `dwpts` set as a side-effect. However it is not added to
+        // `freeList` at this point, it will be added later on once DocumentsWriter has indexed a
+        // document into this DWPT and then gives it back to the pool by calling
         // #marksAsFreeAndUnlock.
         return NewWriter();
     }
@@ -175,6 +189,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
                 }
                 else
                 {
+                    // somebody else has taken this DWPT out of the pool.
                     // unlock and let it go
                     perThread.Unlock();
                 }
@@ -192,6 +207,8 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     {
         lock (this)
         {
+            // The DWPT must be held by the current thread. This guarantees that concurrent calls to
+            // #getAndLock cannot pull this DWPT out of the pool since #getAndLock does a DWPT#tryLock to
             // check if the DWPT is available.
             if (!(perThread.IsHeldByCurrentThread()))
                 Debug.Fail("perThread.IsHeldByCurrentThread()");

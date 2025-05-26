@@ -55,6 +55,7 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
             do
             {
                 docs = termsEnum.Postings(docs, PostingsEnum.NONE);
+                // If a term contains all docs with a value for the specified field, we can discard the
                 // other terms and just use the dense term's postings:
                 int docFreq = termsEnum.DocFreq();
                 if (fieldDocCount == docFreq)

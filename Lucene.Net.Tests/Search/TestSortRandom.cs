@@ -272,6 +272,7 @@ public class TestSortRandom : LuceneTestCase
                             if (random.NextFloat() <= density)
                             {
                                 bitset.Set(docID);
+                                // System.out.println("  acc id=" + idSource.getInt(docID) + " docID=" +
                                 // docID);
                                 matchValues.Add(docValues[(int)(idSource.LongValue())]);
                             }
@@ -284,6 +285,8 @@ public class TestSortRandom : LuceneTestCase
                         throw new System.IO.IOException(e);
                     }
                 }));
+                // The bitset is built for the whole segment, the first time each leaf is seen. Every
+                // partition iterates through its own set of doc ids, using a separate iterator backed by
                 // the shared bitset.
                 var scorer = new ConstantScoreScorer(Score(), scoreMode, new BitSetIterator(bits, bits.ApproximateCardinality()));
                 return new DefaultScorerSupplier(scorer);

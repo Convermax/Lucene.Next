@@ -50,6 +50,7 @@ public class TestInputStreamDataInput : LuceneTestCase
     public virtual void TestSkipBytes()
     {
         Random random = Random();
+        // not using the wrapped (NoReadInputStreamDataInput) here since we want to actually read and
         // verify
         InputStreamDataInput @in = new InputStreamDataInput(new System.IO.MemoryStream(RANDOM_DATA));
         int maxSkipTo = RANDOM_DATA.Length - 1;

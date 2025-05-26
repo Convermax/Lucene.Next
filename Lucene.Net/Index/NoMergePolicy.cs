@@ -38,6 +38,10 @@ public sealed class NoMergePolicy : MergePolicy
 
     public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
     {
+        // addIndexes(CodecReader...) now uses MergePolicy and MergeScheduler to add
+        // provided readers (LUCENE-10216). We retain the default behavior here to enable
+        // addIndexes for consumers like IndexRearranger.
+        // This does not merge existing segments, but uses SegmentMerger to add
         // new incoming readers to the index.
         return base.FindMerges(readers);
     }

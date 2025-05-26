@@ -56,6 +56,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     private void AssertCharVectors(int n)
     {
         int k = 2 * n + 1;
+        // use k + 2 as the exponent: the formula generates different transitions
         // for w, w-1, w-2
         int limit = (int)(Math.Pow(2, k + 2));
         for (int i = 0; i < limit; i++)
@@ -273,6 +274,9 @@ public class TestLevenshteinAutomata : LuceneTestCase
     }
 
     // *****************************
+    // Compute Levenshtein distance: see
+    // org.apache.commons.lang.StringUtils#getLevenshteinDistance(String, String)
+    // *****************************
     private int GetDistance(string target, string other)
     {
         char[] sa;
@@ -300,6 +304,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             }
         }
 
+        // indexes into strings s and t
         // iterates through s
         int i;
         // iterates through t
@@ -330,6 +335,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             d = _d;
         }
 
+        // our last action in the above loop was to switch d and p, so p now
         // actually has the most recent cost counts
         return Math.Abs(p[n]);
     }
@@ -356,6 +362,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             }
         }
 
+        // indexes into strings s and t
         // iterates through s
         int i;
         // iterates through t
@@ -390,6 +397,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             }
         }
 
+        // our last action in the above loop was to switch d and p, so p now
         // actually has the most recent cost counts
         return Math.Abs(d[n][m]);
     }

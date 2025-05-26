@@ -27,6 +27,10 @@ internal sealed class FieldUpdatesBuffer
     private static readonly long STRING_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(string));
     private readonly Counter bytesUsed;
     private int numUpdates = 1;
+    // we use a very simple approach and store the update term values without de-duplication
+    // which is also not a common case to keep updating the same value more than once...
+    // we might pay a higher price in terms of memory in certain cases but will gain
+    // on CPU for those. We also use a stable sort to sort in order to apply the terms in order
     // since by definition we store them in order.
     private readonly BytesRefArray termValues;
     private BytesRefArray.SortState termSortState;

@@ -139,6 +139,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                     {
                         if (!wroteField)
                         {
+                            // we lazily do this, in case the field had
                             // no terms
                             Write(FIELD);
                             Write(field);
@@ -146,6 +147,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                             wroteField = true;
                         }
 
+                        // we lazily do this, in case the term had
                         // zero docs
                         Write(TERM);
                         Write(term);

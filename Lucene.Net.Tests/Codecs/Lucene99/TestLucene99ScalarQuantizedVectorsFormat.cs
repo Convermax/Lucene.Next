@@ -73,6 +73,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
         using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            // randomly reuse a vector, this ensures the underlying codec doesn't rely on the array
             // reference
             doc.Add(new KnnFloatVectorField("f", new float[] { 0, 1 }, VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
@@ -83,6 +84,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
                 if (r is CodecReader codecReader)
                 {
                     KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+                    // if this search found any results it would raise NPE attempting to collect them in our
                     // null collector
                     knnVectorsReader.Search("f", new float[] { 1, 0 }, null, null);
                 }
@@ -137,6 +139,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
             for (int i = 0; i < numVectors; i++)
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                // randomly reuse a vector, this ensures the underlying codec doesn't rely on the array
                 // reference
                 float[] v;
                 if (Random().NextBoolean())

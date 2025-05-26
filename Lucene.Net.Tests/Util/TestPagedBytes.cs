@@ -25,6 +25,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public class TestPagedBytes : LuceneTestCase
 {
+    // Writes random byte/s to "normal" file in dir, then
+    // copies into PagedBytes and verifies with
     // PagedBytes.Reader:
     public virtual void TestDataInputOutput()
     {
@@ -109,6 +111,8 @@ public class TestPagedBytes : LuceneTestCase
         }
     }
 
+    // Writes random byte/s into PagedBytes via
+    // .getDataOutput(), then verifies with
     // PagedBytes.getDataInput():
     public virtual void TestDataInputOutput2()
     {

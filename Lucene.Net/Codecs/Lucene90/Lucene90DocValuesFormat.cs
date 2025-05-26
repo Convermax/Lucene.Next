@@ -81,12 +81,20 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
     internal static readonly int TERMS_DICT_REVERSE_INDEX_MASK = TERMS_DICT_REVERSE_INDEX_SIZE - 1;
     // number of documents in an interval
     private static readonly int DEFAULT_SKIP_INDEX_INTERVAL_SIZE = 4096;
+    // bytes on an interval:
+    //   * 1 byte : number of levels
+    //   * 16 bytes: min / max value,
+    //   * 8 bytes:  min / max docID
     //   * 4 bytes: number of documents
     private static readonly long SKIP_INDEX_INTERVAL_BYTES = 29;
+    // number of intervals represented as a shift to create a new level, this is 1 << 3 == 8
     // intervals.
     internal static readonly int SKIP_INDEX_LEVEL_SHIFT = 3;
+    // max number of levels
+    // Increasing this number, it increases how much heap we need at index time.
     // we currently need (1 * 8 * 8 * 8)  = 512 accumulators on heap
     internal static readonly int SKIP_INDEX_MAX_LEVEL = 4;
+    // number of bytes to skip when skipping a level. It does not take into account the
     // current interval that is being read.
     internal static readonly long[] SKIP_INDEX_JUMP_LENGTH_PER_LEVEL = new long[SKIP_INDEX_MAX_LEVEL];
     static Lucene90DocValuesFormat()

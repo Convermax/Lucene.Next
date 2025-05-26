@@ -28,6 +28,7 @@ public class BlockTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tis)
     private readonly IndexInput @in;
+    // Reads the terms dict entries, to gather state to
     // produce DocsEnum on demand
     private readonly PostingsReaderBase postingsReader;
     private readonly TreeMap<string, FieldReader> fields = new TreeMap();
@@ -81,6 +82,9 @@ public class BlockTermsReader : FieldsProducer
             CodecUtil.CheckIndexHeader(@in, BlockTermsWriter.CODEC_NAME, BlockTermsWriter.VERSION_START, BlockTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             // Have PostingsReader init itself
             postingsReader.Init(@in, state);
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(@in);
             // Read per-field details
@@ -158,6 +162,8 @@ public class BlockTermsReader : FieldsProducer
             }
             finally
             {
+                // null so if an app hangs on to us (ie, we are not
+                // GCable, despite being closed) we still free most
                 // ram
                 indexReader = null;
                 IOUtils.Dispose(@in);
@@ -302,9 +308,14 @@ public class BlockTermsReader : FieldsProducer
                 state.totalTermFreq = -1;
                 state.ord = -1;
                 termSuffixes = new byte[128];
-                docFreqBytes = new byte[64];
+                docFreqBytes = new byte[64]; // System.out.println("BTR.enum init this=" + this + " postingsReader=" + postingsReader);
             }
 
+            // TODO: we may want an alternate mode here which is
+            // "if you are about to return NOT_FOUND I won't use
+            // the terms data from that"; eg FuzzyTermsEnum will
+            // (usually) just immediately call seek again if we
+            // return NOT_FOUND so it's a waste for us to fill in
             // the term that was actually NOT_FOUND
             public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
@@ -313,6 +324,9 @@ public class BlockTermsReader : FieldsProducer
                     throw new InvalidOperationException("terms index was not loaded");
                 }
 
+                // System.out.println("BTR.seek seg=" + segment + " target=" + fieldInfo.name + ":" +
+                // target.utf8ToString() + " " + target + " current=" + term().utf8ToString() + " " + term()
+                // + " indexIsCurrent=" + indexIsCurrent + " didIndexNext=" + didIndexNext + " seekPending="
                 // + seekPending + " divisor=" + indexReader.getDivisor() + " this="  + this);
                 if (didIndexNext)
                 {
@@ -325,6 +339,7 @@ public class BlockTermsReader : FieldsProducer
                 }
 
                 bool doSeek = true;
+                // See if we can avoid seeking, because target term
                 // is after current term but before next index term:
                 if (indexIsCurrent)
                 {
@@ -348,23 +363,30 @@ public class BlockTermsReader : FieldsProducer
                                 nextIndexTerm = indexEnum.Term();
                             }
 
+                            // System.out.println("  now do index next() nextIndexTerm=" + (nextIndexTerm == null
                             // ? "null" : nextIndexTerm.utf8ToString()));
                             didIndexNext = true;
                         }
 
                         if (nextIndexTerm == null || target.CompareTo(nextIndexTerm) < 0)
                         {
+                            // Optimization: requested term is within the
+                            // same term block we are now in; skip seeking
                             // (but do scanning):
-                            doSeek = false;
+                            doSeek = false; // System.out.println("  skip seek: nextIndexTerm=" + (nextIndexTerm == null ? "null"
+                        // : nextIndexTerm.utf8ToString()));
                         }
                     }
                 }
 
                 if (doSeek)
                 {
+                    // System.out.println("  seek");
+                    // Ask terms index to find biggest indexed term (=
                     // first term in a block) that's <= our text:
                     @in.Seek(indexEnum.Seek(target));
                     bool result = NextBlock();
+                    // Block must exist since, at least, the indexed term
                     // is in the block:
                     if (!(result))
                         Debug.Fail("result");
@@ -375,7 +397,7 @@ public class BlockTermsReader : FieldsProducer
                         state.ord = indexEnum.Ord() - 1;
                     }
 
-                    term.CopyBytes(indexEnum.Term());
+                    term.CopyBytes(indexEnum.Term()); // System.out.println("  seek: term=" + term.utf8ToString());
                 }
                 else
                 {
@@ -391,12 +413,20 @@ public class BlockTermsReader : FieldsProducer
                 int common = 0;
                 while (true)
                 {
+                    // First, see if target term matches common prefix
                     // in this block:
                     if (common < termBlockPrefix)
                     {
                         int cmp = (term.ByteAt(common) & 0xFF) - (target.bytes[target.offset + common] & 0xFF);
                         if (cmp < 0)
                         {
+                            // TODO: maybe we should store common prefix
+                            // in block header?  (instead of relying on
+                            // last term of previous block)
+                            // Target's prefix is after the common block
+                            // prefix, so term cannot be in this block
+                            // but it could be in next block.  We
+                            // must scan to end-of-block to set common
                             // prefix for next block:
                             if (state.termBlockOrd < blockTermCount)
                             {
@@ -424,6 +454,8 @@ public class BlockTermsReader : FieldsProducer
                         }
                         else if (cmp > 0)
                         {
+                            // Target's prefix is before the common prefix
+                            // of this block, so we position to start of
                             // block and return NOT_FOUND:
                             if (!(state.termBlockOrd == 0))
                                 Debug.Fail("state.termBlockOrd==0");
@@ -458,12 +490,14 @@ public class BlockTermsReader : FieldsProducer
                             int cmp = (termSuffixes[bytePos++] & 0xFF) - (target.bytes[targetPos++] & 0xFF);
                             if (cmp < 0)
                             {
+                                // Current term is still before the target;
                                 // keep scanning
                                 next = true;
                                 break;
                             }
                             else if (cmp > 0)
                             {
+                                // Done!  Current term is after target. Stop
                                 // here, fill in real term, return NOT_FOUND.
                                 term.SetLength(termBlockPrefix + suffix);
                                 term.Grow(term.Length());
@@ -480,6 +514,8 @@ public class BlockTermsReader : FieldsProducer
                             termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
                             if (target.length == termLen)
                             {
+                                // Done!  Exact match.  Stop here, fill in
+                                // real term, return FOUND.
                                 // System.out.println("  FOUND");
                                 return SeekStatus.FOUND;
                             }
@@ -519,6 +555,12 @@ public class BlockTermsReader : FieldsProducer
 
             public override BytesRef Next()
             {
+                // System.out.println("BTR.next() seekPending=" + seekPending + " pendingSeekCount=" +
+                // state.termBlockOrd);
+                // If seek was previously called and the term was cached,
+                // usually caller is just going to pull a D/&PEnum or get
+                // docFreq, etc.  But, if they then call next(),
+                // this method catches up all internal state so next()
                 // works properly:
                 if (seekPending)
                 {
@@ -528,6 +570,8 @@ public class BlockTermsReader : FieldsProducer
                     int pendingSeekCount = state.termBlockOrd;
                     bool result = NextBlock();
                     long savOrd = state.ord;
+                    // Block must exist since seek(TermState) was called w/ a
+                    // TermState previously returned by this enum when positioned
                     // on a real term:
                     if (!(result))
                         Debug.Fail("result");
@@ -550,6 +594,7 @@ public class BlockTermsReader : FieldsProducer
              decode all metadata up to the current term. */
             private BytesRef _next()
             {
+                // System.out.println("BTR._next seg=" + segment + " this=" + this + " termCount=" +
                 // state.termBlockOrd + " (vs " + blockTermCount + ")");
                 if (state.termBlockOrd == blockTermCount && !NextBlock())
                 {
@@ -566,6 +611,7 @@ public class BlockTermsReader : FieldsProducer
                 state.termBlockOrd++;
                 // NOTE: meaningless in the non-ord case
                 state.ord++;
+                // System.out.println("  return term=" + fieldInfo.name + ":" + term.utf8ToString() + " " +
                 // term + " tbOrd=" + state.termBlockOrd);
                 return term.Get();
             }
@@ -605,6 +651,7 @@ public class BlockTermsReader : FieldsProducer
 
             public override void SeekExact(BytesRef target, TermState otherState)
             {
+                // System.out.println("BTR.seekExact termState target=" + target.utf8ToString() + " " +
                 // target + " this=" + this);
                 if (!(otherState != null && otherState is BlockTermState))
                     Debug.Fail("otherState!=null&&otherStateisBlockTermState");
@@ -635,6 +682,8 @@ public class BlockTermsReader : FieldsProducer
 
                 if (!(ord < this.pclass.numTerms))
                     Debug.Fail("ord<numTerms");
+                // TODO: if ord is in same terms block and
+                // after current ord, we should avoid this seek just
                 // like we do in the seek(BytesRef) case
                 @in.Seek(indexEnum.Seek(ord));
                 bool result = NextBlock();
@@ -682,6 +731,10 @@ public class BlockTermsReader : FieldsProducer
              use. */
             private bool NextBlock()
             {
+                // TODO: we still lazy-decode the byte[] for each
+                // term (the suffix), but, if we decoded
+                // all N terms up front then seeking could do a fast
+                // bsearch w/in the block...
                 // System.out.println("BTR.nextBlock() fp=" + in.getFilePointer() + " this=" + this);
                 state.blockFilePointer = @in.GetFilePointer();
                 blockTermCount = @in.ReadVInt();
@@ -734,15 +787,28 @@ public class BlockTermsReader : FieldsProducer
 
             private void DecodeMetaData()
             {
+                // System.out.println("BTR.decodeMetadata mdUpto=" + metaDataUpto + " vs termCount=" +
                 // state.termBlockOrd + " state=" + state);
                 if (!seekPending)
                 {
+                    // TODO: cutover to random-access API
+                    // here.... really stupid that we have to decode N
+                    // wasted term metadata just to get to the N+1th
+                    // that we really need...
                     // lazily catch up on metadata decode:
                     int limit = state.termBlockOrd;
                     bool absolute = metaDataUpto == 0;
                     // TODO: better API would be "jump straight to term=N"???
                     while (metaDataUpto < limit)
                     {
+                        // System.out.println("  decode mdUpto=" + metaDataUpto);
+                        // TODO: we could make "tiers" of metadata, ie,
+                        // decode docFreq/totalTF but don't decode postings
+                        // metadata; this way caller could get
+                        // docFreq/totalTF w/o paying decode cost for
+                        // postings
+                        // TODO: if docFreq were bulk decoded we could
+                        // just skipN here:
                         // docFreq, totalTermFreq
                         state.docFreq = freqReader.ReadVInt();
                         // System.out.println("    dF=" + state.docFreq);
@@ -753,7 +819,7 @@ public class BlockTermsReader : FieldsProducer
                         }
                         else
                         {
-                            state.totalTermFreq = state.docFreq + freqReader.ReadVLong();
+                            state.totalTermFreq = state.docFreq + freqReader.ReadVLong(); // System.out.println("    totTF=" + state.totalTermFreq);
                         }
 
                         this.pclass.pclass.// metadata

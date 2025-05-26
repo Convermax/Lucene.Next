@@ -35,7 +35,10 @@ public class BlockTermState : OrdTermState
     /// the term's ord in the current block
     /// </summary>
     public int termBlockOrd;
-    // TODO: update BTR to nuke this
+    /// <summary>
+    /// fp into the terms dict primary file (_X.tim) that holds this term
+    /// </summary>
+     // TODO: update BTR to nuke this
     public long blockFilePointer;
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)

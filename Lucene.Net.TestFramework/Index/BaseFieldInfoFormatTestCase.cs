@@ -230,6 +230,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
+    // TODO: more tests
     /// <summary>
     /// Test field infos read/write with random fields, with different values.
     /// </summary>

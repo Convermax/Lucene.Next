@@ -161,6 +161,7 @@ public sealed class ShapeField
         }
         else if (aX == bX && aX == cX)
         {
+            // degenerated case, all points with same longitude
             // we need to prevent that aX is in the middle (not part of the MBS)
             if (bY < aY || cY < aY)
             {

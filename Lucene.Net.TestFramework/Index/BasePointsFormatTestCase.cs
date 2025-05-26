@@ -173,6 +173,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             NumericDocValues idValues = ctx.Reader().GetNumericDocValues("id");
             if (idValues == null)
             {
+                // this is (surprisingly) OK, because if the random IWC flushes all 10 docs before the 11th
+                // doc is added, and force merge runs, it
+                // will drop the 100% deleted segments, and the "id" field never exists in the final single
                 // doc segment
                 continue;
             }
@@ -270,6 +273,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
                 catch (ArgumentException iae)
                 {
+                    // This just means we got a too-small maxMB for the maxPointsInLeafNode; just retry w/
                     // more heap
                     AssertTrue(iae.GetMessage().Contains("either increase maxMBSortInHeap or decrease maxPointsInLeafNode"));
                 }
@@ -533,7 +537,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         public void Visit(int docID)
         {
-            hits.Set(docBase + docID);
+            hits.Set(docBase + docID); // System.out.println("visit docID=" + docID);
         }
 
         public void Visit(int docID, byte[] packedValue)
@@ -612,6 +616,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             for (int dim = 0; dim < numDataDims; dim++)
             {
                 values[dim] = new byte[numBytesPerDim];
+                // TODO: sometimes test on a "small" volume too, so we test the high density cases, higher
                 // chance of boundary, etc. cases:
                 Random().NextBytes(values[dim]);
             }
@@ -727,6 +732,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
+        // 20% of the time we add into a separate directory, then at some point use
         // addIndexes to bring the indexed point values to the main directory:
         Org.Apache.Lucene.Store.Directory saveDir;
         RandomIndexWriter saveW;
@@ -939,9 +945,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             for (int dim = 0; dim < numIndexDims; dim++)
             {
                 Array.Copy(minValues, dim * numBytesPerDim, scratch, 0, numBytesPerDim);
+                // System.out.println("dim=" + dim + " expectedMin=" + new BytesRef(expectedMinValues[dim])
                 // + " min=" + new BytesRef(scratch));
                 AssertTrue(Arrays.Equals(expectedMinValues[dim], scratch));
                 Array.Copy(maxValues, dim * numBytesPerDim, scratch, 0, numBytesPerDim);
+                // System.out.println("dim=" + dim + " expectedMax=" + new BytesRef(expectedMaxValues[dim])
                 // + " max=" + new BytesRef(scratch));
                 AssertTrue(Arrays.Equals(expectedMaxValues[dim], scratch));
             }
@@ -1062,7 +1070,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             if (liveDocs == null || liveDocs[docBase + docID])
             {
                 hits.Set(docIDToID[docBase + docID]);
-            }
+            } // System.out.println("visit docID=" + docID);
         }
 
         public void Visit(int docID, byte[] packedValue)
@@ -1074,6 +1082,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             for (int dim = 0; dim < numIndexDims; dim++)
             {
+                // System.out.println("  dim=" + dim + " value=" + new BytesRef(packedValue,
                 // dim*numBytesPerDim, numBytesPerDim));
                 if (Arrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
@@ -1319,6 +1328,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     protected override bool MergeIsStable()
     {
+        // suppress this test from base class: merges for BKD trees are not stable because the tree
+        // created by merge will have a different
         // structure than the tree created by adding points separately
         return false;
     }

@@ -72,6 +72,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 throw new Org.Apache.Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ",data=" + version2, data);
             }
 
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(data);
             success = true;
@@ -247,6 +250,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 dataInputs.Put(field.number, slice);
             }
 
+            // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
             {
@@ -273,6 +277,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
         // same as in but final
         IndexInput inF = @in;
+        // Wrap so that reads can be interleaved from the same thread if two
+        // norms instances are pulled and consumed in parallel. Merging usually
+        // doesn't need this feature but CheckIndex might, plus we need merge
         // instances to behave well and not be trappy.
         return new AnonymousIndexInput("docs", inF);
     }

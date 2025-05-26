@@ -33,7 +33,7 @@ public class TestManyKnnDocs : LuceneTestCase
     public virtual void TestLargeSegment()
     {
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
-        iwc.SetCodec(new ConfigurableMCodec(128));
+        iwc.SetCodec(new ConfigurableMCodec(128)); // Make sure to use the ConfigurableMCodec instead of a random one
         // Use a 64MB buffer to create larger initial segments
         iwc.SetRAMBufferSizeMB(64);
         TieredMergePolicy mp = new TieredMergePolicy();

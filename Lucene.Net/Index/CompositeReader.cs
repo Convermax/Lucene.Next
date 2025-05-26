@@ -35,6 +35,7 @@ public abstract class CompositeReader : IndexReader
     public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
+        // walk up through class hierarchy to get a non-empty simple name (anonymous classes have no
         // name):
         for (Type clazz = GetType(); clazz != null; clazz = clazz.GetSuperclass())
         {
@@ -75,6 +76,7 @@ public abstract class CompositeReader : IndexReader
     public override CompositeReaderContext GetContext()
     {
         EnsureOpen();
+        // lazy init without thread safety for perf reasons: Building the readerContext twice does not
         // hurt!
         if (readerContext == null)
         {

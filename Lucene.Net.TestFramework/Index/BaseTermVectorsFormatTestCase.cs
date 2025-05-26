@@ -157,6 +157,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         }
     }
 
+    // TODO: use CannedTokenStream?
+    // TODO: pull out and make top-level-utility, separate from TermVectors
     /// <summary>
     /// Produces a random TokenStream based off of provided terms.
     /// </summary>
@@ -868,6 +870,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         DoTestMerge(new Sort(sortFields), true);
     }
 
+    // run random tests from different threads to make sure the per-thread clones
     // don't share mutable data
     public virtual void TestClone()
     {

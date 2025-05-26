@@ -82,6 +82,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         FieldInfo info = readState.fieldInfos.FieldInfo(field);
         if (info == null)
         {
+            // mirror the handling in Lucene90VectorReader#getVectorValues
             // needed to pass TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs
             return null;
         }
@@ -95,6 +96,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         FieldEntry fieldEntry = fieldEntries[field];
         if (fieldEntry == null)
         {
+            // mirror the handling in Lucene90VectorReader#getVectorValues
             // needed to pass TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs
             return null;
         }
@@ -113,6 +115,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         FieldInfo info = readState.fieldInfos.FieldInfo(field);
         if (info == null)
         {
+            // mirror the handling in Lucene90VectorReader#getVectorValues
             // needed to pass TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs
             return null;
         }
@@ -126,6 +129,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         FieldEntry fieldEntry = fieldEntries[field];
         if (fieldEntry == null)
         {
+            // mirror the handling in Lucene90VectorReader#getVectorValues
             // needed to pass TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs
             return null;
         }
@@ -203,9 +207,12 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     {
         IndexInput clone = dataIn.Clone();
         clone.Seek(0);
+        // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = dataIn.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
         Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        // when there's no actual vector data written (e.g. tested in
+        // TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs)
         // the first line in dataInput will be, checksum 00000000000000000000
         if (footerStartPos == 0)
         {

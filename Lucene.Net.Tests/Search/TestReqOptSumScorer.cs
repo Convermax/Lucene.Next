@@ -146,6 +146,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(new TestSimilarity.SimpleSimilarity());
+        // freq == score
         // searcher.setSimilarity(new TestSimilarity.SimpleSimilarity());
         Query reqQ = new TermQuery(new Term("foo", "a"));
         Query optQ = new TermQuery(new Term("foo", "b"));
@@ -282,6 +283,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, int.MaxValue);
         TopDocs topDocs = searcher.Search(query, collectorManager);
         ScoreDoc[] expected = topDocs.scoreDocs;
+        // Also test a filtered query, since it does not compute the score on all
         // matches.
         query = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("f", "C")), Occur.FILTER).Build();
         collectorManager = new TopScoreDocCollectorManager(10, int.MaxValue);

@@ -22,6 +22,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 internal sealed class ApproximatePriorityQueue<T>
 {
+    // Indexes between 0 and 63 are sparsely populated, and indexes that are
+    // greater than or equal to 64 are densely populated
+    // Items close to the beginning of this list are more likely to have a
     // higher weight.
     private readonly IList<T> slots = new List((sizeof(long) * 8));
     // A bitset where ones indicate that the corresponding index in `slots` is taken.
@@ -41,8 +44,11 @@ internal sealed class ApproximatePriorityQueue<T>
     {
         if (!(entry != null))
             Debug.Fail("entry!=null");
+        // The expected slot of an item is the number of leading zeros of its weight,
         // ie. the larger the weight, the closer an item is to the start of the array.
         int expectedSlot = Long.NumberOfLeadingZeros(weight);
+        // If the slot is already taken, we look for the next one that is free.
+        // The above bitwise operation is equivalent to looping over slots until finding one that is
         // free.
         long freeSlots = ~usedSlots;
         int destinationSlot = expectedSlot + Long.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
@@ -91,6 +97,10 @@ internal sealed class ApproximatePriorityQueue<T>
             }
         }
         while (nextSlot < (sizeof(long) * 8));
+        // Then look at indexes 64.. which are densely populated.
+        // Poll in descending order so that if the number of indexing threads
+        // decreases, we keep using the same entry over and over again.
+        // Resizing operations are also less costly on lists when items are closer
         // to the end of the list.
         for (ListIterator<T> lit = slots.ListIterator(slots.Count); lit.PreviousIndex() >= (sizeof(long) * 8);)
         {

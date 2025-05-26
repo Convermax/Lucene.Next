@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Lucene90;
 public sealed class IndexedDISI : DocIdSetIterator
 {
-    private static readonly int BLOCK_SIZE = 65536;
+    private static readonly int BLOCK_SIZE = 65536; // The number of docIDs that a single block represents
     // 1024
     private static readonly int DENSE_BLOCK_LONGS = BLOCK_SIZE / (sizeof(long) * 8);
     // Every 512 docIDs / 8 longs
@@ -67,6 +67,8 @@ public sealed class IndexedDISI : DocIdSetIterator
         }
     }
 
+    // Creates a DENSE rank-entry (the number of set bits up to a given point) for the buffer.
+    // One rank-entry for every {@code 2^denseRankPower} bits, with each rank-entry using 2 bytes.
     // Represented as a byte[] for fast flushing and mirroring of the retrieval representation.
     private static byte[] CreateRank(FixedBitSet buffer, byte denseRankPower)
     {
@@ -170,7 +172,12 @@ public sealed class IndexedDISI : DocIdSetIterator
             prevBlock++;
         }
 
-        int lastBlock = prevBlock == -1 ? 0 : prevBlock;
+        int lastBlock = prevBlock == -1 ? 0 : prevBlock; // There will always be at least 1 block (NO_MORE_DOCS)
+        // Last entry is a SPARSE with blockIndex == 32767 and the single entry 65535, which becomes the
+        // docID NO_MORE_DOCS
+        // To avoid creating 65K jump-table entries, only a single entry is created pointing to the
+        // offset of the
+        // NO_MORE_DOCS block, with the jumpBlockIndex set to the logical EMPTY block after all real
         // blocks.
         jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, lastBlock + 1);
         buffer.Set(DocIdSetIterator.NO_MORE_DOCS & 0xFFFF);
@@ -194,11 +201,14 @@ public sealed class IndexedDISI : DocIdSetIterator
         return jumps;
     }
 
+    // Flushes the offset & index jump-table for blocks. This should be the last data written to out
+    // This method returns the blockCount for the blocks reachable for the jump_table or -1 for no
     // jump-table
     private static short FlushBlockJumps(int[] jumps, int blockCount, Org.Apache.Lucene.Store.IndexOutput @out)
     {
         if (blockCount == 2)
         {
+            // Jumps with a single real entry + NO_MORE_DOCS is just wasted space so we ignore
             // that
             blockCount = 0;
         }
@@ -211,10 +221,12 @@ public sealed class IndexedDISI : DocIdSetIterator
             @out.WriteInt(jumps[i * 2 + 1]);
         }
 
+        // As there are at most 32k blocks, the count is a short
         // The jumpTableOffset will be at lastPos - (blockCount * sizeof(long) )
         return (short)(blockCount);
     }
 
+    // Members are pkg-private to avoid synthetic accessors when accessed from the `Method` enum
     /// <summary>
     /// The slice that stores the {@link DocIdSetIterator}.
     /// </summary>
@@ -265,6 +277,7 @@ public sealed class IndexedDISI : DocIdSetIterator
 
         this.slice = blockSlice;
         this.jumpTable = jumpTable;
+        // Prefetch the first pages of data. Following pages are expected to get prefetched through
         // read-ahead.
         if (slice.Length() > 0)
         {
@@ -435,6 +448,7 @@ public sealed class IndexedDISI : DocIdSetIterator
         // If the destination block is 2 blocks or more ahead, we use the jump-table.
         if (jumpTable != null && blockIndex >= (block >> 16) + 2)
         {
+            // If the jumpTableEntryCount is exceeded, there are no further bits. Last entry is always
             // NO_MORE_DOCS
             int inRangeBlockIndex = blockIndex < jumpTableEntryCount ? blockIndex : jumpTableEntryCount - 1;
             int index = jumpTable.ReadInt(inRangeBlockIndex * (long)(sizeof(int)) * 2);
@@ -480,6 +494,16 @@ public sealed class IndexedDISI : DocIdSetIterator
             method = Method.DENSE;
             denseBitmapOffset = slice.GetFilePointer() + (denseRankTable == null ? 0 : denseRankTable.Length);
             blockEnd = denseBitmapOffset + (1 << 13);
+            // Performance consideration: All rank (default 128 * 16 bits) are loaded up front. This
+            // should be fast with the
+            // reusable byte[] buffer, but it is still wasted if the DENSE block is iterated in small
+            // steps.
+            // If this results in too great a performance regression, a heuristic strategy might work
+            // where the rank data
+            // are loaded on first in-block advance, if said advance is > X docIDs. The hope being that a
+            // small first
+            // advance means that subsequent advances will be small too.
+            // Another alternative is to maintain an extra slice for DENSE rank, but IndexedDISI is
             // already slice-heavy.
             if (denseRankPower != -1)
             {
@@ -666,8 +690,9 @@ public sealed class IndexedDISI : DocIdSetIterator
     {
         if (!(disi.denseRankPower >= 0))
             Debug.Fail(disi.denseRankPower);
+        // Resolve the rank as close to targetInBlock as possible (maximum distance is 8 longs)
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)
-        int rankIndex = targetInBlock >> disi.denseRankPower;
+        int rankIndex = targetInBlock >> disi.denseRankPower; // Default is 9 (8 longs: 2^3 * 2^6 = 512 docIDs)
         int rank = (disi.denseRankTable[rankIndex << 1] & 0xFF) << 8 | (disi.denseRankTable[(rankIndex << 1) + 1] & 0xFF);
         // Position the counting logic just after the rank point
         int rankAlignedWordIndex = rankIndex << disi.denseRankPower >> 6;

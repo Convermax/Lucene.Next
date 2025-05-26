@@ -218,6 +218,7 @@ public class Field : IndexableField
         this.type = type;
     }
 
+    // TODO: allow direct construction of int, long, float, double value too..?
     /// <summary>
     /// Create field with String value.
     /// </summary>
@@ -526,6 +527,7 @@ public class Field : IndexableField
             {
                 if (!(reuse is StringTokenStream))
                 {
+                    // lazy init the TokenStream as it is heavy to instantiate
                     // (attributes,...) if not needed
                     reuse = new StringTokenStream();
                 }
@@ -537,6 +539,7 @@ public class Field : IndexableField
             {
                 if (!(reuse is BinaryTokenStream))
                 {
+                    // lazy init the TokenStream as it is heavy to instantiate
                     // (attributes,...) if not needed
                     reuse = new BinaryTokenStream();
                 }

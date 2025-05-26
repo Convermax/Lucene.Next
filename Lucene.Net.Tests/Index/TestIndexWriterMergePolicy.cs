@@ -170,6 +170,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         ((MockMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(5);
+        // merge policy only fixes segments on levels where merges
         // have been triggered, so check invariants after all adds
         for (int i = 0; i < 10; i++)
         {
@@ -186,6 +187,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(101).SetMergePolicy(new MockMergePolicy()).SetMergeScheduler(new SerialMergeScheduler()));
+        // leftmost* segment has 1 doc
         // rightmost* segment has 100 docs
         for (int i = 1; i <= 100; i++)
         {
@@ -203,6 +205,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         MockMergePolicy ldmp = new MockMergePolicy();
         ldmp.SetMergeFactor(10);
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(10).SetMergePolicy(ldmp).SetMergeScheduler(new SerialMergeScheduler()));
+        // merge policy only fixes segments on levels where merges
         // have been triggered, so check invariants after all adds
         for (int i = 0; i < 100; i++)
         {
@@ -390,7 +393,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             lmp.SetMaxCFSSegmentSizeMB(-2);
-        }));
+        })); // TODO: Add more checks for other non-double setters!
     }
 
     public virtual void TestCarryOverNewDeletesOnCommit()
@@ -415,6 +418,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 int expectedNumDocs = 2;
                 if (addThreeDocs)
                 {
+                    // sometimes add another doc to ensure we don't have a fully deleted
                     // segment
                     expectedNumDocs = 3;
                     writer.AddDocument(d3);

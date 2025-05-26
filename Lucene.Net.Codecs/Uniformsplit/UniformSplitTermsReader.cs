@@ -32,6 +32,7 @@ public class UniformSplitTermsReader : FieldsProducer
     protected readonly IndexInput blockInput;
     protected readonly IndexInput dictionaryInput;
     protected readonly Dictionary<string, UniformSplitTerms> fieldToTermsMap;
+    // Keeps the order of the field names; much more efficient than having a TreeMap for the
     // fieldToTermsMap.
     protected readonly Collection<string> sortedFieldNames;
     /// <summary>

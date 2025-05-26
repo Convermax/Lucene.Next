@@ -65,6 +65,8 @@ public abstract class IntroSorter : Org.Apache.Lucene.Index.Sorter
             int pivot;
             if (size <= SINGLE_MEDIAN_THRESHOLD)
             {
+                // Select the pivot with a single median around the middle element.
+                // Do not take the median between [from, mid, last] because it hurts performance
                 // if the order is descending in conjunction with the 3-way partitioning.
                 int range = size >> 2;
                 pivot = Median(mid - range, mid, mid + range);

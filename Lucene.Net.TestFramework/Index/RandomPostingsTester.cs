@@ -104,6 +104,7 @@ public class RandomPostingsTester
             while (postings.Count < numTerms)
             {
                 int termUpto = postings.Count;
+                // Cannot contain surrogates else default Java string sort order (by UTF16 code unit) is
                 // different from Lucene:
                 string term = TestUtil.RandomSimpleString(random);
                 if (seenTerms.Contains(term))
@@ -135,6 +136,7 @@ public class RandomPostingsTester
 
                 long termSeed = random.NextLong();
                 postings.Put(new BytesRef(term), new SeedAndOrd(termSeed));
+                // NOTE: sort of silly: we enum all the docs just to
                 // get the maxDoc
                 PostingsEnum postingsEnum = GetSeedPostings(term, termSeed, IndexOptions.DOCS, true);
                 int doc;
@@ -207,6 +209,7 @@ public class RandomPostingsTester
     /// </summary>
     public class SeedPostings : PostingsEnum
     {
+        // Used only to generate docIDs; this way if you pull w/
         // or w/o positions you get the same docID sequence:
         private readonly Random docRandom;
         private readonly Random random;
@@ -655,6 +658,7 @@ public class RandomPostingsTester
     }
 
     private FieldInfos currentFieldInfos;
+    // maxAllowed = the "highest" we can index, but we will still
     // randomly index at lower IndexOption
     public virtual FieldsProducer BuildIndex(Codec codec, Org.Apache.Lucene.Store.Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
     {
@@ -669,6 +673,7 @@ public class RandomPostingsTester
         for (int fieldUpto = 0; fieldUpto < fields.Count; fieldUpto++)
         {
             FieldInfo oldFieldInfo = fieldInfos.FieldInfo(fieldUpto);
+            // Randomly picked the IndexOptions to index this
             // field with:
             IndexOptions indexOptions = IndexOptions.Values()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
             bool doPayloads = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 && allowPayloads;
@@ -676,6 +681,7 @@ public class RandomPostingsTester
         }
 
         FieldInfos newFieldInfos = new FieldInfos(newFieldInfoArray);
+        // Estimate that flushed segment size will be 25% of
         // what we use in RAM:
         long bytes = totalPostings * 8 + totalPayloadBytes;
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(maxDoc, bytes)));
@@ -790,6 +796,7 @@ public class RandomPostingsTester
             System.@out.Println("  verifyEnum: options=" + options + " maxTestOptions=" + maxTestOptions);
         }
 
+        // Make sure TermsEnum really is positioned on the
         // expected term:
         AssertEquals(term, termsEnum.Term());
         FieldInfo fieldInfo = currentFieldInfos.FieldInfo(field);
@@ -1501,6 +1508,7 @@ public class RandomPostingsTester
                 useTermState = true;
             }
 
+            // 10% of the time make sure you can pull another enum
             // from the same term:
             if (alwaysTestMax || random.NextInt(10) == 7)
             {

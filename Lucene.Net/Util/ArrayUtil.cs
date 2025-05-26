@@ -31,6 +31,12 @@ public sealed class ArrayUtil
     {
     }
 
+    /*
+     Begin Apache Harmony code
+     
+     Revision taken on Friday, June 12. https://svn.apache.org/repos/asf/harmony/enhanced/classlib/archive/java6/modules/luni/src/main/java/java/lang/Integer.java
+     
+     */
     /// <summary>
     /// Parses a char array into an int.
     /// </summary>
@@ -122,6 +128,10 @@ public sealed class ArrayUtil
         return result;
     }
 
+    /*
+     
+     END APACHE HARMONY CODE
+     */
     /// <summary>
     /// Returns an array size &gt;= minTargetSize, generally over-allocating exponentially to achieve
     /// amortized linear-time cost as the array grows.
@@ -153,10 +163,14 @@ public sealed class ArrayUtil
             throw new ArgumentException("requested array size " + minTargetSize + " exceeds maximum array in java (" + MAX_ARRAY_LENGTH + ")");
         }
 
+        // asymptotic exponential growth by 1/8th, favors
+        // spending a bit more CPU to not tie up too much wasted
         // RAM:
         int extra = minTargetSize >> 3;
         if (extra < 3)
         {
+            // for very small arrays, where constant overhead of
+            // realloc is presumably relatively high, we grow
             // faster
             extra = 3;
         }
@@ -183,6 +197,8 @@ public sealed class ArrayUtil
         }
         else
         {
+            // In 32bit jvm, it's still 8-byte aligned,
+            // but the array header is 12 bytes, not a multiple of 8.
             // So saving 4,12,20,28... bytes of data is the most cost-effective.
             return bytesPerElement switch
             {
@@ -555,6 +571,7 @@ public sealed class ArrayUtil
         arr[j] = tmp;
     }
 
+    // intro-sorts
     /// <summary>
     /// Sorts the given array slice using the {@link Comparator}. This method uses the intro sort
     /// algorithm, but falls back to insertion sort for small arrays.
@@ -605,6 +622,7 @@ public sealed class ArrayUtil
         IntroSort(a, 0, a.Length);
     }
 
+    // tim sorts:
     /// <summary>
     /// Sorts the given array slice using the {@link Comparator}. This method uses the Tim sort
     /// algorithm, but falls back to binary sort for small arrays.

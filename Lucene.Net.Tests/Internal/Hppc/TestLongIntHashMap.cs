@@ -93,7 +93,10 @@ public class TestLongIntHashMap : LuceneTestCase
         return value;
     }
 
-    /*  */
+    /// <summary>
+    /// Create a new array of a given type and copy the arguments to this array.
+    /// </summary>
+     /*  */
     private int[] NewvArray(params int[] elements)
     {
         return elements;

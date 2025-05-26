@@ -89,7 +89,18 @@ public class TestElevationComparator : LuceneTestCase
         {
             AssertEquals(2, topDocs.scoreDocs[2].doc);
             AssertEquals(1, topDocs.scoreDocs[3].doc);
-        }
+        } /*
+     StoredFields storedFields = searcher.storedFields();
+     for (int i = 0; i < nDocsReturned; i++) {
+      ScoreDoc scoreDoc = topDocs.scoreDocs[i];
+      ids[i] = scoreDoc.doc;
+      scores[i] = scoreDoc.score;
+      documents[i] = storedFields.document(ids[i]);
+      System.out.println("ids[i] = " + ids[i]);
+      System.out.println("documents[i] = " + documents[i]);
+      System.out.println("scores[i] = " + scores[i]);
+    }
+     */
     }
 
     private Query GetElevatedQuery(string[] vals)
@@ -99,7 +110,7 @@ public class TestElevationComparator : LuceneTestCase
         for (int i = 0; i < vals.Length - 1; i += 2)
         {
             b.Add(new TermQuery(new Term(vals[i], vals[i + 1])), BooleanClause.Occur.SHOULD);
-            priority.Put(new BytesRef(vals[i + 1]), Integer.ValueOf(max--));
+            priority.Put(new BytesRef(vals[i + 1]), Integer.ValueOf(max--)); // System.out.println(" pri doc=" + vals[i+1] + " pri=" + (1+max));
         }
 
         BooleanQuery q = b.Build();

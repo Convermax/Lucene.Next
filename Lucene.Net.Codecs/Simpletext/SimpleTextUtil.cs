@@ -82,6 +82,8 @@ internal class SimpleTextUtil
 
     public static void WriteChecksum(Org.Apache.Lucene.Store.IndexOutput @out, BytesRefBuilder scratch)
     {
+        // Pad with zeros so different checksum values use the
+        // same number of bytes
         // (BaseIndexFileFormatTestCase.testMergeStability cares):
         string checksum = String.Format(Locale.ROOT, "%020d", @out.GetChecksum());
         Write(@out, CHECKSUM);

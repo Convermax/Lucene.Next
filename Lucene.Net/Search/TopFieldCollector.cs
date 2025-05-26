@@ -34,6 +34,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         internal bool collectedAllCompetitiveHits = false;
         internal TopFieldLeafCollector(FieldValueHitQueue<Entry> queue, Sort sort, LeafReaderContext context)
         {
+            // as all segments are sorted in the same way, enough to check only the 1st segment for
             // indexSort
             if (this.pclass.searchSortPartOfIndexSort == null)
             {
@@ -80,6 +81,8 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         {
             if (collectedAllCompetitiveHits || reverseMul * comparator.CompareBottom(doc) <= 0)
             {
+                // since docs are visited in doc Id order, if compare is 0, it means
+                // this document is larger than anything else in the queue, and
                 // therefore not competitive.
                 if (this.pclass.searchSortPartOfIndexSort)
                 {
@@ -95,7 +98,8 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 }
                 else if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                 {
-                    this.pclass.// threshold is reached for the first time here.
+                    this.pclass.// we can start setting the min competitive score if the
+                    // threshold is reached for the first time here.
                     UpdateMinCompetitiveScore(scorer);
                 }
 
@@ -204,6 +208,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
             LeafCollector collector = new AnonymousTopFieldLeafCollector(queue, sort, context, this);
             if (needsScores)
             {
+                // score-based comparators may need to call score() multiple times, e.g. once for the
                 // comparison, and once to copy the score into the priority queue
                 collector = ScoreCachingWrappingScorer.Wrap(collector);
             }
@@ -277,6 +282,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
             LeafCollector collector = new AnonymousTopFieldLeafCollector1(queue, sort, context, this, afterDoc);
             if (needsScores)
             {
+                // score-based comparators may need to call score() multiple times, e.g. once for the
                 // comparison, and once to copy the score into the priority queue
                 collector = ScoreCachingWrappingScorer.Wrap(collector);
             }
@@ -303,7 +309,8 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                     // Already collected on a previous page
                     if (this.pclass.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
                     {
-                        this.pclass.pclass.// necessary to account for possible update to global min competitive score
+                        this.pclass.pclass.// check if totalHitsThreshold is reached and we can update competitive score
+                        // necessary to account for possible update to global min competitive score
                         UpdateMinCompetitiveScore(scorer);
                     }
 
@@ -356,6 +363,10 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     internal int docBase;
     internal readonly bool needsScores;
     internal readonly ScoreMode scoreMode;
+    // Declaring the constructor private prevents extending this class by anyone
+    // else. Note that the class cannot be final since it's extended by the
+    // internal versions. If someone will define a constructor with any other
+    // visibility, then anyone will be able to extend the class, which is not what
     // we want.
     private TopFieldCollector(FieldValueHitQueue<Entry> pq, int numHits, HitsThresholdChecker hitsThresholdChecker, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
     {
@@ -397,6 +408,8 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
             Debug.Fail("minScoreAcc!=null");
         if (canSetMinScore && hitsThresholdChecker.IsThresholdReached())
         {
+            // we can start checking the global maximum score even
+            // if the local queue is not full because the threshold
             // is reached.
             DocAndScore maxMinScore = minScoreAcc.Get();
             if (maxMinScore != null && maxMinScore.Score() > minCompetitiveScore)
@@ -479,6 +492,8 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     internal void Add(int slot, int doc)
     {
         bottom = pq.Add(new Entry(slot, docBase + doc));
+        // The queue is full either when totalHits == numHits (in SimpleFieldCollector), in which case
+        // slot = totalHits - 1, or when hitsCollected == numHits (in PagingFieldCollector this is hits
         // on the current page) and slot = hitsCollected - 1.
         if (!(slot < numHits))
             Debug.Fail("slot<numHits");

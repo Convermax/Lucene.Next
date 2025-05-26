@@ -137,6 +137,9 @@ public class AssertingScorer : Scorer
 
     public override Collection<ChildScorable> GetChildren()
     {
+        // We cannot hide that we hold a single child, else
+        // collectors (e.g. ToParentBlockJoinCollector) that
+        // need to walk the scorer tree will miss/skip the
         // Scorer we wrap:
         return Collections.SingletonList(new ChildScorable(@in, "SHOULD"));
     }

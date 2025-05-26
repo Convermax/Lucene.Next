@@ -32,6 +32,7 @@ public class TestNRTReaderCleanup : LuceneTestCase
 {
     public virtual void TestClosingNRTReaderDoesNotCorruptYourIndex()
     {
+        // Windows disallows deleting & overwriting files still
         // open for reading:
         AssumeFalse("this test can't run on Windows", Constants.WINDOWS);
         MockDirectoryWrapper dir = NewMockDirectory();

@@ -50,6 +50,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
         if (scoreMode == ScoreMode.TOP_SCORES)
         {
+            // TODO: only do this when this is the top-level scoring clause
+            // (ScorerSupplier#setTopLevelScoringClause) to save the overhead of wrapping with ImpactsDISI
             // when it would not help
             this.approximation = impactsApproximation;
         }
@@ -197,6 +199,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// </summary>
     internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums)
     {
+        // Iteration of block boundaries uses the impacts enum with the lower cost.
         // This is consistent with BlockMaxConjunctionScorer.
         int tmpLeadIndex = -1;
         for (int i = 0; i < impactsEnums.Length; ++i)
@@ -297,6 +300,14 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                 return onlyImpactList;
             }
 
+            // Idea: merge impacts by freq. The tricky thing is that we need to
+            // consider freq values that are not in the impacts too. For
+            // instance if the list of impacts is [{freq=2,norm=10}, {freq=4,norm=12}],
+            // there might well be a document that has a freq of 2 and a length of 11,
+            // which was just not added to the list of impacts because {freq=2,norm=10}
+            // is more competitive.
+            // We walk impacts in parallel through a PQ ordered by freq. At any time,
+            // the competitive impact consists of the lowest freq among all entries of
             // the PQ (the top) and the highest norm (tracked separately).
             pq.AddAll(subIterators);
             IList<Org.Apache.Lucene.Index.Impact> mergedImpacts = new List();
@@ -327,6 +338,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                     {
                         if (top.Next() == false)
                         {
+                            // At least one clause doesn't have any more documents below the current norm,
+                            // so we can safely ignore further clauses. The only reason why they have more
                             // impacts is because they cover more documents that we are not interested in.
                             break;
                         }

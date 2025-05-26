@@ -44,6 +44,7 @@ public sealed class ConstantScoreQuery : Query
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         Query rewritten = query.Rewrite(indexSearcher);
+        // Do some extra simplifications that are legal since scores are not needed on the wrapped
         // query.
         if (rewritten is BoostQuery)
         {
@@ -138,6 +139,8 @@ public sealed class ConstantScoreQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
+        // If the score mode is exhaustive then pass COMPLETE_NO_SCORES, otherwise pass TOP_DOCS to make
+        // sure to not disable any of the dynamic pruning optimizations for queries sorted by field or
         // top scores.
         ScoreMode innerScoreMode;
         if (scoreMode.IsExhaustive())

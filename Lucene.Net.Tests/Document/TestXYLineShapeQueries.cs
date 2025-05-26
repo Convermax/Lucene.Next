@@ -35,6 +35,7 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
         Random random = Random();
         if (random.NextInt(100) == 42)
         {
+            // we want to ensure some cross, so randomly generate lines that share vertices with the
             // indexed point set
             int maxBound = (int)(Math.Floor(shapes.Length * 0.1));
             if (maxBound < 2)

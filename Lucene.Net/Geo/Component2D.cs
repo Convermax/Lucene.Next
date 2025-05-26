@@ -200,6 +200,8 @@ public interface Component2D
     /// </summary>
     static bool PointInTriangle(double minX, double maxX, double minY, double maxY, double x, double y, double aX, double aY, double bX, double bY, double cX, double cY)
     {
+        // check the bounding box because if the triangle is degenerated, e.g points and lines, we need
+        // to filter out
         // coplanar points that are not part of the triangle.
         if (x >= minX && x <= maxX && y >= minY && y <= maxY)
         {

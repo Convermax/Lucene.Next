@@ -161,6 +161,9 @@ public class BlockWriter
 
         IList<BlockLine> subList = blockLines.SubList(0, minMdpEndIndex);
         WriteBlock(subList, dictionaryBuilder);
+        // Clear the written block lines to keep only the lines composing the next block.
+        // ArrayList.subList().clear() is O(N) but still fast since we work on a small list.
+        // It is internally an array copy and an iteration to set array refs to null.
         // For clarity we keep that until the day a CircularArrayList is available in the jdk.
         subList.Clear();
     }

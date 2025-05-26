@@ -85,6 +85,7 @@ public class TestSortRescorer : LuceneTestCase
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
         string expl = rescorer.Explain(searcher, searcher.Explain(query, hits.scoreDocs[0].doc), hits.scoreDocs[0].doc).ToString();
+        // Confirm the explanation breaks out the individual
         // sort fields:
         AssertTrue(expl, expl.Contains("= sort field <int: \"popularity\">! value=20"));
         // Confirm the explanation includes first pass details:
@@ -113,6 +114,7 @@ public class TestSortRescorer : LuceneTestCase
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
         string expl = rescorer.Explain(searcher, searcher.Explain(query, hits.scoreDocs[0].doc), hits.scoreDocs[0].doc).ToString();
+        // Confirm the explanation breaks out the individual
         // sort fields:
         AssertTrue(expl, expl.Contains("= sort field <double(popularity)>! value=20.0"));
         // Confirm the explanation includes first pass details:

@@ -130,6 +130,7 @@ public class TestConstantScoreScorer : LuceneTestCase
             AssertEquals(doc, scorer.DocID());
             AssertEquals(doc, scorer.GetEnumerator().DocID());
             AssertEquals(1F, scorer.Score(), 0);
+            // "foo not bar" will match the approximation but not the two phase iterator
             // "foo bar foo" match
             doc = scorer.GetEnumerator().NextDoc();
             AssertEquals(5, doc);

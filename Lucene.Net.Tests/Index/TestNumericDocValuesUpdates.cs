@@ -34,6 +34,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 {
     private Org.Apache.Lucene.Document.Document Doc(int id)
     {
+        // make sure we don't set the doc's value to 0, to not confuse with a document that's missing
         // values
         return Doc(id, id + 1);
     }
@@ -82,6 +83,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestBiasedMixOfRandomUpdates()
     {
+        // 3 types of operations: add, updated, updateDV.
+        // rather then randomizing equally, we'll pick (random) cutoffs so each test run is biased,
         // in terms of some ops happen more often then others
         int ADD_CUTOFF = TestUtil.NextInt(Random(), 1, 98);
         int UPD_CUTOFF = TestUtil.NextInt(Random(), ADD_CUTOFF + 1, 99);
@@ -294,6 +297,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             System.@out.Println("TEST: isNRT=" + isNRT);
         }
 
+        // update doc
         // update doc-0's value to 10
         writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 10);
         if (!isNRT)
@@ -322,6 +326,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdatesAndDeletes()
     {
+        // create an index with a segment with only deletes, a segment with both
         // deletes and updates and a segment with only updates
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -341,7 +346,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         // delete doc-1 and doc-2
-        writer.DeleteDocuments(new Term("id", "doc-1"), new Term("id", "doc-2"));
+        writer.DeleteDocuments(new Term("id", "doc-1"), new Term("id", "doc-2")); // 1st and 2nd segments
         // update docs 3 and 5
         writer.UpdateNumericDocValue(new Term("id", "doc-3"), "val", 17);
         writer.UpdateNumericDocValue(new Term("id", "doc-5"), "val", 17);
@@ -399,7 +404,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // update and delete different documents in the same commit session
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf.SetMergePolicy(NoMergePolicy.INSTANCE); // otherwise a singleton merge could get rid of the delete
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
@@ -588,6 +593,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateNonNumericDocValuesField()
     {
+        // we don't support adding new fields or updating existing non-numeric-dv
         // fields through numeric updates
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -671,7 +677,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         // update existing field
         writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17);
-        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 3);
+        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 3); // update existing field 2nd time in this commit
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
@@ -768,6 +774,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
             }
 
+            // add another document with the current value, to be sure forceMerge has
+            // something to merge (for instance, it could be that CMS finished merging
+            // all segments down to 1 before the delete was applied, so when
+            // forceMerge is called, the index will be with one segment and deletes
+            // and some MPs might now merge it, thereby invalidating test's
             // assumption that the reader has no deletes).
             doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new StringField("id", Convert.ToString(docid), Store.YES));
@@ -1086,7 +1097,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             writer.UpdateNumericDocValue(new Term("key", "all"), updateField, ++fieldValues[fieldIdx]);
             if (random.NextDouble() < 0.2)
             {
-                int deleteDoc = random.NextInt(numDocs);
+                int deleteDoc = random.NextInt(numDocs); // might also delete an already deleted document, ok!
                 if (VERBOSE)
                 {
                     System.@out.Println("TEST: delete doc id=" + deleteDoc);
@@ -1148,6 +1159,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        // prevent merges, otherwise by the time updates are applied
+        // (writer.close()), the segments might have merged and that update becomes
         // legit.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
@@ -1170,8 +1183,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         doc.Add(new StringField("id", "doc2", Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
+        // update document in the first segment - should not affect docsWithField of
         // the document without NDV field
         writer.UpdateNumericDocValue(new Term("id", "doc0"), "ndv", 5);
+        // update document in the second segment - field should be added and we should
         // be able to handle the other document correctly (e.g. no NPE)
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5);
         writer.Dispose();
@@ -1194,6 +1209,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        // prevent merges, otherwise by the time updates are applied
+        // (writer.close()), the segments might have merged and that update becomes
         // legit.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
@@ -1217,8 +1234,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         doc.Add(new StringField("id", "doc2", Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
+        // update document in the first segment - should not affect docsWithField of
         // the document without NDV field
         writer.UpdateNumericDocValue(new Term("id", "doc0"), "ndv", 5);
+        // update document in the second segment - field should be added and we should
         // be able to handle the other document correctly (e.g. no NPE)
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5);
         writer.Dispose();
@@ -1264,6 +1283,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        // prevent merges, otherwise by the time updates are applied
+        // (writer.close()), the segments might have merged and that update becomes
         // legit.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
@@ -1280,8 +1301,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         doc.Add(new StringField("id", "doc1", Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
+        // update docValues of "ndv" field in the second segment
         // since global "ndv" field is docValues only field this is allowed
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5);
+        // update docValues of "ndv2" field in the second segment
         // since global "ndv2" field is not docValues only field this NOT allowed
         ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10)));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [ndv2] must be doc values only field, but is also indexed with postings.";
@@ -1305,6 +1328,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateNumericDVFieldWithSameNameAsPostingField()
     {
+        // this used to fail because FieldInfos.Builder neglected to update
         // globalFieldMaps.docValuesTypes map
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -1440,6 +1464,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
                     if (random.NextDouble() < 0.1)
                     {
+                        // reopen NRT reader (apply updates), on average once every 10
                         // updates
                         if (reader == null)
                         {
@@ -1871,6 +1896,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             writer.UpdateNumericDocValue(new Term("id", "d0"), f, 2);
             writer.Commit();
             int numFiles = dir.ListAll().Length;
+            // update again, number of files shouldn't change (old field's gen is
             // removed)
             writer.UpdateNumericDocValue(new Term("id", "d0"), f, 3);
             writer.Commit();
@@ -1924,6 +1950,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         // commit so there's something to apply to
         writer.Commit();
+        // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during numeric updates
         writer.GetConfig().SetRAMBufferSizeMB(2048 / 1024 / 1024);
         int numUpdates = AtLeast(100);
@@ -2044,6 +2071,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestIOContext()
     {
+        // LUCENE-5591: make sure we pass an IOContext with an approximate
         // segmentSize in FlushInfo
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));

@@ -176,7 +176,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
 
-    // NOTE: we don't currently supply an exact search, only ranges, because of the lossiness...
+    /// <summary>
+    /// Add a single point and search for it in a box
+    /// </summary>
+     // NOTE: we don't currently supply an exact search, only ranges, because of the lossiness...
     public virtual void TestBoxBasics()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -796,6 +799,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     private void Verify(double[] lats, double[] lons)
     {
+        // quantize each value the same way the index does
         // NaN means missing for the doc!!!!!
         for (int i = 0; i < lats.Length; i++)
         {
@@ -1261,6 +1265,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             }
         }
 
+        // this test works in quantized space: for testing inclusiveness of exact edges it must be aware
         // of index-time quantization!
         rect = new Rectangle(QuantizeLat(rect.minLat), QuantizeLat(rect.maxLat), QuantizeLon(rect.minLon), QuantizeLon(rect.maxLon));
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -1336,9 +1341,12 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, Math.NextUp(rect.maxLon))));
         }
 
+        // now shrink 1 ulp in each direction if possible: it should not include bogus stuff
+        // we can't shrink if values are already at extremes, and
         // we can't do this if rectangle is actually a line or we will create a cross-dateline query
         if (rect.minLat != 90 && rect.maxLat != -90 && rect.minLon != 80 && rect.maxLon != -180 && rect.minLon != rect.maxLon)
         {
+            // note we put points on "sides" not just "corners" so we just shrink all 4 at once for now:
             // it should exclude all points!
             AssertEquals(0, s.Count(NewRectQuery(FIELD_NAME, Math.NextUp(rect.minLat), Math.NextDown(rect.maxLat), Math.NextUp(rect.minLon), Math.NextDown(rect.maxLon))));
         }
@@ -1385,6 +1393,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             double latRaw = NextLatitude();
             double lonRaw = NextLongitude();
+            // pre-normalize up front, so we can just use quantized value for testing and do simple exact
             // comparisons
             double lat = QuantizeLat(latRaw);
             double lon = QuantizeLon(lonRaw);
@@ -1474,6 +1483,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         q1 = NewRectQuery("field", rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
         q2 = NewRectQuery("field", rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
         AssertEquals(q1, q2);
+        // for "impossible" ranges LatLonPoint.newBoxQuery will return MatchNoDocsQuery
         // changing the field is unrelated to that.
         if (q1 is MatchNoDocsQuery == false)
         {
@@ -1509,6 +1519,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     private TopDocs SearchSmallSet(Query query, int size)
     {
+        // this is a simple systematic test, indexing these points
         // TODO: fragile: does not understand quantization in any way yet uses extremely high precision!
         double[][] pts = new double[][]
         {

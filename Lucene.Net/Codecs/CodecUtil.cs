@@ -446,6 +446,9 @@ public sealed class CodecUtil
         {
             try
             {
+                // If we have evidence of corruption then we return the corruption as the
+                // main exception and the prior exception gets suppressed. Otherwise we
+                // return the prior exception with a suppressed exception that notifies
                 // the user that checksums matched.
                 long remaining = @in.Length() - @in.GetFilePointer();
                 if (remaining < FooterLength())
@@ -461,6 +464,8 @@ public sealed class CodecUtil
                     long checksum = CheckFooter(@in);
                     if (!(priorException is IndexFormatTooOldException))
                     {
+                        // If the index format is too old and no corruption, do not add checksums
+                        // matching message since this may tend to unnecessarily alarm people who
                         // see "JVM bug" in their logs
                         priorException.AddSuppressed(new Org.Apache.Lucene.Index.CorruptIndexException("checksum passed (" + Long.ToHexString(checksum) + "). possibly transient resource issue, or a Lucene or JVM bug", @in));
                     }

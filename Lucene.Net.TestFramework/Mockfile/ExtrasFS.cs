@@ -61,6 +61,9 @@ public class ExtrasFS : FilterFileSystemProvider
         }
     }
 
+    // TODO: would be great if we overrode attributes, so file size was always zero for
+    // our fake files. But this is tricky because its hooked into several places.
+    // Currently MDW has a hack so we don't break disk full tests.
     /// <summary>
     /// </summary>
     /// <returns>Return true if {@code fileName} is one of the extra files added by this class.</returns>

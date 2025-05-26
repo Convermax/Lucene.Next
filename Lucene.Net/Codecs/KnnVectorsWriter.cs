@@ -174,6 +174,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <param name = "newDocsWithField">set of new doc ids which has the value</param>
     public static void MapOldOrdToNewOrd(DocsWithFieldSet oldDocIds, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, int[] old2NewOrd, int[] new2OldOrd, DocsWithFieldSet newDocsWithField)
     {
+        // TODO: a similar function exists in IncrementalHnswGraphMerger#getNewOrdMapping
         //       maybe we can do a further refactoring
         Objects.RequireNonNull(oldDocIds);
         Objects.RequireNonNull(sortMap);

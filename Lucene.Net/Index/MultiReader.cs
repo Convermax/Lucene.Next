@@ -65,6 +65,8 @@ public class MultiReader : BaseCompositeReader<IndexReader>
 
     public override CacheHelper GetReaderCacheHelper()
     {
+        // MultiReader instances can be short-lived, which would make caching trappy
+        // so we do not cache on them, unless they wrap a single reader in which
         // case we delegate
         if (GetSequentialSubReaders().Count == 1)
         {

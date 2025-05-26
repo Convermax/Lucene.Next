@@ -48,6 +48,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
+        // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
         if (cfs == false)
         {
@@ -133,6 +134,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                         try
                         {
                             CodecUtil.CheckFooter(@in);
+                            // In some rare cases, the codec footer would still appear as correct even though the
                             // file has been truncated. We just skip the test is this rare case.
                             return;
                         }
@@ -151,6 +153,9 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                 dirCopy.Sync(Collections.Singleton(name));
             }
 
+            // There needs to be an exception thrown, but we don't care about its type, it's too heroic to
+            // ensure that a specific exception type gets throws upon opening an index.
+            // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
             ExpectThrows(typeof(Exception), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:

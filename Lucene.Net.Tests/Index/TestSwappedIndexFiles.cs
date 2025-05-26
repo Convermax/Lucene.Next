@@ -34,8 +34,10 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
         bool useCFS = Random().NextInt(5) == 1;
+        // Use LineFileDocs so we (hopefully) get most Lucene features
         // tested, e.g. IntPoint was recently added to it:
         LineFileDocs docs = new LineFileDocs(Random());
         Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
@@ -112,6 +114,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
                 dirCopy.Sync(Collections.Singleton(name));
             }
 
+            // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
             ExpectThrowsAnyOf(Arrays.AsList(typeof(Org.Apache.Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:

@@ -83,6 +83,8 @@ public class ThrottledIndexOutput : FilterIndexOutput
     public override void WriteBytes(byte[] b, int offset, int length)
     {
         long before = System.NanoTime();
+        // TODO: sometimes, write only half the bytes, then
+        // sleep, then 2nd half, then sleep, so we sometimes
         // interrupt having only written not all bytes
         @out.WriteBytes(b, offset, length);
         timeElapsed += System.NanoTime() - before;
@@ -109,6 +111,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
         return 0;
     }
 
+    [SuppressForbidden(reason: "Thread sleep")]
     private static void Sleep(long ms)
     {
         if (ms <= 0)

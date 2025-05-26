@@ -81,6 +81,7 @@ public class MergeRateLimiter : RateLimiter
     public override long Pause(long bytes)
     {
         totalBytesWritten.AddAndGet(bytes);
+        // While loop because we may wake up and check again when our rate limit
         // is changed while we were pausing:
         long paused = 0;
         long delta;
@@ -126,16 +127,24 @@ public class MergeRateLimiter : RateLimiter
         double rate = mbPerSec;
         double secondsToPause = (bytes / 1024 / 1024) / rate;
         AtomicInt64 curPauseNSSetter = new AtomicInt64();
+        // While we use updateAndGet to avoid a race condition between multiple threads, this doesn't
+        // mean
+        // that multiple threads will end up getting paused at the same time.
+        // We only pause the calling thread. This means if the upstream caller (e.g.
+        // ConcurrentMergeScheduler)
         // is using multiple intra-threads, they will all be paused independently.
         lastNS.UpdateAndGet(((last) =>
         {
             long curNS = System.NanoTime();
+            // Time we should sleep until; this is purely instantaneous
+            // rate (just adds seconds onto the last time we had paused to);
             // maybe we should also offer decayed recent history one?
             long targetNS = last + (long)((1000000000 * secondsToPause));
             long curPauseNS = targetNS - curNS;
             // We don't bother with thread pausing if the pause is smaller than 2 msec.
             if (curPauseNS <= MIN_PAUSE_NS)
             {
+                // Set to curNS, not targetNS, to enforce the instant rate, not
                 // the "averaged over all history" rate:
                 curPauseNSSetter.Set(0);
                 return curNS;
@@ -150,6 +159,7 @@ public class MergeRateLimiter : RateLimiter
         }
 
         long curPauseNS = curPauseNSSetter.Get();
+        // Defensive: don't sleep for too long; the loop above will call us again if
         // we should keep sleeping and the rate may be adjusted in between.
         if (curPauseNS > MAX_PAUSE_NS)
         {

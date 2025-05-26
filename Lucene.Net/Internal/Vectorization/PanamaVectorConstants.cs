@@ -39,6 +39,7 @@ internal sealed class PanamaVectorConstants
         int vectorBitSize = VectorShape.PreferredShape().VectorBitSize();
         // but allow easy overriding for testing
         PREFERRED_VECTOR_BITSIZE = VectorizationProvider.TESTS_VECTOR_SIZE.OrElse(vectorBitSize);
+        // hotspot misses some SSE intrinsics, workaround it
         // to be fair, they do document this thing only works well with AVX2/AVX3 and Neon
         bool isAMD64withoutAVX2 = Constants.OS_ARCH.Equals("amd64") && PREFERRED_VECTOR_BITSIZE < 256;
         HAS_FAST_INTEGER_VECTORS = VectorizationProvider.TESTS_FORCE_INTEGER_VECTORS || (isAMD64withoutAVX2 == false);

@@ -34,6 +34,11 @@ public sealed class AssertingPointsFormat : PointsFormat
     {
     }
 
+    /// <summary>
+    /// Expert: Create an AssertingPointsFormat. This is only intended to pass special parameters for
+    /// testing.
+    /// </summary>
+     // TODO: can we randomize this a cleaner way? e.g. stored fields and vectors do
     // this with a separate codec...
     public AssertingPointsFormat(PointsFormat @in)
     {

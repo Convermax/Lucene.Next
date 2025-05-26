@@ -124,6 +124,7 @@ public class TestTaskExecutor : LuceneTestCase
         {
             searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() =>
             {
+                // make sure that we don't miss disabling concurrency one
                 // level deeper
                 searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() => null)));
                 return null;
@@ -202,6 +203,9 @@ public class TestTaskExecutor : LuceneTestCase
     {
         public void SetScorer(Scorable scorer)
         {
+            // the thread local used to prevent deadlock is static, so while each
+            // searcher has its own
+            // TaskExecutor, the safeguard is shared among all the searchers that get
             // the same executor
             IndexSearcher indexSearcher = new IndexSearcher(reader, executor);
             indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() => null)));
@@ -274,12 +278,14 @@ public class TestTaskExecutor : LuceneTestCase
     /// </summary>
     public virtual void TestInvokeAllCatchesMultipleExceptions()
     {
+        // this test requires multiple threads, while all the other tests in this class rely on a single
         // threaded executor
         ExecutorService multiThreadedExecutor = Executors.NewFixedThreadPool(2, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
         try
         {
             TaskExecutor taskExecutor = new TaskExecutor(multiThreadedExecutor);
             IList<Callable<DummyVoid>> callables = new List();
+            // if we have multiple threads, make sure both are started before an exception is thrown,
             // otherwise there may or may not be a suppressed exception
             CountDownLatch latchA = new CountDownLatch(1);
             CountDownLatch latchB = new CountDownLatch(1);
@@ -341,6 +347,7 @@ public class TestTaskExecutor : LuceneTestCase
 
                 if (index > throwingTask)
                 {
+                    // with a single thread we are sure that the last task to run is the one that throws,
                     // following ones must not run
                     throw new InvalidOperationException("task should not have started");
                 }

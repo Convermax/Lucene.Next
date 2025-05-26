@@ -57,10 +57,10 @@ public class TestDateTools : LuceneTestCase
         // we use default locale since LuceneTestCase randomizes it
         Calendar cal = new GregorianCalendar(TimeZone.GetTimeZone("GMT"), Locale.GetDefault());
         cal.Clear();
-        cal.Set(1970, 0, 1, 0, 0, 0);
+        cal.Set(1970, 0, 1, 0, 0, 0); // hour, minute, second
         cal[Calendar.MILLISECOND] = 0;
         AssertEquals(cal.GetTime().GetTime(), time);
-        cal.Set(1980, 1, 2, 11, 5, 0);
+        cal.Set(1980, 1, 2, 11, 5, 0); // hour, minute, second
         cal[Calendar.MILLISECOND] = 0;
         time = DateTools.StringToTime("198002021105");
         AssertEquals(cal.GetTime().GetTime(), time);
@@ -71,7 +71,7 @@ public class TestDateTools : LuceneTestCase
         // we use default locale since LuceneTestCase randomizes it
         Calendar cal = new GregorianCalendar(TimeZone.GetTimeZone("GMT"), Locale.GetDefault());
         cal.Clear();
-        cal.Set(2004, 1, 3, 22, 8, 56);
+        cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.MILLISECOND] = 333;
         string dateString;
         dateString = DateTools.DateToString(cal.GetTime(), DateTools.Resolution.YEAR);
@@ -96,7 +96,7 @@ public class TestDateTools : LuceneTestCase
         AssertEquals("20040203220856333", dateString);
         AssertEquals("2004-02-03 22:08:56:333", IsoFormat(DateTools.StringToDate(dateString)));
         // date before 1970:
-        cal.Set(1961, 2, 5, 23, 9, 51);
+        cal.Set(1961, 2, 5, 23, 9, 51); // hour, minute, second
         cal[Calendar.MILLISECOND] = 444;
         dateString = DateTools.DateToString(cal.GetTime(), DateTools.Resolution.MILLISECOND);
         AssertEquals("19610305230951444", dateString);
@@ -105,11 +105,11 @@ public class TestDateTools : LuceneTestCase
         AssertEquals("1961030523", dateString);
         AssertEquals("1961-03-05 23:00:00:000", IsoFormat(DateTools.StringToDate(dateString)));
         // timeToString:
-        cal.Set(1970, 0, 1, 0, 0, 0);
+        cal.Set(1970, 0, 1, 0, 0, 0); // hour, minute, second
         cal[Calendar.MILLISECOND] = 0;
         dateString = DateTools.TimeToString(cal.GetTime().GetTime(), DateTools.Resolution.MILLISECOND);
         AssertEquals("19700101000000000", dateString);
-        cal.Set(1970, 0, 1, 1, 2, 3);
+        cal.Set(1970, 0, 1, 1, 2, 3); // hour, minute, second
         cal[Calendar.MILLISECOND] = 0;
         dateString = DateTools.TimeToString(cal.GetTime().GetTime(), DateTools.Resolution.MILLISECOND);
         AssertEquals("19700101010203000", dateString);
@@ -120,7 +120,7 @@ public class TestDateTools : LuceneTestCase
         // we use default locale since LuceneTestCase randomizes it
         Calendar cal = new GregorianCalendar(TimeZone.GetTimeZone("GMT"), Locale.GetDefault());
         cal.Clear();
-        cal.Set(2004, 1, 3, 22, 8, 56);
+        cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.MILLISECOND] = 333;
         Date date = cal.GetTime();
         AssertEquals("2004-02-03 22:08:56:333", IsoFormat(date));

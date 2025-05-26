@@ -68,6 +68,7 @@ public sealed class Operations
             }
         }
 
+        // Second pass: add transitions, carefully linking accept
         // states of A to init state of next A:
         int stateOffset = 0;
         Transition t = new Transition();
@@ -168,6 +169,7 @@ public sealed class Operations
 
         if (hasTransitionsToInitialState == false)
         {
+            // If the automaton has no transition to the initial state, we can simply mark the initial
             // state as accepted.
             Org.Apache.Lucene.Util.Automaton.Automaton result = new Org.Apache.Lucene.Util.Automaton.Automaton();
             result.Copy(a);
@@ -259,6 +261,7 @@ public sealed class Operations
             builder.AddTransition(0, stateMap[t.dest], t.min, t.max);
         }
 
+        // Now copy transitions of the initial state to final states to make the automaton repeat
         // itself.
         for (int s = a.GetAcceptStates().NextSetBit(0); s != -1; s = a.GetAcceptStates().NextSetBit(s + 1))
         {
@@ -481,6 +484,7 @@ public sealed class Operations
         return RemoveDeadStates(c);
     }
 
+    // TODO: move to test-framework?
     /// <summary>
     /// Returns true if this automaton has any states that cannot be reached from the initial state or
     /// cannot reach an accept state. Cost is O(numTransitions+numStates).
@@ -495,6 +499,7 @@ public sealed class Operations
         return numLive < numStates;
     }
 
+    // TODO: move to test-framework?
     /// <summary>
     /// Returns true if there are dead states reachable from an initial state.
     /// </summary>
@@ -506,6 +511,7 @@ public sealed class Operations
         return reachableFromInitial.IsEmpty() == false;
     }
 
+    // TODO: move to test-framework?
     /// <summary>
     /// Returns true if there are dead states that reach an accept state.
     /// </summary>
@@ -580,6 +586,7 @@ public sealed class Operations
         }
     }
 
+    // Holds all transitions that start on this int point, or
     // end at this point-1
     internal sealed class PointTransitions : IComparable<PointTransitions>
     {
@@ -748,6 +755,8 @@ public sealed class Operations
 
         // subset construction
         Automaton.Builder b = new Automaton.Builder();
+        // System.out.println("DET:");
+        // a.writeDot("/l/la/lucene/core/detin.dot");
         // Same initial values and state will always have the same hashCode
         FrozenIntSet initialset = new FrozenIntSet(new int[] { 0 }, BitMixer.Mix(0) + 1, 0);
         // Create state 0:
@@ -763,12 +772,18 @@ public sealed class Operations
         StateSet statesSet = new StateSet(5);
         Transition t = new Transition();
         long effortSpent = 0;
+        // LUCENE-9981: approximate conversion from what used to be a limit on number of states, to
         // maximum "effort":
         long effortLimit = workLimit * (long)(10);
         while (worklist.Count() > 0)
         {
+            // TODO (LUCENE-9983): these int sets really do not need to be sorted, and we are paying
+            // a high (unecessary) price for that!  really we just need a low-overhead Map<int,int>
+            // that implements equals/hash based only on the keys (ignores the values).  fixing this
             // might be a bigspeedup for determinizing complex automata
             FrozenIntSet s = worklist.RemoveFirst();
+            // LUCENE-9981: we more carefully aggregate the net work this automaton is costing us, instead
+            // of (overly simplistically) counting number
             // of determinized states:
             effortSpent += s.values.Length;
             if (effortSpent >= effortLimit)
@@ -825,6 +840,7 @@ public sealed class Operations
                     b.AddTransition(r, q, lastPoint, point - 1);
                 }
 
+                // process transitions that end on this point
                 // (closes an overlapping interval)
                 int[] transitions = points.points[i].ends.transitions;
                 int limit = points.points[i].ends.next;
@@ -836,6 +852,7 @@ public sealed class Operations
                 }
 
                 points.points[i].ends.next = 0;
+                // process transitions that start on this point
                 // (opens a new interval)
                 transitions = points.points[i].starts.transitions;
                 limit = points.points[i].starts.next;

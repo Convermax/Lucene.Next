@@ -40,6 +40,8 @@ internal sealed class IndexingChain : Accountable
     internal readonly StoredFieldsConsumer storedFieldsConsumer;
     internal readonly VectorValuesConsumer vectorValuesConsumer;
     internal readonly TermVectorsConsumer termVectorsWriter;
+    // NOTE: I tried using Hash Map<String,PerField>
+    // but it was ~2% slower on Wiki and Geonames with Java
     // 1.7.0_25:
     private PerField[] fieldHash = new PerField[2];
     private int hashMask = 1;
@@ -236,6 +238,7 @@ internal sealed class IndexingChain : Accountable
 
     internal Org.Apache.Lucene.Index.Sorter.DocMap Flush(SegmentWriteState state)
     {
+        // NOTE: caller (DocumentsWriterPerThread) handles
         // aborting on any exception from this method
         Org.Apache.Lucene.Index.Sorter.DocMap sortMap = MaybeSortSegment(state);
         int maxDoc = state.segmentInfo.MaxDoc();
@@ -310,6 +313,9 @@ internal sealed class IndexingChain : Accountable
             infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write postings and finish vectors");
         }
 
+        // Important to save after asking consumer to flush so
+        // consumer can alter the FieldInfo* if necessary.  EG,
+        // FreqProxTermsWriter does this with
         // FieldInfo.storePayload.
         t0 = System.NanoTime();
         indexWriterConfig.GetCodec().FieldInfosFormat().Write(state.directory, state.segmentInfo, "", state.fieldInfos, IOContext.DEFAULT);
@@ -424,6 +430,9 @@ internal sealed class IndexingChain : Accountable
                 }
             }
 
+            // TODO: catch missing DV fields here?  else we have
+            // null/"" depending on how docs landed in segments?
+            // but we can't detect all cases, and we should leave
             // this behavior undefined. dv is not "schemaless": it's column-stride.
             success = true;
         }
@@ -471,6 +480,7 @@ internal sealed class IndexingChain : Accountable
                     PerField perField = GetPerField(fi.name);
                     if (!(perField != null))
                         Debug.Fail("perField!=null");
+                    // we must check the final value of omitNorms for the fieldinfo: it could have
                     // changed for this field since the first time we added it.
                     if (fi.OmitsNorms() == false && fi.GetIndexOptions() != IndexOptions.NONE)
                     {
@@ -579,11 +589,17 @@ internal sealed class IndexingChain : Accountable
         int indexedFieldCount = 0;
         long fieldGen = nextFieldGen++;
         int docFieldIdx = 0;
+        // NOTE: we need two passes here, in case there are
+        // multi-valued fields, because we must process all
+        // instances of a given field at once, since the
+        // analyzer is free to reuse TokenStream across fields
+        // (i.e., we cannot have more than one TokenStream
         // running "at once"):
         termsHash.StartDocument();
         StartStoredFields(docID);
         try
         {
+            // 1st pass over doc fields – verify that doc schema matches the index schema
             // build schema for each unique doc field
             foreach (IndexableField field in document)
             {
@@ -609,6 +625,9 @@ internal sealed class IndexingChain : Accountable
                 UpdateDocFieldSchema(field.Name(), pf.schema, fieldType);
             }
 
+            // For each field, if it's the first time we see this field in this segment,
+            // initialize its FieldInfo.
+            // If we have already seen this field, verify that its schema
             // within the current doc matches its schema in the index.
             for (int i = 0; i < fieldCount; i++)
             {
@@ -623,6 +642,7 @@ internal sealed class IndexingChain : Accountable
                 }
             }
 
+            // 2nd pass over doc fields – index each field
             // also count the number of unique fields indexed with postings
             docFieldIdx = 0;
             foreach (IndexableField field in document)
@@ -654,6 +674,7 @@ internal sealed class IndexingChain : Accountable
                 }
                 catch (Exception th)
                 {
+                    // Must abort, on the possibility that on-disk term
                     // vectors are now corrupt:
                     abortingExceptionConsumer.Accept(th);
                     throw th;
@@ -671,6 +692,12 @@ internal sealed class IndexingChain : Accountable
 
     private void InitializeFieldInfo(PerField pf)
     {
+        // Create and add a new fieldInfo to fieldInfos for this segment.
+        // During the creation of FieldInfo there is also verification of the correctness of all its
+        // parameters.
+        // If the fieldInfo doesn't exist in globalFieldNumbers for the whole index,
+        // it will be added there.
+        // If the field already exists in globalFieldNumbers (i.e. field present in other segments),
         // we check consistency of its schema with schema for the whole index.
         FieldSchema s = pf.schema;
         if (indexWriterConfig.GetIndexSort() != null && s.docValuesType != DocValuesType.NONE)
@@ -1063,6 +1090,7 @@ internal sealed class IndexingChain : Accountable
         internal readonly Similarity similarity;
         internal FieldInvertState invertState;
         internal TermsHashPerField termsHashPerField;
+        // Non-null if this field ever had doc values in this
         // segment:
         internal DocValuesWriter<object> docValuesWriter;
         // Non-null if this field ever had points in this segment:
@@ -1115,6 +1143,7 @@ internal sealed class IndexingChain : Accountable
             {
                 if (!(norms == null))
                     Debug.Fail("norms==null");
+                // Even if no documents actually succeed in setting a norm, we still write norms for this
                 // segment
                 norms = new NormValuesWriter(fieldInfo, this.pclass.bytesUsed);
             }
@@ -1137,6 +1166,8 @@ internal sealed class IndexingChain : Accountable
                 long normValue;
                 if (invertState.length == 0)
                 {
+                    // the field exists in this document, but it did not have
+                    // any indexed tokens, so we assign a default value of zero
                     // to the norm
                     normValue = 0;
                 }
@@ -1247,6 +1278,12 @@ internal sealed class IndexingChain : Accountable
                             throw new ArgumentException("too many tokens for field \"" + field.Name() + "\"", ae);
                         }
 
+                        // System.out.println("  term=" + invertState.termAttribute);
+                        // If we hit an exception in here, we abort
+                        // all buffered documents since the last
+                        // flush, on the likelihood that the
+                        // internal state of the terms hash is now
+                        // corrupt and should not be flushed to a
                         // new segment:
                         try
                         {
@@ -1275,6 +1312,7 @@ internal sealed class IndexingChain : Accountable
 
                     // trigger streams to perform end-of-stream operations
                     stream.End();
+                    // TODO: maybe add some safety? then again, it's already checked
                     // when we come back around to the field...
                     invertState.position += invertState.posIncrAttribute.GetPositionIncrement();
                     invertState.offset += invertState.offsetAttribute.EndOffset();

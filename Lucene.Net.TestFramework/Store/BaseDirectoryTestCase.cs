@@ -637,6 +637,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         {
                             if (!(output != null))
                                 Debug.Fail("output!=null");
+                            // Add some lags so that the other thread can read the content of the
                             // directory.
                             Thread.Yield();
                         }
@@ -683,7 +684,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                     throw new System.IO.IOException("Something went wrong when opening: " + file, e);
                                 }
                             }
-                            while (rnd.NextInt(3) != 0);
+                            while (rnd.NextInt(3) != 0); // Sometimes break and list files again.
                         }
                     }
                 }
@@ -950,12 +951,16 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         }
     }
 
+    // this test backdoors the directory via the filesystem. so it must actually use the filesystem
     // TODO: somehow change this test to
     public virtual void TestFsyncDoesntCreateNewFiles()
     {
         System.IO.DirectoryInfo path = CreateTempDir("nocreate");
         using (Org.Apache.Lucene.Store.Directory fsdir = GetDirectory(path))
         {
+            // this test backdoors the directory via the filesystem. so it must be an FSDir (for now)
+            // TODO: figure a way to test this better/clean it up. E.g. we should be testing for
+            // FileSwitchDir,
             // if it's using two FSdirs and so on
             if (fsdir is FSDirectory == false)
             {
@@ -1455,6 +1460,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         }
     }
 
+    // Make sure the FSDirectory impl properly "emulates" deletions on filesystems (Windows) with
     // buggy deleteFile:
     public virtual void TestPendingDeletions()
     {
@@ -1466,6 +1472,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             string fileName;
             while (true)
             {
+                // create a random filename (segment file name style), so it cannot hit windows problem with
                 // special filenames ("con", "com1",...):
                 string candidate = IndexFileNames.SegmentFileName(TestUtil.RandomSimpleString(Random(), 1, 6), TestUtil.RandomSimpleString(Random()), "test");
                 using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(candidate, IOContext.DEFAULT))
@@ -1516,6 +1523,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             HashSet<string> names = new HashSet();
             while (names.Count < count)
             {
+                // create a random filename (segment file name style), so it cannot hit windows problem with
                 // special filenames ("con", "com1",...):
                 string name = IndexFileNames.SegmentFileName(TestUtil.RandomSimpleString(Random(), 1, 6), TestUtil.RandomSimpleString(Random()), "test");
                 if (Random().NextInt(5) == 1)
@@ -1586,6 +1594,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
             }
 
+            // a smaller limit value cover default implementation of readGroupVInts
             // and a bigger limit value cover the faster implementation.
             int limit = Random().NextInt(1, size);
             Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT);
@@ -1612,7 +1621,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // test fallback to default implementation of readGroupVInt
             DoTestGroupVInt(dir, 5, 1, 6, 8);
             // use more iterations to covers all bpv
-            DoTestGroupVInt(dir, AtLeast(100), 1, 31, 128);
+            DoTestGroupVInt(dir, AtLeast(100), 1, 31, 128); // we use BaseChunkedDirectoryTestCase#testGroupVIntMultiBlocks cover multiple blocks for
+        // ByteBuffersDataInput and MMapDirectory
         }
     }
 

@@ -29,11 +29,15 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
     internal readonly string field;
     internal readonly double x;
     internal readonly double y;
+    // distances needs to be calculated with square root to
+    // avoid numerical issues (square distances are different but
     // actual distances are equal)
     internal readonly double[] values;
     internal double bottom;
     internal double topValue;
     internal SortedNumericDocValues currentDocs;
+    // current bounding box(es) for the bottom distance on the PQ.
+    // these are pre-encoded with XYPoint's encoding and
     // used to exclude uncompetitive hits faster.
     internal int minX = int.MinValue;
     internal int maxX = int.MaxValue;
@@ -63,10 +67,13 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
     public virtual void SetBottom(int slot)
     {
         bottom = values[slot];
+        // make bounding box(es) to exclude non-competitive hits, but start
+        // sampling if we get called way too much: don't make gobs of bounding
         // boxes if comparator hits a worst case order (e.g. backwards distance order)
         if (bottom < float.MaxValue && (setBottomCounter < 1024 || (setBottomCounter & 0x3F) == 0x3F))
         {
             XYRectangle rectangle = XYRectangle.FromPointDistance((float)(x), (float)(y), (float)(bottom));
+            // pre-encode our box to our integer encoding, so we don't have to decode
             // to double values for uncompetitive hits. This has some cost!
             this.minX = XYEncodingUtils.Encode(rectangle.minX);
             this.maxX = XYEncodingUtils.Encode(rectangle.maxX);

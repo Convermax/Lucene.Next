@@ -135,6 +135,8 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestTooManyClauses()
     {
+        // Bad code (such as in a Query.rewrite() impl) should be prevented from creating a BooleanQuery
+        // that directly exceeds the maxClauseCount (prior to needing IndexSearcher.rewrite() to do a
         // full walk of the final result)
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         for (int i = 0; i < IndexSearcher.GetMaxClauseCount(); i++)
@@ -158,6 +160,7 @@ public class TestBooleanQuery : LuceneTestCase
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r);
+        // this test relies upon coord being the default implementation,
         // otherwise scores are different!
         s.SetSimilarity(new ClassicSimilarity());
         BooleanQuery.Builder q = new BooleanQuery.Builder();
@@ -166,6 +169,7 @@ public class TestBooleanQuery : LuceneTestCase
         PhraseQuery pq = new PhraseQuery("field", new string[0]);
         q.Add(pq, BooleanClause.Occur.SHOULD);
         AssertEquals(1, s.Search(q.Build(), 10).totalHits.Value());
+        // A required clause which returns null scorer should return null scorer to
         // IndexSearcher.
         q = new BooleanQuery.Builder();
         pq = new PhraseQuery("field", new string[0]);
@@ -298,6 +302,7 @@ public class TestBooleanQuery : LuceneTestCase
                 System.@out.Println("  " + hits.Count + " hits");
             }
 
+            // Now, randomly next/advance through the list and
             // verify exact match:
             for (int iter2 = 0; iter2 < 10; iter2++)
             {
@@ -487,12 +492,16 @@ public class TestBooleanQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery.Builder qBuilder = new BooleanQuery.Builder();
         qBuilder.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
+        // With a single clause, we will rewrite to the underlying
         // query. Make sure that it returns null scores
         AssertSameScoresWithoutFilters(searcher, qBuilder.Build());
+        // Now with two clauses, we will get a conjunction scorer
         // Make sure it returns null scores
         qBuilder.Add(new TermQuery(new Term("field", "b")), Occur.FILTER);
         BooleanQuery q = qBuilder.Build();
         AssertSameScoresWithoutFilters(searcher, q);
+        // Now with a scoring clause, we need to make sure that
+        // the boolean scores are the same as those from the term
         // query
         qBuilder.Add(new TermQuery(new Term("field", "c")), Occur.SHOULD);
         q = qBuilder.Build();
@@ -532,6 +541,7 @@ public class TestBooleanQuery : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        // not LuceneTestCase.newSearcher to not have the asserting wrappers
         // and do instanceof checks
         IndexSearcher searcher = new IndexSearcher(reader);
         // to still have approximations
@@ -585,6 +595,7 @@ public class TestBooleanQuery : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        // not LuceneTestCase.newSearcher to not have the asserting wrappers
         // and do instanceof checks
         IndexSearcher searcher = new IndexSearcher(reader);
         // to still have approximations
@@ -788,10 +799,13 @@ public class TestBooleanQuery : LuceneTestCase
             Debug.Fail("searcher.CreateWeight(unknownCountQuery,ScoreMode.COMPLETE,1F).Count(reader.Leaves()[0])==-1");
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // count of the first MUST_NOT clause is unknown, but the second MUST_NOT clause matches all
         // docs
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new TermQuery(new Term("string", "abc")), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // count of the first MUST_NOT clause is unknown, though the second MUST_NOT clause matche one
+        // doc, we can't figure out the number of
         // docs
         AssertEquals(-1, weight.Count(reader.Leaves()[0]));
         // test pure disjunction
@@ -801,6 +815,8 @@ public class TestBooleanQuery : LuceneTestCase
         AssertEquals(2, weight.Count(reader.Leaves()[0]));
         query = new BooleanQuery.Builder().Add(unknownCountQuery, Occur.SHOULD).Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // count of the first MUST_NOT clause is unknown, though the second MUST_NOT clause matche one
+        // doc, we can't figure out the number of
         // docs
         AssertEquals(-1, weight.Count(reader.Leaves()[0]));
         reader.Dispose();
@@ -1070,6 +1086,7 @@ public class TestBooleanQuery : LuceneTestCase
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // the negative clause doesn't match any docs, so the overall count is the count of the positive
         // clause
         AssertEquals(1, weight.Count(reader.Leaves()[0]));
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.MUST_NOT).Build();
@@ -1077,6 +1094,7 @@ public class TestBooleanQuery : LuceneTestCase
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
         query = new BooleanQuery.Builder().Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.MUST).Add(new TermQuery(new Term("string", "abc")), Occur.MUST_NOT).Build();
+        // The positive clause matches all docs, so we can subtract the number of matches of the
         // negative clause
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(1, weight.Count(reader.Leaves()[0]));

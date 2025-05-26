@@ -72,6 +72,8 @@ public class SortedSetSelector
         SortedDocValues singleton = DocValues.UnwrapSingleton(sortedSet);
         if (singleton != null)
         {
+            // it's actually single-valued in practice, but indexed as multi-valued,
+            // so just sort on the underlying single-valued dv directly.
             // regardless of selector type, this optimization is safe!
             return singleton;
         }

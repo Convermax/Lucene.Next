@@ -162,6 +162,8 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         writer.Dispose();
         reader.Dispose();
         ramDir.Dispose();
+        // returns the max Scorer.freq() found, because even though norms are omitted, many index stats
+        // are different
         // with these different tokens/distributions/lengths.. otherwise this test is very fragile.
         return result.max;
     }

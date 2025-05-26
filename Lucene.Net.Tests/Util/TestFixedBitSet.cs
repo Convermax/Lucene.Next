@@ -37,6 +37,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
 
     public virtual void TestApproximateCardinality()
     {
+        // The approximate cardinality works in such a way that it should be pretty accurate on a bitset
         // whose bits are uniformly distributed.
         FixedBitSet set = new FixedBitSet(TestUtil.NextInt(Random(), 100000, 200000));
         int first = Random().NextInt(10);
@@ -261,6 +262,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         }
     }
 
+    // large enough to flush obvious bugs, small enough to run in <.5 sec as part of a
     // larger testsuite.
     public virtual void TestSmall()
     {

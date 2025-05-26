@@ -218,17 +218,12 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return ramBytesUsed;
     }
 
-    public override void Write(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Store.DataOutput @out)
-    {
-        throw new NotImplementedException();
-    }
-
     public override long RamBytesUsed(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
     {
         throw new NotImplementedException();
     }
 
-    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    public override string OutputToString(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
     {
         throw new NotImplementedException();
     }
@@ -238,7 +233,12 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         throw new NotImplementedException();
     }
 
-    public override string OutputToString(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override void Write(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Store.DataOutput @out)
     {
         throw new NotImplementedException();
     }

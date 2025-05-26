@@ -472,12 +472,12 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -488,7 +488,11 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         }
     }
 
-    /*  */
+    /// <summary>
+    /// Create a set from a variable number of arguments or an array of <code>char</code>. The elements
+    /// are copied from the argument to the internal buffer.
+    /// </summary>
+     /*  */
     public static CharHashSet From(params char[] elements)
     {
         CharHashSet set = new CharHashSet(elements.Length);
@@ -749,6 +753,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         AllocateBuffers(HashContainers.NextBufferSize(mask + 1, Size(), loadFactor));
         if (!(this.keys.Length > prevKeys.Length))
             Debug.Fail("this.keys.length>prevKeys.length");
+        // We have succeeded at allocating new data so insert the pending key/value at
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;
         // Rehash old keys, including the pending key.
@@ -777,6 +782,9 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             int shift = (slot - idealSlot) & mask;
             if (shift >= distance)
             {
+                // Entry at this position was originally at or before the gap slot.
+                // Move the conflict-shifted entry to the gap's position and repeat the procedure
+                // for any entries to the right of the current position, treating it
                 // as the new gap.
                 keys[gapSlot] = existing;
                 gapSlot = slot;

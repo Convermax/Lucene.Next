@@ -170,6 +170,7 @@ public abstract class FieldComparator<T>
         // Override because we sort reverse of natural Float order:
         public override int CompareValues(float first, float second)
         {
+            // Reversed intentionally because relevance by default
             // sorts descending:
             return second.CompareTo(first);
         }
@@ -273,6 +274,7 @@ public abstract class FieldComparator<T>
 
         public override void SetTopValue(BytesRef value)
         {
+            // null is fine: it means the last doc of the prior
             // search was missing this value
             topValue = value;
         }

@@ -167,6 +167,7 @@ public sealed class CollectionUtil
         IntroSort(list, Comparator.NaturalOrder());
     }
 
+    // Tim sorts:
     /// <summary>
     /// Sorts the given random access {@link List} using the {@link Comparator}. The list must
     /// implement {@link RandomAccess}. This method uses the Tim sort algorithm, but falls back to

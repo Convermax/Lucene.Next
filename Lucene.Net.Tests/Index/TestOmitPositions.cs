@@ -57,6 +57,7 @@ public class TestOmitPositions : LuceneTestCase
         dir.Dispose();
     }
 
+    // Tests whether the DocumentWriter correctly enable the
     // omitTermFreqAndPositions bit in the FieldInfo
     public virtual void TestPositions()
     {

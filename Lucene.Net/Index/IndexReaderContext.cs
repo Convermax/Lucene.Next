@@ -39,6 +39,8 @@ public abstract class IndexReaderContext
     /// the ord for this reader in the parent, {@code 0} if parent is null
     /// </summary>
     public readonly int ordInParent;
+    // An object that uniquely identifies this context without referencing
+    // segments. The goal is to make it fine to have references to this
     // identity object, even after the index reader has been closed
     internal readonly object identity = new object ();
     internal IndexReaderContext(CompositeReaderContext parent, int ordInParent, int docBaseInParent)

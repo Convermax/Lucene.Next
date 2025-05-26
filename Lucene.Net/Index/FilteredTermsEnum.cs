@@ -219,6 +219,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
 
     public override BytesRef Next()
     {
+        // System.out.println("FTE.next doSeek=" + doSeek);
         // new Throwable().printStackTrace(System.out);
         for (;;)
         {
@@ -227,16 +228,19 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
             {
                 doSeek = false;
                 BytesRef t = NextSeekTerm(actualTerm);
+                // System.out.println("  seek to t=" + (t == null ? "null" : t.utf8ToString()) + " tenum=" +
+                // tenum);
                 // Make sure we always seek forward:
                 if (!(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
                     Debug.Fail("curTerm=" + actualTerm + " seekTerm=" + t);
                 if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
                 {
+                    // no more terms to seek to or enum exhausted
                     // System.out.println("  return null");
                     return null;
                 }
 
-                actualTerm = tenum.Term();
+                actualTerm = tenum.Term(); // System.out.println("  got term=" + actualTerm.utf8ToString());
             }
             else
             {

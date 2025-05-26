@@ -139,10 +139,14 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             }
 
             private readonly Org.Apache.Lucene.Search.DocIdSetIterator singleton;
-            private readonly // because we require long index (ord):
+            private readonly // Create a bit set for the "term set" ordinals (these are the terms provided by the
+            // query that are actually present in the doc values field). Cannot use FixedBitSet
+            // because we require long index (ord):
             LongBitSet termSet;
             private readonly SortedDocValues singleton;
-            public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator singleton, // because we require long index (ord):
+            public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator singleton, // Create a bit set for the "term set" ordinals (these are the terms provided by the
+            // query that are actually present in the doc values field). Cannot use FixedBitSet
+            // because we require long index (ord):
             LongBitSet termSet, SortedDocValues singleton) : base(singleton)
             {
                 this.singleton = singleton;
@@ -180,9 +184,13 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
             private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
             private readonly long max;
-            private readonly // because we require long index (ord):
+            private readonly // Create a bit set for the "term set" ordinals (these are the terms provided by the
+            // query that are actually present in the doc values field). Cannot use FixedBitSet
+            // because we require long index (ord):
             LongBitSet termSet;
-            public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator values, long max, // because we require long index (ord):
+            public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator values, long max, // Create a bit set for the "term set" ordinals (these are the terms provided by the
+            // query that are actually present in the doc values field). Cannot use FixedBitSet
+            // because we require long index (ord):
             LongBitSet termSet) : base(values)
             {
                 this.values = values;
@@ -195,6 +203,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
         {
             public override Scorer Get(long leadCost)
             {
+                // Create a TermsEnum that will provide the intersection of the terms specified in the
                 // query with the values present in the doc values:
                 Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
                 if (!(termsEnum != null))
@@ -207,6 +216,8 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
                 // Leverage a DV skipper if one was indexed for the field:
                 DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);
+                // Create a bit set for the "term set" ordinals (these are the terms provided by the
+                // query that are actually present in the doc values field). Cannot use FixedBitSet
                 // because we require long index (ord):
                 LongBitSet termSet = new LongBitSet(values.GetValueCount());
                 long minOrd = termsEnum.Ord();
@@ -249,6 +260,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
             public override long Cost()
             {
+                // We have no prior knowledge of how many docs might match for any given query term,
                 // so we assume that all docs with a value could be a match:
                 return values.Cost();
             }

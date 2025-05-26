@@ -27,6 +27,8 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
     private static int GetConcurrency()
     {
         int coreCount = Runtime.GetRuntime().AvailableProcessors();
+        // Aim for ~4 entries per slot when indexing with one thread per CPU core. The trade-off is
+        // that if we set the concurrency too high then we'll completely lose the bias towards larger
         // DWPTs. And if we set it too low then we risk seeing contention.
         int concurrency = coreCount / 4;
         concurrency = Math.Max(MIN_CONCURRENCY, concurrency);
@@ -61,6 +63,8 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
 
     internal void Add(T entry, long weight)
     {
+        // Seed the order in which to look at entries based on the current thread. This helps distribute
+        // entries across queues and gives a bit of thread affinity between entries and threads, which
         // can't hurt.
         int threadHash = Thread.CurrentThread().GetHashCode() & 0xFFFF;
         for (int i = 0; i < concurrency; ++i)

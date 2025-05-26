@@ -564,6 +564,8 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     public override FieldsConsumer FieldsConsumer(SegmentWriteState writeState)
     {
         int id = nextID.GetAndIncrement();
+        // TODO -- ok to do this up front instead of
+        // on close....?  should be ok?
         // Write our ID:
         string idFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, ID_EXTENSION);
         Org.Apache.Lucene.Store.IndexOutput @out = writeState.directory.CreateOutput(idFileName, writeState.context);

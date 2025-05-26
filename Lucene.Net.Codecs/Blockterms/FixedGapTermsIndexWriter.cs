@@ -85,6 +85,8 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
     /// </summary>
     protected virtual int IndexedTermPrefixLength(BytesRef priorTerm, BytesRef indexedTerm)
     {
+        // As long as codec sorts terms in unicode codepoint
+        // order, we can safely strip off the non-distinguishing
         // suffix to save RAM in the loaded terms index.
         return StringHelper.SortKeyLength(priorTerm, indexedTerm);
     }
@@ -122,6 +124,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
 
         public override bool CheckIndexTerm(BytesRef text, TermStats stats)
         {
+            // First term is first indexed term:
             // System.out.println("FGW: checkIndexTerm text=" + text.utf8ToString());
             if (0 == (numTerms++ % this.pclass.termIndexInterval))
             {
@@ -131,6 +134,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             {
                 if (0 == numTerms % this.pclass.termIndexInterval)
                 {
+                    // save last term just before next index term so we
                     // can compute wasted suffix
                     lastTerm.CopyBytes(text);
                 }
@@ -152,7 +156,10 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
                 indexedTermLength = IndexedTermPrefixLength(lastTerm.Get(), text);
             }
 
-            this.pclass.// against prior term
+            this.pclass.// System.out.println("FGW: add text=" + text.utf8ToString() + " " + text + " fp=" +
+            // termsFilePointer);
+            // write only the min prefix that shows the diff
+            // against prior term
             @out.WriteBytes(text.bytes, text.offset, indexedTermLength);
             // save delta terms pointer
             termAddresses.Add(termsFilePointer - termsStart);
@@ -176,6 +183,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             // write offsets into the byte[] terms
             termOffsets.Finish();
             offsetsBuffer.CopyTo(this.pclass.@out);
+            // our referrer holds onto us, while other fields are
             // being written, so don't tie up this RAM:
             termOffsets = termAddresses = null;
             addressBuffer = null;

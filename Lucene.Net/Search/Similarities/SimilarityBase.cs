@@ -137,6 +137,7 @@ public abstract class SimilarityBase : Similarity
     /// values of parameters (if any) as well.
     /// </summary>
     public abstract override string ToString();
+    // ------------------------------ Norm handling ------------------------------
     /// <summary>
     /// Cache of decoded bytes.
     /// </summary>
@@ -149,6 +150,7 @@ public abstract class SimilarityBase : Similarity
         }
     }
 
+    // ----------------------------- Static methods ------------------------------
     /// <summary>
     /// Returns the base two logarithm of {@code x}.
     /// </summary>
@@ -158,6 +160,7 @@ public abstract class SimilarityBase : Similarity
         return Math.Log(x) / LOG_2;
     }
 
+    // --------------------------------- Classes ---------------------------------
     /// <summary>
     /// Delegates the {@link #score(float, long)} and {@link #explain(Explanation, long)} methods to
     /// {@link SimilarityBase#score(BasicStats, double, double)} and {@link

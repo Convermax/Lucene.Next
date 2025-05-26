@@ -32,6 +32,8 @@ public class TestMultiCollectorManager : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
+        // Setup two collector managers, one that will only collect even doc ids and one that
+        // only collects odd. Create some random doc ids and keep track of the ones that we
         // expect each collector manager to collect:
         Predicate<int> evenPredicate = ((val) => val % 2 == 0);
         Predicate<int> oddPredicate = ((val) => val % 2 == 1);
@@ -95,10 +97,12 @@ public class TestMultiCollectorManager : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
+        // all wrapped collector managers are TOP_SCORE score mode, so they should see a
         // MinCompetitiveScoreAwareScorable passed in as their scorer:
         CollectorManager<object, object> cm1 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         CollectorManager<object, object> cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new Score());
+        // both wrapped collector managers need scores, but one is exhaustive, so they should
         // see a ScoreCachingWrappingScorer pass in as their scorer:
         cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
         cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(ScoreCachingWrappingScorer));
@@ -114,6 +118,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
         Collection<int> expected = GenerateDocIds(docs, Random());
+        // The first collector manager should collect all docs even though the second throws
         // CollectionTerminatedException immediately:
         SimpleCollectorManager cm1 = new SimpleCollectorManager();
         TerminatingCollectorManager cm2 = new TerminatingCollectorManager();
@@ -123,6 +128,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         IList<int> intResults = (IList<int>)(results[0]);
         AssertArrayEquals(expected.ToArray(new int[0]), intResults.ToArray(new int[0]));
         AssertNull(results[1]);
+        // If we wrap multiple collector managers that throw CollectionTerminatedException, the
         // exception should be thrown by the MultiCollectorManager's collector:
         TerminatingCollectorManager cm3 = new TerminatingCollectorManager();
         AssertThrows(typeof(CollectionTerminatedException), (() => CollectAll(ctx, expected, new MultiCollectorManager(cm2, cm3))));

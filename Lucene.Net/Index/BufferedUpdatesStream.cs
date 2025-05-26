@@ -26,6 +26,8 @@ namespace Org.Apache.Lucene.Index;
 internal sealed class BufferedUpdatesStream : Accountable
 {
     private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet();
+    // Starts at 1 so that SegmentInfos that have never had
+    // deletes applied (whose bufferedDelGen defaults to 0)
     // will be correct:
     private long nextGen = 1;
     private readonly FinishedSegments finishedSegments;
@@ -37,6 +39,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         this.finishedSegments = new FinishedSegments(infoStream);
     }
 
+    // Appends a new packet of buffered deletes to the stream,
     // setting its generation:
     internal long Push(FrozenBufferedUpdates packet)
     {
@@ -147,6 +150,10 @@ internal sealed class BufferedUpdatesStream : Accountable
     {
         lock (this)
         {
+            // TODO: would be a bit more memory efficient to track this per-segment, so when each segment
+            // writes it writes all packets finished for
+            // it, rather than only recording here, across all segments.  But, more complex code, and more
+            // CPU, and maybe not so much impact in
             // practice?
             if (!(packet.applied.GetCount() == 1))
                 Debug.Fail("packet=" + packet);
@@ -184,6 +191,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             {
                 if (packet.DelGen() <= maxDelGen)
                 {
+                    // We must wait for this packet before finishing the merge because its
                     // deletes apply to a subset of the segments being merged:
                     waitFor.Add(packet);
                 }
@@ -221,6 +229,8 @@ internal sealed class BufferedUpdatesStream : Accountable
         long totalDelCount = 0;
         foreach (FrozenBufferedUpdates packet in waitFor)
         {
+            // Frozen packets are now resolved, concurrently, by the indexing threads that
+            // create them, by adding a DocumentsWriter.ResolveUpdatesEvent to the events queue,
             // but if we get here and the packet is not yet resolved, we resolve it now ourselves:
             if (writer.TryApply(packet) == false)
             {
@@ -233,6 +243,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         foreach (FrozenBufferedUpdates packet in pendingPackets)
         {
+            // now block on all the packets that were concurrently applied to ensure they are due before
             // we continue.
             writer.ForceApply(packet);
         }

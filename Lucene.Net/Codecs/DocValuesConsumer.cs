@@ -499,6 +499,8 @@ public abstract class DocValuesConsumer : IDisposable
 
             if (allSingletons)
             {
+                // All subs are single-valued.
+                // We specialize for that case since it makes it easier for codecs to optimize
                 // for single-valued fields.
                 IList<NumericDocValuesSub> singleValuedSubs = new List();
                 foreach (SortedNumericDocValuesSub sub in subs)
@@ -1049,6 +1051,8 @@ public abstract class DocValuesConsumer : IDisposable
 
             if (allSingletons)
             {
+                // All subs are single-valued.
+                // We specialize for that case since it makes it easier for codecs to optimize
                 // for single-valued fields.
                 IList<SortedDocValuesSub> singleValuedSubs = new List();
                 foreach (SortedSetDocValuesSub sub in subs)

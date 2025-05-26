@@ -224,6 +224,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         int[] docToOrd = new int[docMap.Count()];
         FixedBitSet docBits = new FixedBitSet(docMap.Count);
         int count = 0;
+        // Note: docToOrd will contain zero for docids that have no vector. This is OK though
         // because the iterator cannot be positioned on such docs
         KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
         for (int doc = iter.NextDoc(); doc != NO_MORE_DOCS; doc = iter.NextDoc())
@@ -812,6 +813,8 @@ public sealed class SortingCodecReader : FilterCodecReader
         return metaData;
     }
 
+    // we try to cache the last used DV or Norms instance since during merge
+    // this instance is used more than once. We could in addition to this single instance
     // also cache the fields that are used for sorting since we do the work twice for these fields
     private string cachedField;
     private object cachedObject;
@@ -853,6 +856,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             if (!(norms == false))
                 Debug.Fail("[" + field + "] norms must not be cached twice");
             bool isSortField = false;
+            // For things that aren't sort fields, it's possible for sort to be null here
             // In the event that we accidentally cache twice, its better not to throw an NPE
             if (metaData.Sort() != null)
             {

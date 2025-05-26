@@ -148,6 +148,7 @@ public sealed class LongPoint : Org.Apache.Lucene.Document.Field
         return result.ToString();
     }
 
+    // public helper methods (e.g. for queries)
     /// <summary>
     /// Encode single long dimension
     /// </summary>
@@ -164,6 +165,7 @@ public sealed class LongPoint : Org.Apache.Lucene.Document.Field
         return NumericUtils.SortableBytesToLong(value, offset);
     }
 
+    // static methods for generating queries
     /// <summary>
     /// Create a query for matching an exact long value.
     /// 

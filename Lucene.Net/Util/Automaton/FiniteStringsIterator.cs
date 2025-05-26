@@ -213,6 +213,7 @@ public class FiniteStringsIterator
         {
             if (label > t.max)
             {
+                // We've exhaused the current transition's labels;
                 // move to next transitions:
                 transition++;
                 if (transition >= a.GetNumTransitions(state))

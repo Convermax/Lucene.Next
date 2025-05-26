@@ -78,6 +78,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     {
         lock (this)
         {
+            // This method is synchronized to make sure we don't replace the deleteQueue while applying this
+            // update / delete
             // otherwise we might lose an update / delete if this happens concurrently to a full flush.
             DocumentsWriterDeleteQueue deleteQueue = this.deleteQueue;
             long seqNo = function.ApplyAsLong(deleteQueue);
@@ -97,6 +99,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     private bool ApplyAllDeletes()
     {
         DocumentsWriterDeleteQueue deleteQueue = this.deleteQueue;
+        // Check the applyAllDeletes flag first. This helps exit early most of the time without checking
+        // isFullFlush(), which takes a lock and introduces contention on small documents that are quick
         // to index.
         if (flushControl.GetApplyAllDeletes() && flushControl.IsFullFlush() == false && deleteQueue.IsOpen() && flushControl.GetAndResetApplyAllDeletes())
         {
@@ -239,6 +243,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             AtomicBoolean released = new AtomicBoolean(false);
             IDisposable release = (() =>
             {
+                // we return this closure to unlock all writers once done
+                // or if hit an exception below in the try block.
                 // we can't assign this later otherwise the ref can't be final
                 if (released.CompareAndSet(false, true))
                 {
@@ -367,6 +373,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         bool hasEvents = false;
         while (flushControl.AnyStalledThreads() || (config.checkPendingFlushOnUpdate && flushControl.NumQueuedFlushes() > 0))
         {
+            // Help out flushing any queued DWPTs so we can un-stall:
+            // Try pickup pending threads here if possible
             // no need to loop over the next pending flushes... doFlush will take care of this
             hasEvents |= MaybeFlush();
             // block if stalled
@@ -400,6 +408,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         long seqNo;
         try
         {
+            // This must happen after we've pulled the DWPT because IW.close
             // waits for all DWPT to be released:
             EnsureOpen();
             try
@@ -418,6 +427,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         }
         finally
         {
+            // If a flush is occurring, we don't want to allow this dwpt to be reused
+            // If it is aborted, we shouldn't allow it to be reused
+            // If the deleteQueue is advanced, this means the maximum seqNo has been set and it cannot be
             // reused
             lock (flushControl)
             {
@@ -514,6 +526,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                         }
                     }
 
+                    // flush was successful once we reached this point - new seg. has been assigned to the
                     // ticket!
                     success = true;
                 }
@@ -521,6 +534,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 {
                     if (!success && ticket != null)
                     {
+                        // In the case of a failure make sure we are making progress and
+                        // apply all the deletes since the segment flush failed since the flush
                         // ticket could hold global deletes see FlushTicket#canPublish()
                         ticketQueue.MarkTicketFailed(ticket);
                     }
@@ -532,6 +547,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                  */
                 if (ticketQueue.GetTicketCount() >= perThreadPool.Count())
                 {
+                    // This means there is a backlog: the one
+                    // thread in innerPurge can't keep up with all
+                    // other threads flushing segments.  In this case
                     // we forcefully stall the producers.
                     flushNotifications.OnTicketBacklog();
                 }
@@ -661,6 +679,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         {
             pendingChangesInCurrentFullFlush = AnyChanges();
             flushingDeleteQueue = deleteQueue;
+            /* Cutover to a new delete queue.  This must be synced on the flush control
+             * otherwise a new DWPT could sneak into the loop with an already flushing
+             * delete queue */
             // swaps this.deleteQueue synced on FlushControl
             seqNo = flushControl.MarkForFullFlush();
             if (!(SetFlushingDeleteQueue(flushingDeleteQueue)))
@@ -690,6 +711,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 ticketQueue.AddTicket((() => MaybeFreezeGlobalBuffer(flushingDeleteQueue)));
             }
 
+            // we can't assert that we don't have any tickets in the queue since we might add a
+            // DocumentsWriterDeleteQueue
             // concurrently if we have very small ram buffers this happens quite frequently
             if (!(!flushingDeleteQueue.AnyChanges()))
                 Debug.Fail("!flushingDeleteQueue.AnyChanges()");
@@ -698,7 +721,8 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         {
             if (!(flushingDeleteQueue == currentFullFlushDelQueue))
                 Debug.Fail("flushingDeleteQueue==currentFullFlushDelQueue");
-            flushingDeleteQueue.Dispose();
+            flushingDeleteQueue.Dispose(); // all DWPT have been processed and this queue has been fully flushed to the
+        // ticket-queue
         }
 
         if (anythingFlushed)
@@ -748,7 +772,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         {
             pendingChangesInCurrentFullFlush = false;
             // make sure we do execute this since we block applying deletes during full
-            ApplyAllDeletes();
+            ApplyAllDeletes(); // flush
         }
     }
 

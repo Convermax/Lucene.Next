@@ -33,6 +33,7 @@ public sealed class SimpleFSLockFactory : FSLockFactory
     protected override Org.Apache.Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
         System.IO.DirectoryInfo lockDir = dir.GetDirectory();
+        // Ensure that lockDir exists and is a directory.
         // note: this will fail if lockDir is a symlink
         Files.CreateDirectories(lockDir);
         System.IO.DirectoryInfo lockFile = lockDir.Resolve(lockName);
@@ -75,6 +76,8 @@ public sealed class SimpleFSLockFactory : FSLockFactory
                 throw new ObjectDisposedException("Lock instance already released: " + this);
             }
 
+            // try to validate the backing file name, that it still exists,
+            // and has the same creation time as when we obtained the lock.
             // if it differs, someone deleted our lock file (and we are ineffective)
             FileTime ctime = Files.ReadAttributes(path, typeof(BasicFileAttributes)).CreationTime();
             if (!creationTime.Equals(ctime))
@@ -94,6 +97,8 @@ public sealed class SimpleFSLockFactory : FSLockFactory
 
                 try
                 {
+                    // NOTE: unlike NativeFSLockFactory, we can potentially delete someone else's
+                    // lock if things have gone wrong. we do best-effort check (ensureValid) to
                     // avoid doing this.
                     try
                     {
@@ -105,6 +110,7 @@ public sealed class SimpleFSLockFactory : FSLockFactory
                         throw new LockReleaseFailedException("Lock file cannot be safely removed. Manual intervention is recommended.", exc);
                     }
 
+                    // we did a best effort check, now try to remove the file. if something goes wrong,
                     // we need to make it clear to the user that the directory may still remain locked.
                     try
                     {

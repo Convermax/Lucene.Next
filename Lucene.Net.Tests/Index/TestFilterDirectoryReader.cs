@@ -59,6 +59,8 @@ public class TestFilterDirectoryReader : LuceneTestCase
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
         Org.Apache.Lucene.Index.DirectoryReader wrapped = new DummyFilterDirectoryReader(reader);
+        // Calling close() on the original reader and wrapped reader should only close
+        // the original reader once (as per Closeable.close() contract that close() is
         // idempotent)
         IList<Org.Apache.Lucene.Index.DirectoryReader> readers = DummyArrays.AsList(reader, wrapped);
         Collections.Shuffle(readers, Random());

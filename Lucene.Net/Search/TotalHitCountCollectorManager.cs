@@ -76,6 +76,8 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
 
     public virtual int Reduce(Collection<TotalHitCountCollector> collectors)
     {
+        // Make the same collector manager instance reusable across multiple searches. It isn't a strict
+        // requirement but it is generally supported as collector managers normally don't hold state, as
         // opposed to collectors.
         if (!(hasSegmentPartitions || earlyTerminatedMap.IsEmpty()))
             Debug.Fail("hasSegmentPartitions||earlyTerminatedMap.IsEmpty()");
@@ -110,6 +112,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
                 Future<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id(), firstEarlyTerminated);
                 if (previousEarlyTerminated == null)
                 {
+                    // first thread for a given leaf gets to decide what the next threads targeting the same
                     // leaf do
                     try
                     {

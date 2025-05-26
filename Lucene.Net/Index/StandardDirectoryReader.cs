@@ -71,6 +71,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                     readers[i] = new SegmentReader(sis.Info(i), sis.GetIndexCreatedVersionMajor(), IOContext.DEFAULT);
                 }
 
+                // This may throw CorruptIndexException if there are too many docs, so
                 // it must be inside try clause so we close readers in that case:
                 Org.Apache.Lucene.Index.DirectoryReader reader = new StandardDirectoryReader(directory, readers, null, sis, leafSorter, false, false);
                 success = true;
@@ -101,6 +102,8 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     /// </summary>
     internal static StandardDirectoryReader Open(Org.Apache.Lucene.Index.IndexWriter writer, IOFunction<SegmentCommitInfo, SegmentReader> readerFunction, SegmentInfos infos, bool applyAllDeletes, bool writeAllDeletes)
     {
+        // IndexWriter synchronizes externally before calling
+        // us, which ensures infos will not change; so there's
         // no need to process segments in reverse order
         int numSegments = infos.Count();
         IList<SegmentReader> readers = new List(numSegments);
@@ -111,6 +114,9 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         {
             for (int i = 0; i < numSegments; i++)
             {
+                // NOTE: important that we use infos not
+                // segmentInfos here, so that we are passing the
+                // actual instance of SegmentInfoPerCommit in
                 // IndexWriter's segmentInfos:
                 SegmentCommitInfo info = infos.Info(i);
                 if (!(info.info.dir == dir))
@@ -155,6 +161,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     /// <remarks>@lucene.internal</remarks>
     public static Org.Apache.Lucene.Index.DirectoryReader Open(Org.Apache.Lucene.Store.Directory directory, SegmentInfos infos, IList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter)
     {
+        // we put the old SegmentReaders in a map, that allows us
         // to lookup a reader using its segment name
         Dictionary<string, int> segmentReaders = Collections.EmptyMap();
         if (oldReaders != null)
@@ -186,6 +193,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                 oldReader = (SegmentReader)(oldReaders[oldReaderIndex.IntValue()]);
             }
 
+            // Make a best effort to detect when the app illegally "rm -rf" their
             // index while a reader was open, and then called openIfChanged:
             if (oldReader != null && DummyArrays.Equals(commitInfo.info.GetId(), oldReader.GetSegmentInfo().info.GetId()) == false)
             {
@@ -214,6 +222,8 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                     {
                         if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen() && oldReader.GetSegmentInfo().GetFieldInfosGen() == commitInfo.GetFieldInfosGen())
                         {
+                            // No change; this reader will be shared between
+                            // the old and the new one, so we must incRef
                             // it:
                             oldReader.IncRef();
                             newReaders[i] = oldReader;
@@ -226,7 +236,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
                             if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
                             {
                                 // only DV updates
-                                newReaders[i] = new SegmentReader(commitInfo, oldReader, oldReader.GetLiveDocs(), oldReader.GetHardLiveDocs(), oldReader.NumDocs(), false);
+                                newReaders[i] = new SegmentReader(commitInfo, oldReader, oldReader.GetLiveDocs(), oldReader.GetHardLiveDocs(), oldReader.NumDocs(), false); // this is not an NRT reader!
                             }
                             else
                             {
@@ -304,6 +314,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     protected override Org.Apache.Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
     {
         EnsureOpen();
+        // If we were obtained by writer.getReader(), re-ask the
         // writer to get a new reader.
         if (writer != null)
         {
@@ -423,6 +434,10 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         EnsureOpen();
         if (writer == null || writer.IsClosed())
         {
+            // Fully read the segments file: this ensures that it's
+            // completely written so that if
+            // IndexWriter.prepareCommit has been called (but not
+            // yet commit), then the reader will still see itself as
             // current:
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(directory);
             // we loaded SegmentInfos from the directory

@@ -280,6 +280,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         {
             IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 130000, 5, false);
             AssertEquals(3, resultSlices.Length);
+            // this is odd, because we allow two segments in the same slice with both size ==
             // maxDocsPerSlice
             AssertEquals(2, resultSlices[0].partitions.Length);
             AssertEquals(260000, resultSlices[0].GetMaxDocs());
@@ -307,6 +308,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         {
             IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 130000, 5, true);
             AssertEquals(3, resultSlices.Length);
+            // this is odd, because we allow two segments in the same slice with both size ==
             // maxDocsPerSlice
             AssertEquals(2, resultSlices[0].partitions.Length);
             AssertEquals(260000, resultSlices[0].GetMaxDocs());

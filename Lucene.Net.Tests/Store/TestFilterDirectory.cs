@@ -30,6 +30,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
 
     public virtual void TestOverrides()
     {
+        // verify that all methods of Directory are overridden by FilterDirectory,
         // except those under the 'exclude' list
         HashSet<Method> exclude = new HashSet();
         exclude.Add(typeof(Org.Apache.Lucene.Store.Directory).GetMethod("copyFrom", typeof(Org.Apache.Lucene.Store.Directory), typeof(string), typeof(string), typeof(Org.Apache.Lucene.Store.IOContext)));

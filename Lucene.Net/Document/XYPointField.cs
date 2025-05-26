@@ -97,6 +97,7 @@ public class XYPointField : Org.Apache.Lucene.Document.Field
     /// </summary>
     internal static void CheckCompatible(FieldInfo fieldInfo)
     {
+        // point/dv properties could be "unset", if you e.g. used only StoredField with this same name
         // in the segment.
         if (fieldInfo.GetPointDimensionCount() != 0 && fieldInfo.GetPointDimensionCount() != TYPE.PointDimensionCount())
         {
@@ -109,6 +110,7 @@ public class XYPointField : Org.Apache.Lucene.Document.Field
         }
     }
 
+    // static methods for generating queries
     /// <summary>
     /// Create a query for matching a bounding box.
     /// </summary>

@@ -45,6 +45,8 @@ public class TestSegmentTermEnum : LuceneTestCase
     {
         Org.Apache.Lucene.Index.IndexWriter writer = null;
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        // ADD 100 documents with term : aaa
+        // add 100 documents with terms: aaa bbb
         // Therefore, term 'aaa' has document frequency of 200 and term 'bbb' 100
         for (int i = 0; i < 100; i++)
         {
@@ -96,6 +98,7 @@ public class TestSegmentTermEnum : LuceneTestCase
     {
         IndexReader reader = DirectoryReader.Open(dir);
         Org.Apache.Lucene.Index.TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetEnumerator();
+        // create enumeration of all terms
         // go to the first term (aaa)
         termEnum.Next();
         // assert that term is 'aaa'
@@ -106,6 +109,7 @@ public class TestSegmentTermEnum : LuceneTestCase
         // assert that term is 'bbb'
         AssertEquals("bbb", termEnum.Term().Utf8ToString());
         AssertEquals(100, termEnum.DocFreq());
+        // create enumeration of terms after term 'aaa',
         // including 'aaa'
         termEnum.SeekCeil(new BytesRef("aaa"));
         // assert that term is 'aaa'

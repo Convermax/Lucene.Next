@@ -142,6 +142,7 @@ public class TestSegmentReader : LuceneTestCase
         termDocs = TestUtil.Docs(Random(), reader, DocHelper.NO_NORMS_KEY, new BytesRef(DocHelper.NO_NORMS_TEXT), null, 0);
         AssertTrue(termDocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         PostingsEnum positions = MultiTerms.GetTermPostingsEnum(reader, DocHelper.TEXT_FIELD_1_KEY, new BytesRef("field"));
+        // NOTE: prior rev of this test was failing to first
         // call next here:
         AssertTrue(positions.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         AssertTrue(positions.DocID() == 0);

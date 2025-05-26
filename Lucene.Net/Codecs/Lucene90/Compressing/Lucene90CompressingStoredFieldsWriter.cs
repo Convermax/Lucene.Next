@@ -392,7 +392,31 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
     }
 
-    // T for "timestamp"
+    /// <summary>
+    /// Writes a long in a variable-length format. Writes between one and ten bytes. Small values or
+    /// values representing timestamps with day, hour or second precision typically require fewer
+    /// bytes.
+    /// 
+    /// <p>ZLong --&gt; Header, Bytes*?
+    /// 
+    /// <ul>
+    ///   <li>Header --&gt; The first two bits indicate the compression scheme:
+    ///       <ul>
+    ///         <li>00 - uncompressed
+    ///         <li>01 - multiple of 1000 (second)
+    ///         <li>10 - multiple of 3600000 (hour)
+    ///         <li>11 - multiple of 86400000 (day)
+    ///       </ul>
+    ///       Then the next bit is a continuation bit, indicating whether more bytes need to be read,
+    ///       and the last 5 bits are the lower bits of the encoded value. In order to reconstruct the
+    ///       value, you need to combine the 5 lower bits of the header with a vLong in the next bytes
+    ///       (if the continuation bit is set to 1). Then {@link BitUtil#zigZagDecode(int)
+    ///       zigzag-decode} it and finally multiply by the multiple corresponding to the compression
+    ///       scheme.
+    ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
+    /// </ul>
+    /// </summary>
+     // T for "timestamp"
     internal static void WriteTLong(Org.Apache.Lucene.Store.DataOutput @out, long l)
     {
         int header;
@@ -462,6 +486,8 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             Debug.Fail("bufferedDocs.Count==0");
     }
 
+    // bulk merge is scary: its caused corruption bugs in the past.
+    // we try to be extra safe with this impl, but add an escape hatch to
     // have a workaround for undiscovered bugs.
     internal static readonly string BULK_MERGE_ENABLED_SYSPROP = typeof(Lucene90CompressingStoredFieldsWriter).GetName() + ".enableBulkMerge";
     internal static readonly bool BULK_MERGE_ENABLED;
@@ -550,6 +576,8 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                     throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
                 }
 
+                // copy bytes until the next chunk boundary (or end of chunk data).
+                // using the stored fields index for this isn't the most efficient, but fast enough
                 // and is a source of redundancy for detecting bad things.
                 long endChunkPointer;
                 if (docID == sub.maxDoc)
@@ -665,6 +693,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// </summary>
     internal bool TooDirty(Lucene90CompressingStoredFieldsReader candidate)
     {
+        // A segment is considered dirty only if it has enough dirty docs to make a full block
         // AND more than 1% blocks are dirty.
         return candidate.GetNumDirtyDocs() > maxDocsPerChunk && candidate.GetNumDirtyChunks() * 100 > candidate.GetNumChunks();
     }

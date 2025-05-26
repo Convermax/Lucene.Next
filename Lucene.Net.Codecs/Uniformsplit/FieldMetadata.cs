@@ -68,6 +68,7 @@ public class FieldMetadata
             Debug.Fail("isMutable||maxDoc==0");
         this.fieldInfo = fieldInfo;
         this.isMutable = isMutable;
+        // docsSeen must not be set if this FieldMetadata is immutable, that means it is used for
         // reading the index.
         this.docsSeen = isMutable ? new FixedBitSet(maxDoc) : null;
         this.dictionaryStartFP = -1;

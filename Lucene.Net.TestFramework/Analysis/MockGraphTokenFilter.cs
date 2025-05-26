@@ -55,6 +55,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
             }
 
             Position posEndData = positions[outputPos + posLength];
+            // Look ahead as needed until we figure out the right
             // endOffset:
             while (!end && posEndData.endOffset == -1 && inputPos <= (outputPos + posLength))
             {
@@ -76,7 +77,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
                 if (DEBUG)
                 {
                     System.@out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
-                }
+                } // TODO: set TypeAtt too?
             }
             else
             {
@@ -87,6 +88,8 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     public override void Reset()
     {
         base.Reset();
+        // NOTE: must be "deterministically random" because
+        // BaseTokenStreamTestCase pulls tokens twice on the
         // same input and asserts they are the same:
         this.random = new Random(seed);
     }

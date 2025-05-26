@@ -26,6 +26,7 @@ public class TestSparseFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
     public override BitDocIdSet CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length)
     {
         SparseFixedBitSet set = new SparseFixedBitSet(length);
+        // SparseFixedBitSet can be sensitive to the order of insertion so
         // randomize insertion a bit
         IList<int> buffer = new List();
         for (int doc = bs.NextSetBit(0); doc != -1; doc = bs.NextSetBit(doc + 1))

@@ -135,6 +135,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             sum += node.doc;
         }
 
+        // We still expect to get reasonable recall. The lowest non-skipped docIds
         // are closest to the query vector: sum(500,509) = 5045
         AssertTrue("sum(result docs)=" + sum, sum < 5100);
     }

@@ -78,6 +78,7 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
                 throw new ArgumentException("maxSize must be >= 0 and < " + (ArrayUtil.MAX_ARRAY_LENGTH) + "; got: " + maxSize);
             }
 
+            // NOTE: we add +1 because all access to heap is
             // 1-based not 0-based.  heap[0] is unused.
             heapSize = maxSize + 1;
         }
@@ -115,6 +116,7 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
             throw new IndexOutOfBoundsException("Cannot add " + elements.Count + " elements to a queue with remaining capacity: " + (maxSize - size));
         }
 
+        // Heap with size S always takes first S elements of the array,
         // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.
         IEnumerator<T> iterator = elements.GetEnumerator();
         while (iterator.HasNext())
@@ -183,6 +185,8 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public T Top()
     {
+        // We don't need to check size here: if maxSize is 0,
+        // then heap is length 2 array with both entries null.
         // If size is 0 then heap[1] is already null.
         return heap[1];
     }

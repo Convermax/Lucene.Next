@@ -27,6 +27,7 @@ public class MockCharFilter : CharFilter
     // for testing only
     public MockCharFilter(System.IO.TextReader @in, int remainder) : base(@in)
     {
+        // TODO: instead of fixed remainder... maybe a fixed
         // random seed?
         this.remainder = remainder;
         if (remainder < 0 || remainder >= 10)

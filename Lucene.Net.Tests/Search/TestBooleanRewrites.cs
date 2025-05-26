@@ -68,6 +68,8 @@ public class TestBooleanRewrites : LuceneTestCase
         Query rewritten1 = query1.Build().Rewrite(searcher);
         AssertTrue(rewritten1 is BoostQuery);
         AssertEquals(0F, ((BoostQuery)(rewritten1)).GetBoost(), 0F);
+        // When there are two clauses, we cannot rewrite, but if one of them creates
+        // a null scorer we will end up with a single filter scorer and will need to
         // make sure to set score=0
         BooleanQuery.Builder query2 = new BooleanQuery.Builder();
         query2.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
@@ -193,6 +195,7 @@ public class TestBooleanRewrites : LuceneTestCase
         expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0F);
         Query rewritten = searcher.Rewrite(bq);
         AssertEquals(expectedQuery, rewritten);
+        // the SHOULD clauses cause more rewrites because they incrementally change to `MUST` and then
         // `FILTER`
         AssertEquals("Depth=" + depth, depth + 1, rewriteQuery.numRewrites);
     }

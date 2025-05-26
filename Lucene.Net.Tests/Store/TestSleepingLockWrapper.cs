@@ -39,5 +39,5 @@ public class TestSleepingLockWrapper : BaseLockFactoryTestCase
                 return new SleepingLockWrapper(NewFSDirectory(path), lockWaitTimeout, pollInterval);
                 break;
         }
-    }
+    } // TODO: specific tests to this impl
 }

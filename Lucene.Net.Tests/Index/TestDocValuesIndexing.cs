@@ -75,6 +75,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc.Add(f);
         // add the doc
         w.AddDocument(doc);
+        // Index doc values are single-valued so we should not
         // be able to add same field more than once:
         doc.Add(f);
         ExpectThrows(typeof(ArgumentException), (() =>
@@ -98,6 +99,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("field", 17));
         w.AddDocument(doc);
+        // Index doc values are single-valued so we should not
         // be able to add same field more than once:
         doc.Add(new BinaryDocValuesField("field", NewBytesRef("blah")));
         ExpectThrows(typeof(ArgumentException), (() =>
@@ -120,6 +122,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("field", 17));
         w.AddDocument(doc);
+        // Index doc values are single-valued so we should not
         // be able to add same field more than once:
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
         ExpectThrows(typeof(ArgumentException), (() =>
@@ -450,6 +453,8 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         doc2.Add(new StringField("foo", "bar", Field.Store.NO));
         doc2.Add(new BinaryDocValuesField("foo", NewBytesRef("foo")));
+        // NOTE: this case follows a different code path inside
+        // DefaultIndexingChain/FieldInfos, because the field (foo)
         // is first added without DocValues:
         ExpectThrows(typeof(ArgumentException), (() =>
         {
@@ -472,6 +477,8 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         doc2.Add(new StringField("foo", "bar", Field.Store.NO));
         doc2.Add(new BinaryDocValuesField("foo", NewBytesRef("foo")));
+        // NOTE: this case follows a different code path inside
+        // DefaultIndexingChain/FieldInfos, because the field (foo)
         // is first added without DocValues:
         ExpectThrows(typeof(ArgumentException), (() =>
         {
@@ -484,6 +491,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         dir.Dispose();
     }
 
+    // Two documents with same field as different types, added
     // from separate threads:
     public virtual void TestMixedTypesDifferentThreads()
     {
@@ -803,6 +811,8 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestSameFieldNameForPostingAndDocValue()
     {
+        // LUCENE-5192: FieldInfos.Builder neglected to update
+        // globalFieldNumbers.docValuesType map if the field existed, resulting in
         // potentially adding the same field with different DV types.
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));

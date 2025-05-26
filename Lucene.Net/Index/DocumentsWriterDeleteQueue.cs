@@ -64,6 +64,10 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         long value = previousMaxSeqId.GetAsLong();
         if (!(value <= startSeqNo))
             Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
+        /*
+         * we use a sentinel instance as our initial tail. No slice will ever try to
+         * apply this tail since the head is always omitted.
+         */
         // sentinel
         tail = new Node(null);
         globalSlice = new Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
@@ -189,8 +193,14 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         try
         {
             EnsureOpen();
+            /*
+             * Here we freeze the global buffer so we need to lock it, apply all
+             * deletes in the queue and reset the global slice to let the GC prune the
+             * queue.
+             */
             // take the current tail make this local any
             Node<object> currentTail = tail;
+            // Changes after this call are applied later
             // and not relevant here
             if (callerSlice != null)
             {
@@ -217,6 +227,11 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         {
             if (closed == false)
             {
+                /*
+                 * Here we freeze the global buffer so we need to lock it, apply all
+                 * deletes in the queue and reset the global slice to let the GC prune the
+                 * queue.
+                 */
                 // take the current tail make this local any
                 return FreezeGlobalBufferInternal(tail);
             }
@@ -335,6 +350,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
     internal class DeleteSlice
     {
+        // No need to be volatile, slices are thread captive (only accessed by one thread)!
         // we don't apply this one
         internal Node<object> sliceHead;
         internal Node<object> sliceTail;
@@ -644,6 +660,9 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
+    // we use a static method to get this lambda since we previously introduced a memory leak since it
+    // would
+    // implicitly reference this.nextSeqNo which holds on to this del queue. see LUCENE-9478 for
     // reference
     private static LongSupplier GetPrevMaxSeqIdSupplier(AtomicInt64 nextSeqNo)
     {

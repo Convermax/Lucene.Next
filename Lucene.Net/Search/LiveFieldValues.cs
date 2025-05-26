@@ -44,12 +44,20 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, 
     public virtual void BeforeRefresh()
     {
         old = current;
+        // Start sending all updates after this point to the new
+        // map.  While reopen is running, any lookup will first
+        // try this new map, then fallback to old, then to the
         // current searcher:
         current = new ConcurrentDictionary();
     }
 
     public virtual void AfterRefresh(bool didRefresh)
     {
+        // Now drop all the old values because they are now
+        // visible via the searcher that was just opened; if
+        // didRefresh is false, it's possible old has some
+        // entries in it, which is fine: it means they were
+        // actually already included in the previously opened
         // reader.  So we can safely clear old here:
         old = new ConcurrentDictionary();
     }
@@ -88,6 +96,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, 
         T value = current[id];
         if (value == missingValue)
         {
+            // Deleted but the deletion is not yet reflected in
             // the reader:
             return null;
         }
@@ -100,6 +109,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, 
             value = old[id];
             if (value == missingValue)
             {
+                // Deleted but the deletion is not yet reflected in
                 // the reader:
                 return null;
             }
@@ -109,6 +119,8 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, 
             }
             else
             {
+                // It either does not exist in the index, or, it was
+                // already flushed & NRT reader was opened on the
                 // segment, so fallback to current searcher:
                 S s = mgr.Acquire();
                 try

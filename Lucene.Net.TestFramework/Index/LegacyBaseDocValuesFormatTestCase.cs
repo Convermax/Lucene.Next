@@ -70,7 +70,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -106,7 +106,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -143,7 +143,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -183,7 +183,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -240,7 +240,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         for (int i = 0; i < numDocs; i++)
@@ -278,7 +278,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -319,7 +319,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
@@ -365,7 +365,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -414,7 +414,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
@@ -445,7 +445,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
@@ -487,7 +487,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
@@ -515,7 +515,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
@@ -541,7 +541,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         StoredFields storedFields = isearcher.StoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -584,7 +584,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
@@ -649,7 +649,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
@@ -691,7 +691,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
@@ -725,7 +725,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
@@ -763,7 +763,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
@@ -842,7 +842,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
@@ -866,7 +866,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(new Org.Apache.Lucene.Document.Document());
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
@@ -970,7 +970,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
@@ -1000,7 +1000,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.ForceMerge(1);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
@@ -1027,7 +1027,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
@@ -1052,7 +1052,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = DocValues.GetSorted(ireader.Leaves()[0].Reader(), "dv");
@@ -1074,7 +1074,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
@@ -1096,7 +1096,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Dispose();
         // Now search the index:
-        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
+        IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         if (!(ireader.Leaves().Count == 1))
             Debug.Fail("ireader.Leaves().Count==1");
         SortedDocValues dv = DocValues.GetSorted(ireader.Leaves()[0].Reader(), "dv");
@@ -1257,6 +1257,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         doc.Add(dvField);
         // index some docs
         int numDocs = AtLeast((int)((minDocs * 1.172)));
+        // numDocs should be always > 256 so that in case of a codec that optimizes
         // for numbers of values <= 256, all storage layouts are tested
         if (!(numDocs > 256))
             Debug.Fail("numDocs>256");
@@ -1287,6 +1288,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             writer.DeleteDocuments(new Term("id", Convert.ToString(id)));
         }
 
+        // merge some segments and ensure that at least one of them has more than
         // max(256, minDocs) values
         writer.ForceMerge(numDocs / Math.Max(256, minDocs));
         writer.Dispose();
@@ -1468,6 +1470,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // index some docs
         int numDocs = AtLeast(300);
+        // numDocs should be always > 256 so that in case of a codec that optimizes
         // for numbers of values <= 256, all storage layouts are tested
         if (!(numDocs > 256))
             Debug.Fail("numDocs>256");
@@ -1511,6 +1514,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             CompareStoredFieldWithSortedNumericsDV(reader, "stored", "dv");
         }
 
+        // merge some segments and ensure that at least one of them has more than
         // 256 values
         writer.ForceMerge(numDocs / 256);
         using (Org.Apache.Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir)))
@@ -2645,6 +2649,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestZeroOrMin()
     {
+        // try to make GCD compression fail if the format did not anticipate that
         // the GCD of 0 and MIN_VALUE is negative
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
@@ -3238,6 +3243,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     // LUCENE-5218
     public virtual void TestEmptyBinaryValueOnPageSizes()
     {
+        // Test larger and larger power-of-two sized values,
         // followed by empty string value:
         for (int i = 0; i < 20; i++)
         {
@@ -3677,6 +3683,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         directory.Dispose();
     }
 
+    // same as testSortedNumericMergeAwayAllValues but on more than 1024 docs to have sparse encoding
     // on
     public virtual void TestSortedNumericMergeAwayAllValuesLargeSegment()
     {

@@ -59,6 +59,7 @@ public sealed class CachingTokenFilter : TokenFilter
     {
         if (cache == null)
         {
+            // first-time
             // fill cache lazily
             cache = new List(64);
             FillCache();

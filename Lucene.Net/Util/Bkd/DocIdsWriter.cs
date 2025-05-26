@@ -57,6 +57,7 @@ internal sealed class DocIdsWriter
 
     internal void WriteDocIds(int[] docIds, int start, int count, Org.Apache.Lucene.Store.DataOutput @out)
     {
+        // docs can be sorted either when all docs in a block have the same value
         // or when a segment is sorted
         bool strictlySorted = true;
         int min = docIds[0];
@@ -88,6 +89,8 @@ internal sealed class DocIdsWriter
             {
                 if (!(min2max > count))
                     Debug.Fail("min2max: " + min2max + ", count: " + count);
+                // Only trigger bitset optimization when max - min + 1 <= 16 * count in order to avoid
+                // expanding too much storage.
                 // A field with lower cardinality will have higher probability to trigger this optimization.
                 @out.WriteByte(BITSET_IDS);
                 WriteIdsAsBitSet(docIds, start, count, @out);

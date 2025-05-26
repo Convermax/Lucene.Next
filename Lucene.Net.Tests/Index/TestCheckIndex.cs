@@ -131,6 +131,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             AssertTrue(segStatus.termIndexStatus.totPos > 0);
             AssertTrue(output.ToString(UTF_8).Contains("test: terms, freq, prox"));
             AssertNull(segStatus.termIndexStatus.error);
+            // confirm stored field testing status
             // add storedField from tombstone doc
             AssertEquals(liveDocCount + 1, segStatus.storedFieldStatus.docCount);
             AssertEquals(2 * liveDocCount, segStatus.storedFieldStatus.totFields);
@@ -220,11 +221,15 @@ public class TestCheckIndex : BaseTestCheckIndex
         }
     }
 
+    // https://github.com/apache/lucene/issues/7820 -- when the most recent commit point in
+    // the index is OK, but older commit points are broken, CheckIndex fails to detect and
+    // correct that, while opening an IndexWriter on the index will fail since IndexWriter
     // loads all commit points on init
     public virtual void TestPriorBrokenCommitPoint()
     {
         using (MockDirectoryWrapper dir = NewMockDirectory())
         {
+            // disable this normally useful test infra feature since this test intentionally leaves broken
             // indices:
             dir.SetCheckIndexOnClose(false);
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
@@ -235,12 +240,14 @@ public class TestCheckIndex : BaseTestCheckIndex
                 doc.Add(new StringField("id", "a", Field.Store.NO));
                 iw.AddDocument(doc);
                 iw.Commit();
+                // NOTE: we are (illegally) relying on precise file naming here -- if Codec or IW's
                 // behaviour changes, this may need fixing:
                 AssertTrue(SlowFileExists(dir, "_0.si"));
                 // create second segment, and another commit point referencing only segment 1
                 doc.Add(new StringField("id", "a", Field.Store.NO));
                 iw.UpdateDocument(new Term("id", "a"), doc);
                 iw.Commit();
+                // NOTE: we are (illegally) relying on precise file naming here -- if Codec or IW's
                 // behaviour changes, this may need fixing:
                 AssertTrue(SlowFileExists(dir, "_0.si"));
                 AssertTrue(SlowFileExists(dir, "_1.si"));
@@ -252,6 +259,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 AssertTrue(checkIndexStatus.clean);
             }
 
+            // now corrupt segment 0, which is referenced by only the first commit point, by removing its
             // .si file (_0.si)
             dir.DeleteFile("_0.si");
             using (CheckIndex checkers = new CheckIndex(dir))

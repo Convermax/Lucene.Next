@@ -151,6 +151,7 @@ public class TestDeletionPolicy : LuceneTestCase
 
         private void DoDeletes(IList<IndexCommit> commits, bool isCommit)
         {
+            // Assert that we really are only called for each new
             // commit:
             if (isCommit)
             {
@@ -226,7 +227,11 @@ public class TestDeletionPolicy : LuceneTestCase
         private readonly TestDeletionPolicy pclass;
     }
 
+    /*
+     * Test "by time expiration" deletion policy:
+     */
     // TODO: this wall-clock-dependent test doesn't seem to actually test any deletionpolicy logic?
+    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestExpirationTimeDeletionPolicy()
     {
         double SECONDS = 2;
@@ -245,6 +250,7 @@ public class TestDeletionPolicy : LuceneTestCase
         int targetNumDelete = TestUtil.NextInt(Random(), 1, 5);
         while (policy.numDelete < targetNumDelete)
         {
+            // Record last time when writer performed deletes of
             // past commits
             lastDeleteTime = System.NanoTime();
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy);
@@ -265,6 +271,9 @@ public class TestDeletionPolicy : LuceneTestCase
             Thread.Sleep((int)((1000 * (SECONDS / 5))));
         }
 
+        // Then simplistic check: just verify that the
+        // segments_N's that still exist are in fact within SECONDS
+        // seconds of the last one's mod time, and, that I can
         // open a reader on each:
         long gen = SegmentInfos.GetLastCommitGeneration(dir);
         string fileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", gen);
@@ -276,6 +285,8 @@ public class TestDeletionPolicy : LuceneTestCase
                 IndexReader reader = DirectoryReader.Open(dir);
                 reader.Dispose();
                 fileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", gen);
+                // if we are on a filesystem that seems to have only
+                // 1 second resolution, allow +1 second in commit
                 // age tolerance:
                 SegmentInfos sis = SegmentInfos.ReadCommit(dir, fileName);
                 AssertEquals(Version.LATEST, sis.GetCommitLuceneVersion());
@@ -347,6 +358,7 @@ public class TestDeletionPolicy : LuceneTestCase
             }
 
             AssertEquals(needsMerging ? 2 : 1, policy.numOnInit);
+            // If we are not auto committing then there should
             // be exactly 2 commits (one per close above):
             AssertEquals(1 + (needsMerging ? 1 : 0), policy.numOnCommit);
             // Test listCommits
@@ -360,6 +372,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 r.Dispose();
             }
 
+            // Simplistic check: just verify all segments_N's still
             // exist, and, I can open a reader on each:
             long gen = SegmentInfos.GetLastCommitGeneration(dir);
             while (gen > 0)
@@ -370,6 +383,9 @@ public class TestDeletionPolicy : LuceneTestCase
                 gen--;
                 if (gen > 0)
                 {
+                    // Now that we've removed a commit point, which
+                    // should have orphan'd at least one index file.
+                    // Open & close a writer and assert that it
                     // actually removed something:
                     int preCount = dir.ListAll().Length;
                     writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy));
@@ -433,6 +449,7 @@ public class TestDeletionPolicy : LuceneTestCase
         // Now 7 because we made another commit
         AssertEquals(7, DirectoryReader.ListCommits(dir).Count);
         r = DirectoryReader.Open(dir);
+        // Not fully merged because we rolled it back, and now only
         // 10 docs
         AssertTrue(r.Leaves().Count > 1);
         AssertEquals(10, r.NumDocs());
@@ -445,9 +462,11 @@ public class TestDeletionPolicy : LuceneTestCase
         AssertEquals(1, r.Leaves().Count);
         AssertEquals(10, r.NumDocs());
         r.Dispose();
+        // Now open writer on the commit just before merging,
         // but this time keeping only the last commit:
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexCommit(lastCommit).SetMergePolicy(NewLogMergePolicy(10)));
         AssertEquals(10, writer.GetDocStats().numDocs);
+        // Reader still sees fully merged index, because writer
         // opened on the prior commit has not yet committed:
         r = DirectoryReader.Open(dir);
         AssertEquals(1, r.Leaves().Count);
@@ -491,8 +510,10 @@ public class TestDeletionPolicy : LuceneTestCase
             writer.ForceMerge(1);
             writer.Dispose();
             AssertEquals(2, policy.numOnInit);
+            // If we are not auto committing then there should
             // be exactly 2 commits (one per close above):
             AssertEquals(2, policy.numOnCommit);
+            // Simplistic check: just verify the index is in fact
             // readable:
             IndexReader reader = DirectoryReader.Open(dir);
             reader.Dispose();
@@ -530,6 +551,7 @@ public class TestDeletionPolicy : LuceneTestCase
             AssertTrue(policy.numDelete > 0);
             AssertEquals(N + 1, policy.numOnInit);
             AssertEquals(N + 1, policy.numOnCommit);
+            // Simplistic check: just verify only the past N segments_N's still
             // exist, and, I can open a reader on each:
             long gen = SegmentInfos.GetLastCommitGeneration(dir);
             for (int i = 0; i < N + 1; i++)
@@ -609,6 +631,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 reader.Dispose();
                 writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetIndexDeletionPolicy(policy));
                 policy = (KeepLastNDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+                // This will not commit: there are no changes
                 // pending because we opened for "create":
                 writer.Dispose();
             }
@@ -619,6 +642,7 @@ public class TestDeletionPolicy : LuceneTestCase
             IndexSearcher searcher = NewSearcher(rwReader);
             ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
             AssertEquals(0, hits.Length);
+            // Simplistic check: just verify only the past N segments_N's still
             // exist, and, I can open a reader on each:
             long gen = SegmentInfos.GetLastCommitGeneration(dir);
             int expectedCount = 0;
@@ -628,6 +652,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 try
                 {
                     IndexReader reader = DirectoryReader.Open(dir);
+                    // Work backwards in commits on what the expected
                     // count should be.
                     searcher = NewSearcher(reader);
                     hits = searcher.Search(query, 1000).scoreDocs;

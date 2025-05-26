@@ -52,7 +52,7 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, 0, blockShift);
-            DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength)); // no exception
         }
 
         dir.Dispose();

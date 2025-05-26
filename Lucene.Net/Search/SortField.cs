@@ -358,6 +358,7 @@ public class SortField
         this.comparatorSource = comparator;
     }
 
+    // Sets field & type, and ensures field is not NULL unless
     // type is SCORE or DOC
     private void InitFieldType(string field, Type type)
     {
@@ -628,6 +629,7 @@ public class SortField
     /// @deprecatedshould only be used for compatibility with 8.x indices that got created with
     ///     inconsistent data across fields, or the wrong sort configuration in the index sort
     /// </remarks>
+    [Obsolete("Obsolete")]
     public virtual void SetOptimizeSortWithIndexedData(bool optimizeSortWithIndexedData)
     {
         this.optimizeSortWithIndexedData = optimizeSortWithIndexedData;
@@ -637,6 +639,7 @@ public class SortField
     /// Returns whether sort optimization should be optimized with indexed data
     /// </summary>
     /// <returns>whether sort optimization should be optimized with indexed data</returns>
+    [Obsolete("Obsolete")]
     public virtual bool GetOptimizeSortWithIndexedData()
     {
         return optimizeSortWithIndexedData;
@@ -658,6 +661,7 @@ public class SortField
     ///     inconsistent data across fields, or the wrong sort configuration in the index sort. This is
     ///     a duplicate method for {@code SortField#setOptimizeSortWithIndexedData}.
     /// </remarks>
+    [Obsolete("Obsolete")]
     public virtual void SetOptimizeSortWithPoints(bool optimizeSortWithPoints)
     {
         SetOptimizeSortWithIndexedData(optimizeSortWithPoints);
@@ -668,6 +672,7 @@ public class SortField
     /// </summary>
     /// <returns>whether sort optimization should be optimized with points index</returns>
     /// <remarks>@deprecatedThis is a duplicate method for {@code SortField#getOptimizeSortWithIndexedData}.</remarks>
+    [Obsolete("Obsolete")]
     public virtual bool GetOptimizeSortWithPoints()
     {
         return GetOptimizeSortWithIndexedData();
