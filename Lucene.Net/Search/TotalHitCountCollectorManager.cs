@@ -80,7 +80,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
         // requirement but it is generally supported as collector managers normally don't hold state, as
         // opposed to collectors.
         if (!(hasSegmentPartitions || earlyTerminatedMap.IsEmpty()))
-            Debug.Fail("hasSegmentPartitions||earlyTerminatedMap.IsEmpty()");
+            Trace.Fail("hasSegmentPartitions||earlyTerminatedMap.IsEmpty()");
         if (hasSegmentPartitions)
         {
             earlyTerminatedMap.Clear();

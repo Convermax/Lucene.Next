@@ -92,7 +92,7 @@ public class MockCharFilter : CharFilter
         KeyValuePair<int, int>? lastEntry = corrections.LowerEntry(currentOff + 1);
         int ret = lastEntry == null ? currentOff : currentOff + lastEntry.Value.GetValue();
         if (!(ret >= 0))
-            Debug.Fail("currentOff=" + currentOff + ",diff=" + (ret - currentOff));
+            Trace.Fail("currentOff=" + currentOff + ",diff=" + (ret - currentOff));
         return ret;
     }
 

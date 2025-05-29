@@ -52,7 +52,7 @@ internal class HashContainers
     internal static int NextBufferSize(int arraySize, int elements, double loadFactor)
     {
         if (!(CheckPowerOfTwo(arraySize)))
-            Debug.Fail("CheckPowerOfTwo(arraySize)");
+            Trace.Fail("CheckPowerOfTwo(arraySize)");
         if (arraySize == MAX_HASH_ARRAY_LENGTH)
         {
             throw new BufferAllocationException("Maximum array size exceeded for this load factor (elements: %d, load factor: %f)", elements, loadFactor);
@@ -64,7 +64,7 @@ internal class HashContainers
     internal static int ExpandAtCount(int arraySize, double loadFactor)
     {
         if (!(CheckPowerOfTwo(arraySize)))
-            Debug.Fail("CheckPowerOfTwo(arraySize)");
+            Trace.Fail("CheckPowerOfTwo(arraySize)");
         // Take care of hash container invariant (there has to be at least one empty slot to ensure
         // the lookup loop finds either the element or an empty slot).
         return Math.Min(arraySize - 1, (int)(Math.Ceiling(arraySize * loadFactor)));
@@ -74,9 +74,9 @@ internal class HashContainers
     {
         // These are internals, we can just assert without retrying.
         if (!(arraySize > 1))
-            Debug.Fail("arraySize>1");
+            Trace.Fail("arraySize>1");
         if (!(NextHighestPowerOfTwo(arraySize) == arraySize))
-            Debug.Fail("NextHighestPowerOfTwo(arraySize)==arraySize");
+            Trace.Fail("NextHighestPowerOfTwo(arraySize)==arraySize");
         return true;
     }
 

@@ -140,7 +140,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 else
                 {
                     if (!(mid >= 0))
-                        Debug.Fail("mid>=0");
+                        Trace.Fail("mid>=0");
                     ord = mid * this.pclass.indexInterval;
                     return fieldIndex.termsStart + fieldIndex.termsDictOffsets[mid];
                 }
@@ -149,7 +149,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             if (hi < 0)
             {
                 if (!(hi == -1))
-                    Debug.Fail("hi==-1");
+                    Trace.Fail("hi==-1");
                 hi = 0;
             }
             {
@@ -186,7 +186,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             long idx = ord / this.pclass.indexInterval;
             // caller must ensure ord is in bounds
             if (!(idx < fieldIndex.numIndexTerms))
-                Debug.Fail("idx<fieldIndex.numIndexTerms");
+                Trace.Fail("idx<fieldIndex.numIndexTerms");
             long offset = fieldIndex.termOffsets[idx];
             int length = (int)((fieldIndex.termOffsets[1 + idx] - offset));
             this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
@@ -222,7 +222,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             clone.Seek(indexStart);
             this.numIndexTerms = numIndexTerms;
             if (!(this.numIndexTerms > 0))
-                Debug.Fail("numIndexTerms=" + numIndexTerms);
+                Trace.Fail("numIndexTerms=" + numIndexTerms);
             using (clone)
             {
                 long numTermBytes = packedIndexStart - indexStart;

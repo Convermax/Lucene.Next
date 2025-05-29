@@ -156,7 +156,7 @@ public abstract class PointInSetQuery : Query, Accountable
                     DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
                     cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result));
                     if (!(cost >= 0))
-                        Debug.Fail("cost>=0");
+                        Trace.Fail("cost>=0");
                 }
 
                 return cost;
@@ -218,7 +218,7 @@ public abstract class PointInSetQuery : Query, Accountable
                     }
 
                     if (!(cost >= 0))
-                        Debug.Fail("cost>=0");
+                        Trace.Fail("cost>=0");
                 }
 
                 return cost;
@@ -454,7 +454,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             // we verified this up front in query's ctor:
             if (!(point.length == pointBytes.Length))
-                Debug.Fail("point.length==pointBytes.length");
+                Trace.Fail("point.length==pointBytes.length");
             Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
         }
 
@@ -476,7 +476,7 @@ public abstract class PointInSetQuery : Query, Accountable
         public virtual void Visit(int docID, byte[] packedValue)
         {
             if (!(packedValue.Length == pointBytes.Length))
-                Debug.Fail("packedValue.length==pointBytes.length");
+                Trace.Fail("packedValue.length==pointBytes.length");
             if (DummyArrays.Equals(packedValue, pointBytes))
             {
                 // The point for this doc matches the point we are querying on
@@ -487,7 +487,7 @@ public abstract class PointInSetQuery : Query, Accountable
         public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (!(packedValue.Length == pointBytes.Length))
-                Debug.Fail("packedValue.length==pointBytes.length");
+                Trace.Fail("packedValue.length==pointBytes.length");
             if (DummyArrays.Equals(packedValue, pointBytes))
             {
                 // The point for this set of docs matches the point we are querying on

@@ -332,7 +332,7 @@ public class TestVectorScorer : LuceneTestCase
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
                 if (!(@in.Length() > int.MaxValue))
-                    Debug.Fail("@in.Length()>int.MaxValue");
+                    Trace.Fail("@in.Length()>int.MaxValue");
                 for (int times = 0; times < TIMES; times++)
                 {
                     foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
@@ -387,7 +387,7 @@ public class TestVectorScorer : LuceneTestCase
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
                         if (!(((int)vectorValues.GetEncoding()) == 4))
-                            Debug.Fail("vectorValues.GetEncoding().byteSize==4");
+                            Trace.Fail("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         // these assertion assumes that the supplier and scorer's toString will have float

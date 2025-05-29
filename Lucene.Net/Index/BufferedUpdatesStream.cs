@@ -54,9 +54,9 @@ internal sealed class BufferedUpdatesStream : Accountable
              */
             packet.SetDelGen(nextGen++);
             if (!(packet.Any()))
-                Debug.Fail("packet.Any()");
+                Trace.Fail("packet.Any()");
             if (!(CheckDeleteStats()))
-                Debug.Fail("CheckDeleteStats()");
+                Trace.Fail("CheckDeleteStats()");
             updates.Add(packet);
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
@@ -65,7 +65,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             }
 
             if (!(CheckDeleteStats()))
-                Debug.Fail("CheckDeleteStats()");
+                Trace.Fail("CheckDeleteStats()");
             return packet.DelGen();
         }
     }
@@ -118,7 +118,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     internal void WaitApplyAll(Lucene.Index.IndexWriter writer)
     {
         if (!(ThreadingUtils.HoldsLock(writer, false) == false))
-            Debug.Fail("Thread.HoldsLock(writer)==false");
+            Trace.Fail("Thread.HoldsLock(writer)==false");
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)
         {
@@ -156,7 +156,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             // CPU, and maybe not so much impact in
             // practice?
             if (!(packet.applied.GetCount() == 1))
-                Debug.Fail("packet=" + packet);
+                Trace.Fail("packet=" + packet);
             packet.applied.CountDown();
             updates.Remove(packet);
             bytesUsed.AddAndGet(-packet.bytesUsed);
@@ -307,7 +307,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         }
 
         if (!(bytesUsed2 == bytesUsed.Get()))
-            Debug.Fail("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
+            Trace.Fail("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
         return true;
     }
 

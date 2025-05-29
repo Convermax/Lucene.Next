@@ -99,7 +99,7 @@ public sealed class DoublePoint : Lucene.Document.Field
 
         BytesRef bytes = (BytesRef)(fieldsData);
         if (!(bytes.length == sizeof(double)))
-            Debug.Fail("bytes.length==sizeof(double)");
+            Trace.Fail("bytes.length==sizeof(double)");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -278,7 +278,7 @@ public sealed class DoublePoint : Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(double)))
-                Debug.Fail("value.length==sizeof(double)");
+                Trace.Fail("value.length==sizeof(double)");
             return Convert.ToString(DecodeDimension(value, 0));
         }
     }

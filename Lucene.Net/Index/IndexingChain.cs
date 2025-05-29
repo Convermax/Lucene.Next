@@ -69,7 +69,7 @@ internal sealed class IndexingChain : Accountable
         IntBlockPool.Allocator intBlockAllocator = new IntBlockAllocator(bytesUsed);
         this.indexWriterConfig = indexWriterConfig;
         if (!(segmentInfo.GetIndexSort() == indexWriterConfig.GetIndexSort()))
-            Debug.Fail("segmentInfo.GetIndexSort()==indexWriterConfig.GetIndexSort()");
+            Trace.Fail("segmentInfo.GetIndexSort()==indexWriterConfig.GetIndexSort()");
         this.fieldInfos = fieldInfos;
         this.infoStream = indexWriterConfig.GetInfoStream();
         this.abortingExceptionConsumer = abortingExceptionConsumer;
@@ -104,7 +104,7 @@ internal sealed class IndexingChain : Accountable
     private void OnAbortingException(Exception th)
     {
         if (!(th != null))
-            Debug.Fail("th!=null");
+            Trace.Fail("th!=null");
         this.hasHitAbortingException = true;
         abortingExceptionConsumer.Accept(th);
     }
@@ -477,19 +477,19 @@ internal sealed class IndexingChain : Accountable
             {
                 NormsFormat normsFormat = state.segmentInfo.GetCodec().NormsFormat();
                 if (!(normsFormat != null))
-                    Debug.Fail("normsFormat!=null");
+                    Trace.Fail("normsFormat!=null");
                 normsConsumer = normsFormat.NormsConsumer(state);
                 foreach (FieldInfo fi in state.fieldInfos)
                 {
                     PerField perField = GetPerField(fi.name);
                     if (!(perField != null))
-                        Debug.Fail("perField!=null");
+                        Trace.Fail("perField!=null");
                     // we must check the final value of omitNorms for the fieldinfo: it could have
                     // changed for this field since the first time we added it.
                     if (fi.OmitsNorms() == false && fi.GetIndexOptions() != IndexOptions.NONE)
                     {
                         if (!(perField.norms != null))
-                            Debug.Fail("field=" + fi.name);
+                            Trace.Fail("field=" + fi.name);
                         perField.norms.Finish(state.segmentInfo.MaxDoc());
                         perField.norms.Flush(state, sortMap, normsConsumer);
                     }
@@ -529,7 +529,7 @@ internal sealed class IndexingChain : Accountable
     {
         int newHashSize = (fieldHash.Length * 2);
         if (!(newHashSize > fieldHash.Length))
-            Debug.Fail("newHashSize>fieldHash.length");
+            Trace.Fail("newHashSize>fieldHash.length");
         PerField[] newHashArray = new PerField[newHashSize];
         // Rehash
         int newHashMask = newHashSize - 1;
@@ -1913,7 +1913,7 @@ internal sealed class IndexingChain : Accountable
         internal void SetFieldInfo(FieldInfo fieldInfo)
         {
             if (!(this.fieldInfo == null))
-                Debug.Fail("this.fieldInfo==null");
+                Trace.Fail("this.fieldInfo==null");
             this.fieldInfo = fieldInfo;
         }
 
@@ -1924,7 +1924,7 @@ internal sealed class IndexingChain : Accountable
             if (fieldInfo.OmitsNorms() == false)
             {
                 if (!(norms == null))
-                    Debug.Fail("norms==null");
+                    Trace.Fail("norms==null");
                 // Even if no documents actually succeed in setting a norm, we still write norms for this
                 // segment
                 norms = new NormValuesWriter(fieldInfo, this.pclass.bytesUsed);

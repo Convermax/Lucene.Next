@@ -212,7 +212,7 @@ public sealed class SynonymQuery : Query
         internal SynonymWeight(SynonymQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             if (!(scoreMode.NeedsScores()))
-                Debug.Fail("scoreMode.NeedsScores()");
+                Trace.Fail("scoreMode.NeedsScores()");
             this.pclass = query;
             this.scoreMode = scoreMode;
             FieldStats fieldStats = searcher.FieldStats(this.pclass.field);
@@ -277,7 +277,7 @@ public sealed class SynonymQuery : Query
                     else
                     {
                         if (!(scorer is TermScorer))
-                            Debug.Fail("scorerisTermScorer");
+                            Trace.Fail("scorerisTermScorer");
                         freq = ((TermScorer)(scorer)).Freq();
                     }
 
@@ -459,7 +459,7 @@ public sealed class SynonymQuery : Query
     internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
     {
         if (!(impactsEnums.Length == boosts.Length))
-            Debug.Fail("impactsEnums.length==boosts.length");
+            Trace.Fail("impactsEnums.length==boosts.length");
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
     class SubIterator
@@ -566,7 +566,7 @@ public sealed class SynonymQuery : Query
             }
 
             if (!(toMerge.Count > 0))
-                Debug.Fail("toMerge.Count>0"); // otherwise it would mean the docID is > docIdUpTo, which is wrong
+                Trace.Fail("toMerge.Count>0"); // otherwise it would mean the docID is > docIdUpTo, which is wrong
             if (toMerge.Count == 1)
             {
                 // common if one synonym is common and the other one is rare

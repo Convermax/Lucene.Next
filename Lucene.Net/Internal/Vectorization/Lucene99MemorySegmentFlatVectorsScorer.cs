@@ -61,6 +61,8 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
         // a quantized values here is a wrapping or delegation issue
         if (!(!(vectorValues is BaseQuantizedByteVectorValues)))
             Debug.Fail("!(vectorValuesisBaseQuantizedByteVectorValues)");
+        if (!(!(vectorValues is QuantizedByteVectorValues)))
+            Trace.Fail("!(vectorValuesisQuantizedByteVectorValues)");
         // currently only supports binary vectors
         if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
@@ -93,6 +95,8 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
     {
         FlatVectorsScorer.CheckDimensions(queryVector.Length, vectorValues.Dimension());
         // a quantized values here is a wrapping or delegation issue
+        if (!(!(vectorValues is QuantizedByteVectorValues)))
+            Trace.Fail("!(vectorValuesisQuantizedByteVectorValues)");
         if (!(!(vectorValues is BaseQuantizedByteVectorValues)))
             Debug.Fail("!(vectorValuesisBaseQuantizedByteVectorValues)");
         if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)

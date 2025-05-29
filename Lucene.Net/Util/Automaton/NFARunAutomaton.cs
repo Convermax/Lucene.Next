@@ -189,7 +189,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     internal int GetCharClass(int c)
     {
         if (!(c < alphabetSize))
-            Debug.Fail("c<alphabetSize");
+            Trace.Fail("c<alphabetSize");
         if (c < classmap.Length)
         {
             return classmap[c];
@@ -318,7 +318,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         {
             this.pclass = pclass;
             if (!(nfaStates != null && nfaStates.Length > 0))
-                Debug.Fail("nfaStates!=null&&nfaStates.length>0");
+                Trace.Fail("nfaStates!=null&&nfaStates.length>0");
             this.nfaStates = nfaStates;
             int hashCode = nfaStates.Length;
             bool isAccept = false;

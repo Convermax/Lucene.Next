@@ -42,14 +42,14 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
     public override void WriteByte(byte b)
     {
         if (!(frozen == false))
-            Debug.Fail("frozen==false");
+            Trace.Fail("frozen==false");
         dataOutput.WriteByte(b);
     }
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {
         if (!(frozen == false))
-            Debug.Fail("frozen==false");
+            Trace.Fail("frozen==false");
         dataOutput.WriteBytes(b, offset, length);
     }
 
@@ -66,14 +66,14 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         // ensure the ByteBuffer internal array is accessible. The call to toWritableBufferList() above
         // would ensure that it is accessible.
         if (!(byteBuffers.Stream().AllMatch(v=>v.HasArray)))
-            Debug.Fail("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");
+            Trace.Fail("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");
     }
 
     public FST.BytesReader GetReverseBytesReader()
     {
         // freeze() must be called first
         if (!(byteBuffers != null))
-            Debug.Fail("byteBuffers!=null");
+            Trace.Fail("byteBuffers!=null");
         if (byteBuffers.Count == 1)
         {
             // use a faster implementation for single-block case
@@ -128,7 +128,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
 
             nextRead = (int)((pos & this.pclass.blockMask));
             if (!(GetPosition() == pos))
-                Debug.Fail("pos=" + pos + " getPos()=" + GetPosition());
+                Trace.Fail("pos=" + pos + " getPos()=" + GetPosition());
         }
 
         private readonly ReadWriteDataOutput pclass;

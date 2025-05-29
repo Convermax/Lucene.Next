@@ -1516,16 +1516,16 @@ public class TestBKD : LuceneTestCase
         public void Visit(int docID, byte[] packedValue)
         {
             if (!(packedValue.Length == numDims * bytesPerDim))
-                Debug.Fail("packedValue.length==numDims*bytesPerDim");
+                Trace.Fail("packedValue.length==numDims*bytesPerDim");
             Visit(docID);
         }
 
         public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             if (!(minPacked.Length == numIndexDims * bytesPerDim))
-                Debug.Fail("minPacked.length==numIndexDims*bytesPerDim");
+                Trace.Fail("minPacked.length==numIndexDims*bytesPerDim");
             if (!(maxPacked.Length == numIndexDims * bytesPerDim))
-                Debug.Fail("maxPacked.length==numIndexDims*bytesPerDim");
+                Trace.Fail("maxPacked.length==numIndexDims*bytesPerDim");
             if (Random().NextInt(7) == 1)
             {
                 return Relation.CELL_CROSSES_QUERY;

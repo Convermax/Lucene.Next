@@ -408,7 +408,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                         }
 
                         if (!(bloomFilters.ContainsKey(fieldInfo) == false))
-                            Debug.Fail("bloomFilters.ContainsKey(fieldInfo)==false");
+                            Trace.Fail("bloomFilters.ContainsKey(fieldInfo)==false");
                         bloomFilters.Put(fieldInfo, bloomFilter);
                     }
 

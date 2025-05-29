@@ -68,7 +68,7 @@ public abstract class RunAutomaton : Accountable
             {
                 int dest = a.Next(transition, points[c]);
                 if (!(dest == -1 || dest < size))
-                    Debug.Fail("dest==-1||dest<size");
+                    Trace.Fail("dest==-1||dest<size");
                 transitions[n * points.Length + c] = dest;
             }
         }
@@ -188,7 +188,7 @@ public abstract class RunAutomaton : Accountable
     public int Step(int state, int c)
     {
         if (!(c < alphabetSize))
-            Debug.Fail("c<alphabetSize");
+            Trace.Fail("c<alphabetSize");
         if (c >= classmap.Length)
         {
             return transitions[state * points.Length + GetCharClass(c)];

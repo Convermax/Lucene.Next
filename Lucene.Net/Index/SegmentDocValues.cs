@@ -78,7 +78,7 @@ internal sealed class SegmentDocValues
             {
                 dvp = NewDocValuesProducer(si, dir, gen, infos);
                 if (!(dvp != null))
-                    Debug.Fail("dvp!=null");
+                    Trace.Fail("dvp!=null");
                 genDVProducers.Put(gen, dvp);
             }
             else
@@ -101,7 +101,7 @@ internal sealed class SegmentDocValues
             {
                 RefCount<DocValuesProducer> dvp = genDVProducers[gen];
                 if (!(dvp != null))
-                    Debug.Fail("gen=" + gen);
+                    Trace.Fail("gen=" + gen);
                 dvp.DecRef();
             }));
         }

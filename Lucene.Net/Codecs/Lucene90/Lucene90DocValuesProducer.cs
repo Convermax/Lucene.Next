@@ -1946,7 +1946,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private BytesRef GetTermFromIndex(long index)
         {
             if (!(index >= 0 && index <= (entry.termsDictSize - 1) >>> entry.termsDictIndexShift))
-                Debug.Fail("index>=0&&index<=(entry.termsDictSize-1)>>>entry.termsDictIndexShift");
+                Trace.Fail("index>=0&&index<=(entry.termsDictSize-1)>>>entry.termsDictIndexShift");
             long start = indexAddresses[index];
             term.length = (int)((indexAddresses[index + 1] - start));
             indexBytes.ReadBytes(start, term.bytes, 0, term.length);
@@ -1973,19 +1973,19 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             if (!(hi < 0 || GetTermFromIndex(hi).CompareTo(text) <= 0))
-                Debug.Fail("hi<0||GetTermFromIndex(hi).CompareTo(text)<=0");
+                Trace.Fail("hi<0||GetTermFromIndex(hi).CompareTo(text)<=0");
             if (!(hi == ((entry.termsDictSize - 1) >> entry.termsDictIndexShift) || GetTermFromIndex(hi + 1).CompareTo(text) > 0))
-                Debug.Fail("hi==((entry.termsDictSize-1)>>entry.termsDictIndexShift)||GetTermFromIndex(hi+1).CompareTo(text)>0");
+                Trace.Fail("hi==((entry.termsDictSize-1)>>entry.termsDictIndexShift)||GetTermFromIndex(hi+1).CompareTo(text)>0");
             // return -1 iff empty term dict
             if (!(hi < 0 ^ entry.termsDictSize > 0))
-                Debug.Fail("hi<0^entry.termsDictSize>0");
+                Trace.Fail("hi<0^entry.termsDictSize>0");
             return hi;
         }
 
         private BytesRef GetFirstTermFromBlock(long block)
         {
             if (!(block >= 0 && block <= (entry.termsDictSize - 1) >>> TERMS_DICT_BLOCK_LZ4_SHIFT))
-                Debug.Fail("block>=0&&block<=(entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT");
+                Trace.Fail("block>=0&&block<=(entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT");
             long blockAddress = blockAddresses[block];
             bytes.Seek(blockAddress);
             term.length = bytes.ReadVInt();
@@ -2023,12 +2023,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             if (!(blockHi < 0 || GetFirstTermFromBlock(blockHi).CompareTo(text) <= 0))
-                Debug.Fail("blockHi<0||GetFirstTermFromBlock(blockHi).CompareTo(text)<=0");
+                Trace.Fail("blockHi<0||GetFirstTermFromBlock(blockHi).CompareTo(text)<=0");
             if (!(blockHi == ((entry.termsDictSize - 1) >>> TERMS_DICT_BLOCK_LZ4_SHIFT) || GetFirstTermFromBlock(blockHi + 1).CompareTo(text) > 0))
-                Debug.Fail("blockHi==((entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT)||GetFirstTermFromBlock(blockHi+1).CompareTo(text)>0");
+                Trace.Fail("blockHi==((entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT)||GetFirstTermFromBlock(blockHi+1).CompareTo(text)>0");
             // read the block only if term dict is not empty
             if (!(entry.termsDictSize > 0))
-                Debug.Fail("entry.termsDictSize>0");
+                Trace.Fail("entry.termsDictSize>0");
             // reset ord and bytes to the ceiling block even if
             // text is before the first term (blockHi == -1)
             long block = Math.Max(blockHi, 0);
@@ -2046,7 +2046,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 // empty terms dict
                 if (!(entry.termsDictSize == 0))
-                    Debug.Fail("entry.termsDictSize==0");
+                    Trace.Fail("entry.termsDictSize==0");
                 return SeekStatus.END;
             }
             else if (block == -1)
@@ -2840,7 +2840,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 {
                     levels = input.ReadByte();
                     if (!(levels <= SKIP_INDEX_MAX_LEVEL && levels > 0))
-                        Debug.Fail("level out of range [" + levels + "]");
+                        Trace.Fail("level out of range [" + levels + "]");
                     bool valid = true;
                     // check if current interval is competitive or we can jump to the next position
                     for (int level = levels - 1; level >= 0; level--)

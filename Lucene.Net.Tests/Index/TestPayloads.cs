@@ -265,7 +265,7 @@ public class TestPayloads : LuceneTestCase
         string s = TestUtil.RandomFixedByteLengthUnicodeString(Random(), data.Length);
         byte[] b = s.GetBytes(Encoding.UTF8);
         if (!(b.Length == data.Length))
-            Debug.Fail("b.length==data.length");
+            Trace.Fail("b.length==data.length");
         Array.Copy(b, 0, data, 0, b.Length);
     }
 

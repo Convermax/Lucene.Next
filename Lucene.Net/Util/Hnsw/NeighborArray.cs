@@ -157,7 +157,7 @@ public class NeighborArray
         }
 
         if (!(sortedNodeSize < size))
-            Debug.Fail("sortedNodeSize<size");
+            Trace.Fail("sortedNodeSize<size");
         int[] uncheckedIndexes = new int[size - sortedNodeSize];
         int count = 0;
         while (sortedNodeSize != size)
@@ -189,7 +189,7 @@ public class NeighborArray
     private int InsertSortedInternal(RandomVectorScorer scorer)
     {
         if (!(sortedNodeSize < size))
-            Debug.Fail("Call this method only when there's unsorted node");
+            Trace.Fail("Call this method only when there's unsorted node");
         int tmpNode = nodes[sortedNodeSize];
         float tmpScore = scores[sortedNodeSize];
         if (float.IsNaN(tmpScore))
@@ -323,7 +323,7 @@ public class NeighborArray
     {
         int[] uncheckedIndexes = Sort(scorer);
         if (!(uncheckedIndexes != null))
-            Debug.Fail("We will always have something unchecked");
+            Trace.Fail("We will always have something unchecked");
         int uncheckedCursor = uncheckedIndexes.Length - 1;
         for (int i = size - 1; i > 0; i--)
         {
@@ -369,7 +369,7 @@ public class NeighborArray
             // else we just need to make sure candidate does not violate diversity with the (newly
             // inserted) unchecked nodes
             if (!(candidateIndex > uncheckedIndexes[uncheckedCursor]))
-                Debug.Fail("candidateIndex>uncheckedIndexes[uncheckedCursor]");
+                Trace.Fail("candidateIndex>uncheckedIndexes[uncheckedCursor]");
             for (int i = uncheckedCursor; i >= 0; i--)
             {
                 float neighborSimilarity = scorer.Score(nodes[uncheckedIndexes[i]]);

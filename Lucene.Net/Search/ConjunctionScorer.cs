@@ -32,7 +32,7 @@ internal class ConjunctionScorer : Scorer
     internal ConjunctionScorer(ICollection<Scorer> required, ICollection<Scorer> scorers)
     {
         if (!(required.ContainsAll(scorers)))
-            Debug.Fail("required.ContainsAll(scorers)");
+            Trace.Fail("required.ContainsAll(scorers)");
         this.disi = ConjunctionUtils.IntersectScorers(required);
         this.scorers = scorers.ToArray<Scorer[]>();
         this.required = required;

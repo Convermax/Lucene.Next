@@ -142,7 +142,7 @@ public class IntsRefBuilder
     public virtual IntsRef Get()
     {
         if (!(@ref.offset == 0))
-            Debug.Fail("Modifying the offset of the returned ref is illegal");
+            Trace.Fail("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
 

@@ -47,7 +47,7 @@ public class ScalarQuantizer
         }
 
         if (!(maxQuantile >= minQuantile))
-            Debug.Fail("maxQuantile>=minQuantile");
+            Trace.Fail("maxQuantile>=minQuantile");
         if (!(bits > 0 && bits <= 8))
             Debug.Fail("bits>0&&bits<=8");
         this.bits = bits;
@@ -78,7 +78,7 @@ public class ScalarQuantizer
     public virtual float Quantize(float[] src, byte[] dest, VectorSimilarityFunction similarityFunction)
     {
         if (!(src.Length == dest.Length))
-            Debug.Fail("src.length==dest.length");
+            Trace.Fail("src.length==dest.length");
         if (!(similarityFunction != VectorSimilarityFunction.COSINE || VectorUtil.IsUnitVector(src)))
             Debug.Fail("similarityFunction!=VectorSimilarityFunction.COSINE||VectorUtil.IsUnitVector(src)");
         float correction = VectorUtil.MinMaxScalarQuantize(src, dest, scale, alpha, minQuantile, maxQuantile);
@@ -115,7 +115,7 @@ public class ScalarQuantizer
     public virtual void DeQuantize(byte[] src, float[] dest)
     {
         if (!(src.Length == dest.Length))
-            Debug.Fail("src.length==dest.length");
+            Trace.Fail("src.length==dest.length");
         for (int i = 0; i < src.Length; i++)
         {
             dest[i] = (alpha * (uint)(src[i])) + minQuantile;
@@ -186,9 +186,9 @@ public class ScalarQuantizer
     internal static ScalarQuantizer FromVectors(FloatVectorValues floatVectorValues, float confidenceInterval, int totalVectorCount, byte bits, int quantizationSampleSize)
     {
         if (!(0.9F <= confidenceInterval && confidenceInterval <= 1F))
-            Debug.Fail("0.9F<=confidenceInterval&&confidenceInterval<=1F");
+            Trace.Fail("0.9F<=confidenceInterval&&confidenceInterval<=1F");
         if (!(quantizationSampleSize > SCRATCH_SIZE))
-            Debug.Fail("quantizationSampleSize>SCRATCH_SIZE");
+            Trace.Fail("quantizationSampleSize>SCRATCH_SIZE");
         if (totalVectorCount == 0)
         {
             return new ScalarQuantizer(0F, 0F, bits);
@@ -255,7 +255,7 @@ public class ScalarQuantizer
             }
 
             if (!(iterator.DocID() != NO_MORE_DOCS))
-                Debug.Fail("iterator.DocID()!=NO_MORE_DOCS");
+                Trace.Fail("iterator.DocID()!=NO_MORE_DOCS");
             float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
             Array.Copy(vectorValue, 0, quantileGatheringScratch, idx * vectorValue.Length, vectorValue.Length);
             idx++;
@@ -273,7 +273,7 @@ public class ScalarQuantizer
     public static ScalarQuantizer FromVectorsAutoInterval(FloatVectorValues floatVectorValues, VectorSimilarityFunction function, int totalVectorCount, byte bits)
     {
         if (!(function != VectorSimilarityFunction.COSINE))
-            Debug.Fail("function!=VectorSimilarityFunction.COSINE");
+            Trace.Fail("function!=VectorSimilarityFunction.COSINE");
         if (totalVectorCount == 0)
         {
             return new ScalarQuantizer(0F, 0F, bits);
@@ -324,7 +324,7 @@ public class ScalarQuantizer
                 }
 
                 if (!(iterator.DocID() != NO_MORE_DOCS))
-                    Debug.Fail("iterator.DocID()!=NO_MORE_DOCS");
+                    Trace.Fail("iterator.DocID()!=NO_MORE_DOCS");
                 GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, docidx);
                 docidx++;
                 if (docidx == SCRATCH_SIZE)
@@ -367,7 +367,7 @@ public class ScalarQuantizer
     private static void ExtractQuantiles(float[] confidenceIntervals, float[] quantileGatheringScratch, double[] upperSum, double[] lowerSum)
     {
         if (!(confidenceIntervals.Length == upperSum.Length && confidenceIntervals.Length == lowerSum.Length))
-            Debug.Fail("confidenceIntervals.length==upperSum.length&&confidenceIntervals.length==lowerSum.length");
+            Trace.Fail("confidenceIntervals.length==upperSum.length&&confidenceIntervals.length==lowerSum.length");
         for (int i = 0; i < confidenceIntervals.Length; i++)
         {
             float[] upperAndLower = GetUpperAndLowerQuantile(quantileGatheringScratch, confidenceIntervals[i]);
@@ -399,7 +399,7 @@ public class ScalarQuantizer
             if (float.IsNaN(lower) || float.IsInfinity(lower))
             {
                 if (!(false))
-                    Debug.Fail("Lower candidate is NaN or infinite");
+                    Trace.Fail("Lower candidate is NaN or infinite");
                 continue;
             }
 
@@ -409,7 +409,7 @@ public class ScalarQuantizer
                 if (float.IsNaN(upper) || float.IsInfinity(upper))
                 {
                     if (!(false))
-                        Debug.Fail("Upper candidate is NaN or infinite");
+                        Trace.Fail("Upper candidate is NaN or infinite");
                     continue;
                 }
 
@@ -440,7 +440,7 @@ public class ScalarQuantizer
                 if (float.IsNaN(lower) || float.IsInfinity(lower) || float.IsNaN(upper) || float.IsInfinity(upper))
                 {
                     if (!(false))
-                        Debug.Fail("Lower or upper candidate is NaN or infinite");
+                        Trace.Fail("Lower or upper candidate is NaN or infinite");
                     continue;
                 }
 
@@ -504,7 +504,7 @@ public class ScalarQuantizer
             {
                 scoreDocs[j] = queue.Pop();
                 if (!(scoreDocs[j] != null))
-                    Debug.Fail("scoreDocs[j]!=null");
+                    Trace.Fail("scoreDocs[j]!=null");
                 meanAndVar.Add(scoreDocs[j].score);
             }
 
@@ -527,7 +527,7 @@ public class ScalarQuantizer
     internal static float[] GetUpperAndLowerQuantile(float[] arr, float confidenceInterval)
     {
         if (!(arr.Length > 0))
-            Debug.Fail("arr.length>0");
+            Trace.Fail("arr.length>0");
         // If we have 1 or 2 values, we can't calculate the quantiles, simply return the min and max
         if (arr.Length <= 2)
         {

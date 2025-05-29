@@ -186,7 +186,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 delSubDocs = toDeleteSubDocs[Random().NextInt(toDeleteSubDocs.Count)];
                                 if (!(!delSubDocs.deleted))
-                                    Debug.Fail("!delSubDocs.deleted");
+                                    Trace.Fail("!delSubDocs.deleted");
                                 toDeleteSubDocs.Remove(delSubDocs);
                                 // Update doc block, replacing prior packID
                                 packID = delSubDocs.packID;
@@ -328,7 +328,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         foreach (SubDocs subDocs in toDeleteSubDocs)
                         {
                             if (!(!subDocs.deleted))
-                                Debug.Fail("!subDocs.deleted");
+                                Trace.Fail("!subDocs.deleted");
                             delPackIDs.Add(subDocs.packID);
                             this.pclass.DeleteDocuments(new Term("packID", subDocs.packID));
                             subDocs.deleted = true;

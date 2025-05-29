@@ -257,7 +257,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 {
                     norm = norms.LongValue();
                     if (!(norm != 0))
-                        Debug.Fail(Convert.ToString(docID));
+                        Trace.Fail(Convert.ToString(docID));
                 }
             }
             else
@@ -305,9 +305,9 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         if (writeOffsets)
         {
             if (!(startOffset >= lastStartOffset))
-                Debug.Fail("startOffset>=lastStartOffset");
+                Trace.Fail("startOffset>=lastStartOffset");
             if (!(endOffset >= startOffset))
-                Debug.Fail("endOffset>=startOffset");
+                Trace.Fail("endOffset>=startOffset");
             offsetStartDeltaBuffer[posBufferUpto] = startOffset - lastStartOffset;
             offsetLengthBuffer[posBufferUpto] = endOffset - startOffset;
             lastStartOffset = startOffset;
@@ -351,7 +351,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     internal static void WriteVInt15(Lucene.Store.DataOutput @out, int v)
     {
         if (!(v >= 0))
-            Debug.Fail("v>=0");
+            Trace.Fail("v>=0");
         WriteVLong15(@out, v);
     }
 
@@ -361,7 +361,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     internal static void WriteVLong15(Lucene.Store.DataOutput @out, long v)
     {
         if (!(v >= 0))
-            Debug.Fail("v>=0");
+            Trace.Fail("v>=0");
         if ((v & ~0x7FFFL) == 0)
         {
             @out.WriteShort((short)(v));
@@ -376,11 +376,11 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     private void FlushDocBlock(bool finishTerm)
     {
         if (!(docBufferUpto != 0))
-            Debug.Fail("docBufferUpto!=0");
+            Trace.Fail("docBufferUpto!=0");
         if (docBufferUpto < BLOCK_SIZE)
         {
             if (!(finishTerm))
-                Debug.Fail("finishTerm");
+                Trace.Fail("finishTerm");
             PostingsUtil.WriteVIntBlock(level0Output, docDeltaBuffer, freqBuffer, docBufferUpto, writeFreqs);
         }
         else
@@ -395,7 +395,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
 
                 WriteImpacts(impacts, scratchOutput);
                 if (!(level0Output.Size() == 0))
-                    Debug.Fail("level0Output.Count==0");
+                    Trace.Fail("level0Output.Count==0");
                 if (scratchOutput.Size() > maxImpactNumBytesAtLevel0)
                 {
                     maxImpactNumBytesAtLevel0 =checked((int)scratchOutput.Size());
@@ -549,10 +549,10 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             level1End = docOut.GetFilePointer() + level1Len;
             // There are at most 256 impacts, that require at most 2 bytes each
             if (!(numImpactBytes <= short.MaxValue))
-                Debug.Fail("numImpactBytes<=short.MaxValue");
+                Trace.Fail("numImpactBytes<=short.MaxValue");
             // Like impacts plus a few vlongs, still way under the max short value
             if (!(scratchOutput.Size() + sizeof(short) <= short.MaxValue))
-                Debug.Fail("scratchOutput.Count+sizeof(short)<=short.MaxValue");
+                Trace.Fail("scratchOutput.Count+sizeof(short)<=short.MaxValue");
             docOut.WriteShort((short)((scratchOutput.Size() + sizeof(short))));
             docOut.WriteShort((short)(numImpactBytes));
             scratchOutput.CopyTo(docOut);
@@ -567,7 +567,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         level1Output.CopyTo(docOut);
         level1Output.Reset();
         if (!(docOut.GetFilePointer() == level1End))
-            Debug.Fail(docOut.GetFilePointer() + " " + level1End);
+            Trace.Fail(docOut.GetFilePointer() + " " + level1End);
     }
 
     internal static void WriteImpacts(IReadOnlyList<Lucene.Index.Impact> impacts, Lucene.Store.DataOutput @out)
@@ -576,9 +576,9 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         foreach (Lucene.Index.Impact impact in impacts)
         {
             if (!(impact.freq > previous.freq))
-                Debug.Fail("impact.freq>previous.freq");
+                Trace.Fail("impact.freq>previous.freq");
             if (!(LongUtils.CompareUnsigned(impact.norm, previous.norm) > 0))
-                Debug.Fail("Long.CompareUnsigned(impact.norm,previous.norm)>0");
+                Trace.Fail("Long.CompareUnsigned(impact.norm,previous.norm)>0");
             int freqDelta = impact.freq - previous.freq - 1;
             long normDelta = impact.norm - previous.norm - 1;
             if (normDelta == 0)
@@ -603,11 +603,11 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     {
         IntBlockTermState state = (IntBlockTermState)(_state);
         if (!(state.docFreq > 0))
-            Debug.Fail("state.docFreq>0");
+            Trace.Fail("state.docFreq>0");
         // TODO: wasteful we are counting this (counting # docs
         // for this term) in two places?
         if (!(state.docFreq == docCount))
-            Debug.Fail(state.docFreq + " vs " + docCount);
+            Trace.Fail(state.docFreq + " vs " + docCount);
         // docFreq == 1, don't write the single docid/freq to a separate file along with a pointer to
         // it.
         int singletonDocID;
@@ -628,7 +628,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // totalTermFreq is just total number of positions(or payloads, or offsets)
             // associated with current term.
             if (!(state.totalTermFreq != -1))
-                Debug.Fail("state.totalTermFreq!=-1");
+                Trace.Fail("state.totalTermFreq!=-1");
             if (state.totalTermFreq > BLOCK_SIZE)
             {
                 // record file offset for last pos in last block
@@ -642,7 +642,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             if (posBufferUpto > 0)
             {
                 if (!(posBufferUpto < BLOCK_SIZE))
-                    Debug.Fail("posBufferUpto<BLOCK_SIZE");
+                    Trace.Fail("posBufferUpto<BLOCK_SIZE");
                 // TODO: should we send offsets/payloads to
                 // .pay...?  seems wasteful (have to store extra
                 // vLong for low (< BLOCK_SIZE) DF terms = vast vast
@@ -701,7 +701,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 if (writePayloads)
                 {
                     if (!(payloadBytesReadUpto == payloadByteUpto))
-                        Debug.Fail("payloadBytesReadUpto==payloadByteUpto");
+                        Trace.Fail("payloadBytesReadUpto==payloadByteUpto");
                     payloadByteUpto = 0;
                 }
             }
@@ -729,7 +729,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         {
             lastState = EMPTY_STATE;
             if (!(lastState.docStartFP == 0))
-                Debug.Fail("lastState.docStartFP==0");
+                Trace.Fail("lastState.docStartFP==0");
         }
 
         if (lastState.singletonDocID != -1 && state.singletonDocID != -1 && state.docStartFP == lastState.docStartFP)

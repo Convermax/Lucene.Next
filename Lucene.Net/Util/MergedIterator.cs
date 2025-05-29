@@ -101,7 +101,7 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
     private void PullTop()
     {
         if (!(numTop == 0))
-            Debug.Fail("numTop==0");
+            Trace.Fail("numTop==0");
         top[numTop++] = queue.Pop();
         if (removeDuplicates)
         {

@@ -59,7 +59,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
         public virtual bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
-                Debug.Fail("hitA!=hitB");
+                Trace.Fail("hitA!=hitB");
             if (!(hitA.slot != hitB.slot))
                 Debug.Fail("hitA.slot!=hitB.slot");
             int numComparators = comparators.Length;
@@ -94,7 +94,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
         public override bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
-                Debug.Fail("hitA!=hitB");
+                Trace.Fail("hitA!=hitB");
             if (!(hitA.slot != hitB.slot))
                 Debug.Fail("hitA.slot!=hitB.slot");
             int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);

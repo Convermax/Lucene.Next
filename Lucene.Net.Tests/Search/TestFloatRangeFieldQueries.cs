@@ -152,9 +152,9 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         internal FloatTestRange(float[] min, float[] max)
         {
             if (!(min != null && max != null && min.Length > 0 && max.Length > 0))
-                Debug.Fail("test box: min/max cannot be null or empty");
+                Trace.Fail("test box: min/max cannot be null or empty");
             if (!(min.Length == max.Length))
-                Debug.Fail("test box: min/max length do not agree");
+                Trace.Fail("test box: min/max length do not agree");
             this.min = min;
             this.max = max;
         }

@@ -982,7 +982,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             }
 
             if (!(curSegment != null && curSegmentIndex >= 0))
-                Debug.Fail("curSegment!=null&&curSegmentIndex>=0");
+                Trace.Fail("curSegment!=null&&curSegmentIndex>=0");
         }
 
         internal override Exception HandlePositionalIOOBE(string action, long pos)
@@ -993,7 +993,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         public override void Seek(long pos)
         {
             if (!(pos >= 0L))
-                Debug.Fail("negative position");
+                Trace.Fail("negative position");
             base.Seek(pos + offset);
         }
 

@@ -47,7 +47,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         // make it a power of 2
         tableSize = 1 << PackedInts.BitsRequired(tableSize);
         if (!(tableSize >= values.Length * 3L / 2))
-            Debug.Fail("tableSize>=values.length*3L/2");
+            Trace.Fail("tableSize>=values.length*3L/2");
         table = new long[tableSize];
         DummyArrays.Fill(table, MISSING);
         mask = tableSize - 1;
@@ -68,7 +68,7 @@ internal sealed class DocValuesLongHashSet : Accountable
             }
 
             if (!(value >= previousValue))
-                Debug.Fail("values must be provided in sorted order");
+                Trace.Fail("values must be provided in sorted order");
             previousValue = value;
         }
 
@@ -81,7 +81,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     private bool Add(long l)
     {
         if (!(l != MISSING))
-            Debug.Fail("l!=MISSING");
+            Trace.Fail("l!=MISSING");
         int slot = l.GetHashCode() & mask;
         for (int i = slot;; i = (i + 1) & mask)
         {

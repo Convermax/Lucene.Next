@@ -1121,7 +1121,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Func<int, string> stringSupplier = ((int n) =>
         {
             if (!(n < 25 * 25))
-                Debug.Fail("n<25*25");
+                Trace.Fail("n<25*25");
             char[] chars = new char[]
             {
                 (char)((termA + 1 + n / 25)),

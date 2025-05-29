@@ -94,7 +94,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
         if (valuesDocID != currentDocs.DocID())
         {
             if (!(valuesDocID < currentDocs.DocID()))
-                Debug.Fail(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
+                Trace.Fail(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
             valuesDocID = currentDocs.DocID();
             int count = currentDocs.DocValueCount();
             if (count > currentValues.Length)

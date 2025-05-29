@@ -30,7 +30,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
         {
             Lucene.Util.BitSet bits = bsi.bits;
             if (!(bits != null))
-                Debug.Fail("bits!=null");
+                Trace.Fail("bits!=null");
             if (clazz.IsInstance(bits))
             {
                 return clazz.Cast<T>(bits);

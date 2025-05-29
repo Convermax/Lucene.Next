@@ -71,7 +71,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                 if (scaleSimple)
                 {
                     if (!(FitsInByte(values[i][j])))
-                        Debug.Fail("FitsInByte(values[i][j])");
+                        Trace.Fail("FitsInByte(values[i][j])");
                     v = values[i][j];
                 }
                 else

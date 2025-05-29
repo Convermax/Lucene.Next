@@ -506,7 +506,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             }
 
             if (!(map != null))
-                Debug.Fail("map!=null");
+                Trace.Fail("map!=null");
             int size = codecReaders.Length;
             SortedSetDocValues[] values = new SortedSetDocValues[size];
             long totalCost = 0;
@@ -1017,7 +1017,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override float[] VectorValue(int ord)
             {
                 if (!(ord >= 0 && ord < size))
-                    Debug.Fail("ord>=0&&ord<size");
+                    Trace.Fail("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
@@ -1097,7 +1097,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override byte[] VectorValue(int ord)
             {
                 if (!(ord >= 0 && ord < size))
-                    Debug.Fail("ord>=0&&ord<size");
+                    Trace.Fail("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.  We maintain lastSubIndex since we expect some
                 // repetition.

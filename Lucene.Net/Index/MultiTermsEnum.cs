@@ -84,7 +84,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     public Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
         if (!(termsEnumsIndex.Length <= top.Length))
-            Debug.Fail("termsEnumsIndex.length<=top.length");
+            Trace.Fail("termsEnumsIndex.length<=top.length");
         numSubs = 0;
         numTop = 0;
         queue.Clear();
@@ -92,7 +92,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             TermsEnumIndex termsEnumIndex = termsEnumsIndex[i];
             if (!(termsEnumIndex != null))
-                Debug.Fail("termsEnumIndex!=null");
+                Trace.Fail("termsEnumIndex!=null");
             BytesRef term = termsEnumIndex.Next();
             if (term != null)
             {
@@ -171,7 +171,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 top[numTop++] = currentSubs[i];
                 current = currentSubs[i].Term();
                 if (!(term.Equals(currentSubs[i].Term())))
-                    Debug.Fail("term.Equals(currentSubs[i].Term())");
+                    Trace.Fail("term.Equals(currentSubs[i].Term())");
             }
         }
 
@@ -242,13 +242,13 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 if (status == SeekStatus.NOT_FOUND)
                 {
                     if (!(currentSubs[i].Term() != null))
-                        Debug.Fail("currentSubs[i].Term()!=null");
+                        Trace.Fail("currentSubs[i].Term()!=null");
                     queue.Add(currentSubs[i]);
                 }
                 else
                 {
                     if (!(status == SeekStatus.END))
-                        Debug.Fail("status==SeekStatus.END");
+                        Trace.Fail("status==SeekStatus.END");
                 }
             }
         }
@@ -287,7 +287,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         // extract all subs from the queue that have the same
         // top term
         if (!(numTop == 0))
-            Debug.Fail("numTop==0");
+            Trace.Fail("numTop==0");
         numTop = queue.FillTop(top);
         current = top[0].Term();
     }
@@ -323,7 +323,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // they are already on.
             Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
             if (!(status == SeekStatus.FOUND))
-                Debug.Fail("status==SeekStatus.FOUND");
+                Trace.Fail("status==SeekStatus.FOUND");
             lastSeekExact = false;
         }
 
@@ -363,7 +363,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             long v = top[i].termsEnum.TotalTermFreq();
             if (!(v != -1))
-                Debug.Fail("v!=-1");
+                Trace.Fail("v!=-1");
             sum += v;
         }
 
@@ -394,10 +394,10 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             TermsEnumWithSlice entry = top[i];
             if (!(entry.subIndex < docsEnum.subPostingsEnums.Length))
-                Debug.Fail(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
+                Trace.Fail(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
             PostingsEnum subPostingsEnum = entry.termsEnum.Postings(docsEnum.subPostingsEnums[entry.subIndex], flags);
             if (!(subPostingsEnum != null))
-                Debug.Fail("subPostingsEnum!=null");
+                Trace.Fail("subPostingsEnum!=null");
             docsEnum.subPostingsEnums[entry.subIndex] = subPostingsEnum;
             subDocs[upto].postingsEnum = subPostingsEnum;
             subDocs[upto].slice = entry.subSlice;
@@ -420,7 +420,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             this.subSlice = subSlice;
             if (!(subSlice.length >= 0))
-                Debug.Fail("length=" + subSlice.length);
+                Trace.Fail("length=" + subSlice.length);
         }
 
         public override string ToString()

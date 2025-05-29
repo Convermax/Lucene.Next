@@ -58,7 +58,7 @@ internal sealed class FrozenBufferedUpdates
         this.infoStream = infoStream;
         this.privateSegment = privateSegment;
         if (!(privateSegment == null || updates.deleteTerms.IsEmpty()))
-            Debug.Fail("segment private packet should only have del queries");
+            Trace.Fail("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
         updates.deleteTerms.ForEachOrdered(((term, _) => builder.Add(term)));
         deleteTerms = builder.Finish();
@@ -117,7 +117,7 @@ internal sealed class FrozenBufferedUpdates
     internal bool IsApplied()
     {
         if (!(applyLock.IsHeldByCurrentThread()))
-            Debug.Fail("applyLock.IsHeldByCurrentThread()");
+            Trace.Fail("applyLock.IsHeldByCurrentThread()");
         return applied.GetCount() == 0;
     }
 
@@ -128,7 +128,7 @@ internal sealed class FrozenBufferedUpdates
     internal long Apply(BufferedUpdatesStream.SegmentState[] segStates)
     {
         if (!(applyLock.IsHeldByCurrentThread()))
-            Debug.Fail("applyLock.IsHeldByCurrentThread()");
+            Trace.Fail("applyLock.IsHeldByCurrentThread()");
         if (delGen == -1)
         {
             // we were not yet pushed
@@ -136,13 +136,13 @@ internal sealed class FrozenBufferedUpdates
         }
 
         if (!(applied.GetCount() != 0))
-            Debug.Fail("applied.GetCount()!=0");
+            Trace.Fail("applied.GetCount()!=0");
         if (privateSegment != null)
         {
             if (!(segStates.Length == 1))
-                Debug.Fail("segStates.length==1");
+                Trace.Fail("segStates.length==1");
             if (!(privateSegment == segStates[0].reader.GetOriginalSegmentInfo()))
-                Debug.Fail("privateSegment==segStates[0].reader.GetOriginalSegmentInfo()");
+                Trace.Fail("privateSegment==segStates[0].reader.GetOriginalSegmentInfo()");
         }
 
         totalDelCount += ApplyTermDeletes(segStates);
@@ -225,7 +225,7 @@ internal sealed class FrozenBufferedUpdates
                     if (delGen == segState.delGen)
                     {
                         if (!(segmentPrivateDeletes))
-                            Debug.Fail("segmentPrivateDeletes");
+                            Trace.Fail("segmentPrivateDeletes");
                         limit = bufferedUpdate.docUpTo;
                     }
                     else
@@ -370,7 +370,7 @@ internal sealed class FrozenBufferedUpdates
                 if (delGen == segState.delGen)
                 {
                     if (!(privateSegment != null))
-                        Debug.Fail("privateSegment!=null");
+                        Trace.Fail("privateSegment!=null");
                     limit = deleteQueryLimits[i];
                 }
                 else
@@ -389,7 +389,7 @@ internal sealed class FrozenBufferedUpdates
                     if (segState.rld.sortMap != null && limit != int.MaxValue)
                     {
                         if (!(privateSegment != null))
-                            Debug.Fail("privateSegment!=null");
+                            Trace.Fail("privateSegment!=null");
                         // This segment was sorted on flush; we must apply seg-private deletes carefully in this
                         // case:
                         int docID;
@@ -437,13 +437,13 @@ internal sealed class FrozenBufferedUpdates
 
         // We apply segment-private deletes on flush:
         if (!(privateSegment == null))
-            Debug.Fail("privateSegment==null");
+            Trace.Fail("privateSegment==null");
         long startNS = DummySystem.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
             if (!(segState.delGen != delGen))
-                Debug.Fail("segState.delGen=" + segState.delGen + " vs this.gen=" + delGen);
+                Trace.Fail("segState.delGen=" + segState.delGen + " vs this.gen=" + delGen);
             if (segState.delGen > delGen)
             {
                 // our deletes don't apply to this segment
@@ -494,14 +494,14 @@ internal sealed class FrozenBufferedUpdates
     public void SetDelGen(long delGen)
     {
         if (!(this.delGen == -1))
-            Debug.Fail("delGen was already previously set to " + this.delGen);
+            Trace.Fail("delGen was already previously set to " + this.delGen);
         this.delGen = delGen;
     }
 
     public long DelGen()
     {
         if (!(delGen != -1))
-            Debug.Fail("delGen!=-1");
+            Trace.Fail("delGen!=-1");
         return delGen;
     }
 
@@ -584,7 +584,7 @@ internal sealed class FrozenBufferedUpdates
                     {
                         // need to reset otherwise we fail the assertSorted below since we sort per field
                         if (!((lastTerm = null) == null))
-                            Debug.Fail("(lastTerm=null)==null");
+                            Trace.Fail("(lastTerm=null)==null");
                         readerTerm = termsEnum.Next();
                     }
                 }
@@ -603,7 +603,7 @@ internal sealed class FrozenBufferedUpdates
                 if (sortedTerms && !termsEnum.PreferSeekExact())
                 {
                     if (!(AssertSorted(term)))
-                        Debug.Fail("AssertSorted(term)");
+                        Trace.Fail("AssertSorted(term)");
                     // in the sorted case we can take advantage of the "seeking forward" property
                     // this allows us depending on the term dict impl to reuse data-structures internally
                     // which speed up iteration over terms and docs significantly.
@@ -649,9 +649,9 @@ internal sealed class FrozenBufferedUpdates
         private bool AssertSorted(BytesRef term)
         {
             if (!(sortedTerms))
-                Debug.Fail("sortedTerms");
+                Trace.Fail("sortedTerms");
             if (!(lastTerm == null || term.CompareTo(lastTerm) >= 0))
-                Debug.Fail("boom: " + term.Utf8ToString() + " last: " + lastTerm.Utf8ToString());
+                Trace.Fail("boom: " + term.Utf8ToString() + " last: " + lastTerm.Utf8ToString());
             lastTerm = BytesRef.DeepCopyOf(term);
             return true;
         }
@@ -659,7 +659,7 @@ internal sealed class FrozenBufferedUpdates
         private DocIdSetIterator GetDocs()
         {
             if (!(termsEnum != null))
-                Debug.Fail("termsEnum!=null");
+                Trace.Fail("termsEnum!=null");
             return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.NONE);
         }
     }

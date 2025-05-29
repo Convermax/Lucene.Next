@@ -50,7 +50,7 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
         {
             // verify term and increment
             if (!(offset < terms.Length))
-                Debug.Fail("offset<terms.length");
+                Trace.Fail("offset<terms.length");
             AssertEquals(terms[offset], termAtt.ToString());
             AssertEquals(increments[offset], incrAtt.GetPositionIncrement());
             // we always output linear token streams

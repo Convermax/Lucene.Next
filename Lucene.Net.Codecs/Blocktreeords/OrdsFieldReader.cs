@@ -43,7 +43,7 @@ internal sealed class OrdsFieldReader : Terms
     internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
     {
         if (!(numTerms > 0))
-            Debug.Fail("numTerms>0");
+            Trace.Fail("numTerms>0");
         this.fieldInfo = fieldInfo;
         // DEBUG = BlockTreeTermsReader.DEBUG && fieldInfo.name.equals("id");
         this.parent = parent;

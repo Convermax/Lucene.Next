@@ -36,10 +36,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Lucene.Store.IndexOutput @out)
     {
         if (!(block >= 0 && block < BLOCK_SIZE))
-            Debug.Fail("block>=0&&block<BLOCK_SIZE");
+            Trace.Fail("block>=0&&block<BLOCK_SIZE");
         @out.WriteShort((short)(block));
         if (!(cardinality > 0 && cardinality <= BLOCK_SIZE))
-            Debug.Fail("cardinality>0&&cardinality<=BLOCK_SIZE");
+            Trace.Fail("cardinality>0&&cardinality<=BLOCK_SIZE");
         @out.WriteShort((short)((cardinality - 1)));
         if (cardinality > MAX_ARRAY_LENGTH)
         {
@@ -174,7 +174,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     private static int[] AddJumps(int[] jumps, long offset, int index, int startBlock, int endBlock)
     {
         if (!(offset < int.MaxValue))
-            Debug.Fail("Logically the offset should not exceed 2^30 but was >= int.MaxValue");
+            Trace.Fail("Logically the offset should not exceed 2^30 but was >= int.MaxValue");
         jumps = ArrayUtil.Grow(jumps, (endBlock + 1) * 2);
         for (int b = startBlock; b < endBlock; b++)
         {
@@ -404,7 +404,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
         bool found = method.AdvanceWithinBlock(this, block);
         if (!(found))
-            Debug.Fail("found");
+            Trace.Fail("found");
         return doc;
     }
 
@@ -465,7 +465,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     {
         block = ShortUtils.ToUnsignedInt(slice.ReadShort()) << 16;
         if (!(block >= 0))
-            Debug.Fail("block>=0");
+            Trace.Fail("block>=0");
         int numValues = 1 + ShortUtils.ToUnsignedInt(slice.ReadShort());
         index = nextBlockIndex;
         nextBlockIndex = index + numValues;
@@ -778,7 +778,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
         if (!(disi.denseRankPower >= 0))
-            Debug.Fail(Convert.ToString(disi.denseRankPower));
+            Trace.Fail(Convert.ToString(disi.denseRankPower));
         // Resolve the rank as close to targetInBlock as possible (maximum distance is 8 longs)
         // Note: rankOrigoOffset is tracked on block open, so it is absolute (e.g. don't add origo)
         int rankIndex = targetInBlock >> disi.denseRankPower; // Default is 9 (8 longs: 2^3 * 2^6 = 512 docIDs)

@@ -89,7 +89,7 @@ public abstract class ReferenceManager<G> : IDisposable
             if (GetRefCount(@ref) == 0 && current == @ref)
             {
                 if (!(@ref != null))
-                    Debug.Fail("@ref!=null");
+                    Trace.Fail("@ref!=null");
                 /* if we can't increment the reader but we are
                  still the current reference the RM is in an
                  illegal state since we can't make any progress
@@ -166,7 +166,7 @@ public abstract class ReferenceManager<G> : IDisposable
                 if (newReference != null)
                 {
                     if (!(newReference != reference))
-                        Debug.Fail("refreshIfNeeded should return null if refresh wasn't needed");
+                        Trace.Fail("refreshIfNeeded should return null if refresh wasn't needed");
                     try
                     {
                         SwapReference(newReference);
@@ -275,7 +275,7 @@ public abstract class ReferenceManager<G> : IDisposable
     public void Release(G reference)
     {
         if (!(reference != null))
-            Debug.Fail("reference!=null");
+            Trace.Fail("reference!=null");
         DecRef(reference);
     }
 

@@ -221,7 +221,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     protected virtual void OnMiss(object readerCoreKey, Query query)
     {
         if (!(query != null))
-            Debug.Fail("query!=null");
+            Trace.Fail("query!=null");
         missCount.Add(1);
     }
 
@@ -347,9 +347,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     public virtual CacheAndCount Get(Query key, IndexReader.CacheHelper cacheHelper)
     {
         if (!(key is BoostQuery == false))
-            Debug.Fail("keyisBoostQuery==false");
+            Trace.Fail("keyisBoostQuery==false");
         if (!(key is ConstantScoreQuery == false))
-            Debug.Fail("keyisConstantScoreQuery==false");
+            Trace.Fail("keyisConstantScoreQuery==false");
         IndexReader.CacheKey readerKey = cacheHelper.GetKey();
         QueryCacheKey queryCacheKey = new QueryCacheKey(readerKey, key);
         int partitionNumber = GetPartitionNumber(queryCacheKey);
@@ -359,7 +359,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     public virtual void PutIfAbsent(Query query, CacheAndCount cached, IndexReader.CacheHelper cacheHelper)
     {
         if (!(query is BoostQuery == false))
-            Debug.Fail("queryisBoostQuery==false");
+            Trace.Fail("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
             Debug.Fail("queryisConstantScoreQuery==false");
         IndexReader.CacheKey key = cacheHelper.GetKey();
@@ -819,7 +819,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
 
             if (!(cached != null))
-                Debug.Fail("cached!=null");
+                Trace.Fail("cached!=null");
             if (cached == CacheAndCount.EMPTY)
             {
                 return null;

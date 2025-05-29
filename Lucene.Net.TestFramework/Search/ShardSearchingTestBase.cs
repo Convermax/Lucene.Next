@@ -126,7 +126,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             {
                 // not supported yet
                 if (!(searchAfter == null))
-                    Debug.Fail("searchAfter==null");
+                    Trace.Fail("searchAfter==null");
                 return s.LocalSearch(q, numHits, sort);
             }
         }
@@ -195,7 +195,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 this.nodeVersions = nodeVersions;
                 myNodeID = nodeID;
                 if (!(myNodeID == this.pclass.myNodeID))
-                    Debug.Fail("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
+                    Trace.Fail("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
             }
 
             public override Query Rewrite(Query original)
@@ -242,7 +242,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             public override TermStats TermStats(Term term, int docFreq, long totalTermFreq)
             {
                 if (!(term != null))
-                    Debug.Fail("term!=null");
+                    Trace.Fail("term!=null");
                 long distributedDocFreq = 0;
                 long distributedTotalTermFreq = 0;
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
@@ -309,7 +309,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     long nodeSumDocFreq = nodeStats.sumDocFreq;
                     sumDocFreq += nodeSumDocFreq;
                     if (!(nodeStats.maxDoc >= 0))
-                        Debug.Fail("nodeStats.MaxDoc()>=0");
+                        Trace.Fail("nodeStats.MaxDoc()>=0");
                     maxDoc += nodeStats.maxDoc;
                 }
 
@@ -434,7 +434,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             public override TopFieldDocs Search(Query query, int numHits, Sort sort)
             {
                 if (!(sort != null))
-                    Debug.Fail("sort!=null");
+                    Trace.Fail("sort!=null");
                 TopFieldDocs[] shardHits = new TopFieldDocs[nodeVersions.Length];
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
@@ -494,7 +494,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         public void InitSearcher(long[] nodeVersions)
         {
             if (!(currentShardSearcher == null))
-                Debug.Fail("currentShardSearcher==null");
+                Trace.Fail("currentShardSearcher==null");
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
             currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
@@ -674,9 +674,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         {
             IndexSearcher s = nodes[nodeID].mgr.Acquire();
             if (!(nodeVersions[nodeID] == nodes[nodeID].searchers.Record(s)))
-                Debug.Fail("nodeVersions[nodeID]==nodes[nodeID].searchers.Record(s)");
+                Trace.Fail("nodeVersions[nodeID]==nodes[nodeID].searchers.Record(s)");
             if (!(s != null))
-                Debug.Fail("s!=null");
+                Trace.Fail("s!=null");
             try
             {
                 BroadcastNodeReopen(nodeID, nodeVersions[nodeID], s);

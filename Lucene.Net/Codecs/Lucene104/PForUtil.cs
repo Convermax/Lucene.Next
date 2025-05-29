@@ -101,7 +101,7 @@ internal sealed class PForUtil
             }
 
             if (!(exceptionCount == numExceptions))
-                Debug.Fail(exceptionCount + " " + numExceptions);
+                Trace.Fail(exceptionCount + " " + numExceptions);
         }
 
         if (AllEqual(ints) && maxBitsRequired <= 8)

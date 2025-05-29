@@ -42,9 +42,9 @@ internal class ReqOptSumScorer : Scorer
     public ReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode)
     {
         if (!(reqScorer != null))
-            Debug.Fail("reqScorer!=null");
+            Trace.Fail("reqScorer!=null");
         if (!(optScorer != null))
-            Debug.Fail("optScorer!=null");
+            Trace.Fail("optScorer!=null");
         this.reqScorer = reqScorer;
         this.optScorer = optScorer;
         TwoPhaseIterator reqTwoPhase = reqScorer.TwoPhaseIterator();

@@ -194,7 +194,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             default:
                 // random repetition
                 if (!(sumDocFreq - 1 + lowerBound <= upperBound))
-                    Debug.Fail("sumDocFreq-1+lowerBound<=upperBound");
+                    Trace.Fail("sumDocFreq-1+lowerBound<=upperBound");
                 sumTotalTermFreq = TestUtil.NextLong(random, sumDocFreq - 1 + lowerBound, upperBound);
                 break;
         }

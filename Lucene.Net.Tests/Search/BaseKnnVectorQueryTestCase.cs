@@ -631,7 +631,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     // we may get fewer results than requested if there are deletions, but this test doesn't
                     // test that
                     if (!(reader.HasDeletions() == false))
-                        Debug.Fail("reader.HasDeletions()==false");
+                        Trace.Fail("reader.HasDeletions()==false");
                     AssertEquals(expected, results.scoreDocs.Length);
                     AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order

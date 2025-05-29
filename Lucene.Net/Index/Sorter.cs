@@ -79,9 +79,9 @@ public sealed class Sorter
             int newID = docMap.OldToNew(i);
             int oldID = docMap.NewToOld(newID);
             if (!(newID >= 0 && newID < maxDoc))
-                Debug.Fail("doc IDs must be in [0-" + maxDoc + "[, got " + newID);
+                Trace.Fail("doc IDs must be in [0-" + maxDoc + "[, got " + newID);
             if (!(i == oldID))
-                Debug.Fail("mapping is inconsistent: " + i + " --oldToNew--> " + newID + " --newToOld--> " + oldID);
+                Trace.Fail("mapping is inconsistent: " + i + " --oldToNew--> " + newID + " --newToOld--> " + oldID);
             if (i != oldID || newID < 0 || newID >= maxDoc)
             {
                 return false;

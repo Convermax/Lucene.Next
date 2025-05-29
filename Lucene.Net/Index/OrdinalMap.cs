@@ -282,7 +282,7 @@ public class OrdinalMap : Accountable
                 // in case the incoming TermsEnums don't have compact ordinals (some ordinal values
                 // are skipped), which can happen e.g. with a FilteredTermsEnum:
                 if (!(segmentOrds[segmentIndex] <= segmentOrd))
-                    Debug.Fail("segmentOrds[segmentIndex]<=segmentOrd");
+                    Trace.Fail("segmentOrds[segmentIndex]<=segmentOrd");
                 // TODO: we could specialize this case (the while loop is not needed when the ords
                 // are compact)
                 do
@@ -366,7 +366,7 @@ public class OrdinalMap : Accountable
                     }
 
                     if (!(it.HasNext() == false))
-                        Debug.Fail("it.HasNext()==false");
+                        Trace.Fail("it.HasNext()==false");
                     segmentToGlobalOrds[i] = new AnonymousLuceneUtilLongValues(newDeltas);
                     ramBytesUsed += newDeltas.RamBytesUsed();
                 }

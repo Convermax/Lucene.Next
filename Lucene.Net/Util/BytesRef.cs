@@ -54,7 +54,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
         this.offset = offset;
         this.length = length;
         if (!(IsValid()))
-            Debug.Fail("IsValid()");
+            Trace.Fail("IsValid()");
     }
 
     /// <summary>

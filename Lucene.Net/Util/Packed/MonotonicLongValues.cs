@@ -30,7 +30,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
     internal MonotonicLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, float[] averages, long size, long ramBytesUsed) : base(pageShift, pageMask, values, mins, size, ramBytesUsed)
     {
         if (!(values.Length == averages.Length))
-            Debug.Fail("values.length==averages.length");
+            Trace.Fail("values.length==averages.length");
         this.averages = averages;
     }
 

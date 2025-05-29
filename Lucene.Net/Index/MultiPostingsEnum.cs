@@ -93,7 +93,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     public override int Freq()
     {
         if (!(current != null))
-            Debug.Fail("current!=null");
+            Trace.Fail("current!=null");
         return current.Freq();
     }
 
@@ -105,7 +105,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     public override int Advance(int target)
     {
         if (!(target > doc))
-            Debug.Fail("target>doc");
+            Trace.Fail("target>doc");
         while (true)
         {
             if (current != null)

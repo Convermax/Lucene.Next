@@ -293,7 +293,7 @@ public class TestTopDocsCollector : LuceneTestCase
         public override void SetMinCompetitiveScore(float score)
         {
             if (!(minCompetitiveScore == null || score >= minCompetitiveScore))
-                Debug.Fail("minCompetitiveScore==null||score>=minCompetitiveScore");
+                Trace.Fail("minCompetitiveScore==null||score>=minCompetitiveScore");
             this.minCompetitiveScore = score;
         }
 

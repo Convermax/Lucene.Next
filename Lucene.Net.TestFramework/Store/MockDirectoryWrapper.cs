@@ -1100,7 +1100,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
                         if (!(numDocs1 == numDocs2))
-                            Debug.Fail("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
+                            Trace.Fail("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
                     }
                 }
 

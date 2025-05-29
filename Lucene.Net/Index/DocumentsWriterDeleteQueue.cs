@@ -63,7 +63,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         this.previousMaxSeqId = previousMaxSeqId;
         long value = previousMaxSeqId();
         if (!(value <= startSeqNo))
-            Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
+            Trace.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
         /*
          * we use a sentinel instance as our initial tail. No slice will ever try to
          * apply this tail since the head is always omitted.
@@ -127,7 +127,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
          */
         slice.sliceTail = deleteNode;
         if (!(slice.sliceHead != slice.sliceTail))
-            Debug.Fail("slice head and tail must differ after add");
+            Trace.Fail("slice head and tail must differ after add");
         // TODO doing this each time is not necessary maybe
         TryApplyGlobalSlice();
         return seqNo;
@@ -238,7 +238,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             else
             {
                 if (!(AnyChanges() == false))
-                    Debug.Fail("we are closed but have changes");
+                    Trace.Fail("we are closed but have changes");
                 return null;
             }
         }
@@ -251,7 +251,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     private FrozenBufferedUpdates FreezeGlobalBufferInternal(INode currentTail)
     {
         if (!(globalBufferLock.IsHeldByCurrentThread()))
-            Debug.Fail("globalBufferLock.IsHeldByCurrentThread()");
+            Trace.Fail("globalBufferLock.IsHeldByCurrentThread()");
         if (globalSlice.sliceTail != currentTail)
         {
             globalSlice.sliceTail = currentTail;
@@ -338,7 +338,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                 this.closed = true;
                 long seqNo = nextSeqNo.Get();
                 if (!(seqNo <= maxSeqNo))
-                    Debug.Fail("maxSeqNo must be greater or equal to " + seqNo + " but was " + maxSeqNo);
+                    Trace.Fail("maxSeqNo must be greater or equal to " + seqNo + " but was " + maxSeqNo);
                 nextSeqNo.Set(Volatile.Read(ref maxSeqNo) + 1);
             }
             finally
@@ -357,7 +357,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         internal DeleteSlice(INode currentTail)
         {
             if (!(currentTail != null))
-                Debug.Fail("currentTail!=null");
+                Trace.Fail("currentTail!=null");
             /*
              * Initially this is a 0 length slice pointing to the 'current' tail of
              * the queue. Once we update the slice we only need to assign the tail and
@@ -385,7 +385,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             {
                 current = current.next;
                 if (!(current != null))
-                    Debug.Fail("slice property violated between the head on the tail must not be a null node");
+                    Trace.Fail("slice property violated between the head on the tail must not be a null node");
                 current.Apply(del, docIDUpto);
             }
             while (current != sliceTail);
@@ -633,7 +633,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     {
         long seqNo = nextSeqNo.GetAndIncrement();
         if (!(seqNo <= maxSeqNo))
-            Debug.Fail("seqNo=" + seqNo + " vs maxSeqNo=" + maxSeqNo);
+            Trace.Fail("seqNo=" + seqNo + " vs maxSeqNo=" + maxSeqNo);
         return seqNo;
     }
 
@@ -665,7 +665,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             // if we haven't advanced the seqNo make sure we fall back to the previous queue
             long value = previousMaxSeqId();
             if (!(value < startSeqNo))
-                Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
+                Trace.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
             return value;
         }
     }

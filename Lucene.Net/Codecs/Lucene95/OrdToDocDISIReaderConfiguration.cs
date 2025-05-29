@@ -172,7 +172,7 @@ public class OrdToDocDISIReaderConfiguration
     public virtual IndexedDISI GetIndexedDISI(IndexInput dataIn)
     {
         if (!(docsWithFieldOffset > -1))
-            Debug.Fail("docsWithFieldOffset>-1");
+            Trace.Fail("docsWithFieldOffset>-1");
         return new IndexedDISI(dataIn, docsWithFieldOffset, docsWithFieldLength, jumpTableEntryCount, denseRankPower, size);
     }
 
@@ -184,7 +184,7 @@ public class OrdToDocDISIReaderConfiguration
     public virtual DirectMonotonicReader GetDirectMonotonicReader(IndexInput dataIn)
     {
         if (!(docsWithFieldOffset > -1))
-            Debug.Fail("docsWithFieldOffset>-1");
+            Trace.Fail("docsWithFieldOffset>-1");
         RandomAccessInput addressesData = dataIn.RandomAccessSlice(addressesOffset, addressesLength);
         return DirectMonotonicReader.GetInstance(meta, addressesData);
     }

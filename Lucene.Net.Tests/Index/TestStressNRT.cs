@@ -217,9 +217,9 @@ public class TestStressNRT : LuceneTestCase
                                 // System.out.println(Thread.currentThread().getName() + ": newVersion=" +
                                 // newReader.getVersion());
                                 if (!(newReader.GetRefCount() > 0))
-                                    Debug.Fail("newReader.GetRefCount()>0");
+                                    Trace.Fail("newReader.GetRefCount()>0");
                                 if (!(this.pclass.reader.GetRefCount() > 0))
-                                    Debug.Fail("reader.GetRefCount()>0");
+                                    Trace.Fail("reader.GetRefCount()>0");
                                 if (newReader.GetVersion() > this.pclass.reader.GetVersion())
                                 {
                                     if (VERBOSE)

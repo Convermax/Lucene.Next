@@ -38,7 +38,7 @@ public class BinaryRangeDocValues : BinaryDocValues
     public BinaryRangeDocValues(BinaryDocValues @in, int numDims, int numBytesPerDimension)
     {
         if (!(@in != null))
-            Debug.Fail("@in!=null");
+            Trace.Fail("@in!=null");
         this.@in = @in;
         this.numBytesPerDimension = numBytesPerDimension;
         this.numDims = numDims;

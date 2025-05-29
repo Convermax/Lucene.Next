@@ -191,7 +191,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
         }
 
         if (!(AssertHistogram(commonPrefixLength, histogram)))
-            Debug.Fail("AssertHistogram(commonPrefixLength,histogram)");
+            Trace.Fail("AssertHistogram(commonPrefixLength,histogram)");
         int[] startOffsets = histogram;
         int[] endOffsets = this.endOffsets;
         SumHistogram(histogram, endOffsets);
@@ -230,12 +230,12 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
         if (numberOfUniqueBytes == 1)
         {
             if (!(commonPrefixLength >= 1))
-                Debug.Fail("commonPrefixLength>=1");
+                Trace.Fail("commonPrefixLength>=1");
         }
         else
         {
             if (!(commonPrefixLength == 0))
-                Debug.Fail(Convert.ToString(commonPrefixLength));
+                Trace.Fail(Convert.ToString(commonPrefixLength));
         }
 
         return true;
@@ -316,13 +316,13 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
         {
             // the loop got broken because there is no common prefix
             if (!(commonPrefixLength == 0))
-                Debug.Fail("commonPrefixLength==0");
+                Trace.Fail("commonPrefixLength==0");
             BuildHistogram(commonPrefix[0] + 1, i - from, i, to, k, histogram);
         }
         else
         {
             if (!(commonPrefixLength > 0))
-                Debug.Fail("commonPrefixLength>0");
+                Trace.Fail("commonPrefixLength>0");
             histogram[commonPrefix[0] + 1] = to - from;
         }
 

@@ -600,7 +600,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 @out.WriteByte((byte)(1));
                 if (!(sciId.Length == StringHelper.ID_LENGTH))
-                    Debug.Fail("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
+                    Trace.Fail("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
                 @out.WriteBytes(sciId, 0, sciId.Length);
             }
             else
@@ -635,7 +635,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             foreach (SegmentCommitInfo info in this)
             {
                 if (!(info.info.GetCodec() != null))
-                    Debug.Fail("info.info.GetCodec()!=null");
+                    Trace.Fail("info.info.GetCodec()!=null");
                 // dont directly access segments, use add method!!!
                 sis.Add(info.Clone());
             }
@@ -1038,7 +1038,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
         // we should never hit this, checks should happen elsewhere...
         if (!(count <= IndexWriter.GetActualMaxDocs()))
-            Debug.Fail("count<=IndexWriter.GetActualMaxDocs()");
+            Trace.Fail("count<=IndexWriter.GetActualMaxDocs()");
         return checked((int)count);
     }
 
@@ -1079,7 +1079,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         for (int segIdx = 0, cnt = segments.Count; segIdx < cnt; segIdx++)
         {
             if (!(segIdx >= newSegIdx))
-                Debug.Fail("segIdx>=newSegIdx");
+                Trace.Fail("segIdx>=newSegIdx");
             SegmentCommitInfo info = segments[segIdx];
             if (mergedAway.Contains(info))
             {
@@ -1116,7 +1116,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         foreach (SegmentCommitInfo info in this)
         {
             if (!(info.info.GetCodec() != null))
-                Debug.Fail("info.info.GetCodec()!=null");
+                Trace.Fail("info.info.GetCodec()!=null");
             list.Add(info.Clone());
         }
 

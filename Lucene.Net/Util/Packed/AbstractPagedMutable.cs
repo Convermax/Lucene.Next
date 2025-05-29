@@ -88,7 +88,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     public override long Get(long index)
     {
         if (!(index >= 0 && index < size))
-            Debug.Fail("index=" + index + " size=" + size);
+            Trace.Fail("index=" + index + " size=" + size);
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
         return subMutables[pageIndex][indexInPage];
@@ -100,7 +100,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     public void Set(long index, long value)
     {
         if (!(index >= 0 && index < size))
-            Debug.Fail("index>=0&&index<size");
+            Trace.Fail("index>=0&&index<size");
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
         subMutables[pageIndex][indexInPage] = value;
@@ -154,7 +154,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     public T Grow(long minSize)
     {
         if (!(minSize >= 0))
-            Debug.Fail("minSize>=0");
+            Trace.Fail("minSize>=0");
         if (minSize <= Size())
         {
             T result = (T)Convert.ChangeType(this, typeof(T));

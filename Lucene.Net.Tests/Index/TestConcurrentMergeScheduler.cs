@@ -153,7 +153,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                Debug.Fail("intraMergeExecutor is not initialized");
+                Trace.Fail("intraMergeExecutor is not initialized");
             return intraMergeExecutor;
         }
     }
@@ -299,7 +299,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                Debug.Fail("scaledExecutor is not initialized");
+                Trace.Fail("scaledExecutor is not initialized");
             return intraMergeExecutor;
         }
     }

@@ -310,7 +310,7 @@ public class TestReaderPool : LuceneTestCase
             CodecReader reader = readerIOSupplier();
             // just try to access the reader
             if (!(reader.MaxDoc() > 0))
-                Debug.Fail("reader.MaxDoc()>0");
+                Trace.Fail("reader.MaxDoc()>0");
             return true;
         }
     }

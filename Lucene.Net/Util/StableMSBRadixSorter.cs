@@ -157,7 +157,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
         private void Merge(int from, int to, int mid)
         {
             if (!(to > mid && mid > from))
-                Debug.Fail("to>mid&&mid>from");
+                Trace.Fail("to>mid&&mid>from");
             if (Compare(mid - 1, mid) <= 0)
             {
                 // already sorted.
@@ -176,7 +176,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
                     if (left == mid)
                     {
                         if (!(index == right))
-                            Debug.Fail("index==right");
+                            Trace.Fail("index==right");
                         BulkSave(right, index, to - right);
                         break;
                     }
@@ -187,7 +187,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
                     if (right == to)
                     {
                         if (!(to - index == mid - left))
-                            Debug.Fail("to-index==mid-left");
+                            Trace.Fail("to-index==mid-left");
                         BulkSave(left, index, mid - left);
                         break;
                     }

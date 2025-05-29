@@ -54,7 +54,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
         {
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_VERSION)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_VERSION)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_VERSION)");
             Lucene.Util.Version version;
             try
             {
@@ -67,7 +67,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_MIN_VERSION)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_MIN_VERSION)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_MIN_VERSION)");
             Lucene.Util.Version minVersion;
             try
             {
@@ -88,69 +88,69 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_DOCCOUNT)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_DOCCOUNT)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_DOCCOUNT)");
             int docCount = int.Parse(ReadString(SI_DOCCOUNT.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_USECOMPOUND)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_USECOMPOUND)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_USECOMPOUND)");
             bool isCompoundFile = bool.Parse(ReadString(SI_USECOMPOUND.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_HAS_BLOCKS)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_HAS_BLOCKS)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_HAS_BLOCKS)");
             bool hasBlocks = bool.Parse(ReadString(SI_HAS_BLOCKS.length, scratch));
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_DIAG)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_DIAG)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_DIAG)");
             int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch));
             Dictionary<string, string> diagnostics = HashMap.NewHashMap(numDiag);
             for (int i = 0; i < numDiag; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_DIAG_KEY)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_DIAG_KEY)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_DIAG_KEY)");
                 string key = ReadString(SI_DIAG_KEY.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_DIAG_VALUE)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_DIAG_VALUE)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_DIAG_VALUE)");
                 string value = ReadString(SI_DIAG_VALUE.length, scratch);
                 diagnostics.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_ATT)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_ATT)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_ATT)");
             int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch));
             Dictionary<string, string> attributes = HashMap.NewHashMap(numAtt);
             for (int i = 0; i < numAtt; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_ATT_KEY)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ATT_KEY)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_ATT_KEY)");
                 string key = ReadString(SI_ATT_KEY.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_ATT_VALUE)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ATT_VALUE)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_ATT_VALUE)");
                 string value = ReadString(SI_ATT_VALUE.length, scratch);
                 attributes.Put(key, value);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_FILES)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_FILES)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_FILES)");
             int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch));
             HashSet<string> files = HashSet.NewHashSet(numFiles);
             for (int i = 0; i < numFiles; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_FILE)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_FILE)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_FILE)");
                 string fileName = ReadString(SI_FILE.length, scratch);
                 files.Add(fileName);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_ID)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ID)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_ID)");
             byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
             if (!DummyArrays.Equals(segmentID, id))
             {
@@ -159,26 +159,26 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT)))
-                Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT)");
+                Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT)");
             int numSortFields = int.Parse(ReadString(SI_SORT.length, scratch));
             SortField[] sortField = new SortField[numSortFields];
             for (int i = 0; i < numSortFields; ++i)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_NAME)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_NAME)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_NAME)");
                 string provider = ReadString(SI_SORT_NAME.length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_TYPE)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_TYPE)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_TYPE)");
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), SI_SORT_BYTES)))
-                    Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_BYTES)");
+                    Trace.Fail("StringHelper.StartsWith(scratch.Get(),SI_SORT_BYTES)");
                 BytesRef serializedSort = SimpleTextUtil.FromBytesRefString(ReadString(SI_SORT_BYTES.length, scratch));
                 ByteArrayDataInput bytes = new ByteArrayDataInput(serializedSort.bytes, serializedSort.offset, serializedSort.length);
                 sortField[i] = SortFieldProvider.ForName(provider).ReadSortField(bytes);
                 if (!(bytes.Eof()))
-                    Debug.Fail("bytes.Eof()");
+                    Trace.Fail("bytes.Eof()");
             }
 
             Sort indexSort;

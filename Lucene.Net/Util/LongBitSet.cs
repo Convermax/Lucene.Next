@@ -107,7 +107,7 @@ public sealed class LongBitSet : Accountable
         this.numBits = numBits;
         this.bits = storedBits;
         if (!(VerifyGhostBitsClear()))
-            Debug.Fail("VerifyGhostBitsClear()");
+            Trace.Fail("VerifyGhostBitsClear()");
     }
 
     /// <summary>
@@ -164,7 +164,7 @@ public sealed class LongBitSet : Accountable
     public bool Get(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int i = (int)((index >> 6));
         // signed shift will keep a negative index and force an
@@ -176,7 +176,7 @@ public sealed class LongBitSet : Accountable
     public void Set(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + " numBits=" + numBits);
+            Trace.Fail("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
         long bitmask = 1L << index;
@@ -186,7 +186,7 @@ public sealed class LongBitSet : Accountable
     public bool GetAndSet(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
         long bitmask = 1L << index;
@@ -198,7 +198,7 @@ public sealed class LongBitSet : Accountable
     public void Clear(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         int wordNum = (int)((index >> 6));
         long bitmask = 1L << index;
         bits[wordNum] &= ~bitmask;
@@ -207,7 +207,7 @@ public sealed class LongBitSet : Accountable
     public bool GetAndClear(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
         long bitmask = 1L << index;
@@ -224,7 +224,7 @@ public sealed class LongBitSet : Accountable
     {
         // Depends on the ghost bits being clear!
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         int i = (int)((index >> 6));
         // skip all the bits to the right of index
         long word = bits[i] >> (int)index;
@@ -252,7 +252,7 @@ public sealed class LongBitSet : Accountable
     public long PrevSetBit(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + " numBits=" + numBits);
+            Trace.Fail("index=" + index + " numBits=" + numBits);
         int i = (int)((index >> 6));
         // index within the word
         int subIndex = (int)((index & 0x3f));
@@ -282,7 +282,7 @@ public sealed class LongBitSet : Accountable
     public void Or(LongBitSet other)
     {
         if (!(other.numWords <= numWords))
-            Debug.Fail("numWords=" + numWords + ", other.numWords=" + other.numWords);
+            Trace.Fail("numWords=" + numWords + ", other.numWords=" + other.numWords);
         int pos = Math.Min(numWords, other.numWords);
         while (--pos >= 0)
         {
@@ -296,7 +296,7 @@ public sealed class LongBitSet : Accountable
     public void Xor(LongBitSet other)
     {
         if (!(other.numWords <= numWords))
-            Debug.Fail("numWords=" + numWords + ", other.numWords=" + other.numWords);
+            Trace.Fail("numWords=" + numWords + ", other.numWords=" + other.numWords);
         int pos = Math.Min(numWords, other.numWords);
         while (--pos >= 0)
         {
@@ -378,9 +378,9 @@ public sealed class LongBitSet : Accountable
     public void Flip(long startIndex, long endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            Debug.Fail("startIndex>=0&&startIndex<numBits");
+            Trace.Fail("startIndex>=0&&startIndex<numBits");
         if (!(endIndex >= 0 && endIndex <= numBits))
-            Debug.Fail("endIndex>=0&&endIndex<=numBits");
+            Trace.Fail("endIndex>=0&&endIndex<=numBits");
         if (endIndex <= startIndex)
         {
             return;
@@ -412,7 +412,7 @@ public sealed class LongBitSet : Accountable
     public void Flip(long index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + " numBits=" + numBits);
+            Trace.Fail("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
         // mod 64 is implicit
@@ -428,9 +428,9 @@ public sealed class LongBitSet : Accountable
     public void Set(long startIndex, long endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            Debug.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
+            Trace.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
         if (!(endIndex >= 0 && endIndex <= numBits))
-            Debug.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
+            Trace.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
             return;
@@ -460,9 +460,9 @@ public sealed class LongBitSet : Accountable
     public void Clear(long startIndex, long endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            Debug.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
+            Trace.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
         if (!(endIndex >= 0 && endIndex <= numBits))
-            Debug.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
+            Trace.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
             return;

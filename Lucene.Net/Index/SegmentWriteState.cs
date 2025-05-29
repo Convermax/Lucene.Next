@@ -99,7 +99,7 @@ public class SegmentWriteState
         this.segmentInfo = segmentInfo;
         this.fieldInfos = fieldInfos;
         if (!(AssertSegmentSuffix(segmentSuffix)))
-            Debug.Fail("AssertSegmentSuffix(segmentSuffix)");
+            Trace.Fail("AssertSegmentSuffix(segmentSuffix)");
         this.segmentSuffix = segmentSuffix;
         this.context = context;
     }
@@ -127,7 +127,7 @@ public class SegmentWriteState
     private bool AssertSegmentSuffix(string segmentSuffix)
     {
         if (!(segmentSuffix != null))
-            Debug.Fail("segmentSuffix!=null");
+            Trace.Fail("segmentSuffix!=null");
         if (!segmentSuffix.IsEmpty())
         {
             int numParts = segmentSuffix.Split("_").Length;

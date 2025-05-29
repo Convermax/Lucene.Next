@@ -84,7 +84,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     protected FilteredTermsEnum(Lucene.Index.TermsEnum tenum, bool startWithSeek)
     {
         if (!(tenum != null))
-            Debug.Fail("tenum!=null");
+            Trace.Fail("tenum!=null");
         this.tenum = tenum;
         doSeek = startWithSeek;
     }
@@ -213,7 +213,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     public override TermState TermState()
     {
         if (!(tenum != null))
-            Debug.Fail("tenum!=null");
+            Trace.Fail("tenum!=null");
         return tenum.TermState();
     }
 
@@ -232,7 +232,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
                 // tenum);
                 // Make sure we always seek forward:
                 if (!(actualTerm == null || t == null || t.CompareTo(actualTerm) > 0))
-                    Debug.Fail("curTerm=" + actualTerm + " seekTerm=" + t);
+                    Trace.Fail("curTerm=" + actualTerm + " seekTerm=" + t);
                 if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
                 {
                     // no more terms to seek to or enum exhausted

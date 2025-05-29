@@ -69,7 +69,7 @@ public sealed class FieldsIndexWriter : IDisposable
     internal void WriteIndex(int numDocs, long startPointer)
     {
         if (!(startPointer >= previousFP))
-            Debug.Fail("startPointer>=previousFP");
+            Trace.Fail("startPointer>=previousFP");
         docsOut.WriteVInt(numDocs);
         filePointersOut.WriteVLong(startPointer - previousFP);
         previousFP = startPointer;

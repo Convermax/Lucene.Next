@@ -26,7 +26,7 @@ public class MutableValueDouble : MutableValue
     public override object ToObject()
     {
         if (!(exists || 0.0D == value))
-            Debug.Fail("exists||0.0D==value");
+            Trace.Fail("exists||0.0D==value");
         return exists ? value : null;
     }
 
@@ -48,7 +48,7 @@ public class MutableValueDouble : MutableValue
     public override bool EqualsSameType(object other)
     {
         if (!(exists || 0.0D == value))
-            Debug.Fail("exists||0.0D==value");
+            Trace.Fail("exists||0.0D==value");
         MutableValueDouble b = (MutableValueDouble)(other);
         return value == b.value && exists == b.exists;
     }
@@ -56,7 +56,7 @@ public class MutableValueDouble : MutableValue
     public override int CompareSameType(object other)
     {
         if (!(exists || 0.0D == value))
-            Debug.Fail("exists||0.0D==value");
+            Trace.Fail("exists||0.0D==value");
         MutableValueDouble b = (MutableValueDouble)(other);
         int c = value.CompareTo(b.value);
         if (c != 0)
@@ -69,7 +69,7 @@ public class MutableValueDouble : MutableValue
     public override int GetHashCode()
     {
         if (!(exists || 0.0D == value))
-            Debug.Fail("exists||0.0D==value");
+            Trace.Fail("exists||0.0D==value");
         long x = DoubleUtils.DoubleToInt64Bits(value);
         return (int)(x) + (int)((x >>> 32));
     }

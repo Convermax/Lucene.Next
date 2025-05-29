@@ -45,7 +45,7 @@ public class BlockTermsWriter : FieldsConsumer
         protected override void Validate()
         {
             if (!(numTerms > 0))
-                Debug.Fail("numTerms>0");
+                Trace.Fail("numTerms>0");
         }
     }
 
@@ -105,7 +105,7 @@ public class BlockTermsWriter : FieldsConsumer
     {
         // System.out.println("\nBTW.addField seg=" + segment + " field=" + field.name);
         if (!(currentField == null || currentField.name.CompareTo(field.name) < 0))
-            Debug.Fail("currentField==null||currentField.name.CompareTo(field.name)<0");
+            Trace.Fail("currentField==null||currentField.name.CompareTo(field.name)<0");
         currentField = field;
         TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.GetFilePointer());
         return new TermsWriter(fieldIndexWriter, field, postingsWriter, this);
@@ -198,7 +198,7 @@ public class BlockTermsWriter : FieldsConsumer
             sumDocFreq += state.docFreq;
             sumTotalTermFreq += state.totalTermFreq;
             if (!(state.docFreq > 0))
-                Debug.Fail("state.docFreq>0");
+                Trace.Fail("state.docFreq>0");
             TermStats stats = new TermStats(state.docFreq, state.totalTermFreq);
             bool isIndexTerm = fieldIndexWriter.CheckIndexTerm(text, stats);
             if (isIndexTerm)
@@ -247,9 +247,9 @@ public class BlockTermsWriter : FieldsConsumer
         private int SharedPrefix(BytesRef term1, BytesRef term2)
         {
             if (!(term1.offset == 0))
-                Debug.Fail("term1.offset==0");
+                Trace.Fail("term1.offset==0");
             if (!(term2.offset == 0))
-                Debug.Fail("term2.offset==0");
+                Trace.Fail("term2.offset==0");
             int pos1 = 0;
             int pos1End = pos1 + Math.Min(term1.length, term2.length);
             int pos2 = 0;
@@ -303,7 +303,7 @@ public class BlockTermsWriter : FieldsConsumer
             {
                 BlockTermState state = pendingTerms[termCount].state;
                 if (!(state != null))
-                    Debug.Fail("state!=null");
+                    Trace.Fail("state!=null");
                 bytesWriter.WriteVInt(state.docFreq);
                 if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                 {

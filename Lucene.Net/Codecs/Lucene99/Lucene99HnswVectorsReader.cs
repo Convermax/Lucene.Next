@@ -492,7 +492,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
             dataIn.Seek(graphLevelNodeOffsets[targetIndex + graphLevelNodeIndexOffsets[level]]);
             arcCount = dataIn.ReadVInt();
             if (!(arcCount <= currentNeighborsBuffer.Length))
-                Debug.Fail("too many neighbors: " + arcCount);
+                Trace.Fail("too many neighbors: " + arcCount);
             if (arcCount > 0)
             {
                 int sum = 0;

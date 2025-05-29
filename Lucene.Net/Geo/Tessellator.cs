@@ -935,7 +935,7 @@ public sealed class Tessellator
             double c2 = a2 * (b.GetX()) + b2 * (b.GetY());
             double determinant = a1 * b2 - a2 * b1;
             if (!(determinant != 0))
-                Debug.Fail("determinant!=0");
+                Trace.Fail("determinant!=0");
             double x = (b2 * c1 - b1 * c2) / determinant;
             double y = (a1 * c2 - a2 * c1) / determinant;
             throw new ArgumentException("Polygon self-intersection at lat=" + y + " lon=" + x);

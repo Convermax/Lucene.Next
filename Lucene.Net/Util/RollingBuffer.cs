@@ -126,7 +126,7 @@ public abstract class RollingBuffer<T>
         }
 
         if (!(InBounds(pos)))
-            Debug.Fail("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
+            Trace.Fail("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
         int index = GetIndex(pos);
         // System.out.println("  pos=" + pos + " nextPos=" + nextPos + " -> index=" + index);
         // assert buffer[index].pos == pos;
@@ -154,9 +154,9 @@ public abstract class RollingBuffer<T>
     {
         int toFree = count - (nextPos - pos);
         if (!(toFree >= 0))
-            Debug.Fail("toFree>=0");
+            Trace.Fail("toFree>=0");
         if (!(toFree <= count))
-            Debug.Fail("toFree=" + toFree + " count=" + count);
+            Trace.Fail("toFree=" + toFree + " count=" + count);
         int index = nextWrite - count;
         if (index < 0)
         {

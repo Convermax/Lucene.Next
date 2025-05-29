@@ -113,7 +113,7 @@ public class PerThreadPKLookup
                 }
 
                 if (!(hasDeletions))
-                    Debug.Fail("hasDeletions");
+                    Trace.Fail("hasDeletions");
             }
         }
 

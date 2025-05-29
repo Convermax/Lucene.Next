@@ -27,12 +27,12 @@ internal class Lev2TParametricDescription : Lucene.Util.Automaton.LevenshteinAut
     {
         // null absState should never be passed in
         if (!(absState != -1))
-            Debug.Fail("absState!=-1");
+            Trace.Fail("absState!=-1");
         // decode absState -> state, offset
         int state = absState / (w + 1);
         int offset = absState % (w + 1);
         if (!(offset >= 0))
-            Debug.Fail("offset>=0");
+            Trace.Fail("offset>=0");
         if (position == w)
         {
             if (state < 3)

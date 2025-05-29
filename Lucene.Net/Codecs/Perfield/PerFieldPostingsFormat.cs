@@ -258,7 +258,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             {
                 FieldsProducer producer = oldToNew[ent.GetValue()];
                 if (!(producer != null))
-                    Debug.Fail("producer!=null");
+                    Trace.Fail("producer!=null");
                 fields.Put(ent.GetKey(), producer);
             }
 

@@ -100,7 +100,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     public virtual double Put(int key, double value)
     {
         if (!(assigned < this.mask + 1))
-            Debug.Fail("assigned<mask+1");
+            Trace.Fail("assigned<mask+1");
         int mask = this.mask;
         if (((key) == 0))
         {
@@ -189,7 +189,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     public virtual double PutOrAdd(int key, double putValue, double incrementValue)
     {
         if (!(assigned < mask + 1))
-            Debug.Fail("assigned<mask+1");
+            Trace.Fail("assigned<mask+1");
         int keyIndex = IndexOf(key);
         if (IndexExists(keyIndex))
         {
@@ -359,25 +359,25 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     public virtual bool IndexExists(int index)
     {
         if (!(index < 0 || index <= mask || (index == mask + 1 && hasEmptyKey)))
-            Debug.Fail("index<0||index<=mask||(index==mask+1&&hasEmptyKey)");
+            Trace.Fail("index<0||index<=mask||(index==mask+1&&hasEmptyKey)");
         return index >= 0;
     }
 
     public virtual double IndexGet(int index)
     {
         if (!(index >= 0))
-            Debug.Fail("The index must point at an existing key.");
+            Trace.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
+            Trace.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         return values[index];
     }
 
     public virtual double IndexReplace(int index, double newValue)
     {
         if (!(index >= 0))
-            Debug.Fail("The index must point at an existing key.");
+            Trace.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
+            Trace.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         double previousValue = values[index];
         values[index] = newValue;
         return previousValue;
@@ -386,19 +386,19 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     public virtual void IndexInsert(int index, int key, double value)
     {
         if (!(index < 0))
-            Debug.Fail("The index must not point at an existing key.");
+            Trace.Fail("The index must not point at an existing key.");
         index = ~index;
         if (((key) == 0))
         {
             if (!(index == mask + 1))
-                Debug.Fail("index==mask+1");
+                Trace.Fail("index==mask+1");
             values[index] = value;
             hasEmptyKey = true;
         }
         else
         {
             if (!(((keys[index]) == 0)))
-                Debug.Fail("((keys[index])==0)");
+                Trace.Fail("((keys[index])==0)");
             if (assigned == resizeAt)
             {
                 AllocateThenInsertThenRehash(index, key, value);
@@ -416,14 +416,14 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     public virtual double IndexRemove(int index)
     {
         if (!(index >= 0))
-            Debug.Fail("The index must point at an existing key.");
+            Trace.Fail("The index must point at an existing key.");
         if (!(index <= mask || (index == mask + 1 && hasEmptyKey)))
-            Debug.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
+            Trace.Fail("index<=mask||(index==mask+1&&hasEmptyKey)");
         double previousValue = values[index];
         if (index > mask)
         {
             if (!(index == mask + 1))
-                Debug.Fail("index==mask+1");
+                Trace.Fail("index==mask+1");
             hasEmptyKey = false;
             values[index] = 0;
         }
@@ -845,7 +845,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     {
         // Handled as a special case (empty slot marker).
         if (!(!((key) == 0)))
-            Debug.Fail("!((key)==0)");
+            Trace.Fail("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
 
@@ -865,7 +865,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     protected virtual void Rehash(int[] fromKeys, double[] fromValues)
     {
         if (!(fromKeys.Length == fromValues.Length && CheckPowerOfTwo(fromKeys.Length - 1)))
-            Debug.Fail("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
+            Trace.Fail("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored key/value pairs into the new buffers.
         int[] keys = this.keys;
         double[] values = this.values;
@@ -898,7 +898,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     protected virtual void AllocateBuffers(int arraySize)
     {
         if (!(Integer.BitCount(arraySize) == 1))
-            Debug.Fail("Integer.BitCount(arraySize)==1");
+            Trace.Fail("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         int[] prevKeys = this.keys;
         double[] prevValues = this.values;
@@ -930,13 +930,13 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, double pendingValue)
     {
         if (!(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
-            Debug.Fail("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
+            Trace.Fail("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
         double[] prevValues = this.values;
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
         if (!(this.keys.Length > prevKeys.Length))
-            Debug.Fail("this.keys.length>prevKeys.length");
+            Trace.Fail("this.keys.length>prevKeys.length");
         // We have succeeded at allocating new data so insert the pending key/value at
         // the free slot in the old arrays before rehashing.
         prevKeys[slot] = pendingKey;

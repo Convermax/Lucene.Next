@@ -422,7 +422,7 @@ public class TestKnnGraph : LuceneTestCase
                 if (vectorValues == null)
                 {
                     if (!(graphValues == null))
-                        Debug.Fail("graphValues==null");
+                        Trace.Fail("graphValues==null");
                     continue;
                 }
 
@@ -548,7 +548,7 @@ public class TestKnnGraph : LuceneTestCase
             if (ints != null)
             {
                 if (!((ints.Length <= maxConn)))
-                    Debug.Fail("(ints.length<=maxConn)");
+                    Trace.Fail("(ints.length<=maxConn)");
                 foreach (int k in ints)
                 {
                     AssertNotNull(graph[k]);

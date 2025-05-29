@@ -100,7 +100,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         {
             Pair<A, B> p = new Pair<A, B>(a, b);
             if (!(Valid(p)))
-                Debug.Fail("Valid(p)");
+                Trace.Fail("Valid(p)");
             return p;
         }
     }
@@ -140,34 +140,34 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     public override Pair<A, B> Common(Pair<A, B> pair1, Pair<A, B> pair2)
     {
         if (!(Valid(pair1)))
-            Debug.Fail("Valid(pair1)");
+            Trace.Fail("Valid(pair1)");
         if (!(Valid(pair2)))
-            Debug.Fail("Valid(pair2)");
+            Trace.Fail("Valid(pair2)");
         return NewPair(outputs1.Common(pair1.output1, pair2.output1), outputs2.Common(pair1.output2, pair2.output2));
     }
 
     public override Pair<A, B> Subtract(Pair<A, B> output, Pair<A, B> inc)
     {
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         if (!(Valid(inc)))
-            Debug.Fail("Valid(inc)");
+            Trace.Fail("Valid(inc)");
         return NewPair(outputs1.Subtract(output.output1, inc.output1), outputs2.Subtract(output.output2, inc.output2));
     }
 
     public override Pair<A, B> Add(Pair<A, B> prefix, Pair<A, B> output)
     {
         if (!(Valid(prefix)))
-            Debug.Fail("Valid(prefix)");
+            Trace.Fail("Valid(prefix)");
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         return NewPair(outputs1.Add(prefix.output1, output.output1), outputs2.Add(prefix.output2, output.output2));
     }
 
     public override void Write(Pair<A, B> output, Lucene.Store.DataOutput writer)
     {
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         outputs1.Write(output.output1, writer);
         outputs2.Write(output.output2, writer);
     }
@@ -192,7 +192,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     public override string OutputToString(Pair<A, B> output)
     {
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         return "<pair:" + outputs1.OutputToString(output.output1) + "," + outputs2.OutputToString(output.output2) + ">";
     }
 

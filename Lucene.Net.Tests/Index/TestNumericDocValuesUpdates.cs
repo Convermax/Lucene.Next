@@ -622,7 +622,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         // test relies on separate instances of the "same thing"
         if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
-            Debug.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
+            Trace.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
@@ -898,7 +898,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 cmp = id.CompareTo(other.id);
                 if (!(cmp != 0))
-                    Debug.Fail("cmp!=0");
+                    Trace.Fail("cmp!=0");
             }
 
             return cmp;

@@ -324,9 +324,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public virtual void FinishTerm(BytesRef text, TermStats stats)
         {
             if (!(stats.docFreq > 0))
-                Debug.Fail("stats.DocFreq()>0");
+                Trace.Fail("stats.DocFreq()>0");
             if (!(stats.docFreq == current.docs.Count))
-                Debug.Fail("stats.DocFreq()==current.docs.Count");
+                Trace.Fail("stats.DocFreq()==current.docs.Count");
             current.totalTermFreq = stats.totalTermFreq;
             field.termToDocs.Put(current.term, current);
         }
@@ -359,9 +359,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public virtual void AddPosition(int position, BytesRef payload, int startOffset, int endOffset)
         {
             if (!(startOffset == -1))
-                Debug.Fail("startOffset==-1");
+                Trace.Fail("startOffset==-1");
             if (!(endOffset == -1))
-                Debug.Fail("endOffset==-1");
+                Trace.Fail("endOffset==-1");
             current.positions[posUpto] = position;
             if (payload != null && payload.length > 0)
             {
@@ -380,7 +380,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public virtual void FinishDoc()
         {
             if (!(posUpto == current.positions.Length))
-                Debug.Fail("posUpto==current.positions.length");
+                Trace.Fail("posUpto==current.positions.length");
         }
     }
 
@@ -522,7 +522,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         public override int NextPosition()
         {
             if (!(posUpto < current.positions.Length))
-                Debug.Fail("posUpto<current.positions.length");
+                Trace.Fail("posUpto<current.positions.length");
             return current.positions[posUpto++];
         }
 

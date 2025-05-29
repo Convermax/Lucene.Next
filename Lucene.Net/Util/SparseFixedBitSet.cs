@@ -35,7 +35,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
 
         if (!((blockCount << 12) >= length))
-            Debug.Fail("(blockCount<<12)>=length");
+            Trace.Fail("(blockCount<<12)>=length");
         return blockCount;
     }
 
@@ -78,7 +78,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     private bool Consistent(int index)
     {
         if (!(index >= 0 && index < length))
-            Debug.Fail("index=" + index + ",length=" + length);
+            Trace.Fail("index=" + index + ",length=" + length);
         return true;
     }
 
@@ -107,7 +107,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         // total number of longs in the space
         int totalLongs = (length + 63) >>> 6;
         if (!(totalLongs >= nonZeroLongCount))
-            Debug.Fail("totalLongs>=nonZeroLongCount");
+            Trace.Fail("totalLongs>=nonZeroLongCount");
         // number of longs that are zeros
         int zeroLongs = totalLongs - nonZeroLongCount;
         // No need to guard against division by zero, it will return +Infinity and things will work as
@@ -119,7 +119,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override bool Get(int i)
     {
         if (!(Consistent(i)))
-            Debug.Fail("Consistent(i)");
+            Trace.Fail("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
@@ -141,7 +141,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override bool GetAndSet(int i)
     {
         if (!(Consistent(i)))
-            Debug.Fail("Consistent(i)");
+            Trace.Fail("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
@@ -192,7 +192,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override void Set(int i)
     {
         if (!(Consistent(i)))
-            Debug.Fail("Consistent(i)");
+            Trace.Fail("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
@@ -224,7 +224,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     {
         indices[i4096] = i64bit;
         if (!(bits[i4096] == null))
-            Debug.Fail("bits[i4096]==null");
+            Trace.Fail("bits[i4096]==null");
         // shifts are mod 64 in java
         bits[i4096] = new long[]
         {
@@ -309,7 +309,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override void Clear(int i)
     {
         if (!(Consistent(i)))
-            Debug.Fail("Consistent(i)");
+            Trace.Fail("Consistent(i)");
         int i4096 = i >>> 12;
         int i64 = i >>> 6;
         And(i4096, i64, ~(1L << i));
@@ -389,9 +389,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override void Clear(int from, int to)
     {
         if (!(from >= 0))
-            Debug.Fail("from>=0");
+            Trace.Fail("from>=0");
         if (!(to <= length))
-            Debug.Fail("to<=length");
+            Trace.Fail("to<=length");
         if (from >= to)
         {
             return;
@@ -434,7 +434,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         else
         {
             if (!(firstLong < lastLong))
-                Debug.Fail("firstLong<lastLong");
+                Trace.Fail("firstLong<lastLong");
             And(i4096, lastLong, ~Mask(0, to));
             for (int i = lastLong - 1; i >= firstLong + 1; --i)
             {
@@ -473,7 +473,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     private int FirstDoc(int i4096, int i4096upper)
     {
         if (!(i4096upper <= indices.Length))
-            Debug.Fail("i4096upper=" + i4096 + ", indices.length=" + indices.Length);
+            Trace.Fail("i4096upper=" + i4096 + ", indices.length=" + indices.Length);
         long index = 0;
         while (i4096 < i4096upper)
         {
@@ -617,9 +617,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     private int NextSetBitInRange(int start, int upperBound)
     {
         if (!(start < length))
-            Debug.Fail("start<length");
+            Trace.Fail("start<length");
         if (!(upperBound > start && upperBound <= length))
-            Debug.Fail("upperBound=" + upperBound + ", start=" + start + ", length=" + length);
+            Trace.Fail("upperBound=" + upperBound + ", start=" + start + ", length=" + length);
         int i4096 = start >>> 12;
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
@@ -679,7 +679,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override int PrevSetBit(int i)
     {
         if (!(i >= 0))
-            Debug.Fail("i>=0");
+            Trace.Fail("i>=0");
         int i4096 = i >>> 12;
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
@@ -728,7 +728,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     private void Or(int i4096, long index, long[] bits, int nonZeroLongCount)
     {
         if (!(LongUtils.BitCount(index) == nonZeroLongCount))
-            Debug.Fail("Long.BitCount(index)==nonZeroLongCount");
+            Trace.Fail("Long.BitCount(index)==nonZeroLongCount");
         long currentIndex = indices[i4096];
         if (currentIndex == 0)
         {
@@ -766,7 +766,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             // its right
             int bitIndex = 63 - i;
             if (!(newO == LongUtils.BitCount(newIndex & ((1L << bitIndex) - 1))))
-                Debug.Fail("newO==Long.BitCount(newIndex&((1L<<bitIndex)-1))");
+                Trace.Fail("newO==Long.BitCount(newIndex&((1L<<bitIndex)-1))");
             newBits[newO] = LongBits(currentIndex, currentBits, bitIndex) | LongBits(index, bits, bitIndex);
         }
 

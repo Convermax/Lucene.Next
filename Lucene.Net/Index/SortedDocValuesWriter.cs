@@ -213,7 +213,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             int valueCount = hash.Size();
             UpdateBytesUsed();
             if (!(finalOrdMap == null && finalOrds == null))
-                Debug.Fail("finalOrdMap==null&&finalOrds==null");
+                Trace.Fail("finalOrdMap==null&&finalOrds==null");
             finalSortedValues = hash.Sort();
             finalOrds = pending.Build();
             finalOrdMap = new int[valueCount];
@@ -371,9 +371,9 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         public override BytesRef LookupOrd(int ord)
         {
             if (!(ord >= 0 && ord < sortedValues.Length))
-                Debug.Fail("ord>=0&&ord<sortedValues.length");
+                Trace.Fail("ord>=0&&ord<sortedValues.length");
             if (!(sortedValues[ord] >= 0 && sortedValues[ord] < sortedValues.Length))
-                Debug.Fail("sortedValues[ord]>=0&&sortedValues[ord]<sortedValues.length");
+                Trace.Fail("sortedValues[ord]>=0&&sortedValues[ord]<sortedValues.length");
             hash.Get(sortedValues[ord], scratch);
             return scratch;
         }
@@ -394,7 +394,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             this.@in = @in;
             this.ords = ords;
             if (!(ords != null))
-                Debug.Fail("ords!=null");
+                Trace.Fail("ords!=null");
         }
 
         public override int DocID()

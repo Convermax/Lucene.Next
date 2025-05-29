@@ -90,7 +90,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     {
         int numBytes = source.length - (@in.GetPosition() - source.offset);
         if (!(numBytes > 0))
-            Debug.Fail("numBytes>0");
+            Trace.Fail("numBytes>0");
         if (numBytes > floorData.Length)
         {
             floorData = new byte[ArrayUtil.Oversize(numBytes, 1)];
@@ -120,7 +120,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         // System.out.println("    loadNextFloorBlock fp=" + fp + " fpEnd=" + fpEnd);
         // }
         if (!(arc == null || isFloor))
-            Debug.Fail("arc=" + arc + " isFloor=" + isFloor);
+            Trace.Fail("arc=" + arc + " isFloor=" + isFloor);
         // NOTE: we don't need to touch termOrd here, because we fully scanned this current frame
         fp = fpEnd;
         nextEnt = -1;
@@ -152,10 +152,10 @@ internal sealed class OrdsSegmentTermsEnumFrame
         int code = ste.@in.ReadVInt();
         entCount = code >>> 1;
         if (!(entCount > 0))
-            Debug.Fail("entCount>0");
+            Trace.Fail("entCount>0");
         isLastInFloor = (code & 1) != 0;
         if (!(arc == null || (isLastInFloor || isFloor)))
-            Debug.Fail("arc==null||(isLastInFloor||isFloor)");
+            Trace.Fail("arc==null||(isLastInFloor||isFloor)");
         // TODO: if suffixes were stored in random-access
         // array structure, then we could do binary search
         // instead of linear scan to find target term; eg
@@ -227,7 +227,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             floorDataReader.Rewind();
             numFollowFloorBlocks = floorDataReader.ReadVInt();
             if (!(numFollowFloorBlocks > 0))
-                Debug.Fail("numFollowFloorBlocks>0");
+                Trace.Fail("numFollowFloorBlocks>0");
             nextFloorLabel = floorDataReader.ReadByte() & 0xff;
             nextFloorTermOrd = termOrdOrig + floorDataReader.ReadVLong(); // System.out.println("  frame.rewind nextFloorTermOrd=" + nextFloorTermOrd);
         } /*
@@ -276,7 +276,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         // if (DEBUG) System.out.println("  frame.next ord=" + ord + " nextEnt=" + nextEnt +
         // " entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
-            Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp + " termOrd=" + termOrd);
+            Trace.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp + " termOrd=" + termOrd);
         nextEnt++;
         termOrd++;
         suffixLength = suffixesReader.ReadVInt();
@@ -294,7 +294,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         // if (DEBUG) System.out.println("  frame.next ord=" + ord + " nextEnt=" + nextEnt +
         // " entCount=" + entCount);
         if (!(nextEnt != -1 && nextEnt < entCount))
-            Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
+            Trace.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixesReader.ReadVInt();
         suffixLength = code >>> 1;
@@ -349,7 +349,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(numFollowFloorBlocks != 0))
-            Debug.Fail("numFollowFloorBlocks!=0");
+            Trace.Fail("numFollowFloorBlocks!=0");
         long newFP = fpOrig;
         long lastFloorTermOrd = nextFloorTermOrd;
         while (true)
@@ -411,7 +411,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(numFollowFloorBlocks != 0))
-            Debug.Fail("numFollowFloorBlocks!=0");
+            Trace.Fail("numFollowFloorBlocks!=0");
         long lastFloorTermOrd = nextFloorTermOrd;
         long newFP = fpOrig;
         while (true)
@@ -464,12 +464,12 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public void DecodeMetaData()
     {
         if (!(nextEnt >= 0))
-            Debug.Fail("nextEnt>=0");
+            Trace.Fail("nextEnt>=0");
         // lazily catch up on metadata decode:
         int limit = GetTermBlockOrd();
         bool absolute = metaDataUpto == 0;
         if (!(limit > 0))
-            Debug.Fail("limit=" + limit + " isLeafBlock=" + isLeafBlock + " nextEnt=" + nextEnt);
+            Trace.Fail("limit=" + limit + " isLeafBlock=" + isLeafBlock + " nextEnt=" + nextEnt);
         // if (DEBUG) System.out.println("\nBTTR.decodeMetadata seg=" + ste.fr.parent.segment +
         // " mdUpto=" + metaDataUpto + " vs termBlockOrd=" + state.termBlockOrd + " limit=" + limit);
         // TODO: better API would be "jump straight to term=N"???
@@ -525,7 +525,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public void ScanToSubBlock(long subFP)
     {
         if (!(!isLeafBlock))
-            Debug.Fail("!isLeafBlock");
+            Trace.Fail("!isLeafBlock");
         // if (DEBUG) System.out.println("  scanToSubBlock fp=" + fp + " subFP=" + subFP + " entCount="
         // + entCount + " lastSubFP=" + lastSubFP);
         // assert nextEnt == 0;
@@ -536,13 +536,13 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(subFP < fp))
-            Debug.Fail("fp=" + fp + " subFP=" + subFP);
+            Trace.Fail("fp=" + fp + " subFP=" + subFP);
         long targetSubCode = fp - subFP;
         // if (DEBUG) System.out.println("    targetSubCode=" + targetSubCode);
         while (true)
         {
             if (!(nextEnt < entCount))
-                Debug.Fail("nextEnt<entCount");
+                Trace.Fail("nextEnt<entCount");
             nextEnt++;
             int code = suffixesReader.ReadVInt();
             suffixesReader.SkipBytes(isLeafBlock ? code : code >>> 1);
@@ -582,7 +582,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
-            Debug.Fail("nextEnt!=-1");
+            Trace.Fail("nextEnt!=-1");
         ste.termExists = true;
         subCode = 0;
         if (nextEnt == entCount)
@@ -596,7 +596,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(PrefixMatches(target)))
-            Debug.Fail("PrefixMatches(target)");
+            Trace.Fail("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
         do
         {
@@ -652,7 +652,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     public Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
-            Debug.Fail("nextEnt!=-1");
+            Trace.Fail("nextEnt!=-1");
         if (nextEnt == entCount)
         {
             if (exactOnly)
@@ -665,7 +665,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         }
 
         if (!(PrefixMatches(target)))
-            Debug.Fail("PrefixMatches(target)");
+            Trace.Fail("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
         while (nextEnt < entCount)
         {

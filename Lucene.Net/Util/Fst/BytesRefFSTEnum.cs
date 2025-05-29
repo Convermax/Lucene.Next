@@ -92,7 +92,7 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
         if (DoSeekExact())
         {
             if (!(upto == 1 + target.length))
-                Debug.Fail("upto==1+target.length");
+                Trace.Fail("upto==1+target.length");
             return SetResult();
         }
         else

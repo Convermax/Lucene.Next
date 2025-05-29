@@ -64,7 +64,7 @@ public sealed class XYEncodingUtils
     {
         float result = NumericUtils.SortableIntToFloat(encoded);
         if (!(result >= MIN_VAL_INCL && result <= MAX_VAL_INCL))
-            Debug.Fail("result>=MIN_VAL_INCL&&result<=MAX_VAL_INCL");
+            Trace.Fail("result>=MIN_VAL_INCL&&result<=MAX_VAL_INCL");
         return result;
     }
 

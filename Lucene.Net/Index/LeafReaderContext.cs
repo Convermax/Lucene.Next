@@ -55,7 +55,7 @@ public sealed class LeafReaderContext : IndexReaderContext
         }
 
         if (!(leaves != null))
-            Debug.Fail("leaves!=null");
+            Trace.Fail("leaves!=null");
         return leaves;
     }
 

@@ -223,7 +223,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                 while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
                 {
                     if (!(friendOrd < size))
-                        Debug.Fail("friendOrd=" + friendOrd + "; size=" + size);
+                        Trace.Fail("friendOrd=" + friendOrd + "; size=" + size);
                     if (visited.GetAndSet(friendOrd))
                     {
                         continue;
@@ -327,7 +327,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
             while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
             {
                 if (!(friendOrd < size))
-                    Debug.Fail("friendOrd=" + friendOrd + "; size=" + size);
+                    Trace.Fail("friendOrd=" + friendOrd + "; size=" + size);
                 if (visited.GetAndSet(friendOrd))
                 {
                     continue;

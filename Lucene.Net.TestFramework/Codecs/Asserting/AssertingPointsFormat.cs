@@ -71,7 +71,7 @@ public sealed class AssertingPointsFormat : PointsFormat
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Debug.Fail("ToString()!=null");
+                Trace.Fail("ToString()!=null");
         }
 
         public override void Dispose()
@@ -85,7 +85,7 @@ public sealed class AssertingPointsFormat : PointsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetPointDimensionCount() > 0))
-                Debug.Fail("fi!=null&&fi.GetPointDimensionCount()>0");
+                Trace.Fail("fi!=null&&fi.GetPointDimensionCount()>0");
             if (merging)
             {
                 AssertingCodec.AssertThread("PointsReader", creationThread);

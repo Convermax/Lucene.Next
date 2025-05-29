@@ -152,7 +152,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             }
 
             if (!(numDocs >= 0))
-                Debug.Fail("numDocs>=0");
+                Trace.Fail("numDocs>=0");
             this.numDocs.Set(numDocs);
         }
 
@@ -217,9 +217,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             int sub = subReaders[i].DocFreq(term);
             if (!(sub >= 0))
-                Debug.Fail("sub>=0");
+                Trace.Fail("sub>=0");
             if (!(sub <= subReaders[i].GetDocCount(term.Field())))
-                Debug.Fail("sub<=subReaders[i].GetDocCount(term.Field())");
+                Trace.Fail("sub<=subReaders[i].GetDocCount(term.Field())");
             total += sub;
         }
 
@@ -235,9 +235,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             long sub = subReaders[i].TotalTermFreq(term);
             if (!(sub >= 0))
-                Debug.Fail("sub>=0");
+                Trace.Fail("sub>=0");
             if (!(sub <= subReaders[i].GetSumTotalTermFreq(term.Field())))
-                Debug.Fail("sub<=subReaders[i].GetSumTotalTermFreq(term.Field())");
+                Trace.Fail("sub<=subReaders[i].GetSumTotalTermFreq(term.Field())");
             total += sub;
         }
 
@@ -253,9 +253,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             long sub = reader.GetSumDocFreq(field);
             if (!(sub >= 0))
-                Debug.Fail("sub>=0");
+                Trace.Fail("sub>=0");
             if (!(sub <= reader.GetSumTotalTermFreq(field)))
-                Debug.Fail("sub<=reader.GetSumTotalTermFreq(field)");
+                Trace.Fail("sub<=reader.GetSumTotalTermFreq(field)");
             total += sub;
         }
 
@@ -271,9 +271,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             int sub = reader.GetDocCount(field);
             if (!(sub >= 0))
-                Debug.Fail("sub>=0");
+                Trace.Fail("sub>=0");
             if (!(sub <= reader.MaxDoc()))
-                Debug.Fail("sub<=reader.MaxDoc()");
+                Trace.Fail("sub<=reader.MaxDoc()");
             total += sub;
         }
 
@@ -289,9 +289,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         {
             long sub = reader.GetSumTotalTermFreq(field);
             if (!(sub >= 0))
-                Debug.Fail("sub>=0");
+                Trace.Fail("sub>=0");
             if (!(sub >= reader.GetSumDocFreq(field)))
-                Debug.Fail("sub>=reader.GetSumDocFreq(field)");
+                Trace.Fail("sub>=reader.GetSumDocFreq(field)");
             total += sub;
         }
 

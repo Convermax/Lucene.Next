@@ -79,7 +79,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             foreach (TwoPhaseIterator twoPhase in this.pclass.twoPhases)
             {
                 if (!(twoPhase.Approximation().DocID() == this.pclass.DocID()))
-                    Debug.Fail("twoPhase.Approximation().DocID()==DocID()");
+                    Trace.Fail("twoPhase.Approximation().DocID()==DocID()");
                 if (twoPhase.Matches() == false)
                 {
                     return false;
@@ -144,7 +144,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             while (true)
             {
                 if (!(upTo >= target))
-                    Debug.Fail("upTo>=target");
+                    Trace.Fail("upTo>=target");
                 if (maxScore >= this.pclass.minScore)
                 {
                     return target;
@@ -176,7 +176,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                 for (;;)
                 {
                     if (!(doc == lead.DocID()))
-                        Debug.Fail("doc==lead.DocID()");
+                        Trace.Fail("doc==lead.DocID()");
                     if (doc == NO_MORE_DOCS)
                     {
                         return NO_MORE_DOCS;
@@ -197,7 +197,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                     }
 
                     if (!(doc <= upTo))
-                        Debug.Fail("doc<=upTo");
+                        Trace.Fail("doc<=upTo");
                     // then find agreement with other iterators
                     for (int i = 1; i < this.pclass.approximations.Length; ++i)
                     {
@@ -217,7 +217,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                         }
 
                         if (!(other.DocID() == doc))
-                            Debug.Fail("other.DocID()==doc");
+                            Trace.Fail("other.DocID()==doc");
                     }
 
                     // success - all iterators are on the same doc and the score is competitive

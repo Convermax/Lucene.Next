@@ -47,7 +47,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             this.@in = @in;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Debug.Fail("ToString()!=null");
+                Trace.Fail("ToString()!=null");
         }
 
         public override void Dispose()
@@ -109,9 +109,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void StartDocument(int numVectorFields)
         {
             if (!(fieldCount == 0))
-                Debug.Fail("fieldCount==0");
+                Trace.Fail("fieldCount==0");
             if (!(docStatus != Status.STARTED))
-                Debug.Fail("docStatus!=Status.STARTED");
+                Trace.Fail("docStatus!=Status.STARTED");
             @in.StartDocument(numVectorFields);
             docStatus = Status.STARTED;
             fieldCount = numVectorFields;
@@ -121,9 +121,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void FinishDocument()
         {
             if (!(fieldCount == 0))
-                Debug.Fail("fieldCount==0");
+                Trace.Fail("fieldCount==0");
             if (!(docStatus == Status.STARTED))
-                Debug.Fail("docStatus==Status.STARTED");
+                Trace.Fail("docStatus==Status.STARTED");
             @in.FinishDocument();
             docStatus = Status.FINISHED;
         }
@@ -131,11 +131,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads)
         {
             if (!(termCount == 0))
-                Debug.Fail("termCount==0");
+                Trace.Fail("termCount==0");
             if (!(docStatus == Status.STARTED))
-                Debug.Fail("docStatus==Status.STARTED");
+                Trace.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus != Status.STARTED))
-                Debug.Fail("fieldStatus!=Status.STARTED");
+                Trace.Fail("fieldStatus!=Status.STARTED");
             @in.StartField(info, numTerms, positions, offsets, payloads);
             fieldStatus = Status.STARTED;
             termCount = numTerms;
@@ -145,9 +145,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void FinishField()
         {
             if (!(termCount == 0))
-                Debug.Fail("termCount==0");
+                Trace.Fail("termCount==0");
             if (!(fieldStatus == Status.STARTED))
-                Debug.Fail("fieldStatus==Status.STARTED");
+                Trace.Fail("fieldStatus==Status.STARTED");
             @in.FinishField();
             fieldStatus = Status.FINISHED;
             --fieldCount;
@@ -156,11 +156,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void StartTerm(BytesRef term, int freq)
         {
             if (!(docStatus == Status.STARTED))
-                Debug.Fail("docStatus==Status.STARTED");
+                Trace.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus == Status.STARTED))
-                Debug.Fail("fieldStatus==Status.STARTED");
+                Trace.Fail("fieldStatus==Status.STARTED");
             if (!(termStatus != Status.STARTED))
-                Debug.Fail("termStatus!=Status.STARTED");
+                Trace.Fail("termStatus!=Status.STARTED");
             @in.StartTerm(term, freq);
             termStatus = Status.STARTED;
             positionCount = hasPositions ? freq : 0;
@@ -169,13 +169,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void FinishTerm()
         {
             if (!(positionCount == 0))
-                Debug.Fail("positionCount==0");
+                Trace.Fail("positionCount==0");
             if (!(docStatus == Status.STARTED))
-                Debug.Fail("docStatus==Status.STARTED");
+                Trace.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus == Status.STARTED))
-                Debug.Fail("fieldStatus==Status.STARTED");
+                Trace.Fail("fieldStatus==Status.STARTED");
             if (!(termStatus == Status.STARTED))
-                Debug.Fail("termStatus==Status.STARTED");
+                Trace.Fail("termStatus==Status.STARTED");
             @in.FinishTerm();
             termStatus = Status.FINISHED;
             --termCount;
@@ -184,11 +184,11 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
         {
             if (!(docStatus == Status.STARTED))
-                Debug.Fail("docStatus==Status.STARTED");
+                Trace.Fail("docStatus==Status.STARTED");
             if (!(fieldStatus == Status.STARTED))
-                Debug.Fail("fieldStatus==Status.STARTED");
+                Trace.Fail("fieldStatus==Status.STARTED");
             if (!(termStatus == Status.STARTED))
-                Debug.Fail("termStatus==Status.STARTED");
+                Trace.Fail("termStatus==Status.STARTED");
             @in.AddPosition(position, startOffset, endOffset, payload);
             --positionCount;
         }
@@ -196,13 +196,13 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         public override void Finish(int numDocs)
         {
             if (!(docCount == numDocs))
-                Debug.Fail("docCount==numDocs");
+                Trace.Fail("docCount==numDocs");
             if (!(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
-                Debug.Fail("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
+                Trace.Fail("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
             if (!(fieldStatus != Status.STARTED))
-                Debug.Fail("fieldStatus!=Status.STARTED");
+                Trace.Fail("fieldStatus!=Status.STARTED");
             if (!(termStatus != Status.STARTED))
-                Debug.Fail("termStatus!=Status.STARTED");
+                Trace.Fail("termStatus!=Status.STARTED");
             @in.Finish(numDocs);
         }
 

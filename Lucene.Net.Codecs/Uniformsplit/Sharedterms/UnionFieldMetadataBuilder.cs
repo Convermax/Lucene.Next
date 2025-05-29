@@ -38,7 +38,7 @@ public class UnionFieldMetadataBuilder
     public virtual UnionFieldMetadataBuilder AddFieldMetadata(FieldMetadata fieldMetadata)
     {
         if (!(dictionaryStartFP == -1 || dictionaryStartFP == fieldMetadata.GetDictionaryStartFP()))
-            Debug.Fail("dictionaryStartFP==-1||dictionaryStartFP==fieldMetadata.GetDictionaryStartFP()");
+            Trace.Fail("dictionaryStartFP==-1||dictionaryStartFP==fieldMetadata.GetDictionaryStartFP()");
         dictionaryStartFP = fieldMetadata.GetDictionaryStartFP();
         minStartBlockFP = Math.Min(minStartBlockFP, fieldMetadata.GetFirstBlockStartFP());
         maxEndBlockFP = Math.Max(maxEndBlockFP, fieldMetadata.GetLastBlockStartFP());

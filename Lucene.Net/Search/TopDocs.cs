@@ -77,7 +77,7 @@ public class TopDocs
     private static bool TieBreakLessThan(ShardRef first, ScoreDoc firstDoc, ShardRef second, ScoreDoc secondDoc, IComparer<ScoreDoc> tieBreaker)
     {
         if (!(tieBreaker != null))
-            Debug.Fail("tieBreaker!=null");
+            Trace.Fail("tieBreaker!=null");
         int value = tieBreaker.Compare(firstDoc, secondDoc);
         if (value == 0)
         {
@@ -85,7 +85,7 @@ public class TopDocs
             // Tie break in same shard: resolve however the
             // shard had resolved it:
             if (!(first.hitIndex != second.hitIndex))
-                Debug.Fail("first.hitIndex!=second.hitIndex");
+                Trace.Fail("first.hitIndex!=second.hitIndex");
             return first.hitIndex < second.hitIndex;
         }
 
@@ -112,7 +112,7 @@ public class TopDocs
         public override bool LessThan(ShardRef first, ShardRef second)
         {
             if (!(first != second))
-                Debug.Fail("first!=second");
+                Trace.Fail("first!=second");
             ScoreDoc firstScoreDoc = shardHits[first.shardIndex][first.hitIndex];
             ScoreDoc secondScoreDoc = shardHits[second.shardIndex][second.hitIndex];
             if (firstScoreDoc.score < secondScoreDoc.score)
@@ -181,7 +181,7 @@ public class TopDocs
         public override bool LessThan(ShardRef first, ShardRef second)
         {
             if (!(first != second))
-                Debug.Fail("first!=second");
+                Trace.Fail("first!=second");
             FieldDoc firstFD = (FieldDoc)(shardHits[first.shardIndex][first.hitIndex]);
             FieldDoc secondFD = (FieldDoc)(shardHits[second.shardIndex][second.hitIndex]);
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
@@ -337,7 +337,7 @@ public class TopDocs
             while (hitUpto < numIterOnHits)
             {
                 if (!(queue.Count() > 0))
-                    Debug.Fail("queue.Count>0");
+                    Trace.Fail("queue.Count>0");
                 ShardRef @ref = queue.Top();
                 ScoreDoc hit = shardHits[@ref.shardIndex].scoreDocs[@ref.hitIndex++];
                 // Irrespective of whether we use shard indices for tie breaking or not, we check for

@@ -576,7 +576,7 @@ public class RandomIndexWriter : IDisposable
                 if (limit == 1 || (config.GetMergePolicy() is TieredMergePolicy) == false)
                 {
                     if (!(!doRandomForceMergeAssert || INDEX_WRITER_ACCESS.GetSegmentCount(w) <= limit))
-                        Debug.Fail("limit=" + limit + " actual=" + INDEX_WRITER_ACCESS.GetSegmentCount(w));
+                        Trace.Fail("limit=" + limit + " actual=" + INDEX_WRITER_ACCESS.GetSegmentCount(w));
                 }
             }
             else

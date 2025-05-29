@@ -636,7 +636,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         using (Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, NewIOContext(Random())))
                         {
                             if (!(output != null))
-                                Debug.Fail("output!=null");
+                                Trace.Fail("output!=null");
                             // Add some lags so that the other thread can read the content of the
                             // directory.
                             Thread.Yield();
@@ -673,7 +673,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                     {
                                         // Just open, nothing else.
                                         if (!(input != null))
-                                            Debug.Fail("input!=null");
+                                            Trace.Fail("input!=null");
                                     }
                                 }
                                 catch (UnauthorizedAccessException _)
@@ -1406,7 +1406,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
             {
                 if (!(@out != null))
-                    Debug.Fail("@out!=null");
+                    Trace.Fail("@out!=null");
             }
 
             // Try to create an existing file should fail.
@@ -1415,7 +1415,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     if (!(@out != null))
-                        Debug.Fail("@out!=null");
+                        Trace.Fail("@out!=null");
                 }
             }));
             // Delete file and try to recreate it.

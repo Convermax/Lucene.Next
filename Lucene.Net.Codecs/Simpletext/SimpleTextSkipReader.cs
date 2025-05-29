@@ -56,7 +56,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         public override FreqAndNormBuffer GetImpacts(int level)
         {
             if (!(level < this.pclass.numLevels))
-                Debug.Fail("level<numLevels");
+                Trace.Fail("level<numLevels");
             return this.pclass.perLevelImpacts[level];
         }
 

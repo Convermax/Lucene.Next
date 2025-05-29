@@ -50,7 +50,7 @@ internal abstract class DocValuesUpdate
     protected DocValuesUpdate(DocValuesType type, Term term, string field, int docIDUpTo, bool hasValue)
     {
         if (!(docIDUpTo >= 0))
-            Debug.Fail(docIDUpTo + " must be >= 0");
+            Trace.Fail(docIDUpTo + " must be >= 0");
         this.type = type;
         this.term = term;
         this.field = field;
@@ -124,14 +124,14 @@ internal abstract class DocValuesUpdate
         internal BytesRef GetValue()
         {
             if (!(hasValue))
-                Debug.Fail("getValue should only be called if this update has a value");
+                Trace.Fail("getValue should only be called if this update has a value");
             return value;
         }
 
         internal override void WriteTo(Lucene.Store.DataOutput @out)
         {
             if (!(hasValue))
-                Debug.Fail("hasValue");
+                Trace.Fail("hasValue");
             @out.WriteVInt(value.length);
             @out.WriteBytes(value.bytes, value.offset, value.length);
         }
@@ -191,7 +191,7 @@ internal abstract class DocValuesUpdate
         internal override void WriteTo(Lucene.Store.DataOutput @out)
         {
             if (!(hasValue))
-                Debug.Fail("hasValue");
+                Trace.Fail("hasValue");
             @out.WriteZLong(value);
         }
 
@@ -203,7 +203,7 @@ internal abstract class DocValuesUpdate
         internal long GetValue()
         {
             if (!(hasValue))
-                Debug.Fail("getValue should only be called if this update has a value");
+                Trace.Fail("getValue should only be called if this update has a value");
             return value;
         }
     }

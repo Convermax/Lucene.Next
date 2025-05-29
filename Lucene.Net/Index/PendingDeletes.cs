@@ -85,12 +85,12 @@ public class PendingDeletes
     internal virtual bool Delete(int docID)
     {
         if (!(info.info.MaxDoc() > 0))
-            Debug.Fail("info.info.MaxDoc()>0");
+            Trace.Fail("info.info.MaxDoc()>0");
         FixedBitSet mutableBits = GetMutableBits();
         if (!(mutableBits != null))
-            Debug.Fail("mutableBits!=null");
+            Trace.Fail("mutableBits!=null");
         if (!(docID >= 0 && docID < mutableBits.Length()))
-            Debug.Fail("out of bounds: docid=" + docID + " liveDocsLength=" + mutableBits.Length() + " seg=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
+            Trace.Fail("out of bounds: docid=" + docID + " liveDocsLength=" + mutableBits.Length() + " seg=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
         bool didDelete = mutableBits.GetAndClear(docID);
         if (didDelete)
         {
@@ -141,10 +141,10 @@ public class PendingDeletes
                 // if we use the live docs from a reader it has to be in a situation where we don't
                 // have any existing live docs
                 if (!(pendingDeleteCount == 0))
-                    Debug.Fail("pendingDeleteCount: " + pendingDeleteCount);
+                    Trace.Fail("pendingDeleteCount: " + pendingDeleteCount);
                 liveDocs = reader.GetLiveDocs();
                 if (!(liveDocs == null || AssertCheckLiveDocs(liveDocs, info.info.MaxDoc(), info.GetDelCount())))
-                    Debug.Fail("liveDocs==null||AssertCheckLiveDocs(liveDocs,info.info.MaxDoc(),info.GetDelCount())");
+                    Trace.Fail("liveDocs==null||AssertCheckLiveDocs(liveDocs,info.info.MaxDoc(),info.GetDelCount())");
             }
 
             liveDocsInitialized = true;
@@ -154,7 +154,7 @@ public class PendingDeletes
     private bool AssertCheckLiveDocs(Bits bits, int expectedLength, int expectedDeleteCount)
     {
         if (!(bits.Length() == expectedLength))
-            Debug.Fail("bits.Length()==expectedLength");
+            Trace.Fail("bits.Length()==expectedLength");
         int deletedCount = 0;
         for (int i = 0; i < bits.Length(); i++)
         {
@@ -165,7 +165,7 @@ public class PendingDeletes
         }
 
         if (!(deletedCount == expectedDeleteCount))
-            Debug.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
+            Trace.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
         return true;
     }
 
@@ -198,10 +198,10 @@ public class PendingDeletes
 
         Bits liveDocs = this.liveDocs;
         if (!(liveDocs != null))
-            Debug.Fail("liveDocs!=null");
+            Trace.Fail("liveDocs!=null");
         // We have new deletes
         if (!(liveDocs.Length() == info.info.MaxDoc()))
-            Debug.Fail("liveDocs.Length()==info.info.MaxDoc()");
+            Trace.Fail("liveDocs.Length()==info.info.MaxDoc()");
         // Do this so we can delete any created files on
         // exception; this saves all codecs from having to do
         // it:
@@ -306,11 +306,11 @@ public class PendingDeletes
         }
 
         if (!(NumDocs() == count))
-            Debug.Fail("info.maxDoc=" + info.info.MaxDoc() + " info.getDelCount()=" + info.GetDelCount() + " info.getSoftDelCount()=" + info.GetSoftDelCount() + " pendingDeletes=" + ToString() + " count=" + count + " numDocs: " + NumDocs());
+            Trace.Fail("info.maxDoc=" + info.info.MaxDoc() + " info.getDelCount()=" + info.GetDelCount() + " info.getSoftDelCount()=" + info.GetSoftDelCount() + " pendingDeletes=" + ToString() + " count=" + count + " numDocs: " + NumDocs());
         if (!(reader.NumDocs() == NumDocs()))
-            Debug.Fail("reader.numDocs() = " + reader.NumDocs() + " numDocs() " + NumDocs());
+            Trace.Fail("reader.numDocs() = " + reader.NumDocs() + " numDocs() " + NumDocs());
         if (!(reader.NumDeletedDocs() <= info.info.MaxDoc()))
-            Debug.Fail("delCount=" + reader.NumDeletedDocs() + " info.maxDoc=" + info.info.MaxDoc() + " rld.pendingDeleteCount=" + NumPendingDeletes() + " info.getDelCount()=" + info.GetDelCount());
+            Trace.Fail("delCount=" + reader.NumDeletedDocs() + " info.maxDoc=" + info.info.MaxDoc() + " rld.pendingDeleteCount=" + NumPendingDeletes() + " info.getDelCount()=" + info.GetDelCount());
         return true;
     }
 

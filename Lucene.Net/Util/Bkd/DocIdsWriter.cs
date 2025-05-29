@@ -92,7 +92,7 @@ internal sealed class DocIdsWriter
             else if (min2max <= (count << 4))
             {
                 if (!(min2max > count))
-                    Debug.Fail("min2max: " + min2max + ", count: " + count);
+                    Trace.Fail("min2max: " + min2max + ", count: " + count);
                 // Only trigger bitset optimization when max - min + 1 <= 16 * count in order to avoid
                 // expanding too much storage.
                 // A field with lower cardinality will have higher probability to trigger this optimization.
@@ -256,7 +256,7 @@ internal sealed class DocIdsWriter
             int index = docIds[start + i] - offsetBits;
             int nextWordIndex = index >> 6;
             if (!(currentWordIndex <= nextWordIndex))
-                Debug.Fail("currentWordIndex<=nextWordIndex");
+                Trace.Fail("currentWordIndex<=nextWordIndex");
             if (currentWordIndex < nextWordIndex)
             {
                 @out.WriteLong(currentWord);
@@ -274,7 +274,7 @@ internal sealed class DocIdsWriter
 
         @out.WriteLong(currentWord);
         if (!(currentWordIndex + 1 == totalWordCount))
-            Debug.Fail("currentWordIndex+1==totalWordCount");
+            Trace.Fail("currentWordIndex+1==totalWordCount");
     }
 
     /// <summary>
@@ -366,7 +366,7 @@ internal sealed class DocIdsWriter
         }
 
         if (!(pos == count))
-            Debug.Fail("pos: " + pos + ", count: " + count);
+            Trace.Fail("pos: " + pos + ", count: " + count);
     }
 
     private static void ReadDelta16(IndexInput @in, int count, int[] docIds)

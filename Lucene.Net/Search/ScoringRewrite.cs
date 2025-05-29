@@ -102,7 +102,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
                 int pos = sort[i];
                 Term term = new Term(query.GetField(), col.terms.Get(pos, new BytesRef()));
                 if (!(reader.DocFreq(term) == termStates[pos].DocFreq()))
-                    Debug.Fail("reader.DocFreq(term)==termStates[pos].DocFreq()");
+                    Trace.Fail("reader.DocFreq(term)==termStates[pos].DocFreq()");
                 AddClause(builder, term, termStates[pos].DocFreq(), boost[pos], termStates[pos]);
             }
         }
@@ -135,14 +135,14 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             int e = terms.Add(bytes);
             TermState state = termsEnum.TermState();
             if (!(state != null))
-                Debug.Fail("state!=null");
+                Trace.Fail("state!=null");
             if (e < 0)
             {
                 // duplicate term: update docFreq
                 int pos = (-e) - 1;
                 array.termState[pos].Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
                 if (!(array.boost[pos] == boostAtt.GetBoost()))
-                    Debug.Fail("boost should be equal in all segment TermsEnums");
+                    Trace.Fail("boost should be equal in all segment TermsEnums");
             }
             else
             {
@@ -173,7 +173,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             boost = new float[ArrayUtil.Oversize(ord.Length, sizeof(float))];
             termState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
             if (!(termState.Length >= ord.Length && boost.Length >= ord.Length))
-                Debug.Fail("termState.length>=ord.length&&boost.length>=ord.length");
+                Trace.Fail("termState.length>=ord.length&&boost.length>=ord.length");
             return ord;
         }
 
@@ -189,7 +189,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             }
 
             if (!(termState.Length >= ord.Length && boost.Length >= ord.Length))
-                Debug.Fail("termState.length>=ord.length&&boost.length>=ord.length");
+                Trace.Fail("termState.length>=ord.length&&boost.length>=ord.length");
             return ord;
         }
 

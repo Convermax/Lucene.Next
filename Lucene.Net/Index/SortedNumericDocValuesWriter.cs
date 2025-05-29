@@ -56,7 +56,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     public virtual void AddValue(int docID, long value)
     {
         if (!(docID >= currentDoc))
-            Debug.Fail("docID>=currentDoc");
+            Trace.Fail("docID>=currentDoc");
         if (docID != currentDoc)
         {
             FinishCurrentDoc();
@@ -167,7 +167,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         if (finalValues == null)
         {
             if (!(finalValuesCount == null))
-                Debug.Fail("finalValuesCount==null");
+                Trace.Fail("finalValuesCount==null");
             FinishCurrentDoc();
             finalValues = pending.Build();
             finalValuesCount = pendingCounts == null ? null : pendingCounts.Build();

@@ -199,7 +199,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         {
             IndexReader r = searcher.GetIndexReader();
             if (!(r is Lucene.Index.DirectoryReader))
-                Debug.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
+                Trace.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
             return ((Lucene.Index.DirectoryReader)(r)).IsCurrent();
         }
         finally

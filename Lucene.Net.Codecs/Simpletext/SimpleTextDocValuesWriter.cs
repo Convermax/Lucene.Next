@@ -72,7 +72,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     private bool FieldSeen(string field)
     {
         if (!(!fieldsSeen.Contains(field)))
-            Debug.Fail("field \"" + field + "\" was added more than once during flush");
+            Trace.Fail("field \"" + field + "\" was added more than once during flush");
         fieldsSeen.Add(field);
         return true;
     }
@@ -80,9 +80,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(FieldSeen(field.name)))
-            Debug.Fail("FieldSeen(field.name)");
+            Trace.Fail("FieldSeen(field.name)");
         if (!(field.GetDocValuesType() == DocValuesType.NUMERIC || field.HasNorms()))
-            Debug.Fail("field.GetDocValuesType()==DocValuesType.NUMERIC||field.HasNorms()");
+            Trace.Fail("field.GetDocValuesType()==DocValuesType.NUMERIC||field.HasNorms()");
         WriteFieldEntry(field, DocValuesType.NUMERIC);
         // first pass to find min/max and accumulate skip intervals
         long minValue = long.MaxValue;
@@ -174,16 +174,16 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             {
                 values.NextDoc();
                 if (!(values.DocID() >= i))
-                    Debug.Fail("values.DocID()>=i");
+                    Trace.Fail("values.DocID()>=i");
             }
 
             long value = values.DocID() != i ? 0 : values.LongValue();
             if (!(value >= minValue))
-                Debug.Fail("value>=minValue");
+                Trace.Fail("value>=minValue");
             Number delta = new BigInteger(value) - new BigInteger(minValue);
             string s = encoder.Format(delta);
             if (!(s.Length == patternString.Length))
-                Debug.Fail("s.Length()==patternString.Length()");
+                Trace.Fail("s.Length()==patternString.Length()");
             SimpleTextUtil.Write(data, s, scratch);
             SimpleTextUtil.WriteNewline(data);
             if (values.DocID() != i)
@@ -198,7 +198,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             SimpleTextUtil.WriteNewline(data);
             numDocsWritten++;
             if (!(numDocsWritten <= numDocs))
-                Debug.Fail("numDocsWritten<=numDocs");
+                Trace.Fail("numDocsWritten<=numDocs");
         }
 
         if (!(numDocs == numDocsWritten))
@@ -209,9 +209,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     public override void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(FieldSeen(field.name)))
-            Debug.Fail("FieldSeen(field.name)");
+            Trace.Fail("FieldSeen(field.name)");
         if (!(field.GetDocValuesType() == DocValuesType.BINARY))
-            Debug.Fail("field.GetDocValuesType()==DocValuesType.BINARY");
+            Trace.Fail("field.GetDocValuesType()==DocValuesType.BINARY");
         WriteFieldEntry(field, DocValuesType.BINARY);
         DoAddBinaryField(field, valuesProducer);
     }
@@ -262,7 +262,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             {
                 values.NextDoc();
                 if (!(values.DocID() >= i))
-                    Debug.Fail("values.DocID()>=i");
+                    Trace.Fail("values.DocID()>=i");
             }
 
             string stringVal = values.DocID() == i ? values.BinaryValue().ToString() : null;
@@ -298,15 +298,15 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         }
 
         if (!(numDocs == numDocsWritten))
-            Debug.Fail("numDocs==numDocsWritten");
+            Trace.Fail("numDocs==numDocsWritten");
     }
 
     public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(FieldSeen(field.name)))
-            Debug.Fail("FieldSeen(field.name)");
+            Trace.Fail("FieldSeen(field.name)");
         if (!(field.GetDocValuesType() == DocValuesType.SORTED))
-            Debug.Fail("field.GetDocValuesType()==DocValuesType.SORTED");
+            Trace.Fail("field.GetDocValuesType()==DocValuesType.SORTED");
         WriteFieldEntry(field, DocValuesType.SORTED);
         int docCount = 0;
         IList<SkipInterval> skipIntervals = new List();
@@ -411,11 +411,11 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             SimpleTextUtil.WriteNewline(data);
             valuesSeen++;
             if (!(valuesSeen <= valueCount))
-                Debug.Fail("valuesSeen<=valueCount");
+                Trace.Fail("valuesSeen<=valueCount");
         }
 
         if (!(valuesSeen == valueCount))
-            Debug.Fail("valuesSeen==valueCount");
+            Trace.Fail("valuesSeen==valueCount");
         values = valuesProducer.GetSorted(field);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -423,7 +423,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             {
                 values.NextDoc();
                 if (!(values.DocID() >= i))
-                    Debug.Fail("values.DocID()>=i");
+                    Trace.Fail("values.DocID()>=i");
             }
 
             int ord = -1;
@@ -442,9 +442,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     public override void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(FieldSeen(field.name)))
-            Debug.Fail("FieldSeen(field.name)");
+            Trace.Fail("FieldSeen(field.name)");
         if (!(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
-            Debug.Fail("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
+            Trace.Fail("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
         WriteFieldEntry(field, DocValuesType.SORTED_NUMERIC);
         long minValue = long.MaxValue;
         long maxValue = long.MinValue;
@@ -592,9 +592,9 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
     {
         if (!(FieldSeen(field.name)))
-            Debug.Fail("FieldSeen(field.name)");
+            Trace.Fail("FieldSeen(field.name)");
         if (!(field.GetDocValuesType() == DocValuesType.SORTED_SET))
-            Debug.Fail("field.GetDocValuesType()==DocValuesType.SORTED_SET");
+            Trace.Fail("field.GetDocValuesType()==DocValuesType.SORTED_SET");
         WriteFieldEntry(field, DocValuesType.SORTED_SET);
         int docCount = 0;
         int maxValueCount = 0;
@@ -725,11 +725,11 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             SimpleTextUtil.WriteNewline(data);
             valuesSeen++;
             if (!(valuesSeen <= valueCount))
-                Debug.Fail("valuesSeen<=valueCount");
+                Trace.Fail("valuesSeen<=valueCount");
         }
 
         if (!(valuesSeen == valueCount))
-            Debug.Fail("valuesSeen==valueCount");
+            Trace.Fail("valuesSeen==valueCount");
         values = valuesProducer.GetSortedSet(field);
         // write the ords for each doc comma-separated
         for (int i = 0; i < numDocs; ++i)
@@ -738,7 +738,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             {
                 values.NextDoc();
                 if (!(values.DocID() >= i))
-                    Debug.Fail("values.DocID()>=i");
+                    Trace.Fail("values.DocID()>=i");
             }
 
             sb2.SetLength(0);

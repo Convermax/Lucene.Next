@@ -61,9 +61,28 @@ public class RandomStrings
     0x1D24F, 0x1D35F, 0x1D37F, 0x1D7FF, 0x1F02F, 0x1F09F, 0x1F1FF, 0x1F2FF,
     0x2A6DF, 0x2B73F, 0x2FA1F, 0xE007F, 0xE01EF, 0xFFFFF, 0x10FFFF
   };
+    static int[] bmp;
+    static int[] supplementary;
+    static int[] all;
+    static RandomStrings()
+    {
+        var chars = Enumerable.Range(0, 128) // All ASCII codes
+            .Select(i => (char)i)
+            .Where(char.IsLetter)
+            .ToArray();
+        bmp = new int[chars.Length];
+        supplementary = new int[0];
+
+        for (int i = 0; i < chars.Length; i++)
+        {
+            bmp[i] = ((int)chars[i]);
+        }
+
+        all = bmp;
+    }
     public static string RandomAsciiLettersOfLength(Random r, int v)
     {
-        throw new NotImplementedException();
+        return ofAscillLetterCodeUnitsLength(r, v, v);
     }
 
     public static string RandomRealisticUnicodeOfCodepointLengthBetween(Random r, int minCodePoints, int maxCodePoints)
@@ -81,13 +100,198 @@ public class RandomStrings
         return RandomRealisticUnicodeOfCodepointLengthBetween(random, v, v); 
     }
 
-    public static string RandomUnicodeOfCodepointLength(Random random, int v)
+    public static string RandomUnicodeOfCodepointLength(Random random, int codePoints)
     {
-        throw new NotImplementedException();
+        return ofCodePointsLength(random, codePoints, codePoints);
     }
 
-    public static string RandomUnicodeOfLength(Random random, int v)
+    public static string RandomUnicodeOfLength(Random random, int codeUnits)
     {
-        throw new NotImplementedException();
+        return ofCodeUnitsLength(random, codeUnits, codeUnits);
+    }
+
+    public static String ofCodeUnitsLength(Random r, int minCodeUnits, int maxCodeUnits)
+    {
+        int length = RandomNumbers.RandomIntBetween(r, minCodeUnits, maxCodeUnits);
+        char[] chars = new char[length];
+        for (int i = 0; i < chars.Length;)
+        {
+            int t = RandomNumbers.RandomIntBetween(r, 0, 4);
+            if (t == 0 && i < length - 1)
+            {
+                // Make a surrogate pair
+                chars[i++] = (char)RandomNumbers.RandomIntBetween(r, 0xd800, 0xdbff); // high
+                chars[i++] = (char)RandomNumbers.RandomIntBetween(r, 0xdc00, 0xdfff); // low
+            }
+            else if (t <= 1)
+            {
+                chars[i++] = (char)RandomNumbers.RandomIntBetween(r, 0, 0x007f);
+            }
+            else if (t == 2)
+            {
+                chars[i++] = (char)RandomNumbers.RandomIntBetween(r, 0x80, 0x07ff);
+            }
+            else if (t == 3)
+            {
+                chars[i++] = (char)RandomNumbers.RandomIntBetween(r, 0x800, 0xd7ff);
+            }
+            else if (t == 4)
+            {
+                chars[i++] = (char)RandomNumbers.RandomIntBetween(r, 0xe000, 0xffff);
+            }
+        }
+        return new String(chars);
+    }
+    private static int SURROGATE_RANGE = Character.MaxSurrogate - Character.MinSurrogate + 1;
+    private static int CODEPOINT_RANGE = Character.MaxCodePoint - SURROGATE_RANGE;
+    public static String ofCodePointsLength(Random r, int minCodePoints, int maxCodePoints)
+    {
+        int length = RandomNumbers.RandomIntBetween(r, minCodePoints, maxCodePoints);
+        int[] chars = new int[length];
+        for (int i = 0; i < chars.Length; i++)
+        {
+            int v = RandomNumbers.RandomIntBetween(r, 0, CODEPOINT_RANGE);
+            if (v >= Character.MinSurrogate)
+                v += SURROGATE_RANGE;
+            chars[i] = v;
+        }
+        return CodePointsToString(chars);
+    }
+
+    static string CodePointsToString(int[] codePoints, int actual = 0)
+    {
+        var sb = new StringBuilder();
+        if(actual == 0)
+        {
+            actual = codePoints.Length;
+        }
+        foreach (int codePoint in codePoints)
+        {
+            if (Rune.TryCreate(codePoint, out Rune rune))
+            {
+                sb.Append(rune);
+            }
+            else
+            {
+                throw new ArgumentOutOfRangeException(nameof(codePoints), $"Invalid Unicode code point: {codePoint}");
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    /** 
+     * Returns a random string that will have a random UTF-8 representation length between
+     * <code>minUtf8Length</code> and <code>maxUtf8Length</code>.
+     * 
+     * @param minUtf8Length Minimum UTF-8 representation length (inclusive).
+     * @param maxUtf8Length Maximum UTF-8 representation length (inclusive).
+     */
+    public String ofUtf8Length(Random r, int minUtf8Length, int maxUtf8Length)
+    {
+        int length = RandomNumbers.RandomIntBetween(r, minUtf8Length, maxUtf8Length);
+        char[] buffer = new char[length * 3];
+        int bytes = length;
+        int i = 0;
+        for (; i < buffer.Length && bytes != 0; i++)
+        {
+            int t;
+            if (bytes >= 4)
+            {
+                t = r.NextInt(5);
+            }
+            else if (bytes >= 3)
+            {
+                t = r.NextInt(4);
+            }
+            else if (bytes >= 2)
+            {
+                t = r.NextInt(2);
+            }
+            else
+            {
+                t = 0;
+            }
+            if (t == 0)
+            {
+                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0, 0x7f);
+                bytes--;
+            }
+            else if (1 == t)
+            {
+                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0x80, 0x7ff);
+                bytes -= 2;
+            }
+            else if (2 == t)
+            {
+                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0x800, 0xd7ff);
+                bytes -= 3;
+            }
+            else if (3 == t)
+            {
+                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0xe000, 0xffff);
+                bytes -= 3;
+            }
+            else if (4 == t)
+            {
+                // Make a surrogate pair
+                buffer[i++] = (char)RandomNumbers.RandomIntBetween(r, 0xd800, 0xdbff); // high
+                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0xdc00, 0xdfff);   // low
+                bytes -= 4;
+            }
+        }
+        return new String(buffer, 0, i);
+    }
+
+    public static String ofAscillLetterCodeUnitsLength(Random r, int minCodeUnits, int maxCodeUnits)
+    {
+        int length = RandomNumbers.RandomIntBetween(r, minCodeUnits, maxCodeUnits);
+
+        // Check and cater for odd number of code units if no bmp characters are given.
+        if (bmp.Length == 0 && length % 2 == 1)
+        {
+            if (minCodeUnits == maxCodeUnits)
+            {
+                throw new ArgumentException("Cannot return an odd number of code units "
+                    + " when surrogate pairs are the only available codepoints.");
+            }
+            else
+            {
+                // length is odd so we move forward or backward to the closest even number.
+                if (length == minCodeUnits)
+                {
+                    length++;
+                }
+                else
+                {
+                    length--;
+                }
+            }
+        }
+
+        int[] codepoints = new int[length];
+        int actual = 0;
+        while (length > 0)
+        {
+            if (length == 1)
+            {
+                codepoints[actual] = bmp[r.NextInt(bmp.Length)];
+            }
+            else
+            {
+                codepoints[actual] = all[r.NextInt(all.Length)];
+            }
+
+            if (Character.IsSupplementaryCodePoint(codepoints[actual]))
+            {
+                length -= 2;
+            }
+            else
+            {
+                length -= 1;
+            }
+            actual++;
+        }
+        return CodePointsToString(codepoints, actual);
     }
 }

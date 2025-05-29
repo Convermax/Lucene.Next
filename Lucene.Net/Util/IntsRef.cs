@@ -64,7 +64,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
         this.offset = offset;
         this.length = length;
         if (!(IsValid()))
-            Debug.Fail("IsValid()");
+            Trace.Fail("IsValid()");
     }
 
     /// <summary>

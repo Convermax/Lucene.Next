@@ -608,7 +608,7 @@ public class HnswGraphBuilder : HnswBuilder
 
                         float score = beam.MinimumScore();
                         if (!(notFullyConnected[c0node]))
-                            Debug.Fail("notFullyConnected[c0node]");
+                            Trace.Fail("notFullyConnected[c0node]");
                         // link the nodes
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
                         Link(level, c0node, c.start, score, notFullyConnected);
@@ -646,9 +646,9 @@ public class HnswGraphBuilder : HnswBuilder
         // We should have taken care of this check by searching for not-full nodes
         int maxConn = nbr0.MaxSize() - 1;
         if (!(notFullyConnected[n0]))
-            Debug.Fail("notFullyConnected[n0]");
+            Trace.Fail("notFullyConnected[n0]");
         if (!(nbr0.Size() < maxConn))
-            Debug.Fail("node " + n0 + " is full, has " + nbr0.Size() + " friends");
+            Trace.Fail("node " + n0 + " is full, has " + nbr0.Size() + " friends");
         nbr0.AddOutOfOrder(n1, score);
         if (nbr0.Size() == maxConn)
         {

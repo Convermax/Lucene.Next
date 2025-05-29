@@ -129,7 +129,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                Debug.Fail("values.DocID()==-1");
+                Trace.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -278,7 +278,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                Debug.Fail("values.DocID()==-1");
+                Trace.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -407,7 +407,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                Debug.Fail("values.DocID()==-1");
+                Trace.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -612,7 +612,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
             while (sub.Ord() < subOrd);
             if (!(sub.Ord() == subOrd))
-                Debug.Fail("sub.Ord()==subOrd");
+                Trace.Fail("sub.Ord()==subOrd");
             return term;
         }
 
@@ -669,7 +669,7 @@ public abstract class DocValuesConsumer : IDisposable
             this.values = values;
             this.map = map;
             if (!(values.DocID() == -1))
-                Debug.Fail("values.DocID()==-1");
+                Trace.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -848,7 +848,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             int subOrd = current.values.OrdValue();
             if (!(subOrd != -1))
-                Debug.Fail("subOrd!=-1");
+                Trace.Fail("subOrd!=-1");
             return (int)(current.map[subOrd]);
         }
 
@@ -915,7 +915,7 @@ public abstract class DocValuesConsumer : IDisposable
             this.values = values;
             this.map = map;
             if (!(values.DocID() == -1))
-                Debug.Fail("values.DocID()==-1");
+                Trace.Fail("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -1183,7 +1183,7 @@ public abstract class DocValuesConsumer : IDisposable
         internal BitsFilteredTermsEnum(Lucene.Index.TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
         {
             if (!(liveTerms != null))
-                Debug.Fail("liveTerms!=null");
+                Trace.Fail("liveTerms!=null");
             this.liveTerms = liveTerms;
         }
 
@@ -1222,7 +1222,7 @@ public abstract class DocValuesConsumer : IDisposable
     public static IEnumerable<Number> SingletonView(IEnumerable<Number> docToValueCount, IEnumerable<Number> values, Number missingValue)
     {
         if (!(IsSingleValued(docToValueCount)))
-            Debug.Fail("IsSingleValued(docToValueCount)");
+            Trace.Fail("IsSingleValued(docToValueCount)");
         return new AnonymousIEnumerable(docToValueCount, values, missingValue);
     }
 

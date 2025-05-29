@@ -58,7 +58,7 @@ public sealed class CompetitiveImpactAccumulator
         DummyArrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
         if (!(AssertConsistent()))
-            Debug.Fail("AssertConsistent()");
+            Trace.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public sealed class CompetitiveImpactAccumulator
         }
 
         if (!(AssertConsistent()))
-            Debug.Fail("AssertConsistent()");
+            Trace.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public sealed class CompetitiveImpactAccumulator
         }
 
         if (!(AssertConsistent()))
-            Debug.Fail("AssertConsistent()");
+            Trace.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public sealed class CompetitiveImpactAccumulator
         otherFreqNormPairs.Clear();
         otherFreqNormPairs.AddAll(acc.otherFreqNormPairs);
         if (!(AssertConsistent()))
-            Debug.Fail("AssertConsistent()");
+            Trace.Fail("AssertConsistent()");
     }
 
     /// <summary>
@@ -203,11 +203,11 @@ public sealed class CompetitiveImpactAccumulator
         foreach (Lucene.Index.Impact impact in otherFreqNormPairs)
         {
             if (!(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
-                Debug.Fail("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");
+                Trace.Fail("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");
             if (!(previousFreq < impact.freq))
-                Debug.Fail("previousFreq<impact.freq");
+                Trace.Fail("previousFreq<impact.freq");
             if (!(LongUtils.CompareUnsigned(previousNorm, impact.norm) < 0))
-                Debug.Fail("Long.CompareUnsigned(previousNorm,impact.norm)<0");
+                Trace.Fail("Long.CompareUnsigned(previousNorm,impact.norm)<0");
             previousFreq = impact.freq;
             previousNorm = impact.norm;
         }

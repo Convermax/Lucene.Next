@@ -118,10 +118,10 @@ public sealed class TestUtil
         {
             bool hasNext = iterator.MoveNext();
             if (!(hasNext))
-                Debug.Fail("hasNext");
+                Trace.Fail("hasNext");
             T v = iterator.Current;
             if (!(allowNull || v != null))
-                Debug.Fail("allowNull||v!=null");
+                Trace.Fail("allowNull||v!=null");
             // for the first element, check that remove is not supported
             if (i == 0)
             {
@@ -139,7 +139,7 @@ public sealed class TestUtil
 
         throw new NotImplementedException("Do something with has next check");
         //if (!(!iterator.HasNext()))
-        //    Debug.Fail("!iterator.HasNext()");
+        //    Trace.Fail("!iterator.HasNext()");
         try
         {
             iterator.Next();
@@ -166,7 +166,7 @@ public sealed class TestUtil
         {
             T v = iterator.Current;
             if (!(v != null))
-                Debug.Fail("v!=null");
+                Trace.Fail("v!=null");
             try
             {
                 throw new NotImplementedException("Do something with remove check");
@@ -520,7 +520,7 @@ public sealed class TestUtil
     public static long NextLong(Random r, long start, long end)
     {
         if (!(end >= start))
-            Debug.Fail("start=" + start + ",end=" + end);
+            Trace.Fail("start=" + start + ",end=" + end);
         BigInteger range = new BigInteger(end) +new BigInteger(1) - new BigInteger(start);
         if (range.CompareTo(new BigInteger(int.MaxValue)) <= 0)
         {
@@ -532,9 +532,9 @@ public sealed class TestUtil
             BigInteger augend = (new BigDecimal(range) * new BigDecimal(r.NextDouble())).ToBigInteger();
             long result = (new BigInteger(start) + (augend)).LongValue();
             if (!(result >= start))
-                Debug.Fail("result>=start");
+                Trace.Fail("result>=start");
             if (!(result <= end))
-                Debug.Fail("result<=end");
+                Trace.Fail("result<=end");
             return result;
         }
     }
@@ -2217,7 +2217,7 @@ public sealed class TestUtil
     public static string RandomAnalysisString(Random random, int maxLength, bool simple)
     {
         if (!(maxLength >= 0))
-            Debug.Fail("maxLength>=0");
+            Trace.Fail("maxLength>=0");
         // sometimes just a purely random string
         if (random.NextInt(31) == 0)
         {
@@ -2275,7 +2275,7 @@ public sealed class TestUtil
                 {
                     // we should always get wordLength back!
                     if (!(sb.Length == 0))
-                        Debug.Fail("sb.IsEmpty()");
+                        Trace.Fail("sb.IsEmpty()");
                     sb.Append(TestUtil.RandomRealisticUnicodeString(random, wordLength, wordLength));
                 }
                 else if (evilness == 16)
@@ -2308,7 +2308,7 @@ public sealed class TestUtil
             // mix up case
             string mixedUp = TestUtil.RandomlyRecaseCodePoints(random, sb.ToString());
             if (!(mixedUp.Length == sb.Length))
-                Debug.Fail("mixedUp.Length()==sb.Length()");
+                Trace.Fail("mixedUp.Length()==sb.Length()");
             return mixedUp;
         }
         else

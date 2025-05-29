@@ -326,7 +326,7 @@ public class InetAddressPoint : Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == BYTES))
-                Debug.Fail("value.length==BYTES");
+                Trace.Fail("value.length==BYTES");
             return Decode(value).GetHostAddress();
         }
     }
@@ -353,7 +353,7 @@ public class InetAddressPoint : Lucene.Document.Field
             {
                 encoded.bytes = sortedValues[upto];
                 if (!(encoded.bytes.Length == encoded.length))
-                    Debug.Fail("encoded.bytes.length==encoded.length");
+                    Trace.Fail("encoded.bytes.length==encoded.length");
                 upto++;
                 return encoded;
             }

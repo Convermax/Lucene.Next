@@ -72,7 +72,7 @@ public class WindowsFS : HandleTrackingFS
             if (!(pathMap != null))
                 Debug.Fail("no open file for key " + key + " on path " + path);
             if (!(pathMap.ContainsKey(path)))
-                Debug.Fail("pathMap.ContainsKey(path)");
+                Trace.Fail("pathMap.ContainsKey(path)");
             int v = pathMap[path];
             if (v != null)
             {

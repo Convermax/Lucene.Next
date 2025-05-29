@@ -121,7 +121,7 @@ public class MockRandomMergePolicy : MergePolicy
                 foreach (SegmentCommitInfo info in merge.segments)
                 {
                     if (!(segmentsToMerge.ContainsKey(info)))
-                        Debug.Fail("segmentsToMerge.ContainsKey(info)");
+                        Trace.Fail("segmentsToMerge.ContainsKey(info)");
                 }
             }
         }

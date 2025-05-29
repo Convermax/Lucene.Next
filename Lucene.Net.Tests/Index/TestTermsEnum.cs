@@ -786,7 +786,7 @@ public class TestTermsEnum : LuceneTestCase
                 else
                 {
                     if (!(loc >= -validTerms.Length))
-                        Debug.Fail("loc>=-validTerms.length");
+                        Trace.Fail("loc>=-validTerms.length");
                     AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, result);
                 }
             }

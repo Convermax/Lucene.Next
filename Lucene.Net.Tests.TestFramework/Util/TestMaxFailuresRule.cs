@@ -114,7 +114,7 @@ public class TestMaxFailuresRule : WithNestedTests
         public static void Setup()
         {
             if (!(zombie == null))
-                Debug.Fail("zombie==null");
+                Trace.Fail("zombie==null");
             die = new CountDownLatch(1);
             testNum = 0;
         }

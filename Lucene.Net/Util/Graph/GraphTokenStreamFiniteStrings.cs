@@ -45,7 +45,7 @@ public sealed class GraphTokenStreamFiniteStrings
         internal FiniteStringsTokenStream(IntsRef ids, GraphTokenStreamFiniteStrings pclass) : base(pclass.tokens[0].CloneAttributes())
         {
             if (!(ids != null))
-                Debug.Fail("ids!=null");
+                Trace.Fail("ids!=null");
             this.pclass = pclass;
             this.ids = ids;
             this.offset = ids.offset;

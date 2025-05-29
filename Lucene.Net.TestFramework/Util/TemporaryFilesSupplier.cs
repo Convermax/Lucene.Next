@@ -81,7 +81,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     internal void RegisterToCloseAfterSuite(System.IO.DirectoryInfo f)
     {
         if (!(f != null))
-            Debug.Fail("f!=null");
+            Trace.Fail("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
             DummySystem.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
@@ -201,7 +201,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("TEMP")));
         Files.CreateDirectories(javaTempDir);
         if (!(Files.IsDirectory(javaTempDir)))
-            Debug.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
+            Trace.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
         return javaTempDir.ToRealPath();
     }
 

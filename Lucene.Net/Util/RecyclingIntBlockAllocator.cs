@@ -97,7 +97,7 @@ public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Alloca
 
         bytesUsed.AddAndGet(-(end - stop) * ((long)(blockSize) * sizeof(int)));
         if (!(bytesUsed.Get() >= 0))
-            Debug.Fail("bytesUsed.Get()>=0");
+            Trace.Fail("bytesUsed.Get()>=0");
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Alloca
     public int FreeBlocks(int num)
     {
         if (!(num >= 0))
-            Debug.Fail("free blocks must be >= 0 but was: " + num);
+            Trace.Fail("free blocks must be >= 0 but was: " + num);
         int stop;
         int count;
         if (num > freeBlocks)
@@ -153,7 +153,7 @@ public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Alloca
 
         bytesUsed.AddAndGet(-count * (long)(blockSize) * sizeof(int));
         if (!(bytesUsed.Get() >= 0))
-            Debug.Fail("bytesUsed.Get()>=0");
+            Trace.Fail("bytesUsed.Get()>=0");
         return count;
     }
 }

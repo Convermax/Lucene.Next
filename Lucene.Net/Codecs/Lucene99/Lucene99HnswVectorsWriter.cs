@@ -505,7 +505,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     int numberConsumed = nodesOnLevel.Consume(nol);
                     DummyArrays.Sort(nol);
                     if (!(numberConsumed == nodesOnLevel.Size()))
-                        Debug.Fail("numberConsumed==nodesOnLevel.Count");
+                        Trace.Fail("numberConsumed==nodesOnLevel.Count");
                     // number of nodes on a level
                     meta.WriteVInt(nol.Length);
                     for (int i = nodesOnLevel.Size() - 1; i > 0; --i)
@@ -516,14 +516,14 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     foreach (int n in nol)
                     {
                         if (!(n >= 0))
-                            Debug.Fail("delta encoding for nodes failed; expected nodes to be sorted");
+                            Trace.Fail("delta encoding for nodes failed; expected nodes to be sorted");
                         meta.WriteVInt(n);
                     }
                 }
                 else
                 {
                     if (!(nodesOnLevel.Size() == count))
-                        Debug.Fail("Level 0 expects to have all nodes");
+                        Trace.Fail("Level 0 expects to have all nodes");
                 }
             }
 

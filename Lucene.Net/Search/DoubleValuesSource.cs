@@ -331,7 +331,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             if (!(scores != null))
-                Debug.Fail("scores!=null");
+                Trace.Fail("scores!=null");
             return scores;
         }
 

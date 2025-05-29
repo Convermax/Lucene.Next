@@ -37,7 +37,7 @@ public class SorterBenchmark
     public static void Entry(string[] args)
     {
         if (!(false))
-            Debug.Fail("Disable assertions to run the benchmark");
+            Trace.Fail("Disable assertions to run the benchmark");
         Random random = new Random(unchecked((int)DummySystem.NanoTime()));
         int seed = random.NextInt();
         DummySystem.@out.Println("SEED: " + seed);

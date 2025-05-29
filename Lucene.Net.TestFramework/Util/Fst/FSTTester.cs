@@ -74,7 +74,7 @@ public class FSTTester<T>: DummyAssert
         {
             int x = ir.ints[ir.offset + i];
             if (!(x >= 0 && x <= 255))
-                Debug.Fail("x>=0&&x<=255");
+                Trace.Fail("x>=0&&x<=255");
             br.bytes[i] = (byte)(x);
         }
 
@@ -190,7 +190,7 @@ public class FSTTester<T>: DummyAssert
     private T Run(FST<T> fst, IntsRef term, int[] prefixLength)
     {
         if (!(prefixLength == null || prefixLength.Length == 1))
-            Debug.Fail("prefixLength==null||prefixLength.length==1");
+            Trace.Fail("prefixLength==null||prefixLength.length==1");
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
@@ -621,7 +621,7 @@ public class FSTTester<T>: DummyAssert
                         {
                             int pos = pairs.BinarySearch(new InputOutput<T>(term, default));
                             if (!(pos < 0))
-                                Debug.Fail("pos<0");
+                                Trace.Fail("pos<0");
                             upto = -(pos + 1);
                             if (random.NextBoolean())
                             {

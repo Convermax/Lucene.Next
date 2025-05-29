@@ -200,7 +200,7 @@ public sealed class BinaryPoint : Lucene.Document.Field
         protected override string ToString(int dimension, byte[] value)
         {
             if (!(value != null))
-                Debug.Fail("value!=null");
+                Trace.Fail("value!=null");
             StringBuilder sb = new StringBuilder();
             sb.Append("binary(");
             for (int i = 0; i < value.Length; i++)

@@ -270,7 +270,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             // write vector
             byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
             if (!(binaryValue.Length == byteVectorValues.Dimension() * (int)VectorEncoding.BYTE))
-                Debug.Fail("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
+                Trace.Fail("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
         }
@@ -386,7 +386,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             }
 
             if (!(docID > lastDocID))
-                Debug.Fail("docID>lastDocID");
+                Trace.Fail("docID>lastDocID");
             T copy = CopyValue(vectorValue);
             docsWithField.Add(docID);
             vectors.Add(copy);

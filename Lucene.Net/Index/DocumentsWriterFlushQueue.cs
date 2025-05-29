@@ -58,14 +58,14 @@ internal sealed class DocumentsWriterFlushQueue
     {
         int numTickets = ticketCount.IncrementAndGet();
         if (!(numTickets > 0))
-            Debug.Fail("numTickets>0");
+            Trace.Fail("numTickets>0");
     }
 
     private void DecTickets()
     {
         int numTickets = ticketCount.DecrementAndGet();
         if (!(numTickets >= 0))
-            Debug.Fail("numTickets>=0");
+            Trace.Fail("numTickets>=0");
     }
 
     internal void AddSegment(FlushTicket ticket, Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
@@ -73,7 +73,7 @@ internal sealed class DocumentsWriterFlushQueue
         lock (this)
         {
             if (!(ticket.hasSegment))
-                Debug.Fail("ticket.hasSegment");
+                Trace.Fail("ticket.hasSegment");
             // the actual flush is done asynchronously and once done the FlushedSegment
             // is passed to the flush ticket
             ticket.SetSegment(segment);
@@ -85,7 +85,7 @@ internal sealed class DocumentsWriterFlushQueue
         lock (this)
         {
             if (!(ticket.hasSegment))
-                Debug.Fail("ticket.hasSegment");
+                Trace.Fail("ticket.hasSegment");
             // to free the queue we mark tickets as failed just to clean up the queue.
             ticket.SetFailed();
         }
@@ -94,14 +94,14 @@ internal sealed class DocumentsWriterFlushQueue
     internal bool HasTickets()
     {
         if (!(ticketCount.Get() >= 0))
-            Debug.Fail("ticketCount should be >= 0 but was: " + ticketCount.Get());
+            Trace.Fail("ticketCount should be >= 0 but was: " + ticketCount.Get());
         return ticketCount.Get() != 0;
     }
 
     private void InnerPurge(IOConsumer<FlushTicket> consumer)
     {
         if (!(purgeLock.IsHeldByCurrentThread()))
-            Debug.Fail("purgeLock.IsHeldByCurrentThread()");
+            Trace.Fail("purgeLock.IsHeldByCurrentThread()");
         while (true)
         {
             FlushTicket? head;
@@ -134,7 +134,7 @@ internal sealed class DocumentsWriterFlushQueue
                         DecTickets();
                         // we hold the purgeLock so no other thread should have polled:
                         if (!(poll == head))
-                            Debug.Fail("poll==head");
+                            Trace.Fail("poll==head");
                     }
                 }
             }
@@ -148,7 +148,7 @@ internal sealed class DocumentsWriterFlushQueue
     internal void ForcePurge(IOConsumer<FlushTicket> consumer)
     {
         if (!(!ThreadingUtils.HoldsLock(this, false)))
-            Debug.Fail("!Thread.HoldsLock(this)");
+            Trace.Fail("!Thread.HoldsLock(this)");
         purgeLock.Lock();
         try
         {
@@ -163,7 +163,7 @@ internal sealed class DocumentsWriterFlushQueue
     internal void TryPurge(IOConsumer<FlushTicket> consumer)
     {
         if (!(!ThreadingUtils.HoldsLock(this, false)))
-            Debug.Fail("!Thread.HoldsLock(this)");
+            Trace.Fail("!Thread.HoldsLock(this)");
         if (purgeLock.TryLock())
         {
             try
@@ -205,7 +205,7 @@ internal sealed class DocumentsWriterFlushQueue
             lock (this)
             {
                 if (!(published == false))
-                    Debug.Fail("ticket was already published - can not publish twice");
+                    Trace.Fail("ticket was already published - can not publish twice");
                 published = true;
             }
         }
@@ -213,14 +213,14 @@ internal sealed class DocumentsWriterFlushQueue
         internal void SetSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
         {
             if (!(!failed))
-                Debug.Fail("!failed");
+                Trace.Fail("!failed");
             this.segment = segment;
         }
 
         internal void SetFailed()
         {
             if (!(segment == null))
-                Debug.Fail("segment==null");
+                Trace.Fail("segment==null");
             failed = true;
         }
 

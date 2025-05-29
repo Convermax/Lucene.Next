@@ -77,7 +77,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 int field = @in.ReadVInt();
                 long numTerms = @in.ReadVLong();
                 if (!(numTerms >= 0))
-                    Debug.Fail("numTerms>=0");
+                    Trace.Fail("numTerms>=0");
                 // System.out.println("read field=" + field + " numTerms=" + numTerms + " i=" + i);
                 int numBytes = @in.ReadVInt();
                 BytesRef code = new BytesRef(new byte[numBytes]);
@@ -86,9 +86,9 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 if (!(fieldInfo != null))
-                    Debug.Fail("field=" + field);
+                    Trace.Fail("field=" + field);
                 if (!(numTerms <= int.MaxValue))
-                    Debug.Fail("numTerms<=int.MaxValue");
+                    Trace.Fail("numTerms<=int.MaxValue");
                 long sumTotalTermFreq = @in.ReadVLong();
                 // when frequencies are omitted, sumDocFreq=totalTermFreq and we only write one value
                 long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : @in.ReadVLong();
@@ -171,7 +171,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            Debug.Fail("field!=null");
+            Trace.Fail("field!=null");
         return fields.GetValueOrDefault(field);
     }
 

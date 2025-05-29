@@ -122,7 +122,7 @@ public class MismatchedCodecReader : FilterCodecReader
         {
             FieldInfo fi = shuffled.FieldInfo(field.name);
             if (!(fi != null && fi.number == field.number))
-                Debug.Fail("fi!=null&&fi.number==field.number");
+                Trace.Fail("fi!=null&&fi.number==field.number");
             return orig.FieldInfo(field.name);
         }
 
@@ -194,7 +194,7 @@ public class MismatchedCodecReader : FilterCodecReader
         {
             FieldInfo fi = shuffled.FieldInfo(field.name);
             if (!(fi != null && fi.number == field.number))
-                Debug.Fail("fi!=null&&fi.number==field.number");
+                Trace.Fail("fi!=null&&fi.number==field.number");
             return orig.FieldInfo(field.name);
         }
 

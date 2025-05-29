@@ -41,7 +41,7 @@ public sealed class PackedDataInput
     public long ReadLong(int bitsPerValue)
     {
         if (!(bitsPerValue > 0 && bitsPerValue <= 64))
-            Debug.Fail(Convert.ToString(bitsPerValue));
+            Trace.Fail(Convert.ToString(bitsPerValue));
         long r = 0;
         while (bitsPerValue > 0)
         {

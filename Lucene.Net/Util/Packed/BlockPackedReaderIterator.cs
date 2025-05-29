@@ -76,7 +76,7 @@ public sealed class BlockPackedReaderIterator
     {
         this.@in = @in;
         if (!(valueCount >= 0))
-            Debug.Fail("valueCount>=0");
+            Trace.Fail("valueCount>=0");
         this.valueCount = valueCount;
         off = blockSize;
         ord = 0;
@@ -88,7 +88,7 @@ public sealed class BlockPackedReaderIterator
     public void Skip(long count)
     {
         if (!(count >= 0))
-            Debug.Fail("count>=0");
+            Trace.Fail("count>=0");
         if (ord + count > valueCount || ord + count < 0)
         {
             throw new System.IO.EndOfStreamException();
@@ -106,7 +106,7 @@ public sealed class BlockPackedReaderIterator
 
         // 2. skip as many blocks as necessary
         if (!(off == blockSize))
-            Debug.Fail("off==blockSize");
+            Trace.Fail("off==blockSize");
         while (count >= blockSize)
         {
             int token = @in.ReadByte() & 0xFF;
@@ -134,7 +134,7 @@ public sealed class BlockPackedReaderIterator
 
         // 3. skip last values
         if (!(count < blockSize))
-            Debug.Fail("count<blockSize");
+            Trace.Fail("count<blockSize");
         Refill();
         ord += count;
         off += (int) count;
@@ -189,7 +189,7 @@ public sealed class BlockPackedReaderIterator
     public LongsRef Next(int count)
     {
         if (!(count > 0))
-            Debug.Fail("count>0");
+            Trace.Fail("count>0");
         if (ord == valueCount)
         {
             throw new System.IO.EndOfStreamException();
@@ -221,7 +221,7 @@ public sealed class BlockPackedReaderIterator
 
         long minValue = minEquals0 ? 0L : ZigZagDecode(1L + ReadVLong(@in));
         if (!(minEquals0 || minValue != 0))
-            Debug.Fail("minEquals0||minValue!=0");
+            Trace.Fail("minEquals0||minValue!=0");
         if (bitsPerValue == 0)
         {
             DummyArrays.Fill(values, minValue);

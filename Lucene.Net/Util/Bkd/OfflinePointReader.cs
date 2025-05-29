@@ -111,7 +111,7 @@ public sealed class OfflinePointReader : PointReader
             catch (System.IO.EndOfStreamException _)
             {
                 if (!(countLeft == -1))
-                    Debug.Fail("countLeft==-1");
+                    Trace.Fail("countLeft==-1");
                 return false;
             }
         }

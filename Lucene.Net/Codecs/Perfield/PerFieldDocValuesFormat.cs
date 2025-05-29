@@ -210,7 +210,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             {
                 // we've already seen this format, so just grab its suffix
                 if (!(suffixes.ContainsKey(formatName)))
-                    Debug.Fail("suffixes.ContainsKey(formatName)");
+                    Trace.Fail("suffixes.ContainsKey(formatName)");
                 suffix = consumer.suffix;
             }
 

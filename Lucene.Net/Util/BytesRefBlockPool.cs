@@ -66,7 +66,7 @@ public class BytesRefBlockPool : Accountable
         }
 
         if (!(term.length >= 0))
-            Debug.Fail("term.length>=0");
+            Trace.Fail("term.length>=0");
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public class BytesRefBlockPool : Accountable
             buffer[bufferUpto] = (byte)(length);
             byteBlockPool.byteUpto += length + 1;
             if (!(length >= 0))
-                Debug.Fail("Length must be positive: " + length);
+                Trace.Fail("Length must be positive: " + length);
             Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 1, length);
         }
         else

@@ -185,7 +185,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.DEFAULT))
             {
                 if (!(indexInput != null))
-                    Debug.Fail("indexInput!=null");
+                    Trace.Fail("indexInput!=null");
                 dir.DeleteFile("foo.tim");
                 AssertEquals(1, dir.GetPrimaryDir().GetPendingDeletions().Count);
                 AssertEquals(1, dir.GetPendingDeletions().Count);

@@ -203,7 +203,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         else
         {
             if (!(false))
-                Debug.Fail("false");
+                Trace.Fail("false");
         }
 
         Codec.SetDefault(codec);

@@ -33,7 +33,7 @@ internal sealed class BitsSlice : Bits
         this.start = slice.start;
         this.length = slice.length;
         if (!(length >= 0))
-            Debug.Fail("length=" + length);
+            Trace.Fail("length=" + length);
     }
 
     public bool Get(int doc)

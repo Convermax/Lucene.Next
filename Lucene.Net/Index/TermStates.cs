@@ -42,7 +42,7 @@ public sealed class TermStates
     private TermStates(Term term, IndexReaderContext context)
     {
         if (!(context != null && context.isTopLevel))
-            Debug.Fail("context!=null&&context.isTopLevel");
+            Trace.Fail("context!=null&&context.isTopLevel");
         topReaderContextIdentity = context.identity;
         docFreq = 0;
         totalTermFreq = 0;
@@ -93,7 +93,7 @@ public sealed class TermStates
     {
         IndexReaderContext context = indexSearcher.GetTopReaderContext();
         if (!(context != null))
-            Debug.Fail("context!=null");
+            Trace.Fail("context!=null");
         TermStates perReaderTermState = new TermStates(needsStats ? null : term, context);
         if (needsStats)
         {
@@ -158,11 +158,11 @@ public sealed class TermStates
     public void Register(TermState state, int ord)
     {
         if (!(state != null))
-            Debug.Fail("state must not be null");
+            Trace.Fail("state must not be null");
         if (!(ord >= 0 && ord < states.Length))
-            Debug.Fail("ord>=0&&ord<states.length");
+            Trace.Fail("ord>=0&&ord<states.length");
         if (!(states[ord] == null))
-            Debug.Fail("state for ord: " + ord + " already registered");
+            Trace.Fail("state for ord: " + ord + " already registered");
         states[ord] = state;
     }
 
@@ -172,11 +172,11 @@ public sealed class TermStates
     public void AccumulateStatistics(int docFreq, long totalTermFreq)
     {
         if (!(docFreq >= 0))
-            Debug.Fail("docFreq>=0");
+            Trace.Fail("docFreq>=0");
         if (!(totalTermFreq >= 0))
-            Debug.Fail("totalTermFreq>=0");
+            Trace.Fail("totalTermFreq>=0");
         if (!(docFreq <= totalTermFreq))
-            Debug.Fail("docFreq<=totalTermFreq");
+            Trace.Fail("docFreq<=totalTermFreq");
         this.docFreq += docFreq;
         this.totalTermFreq += totalTermFreq;
     }
@@ -195,7 +195,7 @@ public sealed class TermStates
     public IOSupplier<TermState> Get(LeafReaderContext ctx)
     {
         if (!(ctx.ord >= 0 && ctx.ord < states.Length))
-            Debug.Fail("ctx.ord>=0&&ctx.ord<states.length");
+            Trace.Fail("ctx.ord>=0&&ctx.ord<states.length");
         if (term == null)
         {
             if (states[ctx.ord] == null)

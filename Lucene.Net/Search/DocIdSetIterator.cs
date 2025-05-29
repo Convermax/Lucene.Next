@@ -179,7 +179,7 @@ public abstract class DocIdSetIterator
     protected int SlowAdvance(int target)
     {
         if (!(DocID() < target))
-            Debug.Fail("DocID()<target");
+            Trace.Fail("DocID()<target");
         int doc;
         do
         {

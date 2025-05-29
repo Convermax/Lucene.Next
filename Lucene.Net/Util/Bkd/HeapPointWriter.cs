@@ -58,7 +58,7 @@ public sealed class HeapPointWriter : PointWriter
     public PointValue GetPackedValueSlice(int index)
     {
         if (!(index < nextWrite))
-            Debug.Fail("nextWrite=" + (nextWrite) + " vs index=" + index);
+            Trace.Fail("nextWrite=" + (nextWrite) + " vs index=" + index);
         pointValue.SetOffset(index * config.BytesPerDoc());
         return pointValue;
     }
@@ -66,11 +66,11 @@ public sealed class HeapPointWriter : PointWriter
     public void Append(byte[] packedValue, int docID)
     {
         if (!(closed == false))
-            Debug.Fail("point writer is already closed");
+            Trace.Fail("point writer is already closed");
         if (!(packedValue.Length == config.PackedBytesLength()))
-            Debug.Fail("[packedValue] must have length [" + config.PackedBytesLength() + "] but was [" + packedValue.Length + "]");
+            Trace.Fail("[packedValue] must have length [" + config.PackedBytesLength() + "] but was [" + packedValue.Length + "]");
         if (!(nextWrite < size))
-            Debug.Fail("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
+            Trace.Fail("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
         int position = nextWrite * config.BytesPerDoc();
         Array.Copy(packedValue, 0, block, position, config.PackedBytesLength());
         BitUtil.VH_BE_INT.Set(block, position + config.PackedBytesLength(), docID);
@@ -80,12 +80,12 @@ public sealed class HeapPointWriter : PointWriter
     public void Append(PointValue pointValue)
     {
         if (!(closed == false))
-            Debug.Fail("point writer is already closed");
+            Trace.Fail("point writer is already closed");
         if (!(nextWrite < size))
-            Debug.Fail("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
+            Trace.Fail("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
         BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
         if (!(packedValueDocID.length == config.BytesPerDoc()))
-            Debug.Fail("[packedValue] must have length [" + (config.BytesPerDoc()) + "] but was [" + packedValueDocID.length + "]");
+            Trace.Fail("[packedValue] must have length [" + (config.BytesPerDoc()) + "] but was [" + packedValueDocID.length + "]");
         int position = nextWrite * config.BytesPerDoc();
         Array.Copy(packedValueDocID.bytes, packedValueDocID.offset, block, position, config.BytesPerDoc());
         nextWrite++;
@@ -217,11 +217,11 @@ public sealed class HeapPointWriter : PointWriter
     public PointReader GetReader(long start, long length)
     {
         if (!(closed))
-            Debug.Fail("point writer is still open and trying to get a reader");
+            Trace.Fail("point writer is still open and trying to get a reader");
         if (!(start + length <= size))
-            Debug.Fail("start=" + start + " length=" + length + " docIDs.length=" + size);
+            Trace.Fail("start=" + start + " length=" + length + " docIDs.length=" + size);
         if (!(start + length <= nextWrite))
-            Debug.Fail("start=" + start + " length=" + length + " nextWrite=" + nextWrite);
+            Trace.Fail("start=" + start + " length=" + length + " nextWrite=" + nextWrite);
         return new HeapPointReader(this.GetPackedValueSlice, (int)(start), checked((int)(start + length)));
     }
 

@@ -55,7 +55,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     internal Packed64SingleBlock(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
     {
         if (!(IsSupported(bitsPerValue)))
-            Debug.Fail("IsSupported(bitsPerValue)");
+            Trace.Fail("IsSupported(bitsPerValue)");
         int valuesPerBlock = 64 / bitsPerValue;
         blocks = new long[RequiredCapacity(valueCount, valuesPerBlock)];
     }
@@ -73,12 +73,12 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     public override int Get(int index, long[] arr, int off, int len)
     {
         if (!(len > 0))
-            Debug.Fail("len must be > 0 (got " + len + ")");
+            Trace.Fail("len must be > 0 (got " + len + ")");
         if (!(index >= 0 && index < valueCount))
-            Debug.Fail("index>=0&&index<valueCount");
+            Trace.Fail("index>=0&&index<valueCount");
         len = Math.Min(len, valueCount - index);
         if (!(off + len <= arr.Length))
-            Debug.Fail("off+len<=arr.length");
+            Trace.Fail("off+len<=arr.length");
         int originalIndex = index;
         // go to the next block boundary
         int valuesPerBlock = 64 / bitsPerValue;
@@ -99,12 +99,12 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
         // bulk get
         if (!(index % valuesPerBlock == 0))
-            Debug.Fail("index%valuesPerBlock==0");
+            Trace.Fail("index%valuesPerBlock==0");
         PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
         if (!(decoder.LongBlockCount() == 1))
-            Debug.Fail("decoder.LongBlockCount()==1");
+            Trace.Fail("decoder.LongBlockCount()==1");
         if (!(decoder.LongValueCount() == valuesPerBlock))
-            Debug.Fail("decoder.LongValueCount()==valuesPerBlock");
+            Trace.Fail("decoder.LongValueCount()==valuesPerBlock");
         int blockIndex = index / valuesPerBlock;
         int nblocks = (index + len) / valuesPerBlock - blockIndex;
         decoder.Decode(blocks, blockIndex, arr, off, nblocks);
@@ -121,7 +121,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             // no progress so far => already at a block boundary but no full block to
             // get
             if (!(index == originalIndex))
-                Debug.Fail("index==originalIndex");
+                Trace.Fail("index==originalIndex");
             return base.Get(index, arr, off, len);
         }
     }
@@ -129,12 +129,12 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     public override int Set(int index, long[] arr, int off, int len)
     {
         if (!(len > 0))
-            Debug.Fail("len must be > 0 (got " + len + ")");
+            Trace.Fail("len must be > 0 (got " + len + ")");
         if (!(index >= 0 && index < valueCount))
-            Debug.Fail("index>=0&&index<valueCount");
+            Trace.Fail("index>=0&&index<valueCount");
         len = Math.Min(len, valueCount - index);
         if (!(off + len <= arr.Length))
-            Debug.Fail("off+len<=arr.length");
+            Trace.Fail("off+len<=arr.length");
         int originalIndex = index;
         // go to the next block boundary
         int valuesPerBlock = 64 / bitsPerValue;
@@ -155,12 +155,12 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
         // bulk set
         if (!(index % valuesPerBlock == 0))
-            Debug.Fail("index%valuesPerBlock==0");
+            Trace.Fail("index%valuesPerBlock==0");
         BulkOperation op = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
         if (!(op.LongBlockCount() == 1))
-            Debug.Fail("op.LongBlockCount()==1");
+            Trace.Fail("op.LongBlockCount()==1");
         if (!(op.LongValueCount() == valuesPerBlock))
-            Debug.Fail("op.LongValueCount()==valuesPerBlock");
+            Trace.Fail("op.LongValueCount()==valuesPerBlock");
         int blockIndex = index / valuesPerBlock;
         int nblocks = (index + len) / valuesPerBlock - blockIndex;
         op.Encode(arr, off, blocks, blockIndex, nblocks);
@@ -177,7 +177,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             // no progress so far => already at a block boundary but no full block to
             // set
             if (!(index == originalIndex))
-                Debug.Fail("index==originalIndex");
+                Trace.Fail("index==originalIndex");
             return base.Set(index, arr, off, len);
         }
     }
@@ -185,11 +185,11 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     public override void Fill(int fromIndex, int toIndex, long val)
     {
         if (!(fromIndex >= 0))
-            Debug.Fail("fromIndex>=0");
+            Trace.Fail("fromIndex>=0");
         if (!(fromIndex <= toIndex))
-            Debug.Fail("fromIndex<=toIndex");
+            Trace.Fail("fromIndex<=toIndex");
         if (!(PackedInts.UnsignedBitsRequired(val) <= bitsPerValue))
-            Debug.Fail("PackedInts.UnsignedBitsRequired(val)<=bitsPerValue");
+            Trace.Fail("PackedInts.UnsignedBitsRequired(val)<=bitsPerValue");
         int valuesPerBlock = 64 / bitsPerValue;
         if (toIndex - fromIndex <= valuesPerBlock << 1)
         {
@@ -209,14 +209,14 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             }
 
             if (!(fromIndex % valuesPerBlock == 0))
-                Debug.Fail("fromIndex%valuesPerBlock==0");
+                Trace.Fail("fromIndex%valuesPerBlock==0");
         }
 
         // bulk set of the inner blocks
         int fromBlock = fromIndex / valuesPerBlock;
         int toBlock = toIndex / valuesPerBlock;
         if (!(fromBlock * valuesPerBlock == fromIndex))
-            Debug.Fail("fromBlock*valuesPerBlock==fromIndex");
+            Trace.Fail("fromBlock*valuesPerBlock==fromIndex");
         long blockValue = 0L;
         for (int i = 0; i < valuesPerBlock; ++i)
         {

@@ -113,7 +113,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 // IndexWriter's segmentInfos:
                 SegmentCommitInfo info = infos.Info(i);
                 if (!(info.info.dir == dir))
-                    Debug.Fail("info.info.dir==dir");
+                    Trace.Fail("info.info.dir==dir");
                 SegmentReader reader = readerFunction(info);
                 if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
                 {

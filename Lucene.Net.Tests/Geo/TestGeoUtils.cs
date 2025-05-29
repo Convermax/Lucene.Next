@@ -270,9 +270,9 @@ public class TestGeoUtils : LuceneTestCase
                 int maxLonCol = maxLonMinCol + random.NextInt(4 - maxLonMinCol);
                 double lonMax = RandomInRange(random, Math.Max(lonBounds[maxLonCol], lonMin), lonBounds[maxLonCol + 1]);
                 if (!(latMax >= latMin))
-                    Debug.Fail("latMax>=latMin");
+                    Trace.Fail("latMax>=latMin");
                 if (!(lonMax >= lonMin))
-                    Debug.Fail("lonMax>=lonMin");
+                    Trace.Fail("lonMax>=lonMin");
                 if (IsDisjoint(centerLat, centerLon, radius, axisLat, latMin, latMax, lonMin, lonMax))
                 {
                     // intersects says false: test a ton of points

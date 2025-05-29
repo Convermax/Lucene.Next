@@ -264,7 +264,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             fieldCount++;
             FieldInfo fieldInfo = mergeState.mergeFieldInfos.FieldInfo(fieldName);
             if (!(lastFieldName == null || fieldName.CompareTo(lastFieldName) > 0))
-                Debug.Fail("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
+                Trace.Fail("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
             Terms terms = vectors.Terms(fieldName);
             if (terms == null)
@@ -277,7 +277,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             bool hasOffsets = terms.HasOffsets();
             bool hasPayloads = terms.HasPayloads();
             if (!(!hasPayloads || hasPositions))
-                Debug.Fail("!hasPayloads||hasPositions");
+                Trace.Fail("!hasPayloads||hasPositions");
             int numTerms = (int)(terms.Size());
             if (numTerms == -1)
             {
@@ -303,12 +303,12 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
                 {
                     docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS | PostingsEnum.PAYLOADS);
                     if (!(docsAndPositionsEnum != null))
-                        Debug.Fail("docsAndPositionsEnum!=null");
+                        Trace.Fail("docsAndPositionsEnum!=null");
                     int docID = docsAndPositionsEnum.NextDoc();
                     if (!(docID != DocIdSetIterator.NO_MORE_DOCS))
-                        Debug.Fail("docID!=DocIdSetIterator.NO_MORE_DOCS");
+                        Trace.Fail("docID!=DocIdSetIterator.NO_MORE_DOCS");
                     if (!(docsAndPositionsEnum.Freq() == freq))
-                        Debug.Fail("docsAndPositionsEnum.Freq()==freq");
+                        Trace.Fail("docsAndPositionsEnum.Freq()==freq");
                     for (int posUpto = 0; posUpto < freq; posUpto++)
                     {
                         int pos = docsAndPositionsEnum.NextPosition();
@@ -316,7 +316,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
                         int endOffset = docsAndPositionsEnum.EndOffset();
                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                         if (!(!hasPositions || pos >= 0))
-                            Debug.Fail("!hasPositions||pos>=0");
+                            Trace.Fail("!hasPositions||pos>=0");
                         AddPosition(pos, startOffset, endOffset, payload);
                     }
                 }
@@ -325,12 +325,12 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             }
 
             if (!(termCount == numTerms))
-                Debug.Fail("termCount==numTerms");
+                Trace.Fail("termCount==numTerms");
             FinishField();
         }
 
         if (!(fieldCount == numFields))
-            Debug.Fail("fieldCount==numFields");
+            Trace.Fail("fieldCount==numFields");
         FinishDocument();
     }
 

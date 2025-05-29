@@ -75,7 +75,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     public virtual void Add(int[] elements, int start, int length)
     {
         if (!(length >= 0))
-            Debug.Fail("Length must be >= 0");
+            Trace.Fail("Length must be >= 0");
         EnsureBufferSpace(length);
         Array.Copy(elements, start, buffer, elementsCount, length);
         elementsCount += length;
@@ -125,7 +125,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     public virtual void Insert(int index, int e1)
     {
         if (!((index >= 0 && index <= Size())))
-            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + "].");
+            Trace.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + "].");
         EnsureBufferSpace(1);
         Array.Copy(buffer, index, buffer, index + 1, elementsCount - index);
         buffer[index] = e1;
@@ -135,14 +135,14 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     public virtual int Get(int index)
     {
         if (!((index >= 0 && index < Size())))
-            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+            Trace.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         return buffer[index];
     }
 
     public virtual int Set(int index, int e1)
     {
         if (!((index >= 0 && index < Size())))
-            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+            Trace.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         int v = buffer[index];
         buffer[index] = e1;
         return v;
@@ -154,7 +154,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     public virtual int RemoveAt(int index)
     {
         if (!((index >= 0 && index < Size())))
-            Debug.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+            Trace.Fail("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         int v = buffer[index];
         Array.Copy(buffer, index + 1, buffer, index, --elementsCount - index);
         return v;
@@ -166,7 +166,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     public virtual int RemoveLast()
     {
         if (!(!IsEmpty()))
-            Debug.Fail("List is empty");
+            Trace.Fail("List is empty");
         return buffer[--elementsCount];
     }
 
@@ -177,11 +177,11 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     public virtual void RemoveRange(int fromIndex, int toIndex)
     {
         if (!((fromIndex >= 0 && fromIndex <= Size())))
-            Debug.Fail("Index " + fromIndex + " out of bounds [" + 0 + ", " + Size() + ").");
+            Trace.Fail("Index " + fromIndex + " out of bounds [" + 0 + ", " + Size() + ").");
         if (!((toIndex >= 0 && toIndex <= Size())))
-            Debug.Fail("Index " + toIndex + " out of bounds [" + 0 + ", " + Size() + "].");
+            Trace.Fail("Index " + toIndex + " out of bounds [" + 0 + ", " + Size() + "].");
         if (!(fromIndex <= toIndex))
-            Debug.Fail("fromIndex must be <= toIndex: " + fromIndex + ", " + toIndex);
+            Trace.Fail("fromIndex must be <= toIndex: " + fromIndex + ", " + toIndex);
         Array.Copy(buffer, toIndex, buffer, fromIndex, elementsCount - toIndex);
         int count = toIndex - fromIndex;
         elementsCount -= count;

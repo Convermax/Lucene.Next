@@ -159,3 +159,13 @@ public class TestMergedIterator : LuceneTestCase
         AssertFalse(mergedItr.HasNext());
     }
 }
+
+internal class RepeatAttribute : System.Attribute
+{
+    public RepeatAttribute(int iterations)
+    {
+        Iterations = iterations;
+    }
+
+    public int Iterations { get; }
+}

@@ -211,7 +211,7 @@ public abstract class Sorter
     internal void Rotate(int lo, int mid, int hi)
     {
         if (!(lo <= mid && mid <= hi))
-            Debug.Fail("lo<=mid&&mid<=hi");
+            Trace.Fail("lo<=mid&&mid<=hi");
         if (lo == mid || mid == hi)
         {
             return;

@@ -490,7 +490,7 @@ public class QueryUtils: DummyAssert
 
             lastReader[0] = context.Reader();
             if (!(readerContextArray[leafPtr].Reader() == context.Reader()))
-                Debug.Fail("readerContextArray[leafPtr].Reader()==context.Reader()");
+                Trace.Fail("readerContextArray[leafPtr].Reader()==context.Reader()");
             this.scorer = null;
             lastDoc[0] = -1;
         }
@@ -656,7 +656,7 @@ public class QueryUtils: DummyAssert
             {
                 // ensure scorer is exhausted (it just didnt return null)
                 if (!(scorer.GetEnumerator().NextDoc() == DocIdSetIterator.NO_MORE_DOCS))
-                    Debug.Fail("scorer.GetEnumerator().NextDoc()==DocIdSetIterator.NO_MORE_DOCS");
+                    Trace.Fail("scorer.GetEnumerator().NextDoc()==DocIdSetIterator.NO_MORE_DOCS");
                 continue;
             }
 
@@ -673,9 +673,9 @@ public class QueryUtils: DummyAssert
 
                 int next = bulkScorer.Score(new AnonymousLeafCollector(scorer, iterator, min, max), null, min, max);
                 if (!(max <= next))
-                    Debug.Fail("max<=next");
+                    Trace.Fail("max<=next");
                 if (!(next <= scorer.DocID()))
-                    Debug.Fail("next<=scorer.DocID()");
+                    Trace.Fail("next<=scorer.DocID()");
                 upTo = max;
                 if (scorer.DocID() == DocIdSetIterator.NO_MORE_DOCS)
                 {
@@ -710,9 +710,9 @@ public class QueryUtils: DummyAssert
         public void Collect(int doc)
         {
             if (!(doc >= min))
-                Debug.Fail("doc>=min");
+                Trace.Fail("doc>=min");
             if (!(doc < max))
-                Debug.Fail("doc<max");
+                Trace.Fail("doc<max");
             AssertEquals(scorer.DocID(), doc);
             AssertEquals(scorer.Score(), scorer2.Score(), 0.01F);
             iterator.NextDoc();
@@ -729,7 +729,7 @@ public class QueryUtils: DummyAssert
         {
             // no more matches
             if (!(false))
-                Debug.Fail("false");
+                Trace.Fail("false");
         }
     }
 

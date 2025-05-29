@@ -53,9 +53,9 @@ public sealed class CharacterUtils
     public static void ToLowerCase(char[] buffer, int offset, int limit)
     {
         if (!(buffer.Length >= limit))
-            Debug.Fail("buffer.length>=limit");
+            Trace.Fail("buffer.length>=limit");
         if (!(0 <= offset && offset <= buffer.Length))
-            Debug.Fail("0<=offset&&offset<=buffer.length");
+            Trace.Fail("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
             i += Character.ToChars(Character.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
@@ -72,9 +72,9 @@ public sealed class CharacterUtils
     public static void ToUpperCase(char[] buffer, int offset, int limit)
     {
         if (!(buffer.Length >= limit))
-            Debug.Fail("buffer.length>=limit");
+            Trace.Fail("buffer.length>=limit");
         if (!(0 <= offset && offset <= buffer.Length))
-            Debug.Fail("0<=offset&&offset<=buffer.length");
+            Trace.Fail("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
             i += Character.ToChars(Character.ToUpper(Character.CodePointAt(buffer, i, limit)), buffer, i);
@@ -150,7 +150,7 @@ public sealed class CharacterUtils
     public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader, int numChars)
     {
         if (!(buffer.buffer.Length >= 2))
-            Debug.Fail("buffer.buffer.length>=2");
+            Trace.Fail("buffer.buffer.length>=2");
         if (numChars < 2 || numChars > buffer.buffer.Length)
         {
             throw new ArgumentException("numChars must be >= 2 and <= the buffer size");

@@ -163,7 +163,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
         public long Length()
         {
             if (!(length == slice.Length()))
-                Debug.Fail("length==slice.Length()");
+                Trace.Fail("length==slice.Length()");
             return slice.Length();
         }
 

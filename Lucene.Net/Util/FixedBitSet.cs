@@ -195,7 +195,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         this.numBits = numBits;
         this.bits = storedBits;
         if (!(VerifyGhostBitsClear()))
-            Debug.Fail("VerifyGhostBitsClear()");
+            Trace.Fail("VerifyGhostBitsClear()");
     }
 
     public override void Clear()
@@ -321,7 +321,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public override bool Get(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int i = index >> 6;
         // signed shift will keep a negative index and force an
@@ -333,7 +333,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public override void Set(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         long bitmask = 1L << index;
@@ -368,7 +368,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public override bool GetAndSet(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         long bitmask = 1L << index;
@@ -380,7 +380,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public override void Clear(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         int wordNum = index >> 6;
         long bitmask = 1L << index;
         bits[wordNum] &= ~bitmask;
@@ -389,7 +389,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public bool GetAndClear(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + ", numBits=" + numBits);
+            Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         long bitmask = 1L << index;
@@ -468,11 +468,11 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     {
         // Depends on the ghost bits being clear!
         if (!(start >= 0 && start < numBits))
-            Debug.Fail("index=" + start + ", numBits=" + numBits);
+            Trace.Fail("index=" + start + ", numBits=" + numBits);
         if (!(start < upperBound))
-            Debug.Fail("index=" + start + ", upperBound=" + upperBound);
+            Trace.Fail("index=" + start + ", upperBound=" + upperBound);
         if (!(upperBound <= numBits))
-            Debug.Fail("upperBound=" + upperBound + ", numBits=" + numBits);
+            Trace.Fail("upperBound=" + upperBound + ", numBits=" + numBits);
         int i = start >> 6;
         // skip all the bits to the right of index
         long word = bits[i] >> start;
@@ -497,7 +497,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public override int PrevSetBit(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + " numBits=" + numBits);
+            Trace.Fail("index=" + index + " numBits=" + numBits);
         int i = index >> 6;
         // index within the word
         int subIndex = index & 0x3f;
@@ -654,6 +654,13 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int destWordFrom = destFrom >> 6;
         // Note: these two for loops auto-vectorize
         if ((sourceFrom & 0x3F) == 0)
+    private void Or(int otherOffsetWords, long[] otherArr, int otherNumWords)
+    {
+        if (!(otherNumWords + otherOffsetWords <= numWords))
+            Trace.Fail("numWords=" + numWords + ", otherNumWords=" + otherNumWords);
+        int pos = Math.Min(numWords - otherOffsetWords, otherNumWords);
+        long[] thisArr = this.bits;
+        while (--pos >= 0)
         {
             // sourceFrom and destFrom are both aligned with a long[]
             for (int i = 0; i < numFullWords; ++i)
@@ -721,7 +728,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     private void Xor(long[] otherBits, int otherNumWords)
     {
         if (!(otherNumWords <= numWords))
-            Debug.Fail("numWords=" + numWords + ", other.numWords=" + otherNumWords);
+            Trace.Fail("numWords=" + numWords + ", other.numWords=" + otherNumWords);
         long[] thisBits = this.bits;
         int pos = Math.Min(numWords, otherNumWords);
         while (--pos >= 0)
@@ -776,7 +783,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             CheckUnpositioned(iter);
             FixedBitSet bits = BitSetIterator.GetFixedBitSetOrNull(iter);
             if (!(bits != null))
-                Debug.Fail("bits!=null");
+                Trace.Fail("bits!=null");
             AndNot(bits);
         }
         else if (iter is DocBaseBitSetIterator baseIter)
@@ -849,9 +856,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public void Flip(int startIndex, int endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            Debug.Fail("startIndex>=0&&startIndex<numBits");
+            Trace.Fail("startIndex>=0&&startIndex<numBits");
         if (!(endIndex >= 0 && endIndex <= numBits))
-            Debug.Fail("endIndex>=0&&endIndex<=numBits");
+            Trace.Fail("endIndex>=0&&endIndex<=numBits");
         if (endIndex <= startIndex)
         {
             return;
@@ -882,7 +889,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public void Flip(int index)
     {
         if (!(index >= 0 && index < numBits))
-            Debug.Fail("index=" + index + " numBits=" + numBits);
+            Trace.Fail("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
         // mod 64 is implicit
@@ -898,9 +905,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public void Set(int startIndex, int endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            Debug.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
+            Trace.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
         if (!(endIndex >= 0 && endIndex <= numBits))
-            Debug.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
+            Trace.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
             return;
@@ -924,9 +931,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public override void Clear(int startIndex, int endIndex)
     {
         if (!(startIndex >= 0 && startIndex < numBits))
-            Debug.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
+            Trace.Fail("startIndex=" + startIndex + ", numBits=" + numBits);
         if (!(endIndex >= 0 && endIndex <= numBits))
-            Debug.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
+            Trace.Fail("endIndex=" + endIndex + ", numBits=" + numBits);
         if (endIndex <= startIndex)
         {
             return;

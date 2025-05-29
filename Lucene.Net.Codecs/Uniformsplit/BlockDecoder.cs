@@ -22,8 +22,6 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Uniformsplit;
-public interface BlockDecoder
-{
     /// <summary>
     /// Decodes all the bytes of one block in a single operation. The decoding is per block.
     /// </summary>
@@ -35,5 +33,4 @@ public interface BlockDecoder
     // would provide the size and create PositionableDataInput (get/set position)
     // implemented by ByteArrayDataInput and ByteBuffersDataInput.
     // Big length could be supported (> int.MaxValue).
-    BytesRef Decode(Lucene.Store.DataInput blockBytes, long length);
-}
+    public delegate BytesRef BlockDecoder(Lucene.Store.DataInput blockBytes, long length);

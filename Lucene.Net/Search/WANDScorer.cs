@@ -57,7 +57,7 @@ internal sealed class WANDScorer : Scorer
             // exponent, the cast produces a normal value.
             // normal double
             if (!(d == 0 || Math.Floor(Math.Log2(d)) >= DOUBLE_MIN_EXPONENT))
-                Debug.Fail("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
+                Trace.Fail("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
             return FLOAT_MANTISSA_BITS - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
         }
     }
@@ -71,9 +71,9 @@ internal sealed class WANDScorer : Scorer
     internal static long ScaleMaxScore(float maxScore, int scalingFactor)
     {
         if (!(float.IsNaN(maxScore) == false))
-            Debug.Fail("Float.IsNaN(maxScore)==false");
+            Trace.Fail("Float.IsNaN(maxScore)==false");
         if (!(maxScore >= 0))
-            Debug.Fail("maxScore>=0");
+            Trace.Fail("maxScore>=0");
         // NOTE: because doubles have more amplitude than floats for the
         // exponent, the scalb call produces an accurate value.
         double scaled = Math.ScaleB((double)(maxScore), scalingFactor);
@@ -95,9 +95,9 @@ internal sealed class WANDScorer : Scorer
     private static long ScaleMinScore(float minScore, int scalingFactor)
     {
         if (!(float.IsFinite(minScore)))
-            Debug.Fail("Float.IsFinite(minScore)");
+            Trace.Fail("Float.IsFinite(minScore)");
         if (!(minScore >= 0))
-            Debug.Fail("minScore>=0");
+            Trace.Fail("minScore>=0");
         // like for scaleMaxScore, this scalb call is accurate
         double scaled = Math.ScaleB((double)(minScore), scalingFactor);
         // round down, cast might lower the value again if scaled > long.MaxValue
@@ -143,7 +143,7 @@ internal sealed class WANDScorer : Scorer
         allScorers = scorers.ToArray();
         this.minCompetitiveScore = 0;
         if (!(minShouldMatch >= 0))
-            Debug.Fail("minShouldMatch should not be negative, but got " + minShouldMatch);
+            Trace.Fail("minShouldMatch should not be negative, but got " + minShouldMatch);
         this.minShouldMatch = minShouldMatch;
         this.doc = -1;
         // will be computed on the first call to nextDoc/advance
@@ -202,7 +202,7 @@ internal sealed class WANDScorer : Scorer
             for (int i = 0; i < tailSize; ++i)
             {
                 if (!(tail[i].doc < doc))
-                    Debug.Fail("tail[i].doc<doc");
+                    Trace.Fail("tail[i].doc<doc");
                 maxScoreSum = checked(maxScoreSum + tail[i].scaledMaxScore);
             }
 
@@ -228,9 +228,9 @@ internal sealed class WANDScorer : Scorer
             if (!(recomputedLeadScore == leadScore))
                 Debug.Fail("recomputedLeadScore==leadScore");
             if (!(minCompetitiveScore == 0 || tailMaxScore < minCompetitiveScore || tailSize < minShouldMatch))
-                Debug.Fail("minCompetitiveScore==0||tailMaxScore<minCompetitiveScore||tailSize<minShouldMatch");
+                Trace.Fail("minCompetitiveScore==0||tailMaxScore<minCompetitiveScore||tailSize<minShouldMatch");
             if (!(doc <= upTo))
-                Debug.Fail("doc<=upTo");
+                Trace.Fail("doc<=upTo");
         }
 
         foreach (DisiWrapper w in head)
@@ -256,12 +256,12 @@ internal sealed class WANDScorer : Scorer
         // Let this disjunction know about the new min score so that it can skip
         // over clauses that produce low scores.
         if (!(scoreMode == ScoreMode.TOP_SCORES))
-            Debug.Fail("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode);
+            Trace.Fail("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode);
         if (!(minScore >= 0))
-            Debug.Fail("minScore>=0");
+            Trace.Fail("minScore>=0");
         long scaledMinScore = ScaleMinScore(minScore, scalingFactor);
         if (!(scaledMinScore >= minCompetitiveScore))
-            Debug.Fail("scaledMinScore>=minCompetitiveScore");
+            Trace.Fail("scaledMinScore>=minCompetitiveScore");
         minCompetitiveScore = scaledMinScore;
     }
 
@@ -554,7 +554,7 @@ internal sealed class WANDScorer : Scorer
     private void MoveToNextBlock(int target)
     {
         if (!(lead == null))
-            Debug.Fail("lead==null");
+            Trace.Fail("lead==null");
         while (upTo < DocIdSetIterator.NO_MORE_DOCS)
         {
             if (head.Count() == 0)
@@ -571,7 +571,7 @@ internal sealed class WANDScorer : Scorer
                 // move to the next block in order to not miss any potential hits between
                 // `target` and `head.top().doc`.
                 if (!(head.Top().doc >= target))
-                    Debug.Fail("head.Top().doc>=target");
+                    Trace.Fail("head.Top().doc>=target");
                 UpdateMaxScores(target);
                 break;
             }
@@ -584,7 +584,7 @@ internal sealed class WANDScorer : Scorer
         if (!(head.Count() == 0 || head.Top().doc <= upTo))
             Debug.Fail("head.Count==0||head.Top().doc<=upTo");
         if (!(upTo >= target))
-            Debug.Fail("upTo>=target");
+            Trace.Fail("upTo>=target");
     }
 
     /// <summary>
@@ -629,7 +629,7 @@ internal sealed class WANDScorer : Scorer
         tailSize = 0;
         tailMaxScore = 0;
         if (!(EnsureConsistent()))
-            Debug.Fail("EnsureConsistent()");
+            Trace.Fail("EnsureConsistent()");
     }
 
     public override float Score()
@@ -736,7 +736,7 @@ internal sealed class WANDScorer : Scorer
     private DisiWrapper PopTail()
     {
         if (!(tailSize > 0))
-            Debug.Fail("tailSize>0");
+            Trace.Fail("tailSize>0");
         DisiWrapper result = tail[0];
         tail[0] = tail[--tailSize];
         DownHeapMaxScore(tail, tailSize);

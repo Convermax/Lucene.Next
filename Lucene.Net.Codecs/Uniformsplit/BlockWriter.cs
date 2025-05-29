@@ -43,13 +43,13 @@ public class BlockWriter
     public BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
         if (!(blockOutput != null))
-            Debug.Fail("blockOutput!=null");
+            Trace.Fail("blockOutput!=null");
         if (!(targetNumBlockLines > 0))
-            Debug.Fail("targetNumBlockLines>0");
+            Trace.Fail("targetNumBlockLines>0");
         if (!(deltaNumLines >= 0))
-            Debug.Fail("deltaNumLines>=0");
+            Trace.Fail("deltaNumLines>=0");
         if (!(deltaNumLines < targetNumBlockLines))
-            Debug.Fail("deltaNumLines<targetNumBlockLines");
+            Trace.Fail("deltaNumLines<targetNumBlockLines");
         this.blockOutput = blockOutput;
         this.targetNumBlockLines = targetNumBlockLines;
         this.deltaNumLines = deltaNumLines;
@@ -97,9 +97,9 @@ public class BlockWriter
     internal virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
     {
         if (!(term != null))
-            Debug.Fail("term!=null");
+            Trace.Fail("term!=null");
         if (!(blockTermState != null))
-            Debug.Fail("blockTermState!=null");
+            Trace.Fail("blockTermState!=null");
         int mdpLength = TermBytes.ComputeMdpLength(lastTerm, term);
         blockLines.Add(new BlockLine(new TermBytes(mdpLength, term), blockTermState));
         lastTerm = term;
@@ -134,7 +134,7 @@ public class BlockWriter
     protected virtual void SplitAndWriteBlock(IndexDictionary.Builder dictionaryBuilder)
     {
         if (!(!blockLines.IsEmpty()))
-            Debug.Fail("!blockLines.IsEmpty()");
+            Trace.Fail("!blockLines.IsEmpty()");
         int numLines = blockLines.Count;
         if (numLines <= targetNumBlockLines - deltaNumLines)
         {
@@ -145,7 +145,7 @@ public class BlockWriter
 
         int deltaStart = numLines - deltaNumLines * 2;
         if (!(deltaStart >= 1))
-            Debug.Fail("blockLines size: " + numLines);
+            Trace.Fail("blockLines size: " + numLines);
         int minMdpLength = int.MaxValue;
         int minMdpEndIndex = 0;
         for (int i = deltaStart; i < numLines; i++)
@@ -221,7 +221,7 @@ public class BlockWriter
     protected virtual void UpdateFieldMetadata(long blockStartFP)
     {
         if (!(fieldMetadata != null))
-            Debug.Fail("fieldMetadata!=null");
+            Trace.Fail("fieldMetadata!=null");
         if (fieldMetadata.GetFirstBlockStartFP() == -1)
         {
             fieldMetadata.SetFirstBlockStartFP(blockStartFP);
@@ -238,7 +238,7 @@ public class BlockWriter
     protected virtual void WriteBlockLine(bool isIncrementalEncodingSeed, BlockLine line, BlockLine previousLine)
     {
         if (!(fieldMetadata != null))
-            Debug.Fail("fieldMetadata!=null");
+            Trace.Fail("fieldMetadata!=null");
         blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
         blockLineWriter.WriteLineTermState(termStatesWriteBuffer, line, fieldMetadata.GetFieldInfo(), termStateSerializer);
     }
@@ -251,14 +251,14 @@ public class BlockWriter
     protected virtual void AddBlockKey(IList<BlockLine> blockLines, IndexDictionary.Builder dictionaryBuilder)
     {
         if (!(!blockLines.IsEmpty()))
-            Debug.Fail("!blockLines.IsEmpty()");
+            Trace.Fail("!blockLines.IsEmpty()");
         if (!(dictionaryBuilder != null))
-            Debug.Fail("dictionaryBuilder!=null");
+            Trace.Fail("dictionaryBuilder!=null");
         TermBytes firstTerm = blockLines[0].GetTermBytes();
         if (!(firstTerm.GetTerm().offset == 0))
-            Debug.Fail("firstTerm.GetTerm().offset==0");
+            Trace.Fail("firstTerm.GetTerm().offset==0");
         if (!(scratchBytesRef.offset == 0))
-            Debug.Fail("scratchBytesRef.offset==0");
+            Trace.Fail("scratchBytesRef.offset==0");
         scratchBytesRef.bytes = firstTerm.GetTerm().bytes;
         scratchBytesRef.length = firstTerm.GetMdpLength();
         dictionaryBuilder.Add(scratchBytesRef, blockOutput.GetFilePointer());

@@ -32,7 +32,7 @@ public class TestAnalyzerWrapper : LuceneTestCase
         using (TokenStream ts = wrapped.TokenStream("", "text"))
         {
             if (!(ts != null))
-                Debug.Fail("ts!=null");
+                Trace.Fail("ts!=null");
             AssertTrue(sourceCalled.Get());
         }
     }

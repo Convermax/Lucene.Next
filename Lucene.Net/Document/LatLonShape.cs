@@ -171,7 +171,7 @@ public class LatLonShape
         {
             BytesRef br = f.BinaryValue();
             if (!(br.length == 7 * ShapeField.BYTES))
-                Debug.Fail("br.length==7*ShapeField.BYTES");
+                Trace.Fail("br.length==7*ShapeField.BYTES");
             Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.BYTES);
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(scratch, t);

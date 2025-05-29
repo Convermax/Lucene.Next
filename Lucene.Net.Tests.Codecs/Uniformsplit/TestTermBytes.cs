@@ -137,9 +137,9 @@ public class TestTermBytes : LuceneTestCase
     private static void CopyBytes(BytesRef source, BytesRef target, int targetOffset)
     {
         if (!(target.offset == 0))
-            Debug.Fail("target.offset==0");
+            Trace.Fail("target.offset==0");
         if (!(source.offset == 0))
-            Debug.Fail("source.offset==0");
+            Trace.Fail("source.offset==0");
         int newLength = targetOffset + source.length;
         if (newLength > target.bytes.Length)
         {
@@ -155,9 +155,9 @@ public class TestTermBytes : LuceneTestCase
     private static Dictionary<string, string> ToMap(string[][] src)
     {
         if (!(src.Length > 0))
-            Debug.Fail("insert at least one row");
+            Trace.Fail("insert at least one row");
         if (!(src[0].Length == 2))
-            Debug.Fail("two columns are mandatory");
+            Trace.Fail("two columns are mandatory");
         return DummyArrays.Stream(src).Collect(Collectors.ToMap<string[], string, string>(((kv) => kv[0]), ((kv) => kv[1])));
     }
 }

@@ -366,7 +366,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
             if (!(floatStrings.Length == value.Length))
-                Debug.Fail(" read " + s + " when expecting " + value.Length + " floats");
+                Trace.Fail(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
                 value[i] = float.Parse(floatStrings[i]);
@@ -490,7 +490,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
             if (!(floatStrings.Length == value.Length))
-                Debug.Fail(" read " + s + " when expecting " + value.Length + " floats");
+                Trace.Fail(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
                 value[i] = (byte)(float.Parse(floatStrings[i]));
@@ -529,14 +529,14 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     private int ParseInt(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
-            Debug.Fail("StartsWith(prefix)");
+            Trace.Fail("StartsWith(prefix)");
         return int.Parse(StripPrefix(prefix));
     }
 
     private long ParseLong(BytesRef prefix)
     {
         if (!(StartsWith(prefix)))
-            Debug.Fail("StartsWith(prefix)");
+            Trace.Fail("StartsWith(prefix)");
         return long.Parse(StripPrefix(prefix));
     }
 

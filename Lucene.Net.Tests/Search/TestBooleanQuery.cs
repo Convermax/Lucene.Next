@@ -816,10 +816,12 @@ public class TestBooleanQuery : LuceneTestCase
         };
         Query unknownCountQuery = LongPoint.NewRangeQuery("long3dim", lower, upper);
         if (!(reader.Leaves().Count == 1))
-            Debug.Fail("reader.Leaves().Count==1");
+            Trace.Fail("reader.Leaves().Count==1");
         if (!(searcher.CreateWeight(unknownCountQuery, ScoreMode.COMPLETE, 1F).Count(reader.Leaves()[0]) == -1))
             Debug.Fail("searcher.CreateWeight(unknownCountQuery,ScoreMode.COMPLETE,1F).Count(reader.Leaves()[0])==-1");
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(MatchAllDocsQuery.INSTANCE, Occur.MUST_NOT).Build();
+            Trace.Fail("searcher.CreateWeight(unknownCountQuery,ScoreMode.COMPLETE,1F).Count(reader.Leaves()[0])==-1");
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // count of the first MUST_NOT clause is unknown, but the second MUST_NOT clause matches all
         // docs

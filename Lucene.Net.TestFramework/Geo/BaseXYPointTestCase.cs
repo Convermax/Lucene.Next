@@ -691,7 +691,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 else
                 {
                     if (!(x == 2))
-                        Debug.Fail("x==2");
+                        Trace.Fail("x==2");
                     // Fully identical point:
                     xs[id] = xs[oldID];
                     ys[id] = ys[oldID];

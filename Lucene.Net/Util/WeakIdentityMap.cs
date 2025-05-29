@@ -185,7 +185,7 @@ public sealed class WeakIdentityMap<K, V>
             }
 
             if (!(nextIsSet))
-                Debug.Fail("nextIsSet");
+                Trace.Fail("nextIsSet");
             try
             {
                 return (K)(next);
@@ -206,7 +206,7 @@ public sealed class WeakIdentityMap<K, V>
         private bool SetNext()
         {
             if (!(!nextIsSet))
-                Debug.Fail("!nextIsSet");
+                Trace.Fail("!nextIsSet");
             List<IdentityWeakReference> toRemove = new List<IdentityWeakReference>();
 
             while (iterator.MoveNext())

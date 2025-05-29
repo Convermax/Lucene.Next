@@ -153,7 +153,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
         }
 
-        AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
+        AssertEquals(topDocs.totalHits.value, numDocs); // assert that all documents were collected => optimization was not run
         reader.Dispose();
         dir.Dispose();
     }

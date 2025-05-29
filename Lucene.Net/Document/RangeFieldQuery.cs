@@ -387,7 +387,7 @@ public abstract class RangeFieldQuery : Query
                 // Computing the cost may be expensive, so only do it if necessary
                 cost = values.EstimateDocCount(visitor);
                 if (!(cost >= 0))
-                    Debug.Fail("cost>=0");
+                    Trace.Fail("cost>=0");
             }
 
             return cost;

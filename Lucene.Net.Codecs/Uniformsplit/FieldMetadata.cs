@@ -65,7 +65,7 @@ public class FieldMetadata
     protected FieldMetadata(FieldInfo fieldInfo, int maxDoc, bool isMutable)
     {
         if (!(isMutable || maxDoc == 0))
-            Debug.Fail("isMutable||maxDoc==0");
+            Trace.Fail("isMutable||maxDoc==0");
         this.fieldInfo = fieldInfo;
         this.isMutable = isMutable;
         // docsSeen must not be set if this FieldMetadata is immutable, that means it is used for
@@ -83,9 +83,9 @@ public class FieldMetadata
     public virtual void UpdateStats(BlockTermState state)
     {
         if (!(isMutable))
-            Debug.Fail("isMutable");
+            Trace.Fail("isMutable");
         if (!(state.docFreq > 0))
-            Debug.Fail("state.docFreq>0");
+            Trace.Fail("state.docFreq>0");
         sumDocFreq += state.docFreq;
         if (state.totalTermFreq > 0)
         {
@@ -148,7 +148,7 @@ public class FieldMetadata
     public virtual void SetFirstBlockStartFP(long firstBlockStartFP)
     {
         if (!(isMutable))
-            Debug.Fail("isMutable");
+            Trace.Fail("isMutable");
         this.firstBlockStartFP = firstBlockStartFP;
     }
 
@@ -166,7 +166,7 @@ public class FieldMetadata
     public virtual void SetLastBlockStartFP(long lastBlockStartFP)
     {
         if (!(isMutable))
-            Debug.Fail("isMutable");
+            Trace.Fail("isMutable");
         this.lastBlockStartFP = lastBlockStartFP;
     }
 
@@ -184,14 +184,14 @@ public class FieldMetadata
     public virtual void SetDictionaryStartFP(long dictionaryStartFP)
     {
         if (!(isMutable))
-            Debug.Fail("isMutable");
+            Trace.Fail("isMutable");
         this.dictionaryStartFP = dictionaryStartFP;
     }
 
     public virtual void SetLastTerm(BytesRef lastTerm)
     {
         if (!(lastTerm != null))
-            Debug.Fail("lastTerm!=null");
+            Trace.Fail("lastTerm!=null");
         this.lastTerm = lastTerm;
     }
 
@@ -212,24 +212,24 @@ public class FieldMetadata
         public virtual void Write(Lucene.Store.DataOutput output, FieldMetadata fieldMetadata)
         {
             if (!(fieldMetadata.dictionaryStartFP >= 0))
-                Debug.Fail("fieldMetadata.dictionaryStartFP>=0");
+                Trace.Fail("fieldMetadata.dictionaryStartFP>=0");
             if (!(fieldMetadata.firstBlockStartFP >= 0))
-                Debug.Fail("fieldMetadata.firstBlockStartFP>=0");
+                Trace.Fail("fieldMetadata.firstBlockStartFP>=0");
             if (!(fieldMetadata.lastBlockStartFP >= 0))
-                Debug.Fail("fieldMetadata.lastBlockStartFP>=0");
+                Trace.Fail("fieldMetadata.lastBlockStartFP>=0");
             if (!(fieldMetadata.numTerms > 0))
-                Debug.Fail("There should be at least one term for field " + fieldMetadata.fieldInfo.name + ": " + fieldMetadata.numTerms);
+                Trace.Fail("There should be at least one term for field " + fieldMetadata.fieldInfo.name + ": " + fieldMetadata.numTerms);
             if (!(fieldMetadata.firstBlockStartFP <= fieldMetadata.lastBlockStartFP))
-                Debug.Fail("start: " + fieldMetadata.firstBlockStartFP + " end: " + fieldMetadata.lastBlockStartFP);
+                Trace.Fail("start: " + fieldMetadata.firstBlockStartFP + " end: " + fieldMetadata.lastBlockStartFP);
             if (!(fieldMetadata.lastTerm != null))
-                Debug.Fail("you must set the last term");
+                Trace.Fail("you must set the last term");
             output.WriteVInt(fieldMetadata.fieldInfo.number);
             output.WriteVLong(fieldMetadata.numTerms);
             output.WriteVLong(fieldMetadata.sumDocFreq);
             if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
             {
                 if (!(fieldMetadata.sumTotalTermFreq >= fieldMetadata.sumDocFreq))
-                    Debug.Fail("sumTotalFQ: " + fieldMetadata.sumTotalTermFreq + " sumDocFQ: " + fieldMetadata.sumDocFreq);
+                    Trace.Fail("sumTotalFQ: " + fieldMetadata.sumTotalTermFreq + " sumDocFQ: " + fieldMetadata.sumDocFreq);
                 output.WriteVLong(fieldMetadata.sumTotalTermFreq - fieldMetadata.sumDocFreq);
             }
 

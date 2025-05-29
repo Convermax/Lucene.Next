@@ -112,7 +112,7 @@ public sealed class RamUsageTester
             long obSize;
             Type obClazz = ob.GetType();
             if (!(obClazz != null))
-                Debug.Fail("jvm bug detected (Object.getClass() == null). please report this to your vendor");
+                Trace.Fail("jvm bug detected (Object.getClass() == null). please report this to your vendor");
             if (obClazz.IsArray)
             {
                 obSize = HandleArray(accumulator, stack, (Array)ob, obClazz);

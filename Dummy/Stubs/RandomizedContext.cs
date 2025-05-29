@@ -45,7 +45,7 @@ public class RandomizedContext
     public Type GetTargetClass()
     {
         var stackTrace = new StackTrace();
-        var types = stackTrace.GetFrames().Select(t => t.GetMethod()?.DeclaringType).Where(t=>!t.Assembly.FullName.StartsWith("System")).ToArray();
+        var types = stackTrace.GetFrames().Select(t => t.GetMethod()?.DeclaringType).Where(t=>!t?.Assembly.FullName?.StartsWith("System") ?? false).ToArray();
         var callStack = types.TakeWhile(t => !t.Assembly.FullName.StartsWith("xunit")).ToArray();
         var testType = callStack.Last();
         return testType;

@@ -36,14 +36,14 @@ public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
     public override void Add(long l)
     {
         if (!(l >= 0))
-            Debug.Fail("l>=0");
+            Trace.Fail("l>=0");
         base.Add(l);
     }
 
     protected override void Flush()
     {
         if (!(off > 0))
-            Debug.Fail("off>0");
+            Trace.Fail("off>0");
         float avg = off == 1 ? 0F : (float)((values[off - 1] - values[0])) / (off - 1);
         long min = values[0];
         // adjust min so that all deltas will be positive

@@ -280,7 +280,7 @@ public class TestVectorUtil : LuceneTestCase
         }
 
         if (!(v.offset == 0))
-            Debug.Fail("v.offset==0");
+            Trace.Fail("v.offset==0");
         return v.bytes;
     }
 

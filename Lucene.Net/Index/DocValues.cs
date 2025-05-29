@@ -68,7 +68,7 @@ public sealed class DocValues
         public override BytesRef BinaryValue()
         {
             if (!(false))
-                Debug.Fail("false");
+                Trace.Fail("false");
             return null;
         }
     }
@@ -113,7 +113,7 @@ public sealed class DocValues
         public override long LongValue()
         {
             if (!(false))
-                Debug.Fail("false");
+                Trace.Fail("false");
             return 0;
         }
     }
@@ -159,7 +159,7 @@ public sealed class DocValues
         public override int OrdValue()
         {
             if (!(false))
-                Debug.Fail("false");
+                Trace.Fail("false");
             return -1;
         }
 

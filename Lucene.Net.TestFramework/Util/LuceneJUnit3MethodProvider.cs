@@ -32,12 +32,16 @@ public class LuceneXunitFramework : XunitTestFramework
 
     public LuceneXunitFramework():base()
     {
+        Trace.Listeners.Clear();
+        Trace.Listeners.Add(new XunitFailListener());
     }
 
     public LuceneXunitFramework(string? configFileName) : base(configFileName)
     {
         this.configFileName = configFileName;
-        
+        Trace.Listeners.Clear();
+        Trace.Listeners.Add(new XunitFailListener());
+
     }
 
     protected override ITestFrameworkDiscoverer CreateDiscoverer(Assembly assembly)
@@ -48,10 +52,38 @@ public class LuceneXunitFramework : XunitTestFramework
    
 }
 
+internal class XunitFailListener : TraceListener
+{
+    public override void Fail(string? message)
+    {
+        Assert.Fail(message);
+    }
+
+    public override void Fail(string? message, string? detailMessage)
+    {
+        Assert.Fail(message);
+    }
+
+    public override void Write(string? message)
+    {
+    }
+
+    public override void WriteLine(string? message)
+    {
+    }
+}
+
+internal class CustomTraceListener
+{
+    public CustomTraceListener()
+    {
+    }
+}
+
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
 
-    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = 30000 };
+    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = 2000 };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
     {
     }

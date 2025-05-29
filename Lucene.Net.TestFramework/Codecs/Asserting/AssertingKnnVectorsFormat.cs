@@ -61,7 +61,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         internal AssertingKnnVectorsWriter(KnnVectorsWriter @delegate)
         {
             if (!(@delegate != null))
-                Debug.Fail("@delegate!=null");
+                Trace.Fail("@delegate!=null");
             this.@delegate = @delegate;
         }
 
@@ -78,7 +78,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
             if (!(fieldInfo != null))
-                Debug.Fail("fieldInfo!=null");
+                Trace.Fail("fieldInfo!=null");
             if (!(mergeState != null))
                 Debug.Fail("mergeState!=null");
             return @delegate.MergeOneField(fieldInfo, mergeState);
@@ -112,7 +112,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         private AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
         {
             if (!(@delegate != null))
-                Debug.Fail("@delegate!=null");
+                Trace.Fail("@delegate!=null");
             this.@delegate = @delegate;
             this.fis = fis;
         }
@@ -126,16 +126,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
-                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
+                Trace.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             FloatVectorValues floatValues = @delegate.GetFloatVectorValues(field);
             if (!(floatValues != null))
-                Debug.Fail("floatValues!=null");
+                Trace.Fail("floatValues!=null");
             if (!(floatValues.GetEnumerator().DocID() == -1))
-                Debug.Fail("floatValues.GetEnumerator().DocID()==-1");
+                Trace.Fail("floatValues.GetEnumerator().DocID()==-1");
             if (!(floatValues.Size() >= 0))
-                Debug.Fail("floatValues.Count>=0");
+                Trace.Fail("floatValues.Count>=0");
             if (!(floatValues.Dimension() > 0))
-                Debug.Fail("floatValues.Dimension()>0");
+                Trace.Fail("floatValues.Dimension()>0");
             return floatValues;
         }
 
@@ -143,16 +143,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
-                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
+                Trace.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             ByteVectorValues values = @delegate.GetByteVectorValues(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             if (!(values.GetEnumerator().DocID() == -1))
-                Debug.Fail("values.GetEnumerator().DocID()==-1");
+                Trace.Fail("values.GetEnumerator().DocID()==-1");
             if (!(values.Size() >= 0))
-                Debug.Fail("values.Count>=0");
+                Trace.Fail("values.Count>=0");
             if (!(values.Dimension() > 0))
-                Debug.Fail("values.Dimension()>0");
+                Trace.Fail("values.Dimension()>0");
             return values;
         }
 

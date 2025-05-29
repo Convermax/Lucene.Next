@@ -76,7 +76,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         CompetitiveImpactAccumulator competitiveFreqNorms = curCompetitiveFreqNorms[level];
         IReadOnlyList<Lucene.Index.Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
         if (!(impacts.Count > 0))
-            Debug.Fail("impacts.Count>0");
+            Trace.Fail("impacts.Count>0");
         if (level + 1 < numberOfSkipLevels)
         {
             curCompetitiveFreqNorms[level + 1].AddAll(competitiveFreqNorms);
@@ -125,7 +125,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
     internal virtual void BufferSkip(int doc, long docFilePointer, int numDocs, CompetitiveImpactAccumulator competitiveImpactAccumulator)
     {
         if (!(doc > curDoc))
-            Debug.Fail("doc>curDoc");
+            Trace.Fail("doc>curDoc");
         this.curDoc = doc;
         this.curDocFilePointer = docFilePointer;
         this.curCompetitiveFreqNorms[0].AddAll(competitiveImpactAccumulator);

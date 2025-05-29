@@ -72,7 +72,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         int numPostings = GetNumTerms();
         BytesRef flushTerm = termsWriter.flushTerm;
         if (!(numPostings >= 0))
-            Debug.Fail("numPostings>=0");
+            Trace.Fail("numPostings>=0");
         TermVectorsPostingsArray postings = termVectorsPostingsArray;
         TermVectorsWriter tv = termsWriter.writer;
         SortTerms();
@@ -115,7 +115,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         base.Start(field, first);
         termFreqAtt = fieldState.termFreqAttribute;
         if (!(field.FieldType().IndexOptions() != IndexOptions.NONE))
-            Debug.Fail("field.FieldType().IndexOptions()!=IndexOptions.NONE");
+            Trace.Fail("field.FieldType().IndexOptions()!=IndexOptions.NONE");
         if (first)
         {
             if (GetNumTerms() != 0)
@@ -196,7 +196,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
             {
                 offsetAttribute = fieldState.offsetAttribute;
                 if (!(offsetAttribute != null))
-                    Debug.Fail("offsetAttribute!=null");
+                    Trace.Fail("offsetAttribute!=null");
             }
 
             if (doVectorPayloads)
@@ -326,7 +326,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         internal override void CopyTo(ParallelPostingsArray toArray, int numToCopy)
         {
             if (!(toArray is TermVectorsPostingsArray))
-                Debug.Fail("toArrayisTermVectorsPostingsArray");
+                Trace.Fail("toArrayisTermVectorsPostingsArray");
             TermVectorsPostingsArray to = (TermVectorsPostingsArray)(toArray);
             base.CopyTo(toArray, numToCopy);
             Array.Copy(freqs, 0, to.freqs, 0, size);

@@ -49,7 +49,7 @@ public class Test2BPagedBytes : LuceneTestCase
             dataOutput.WriteBytes(bytes, bytes.Length);
             long fp = dataOutput.GetFilePointer();
             if (!(fp == lastFP + numBytes))
-                Debug.Fail("fp==lastFP+numBytes");
+                Trace.Fail("fp==lastFP+numBytes");
             lastFP = fp;
             netBytes += numBytes;
         }

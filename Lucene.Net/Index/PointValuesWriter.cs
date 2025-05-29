@@ -251,7 +251,7 @@ internal class PointValuesWriter
             {
                 GetValue(i, scratch);
                 if (!(scratch.length == packedValue.Length))
-                    Debug.Fail("scratch.length==packedValue.length");
+                    Trace.Fail("scratch.length==packedValue.length");
                 Array.Copy(scratch.bytes, scratch.offset, packedValue, 0, this.pclass.packedBytesLength);
                 visitor.Visit(GetDocID(i), packedValue);
             }

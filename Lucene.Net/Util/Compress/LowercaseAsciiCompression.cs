@@ -70,13 +70,13 @@ public sealed class LowercaseAsciiCompression
         }
 
         if (!(numExceptions <= maxExceptions))
-            Debug.Fail("numExceptions<=maxExceptions");
+            Trace.Fail("numExceptions<=maxExceptions");
         // 2. Now move all bytes to the [0,0x40) range (6 bits). This loop gets auto-vectorized on
         // JDK13+.
         // ignores exceptions
         int compressedLen = len - (len >>> 2);
         if (!(compressedLen < len))
-            Debug.Fail("compressedLen<len");
+            Trace.Fail("compressedLen<len");
         for (int i = 0; i < len; ++i)
         {
             int b = (@in[i] & 0xFF) + 1;
@@ -104,7 +104,7 @@ public sealed class LowercaseAsciiCompression
         }
 
         if (!(o <= compressedLen))
-            Debug.Fail("o<=compressedLen");
+            Trace.Fail("o<=compressedLen");
         @out.WriteBytes(tmp, 0, compressedLen);
         // 4. Finally record exceptions
         @out.WriteVInt(numExceptions);

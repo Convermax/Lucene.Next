@@ -187,7 +187,7 @@ public sealed class IndexUpgrader
 
             w.SetLiveCommitData(w.GetLiveCommitData()); // fake change to enforce a commit (e.g. if index has no segments)
             if (!(w.HasUncommittedChanges()))
-                Debug.Fail("w.HasUncommittedChanges()");
+                Trace.Fail("w.HasUncommittedChanges()");
             w.Commit();
             if (infoStream.IsEnabled(LOG_PREFIX))
             {

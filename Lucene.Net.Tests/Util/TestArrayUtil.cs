@@ -24,6 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestArrayUtil : LuceneTestCase
 {
+    public TestArrayUtil(ITestOutputHelper helper):base (helper)
+    {
+
+    }
+
     // Ensure ArrayUtil.getNextSize gives linear amortized cost of realloc/copy
     public virtual void TestGrowth()
     {

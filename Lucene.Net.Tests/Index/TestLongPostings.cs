@@ -388,11 +388,11 @@ public class TestLongPostings : LuceneTestCase
             {
                 docs = postings = TestUtil.Docs(Random(), r, "field", new BytesRef(term), null, PostingsEnum.FREQS);
                 if (!(postings != null))
-                    Debug.Fail("postings!=null");
+                    Trace.Fail("postings!=null");
             }
 
             if (!(docs != null))
-                Debug.Fail("docs!=null");
+                Trace.Fail("docs!=null");
             int docID = -1;
             while (docID < DocIdSetIterator.NO_MORE_DOCS)
             {

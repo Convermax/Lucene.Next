@@ -107,7 +107,7 @@ internal sealed class FieldUpdatesBuffer
     internal long GetMaxNumeric()
     {
         if (!(isNumeric))
-            Debug.Fail("isNumeric");
+            Trace.Fail("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
             // we don't have any value;
@@ -120,7 +120,7 @@ internal sealed class FieldUpdatesBuffer
     internal long GetMinNumeric()
     {
         if (!(isNumeric))
-            Debug.Fail("isNumeric");
+            Trace.Fail("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
             // we don't have any value
@@ -133,7 +133,7 @@ internal sealed class FieldUpdatesBuffer
     internal void Add(string field, int docUpTo, int ord, bool hasValue)
     {
         if (!(finished == false))
-            Debug.Fail("buffer was finished already");
+            Trace.Fail("buffer was finished already");
         if (fields[0].Equals(field) == false || fields.Length != 1)
         {
             if (fields.Length <= ord)
@@ -199,7 +199,7 @@ internal sealed class FieldUpdatesBuffer
     internal void AddUpdate(Term term, long value, int docUpTo)
     {
         if (!(isNumeric))
-            Debug.Fail("isNumeric");
+            Trace.Fail("isNumeric");
         int ord = Append(term);
         string field = term.field;
         Add(field, docUpTo, ord, true);
@@ -232,7 +232,7 @@ internal sealed class FieldUpdatesBuffer
     internal void AddUpdate(Term term, BytesRef value, int docUpTo)
     {
         if (!(isNumeric == false))
-            Debug.Fail("isNumeric==false");
+            Trace.Fail("isNumeric==false");
         int ord = Append(term);
         byteValues.Append(value);
         Add(term.field, docUpTo, ord, true);
@@ -257,7 +257,7 @@ internal sealed class FieldUpdatesBuffer
         {
             termSortState = termValues.Sort(BytesRefComparator.NATURAL, true);
             if (!(AssertTermAndDocInOrder()))
-                Debug.Fail("AssertTermAndDocInOrder()");
+                Trace.Fail("AssertTermAndDocInOrder()");
             bytesUsed.AddAndGet(termSortState.RamBytesUsed());
         }
     }
@@ -276,9 +276,9 @@ internal sealed class FieldUpdatesBuffer
                 {
                     int cmp = current.CompareTo(last);
                     if (!(cmp >= 0))
-                        Debug.Fail("term in reverse order");
+                        Trace.Fail("term in reverse order");
                     if (!(cmp != 0 || docsUpTo[GetArrayIndex(docsUpTo.Length, lastOrd)] <= docsUpTo[GetArrayIndex(docsUpTo.Length, iterator.Ord())]))
-                        Debug.Fail("doc id in reverse order");
+                        Trace.Fail("doc id in reverse order");
                 }
 
                 last = BytesRef.DeepCopyOf(current);
@@ -288,7 +288,7 @@ internal sealed class FieldUpdatesBuffer
         catch (System.IO.IOException e)
         {
             if (!(false))
-                Debug.Fail(e.GetMessage());
+                Trace.Fail(e.GetMessage());
         }
 
         return true;
@@ -307,7 +307,7 @@ internal sealed class FieldUpdatesBuffer
     internal bool IsNumeric()
     {
         if (!(isNumeric || byteValues != null))
-            Debug.Fail("isNumeric||byteValues!=null");
+            Trace.Fail("isNumeric||byteValues!=null");
         return isNumeric;
     }
 
@@ -470,7 +470,7 @@ internal sealed class FieldUpdatesBuffer
     private static int GetArrayIndex(int arrayLength, int index)
     {
         if (!(arrayLength == 1 || arrayLength > index))
-            Debug.Fail("illegal array index length: " + arrayLength + " index: " + index);
+            Trace.Fail("illegal array index length: " + arrayLength + " index: " + index);
         return Math.Min(arrayLength - 1, index);
     }
 }

@@ -787,7 +787,7 @@ public sealed class CheckIndex : IDisposable
         // loop.  if it failed to load, we threw the exception (fastFail == true) or we returned the
         // failure (fastFail == false).  so if we get here, we should // always have a valid lastCommit:
         if (!(lastCommit != null))
-            Debug.Fail("lastCommit!=null");
+            Trace.Fail("lastCommit!=null");
         if (lastCommit == null)
         {
             Msg(infoStream, "ERROR: could not read any segments file in directory");
@@ -978,7 +978,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     Msg(infoStream, output.ToString(Encoding.UTF8));
                     if (!(failFast))
-                        Debug.Fail("failFast");
+                        Trace.Fail("failFast");
                     throw new CheckIndexException("Segment " + info.info.name + " check failed.", e.GetCause());
                 }
 
@@ -1628,7 +1628,7 @@ public sealed class CheckIndex : IDisposable
                 if (bb != null)
                 {
                     if (!(bb.IsValid()))
-                        Debug.Fail("bb.IsValid()");
+                        Trace.Fail("bb.IsValid()");
                     minTerm = BytesRef.DeepCopyOf(bb);
                 }
                 else
@@ -1640,7 +1640,7 @@ public sealed class CheckIndex : IDisposable
                 if (bb != null)
                 {
                     if (!(bb.IsValid()))
-                        Debug.Fail("bb.IsValid()");
+                        Trace.Fail("bb.IsValid()");
                     maxTerm = BytesRef.DeepCopyOf(bb);
                     if (minTerm == null)
                     {
@@ -1701,7 +1701,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 if (!(term.IsValid()))
-                    Debug.Fail("term.IsValid()");
+                    Trace.Fail("term.IsValid()");
                 // make sure terms arrive in order according to
                 // the comp
                 if (lastTerm == null)
@@ -1725,7 +1725,7 @@ public sealed class CheckIndex : IDisposable
                     {
                         // We checked this above:
                         if (!(maxTerm == null))
-                            Debug.Fail("maxTerm==null");
+                            Trace.Fail("maxTerm==null");
                         throw new CheckIndexException("field=\"" + field + "\": invalid term: term=" + term + ", minTerm=" + minTerm);
                     }
 
@@ -1884,7 +1884,7 @@ public sealed class CheckIndex : IDisposable
                             if (payload != null)
                             {
                                 if (!(payload.IsValid()))
-                                    Debug.Fail("payload.IsValid()");
+                                    Trace.Fail("payload.IsValid()");
                             }
 
                             if (payload != null && payload.length < 1)
@@ -2262,7 +2262,7 @@ public sealed class CheckIndex : IDisposable
                 long fieldTermCount = (status.delTermCount + status.termCount) - termCountStart;
                 object stats = fieldTerms.GetStats();
                 if (!(stats != null))
-                    Debug.Fail("stats!=null");
+                    Trace.Fail("stats!=null");
                 if (status.blockTreeStats == null)
                 {
                     status.blockTreeStats = new Dictionary<string, object>();
@@ -3773,7 +3773,7 @@ public sealed class CheckIndex : IDisposable
         {
             BytesRef term = dv.LookupOrd(i);
             if (!(term.IsValid()))
-                Debug.Fail("term.IsValid()");
+                Trace.Fail("term.IsValid()");
             if (lastValue != null)
             {
                 if (term.CompareTo(lastValue) <= 0)
@@ -4047,7 +4047,7 @@ public sealed class CheckIndex : IDisposable
                                     // This is the term vectors:
                                     postings = termsEnum.Postings(postings, PostingsEnum.ALL);
                                     if (!(postings != null))
-                                        Debug.Fail("postings!=null");
+                                        Trace.Fail("postings!=null");
                                     bool termExists;
                                     if ((seekExactCounter++ & 0x01) == 0)
                                     {
@@ -4067,7 +4067,7 @@ public sealed class CheckIndex : IDisposable
                                     // This is the inverted index ("real" postings):
                                     postingsDocs = postingsTermsEnum.Postings(postingsDocs, PostingsEnum.ALL);
                                     if (!(postingsDocs != null))
-                                        Debug.Fail("postingsDocs!=null");
+                                        Trace.Fail("postingsDocs!=null");
                                     int advanceDoc = postingsDocs.Advance(j);
                                     if (advanceDoc != j)
                                     {
@@ -4126,7 +4126,7 @@ public sealed class CheckIndex : IDisposable
                                                 if (payload != null)
                                                 {
                                                     if (!(vectorsHasPayload))
-                                                        Debug.Fail("vectorsHasPayload");
+                                                        Trace.Fail("vectorsHasPayload");
                                                 }
 
                                                 if (postingsHasPayload && vectorsHasPayload)
@@ -4222,7 +4222,7 @@ public sealed class CheckIndex : IDisposable
     public static bool AssertsOn()
     {
         if (!(TestAsserts()))
-            Debug.Fail("TestAsserts()");
+            Trace.Fail("TestAsserts()");
         return assertsOn;
     }
 

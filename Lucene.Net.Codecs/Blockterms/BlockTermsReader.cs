@@ -99,7 +99,7 @@ public class BlockTermsReader : FieldsProducer
                 int field = @in.ReadVInt();
                 long numTerms = @in.ReadVLong();
                 if (!(numTerms >= 0))
-                    Debug.Fail("numTerms>=0");
+                    Trace.Fail("numTerms>=0");
                 long termsStartPointer = @in.ReadVLong();
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 long sumTotalTermFreq = @in.ReadVLong();
@@ -178,7 +178,7 @@ public class BlockTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            Debug.Fail("field!=null");
+            Trace.Fail("field!=null");
         return fields.GetValueOrDefault(field);
     }
 
@@ -200,7 +200,7 @@ public class BlockTermsReader : FieldsProducer
         {
             this.pclass = pclass;
             if (!(numTerms > 0))
-                Debug.Fail("numTerms>0");
+                Trace.Fail("numTerms>0");
             this.fieldInfo = fieldInfo;
             this.numTerms = numTerms;
             this.termsStartPointer = termsStartPointer;
@@ -372,7 +372,7 @@ public class BlockTermsReader : FieldsProducer
                     // Block must exist since, at least, the indexed term
                     // is in the block:
                     if (!(result))
-                        Debug.Fail("result");
+                        Trace.Fail("result");
                     indexIsCurrent = true;
                     didIndexNext = false;
                     if (doOrd)
@@ -441,7 +441,7 @@ public class BlockTermsReader : FieldsProducer
                             // of this block, so we position to start of
                             // block and return NOT_FOUND:
                             if (!(state.termBlockOrd == 0))
-                                Debug.Fail("state.termBlockOrd==0");
+                                Trace.Fail("state.termBlockOrd==0");
                             int suffix = termSuffixesReader.ReadVInt();
                             term.SetLength(termBlockPrefix + suffix);
                             term.Grow(term.Length());
@@ -524,7 +524,7 @@ public class BlockTermsReader : FieldsProducer
                     }
 
                     if (!(indexIsCurrent))
-                        Debug.Fail("indexIsCurrent");
+                        Trace.Fail("indexIsCurrent");
                     if (!NextBlock())
                     {
                         // System.out.println("  END");
@@ -548,7 +548,7 @@ public class BlockTermsReader : FieldsProducer
                 if (seekPending)
                 {
                     if (!(!indexIsCurrent))
-                        Debug.Fail("!indexIsCurrent");
+                        Trace.Fail("!indexIsCurrent");
                     @in.Seek(state.blockFilePointer);
                     int pendingSeekCount = state.termBlockOrd;
                     bool result = NextBlock();
@@ -557,12 +557,12 @@ public class BlockTermsReader : FieldsProducer
                     // TermState previously returned by this enum when positioned
                     // on a real term:
                     if (!(result))
-                        Debug.Fail("result");
+                        Trace.Fail("result");
                     while (state.termBlockOrd < pendingSeekCount)
                     {
                         BytesRef nextResult = _next();
                         if (!(nextResult != null))
-                            Debug.Fail("nextResult!=null");
+                            Trace.Fail("nextResult!=null");
                     }
 
                     seekPending = false;
@@ -637,9 +637,9 @@ public class BlockTermsReader : FieldsProducer
                 // System.out.println("BTR.seekExact termState target=" + target.utf8ToString() + " " +
                 // target + " this=" + this);
                 if (!(otherState != null && otherState is BlockTermState))
-                    Debug.Fail("otherState!=null&&otherStateisBlockTermState");
+                    Trace.Fail("otherState!=null&&otherStateisBlockTermState");
                 if (!(!doOrd || ((BlockTermState)(otherState)).ord < this.pclass.numTerms))
-                    Debug.Fail("!doOrd||((BlockTermState)(otherState)).ord<numTerms");
+                    Trace.Fail("!doOrd||((BlockTermState)(otherState)).ord<numTerms");
                 state.CopyFrom(otherState);
                 seekPending = true;
                 indexIsCurrent = false;
@@ -664,7 +664,7 @@ public class BlockTermsReader : FieldsProducer
                 }
 
                 if (!(ord < this.pclass.numTerms))
-                    Debug.Fail("ord<numTerms");
+                    Trace.Fail("ord<numTerms");
                 // TODO: if ord is in same terms block and
                 // after current ord, we should avoid this seek just
                 // like we do in the seek(BytesRef) case
@@ -672,13 +672,13 @@ public class BlockTermsReader : FieldsProducer
                 bool result = NextBlock();
                 // Block must exist since ord < numTerms:
                 if (!(result))
-                    Debug.Fail("result");
+                    Trace.Fail("result");
                 indexIsCurrent = true;
                 didIndexNext = false;
                 seekPending = false;
                 state.ord = indexEnum.Ord() - 1;
                 if (!(state.ord >= -1))
-                    Debug.Fail("ord=" + state.ord);
+                    Trace.Fail("ord=" + state.ord);
                 term.CopyBytes(indexEnum.Term());
                 // Now, scan:
                 int left = (int)((ord - state.ord));
@@ -686,10 +686,10 @@ public class BlockTermsReader : FieldsProducer
                 {
                     BytesRef term = _next();
                     if (!(term != null))
-                        Debug.Fail("term!=null");
+                        Trace.Fail("term!=null");
                     left--;
                     if (!(indexIsCurrent))
-                        Debug.Fail("indexIsCurrent");
+                        Trace.Fail("indexIsCurrent");
                 }
             }
 

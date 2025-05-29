@@ -206,7 +206,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged();
         if (!(newReader != oldReader))
-            Debug.Fail("newReader!=oldReader");
+            Trace.Fail("newReader!=oldReader");
         return newReader;
     }
 
@@ -244,7 +244,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
         if (!(newReader != oldReader))
-            Debug.Fail("newReader!=oldReader");
+            Trace.Fail("newReader!=oldReader");
         return newReader;
     }
 
@@ -363,7 +363,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
         if (!(newReader != oldReader))
-            Debug.Fail("newReader!=oldReader");
+            Trace.Fail("newReader!=oldReader");
         return newReader;
     }
 

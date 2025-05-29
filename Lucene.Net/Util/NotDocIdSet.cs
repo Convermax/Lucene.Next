@@ -70,7 +70,7 @@ public sealed class NotDocIdSet : DocIdSet
                 }
 
                 if (!(doc <= nextSkippedDoc))
-                    Debug.Fail("doc<=nextSkippedDoc");
+                    Trace.Fail("doc<=nextSkippedDoc");
                 if (doc != nextSkippedDoc)
                 {
                     return doc;

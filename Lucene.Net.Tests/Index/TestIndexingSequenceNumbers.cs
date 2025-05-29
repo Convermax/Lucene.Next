@@ -488,7 +488,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     {
                         seqNos[op.id] = op.seqNo;
                         if (!(op.what == 0))
-                            Debug.Fail("op.what==0");
+                            Trace.Fail("op.what==0");
                         expectedThreadIDs[op.id] = threadID;
                     }
 
@@ -507,7 +507,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 NumericDocValues docValues = MultiDocValues.GetNumericValues(r, "thread");
                 // We pre-add all ids up front:
                 if (!(expectedThreadIDs[id] != -1))
-                    Debug.Fail("expectedThreadIDs[id]!=-1");
+                    Trace.Fail("expectedThreadIDs[id]!=-1");
                 AssertEquals(1, hits.totalHits.value);
                 int hitDoc = hits.scoreDocs[0].doc;
                 AssertEquals(hitDoc, docValues.Advance(hitDoc));

@@ -71,7 +71,7 @@ public abstract partial class LookaheadTokenFilter
         public virtual AttributeSource.State NextState()
         {
             if (!(nextRead < inputTokens.Count))
-                Debug.Fail("nextRead<inputTokens.Count");
+                Trace.Fail("nextRead<inputTokens.Count");
             return inputTokens[nextRead++];
         }
     }
@@ -100,7 +100,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
         }
 
         if (!(!insertPending))
-            Debug.Fail("!insertPending");
+            Trace.Fail("!insertPending");
         insertPending = true;
     }
 
@@ -140,9 +140,9 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
         }
 
         if (!(!end))
-            Debug.Fail("!end");
+            Trace.Fail("!end");
         if (!(inputPos == -1 || outputPos <= inputPos))
-            Debug.Fail("inputPos==-1||outputPos<=inputPos");
+            Trace.Fail("inputPos==-1||outputPos<=inputPos");
         if (tokenPending)
         {
             positions[inputPos].Add(CaptureState());
@@ -159,7 +159,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
         {
             inputPos += posIncAtt.GetPositionIncrement();
             if (!(inputPos >= 0))
-                Debug.Fail("inputPos>=0");
+                Trace.Fail("inputPos>=0");
             if (DEBUG)
             {
                 DummySystem.@out.Println("  now inputPos=" + inputPos);
@@ -176,7 +176,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
             {
                 // Make sure our input isn't messing up offsets:
                 if (!(startPosData.startOffset == startOffset))
-                    Debug.Fail("prev startOffset=" + startPosData.startOffset + " vs new startOffset=" + startOffset + " inputPos=" + inputPos);
+                    Trace.Fail("prev startOffset=" + startPosData.startOffset + " vs new startOffset=" + startOffset + " inputPos=" + inputPos);
             }
 
             int endOffset = offsetAtt.EndOffset();
@@ -188,7 +188,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
             {
                 // Make sure our input isn't messing up offsets:
                 if (!(endPosData.endOffset == endOffset))
-                    Debug.Fail("prev endOffset=" + endPosData.endOffset + " vs new endOffset=" + endOffset + " inputPos=" + inputPos);
+                    Trace.Fail("prev endOffset=" + endPosData.endOffset + " vs new endOffset=" + endOffset + " inputPos=" + inputPos);
             }
 
             tokenPending = true;
@@ -278,7 +278,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                         }
 
                         if (!(InsertedTokenConsistent()))
-                            Debug.Fail("InsertedTokenConsistent()");
+                            Trace.Fail("InsertedTokenConsistent()");
                         insertPending = false;
                         return true;
                     }
@@ -307,7 +307,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                         }
 
                         if (!(InsertedTokenConsistent()))
-                            Debug.Fail("InsertedTokenConsistent()");
+                            Trace.Fail("InsertedTokenConsistent()");
                         insertPending = false;
                         return true;
                     }
@@ -333,9 +333,9 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
         int posLen = posLenAtt.GetPositionLength();
         Position endPosData = positions[outputPos + posLen];
         if (!(endPosData.endOffset != -1))
-            Debug.Fail("endPosData.endOffset!=-1");
+            Trace.Fail("endPosData.endOffset!=-1");
         if (!(offsetAtt.EndOffset() == endPosData.endOffset))
-            Debug.Fail("offsetAtt.endOffset=" + offsetAtt.EndOffset() + " vs expected=" + endPosData.endOffset);
+            Trace.Fail("offsetAtt.endOffset=" + offsetAtt.EndOffset() + " vs expected=" + endPosData.endOffset);
         return true;
     }
 

@@ -33,9 +33,9 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     private void OnAbortingException(Exception throwable)
     {
         if (!(throwable != null))
-            Debug.Fail("aborting exception must not be null");
+            Trace.Fail("aborting exception must not be null");
         if (!(abortingException == null))
-            Debug.Fail("aborting exception has already been set");
+            Trace.Fail("aborting exception has already been set");
         abortingException = throwable;
     }
 
@@ -135,11 +135,11 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         pendingUpdates = new BufferedUpdates(segmentName);
         this.deleteQueue = Objects.RequireNonNull(deleteQueue);
         if (!(numDocsInRAM == 0))
-            Debug.Fail("num docs " + numDocsInRAM);
+            Trace.Fail("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
         segmentInfo = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, Util.Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
         if (!(numDocsInRAM == 0))
-            Debug.Fail("numDocsInRAM==0");
+            Trace.Fail("numDocsInRAM==0");
         if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
         {
             infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " init seg=" + segmentName + " delQueue=" + deleteQueue);
@@ -156,7 +156,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         {
             // don't enable unless you need them.
             if (!(infoStream.IsEnabled("TP")))
-                Debug.Fail("infoStream.IsEnabled(\"TP\")");
+                Trace.Fail("infoStream.IsEnabled(\"TP\")");
             infoStream.Message("TP", message);
         }
     }
@@ -211,7 +211,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         {
             TestPoint("DocumentsWriterPerThread addDocuments start");
             if (!(abortingException == null))
-                Debug.Fail("DWPT has hit aborting exception but is still indexing");
+                Trace.Fail("DWPT has hit aborting exception but is still indexing");
             if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
             {
                 infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
@@ -339,7 +339,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         {
             seqNo = deleteQueue.Add(deleteNode, deleteSlice);
             if (!(deleteSlice.IsTail(deleteNode)))
-                Debug.Fail("expected the delete term as the tail item");
+                Trace.Fail("expected the delete term as the tail item");
             deleteSlice.Apply(pendingUpdates, docIdUpTo);
             return seqNo;
         }
@@ -402,7 +402,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     internal FrozenBufferedUpdates PrepareFlush()
     {
         if (!(numDocsInRAM > 0))
-            Debug.Fail("numDocsInRAM>0");
+            Trace.Fail("numDocsInRAM>0");
         FrozenBufferedUpdates globalUpdates = deleteQueue.FreezeGlobalBuffer(deleteSlice);
         /* deleteSlice can possibly be null if we have hit non-aborting exceptions during indexing and never succeeded
          adding a document. */
@@ -411,7 +411,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
             // apply all deletes before we flush and release the delete slice
             deleteSlice.Apply(pendingUpdates, numDocsInRAM);
             if (!(deleteSlice.IsEmpty()))
-                Debug.Fail("deleteSlice.IsEmpty()");
+                Trace.Fail("deleteSlice.IsEmpty()");
             deleteSlice.Reset();
         }
 
@@ -424,11 +424,11 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     internal Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
     {
         if (!(flushPending.TryGet(out bool? dummy) == true))
-            Debug.Fail("flushPending.Get()==true");
+            Trace.Fail("flushPending.Get()==true");
         if (!(numDocsInRAM > 0))
-            Debug.Fail("numDocsInRAM>0");
+            Trace.Fail("numDocsInRAM>0");
         if (!(deleteSlice.IsEmpty()))
-            Debug.Fail("all deletes must be applied in prepareFlush");
+            Trace.Fail("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, IOContext.Flush(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
         double startMBUsed = Interlocked.Read(ref lastCommittedBytesUsed) / 1024. / 1024.;
@@ -486,7 +486,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
             {
                 flushState.softDelCountOnFlush = PendingSoftDeletes.CountSoftDeletes(softDeletedDocs, flushState.liveDocs);
                 if (!(flushState.segmentInfo.MaxDoc() >= flushState.softDelCountOnFlush + flushState.delCountOnFlush))
-                    Debug.Fail("flushState.segmentInfo.MaxDoc()>=flushState.softDelCountOnFlush+flushState.delCountOnFlush");
+                    Trace.Fail("flushState.segmentInfo.MaxDoc()>=flushState.softDelCountOnFlush+flushState.delCountOnFlush");
             }
 
             // We clear this here because we already resolved them (private to this segment) when writing
@@ -569,7 +569,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     private FixedBitSet SortLiveDocs(Bits liveDocs, Lucene.Index.Sorter.DocMap sortMap)
     {
         if (!(liveDocs != null && sortMap != null))
-            Debug.Fail("liveDocs!=null&&sortMap!=null");
+            Trace.Fail("liveDocs!=null&&sortMap!=null");
         FixedBitSet sortedLiveDocs = new FixedBitSet(liveDocs.Length());
         sortedLiveDocs.Set(0, liveDocs.Length());
         for (int i = 0; i < liveDocs.Length(); i++)
@@ -590,7 +590,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     internal void SealFlushedSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment flushedSegment, Lucene.Index.Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
     {
         if (!(flushedSegment != null))
-            Debug.Fail("flushedSegment!=null");
+            Trace.Fail("flushedSegment!=null");
         SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
         IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SOURCE_FLUSH);
         Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
@@ -619,7 +619,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
             {
                 int delCount = flushedSegment.delCount;
                 if (!(delCount > 0))
-                    Debug.Fail("delCount>0");
+                    Trace.Fail("delCount>0");
                 if (infoStream.IsEnabled("DWPT"))
                 {
                     infoStream.Message("DWPT", "flush: write " + delCount + " deletes gen=" + flushedSegment.segmentInfo.GetDelGen());
@@ -664,14 +664,14 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     public long RamBytesUsed()
     {
         if (!(@lock.IsHeldByCurrentThread()))
-            Debug.Fail("@lock.IsHeldByCurrentThread()");
+            Trace.Fail("@lock.IsHeldByCurrentThread()");
         return (deleteDocIDs.Length * (long)(sizeof(int))) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
     }
 
     public ICollection<Accountable> GetChildResources()
     {
         if (!(@lock.IsHeldByCurrentThread()))
-            Debug.Fail("@lock.IsHeldByCurrentThread()");
+            Trace.Fail("@lock.IsHeldByCurrentThread()");
         return ListUtils.Of<Accountable>(pendingUpdates, indexingChain);
     }
 
@@ -717,9 +717,9 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     internal void CommitLastBytesUsed(long delta)
     {
         if (!(IsHeldByCurrentThread()))
-            Debug.Fail("IsHeldByCurrentThread()");
+            Trace.Fail("IsHeldByCurrentThread()");
         if (!(GetCommitLastBytesUsedDelta() == delta))
-            Debug.Fail("delta has changed");
+            Trace.Fail("delta has changed");
         Interlocked.Add(ref lastCommittedBytesUsed, delta);
     }
 
@@ -732,7 +732,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     internal long GetCommitLastBytesUsedDelta()
     {
         if (!(IsHeldByCurrentThread()))
-            Debug.Fail("IsHeldByCurrentThread()");
+            Trace.Fail("IsHeldByCurrentThread()");
         long delta = RamBytesUsed() - Interlocked.Read(ref lastCommittedBytesUsed);
         return delta;
     }

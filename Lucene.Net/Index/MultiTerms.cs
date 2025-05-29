@@ -42,7 +42,7 @@ public sealed class MultiTerms : Terms
         this.subs = subs;
         this.subSlices = subSlices;
         if (!(subs.Length > 0))
-            Debug.Fail("inefficient: don't use MultiTerms over one sub");
+            Trace.Fail("inefficient: don't use MultiTerms over one sub");
         bool _hasFreqs = true;
         bool _hasOffsets = true;
         bool _hasPositions = true;
@@ -114,9 +114,9 @@ public sealed class MultiTerms : Terms
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term, int flags)
     {
         if (!(field != null))
-            Debug.Fail("field!=null");
+            Trace.Fail("field!=null");
         if (!(term != null))
-            Debug.Fail("term!=null");
+            Trace.Fail("term!=null");
         Terms terms = GetTerms(r, field);
         if (terms != null)
         {
@@ -232,7 +232,7 @@ public sealed class MultiTerms : Terms
         {
             long v = terms.GetSumTotalTermFreq();
             if (!(v != -1))
-                Debug.Fail("v!=-1");
+                Trace.Fail("v!=-1");
             sum += v;
         }
 
@@ -246,7 +246,7 @@ public sealed class MultiTerms : Terms
         {
             long v = terms.GetSumDocFreq();
             if (!(v != -1))
-                Debug.Fail("v!=-1");
+                Trace.Fail("v!=-1");
             sum += v;
         }
 
@@ -260,7 +260,7 @@ public sealed class MultiTerms : Terms
         {
             int v = terms.GetDocCount();
             if (!(v != -1))
-                Debug.Fail("v!=-1");
+                Trace.Fail("v!=-1");
             sum += v;
         }
 

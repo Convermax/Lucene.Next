@@ -65,7 +65,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     public virtual void AddValue(int docID, BytesRef value)
     {
         if (!(docID >= currentDoc))
-            Debug.Fail("docID>=currentDoc");
+            Trace.Fail("docID>=currentDoc");
         if (value == null)
         {
             throw new ArgumentException("field \"" + fieldInfo.name + "\": null value not allowed");
@@ -234,7 +234,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         if (finalOrds == null)
         {
             if (!(finalOrdCounts == null && finalSortedValues == null && finalOrdMap == null))
-                Debug.Fail("finalOrdCounts==null&&finalSortedValues==null&&finalOrdMap==null");
+                Trace.Fail("finalOrdCounts==null&&finalSortedValues==null&&finalOrdMap==null");
             FinishCurrentDoc();
             int valueCount = hash.Size();
             finalOrds = pending.Build();
@@ -381,7 +381,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             {
                 ordCount = (int)(ordCountsIter.Next());
                 if (!(ordCount > 0))
-                    Debug.Fail("ordCount>0");
+                    Trace.Fail("ordCount>0");
                 for (int i = 0; i < ordCount; i++)
                 {
                     currentDoc[i] = ordMap[checked((int)ordsIter.Next())];
@@ -437,7 +437,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         public override BytesRef LookupOrd(long ord)
         {
             if (!(ord >= 0 && ord < ordMap.Length))
-                Debug.Fail("ord=" + ord + " is out of bounds 0 .. " + (ordMap.Length - 1));
+                Trace.Fail("ord=" + ord + " is out of bounds 0 .. " + (ordMap.Length - 1));
             hash.Get(sortedValues[checked((int)ord)], scratch);
             return scratch;
         }
@@ -497,7 +497,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         public override int DocValueCount()
         {
             if (!(docID >= 0))
-                Debug.Fail("docID>=0");
+                Trace.Fail("docID>=0");
             return count;
         }
 
@@ -519,7 +519,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         private void InitCount()
         {
             if (!(docID >= 0))
-                Debug.Fail("docID>=0");
+                Trace.Fail("docID>=0");
             ordUpto = ords.offsets[docID] - 1;
             count = (int)(ords.docValueCounts[docID]);
         }

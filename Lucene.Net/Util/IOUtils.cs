@@ -494,7 +494,7 @@ public sealed class IOUtils
         public override FileVisitResult PostVisitDirectory(System.IO.FileSystemInfo dir, System.IO.IOException impossible)
         {
             if (!(impossible == null))
-                Debug.Fail("impossible==null");
+                Trace.Fail("impossible==null");
             try
             {
                 Files.Delete(dir);
@@ -607,7 +607,7 @@ public sealed class IOUtils
                 if (isDir)
                 {
                     if (!((Constants.LINUX || Constants.MAC_OS_X) == false))
-                        Debug.Fail("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
+                        Trace.Fail("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
                     // Ignore exception if it is a directory
                     return;
                 }

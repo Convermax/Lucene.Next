@@ -346,7 +346,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         public virtual int CompareTo(TermIterator<T> other)
         {
             if (!(term != null))
-                Debug.Fail("Should not be compared when the iterator is exhausted");
+                Trace.Fail("Should not be compared when the iterator is exhausted");
             int comparison = term.CompareTo(other.term);
             if (comparison == 0)
             {

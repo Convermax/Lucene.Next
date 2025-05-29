@@ -219,9 +219,9 @@ public class IntersectBlockReader : BlockReader
             }
 
             if (!(numMatchedBytes == 0))
-                Debug.Fail("numMatchedBytes==0");
+                Trace.Fail("numMatchedBytes==0");
             if (!(numConsecutivelyRejectedTerms == 0))
-                Debug.Fail("numConsecutivelyRejectedTerms==0");
+                Trace.Fail("numConsecutivelyRejectedTerms==0");
         }
 
         while (true)
@@ -229,7 +229,7 @@ public class IntersectBlockReader : BlockReader
             TermBytes lineTermBytes = blockLine.GetTermBytes();
             BytesRef lineTerm = lineTermBytes.GetTerm();
             if (!(lineTerm.offset == 0))
-                Debug.Fail("lineTerm.offset==0");
+                Trace.Fail("lineTerm.offset==0");
             if (states.Length <= lineTerm.length)
             {
                 states = ArrayUtil.GrowExact(states, ArrayUtil.Oversize(lineTerm.length + 1, sizeof(byte)));
@@ -253,7 +253,7 @@ public class IntersectBlockReader : BlockReader
                             // The automaton accepts the current term. Record the number of matched bytes and
                             // return the term.
                             if (!(byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
-                                Debug.Fail("byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
+                                Trace.Fail("byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
                             numMatchedBytes = index;
                             if (numConsecutivelyRejectedTerms > 0)
                             {
@@ -261,7 +261,7 @@ public class IntersectBlockReader : BlockReader
                             }
 
                             if (!(blockIteration == BlockIteration.NEXT))
-                                Debug.Fail("blockIteration==BlockIteration.NEXT");
+                                Trace.Fail("blockIteration==BlockIteration.NEXT");
                             return lineTerm;
                         }
 
@@ -283,7 +283,7 @@ public class IntersectBlockReader : BlockReader
             // The current term is not accepted by the automaton.
             // Still record the reached automaton state to start the next term steps from there.
             if (!(!byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
-                Debug.Fail("!byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
+                Trace.Fail("!byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
             numMatchedBytes = index;
             // If the number of consecutively rejected terms reaches the threshold,
             // then determine whether it is worthwhile to jump to a block away.
@@ -317,7 +317,7 @@ public class IntersectBlockReader : BlockReader
             {
                 // No more terms in the block. The iteration order is to open the very next block.
                 if (!(blockIteration == BlockIteration.NEXT))
-                    Debug.Fail("blockIteration==BlockIteration.NEXT");
+                    Trace.Fail("blockIteration==BlockIteration.NEXT");
                 return null;
             }
         }
@@ -334,7 +334,7 @@ public class IntersectBlockReader : BlockReader
         int offset = termLength - suffixLength;
         // We already checked minTermLength.
         if (!(offset >= 0))
-            Debug.Fail("offset>=0");
+            Trace.Fail("offset>=0");
         for (int i = 0; i < suffixLength; i++)
         {
             if (termBytes[offset + i] != suffixBytes[i])
@@ -359,12 +359,12 @@ public class IntersectBlockReader : BlockReader
         {
             case BlockIteration.NEXT:
                 if (!(seekTerm == null))
-                    Debug.Fail("seekTerm==null");
+                    Trace.Fail("seekTerm==null");
                 blockStartFP = blockInput.GetFilePointer();
                 break;
             case BlockIteration.SEEK:
                 if (!(seekTerm != null))
-                    Debug.Fail("seekTerm!=null");
+                    Trace.Fail("seekTerm!=null");
                 blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
                 if (IsBeyondLastTerm(seekTerm, blockStartFP))
                 {
@@ -473,7 +473,7 @@ public class IntersectBlockReader : BlockReader
             if (term == null)
             {
                 if (!(seekBytesRef.Length() == 0))
-                    Debug.Fail("seekBytesRef.Length()==0");
+                    Trace.Fail("seekBytesRef.Length()==0");
                 // return the empty term, as it's valid
                 if (this.pclass.byteRunnable.IsAccept(0))
                 {
@@ -506,7 +506,7 @@ public class IntersectBlockReader : BlockReader
         protected virtual void SetLinear(int position)
         {
             if (!(linear == false))
-                Debug.Fail("linear==false");
+                Trace.Fail("linear==false");
             int state = 0;
             int maxInterval = 0xff;
             // System.out.println("setLinear pos=" + position + " seekbytesRef=" + seekBytesRef);
@@ -514,7 +514,7 @@ public class IntersectBlockReader : BlockReader
             {
                 state = this.pclass.byteRunnable.Step(state, seekBytesRef.ByteAt(i) & 0xff);
                 if (!(state >= 0))
-                    Debug.Fail("state=" + state);
+                    Trace.Fail("state=" + state);
             }
 
             int numTransitions = this.pclass.transitionAccessor.GetNumTransitions(state);

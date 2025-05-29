@@ -32,17 +32,17 @@ public class AssertingNormsFormat : NormsFormat
     {
         NormsConsumer consumer = @in.NormsConsumer(state);
         if (!(consumer != null))
-            Debug.Fail("consumer!=null");
+            Trace.Fail("consumer!=null");
         return new AssertingNormsConsumer(consumer, state.segmentInfo.MaxDoc());
     }
 
     public override NormsProducer NormsProducer(SegmentReadState state)
     {
         if (!(state.fieldInfos.HasNorms()))
-            Debug.Fail("state.fieldInfos.HasNorms()");
+            Trace.Fail("state.fieldInfos.HasNorms()");
         NormsProducer producer = @in.NormsProducer(state);
         if (!(producer != null))
-            Debug.Fail("producer!=null");
+            Trace.Fail("producer!=null");
         return new AssertingNormsProducer(producer, state.segmentInfo.MaxDoc(), false);
     }
 
@@ -64,9 +64,9 @@ public class AssertingNormsFormat : NormsFormat
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
                 if (!(docID >= 0 && docID < maxDoc))
-                    Debug.Fail("docID>=0&&docID<maxDoc");
+                    Trace.Fail("docID>=0&&docID<maxDoc");
                 if (!(docID > lastDocID))
-                    Debug.Fail("docID>lastDocID");
+                    Trace.Fail("docID>lastDocID");
                 lastDocID = docID;
                 values.LongValue();
             }
@@ -96,7 +96,7 @@ public class AssertingNormsFormat : NormsFormat
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Debug.Fail("ToString()!=null");
+                Trace.Fail("ToString()!=null");
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)
@@ -107,10 +107,10 @@ public class AssertingNormsFormat : NormsFormat
             }
 
             if (!(field.HasNorms()))
-                Debug.Fail("field.HasNorms()");
+                Trace.Fail("field.HasNorms()");
             NumericDocValues values = @in.GetNorms(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 

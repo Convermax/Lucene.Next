@@ -34,29 +34,29 @@ public class AssertingSimilarity : Similarity
     public override long ComputeNorm(FieldInvertState state)
     {
         if (!(state != null))
-            Debug.Fail("state!=null");
+            Trace.Fail("state!=null");
         if (!(state.GetLength() > 0))
-            Debug.Fail("state.GetLength()>0");
+            Trace.Fail("state.GetLength()>0");
         if (!(state.GetPosition() >= 0))
-            Debug.Fail("state.GetPosition()>=0");
+            Trace.Fail("state.GetPosition()>=0");
         if (!(state.GetOffset() >= 0))
-            Debug.Fail("state.GetOffset()>=0");
+            Trace.Fail("state.GetOffset()>=0");
         // TODO: seems to be 0 for omitTFAP?
         if (!(state.GetMaxTermFrequency() >= 0))
-            Debug.Fail("state.GetMaxTermFrequency()>=0");
+            Trace.Fail("state.GetMaxTermFrequency()>=0");
         if (!(state.GetMaxTermFrequency() <= state.GetLength()))
-            Debug.Fail("state.GetMaxTermFrequency()<=state.GetLength()");
+            Trace.Fail("state.GetMaxTermFrequency()<=state.GetLength()");
         if (!(state.GetNumOverlap() >= 0))
-            Debug.Fail("state.GetNumOverlap()>=0");
+            Trace.Fail("state.GetNumOverlap()>=0");
         if (!(state.GetNumOverlap() < state.GetLength()))
-            Debug.Fail("state.GetNumOverlap()<state.GetLength()");
+            Trace.Fail("state.GetNumOverlap()<state.GetLength()");
         if (!(state.GetUniqueTermCount() > 0))
-            Debug.Fail("state.GetUniqueTermCount()>0");
+            Trace.Fail("state.GetUniqueTermCount()>0");
         if (!(state.GetUniqueTermCount() <= state.GetLength()))
-            Debug.Fail("state.GetUniqueTermCount()<=state.GetLength()");
+            Trace.Fail("state.GetUniqueTermCount()<=state.GetLength()");
         long norm = @delegate.ComputeNorm(state);
         if (!(norm != 0))
-            Debug.Fail("norm!=0");
+            Trace.Fail("norm!=0");
         return norm;
     }
 
@@ -71,13 +71,13 @@ public class AssertingSimilarity : Similarity
         foreach (TermStats term in termStats)
         {
             if (!(term != null))
-                Debug.Fail("term!=null");
+                Trace.Fail("term!=null");
         }
 
         // TODO: check that TermStats is in bounds with respect to collection? e.g. docFreq <= maxDoc
         Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, fieldStats, termStats);
         if (!(scorer != null))
-            Debug.Fail("scorer!=null");
+            Trace.Fail("scorer!=null");
         return new AssertingSimScorer(scorer, boost);
     }
 
@@ -95,17 +95,17 @@ public class AssertingSimilarity : Similarity
         {
             // freq in bounds
             if (!(float.IsFinite(freq)))
-                Debug.Fail("Float.IsFinite(freq)");
+                Trace.Fail("Float.IsFinite(freq)");
             if (!(freq > 0))
-                Debug.Fail("freq>0");
+                Trace.Fail("freq>0");
             // result in bounds
             float score = @delegate.Score(freq, norm);
             if (!(float.IsFinite(score)))
-                Debug.Fail("Float.IsFinite(score)");
+                Trace.Fail("Float.IsFinite(score)");
             if (!(score <= @delegate.Score(freq, 1)))
-                Debug.Fail("score<=@delegate.Score(freq,1)");
+                Trace.Fail("score<=@delegate.Score(freq,1)");
             if (!(score >= 0))
-                Debug.Fail("score>=0");
+                Trace.Fail("score>=0");
             return score;
         }
 
@@ -113,18 +113,18 @@ public class AssertingSimilarity : Similarity
         {
             // freq in bounds
             if (!(freq != null))
-                Debug.Fail("freq!=null");
+                Trace.Fail("freq!=null");
             if (!(float.IsFinite(freq.GetValue().FloatValue())))
-                Debug.Fail("Float.IsFinite(freq.GetValue().FloatValue())");
+                Trace.Fail("Float.IsFinite(freq.GetValue().FloatValue())");
             // result in bounds
             Explanation explanation = @delegate.Explain(freq, norm);
             if (!(explanation != null))
-                Debug.Fail("explanation!=null");
+                Trace.Fail("explanation!=null");
             if (!(float.IsFinite(explanation.GetValue().FloatValue())))
-                Debug.Fail("Float.IsFinite(explanation.GetValue().FloatValue())");
+                Trace.Fail("Float.IsFinite(explanation.GetValue().FloatValue())");
             // result matches score exactly
             if (!(explanation.GetValue().FloatValue() == @delegate.Score(freq.GetValue().FloatValue(), norm)))
-                Debug.Fail("explanation.GetValue().FloatValue()==@delegate.Score(freq.GetValue().FloatValue(),norm)");
+                Trace.Fail("explanation.GetValue().FloatValue()==@delegate.Score(freq.GetValue().FloatValue(),norm)");
             return explanation;
         }
 

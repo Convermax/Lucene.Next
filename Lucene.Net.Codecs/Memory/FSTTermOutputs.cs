@@ -194,7 +194,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     public override void Write(TermData data, Lucene.Store.DataOutput @out)
     {
         if (!(hasPos || data.totalTermFreq == -1))
-            Debug.Fail("hasPos||data.totalTermFreq==-1");
+            Trace.Fail("hasPos||data.totalTermFreq==-1");
         int bit0 = ((data.bytes == null || data.bytes.Length == 0) ? 0 : 1);
         int bit1 = ((data.docFreq == 0) ? 0 : 1) << 1;
         int bits = bit0 | bit1;

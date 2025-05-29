@@ -235,7 +235,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             {
                 // We already added empty string in ctor
                 if (!(termsFilePointer == startTermsFilePointer))
-                    Debug.Fail("termsFilePointer==startTermsFilePointer");
+                    Trace.Fail("termsFilePointer==startTermsFilePointer");
                 return;
             }
 

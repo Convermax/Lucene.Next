@@ -438,9 +438,9 @@ public abstract class StringHelper
         if (bits.Length > ID_LENGTH)
         {
             if (!(bits.Length == ID_LENGTH + 1))
-                Debug.Fail("bits.length==ID_LENGTH+1");
+                Trace.Fail("bits.length==ID_LENGTH+1");
             if (!(bits[0] == 0))
-                Debug.Fail("bits[0]==0");
+                Trace.Fail("bits[0]==0");
             return ArrayUtil.CopyOfSubArray(bits, 1, bits.Length);
         }
         else

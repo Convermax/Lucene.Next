@@ -72,7 +72,7 @@ public class TestMathUtil : LuceneTestCase
     {
         BigInteger gcd = new BigInteger(l1).Gcd(new BigInteger(l2));
         if (!(gcd.BitCount() <= 64))
-            Debug.Fail("gcd.BitCount()<=64");
+            Trace.Fail("gcd.BitCount()<=64");
         return gcd.LongValue();
     }
 

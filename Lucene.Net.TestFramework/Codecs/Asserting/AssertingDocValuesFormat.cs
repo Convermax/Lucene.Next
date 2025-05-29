@@ -37,17 +37,17 @@ public class AssertingDocValuesFormat : DocValuesFormat
     {
         DocValuesConsumer consumer = @in.FieldsConsumer(state);
         if (!(consumer != null))
-            Debug.Fail("consumer!=null");
+            Trace.Fail("consumer!=null");
         return new AssertingDocValuesConsumer(consumer, state.segmentInfo.MaxDoc());
     }
 
     public override DocValuesProducer FieldsProducer(SegmentReadState state)
     {
         if (!(state.fieldInfos.HasDocValues()))
-            Debug.Fail("state.fieldInfos.HasDocValues()");
+            Trace.Fail("state.fieldInfos.HasDocValues()");
         DocValuesProducer producer = @in.FieldsProducer(state);
         if (!(producer != null))
-            Debug.Fail("producer!=null");
+            Trace.Fail("producer!=null");
         return new AssertingDocValuesProducer(producer, state.fieldInfos, state.segmentInfo.MaxDoc(), false);
     }
 
@@ -69,9 +69,9 @@ public class AssertingDocValuesFormat : DocValuesFormat
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
                 if (!(docID >= 0 && docID < maxDoc))
-                    Debug.Fail("docID>=0&&docID<maxDoc");
+                    Trace.Fail("docID>=0&&docID<maxDoc");
                 if (!(docID > lastDocID))
-                    Debug.Fail("docID>lastDocID");
+                    Trace.Fail("docID>lastDocID");
                 lastDocID = docID;
                 values.LongValue();
             }
@@ -87,13 +87,13 @@ public class AssertingDocValuesFormat : DocValuesFormat
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
                 if (!(docID >= 0 && docID < maxDoc))
-                    Debug.Fail("docID>=0&&docID<maxDoc");
+                    Trace.Fail("docID>=0&&docID<maxDoc");
                 if (!(docID > lastDocID))
-                    Debug.Fail("docID>lastDocID");
+                    Trace.Fail("docID>lastDocID");
                 lastDocID = docID;
                 BytesRef value = values.BinaryValue();
                 if (!(value.IsValid()))
-                    Debug.Fail("value.IsValid()");
+                    Trace.Fail("value.IsValid()");
             }
 
             @in.AddBinaryField(field, valuesProducer);
@@ -104,19 +104,19 @@ public class AssertingDocValuesFormat : DocValuesFormat
             SortedDocValues values = valuesProducer.GetSorted(field);
             int valueCount = values.GetValueCount();
             if (!(valueCount <= maxDoc))
-                Debug.Fail("valueCount<=maxDoc");
+                Trace.Fail("valueCount<=maxDoc");
             BytesRef lastValue = null;
             for (int ord = 0; ord < valueCount; ord++)
             {
                 BytesRef b = values.LookupOrd(ord);
                 if (!(b != null))
-                    Debug.Fail("b!=null");
+                    Trace.Fail("b!=null");
                 if (!(b.IsValid()))
-                    Debug.Fail("b.IsValid()");
+                    Trace.Fail("b.IsValid()");
                 if (ord > 0)
                 {
                     if (!(b.CompareTo(lastValue) > 0))
-                        Debug.Fail("b.CompareTo(lastValue)>0");
+                        Trace.Fail("b.CompareTo(lastValue)>0");
                 }
 
                 lastValue = BytesRef.DeepCopyOf(b);
@@ -128,18 +128,18 @@ public class AssertingDocValuesFormat : DocValuesFormat
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
                 if (!(docID >= 0 && docID < maxDoc))
-                    Debug.Fail("docID>=0&&docID<maxDoc");
+                    Trace.Fail("docID>=0&&docID<maxDoc");
                 if (!(docID > lastDocID))
-                    Debug.Fail("docID>lastDocID");
+                    Trace.Fail("docID>lastDocID");
                 lastDocID = docID;
                 int ord = values.OrdValue();
                 if (!(ord >= 0 && ord < valueCount))
-                    Debug.Fail("ord>=0&&ord<valueCount");
+                    Trace.Fail("ord>=0&&ord<valueCount");
                 seenOrds.Set(ord);
             }
 
             if (!(seenOrds.Cardinality() == valueCount))
-                Debug.Fail("seenOrds.Cardinality()==valueCount");
+                Trace.Fail("seenOrds.Cardinality()==valueCount");
             @in.AddSortedField(field, valuesProducer);
         }
 
@@ -156,17 +156,17 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 }
 
                 if (!(values.DocID() > lastDocID))
-                    Debug.Fail("values.DocID()>lastDocID");
+                    Trace.Fail("values.DocID()>lastDocID");
                 lastDocID = values.DocID();
                 int count = values.DocValueCount();
                 if (!(count > 0))
-                    Debug.Fail("count>0");
+                    Trace.Fail("count>0");
                 long previous = long.MinValue;
                 for (int i = 0; i < count; i++)
                 {
                     long nextValue = values.NextValue();
                     if (!(nextValue >= previous))
-                        Debug.Fail("nextValue>=previous");
+                        Trace.Fail("nextValue>=previous");
                     previous = nextValue;
                 }
             }
@@ -183,13 +183,13 @@ public class AssertingDocValuesFormat : DocValuesFormat
             {
                 BytesRef b = values.LookupOrd(i);
                 if (!(b != null))
-                    Debug.Fail("b!=null");
+                    Trace.Fail("b!=null");
                 if (!(b.IsValid()))
-                    Debug.Fail("b.IsValid()");
+                    Trace.Fail("b.IsValid()");
                 if (i > 0)
                 {
                     if (!(b.CompareTo(lastValue) > 0))
-                        Debug.Fail("b.CompareTo(lastValue)>0");
+                        Trace.Fail("b.CompareTo(lastValue)>0");
                 }
 
                 lastValue = BytesRef.DeepCopyOf(b);
@@ -209,16 +209,16 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 {
                     long ord = values.NextOrd();
                     if (!(ord >= 0 && ord < valueCount))
-                        Debug.Fail("ord=" + ord + " is not in bounds 0 .." + (valueCount - 1));
+                        Trace.Fail("ord=" + ord + " is not in bounds 0 .." + (valueCount - 1));
                     if (!(ord > lastOrd))
-                        Debug.Fail("ord=" + ord + ",lastOrd=" + lastOrd);
+                        Trace.Fail("ord=" + ord + ",lastOrd=" + lastOrd);
                     seenOrds.Set(ord);
                     lastOrd = ord;
                 }
             }
 
             if (!(seenOrds.Cardinality() == valueCount))
-                Debug.Fail("seenOrds.Cardinality()==valueCount");
+                Trace.Fail("seenOrds.Cardinality()==valueCount");
             @in.AddSortedSetField(field, valuesProducer);
         }
 
@@ -246,103 +246,103 @@ public class AssertingDocValuesFormat : DocValuesFormat
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Debug.Fail("ToString()!=null");
+                Trace.Fail("ToString()!=null");
         }
 
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
             if (!(fieldInfos.FieldInfo(field.name).number == field.number))
-                Debug.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
+                Trace.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
             if (!(field.GetDocValuesType() == DocValuesType.NUMERIC))
-                Debug.Fail("field.GetDocValuesType()==DocValuesType.NUMERIC");
+                Trace.Fail("field.GetDocValuesType()==DocValuesType.NUMERIC");
             NumericDocValues values = @in.GetNumeric(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
             if (!(fieldInfos.FieldInfo(field.name).number == field.number))
-                Debug.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
+                Trace.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
             if (!(field.GetDocValuesType() == DocValuesType.BINARY))
-                Debug.Fail("field.GetDocValuesType()==DocValuesType.BINARY");
+                Trace.Fail("field.GetDocValuesType()==DocValuesType.BINARY");
             BinaryDocValues values = @in.GetBinary(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             return new AssertingLeafReader.AssertingBinaryDocValues(values, maxDoc);
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
             if (!(fieldInfos.FieldInfo(field.name).number == field.number))
-                Debug.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
+                Trace.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
             if (!(field.GetDocValuesType() == DocValuesType.SORTED))
-                Debug.Fail("field.GetDocValuesType()==DocValuesType.SORTED");
+                Trace.Fail("field.GetDocValuesType()==DocValuesType.SORTED");
             SortedDocValues values = @in.GetSorted(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             return new AssertingLeafReader.AssertingSortedDocValues(values, maxDoc);
         }
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
             if (!(fieldInfos.FieldInfo(field.name).number == field.number))
-                Debug.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
+                Trace.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
             if (!(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
-                Debug.Fail("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
+                Trace.Fail("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
             SortedNumericDocValues values = @in.GetSortedNumeric(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             return AssertingLeafReader.AssertingSortedNumericDocValues.Create(values, maxDoc);
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
             if (!(fieldInfos.FieldInfo(field.name).number == field.number))
-                Debug.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
+                Trace.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
             if (!(field.GetDocValuesType() == DocValuesType.SORTED_SET))
-                Debug.Fail("field.GetDocValuesType()==DocValuesType.SORTED_SET");
+                Trace.Fail("field.GetDocValuesType()==DocValuesType.SORTED_SET");
             SortedSetDocValues values = @in.GetSortedSet(field);
             if (!(values != null))
-                Debug.Fail("values!=null");
+                Trace.Fail("values!=null");
             return AssertingLeafReader.AssertingSortedSetDocValues.Create(values, maxDoc);
         }
 
         public override DocValuesSkipper GetSkipper(FieldInfo field)
         {
             if (!(fieldInfos.FieldInfo(field.name).number == field.number))
-                Debug.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
+                Trace.Fail("fieldInfos.FieldInfo(field.name).number==field.number");
             if (!(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
-                Debug.Fail("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
+                Trace.Fail("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
             DocValuesSkipper skipper = @in.GetSkipper(field);
             if (!(skipper != null))
-                Debug.Fail("skipper!=null");
+                Trace.Fail("skipper!=null");
             return new AssertingLeafReader.AssertingDocValuesSkipper(skipper);
         }
 

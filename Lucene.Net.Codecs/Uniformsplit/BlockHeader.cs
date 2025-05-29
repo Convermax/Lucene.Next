@@ -138,7 +138,7 @@ public class BlockHeader : Accountable
         public virtual void Write(Lucene.Store.DataOutput output, BlockHeader blockHeader)
         {
             if (!(blockHeader.linesCount > 0))
-                Debug.Fail("Block header is not initialized");
+                Trace.Fail("Block header is not initialized");
             output.WriteVInt(blockHeader.linesCount);
             output.WriteVLong(blockHeader.baseDocsFP);
             output.WriteVLong(blockHeader.basePositionsFP);

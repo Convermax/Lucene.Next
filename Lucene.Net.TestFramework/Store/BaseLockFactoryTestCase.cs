@@ -155,7 +155,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
                         // stupid compiler
                         if (!(@lock != null))
-                            Debug.Fail("@lock!=null");
+                            Trace.Fail("@lock!=null");
                     }
                 }
                 catch (System.IO.IOException _)

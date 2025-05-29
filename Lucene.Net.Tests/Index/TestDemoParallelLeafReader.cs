@@ -376,7 +376,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         internal virtual LeafReader GetParallelLeafReader(LeafReader leaf, bool doCache, long schemaGen)
         {
             if (!(leaf is SegmentReader))
-                Debug.Fail("leafisSegmentReader");
+                Trace.Fail("leafisSegmentReader");
             Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
             if (DEBUG)
@@ -402,7 +402,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     LeafReader? parReader = parallelReaders.GetValueOrDefault(segIDGen);
                     if (!(doCache || parReader == null))
-                        Debug.Fail("doCache||parReader==null");
+                        Trace.Fail("doCache||parReader==null");
                     if (parReader == null)
                     {
                         System.IO.FileSystemInfo leafIndex = segsPath.Resolve(segIDGen.ToString());
@@ -527,7 +527,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     {
                         SegmentIDAndGen segIDGen = new SegmentIDAndGen(path.GetFileName().ToString());
                         if (!(segIDGen.schemaGen <= currentSchemaGen))
-                            Debug.Fail("segIDGen.schemaGen<=currentSchemaGen");
+                            Trace.Fail("segIDGen.schemaGen<=currentSchemaGen");
                         if (liveIDs.Contains(segIDGen.segID) == false && (closedSegments.Contains(segIDGen) || (removeOldGens && segIDGen.schemaGen < currentSchemaGen)))
                         {
                             if (DEBUG)

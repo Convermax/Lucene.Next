@@ -126,14 +126,14 @@ public class TokenStreamToAutomaton
             }
 
             if (!(pos > -1 || posInc > 0))
-                Debug.Fail("pos>-1||posInc>0");
+                Trace.Fail("pos>-1||posInc>0");
             if (posInc > 0)
             {
                 // New node:
                 pos += posInc;
                 posData = positions[pos];
                 if (!(posData.leaving == -1))
-                    Debug.Fail("posData.leaving==-1");
+                    Trace.Fail("posData.leaving==-1");
                 if (posData.arriving == -1)
                 {
                     // No token ever arrived to this position

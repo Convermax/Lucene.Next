@@ -78,7 +78,7 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
     public override void SeekExact(long ord)
     {
         if (!(ord >= 0 && ord < values.GetValueCount()))
-            Debug.Fail("ord>=0&&ord<values.GetValueCount()");
+            Trace.Fail("ord>=0&&ord<values.GetValueCount()");
         currentOrd = (int)(ord);
         scratch.CopyBytes(values.LookupOrd(currentOrd));
     }
@@ -128,7 +128,7 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
     public override void SeekExact(BytesRef term, TermState state)
     {
         if (!(state != null && state is OrdTermState))
-            Debug.Fail("state!=null&&stateisOrdTermState");
+            Trace.Fail("state!=null&&stateisOrdTermState");
         this.SeekExact(((OrdTermState)(state)).ord);
     }
 

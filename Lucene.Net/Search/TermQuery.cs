@@ -117,7 +117,7 @@ public class TermQuery : Query
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             if (!(termStates == null || termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
-                Debug.Fail("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
+                Trace.Fail("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> stateSupplier = termStates[context];
             if (stateSupplier == null)
             {
@@ -226,16 +226,16 @@ public class TermQuery : Query
         private Lucene.Index.TermsEnum GetTermsEnum(LeafReaderContext context)
         {
             if (!(termStates != null))
-                Debug.Fail("termStates!=null");
+                Trace.Fail("termStates!=null");
             if (!(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
-                Debug.Fail("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
+                Trace.Fail("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
             TermState state = supplier == null ? null : supplier();
             if (state == null)
             {
                 // term is not present in that reader
                 if (!(TermNotInReader(context.Reader(), this.pclass.term)))
-                    Debug.Fail("no termstate found but term exists in reader term=" + this.pclass.term);
+                    Trace.Fail("no termstate found but term exists in reader term=" + this.pclass.term);
                 return null;
             }
 
@@ -318,7 +318,7 @@ public class TermQuery : Query
     public TermQuery(Term t, TermStates states)
     {
         if (!(states != null))
-            Debug.Fail("states!=null");
+            Trace.Fail("states!=null");
         term = Objects.RequireNonNull(t);
         perReaderTermState = Objects.RequireNonNull(states);
     }

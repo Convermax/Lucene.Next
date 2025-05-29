@@ -211,7 +211,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             }
 
             if (!(terms != null))
-                Debug.Fail("terms!=null");
+                Trace.Fail("terms!=null");
             int fieldDocCount = terms.GetDocCount();
             Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
             if (!(termsEnum != null))

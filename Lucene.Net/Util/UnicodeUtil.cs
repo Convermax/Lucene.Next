@@ -640,7 +640,7 @@ public sealed class UnicodeUtil
             if (b < 0xc0)
             {
                 if (!(b < 0x80))
-                    Debug.Fail("b<0x80");
+                    Trace.Fail("b<0x80");
                 @out[out_offset++] = (char)(b);
             }
             else if (b < 0xe0)
@@ -655,7 +655,7 @@ public sealed class UnicodeUtil
             else
             {
                 if (!(b < 0xf8))
-                    Debug.Fail("b = 0x" + Integer.ToHexString(b));
+                    Trace.Fail("b = 0x" + Integer.ToHexString(b));
                 int ch = ((b & 0x7) << 18) + ((utf8[offset] & 0x3f) << 12) + ((utf8[offset + 1] & 0x3f) << 6) + (utf8[offset + 2] & 0x3f);
                 offset += 3;
                 if (ch < UNI_MAX_BMP)

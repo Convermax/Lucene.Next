@@ -493,7 +493,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             // We only use one thread for flushing
             // in this test:
             if (!(isMerge || Thread.CurrentThread == mainThread))
-                Debug.Fail("isMerge||Thread.CurrentThread()==mainThread");
+                Trace.Fail("isMerge||Thread.CurrentThread()==mainThread");
             // We iterate the provided TermsEnum
             // twice, so we exercise this new freedom
             // with the inverted API; if
@@ -505,7 +505,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             // Gather our own stats:
             Terms terms = fields.Terms("body");
             if (!(terms != null))
-                Debug.Fail("terms!=null");
+                Trace.Fail("terms!=null");
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             PostingsEnum docs = null;
             while (termsEnum.Next() != null)
@@ -604,7 +604,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                     {
                         TermFreqs tf = termFreqs[term];
                         if (!(tf != null))
-                            Debug.Fail("tf!=null");
+                            Trace.Fail("tf!=null");
                         tf.docFreq += docFreq;
                         tf.totalTermFreq += totalTermFreq;
                         sumDocFreq.AddAndGet(docFreq);

@@ -853,7 +853,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 {
                     SearcherManager mgr = mgrRef.Get();
                     if (!(mgr != null))
-                        Debug.Fail("mgr!=null");
+                        Trace.Fail("mgr!=null");
                     mgr.Dispose();
                     closeCount++;
                     while (stop.Get() == false)

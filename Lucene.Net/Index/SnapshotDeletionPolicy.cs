@@ -112,7 +112,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
 
         int refCountInt = refCount.Value;
         if (!(refCountInt > 0))
-            Debug.Fail("refCountInt>0");
+            Trace.Fail("refCountInt>0");
         refCountInt--;
         if (refCountInt == 0)
         {

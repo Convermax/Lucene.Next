@@ -99,7 +99,7 @@ public class ShapeTestUtil
         }
 
         if (!(radius != 0))
-            Debug.Fail("radius!=0");
+            Trace.Fail("radius!=0");
         return new XYCircle(x, y, radius);
     }
 

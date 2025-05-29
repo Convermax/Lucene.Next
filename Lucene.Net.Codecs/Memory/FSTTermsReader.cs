@@ -106,7 +106,7 @@ public class FSTTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            Debug.Fail("field!=null");
+            Trace.Fail("field!=null");
         return fields.GetValueOrDefault(field);
     }
 
@@ -337,7 +337,7 @@ public class FSTTermsReader : FieldsProducer
                     Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
                     if (!(status == SeekStatus.FOUND))
-                        Debug.Fail("status==SeekStatus.FOUND");
+                        Trace.Fail("status==SeekStatus.FOUND");
                 }
 
                 UpdateEnum(fstEnum.Next());
@@ -459,7 +459,7 @@ public class FSTTermsReader : FieldsProducer
             internal override void DecodeMetaData()
             {
                 if (!(term != null))
-                    Debug.Fail("term!=null");
+                    Trace.Fail("term!=null");
                 if (!decoded)
                 {
                     if (meta.bytes != null)
@@ -590,7 +590,7 @@ public class FSTTermsReader : FieldsProducer
 
                     // target must be fetched from automaton
                     if (!(IsValid(frame)))
-                        Debug.Fail("IsValid(frame)");
+                        Trace.Fail("IsValid(frame)");
                     PushFrame(frame);
                     upto++;
                 }

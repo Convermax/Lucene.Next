@@ -172,7 +172,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             for (;;)
             {
                 if (!(doc == lead1.DocID()))
-                    Debug.Fail("doc==lead1.DocID()");
+                    Trace.Fail("doc==lead1.DocID()");
                 // find agreement between the two iterators with the lower costs
                 // we special case them because they do not need the
                 // 'other.docID() < doc' check that the 'others' iterators need
@@ -218,7 +218,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     public override int NextDoc()
     {
         if (!(AssertItersOnSameDoc()))
-            Debug.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
+            Trace.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.NextDoc());
     }
 
@@ -267,14 +267,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         public override int NextDoc()
         {
             if (!(AssertItersOnSameDoc()))
-                Debug.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
+                Trace.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
             return DoNext(lead.NextDoc());
         }
 
         public override int Advance(int target)
         {
             if (!(AssertItersOnSameDoc()))
-                Debug.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
+                Trace.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
             return DoNext(lead.Advance(target));
         }
 

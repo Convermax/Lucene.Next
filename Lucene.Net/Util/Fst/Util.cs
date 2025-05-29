@@ -67,7 +67,7 @@ public sealed class Util
         where T : class
     {
         if (!(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
-            Debug.Fail("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
+            Trace.Fail("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
@@ -195,7 +195,7 @@ public sealed class Util
         protected virtual void AddIfCompetitive(FSTPath<T> path)
         {
             if (!(queue != null))
-                Debug.Fail("queue!=null");
+                Trace.Fail("queue!=null");
             T output = fst.outputs.Add(path.output, path.arc.Output());
             if (queue.Count() == maxQueueDepth)
             {
@@ -214,7 +214,7 @@ public sealed class Util
                     path.input.SetLength(path.input.Length() - 1);
                     // We should never see dups:
                     if (!(cmp != 0))
-                        Debug.Fail("cmp!=0");
+                        Trace.Fail("cmp!=0");
                     if (cmp < 0)
                     {
                         // Doesn't compete
@@ -378,7 +378,7 @@ public sealed class Util
                     }
 
                     if (!(foundZero))
-                        Debug.Fail("foundZero");
+                        Trace.Fail("foundZero");
                     if (queue != null && !arcCopyIsPending)
                     {
                         path.arc.CopyFrom(scratchArc);
@@ -666,7 +666,7 @@ public sealed class Util
                         }
 
                         if (!(arc.Label() != FST.END_LABEL))
-                            Debug.Fail("arc.Label()!=FST.END_LABEL");
+                            Trace.Fail("arc.Label()!=FST.END_LABEL");
                         @out.Write("  " + node + " -> " + arc.Target() + " [label=\"" + PrintableLabel(arc.Label()) + outs + "\"" + (arc.IsFinal() ? " style=\"bold\"" : "") + " color=\"" + arcColor + "\"]\n");
                         // Break the loop if we're on the last arc of this state.
                         if (arc.IsLast())
@@ -812,7 +812,7 @@ public sealed class Util
             int value = input.ints[i + input.offset];
             // NOTE: we allow -128 to 255
             if (!(value >= byte.MinValue && value <= 255))
-                Debug.Fail("value " + value + " doesn't fit into byte");
+                Trace.Fail("value " + value + " doesn't fit into byte");
             scratch.SetByteAt(i, (byte)(value));
         }
 
@@ -871,16 +871,16 @@ public sealed class Util
                     {
                         fst.ReadArcByDirectAddressing(arc, @in, targetIndex);
                         if (!(arc.Label() == label))
-                            Debug.Fail("arc.Label()==label");
+                            Trace.Fail("arc.Label()==label");
                     }
                     else
                     {
                         int ceilIndex = FST.Arc<T>.BitTable.NextBitSet(targetIndex, arc, @in);
                         if (!(ceilIndex != -1))
-                            Debug.Fail("ceilIndex!=-1");
+                            Trace.Fail("ceilIndex!=-1");
                         fst.ReadArcByDirectAddressing(arc, @in, ceilIndex);
                         if (!(arc.Label() > label))
-                            Debug.Fail("arc.Label()>label");
+                            Trace.Fail("arc.Label()>label");
                     }
 
                     return arc;
@@ -901,7 +901,7 @@ public sealed class Util
                 {
                     fst.ReadArcByContinuous(arc, @in, targetIndex);
                     if (!(arc.Label() == label))
-                        Debug.Fail("arc.Label()==label");
+                        Trace.Fail("arc.Label()==label");
                     return arc;
                 }
             }
@@ -961,7 +961,7 @@ public sealed class Util
         where T : class
     {
         if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
-            Debug.Fail("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
+            Trace.Fail("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
         FST.BytesReader @in = fst.GetBytesReader();
         int low = arc.ArcIdx();
         int mid;

@@ -94,7 +94,7 @@ public class AssertingScorer : Scorer
         if (!(Float.IsNaN(score) == false))
             Debug.Fail("Float.IsNaN(score)==false");
         if (!(score >= minCompetitiveScore))
-            Debug.Fail("score>=minCompetitiveScore");
+            Trace.Fail("score>=minCompetitiveScore");
         @in.SetMinCompetitiveScore(score);
         minCompetitiveScore = score;
     }
@@ -104,12 +104,12 @@ public class AssertingScorer : Scorer
         if (!(canScore))
             Debug.Fail("canScore");
         if (!(target >= lastShallowTarget))
-            Debug.Fail("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
+            Trace.Fail("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
         if (!(target >= DocID()))
-            Debug.Fail("target = " + target + " < docID = " + DocID());
+            Trace.Fail("target = " + target + " < docID = " + DocID());
         int upTo = @in.AdvanceShallow(target);
         if (!(upTo >= target))
-            Debug.Fail("upTo = " + upTo + " < target = " + target);
+            Trace.Fail("upTo = " + upTo + " < target = " + target);
         lastShallowTarget = target;
         state = target != doc ? IteratorState.SHALLOW_ADVANCING : state;
         return upTo;
@@ -120,9 +120,9 @@ public class AssertingScorer : Scorer
         if (!(canScore))
             Debug.Fail("canScore");
         if (!(upTo >= lastShallowTarget))
-            Debug.Fail("uTo = " + upTo + " < last target = " + lastShallowTarget);
+            Trace.Fail("uTo = " + upTo + " < last target = " + lastShallowTarget);
         if (!(DocID() >= 0 || lastShallowTarget >= 0))
-            Debug.Fail("Cannot get max scores until the iterator is positioned or advanceShallow has been called");
+            Trace.Fail("Cannot get max scores until the iterator is positioned or advanceShallow has been called");
         float maxScore = @in.GetMaxScore(upTo);
         return maxScore;
     }
@@ -132,14 +132,14 @@ public class AssertingScorer : Scorer
         if (!(canScore))
             Debug.Fail("canScore");
         if (!(Iterating()))
-            Debug.Fail(Convert.ToString(state));
+            Trace.Fail(Convert.ToString(state));
         float score = @in.Score();
         if (!(!float.IsNaN(score)))
-            Debug.Fail("NaN score for in=" + @in);
+            Trace.Fail("NaN score for in=" + @in);
         if (!(lastShallowTarget == -1 || score <= GetMaxScore(DocID())))
-            Debug.Fail("lastShallowTarget==-1||score<=GetMaxScore(DocID())");
+            Trace.Fail("lastShallowTarget==-1||score<=GetMaxScore(DocID())");
         if (!(score.CompareTo(0F) >= 0))
-            Debug.Fail(Convert.ToString(score));
+            Trace.Fail(Convert.ToString(score));
         return score;
     }
 
@@ -182,9 +182,9 @@ public class AssertingScorer : Scorer
         public override int NextDoc()
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                Debug.Fail("nextDoc() called after NO_MORE_DOCS");
+                Trace.Fail("nextDoc() called after NO_MORE_DOCS");
             if (!(DocID() + 1 >= this.pclass.lastShallowTarget))
-                Debug.Fail("DocID()+1>=lastShallowTarget");
+                Trace.Fail("DocID()+1>=lastShallowTarget");
             int nextDoc = @in.NextDoc();
             if (!(nextDoc > this.pclass.doc))
                 Debug.Fail("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + " " + @in);
@@ -207,14 +207,14 @@ public class AssertingScorer : Scorer
         public override int Advance(int target)
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                Debug.Fail("advance() called after NO_MORE_DOCS");
+                Trace.Fail("advance() called after NO_MORE_DOCS");
             if (!(target > this.pclass.doc))
-                Debug.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
+                Trace.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
             if (!(target >= this.pclass.lastShallowTarget))
-                Debug.Fail("target>=lastShallowTarget");
+                Trace.Fail("target>=lastShallowTarget");
             int advanced = @in.Advance(target);
             if (!(advanced >= target))
-                Debug.Fail("backwards advance from: " + target + " to: " + advanced);
+                Trace.Fail("backwards advance from: " + target + " to: " + advanced);
             if (advanced == DocIdSetIterator.NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -282,12 +282,12 @@ public class AssertingScorer : Scorer
         public override int NextDoc()
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                Debug.Fail("advance() called after NO_MORE_DOCS");
+                Trace.Fail("advance() called after NO_MORE_DOCS");
             if (!(DocID() + 1 >= this.pclass.lastShallowTarget))
-                Debug.Fail("DocID()+1>=lastShallowTarget");
+                Trace.Fail("DocID()+1>=lastShallowTarget");
             int nextDoc = inApproximation.NextDoc();
             if (!(nextDoc > this.pclass.doc))
-                Debug.Fail("backwards advance from: " + this.pclass.doc + " to: " + nextDoc);
+                Trace.Fail("backwards advance from: " + this.pclass.doc + " to: " + nextDoc);
             if (nextDoc == NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -298,21 +298,21 @@ public class AssertingScorer : Scorer
             }
 
             if (!(inApproximation.DocID() == nextDoc))
-                Debug.Fail("inApproximation.DocID()==nextDoc");
+                Trace.Fail("inApproximation.DocID()==nextDoc");
             return this.pclass.doc = nextDoc;
         }
 
         public override int Advance(int target)
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
-                Debug.Fail("advance() called after NO_MORE_DOCS");
+                Trace.Fail("advance() called after NO_MORE_DOCS");
             if (!(target > this.pclass.doc))
-                Debug.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
+                Trace.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
             if (!(target >= this.pclass.lastShallowTarget))
-                Debug.Fail("target>=lastShallowTarget");
+                Trace.Fail("target>=lastShallowTarget");
             int advanced = inApproximation.Advance(target);
             if (!(advanced >= target))
-                Debug.Fail("backwards advance from: " + target + " to: " + advanced);
+                Trace.Fail("backwards advance from: " + target + " to: " + advanced);
             if (advanced == NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -323,7 +323,7 @@ public class AssertingScorer : Scorer
             }
 
             if (!(inApproximation.DocID() == advanced))
-                Debug.Fail("inApproximation.DocID()==advanced");
+                Trace.Fail("inApproximation.DocID()==advanced");
             return this.pclass.doc = advanced;
         }
 
@@ -343,12 +343,12 @@ public class AssertingScorer : Scorer
         public override bool Matches()
         {
             if (!(this.pclass.state == IteratorState.APPROXIMATING))
-                Debug.Fail(this.pclass.state.ToString());
+                Trace.Fail(this.pclass.state.ToString());
             bool matches = @in.Matches();
             if (matches)
             {
                 if (!(this.pclass.@in.GetEnumerator().DocID() == inApproximation.DocID()))
-                    Debug.Fail("Approximation and scorer don't advance synchronously");
+                    Trace.Fail("Approximation and scorer don't advance synchronously");
                 this.pclass.doc = inApproximation.DocID();
                 this.pclass.state = IteratorState.ITERATING;
             }
@@ -360,9 +360,9 @@ public class AssertingScorer : Scorer
         {
             float matchCost = @in.MatchCost();
             if (!(!float.IsNaN(matchCost)))
-                Debug.Fail("!Float.IsNaN(matchCost)");
+                Trace.Fail("!Float.IsNaN(matchCost)");
             if (!(matchCost >= 0))
-                Debug.Fail("matchCost>=0");
+                Trace.Fail("matchCost>=0");
             return matchCost;
         }
 

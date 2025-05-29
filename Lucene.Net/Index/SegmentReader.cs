@@ -73,7 +73,7 @@ public sealed class SegmentReader : CodecReader
             else
             {
                 if (!(si.GetDelCount() == 0))
-                    Debug.Fail("si.GetDelCount()==0");
+                    Trace.Fail("si.GetDelCount()==0");
                 hardLiveDocs = liveDocs = null;
             }
 
@@ -118,7 +118,7 @@ public sealed class SegmentReader : CodecReader
         this.liveDocs = liveDocs;
         this.hardLiveDocs = hardLiveDocs;
         if (!(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
-            Debug.Fail("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
+            Trace.Fail("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
         this.isNRT = isNRT;
         this.numDocs = numDocs;
         this.core = sr.core;
@@ -148,12 +148,12 @@ public sealed class SegmentReader : CodecReader
         if (isNRT)
         {
             if (!(hardLiveDocs == null || liveDocs != null))
-                Debug.Fail(" liveDocs must be non null if hardLiveDocs are non null");
+                Trace.Fail(" liveDocs must be non null if hardLiveDocs are non null");
         }
         else
         {
             if (!(hardLiveDocs == liveDocs))
-                Debug.Fail("non-nrt case must have identical liveDocs");
+                Trace.Fail("non-nrt case must have identical liveDocs");
         }
 
         return true;

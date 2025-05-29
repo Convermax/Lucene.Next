@@ -49,7 +49,7 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
     protected override Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
     {
         if (!(this.bitsPerValue >= bitsPerValue))
-            Debug.Fail("this.bitsPerValue>=bitsPerValue");
+            Trace.Fail("this.bitsPerValue>=bitsPerValue");
         return PackedInts.GetMutable(valueCount, this.bitsPerValue, format);
     }
 

@@ -42,7 +42,7 @@ public sealed class PackedDataOutput
     public void WriteLong(long value, int bitsPerValue)
     {
         if (!(bitsPerValue == 64 || (value >= 0 && value <= PackedInts.MaxValue(bitsPerValue))))
-            Debug.Fail("bitsPerValue==64||(value>=0&&value<=PackedInts.MaxValue(bitsPerValue))");
+            Trace.Fail("bitsPerValue==64||(value>=0&&value<=PackedInts.MaxValue(bitsPerValue))");
         while (bitsPerValue > 0)
         {
             if (remainingBits == 0)

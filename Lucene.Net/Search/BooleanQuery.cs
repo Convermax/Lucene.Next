@@ -897,11 +897,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         {
             hashCode = ComputeHashCode();
             if (!(hashCode != 0))
-                Debug.Fail("hashCode!=0");
+                Trace.Fail("hashCode!=0");
         }
 
         if (!(hashCode == ComputeHashCode()))
-            Debug.Fail("hashCode==ComputeHashCode()");
+            Trace.Fail("hashCode==ComputeHashCode()");
         return hashCode;
     }
 

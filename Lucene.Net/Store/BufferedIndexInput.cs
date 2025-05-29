@@ -367,7 +367,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         if (!(buffer.Remaining() == 0))
             Debug.Fail("should have thrown EOFException");
         if (!(buffer.Position == newLength))
-            Debug.Fail("buffer.Position()==newLength");
+            Trace.Fail("buffer.Position()==newLength");
         buffer.Flip();
     }
 

@@ -139,7 +139,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         internal virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
         {
             if (!(segmentPostingsList is List<STUniformSplitTermsWriter.SegmentPostings>))
-                Debug.Fail("We optimize by accessing the list elements instead of creating an Iterator");
+                Trace.Fail("We optimize by accessing the list elements instead of creating an Iterator");
             this.segmentPostingsList = segmentPostingsList;
             segmentIndex = -1;
             postingsEnumExhausted = true;
@@ -184,7 +184,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         public override int NextDoc()
         {
             if (!(segmentPostingsList != null))
-                Debug.Fail("reset not called");
+                Trace.Fail("reset not called");
             while (true)
             {
                 if (postingsEnumExhausted)
@@ -214,7 +214,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                     if (docId != -1)
                     {
                         if (!(docId > this.docId))
-                            Debug.Fail("next docId=" + docId + ", current docId=" + this.docId);
+                            Trace.Fail("next docId=" + docId + ", current docId=" + this.docId);
                         return this.docId = docId;
                     }
                 }

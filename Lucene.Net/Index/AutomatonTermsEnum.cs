@@ -116,7 +116,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         if (term == null)
         {
             if (!(seekBytesRef.Length() == 0))
-                Debug.Fail("seekBytesRef.Length()==0");
+                Trace.Fail("seekBytesRef.Length()==0");
             // return the empty term, as it's valid
             if (byteRunnable.IsAccept(0))
             {
@@ -148,7 +148,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     private void SetLinear(int position)
     {
         if (!(linear == false))
-            Debug.Fail("linear==false");
+            Trace.Fail("linear==false");
         int state = 0;
         int maxInterval = 0xff;
         // System.out.println("setLinear pos=" + position + " seekbytesRef=" + seekBytesRef);
@@ -156,7 +156,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         {
             state = byteRunnable.Step(state, seekBytesRef.ByteAt(i) & 0xff);
             if (!(state >= 0))
-                Debug.Fail("state=" + state);
+                Trace.Fail("state=" + state);
         }
 
         int numTransitions = transitionAccessor.GetNumTransitions(state);

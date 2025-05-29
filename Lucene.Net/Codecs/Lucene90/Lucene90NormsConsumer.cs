@@ -98,7 +98,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
 
         if (!(numDocsWithValue <= maxDoc))
-            Debug.Fail("numDocsWithValue<=maxDoc");
+            Trace.Fail("numDocsWithValue<=maxDoc");
         meta.WriteInt(field.number);
         if (numDocsWithValue == 0)
         {

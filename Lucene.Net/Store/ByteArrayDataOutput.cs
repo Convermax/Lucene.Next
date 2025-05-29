@@ -61,14 +61,14 @@ public class ByteArrayDataOutput : Lucene.Store.DataOutput
     public override void WriteByte(byte b)
     {
         if (!(pos < limit))
-            Debug.Fail("pos<limit");
+            Trace.Fail("pos<limit");
         bytes[pos++] = b;
     }
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {
         if (!(pos + length <= limit))
-            Debug.Fail("pos+length<=limit");
+            Trace.Fail("pos+length<=limit");
         Array.Copy(b, offset, bytes, pos, length);
         pos += length;
     }
@@ -76,7 +76,7 @@ public class ByteArrayDataOutput : Lucene.Store.DataOutput
     public override void WriteShort(short i)
     {
         if (!(pos + sizeof(short) <= limit))
-            Debug.Fail("pos+sizeof(short)<=limit");
+            Trace.Fail("pos+sizeof(short)<=limit");
         BitUtil.VH_LE_SHORT.Set(bytes, pos, i);
         pos += sizeof(short);
     }
@@ -84,7 +84,7 @@ public class ByteArrayDataOutput : Lucene.Store.DataOutput
     public override void WriteInt(int i)
     {
         if (!(pos + sizeof(int) <= limit))
-            Debug.Fail("pos+sizeof(int)<=limit");
+            Trace.Fail("pos+sizeof(int)<=limit");
         BitUtil.VH_LE_INT.Set(bytes, pos, i);
         pos += sizeof(int);
     }
@@ -92,7 +92,7 @@ public class ByteArrayDataOutput : Lucene.Store.DataOutput
     public override void WriteLong(long i)
     {
         if (!(pos + sizeof(long)  <= limit))
-            Debug.Fail("pos+sizeof(long) <=limit");
+            Trace.Fail("pos+sizeof(long) <=limit");
         BitUtil.VH_LE_LONG.Set(bytes, pos, i);
         pos += sizeof(long) ;
     }

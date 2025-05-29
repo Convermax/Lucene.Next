@@ -152,7 +152,7 @@ public class Automaton : Accountable, TransitionAccessor
     public virtual void AddTransition(int source, int dest, int min, int max)
     {
         if (!(nextTransition % 3 == 0))
-            Debug.Fail("nextTransition%3==0");
+            Trace.Fail("nextTransition%3==0");
         int bounds = nextState / 2;
         Objects.CheckIndex(source, bounds);
         Objects.CheckIndex(dest, bounds);
@@ -172,7 +172,7 @@ public class Automaton : Accountable, TransitionAccessor
             }
 
             if (!(states[2 * curState + 1] == 0))
-                Debug.Fail("states[2*curState+1]==0");
+                Trace.Fail("states[2*curState+1]==0");
             states[2 * curState] = nextTransition;
         }
 
@@ -253,7 +253,7 @@ public class Automaton : Accountable, TransitionAccessor
     {
         int numTransitions = states[2 * curState + 1];
         if (!(numTransitions > 0))
-            Debug.Fail("numTransitions>0");
+            Trace.Fail("numTransitions>0");
         int offset = states[2 * curState];
         int start = offset / 3;
         destMinMaxSorter.Sort(start, (int)(start + numTransitions));
@@ -379,9 +379,9 @@ public class Automaton : Accountable, TransitionAccessor
     public virtual int GetNumTransitions(int state)
     {
         if (!(state >= 0))
-            Debug.Fail("state>=0");
+            Trace.Fail("state>=0");
         if (!(state < GetNumStates()))
-            Debug.Fail("state<GetNumStates()");
+            Trace.Fail("state<GetNumStates()");
         int count = states[2 * state + 1];
         if (count == -1)
         {
@@ -556,7 +556,7 @@ public class Automaton : Accountable, TransitionAccessor
     public virtual int InitTransition(int state, Transition t)
     {
         if (!(state < nextState / 2))
-            Debug.Fail("state=" + state + " nextState=" + nextState);
+            Trace.Fail("state=" + state + " nextState=" + nextState);
         t.source = state;
         t.transitionUpto = states[2 * state];
         return GetNumTransitions(state);
@@ -566,10 +566,10 @@ public class Automaton : Accountable, TransitionAccessor
     {
         // Make sure there is still a transition left:
         if (!((t.transitionUpto + 3 - states[2 * t.source]) <= 3 * states[2 * t.source + 1]))
-            Debug.Fail("(t.transitionUpto+3-states[2*t.source])<=3*states[2*t.source+1]");
+            Trace.Fail("(t.transitionUpto+3-states[2*t.source])<=3*states[2*t.source+1]");
         // Make sure transitions are in fact sorted:
         if (!(TransitionSorted(t)))
-            Debug.Fail("TransitionSorted(t)");
+            Trace.Fail("TransitionSorted(t)");
         t.dest = transitions[t.transitionUpto++];
         t.min = transitions[t.transitionUpto++];
         t.max = transitions[t.transitionUpto++];
@@ -709,7 +709,7 @@ public class Automaton : Accountable, TransitionAccessor
                 GetNextTransition(t);
                 // System.out.println("  t.nextTrans=" + t.transitionUpto + " t=" + t);
                 if (!(t.max >= t.min))
-                    Debug.Fail("t.max>=t.min");
+                    Trace.Fail("t.max>=t.min");
                 b.Append("  ");
                 b.Append(state);
                 b.Append(" -> ");
@@ -805,9 +805,9 @@ public class Automaton : Accountable, TransitionAccessor
     private int Next(int state, int fromTransitionIndex, int label, Transition transition)
     {
         if (!(state >= 0))
-            Debug.Fail("state>=0");
+            Trace.Fail("state>=0");
         if (!(label >= 0))
-            Debug.Fail("label>=0");
+            Trace.Fail("label>=0");
         int stateIndex = 2 * state;
         int firstTransitionIndex = states[stateIndex];
         int numTransitions = states[stateIndex + 1];

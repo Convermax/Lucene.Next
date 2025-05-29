@@ -72,7 +72,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         }
 
         if (!(nonSurrogateCount > 0))
-            Debug.Fail("nonSurrogateCount>0");
+            Trace.Fail("nonSurrogateCount>0");
         for (int iter = 0; iter < iters; iter++)
         {
             int code = startCode + r.NextInt(nonSurrogateCount);
@@ -89,9 +89,9 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             }
 
             if (!(code >= startCode && code <= endCode))
-                Debug.Fail("code=" + code + " start=" + startCode + " end=" + endCode);
+                Trace.Fail("code=" + code + " start=" + startCode + " end=" + endCode);
             if (!(!IsSurrogate(code)))
-                Debug.Fail("!IsSurrogate(code)");
+                Trace.Fail("!IsSurrogate(code)");
             AssertTrue("DFA for range " + startCode + "-" + endCode + " failed to match code=" + code, Matches(a, code));
         }
 

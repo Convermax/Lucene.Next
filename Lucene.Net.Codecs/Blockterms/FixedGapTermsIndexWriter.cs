@@ -164,7 +164,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             termAddresses.Add(termsFilePointer - termsStart);
             // save term length (in bytes)
             if (!(indexedTermLength <= short.MaxValue))
-                Debug.Fail("indexedTermLength<=short.MaxValue");
+                Trace.Fail("indexedTermLength<=short.MaxValue");
             currentOffset += indexedTermLength;
             termOffsets.Add(currentOffset);
             lastTerm.CopyBytes(text);

@@ -38,7 +38,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         BytesRef term = bdv.BinaryValue();
         int idx = term.offset;
         if (!(term.length > 0))
-            Debug.Fail("term.length>0");
+            Trace.Fail("term.length>0");
         byte b = term.bytes[idx++];
         long value = b & 0x7FL;
         for (int shift = 7; (b & 0x80L) != 0; shift += 7)
@@ -529,7 +529,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         // test relies on separate instances of "same thing"
         if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
-            Debug.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
+            Trace.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
@@ -729,7 +729,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 cmp = id.CompareTo(other.id);
                 if (!(cmp != 0))
-                    Debug.Fail("cmp!=0");
+                    Trace.Fail("cmp!=0");
             }
 
             return cmp;

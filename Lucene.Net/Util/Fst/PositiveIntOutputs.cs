@@ -39,9 +39,9 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
     public override Int64 Common(Int64 output1, Int64 output2)
     {
         if (!(Valid(output1)))
-            Debug.Fail("Valid(output1)");
+            Trace.Fail("Valid(output1)");
         if (!(Valid(output2)))
-            Debug.Fail("Valid(output2)");
+            Trace.Fail("Valid(output2)");
         if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
         {
             return NO_OUTPUT;
@@ -49,9 +49,9 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
         else
         {
             if (!(output1 > 0))
-                Debug.Fail("output1>0");
+                Trace.Fail("output1>0");
             if (!(output2 > 0))
-                Debug.Fail("output2>0");
+                Trace.Fail("output2>0");
             return Math.Min(output1, output2);
         }
     }
@@ -59,11 +59,11 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
     public override Int64 Subtract(Int64 output, Int64 inc)
     {
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         if (!(Valid(inc)))
-            Debug.Fail("Valid(inc)");
+            Trace.Fail("Valid(inc)");
         if (!(output >= inc))
-            Debug.Fail("output>=inc");
+            Trace.Fail("output>=inc");
         if (inc == NO_OUTPUT)
         {
             return output;
@@ -81,9 +81,9 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
     public override Int64 Add(Int64 prefix, Int64 output)
     {
         if (!(Valid(prefix)))
-            Debug.Fail("Valid(prefix)");
+            Trace.Fail("Valid(prefix)");
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         if (prefix == NO_OUTPUT)
         {
             return output;
@@ -101,7 +101,7 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
     public override void Write(Int64 output, Lucene.Store.DataOutput @out)
     {
         if (!(Valid(output)))
-            Debug.Fail("Valid(output)");
+            Trace.Fail("Valid(output)");
         @out.WriteVLong(output);
     }
 
@@ -121,9 +121,9 @@ public sealed class PositiveIntOutputs : Outputs<Int64>
     private bool Valid(Int64 o)
     {
         if (!(o != null))
-            Debug.Fail("o!=null");
+            Trace.Fail("o!=null");
         if (!(o == NO_OUTPUT || o > 0))
-            Debug.Fail("o=" + o);
+            Trace.Fail("o=" + o);
         return true;
     }
 

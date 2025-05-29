@@ -43,7 +43,7 @@ public class MockIndexInputWrapper : FilterIndexInput
     {
         // If we are a clone then our parent better not be a clone!
         if (!(parent == null || parent.parent == null))
-            Debug.Fail("parent==null||parent.parent==null");
+            Trace.Fail("parent==null||parent.parent==null");
         this.parent = parent;
         this.name = name;
         this.dir = dir;
@@ -67,7 +67,7 @@ public class MockIndexInputWrapper : FilterIndexInput
             // remove the conditional check so we also track that
             // all clones get closed:
             if (!(@delegate != null))
-                Debug.Fail("@delegate!=null");
+                Trace.Fail("@delegate!=null");
             if (parent == null)
             {
                 dir.RemoveIndexInput(this, name);

@@ -52,12 +52,12 @@ public class AssertingCollector : FilterCollector
     public override LeafCollector GetLeafCollector(LeafReaderContext context)
     {
         if (!(weightSet))
-            Debug.Fail("Set the weight first");
+            Trace.Fail("Set the weight first");
         if (!(context.docBase >= previousLeafMaxDoc))
-            Debug.Fail("context.docBase>=previousLeafMaxDoc");
+            Trace.Fail("context.docBase>=previousLeafMaxDoc");
         previousLeafMaxDoc = context.docBase + context.Reader().MaxDoc();
         if (!(hasFinishedCollectingPreviousLeaf))
-            Debug.Fail("hasFinishedCollectingPreviousLeaf");
+            Trace.Fail("hasFinishedCollectingPreviousLeaf");
         LeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;
         int docBase = context.docBase;
@@ -71,7 +71,7 @@ public class AssertingCollector : FilterCollector
             // check that documents are scored in order globally,
             // not only per segment
             if (!(docBase + doc >= this.pclass.maxDoc))
-                Debug.Fail("collection is not in order: current doc=" + (docBase + doc) + " while " + this.pclass.maxDoc + " has already been collected");
+                Trace.Fail("collection is not in order: current doc=" + (docBase + doc) + " while " + this.pclass.maxDoc + " has already been collected");
             base.Collect(doc);
             this.pclass.maxDoc = docBase + doc;
         }
@@ -98,10 +98,10 @@ public class AssertingCollector : FilterCollector
     public override void SetWeight(Weight weight)
     {
         if (!(weightSet == false))
-            Debug.Fail("Weight set twice");
+            Trace.Fail("Weight set twice");
         weightSet = true;
         if (!(weight != null))
-            Debug.Fail("weight!=null");
+            Trace.Fail("weight!=null");
         @in.SetWeight(weight);
     }
 }

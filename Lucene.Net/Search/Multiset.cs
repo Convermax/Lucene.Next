@@ -57,7 +57,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
             }
 
             if (!(remaining > 0))
-                Debug.Fail("remaining>0");
+                Trace.Fail("remaining>0");
             remaining -= 1;
             return current;
         }

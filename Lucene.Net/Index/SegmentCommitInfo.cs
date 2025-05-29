@@ -393,7 +393,7 @@ public class SegmentCommitInfo
         }
 
         if (!(softDelCount + delCount <= info.MaxDoc()))
-            Debug.Fail("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
+            Trace.Fail("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
         this.delCount = delCount;
     }
 
@@ -405,7 +405,7 @@ public class SegmentCommitInfo
         }
 
         if (!(softDelCount + delCount <= info.MaxDoc()))
-            Debug.Fail("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
+            Trace.Fail("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
         this.softDelCount = softDelCount;
     }
 

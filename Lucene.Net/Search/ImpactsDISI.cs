@@ -51,7 +51,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     public void SetMinCompetitiveScore(float minCompetitiveScore)
     {
         if (!(minCompetitiveScore >= this.minCompetitiveScore))
-            Debug.Fail("minCompetitiveScore>=this.minCompetitiveScore");
+            Trace.Fail("minCompetitiveScore>=this.minCompetitiveScore");
         if (minCompetitiveScore > this.minCompetitiveScore)
         {
             this.minCompetitiveScore = minCompetitiveScore;
@@ -76,7 +76,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
         while (true)
         {
             if (!(upTo >= target))
-                Debug.Fail("upTo>=target");
+                Trace.Fail("upTo>=target");
             if (maxScore >= minCompetitiveScore)
             {
                 return target;

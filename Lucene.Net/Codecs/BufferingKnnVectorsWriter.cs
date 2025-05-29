@@ -236,7 +236,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             }
 
             if (!(docID > lastDocID))
-                Debug.Fail("docID>lastDocID");
+                Trace.Fail("docID>lastDocID");
             docsWithField.Add(docID);
             vectors.Add(CopyValue(value));
             lastDocID = docID;

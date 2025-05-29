@@ -64,7 +64,9 @@ public class RandomizedTest:DummyAssert
     }
     public static byte[] RandomBytesOfLength(int v)
     {
-        throw new NotImplementedException();
+        var bytes = new byte[v];
+        GetRandom().NextBytes(bytes);
+        return bytes;
     }
 
     public static long RandomLong()

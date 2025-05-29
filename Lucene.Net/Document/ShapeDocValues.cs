@@ -547,7 +547,7 @@ public abstract class ShapeDocValues
         private void WriteTree(IList<TreeNode> dfsSerialized)
         {
             if (!(output != null))
-                Debug.Fail("passed null datastream to ShapeDocValuesField tessellation tree");
+                Trace.Fail("passed null datastream to ShapeDocValuesField tessellation tree");
             // write encoding version
             output.WriteByte(VERSION);
             // write number of terms (triangles)
@@ -760,7 +760,7 @@ public abstract class ShapeDocValues
                 }
 
                 if (!((bits & 0x0C) == 0x00))
-                    Debug.Fail("invalid component type in ShapeDocValuesField");
+                    Trace.Fail("invalid component type in ShapeDocValuesField");
                 // ________ : indicates a triangle type
                 return TYPE.TRIANGLE;
             }
@@ -825,7 +825,7 @@ public abstract class ShapeDocValues
             this.encoder = this.pclass.GetEncoder();
             this.version = dvReader.ReadByte();
             if (!(this.version == VERSION))
-                Debug.Fail("this.version==VERSION");
+                Trace.Fail("this.version==VERSION");
             this.numberOfTerms = checked((int)(dvReader.ReadVInt()));
             this.boundingBox = dvReader.ReadBBox();
             this.centroidX = checked((int)(dvReader.ReadVLong() + int.MinValue));

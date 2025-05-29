@@ -84,7 +84,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal Lucene90CompressingStoredFieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, string segmentSuffix, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
     {
         if (!(directory != null))
-            Debug.Fail("directory!=null");
+            Trace.Fail("directory!=null");
         this.segment = si.name;
         this.compressionMode = compressionMode;
         this.compressor = compressionMode.NewCompressor();
@@ -100,11 +100,11 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, META_EXTENSION), context);
             CodecUtil.WriteIndexHeader(metaStream, INDEX_CODEC_NAME + "Meta", VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(INDEX_CODEC_NAME + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
-                Debug.Fail("CodecUtil.IndexHeaderLength(INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
+                Trace.Fail("CodecUtil.IndexHeaderLength(INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
             fieldsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION), context);
             CodecUtil.WriteIndexHeader(fieldsStream, formatName, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
-                Debug.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
+                Trace.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
             indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, INDEX_EXTENSION, INDEX_CODEC_NAME, si.GetId(), blockShift, context);
             metaStream.WriteVInt(chunkSize);
         }
@@ -187,7 +187,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     private void Flush(bool force)
     {
         if (!(TriggerFlush() != force))
-            Debug.Fail("TriggerFlush()!=force");
+            Trace.Fail("TriggerFlush()!=force");
         numChunks++;
         if (force)
         {
@@ -203,7 +203,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         {
             lengths[i] = endOffsets[i] - endOffsets[i - 1];
             if (!(lengths[i] >= 0))
-                Debug.Fail("lengths[i]>=0");
+                Trace.Fail("lengths[i]>=0");
         }
 
         bool sliced = bufferedDocs.Size() >= 2L * chunkSize;
@@ -465,7 +465,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         else
         {
             if (!(bufferedDocs.Size() == 0))
-                Debug.Fail("bufferedDocs.Count==0");
+                Trace.Fail("bufferedDocs.Count==0");
         }
 
         if (docBase != numDocs)
@@ -480,7 +480,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         CodecUtil.WriteFooter(metaStream);
         CodecUtil.WriteFooter(fieldsStream);
         if (!(bufferedDocs.Size() == 0))
-            Debug.Fail("bufferedDocs.Count==0");
+            Trace.Fail("bufferedDocs.Count==0");
     }
 
     // bulk merge is scary: its caused corruption bugs in the past.
@@ -505,7 +505,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     private void CopyOneDoc(Lucene90CompressingStoredFieldsReader reader, int docID)
     {
         if (!(reader.GetVersion() == VERSION_CURRENT))
-            Debug.Fail("reader.GetVersion()==VERSION_CURRENT");
+            Trace.Fail("reader.GetVersion()==VERSION_CURRENT");
         SerializedDocument doc = reader.DoSerializedDocument(docID);
         StartDocument();
         bufferedDocs.CopyBytes(doc.@in, doc.length);
@@ -517,15 +517,15 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(mergeState.storedFieldsReaders[sub.readerIndex]);
         if (!(reader.GetVersion() == VERSION_CURRENT))
-            Debug.Fail("reader.GetVersion()==VERSION_CURRENT");
+            Trace.Fail("reader.GetVersion()==VERSION_CURRENT");
         if (!(reader.GetChunkSize() == chunkSize))
-            Debug.Fail("reader.GetChunkSize()==chunkSize");
+            Trace.Fail("reader.GetChunkSize()==chunkSize");
         if (!(reader.GetCompressionMode() == compressionMode))
-            Debug.Fail("reader.GetCompressionMode()==compressionMode");
+            Trace.Fail("reader.GetCompressionMode()==compressionMode");
         if (!(!TooDirty(reader)))
-            Debug.Fail("!TooDirty(reader)");
+            Trace.Fail("!TooDirty(reader)");
         if (!(mergeState.liveDocs[sub.readerIndex] == null))
-            Debug.Fail("mergeState.liveDocs[sub.readerIndex]==null");
+            Trace.Fail("mergeState.liveDocs[sub.readerIndex]==null");
         int docID = fromDocID;
         FieldsIndex index = reader.GetIndexReader();
         // copy docs that belong to the previous chunk
@@ -592,7 +592,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 if (dirtyChunk)
                 {
                     if (!(bufferedDocs < maxDocsPerChunk))
-                        Debug.Fail("bufferedDocs<maxDocsPerChunk");
+                        Trace.Fail("bufferedDocs<maxDocsPerChunk");
                     ++numDirtyChunks;
                     numDirtyDocs += bufferedDocs;
                 }
@@ -604,7 +604,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
         // copy leftover docs that don't form a complete chunk
         if (!(reader.IsLoaded(docID) == false))
-            Debug.Fail("reader.IsLoaded(docID)==false");
+            Trace.Fail("reader.IsLoaded(docID)==false");
         while (docID < toDocID)
         {
             CopyOneDoc(reader, docID++);
@@ -635,7 +635,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         while (sub != null)
         {
             if (!(sub.mappedDocID == docCount))
-                Debug.Fail(sub.mappedDocID + " != " + docCount);
+                Trace.Fail(sub.mappedDocID + " != " + docCount);
             StoredFieldsReader reader = mergeState.storedFieldsReaders[sub.readerIndex];
             if (sub.mergeStrategy == MergeStrategy.BULK)
             {
@@ -646,7 +646,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 {
                     ++toDocID;
                     if (!(sub.docID == toDocID))
-                        Debug.Fail("sub.docID==toDocID");
+                        Trace.Fail("sub.docID==toDocID");
                 }
 
                 // exclusive bound
@@ -663,7 +663,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             else if (sub.mergeStrategy == MergeStrategy.VISITOR)
             {
                 if (!(visitors[sub.readerIndex] != null))
-                    Debug.Fail("visitors[sub.readerIndex]!=null");
+                    Trace.Fail("visitors[sub.readerIndex]!=null");
                 StartDocument();
                 reader.Document(sub.docID, visitors[sub.readerIndex]);
                 FinishDocument();

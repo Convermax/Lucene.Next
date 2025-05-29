@@ -55,7 +55,7 @@ public class TopKnnCollector : AbstractKnnCollector
     public override TopDocs TopDocs()
     {
         if (!(queue.Size() <= K()))
-            Debug.Fail("Tried to collect more results than the maximum number allowed");
+            Trace.Fail("Tried to collect more results than the maximum number allowed");
         ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
         for (int i = 1; i <= scoreDocs.Length; i++)
         {

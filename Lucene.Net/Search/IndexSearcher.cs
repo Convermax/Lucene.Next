@@ -157,7 +157,7 @@ public class IndexSearcher
     public IndexSearcher(IndexReaderContext context, Executor executor)
     {
         if (!(context.isTopLevel))
-            Debug.Fail("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
+            Trace.Fail("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
         this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r)=>r())) : new TaskExecutor(executor);
         this.readerContext = context;
@@ -752,7 +752,7 @@ public class IndexSearcher
             // there are no segments, nothing to offload to the executor, but we do need to call reduce to
             // create some kind of empty result
             if (!(leafContexts.IsEmpty()))
-                Debug.Fail("leafContexts.IsEmpty()");
+                Trace.Fail("leafContexts.IsEmpty()");
             return collectorManager.Reduce(Collections.SingletonList(firstCollector));
         }
         else
@@ -1124,7 +1124,7 @@ public class IndexSearcher
         public static LeafReaderContextPartition CreateFromAndTo(LeafReaderContext ctx, int minDocId, int maxDocId)
         {
             if (!(maxDocId != DocIdSetIterator.NO_MORE_DOCS))
-                Debug.Fail("maxDocId!=DocIdSetIterator.NO_MORE_DOCS");
+                Trace.Fail("maxDocId!=DocIdSetIterator.NO_MORE_DOCS");
             return new LeafReaderContextPartition(ctx, minDocId, maxDocId, maxDocId - minDocId);
         }
     }
@@ -1161,7 +1161,7 @@ public class IndexSearcher
     public virtual FieldStats FieldStats(string field)
     {
         if (!(field != null))
-            Debug.Fail("field!=null");
+            Trace.Fail("field!=null");
         long docCount = 0;
         long sumTotalTermFreq = 0;
         long sumDocFreq = 0;

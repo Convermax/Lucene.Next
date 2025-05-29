@@ -155,7 +155,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
             }
 
             if (!(maxPos <= pos))
-                Debug.Fail("input string mal-formed: posLength>1 tokens hang over the end");
+                Trace.Fail("input string mal-formed: posLength>1 tokens hang over the end");
         }
     }
 

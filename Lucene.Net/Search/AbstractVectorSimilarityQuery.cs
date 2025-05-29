@@ -359,7 +359,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             {
                 // Advance the scorer
                 if (!(doc == vectorIterator.DocID()))
-                    Debug.Fail("doc==vectorIterator.DocID()");
+                    Trace.Fail("doc==vectorIterator.DocID()");
                 // Compute the dot product
                 float score = scorer.Score();
                 cachedScore[0] = score * boost;

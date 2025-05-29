@@ -33,7 +33,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
     {
         Bits raw = @in.ReadLiveDocs(dir, info, context);
         if (!(raw != null))
-            Debug.Fail("raw!=null");
+            Trace.Fail("raw!=null");
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
         if (raw is LiveDocs)
         {
@@ -52,7 +52,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
     private void Check(Bits bits, int expectedLength, int expectedDeleteCount)
     {
         if (!(bits.Length() == expectedLength))
-            Debug.Fail("bits.Length()==expectedLength");
+            Trace.Fail("bits.Length()==expectedLength");
         int deletedCount = 0;
         for (int i = 0; i < bits.Length(); i++)
         {
@@ -63,7 +63,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         }
 
         if (!(deletedCount == expectedDeleteCount))
-            Debug.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
+            Trace.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
     }
 
     public override void Files(SegmentCommitInfo info, ICollection<string> files)
@@ -83,15 +83,15 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         {
             this.@in = @in;
             if (!(@in.Length() >= 0))
-                Debug.Fail("@in.Length()>=0");
+                Trace.Fail("@in.Length()>=0");
         }
 
         public virtual bool Get(int index)
         {
             if (!(index >= 0))
-                Debug.Fail("index>=0");
+                Trace.Fail("index>=0");
             if (!(index < @in.Length()))
-                Debug.Fail("index=" + index + " vs in.length()=" + @in.Length());
+                Trace.Fail("index=" + index + " vs in.length()=" + @in.Length());
             return @in[index];
         }
 

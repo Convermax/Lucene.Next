@@ -142,7 +142,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         public override BytesRef Next()
         {
             if (!(!ended))
-                Debug.Fail("!ended");
+                Trace.Fail("!ended");
             BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.Next();
             if (result != null)
             {
@@ -356,7 +356,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 else
                 {
                     if (!(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
-                        Debug.Fail("scratch=" + scratch.Get().Utf8ToString());
+                        Trace.Fail("scratch=" + scratch.Get().Utf8ToString());
                     if (!first)
                     {
                         @in.Seek(lineStart);
@@ -382,7 +382,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             if (!(DocID() < target))
-                Debug.Fail("DocID()<target");
+                Trace.Fail("DocID()<target");
             int doc;
             do
             {
@@ -417,7 +417,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             if (!(nextSkipDoc >= target))
-                Debug.Fail("nextSkipDoc>=target");
+                Trace.Fail("nextSkipDoc>=target");
         }
 
         public override Impacts GetImpacts()
@@ -542,7 +542,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 else
                 {
                     if (!(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
-                        Debug.Fail("StringHelper.StartsWith(scratch.Get(),SimpleTextSkipWriter.SKIP_LIST)||StringHelper.StartsWith(scratch.Get(),TERM)||StringHelper.StartsWith(scratch.Get(),FIELD)||StringHelper.StartsWith(scratch.Get(),END)");
+                        Trace.Fail("StringHelper.StartsWith(scratch.Get(),SimpleTextSkipWriter.SKIP_LIST)||StringHelper.StartsWith(scratch.Get(),TERM)||StringHelper.StartsWith(scratch.Get(),FIELD)||StringHelper.StartsWith(scratch.Get(),END)");
                     if (!first)
                     {
                         nextDocStart = lineStart;
@@ -564,7 +564,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             if (!(DocID() < target))
-                Debug.Fail("DocID()<target");
+                Trace.Fail("DocID()<target");
             int doc;
             do
             {
@@ -586,7 +586,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), POS)))
-                    Debug.Fail("got line=" + scratch.Get().Utf8ToString());
+                    Trace.Fail("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), POS.length, scratch.Length() - POS.length);
                 pos = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
             }
@@ -599,12 +599,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), START_OFFSET)))
-                    Debug.Fail("got line=" + scratch.Get().Utf8ToString());
+                    Trace.Fail("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), START_OFFSET.length, scratch.Length() - START_OFFSET.length);
                 startOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), END_OFFSET)))
-                    Debug.Fail("got line=" + scratch.Get().Utf8ToString());
+                    Trace.Fail("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.Grow(scratch.Length() - END_OFFSET.length);
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), END_OFFSET.length, scratch.Length() - END_OFFSET.length);
                 endOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
@@ -662,7 +662,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
             nextSkipDoc = skipReader.GetNextSkipDoc();
             if (!(nextSkipDoc >= target))
-                Debug.Fail("nextSkipDoc>=target");
+                Trace.Fail("nextSkipDoc>=target");
         }
 
         public override Impacts GetImpacts()

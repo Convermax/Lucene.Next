@@ -39,13 +39,13 @@ public class UniformSplitTerms : Terms
     public UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
     {
         if (!(fieldMetadata != null))
-            Debug.Fail("fieldMetadata!=null");
+            Trace.Fail("fieldMetadata!=null");
         if (!(fieldMetadata.GetFieldInfo() != null))
-            Debug.Fail("fieldMetadata.GetFieldInfo()!=null");
+            Trace.Fail("fieldMetadata.GetFieldInfo()!=null");
         if (!(fieldMetadata.GetLastTerm() != null))
-            Debug.Fail("fieldMetadata.GetLastTerm()!=null");
+            Trace.Fail("fieldMetadata.GetLastTerm()!=null");
         if (!(dictionaryBrowserSupplier != null))
-            Debug.Fail("dictionaryBrowserSupplier!=null");
+            Trace.Fail("dictionaryBrowserSupplier!=null");
         this.blockInput = blockInput;
         this.fieldMetadata = fieldMetadata;
         this.postingsReader = postingsReader;

@@ -81,11 +81,11 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public NeighborArray GetNeighbors(int level, int node)
     {
         if (!(node < graph.Length))
-            Debug.Fail("node<graph.length");
+            Trace.Fail("node<graph.length");
         if (!(level < graph[node].Length))
             Debug.Fail("level=" + level + ", node " + node + " has only " + graph[node].Length + " levels for graph " + this);
         if (!(graph[node][level] != null))
-            Debug.Fail("node=" + node + ", level=" + level);
+            Trace.Fail("node=" + node + ", level=" + level);
         return graph[node][level];
     }
 
@@ -236,7 +236,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public bool TryPromoteNewEntryNode(int node, int level, int expectOldLevel)
     {
         if (!(level > expectOldLevel))
-            Debug.Fail("level>expectOldLevel");
+            Trace.Fail("level>expectOldLevel");
         EntryNodeRecord currentEntry = entryNode.Get();
         if (currentEntry.level == expectOldLevel)
         {

@@ -155,7 +155,7 @@ public abstract class FieldComparator
         {
             float score = scorer.Score();
             if (!(!float.IsNaN(score)))
-                Debug.Fail("!Float.IsNaN(score)");
+                Trace.Fail("!Float.IsNaN(score)");
             return score.CompareTo(bottom);
         }
 
@@ -163,7 +163,7 @@ public abstract class FieldComparator
         {
             scores[slot] = scorer.Score();
             if (!(!float.IsNaN(scores[slot])))
-                Debug.Fail("!Float.IsNaN(scores[slot])");
+                Trace.Fail("!Float.IsNaN(scores[slot])");
         }
 
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
@@ -203,7 +203,7 @@ public abstract class FieldComparator
         {
             float docValue = scorer.Score();
             if (!(!float.IsNaN(docValue)))
-                Debug.Fail("!Float.IsNaN(docValue)");
+                Trace.Fail("!Float.IsNaN(docValue)");
             return docValue.CompareTo(topValue);
         }
     }
