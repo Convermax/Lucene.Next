@@ -30,7 +30,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Internal.Vectorization;
 public class TestVectorScorer : LuceneTestCase
 {
-    private static readonly double DELTA = 1E-05;
+    private static readonly double DELTA = 1E-5;
     internal static readonly FlatVectorsScorer DEFAULT_SCORER = DefaultFlatVectorScorer.INSTANCE;
     internal static readonly FlatVectorsScorer MEMSEG_SCORER = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
     public static void BeforeClass()
@@ -260,7 +260,7 @@ public class TestVectorScorer : LuceneTestCase
                     var results = executor.InvokeAll(tasks);
                     executor.Shutdown();
                     AssertTrue(executor.AwaitTermination(30, TimeUnit.SECONDS));
-                    AssertEquals(results.Stream().Filter(Predicate.Not(Future.IsDone())).Count(), 0);
+                    AssertEquals(results.Stream().Filter(Predicate.Not(Future.IsDone())).Count(), 0L);
                     foreach (var res in results)
                     {
                         AssertTrue("Unexpected exception" + res.Get(), res.Get().IsEmpty());

@@ -510,7 +510,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 
         public virtual long RamBytesUsed()
         {
-            return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + 1 + Transition.BYTES_USED * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 4) + RamUsageEstimator.SizeOfObject(nfaStates) + RamUsageEstimator.SizeOfObject(transitions);
+            return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + 1 + Transition.BYTES_USED * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 4L) + RamUsageEstimator.SizeOfObject(nfaStates) + RamUsageEstimator.SizeOfObject(transitions);
         }
 
         private readonly NFARunAutomaton pclass;

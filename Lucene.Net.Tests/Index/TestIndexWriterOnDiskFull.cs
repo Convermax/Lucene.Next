@@ -339,19 +339,19 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         dir.SetRandomIOExceptionRateOnOpen(Random().NextDouble() * 0.01);
                         thisDiskFree = diskFree;
-                        if (diskRatio >= 2)
+                        if (diskRatio >= 2.0)
                         {
                             rate /= 2;
                         }
 
-                        if (diskRatio >= 4)
+                        if (diskRatio >= 4.0)
                         {
                             rate /= 2;
                         }
 
-                        if (diskRatio >= 6)
+                        if (diskRatio >= 6.0)
                         {
-                            rate = 0;
+                            rate = 0.0;
                         }
 
                         if (VERBOSE)
@@ -361,9 +361,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     else
                     {
-                        dir.SetRandomIOExceptionRateOnOpen(0);
+                        dir.SetRandomIOExceptionRateOnOpen(0.0);
                         thisDiskFree = 0;
-                        rate = 0;
+                        rate = 0.0;
                         if (VERBOSE)
                         {
                             testName = "disk full test " + methodName + " with unlimited disk space";
@@ -487,7 +487,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     else
                     {
-                        dir.SetRandomIOExceptionRateOnOpen(0);
+                        dir.SetRandomIOExceptionRateOnOpen(0.0);
                         writer.Rollback();
                         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false)));
                     }
@@ -501,7 +501,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     // we succeeded, we see all docs added, and if we
                     // failed, we see either all docs or no docs added
                     // (transactional semantics):
-                    dir.SetRandomIOExceptionRateOnOpen(0);
+                    dir.SetRandomIOExceptionRateOnOpen(0.0);
                     try
                     {
                         reader = DirectoryReader.Open(dir);
@@ -588,8 +588,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 // Make sure we don't hit disk full during close below:
                 dir.SetMaxSizeInBytes(0);
-                dir.SetRandomIOExceptionRate(0);
-                dir.SetRandomIOExceptionRateOnOpen(0);
+                dir.SetRandomIOExceptionRate(0.0);
+                dir.SetRandomIOExceptionRateOnOpen(0.0);
                 writer.Dispose();
                 dir.Dispose();
                 // Try again with more free space:

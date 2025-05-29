@@ -114,7 +114,7 @@ public class HnswGraphBuilder : HnswBuilder
         this.M = M;
         this.scorerSupplier = Objects.RequireNonNull(scorerSupplier, "scorer supplier must not be null");
         // normalization factor for level generation; currently not configurable
-        this.ml = M == 1 ? 1 : 1 / Math.Log(1 * M);
+        this.ml = M == 1 ? 1 : 1 / Math.Log(1.0 * M);
         this.random = new SplittableRandom(seed);
         this.hnsw = hnsw;
         this.hnswLock = hnswLock;
@@ -412,7 +412,7 @@ public class HnswGraphBuilder : HnswBuilder
             // avoid 0 value, as log(0) is undefined
             randDouble = random.NextDouble();
         }
-        while (randDouble == 0);
+        while (randDouble == 0.0);
         return ((int)((-Log(randDouble) * ml)));
     }
 

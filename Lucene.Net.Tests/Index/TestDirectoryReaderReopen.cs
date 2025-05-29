@@ -810,7 +810,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(NewStringField("id", "id2", Field.Store.NO));
         w.AddDocument(doc);
-        w.UpdateNumericDocValue(new Term("id", "id"), "ndv", 17);
+        w.UpdateNumericDocValue(new Term("id", "id"), "ndv", 17L);
         w.Commit();
         w.Dispose();
         ExpectThrows(typeof(InvalidOperationException), (() =>

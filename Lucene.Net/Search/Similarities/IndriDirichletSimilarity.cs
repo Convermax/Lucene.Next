@@ -74,7 +74,7 @@ public class IndriDirichletSimilarity : LMSimilarity
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
     {
-        if (stats.GetBoost() != 1F)
+        if (stats.GetBoost() != 1.0F)
         {
             subs.Add(Explanation.Match(stats.GetBoost(), "boost"));
         }

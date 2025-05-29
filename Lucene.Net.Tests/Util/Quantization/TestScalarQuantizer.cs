@@ -146,23 +146,23 @@ public class TestScalarQuantizer : LuceneTestCase
 
         ShuffleArray(percs);
         float[] upperAndLower = ScalarQuantizer.GetUpperAndLowerQuantile(percs, 0.9F);
-        AssertEquals(50F, upperAndLower[0], 1E-07);
-        AssertEquals(949F, upperAndLower[1], 1E-07);
+        AssertEquals(50F, upperAndLower[0], 1E-7);
+        AssertEquals(949F, upperAndLower[1], 1E-7);
         ShuffleArray(percs);
         upperAndLower = ScalarQuantizer.GetUpperAndLowerQuantile(percs, 0.95F);
-        AssertEquals(25F, upperAndLower[0], 1E-07);
-        AssertEquals(974F, upperAndLower[1], 1E-07);
+        AssertEquals(25F, upperAndLower[0], 1E-7);
+        AssertEquals(974F, upperAndLower[1], 1E-7);
         ShuffleArray(percs);
         upperAndLower = ScalarQuantizer.GetUpperAndLowerQuantile(percs, 0.99F);
-        AssertEquals(5F, upperAndLower[0], 1E-07);
-        AssertEquals(994F, upperAndLower[1], 1E-07);
+        AssertEquals(5F, upperAndLower[0], 1E-7);
+        AssertEquals(994F, upperAndLower[1], 1E-7);
     }
 
     public virtual void TestEdgeCase()
     {
-        float[] upperAndLower = ScalarQuantizer.GetUpperAndLowerQuantile(new float[] { 1F, 1F, 1F, 1F, 1F }, 0.9F);
-        AssertEquals(1F, upperAndLower[0], 1E-07F);
-        AssertEquals(1F, upperAndLower[1], 1E-07F);
+        float[] upperAndLower = ScalarQuantizer.GetUpperAndLowerQuantile(new float[] { 1.0F, 1.0F, 1.0F, 1.0F, 1.0F }, 0.9F);
+        AssertEquals(1F, upperAndLower[0], 1E-7F);
+        AssertEquals(1F, upperAndLower[1], 1E-7F);
     }
 
     public virtual void TestScalarWithSampling()

@@ -130,7 +130,7 @@ public abstract class DataInput : ICloneable
     /// </remarks>
     public virtual long ReadLong()
     {
-        return (ReadInt() & 0xFFFFFFFF) | (((long)(ReadInt())) << 32);
+        return (ReadInt() & 0xFFFFFFFFL) | (((long)(ReadInt())) << 32);
     }
 
     /// <summary>
@@ -190,7 +190,7 @@ public abstract class DataInput : ICloneable
         for (int shift = 7; (b & 0x80) != 0; shift += 7)
         {
             b = ReadByte();
-            i |= (b & 0x7F) << shift;
+            i |= (b & 0x7FL) << shift;
         }
 
         return i;

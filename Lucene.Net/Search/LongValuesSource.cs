@@ -355,7 +355,7 @@ public abstract class LongValuesSource : SegmentCacheable
         public LongValuesComparatorSource(LongValuesSource producer)
         {
             this.producer = producer;
-            this.missingValue = 0;
+            this.missingValue = 0L;
         }
 
         internal virtual void SetMissingValue(long missingValue)

@@ -115,6 +115,6 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         AssertEquals(setCopy.RamBytesUsed(), original.RamBytesUsed());
         Org.Apache.Lucene.Util.BitSet orCopy = new SparseFixedBitSet(size);
         orCopy.Or(new BitSetIterator(original, size));
-        AssertTrue(Math.Abs(original.RamBytesUsed() - orCopy.RamBytesUsed()) <= 64);
+        AssertTrue(Math.Abs(original.RamBytesUsed() - orCopy.RamBytesUsed()) <= 64L);
     }
 }

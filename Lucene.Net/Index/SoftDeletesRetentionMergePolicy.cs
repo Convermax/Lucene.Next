@@ -134,7 +134,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     {
         IndexSearcher s = new IndexSearcher(reader);
         s.SetQueryCache(null);
-        Weight weight = s.CreateWeight(s.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Weight weight = s.CreateWeight(s.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1.0F);
         return weight.Scorer(reader.GetContext());
     }
 

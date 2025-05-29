@@ -66,12 +66,12 @@ public class TestXYShapeEncoding : BaseShapeEncodingTestCase
 
     public virtual void TestRotationChangesOrientation()
     {
-        double ay = -3.4028218437925203E+38;
-        double ax = 3.4028220466166163E+38;
-        double by = 3.4028218437925203E+38;
-        double bx = -3.4028218437925203E+38;
-        double cy = 3.4028230607370965E+38;
-        double cx = -3.4028230607370965E+38;
+        double ay = -3.4028218437925203E38;
+        double ax = 3.4028220466166163E38;
+        double by = 3.4028218437925203E38;
+        double bx = -3.4028218437925203E38;
+        double cy = 3.4028230607370965E38;
+        double cx = -3.4028230607370965E38;
         VerifyEncoding(ay, ax, by, bx, cy, cx);
     }
 }

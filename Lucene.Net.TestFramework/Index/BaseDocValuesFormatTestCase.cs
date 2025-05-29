@@ -261,7 +261,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
-        doc.Add(NumericDocValuesField.IndexedField("field", 42));
+        doc.Add(NumericDocValuesField.IndexedField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
@@ -295,7 +295,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
-        doc.Add(SortedNumericDocValuesField.IndexedField("field", 42));
+        doc.Add(SortedNumericDocValuesField.IndexedField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
@@ -868,9 +868,9 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new BinaryDocValuesField("binary", new BytesRef("lucene")));
-        doc.Add(new NumericDocValuesField("numeric", 0));
+        doc.Add(new NumericDocValuesField("numeric", 0L));
         doc.Add(new SortedDocValuesField("sorted", new BytesRef("search")));
-        doc.Add(new SortedNumericDocValuesField("sorted_numeric", 1));
+        doc.Add(new SortedNumericDocValuesField("sorted_numeric", 1L));
         doc.Add(new SortedSetDocValuesField("sorted_set", new BytesRef("engine")));
         w1.AddDocument(doc);
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();

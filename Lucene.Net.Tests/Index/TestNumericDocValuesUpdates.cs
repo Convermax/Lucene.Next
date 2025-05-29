@@ -54,11 +54,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // small number of docs, so use a tiny maxBufferedDocs
         conf.SetMaxBufferedDocs(3);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        writer.UpdateDocument(new Term("id", "doc-1"), Doc(1, 1000000000));
-        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 1000001111);
-        writer.UpdateDocument(new Term("id", "doc-2"), Doc(2, 2000000000));
-        writer.UpdateDocument(new Term("id", "doc-2"), Doc(2, 2222222222));
-        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 1111111111);
+        writer.UpdateDocument(new Term("id", "doc-1"), Doc(1, 1000000000L));
+        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 1000001111L);
+        writer.UpdateDocument(new Term("id", "doc-2"), Doc(2, 2000000000L));
+        writer.UpdateDocument(new Term("id", "doc-2"), Doc(2, 2222222222L));
+        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 1111111111L);
         Org.Apache.Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
@@ -74,10 +74,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         TopFieldDocs td;
         td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
         AssertEquals("doc-1 missing?", 1, td.scoreDocs.Length);
-        AssertEquals("doc-1 value", 1111111111, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
         td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
         AssertEquals("doc-2 missing?", 1, td.scoreDocs.Length);
-        AssertEquals("doc-2 value", 2222222222, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -145,7 +145,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdatesAreFlushed()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetRAMBufferSizeMB(1E-08));
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetRAMBufferSizeMB(0.00000001));
         // val=1
         writer.AddDocument(Doc(0));
         // val=2
@@ -154,14 +154,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(Doc(3));
         writer.Commit();
         AssertEquals(1, writer.GetFlushDeletesCount());
-        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 5);
+        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 5L);
         AssertEquals(2, writer.GetFlushDeletesCount());
-        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 6);
+        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 6L);
         AssertEquals(3, writer.GetFlushDeletesCount());
-        writer.UpdateNumericDocValue(new Term("id", "doc-2"), "val", 7);
+        writer.UpdateNumericDocValue(new Term("id", "doc-2"), "val", 7L);
         AssertEquals(4, writer.GetFlushDeletesCount());
-        writer.GetConfig().SetRAMBufferSizeMB(1000);
-        writer.UpdateNumericDocValue(new Term("id", "doc-2"), "val", 7);
+        writer.GetConfig().SetRAMBufferSizeMB(1000D);
+        writer.UpdateNumericDocValue(new Term("id", "doc-2"), "val", 7L);
         AssertEquals(4, writer.GetFlushDeletesCount());
         writer.Dispose();
         dir.Dispose();
@@ -186,7 +186,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         // doc=0, exp=2
-        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 2);
+        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 2L);
         Org.Apache.Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
@@ -299,7 +299,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         // update doc
         // update doc-0's value to 10
-        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 10);
+        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 10L);
         if (!isNRT)
         {
             writer.Commit();
@@ -348,8 +348,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // delete doc-1 and doc-2
         writer.DeleteDocuments(new Term("id", "doc-1"), new Term("id", "doc-2")); // 1st and 2nd segments
         // update docs 3 and 5
-        writer.UpdateNumericDocValue(new Term("id", "doc-3"), "val", 17);
-        writer.UpdateNumericDocValue(new Term("id", "doc-5"), "val", 17);
+        writer.UpdateNumericDocValue(new Term("id", "doc-3"), "val", 17L);
+        writer.UpdateNumericDocValue(new Term("id", "doc-5"), "val", 17L);
         Org.Apache.Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
@@ -416,7 +416,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         writer.DeleteDocuments(new Term("id", "doc-0"));
-        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 17);
+        writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 17L);
         Org.Apache.Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
@@ -461,7 +461,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         writer.Commit();
         // update all docs' ndv field
-        writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17);
+        writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         LeafReader r = reader.Leaves()[0].Reader();
@@ -518,7 +518,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         writer.Commit();
         // update all docs' ndv1 field
-        writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv1", 17);
+        writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv1", 17L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         LeafReader r = reader.Leaves()[0].Reader();
@@ -561,7 +561,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         // update all docs' ndv field
-        writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17);
+        writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17L);
         if (VERBOSE)
         {
             System.@out.Println("TEST: first close");
@@ -608,11 +608,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17);
+            writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
         }));
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            writer.UpdateNumericDocValue(new Term("key", "doc"), "foo", 17);
+            writer.UpdateNumericDocValue(new Term("key", "doc"), "foo", 17L);
         }));
         writer.Dispose();
         dir.Dispose();
@@ -636,7 +636,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // in-memory document
         writer.AddDocument(doc);
-        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17);
+        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
@@ -676,8 +676,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // in-memory document
         writer.AddDocument(doc);
         // update existing field
-        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17);
-        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 3); // update existing field 2nd time in this commit
+        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
+        writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 3L); // update existing field 2nd time in this commit
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
@@ -863,8 +863,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // in-memory document
         writer.AddDocument(doc);
-        writer.UpdateNumericDocValue(new Term("k1", "v1"), "ndv", 17);
-        writer.UpdateNumericDocValue(new Term("k2", "v2"), "ndv", 3);
+        writer.UpdateNumericDocValue(new Term("k1", "v1"), "ndv", 17L);
+        writer.UpdateNumericDocValue(new Term("k2", "v2"), "ndv", 3L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
@@ -1185,10 +1185,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // update document in the first segment - should not affect docsWithField of
         // the document without NDV field
-        writer.UpdateNumericDocValue(new Term("id", "doc0"), "ndv", 5);
+        writer.UpdateNumericDocValue(new Term("id", "doc0"), "ndv", 5L);
         // update document in the second segment - field should be added and we should
         // be able to handle the other document correctly (e.g. no NPE)
-        writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5);
+        writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
@@ -1196,7 +1196,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             LeafReader r = context.Reader();
             NumericDocValues ndv = r.GetNumericDocValues("ndv");
             AssertEquals(0, ndv.NextDoc());
-            AssertEquals(5, ndv.LongValue());
+            AssertEquals(5L, ndv.LongValue());
             // docID 1 has no ndv value
             AssertTrue(ndv.NextDoc() > 1);
         }
@@ -1236,10 +1236,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // update document in the first segment - should not affect docsWithField of
         // the document without NDV field
-        writer.UpdateNumericDocValue(new Term("id", "doc0"), "ndv", 5);
+        writer.UpdateNumericDocValue(new Term("id", "doc0"), "ndv", 5L);
         // update document in the second segment - field should be added and we should
         // be able to handle the other document correctly (e.g. no NPE)
-        writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5);
+        writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
@@ -1247,7 +1247,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             LeafReader r = context.Reader();
             NumericDocValues ndv = r.GetNumericDocValues("ndv");
             AssertEquals(0, ndv.NextDoc());
-            AssertEquals(5, ndv.LongValue());
+            AssertEquals(5L, ndv.LongValue());
             AssertTrue(ndv.NextDoc() > 1);
         }
 
@@ -1264,17 +1264,17 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         TopFieldDocs td;
         // doc0
         td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(5, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
         // doc1
         td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortField.Type.LONG), new SortField("foo", SortField.Type.LONG)));
-        AssertEquals(5, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(3, ((FieldDoc)(td.scoreDocs[0])).fields[1]);
+        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(3L, ((FieldDoc)(td.scoreDocs[0])).fields[1]);
         // doc2
         td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
         // doc4
         td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
         reader.Dispose();
         dir.Dispose();
     }
@@ -1303,10 +1303,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // update docValues of "ndv" field in the second segment
         // since global "ndv" field is docValues only field this is allowed
-        writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5);
+        writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         // update docValues of "ndv2" field in the second segment
         // since global "ndv2" field is not docValues only field this NOT allowed
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10)));
+        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10L)));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [ndv2] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
@@ -1318,7 +1318,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             for (int i = 0; i < r.MaxDoc(); i++)
             {
                 AssertEquals(i, ndv.NextDoc());
-                AssertEquals(5, ndv.LongValue());
+                AssertEquals(5L, ndv.LongValue());
             }
         }
 
@@ -1338,7 +1338,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
         writer.Commit();
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("f", "mock-value"), "f", 17)));
+        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("f", "mock-value"), "f", 17L)));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [f] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
@@ -1584,8 +1584,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "d0", Store.NO));
-        doc.Add(new NumericDocValuesField("f1", 5));
-        doc.Add(new NumericDocValuesField("f2", 13));
+        doc.Add(new NumericDocValuesField("f1", 5L));
+        doc.Add(new NumericDocValuesField("f2", 13L));
         writer.AddDocument(doc);
         writer.Dispose();
         // change format
@@ -1596,22 +1596,22 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "d1", Store.NO));
-        doc.Add(new NumericDocValuesField("f1", 17));
-        doc.Add(new NumericDocValuesField("f2", 2));
+        doc.Add(new NumericDocValuesField("f1", 17L));
+        doc.Add(new NumericDocValuesField("f2", 2L));
         writer.AddDocument(doc);
-        writer.UpdateNumericDocValue(new Term("id", "d0"), "f1", 12);
+        writer.UpdateNumericDocValue(new Term("id", "d0"), "f1", 12L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues f1 = MultiDocValues.GetNumericValues(reader, "f1");
         NumericDocValues f2 = MultiDocValues.GetNumericValues(reader, "f2");
         AssertEquals(0, f1.NextDoc());
-        AssertEquals(12, f1.LongValue());
+        AssertEquals(12L, f1.LongValue());
         AssertEquals(0, f2.NextDoc());
-        AssertEquals(13, f2.LongValue());
+        AssertEquals(13L, f2.LongValue());
         AssertEquals(1, f1.NextDoc());
-        AssertEquals(17, f1.LongValue());
+        AssertEquals(17L, f1.LongValue());
         AssertEquals(1, f2.NextDoc());
-        AssertEquals(2, f2.LongValue());
+        AssertEquals(2L, f2.LongValue());
         reader.Dispose();
         dir.Dispose();
     }
@@ -1650,8 +1650,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Store.NO));
-            doc.Add(new NumericDocValuesField("ndv", 4));
-            doc.Add(new NumericDocValuesField("control", 8));
+            doc.Add(new NumericDocValuesField("ndv", 4L));
+            doc.Add(new NumericDocValuesField("control", 8L));
             writer.AddDocument(doc);
         }
 
@@ -1710,8 +1710,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
-                doc.Add(new NumericDocValuesField("a1", 0));
-                doc.Add(new NumericDocValuesField("a2", 1));
+                doc.Add(new NumericDocValuesField("a1", 0L));
+                doc.Add(new NumericDocValuesField("a2", 1L));
                 writer.AddDocument(doc);
             }
         }
@@ -1725,9 +1725,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
-                doc.Add(new NumericDocValuesField("i1", 0));
-                doc.Add(new NumericDocValuesField("i2", 1));
-                doc.Add(new NumericDocValuesField("i3", 2));
+                doc.Add(new NumericDocValuesField("i1", 0L));
+                doc.Add(new NumericDocValuesField("i2", 1L));
+                doc.Add(new NumericDocValuesField("i3", 2L));
                 writer.AddDocument(doc);
             }
         }
@@ -1789,9 +1789,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
-                doc.Add(new NumericDocValuesField("ndv", 4));
-                doc.Add(new NumericDocValuesField("control", 8));
-                doc.Add(new LongPoint("i1", 4));
+                doc.Add(new NumericDocValuesField("ndv", 4L));
+                doc.Add(new NumericDocValuesField("control", 8L));
+                doc.Add(new LongPoint("i1", 4L));
                 writer.AddDocument(doc);
             }
         }
@@ -1805,10 +1805,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
-                doc.Add(new NumericDocValuesField("ndv", 2));
-                doc.Add(new NumericDocValuesField("control", 4));
-                doc.Add(new LongPoint("i2", 16));
-                doc.Add(new LongPoint("i2", 24));
+                doc.Add(new NumericDocValuesField("ndv", 2L));
+                doc.Add(new NumericDocValuesField("control", 4L));
+                doc.Add(new LongPoint("i2", 16L));
+                doc.Add(new LongPoint("i2", 24L));
                 writer.AddDocument(doc);
             }
         }
@@ -1854,9 +1854,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 }
 
                 IndexSearcher searcher = new IndexSearcher(reader);
-                AssertEquals(numDocs, searcher.Count(LongPoint.NewExactQuery("i1", 4)));
-                AssertEquals(numDocs, searcher.Count(LongPoint.NewExactQuery("i2", 16)));
-                AssertEquals(numDocs, searcher.Count(LongPoint.NewExactQuery("i2", 24)));
+                AssertEquals(numDocs, searcher.Count(LongPoint.NewExactQuery("i1", 4L)));
+                AssertEquals(numDocs, searcher.Count(LongPoint.NewExactQuery("i2", 16L)));
+                AssertEquals(numDocs, searcher.Count(LongPoint.NewExactQuery("i2", 24L)));
             }
         }
 
@@ -1881,8 +1881,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "d0", Store.NO));
-        doc.Add(new NumericDocValuesField("f1", 1));
-        doc.Add(new NumericDocValuesField("f2", 1));
+        doc.Add(new NumericDocValuesField("f1", 1L));
+        doc.Add(new NumericDocValuesField("f2", 1L));
         writer.AddDocument(doc);
         // update each field twice to make sure all unneeded files are deleted
         foreach (string f in new string[]
@@ -1893,12 +1893,12 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         )
         {
-            writer.UpdateNumericDocValue(new Term("id", "d0"), f, 2);
+            writer.UpdateNumericDocValue(new Term("id", "d0"), f, 2L);
             writer.Commit();
             int numFiles = dir.ListAll().Length;
             // update again, number of files shouldn't change (old field's gen is
             // removed)
-            writer.UpdateNumericDocValue(new Term("id", "d0"), f, 3);
+            writer.UpdateNumericDocValue(new Term("id", "d0"), f, 3L);
             writer.Commit();
             AssertEquals(numFiles, dir.ListAll().Length);
         }
@@ -1952,7 +1952,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during numeric updates
-        writer.GetConfig().SetRAMBufferSizeMB(2048 / 1024 / 1024);
+        writer.GetConfig().SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
         int numUpdates = AtLeast(100);
         for (int i = 0; i < numUpdates; i++)
         {
@@ -1992,19 +1992,19 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("upd", "t1", Store.NO));
         doc.Add(new StringField("upd", "t2", Store.NO));
-        doc.Add(new NumericDocValuesField("f1", 1));
-        doc.Add(new NumericDocValuesField("f2", 1));
+        doc.Add(new NumericDocValuesField("f1", 1L));
+        doc.Add(new NumericDocValuesField("f2", 1L));
         writer.AddDocument(doc);
         // update f1 to 2
-        writer.UpdateNumericDocValue(new Term("upd", "t1"), "f1", 2);
+        writer.UpdateNumericDocValue(new Term("upd", "t1"), "f1", 2L);
         // update f2 to 2
-        writer.UpdateNumericDocValue(new Term("upd", "t1"), "f2", 2);
+        writer.UpdateNumericDocValue(new Term("upd", "t1"), "f2", 2L);
         // update f1 to 3
-        writer.UpdateNumericDocValue(new Term("upd", "t2"), "f1", 3);
+        writer.UpdateNumericDocValue(new Term("upd", "t2"), "f1", 3L);
         // update f2 to 3
-        writer.UpdateNumericDocValue(new Term("upd", "t2"), "f2", 3);
+        writer.UpdateNumericDocValue(new Term("upd", "t2"), "f2", 3L);
         // update f1 to 4 (but not f2)
-        writer.UpdateNumericDocValue(new Term("upd", "t1"), "f1", 4);
+        writer.UpdateNumericDocValue(new Term("upd", "t1"), "f1", 4L);
         if (VERBOSE)
         {
             System.@out.Println("TEST: now close");
@@ -2029,14 +2029,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "doc", Store.NO));
-        doc.Add(new NumericDocValuesField("f1", 1));
+        doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
         writer.AddDocument(doc);
         writer.Commit();
         // delete all docs in the first segment
         writer.DeleteDocuments(new Term("id", "doc"));
         writer.AddDocument(doc);
-        writer.UpdateNumericDocValue(new Term("id", "doc"), "f1", 2);
+        writer.UpdateNumericDocValue(new Term("id", "doc"), "f1", 2L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
@@ -2054,11 +2054,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "doc", Store.NO));
-        doc.Add(new NumericDocValuesField("f1", 1));
+        doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
         // update w/ multiple nonexisting terms in same field
-        writer.UpdateNumericDocValue(new Term("c", "foo"), "f1", 2);
-        writer.UpdateNumericDocValue(new Term("c", "bar"), "f1", 2);
+        writer.UpdateNumericDocValue(new Term("c", "foo"), "f1", 2L);
+        writer.UpdateNumericDocValue(new Term("c", "bar"), "f1", 2L);
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
@@ -2088,7 +2088,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         writer.Commit();
         writer.Dispose();
-        NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024 * 1024));
+        NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024. * 1024.));
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // we want a single large enough segment so that a doc-values update writes a large file
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
@@ -2096,7 +2096,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         conf.SetMaxBufferedDocs(int.MaxValue);
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         writer = new Org.Apache.Lucene.Index.IndexWriter(cachingDir, conf);
-        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 100);
+        writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 100L);
         // flush
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(0, cachingDir.ListCachedFiles().Length);

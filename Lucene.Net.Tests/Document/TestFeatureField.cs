@@ -76,25 +76,25 @@ public class TestFeatureField : LuceneTestCase
         Weight w = q.CreateWeight(searcher, ScoreMode.TOP_SCORES, 2);
         Scorer s = w.Scorer(context);
         AssertEquals(0, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * Math.Log(4.5F + 10))), s.Score(), 0F);
+        AssertEquals((float)((6.0 * Math.Log(4.5F + 10))), s.Score(), 0F);
         AssertEquals(1, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * Math.Log(4.5F + 100))), s.Score(), 0F);
+        AssertEquals((float)((6.0 * Math.Log(4.5F + 100))), s.Score(), 0F);
         AssertEquals(3, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * Math.Log(4.5F + 1))), s.Score(), 0F);
+        AssertEquals((float)((6.0 * Math.Log(4.5F + 1))), s.Score(), 0F);
         AssertEquals(4, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * Math.Log(4.5F + 42))), s.Score(), 0F);
+        AssertEquals((float)((6.0 * Math.Log(4.5F + 42))), s.Score(), 0F);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, s.GetEnumerator().NextDoc());
         q = FeatureField.NewLinearQuery("features", "pagerank", 3F);
         w = q.CreateWeight(searcher, ScoreMode.TOP_SCORES, 2);
         s = w.Scorer(context);
         AssertEquals(0, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * 10)), s.Score(), 0F);
+        AssertEquals((float)((6.0 * 10)), s.Score(), 0F);
         AssertEquals(1, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * 100)), s.Score(), 0F);
+        AssertEquals((float)((6.0 * 100)), s.Score(), 0F);
         AssertEquals(3, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * 1)), s.Score(), 0F);
+        AssertEquals((float)((6.0 * 1)), s.Score(), 0F);
         AssertEquals(4, s.GetEnumerator().NextDoc());
-        AssertEquals((float)((6 * 42)), s.Score(), 0F);
+        AssertEquals((float)((6.0 * 42)), s.Score(), 0F);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, s.GetEnumerator().NextDoc());
         q = FeatureField.NewSaturationQuery("features", "pagerank", 3F, 4.5F);
         w = q.CreateWeight(searcher, ScoreMode.TOP_SCORES, 2);
@@ -166,10 +166,10 @@ public class TestFeatureField : LuceneTestCase
         QueryUtils.Check(Random(), FeatureField.NewSaturationQuery("features", "pagerank", 3F, 12F), searcher);
         QueryUtils.Check(Random(), FeatureField.NewSigmoidQuery("features", "pagerank", 3F, 12F, 0.6F), searcher);
         // Test boosts that are < 1
-        QueryUtils.Check(Random(), FeatureField.NewLogQuery("features", "pagerank", 0.2F, 4.5F), searcher);
-        QueryUtils.Check(Random(), FeatureField.NewLinearQuery("features", "pagerank", 0.2F), searcher);
-        QueryUtils.Check(Random(), FeatureField.NewSaturationQuery("features", "pagerank", 0.2F, 12F), searcher);
-        QueryUtils.Check(Random(), FeatureField.NewSigmoidQuery("features", "pagerank", 0.2F, 12F, 0.6F), searcher);
+        QueryUtils.Check(Random(), FeatureField.NewLogQuery("features", "pagerank", .2F, 4.5F), searcher);
+        QueryUtils.Check(Random(), FeatureField.NewLinearQuery("features", "pagerank", .2F), searcher);
+        QueryUtils.Check(Random(), FeatureField.NewSaturationQuery("features", "pagerank", .2F, 12F), searcher);
+        QueryUtils.Check(Random(), FeatureField.NewSigmoidQuery("features", "pagerank", .2F, 12F, 0.6F), searcher);
         IOUtils.Dispose(reader, dir);
     }
 
@@ -201,10 +201,10 @@ public class TestFeatureField : LuceneTestCase
         // Test that the score doesn't decrease with freq
         for (int freq = 2; freq < 65536; ++freq)
         {
-            AssertTrue(s.Score(freq - 1, 1) <= s.Score(freq, 1));
+            AssertTrue(s.Score(freq - 1, 1L) <= s.Score(freq, 1L));
         }
 
-        AssertTrue(s.Score(65535, 1) <= maxScore);
+        AssertTrue(s.Score(65535, 1L) <= maxScore);
     }
 
     public virtual void TestComputePivotFeatureValue()
@@ -236,7 +236,7 @@ public class TestFeatureField : LuceneTestCase
         searcher = LuceneTestCase.NewSearcher(reader);
         pivot = FeatureField.ComputePivotFeatureValue(searcher, "features", "pagerank");
         // geometric mean
-        double expected = Math.Pow(10 * 100 * 1 * 42, 1 / 4);
+        double expected = Math.Pow(10 * 100 * 1 * 42, 1 / 4.);
         AssertEquals(expected, pivot, 0.1);
         IOUtils.Dispose(reader, dir);
     }

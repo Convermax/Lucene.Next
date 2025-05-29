@@ -104,7 +104,7 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
             {
                 if (q.toggleExplainMatch)
                 {
-                    result = Explanation.Match(-42F, "Broken Explanation Matching", result);
+                    result = Explanation.Match(-42.0F, "Broken Explanation Matching", result);
                 }
             }
 

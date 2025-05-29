@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Internal.Vectorization;
 public class TestVectorUtilSupport : BaseVectorizationTestCase
 {
-    private static readonly double DELTA = 0.001;
+    private static readonly double DELTA = 1E-3;
     private static readonly int[] VECTOR_SIZES = new[]
     {
         1,

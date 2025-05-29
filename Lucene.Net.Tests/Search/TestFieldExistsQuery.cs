@@ -38,7 +38,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("f", 2));
+            doc.Add(new DoubleDocValuesField("f", 2.0));
             doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
             iw.AddDocument(doc);
         }
@@ -60,7 +60,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
-            doc.Add(new DoubleDocValuesField("dim", 2));
+            doc.Add(new DoubleDocValuesField("dim", 2.0));
             iw.AddDocument(doc);
         }
 
@@ -80,7 +80,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("dim", 2));
+            doc.Add(new DoubleDocValuesField("dim", 2.0));
             doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
             iw.AddDocument(doc);
         }
@@ -88,7 +88,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("f", 2));
+            doc.Add(new DoubleDocValuesField("f", 2.0));
             doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
             iw.AddDocument(doc);
         }
@@ -342,7 +342,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         AssertSameCount(reader, searcher, "doesNotExist", 0);
         // Test that we can't count in O(1) when there are deleted documents
         w.w.GetConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
-        w.DeleteDocuments(LongPoint.NewRangeQuery("long", 0, 9));
+        w.DeleteDocuments(LongPoint.NewRangeQuery("long", 0L, 9L));
         Org.Apache.Lucene.Index.DirectoryReader reader2 = w.GetReader();
         IndexSearcher searcher2 = new IndexSearcher(reader2);
         Query testQuery = new FieldExistsQuery("long");
@@ -834,7 +834,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 1E-06);
+                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
             }
         }
     }

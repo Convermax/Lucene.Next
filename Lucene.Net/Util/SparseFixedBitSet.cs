@@ -65,7 +65,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     public override void Clear()
     {
         DummyArrays.Fill(bits, null);
-        DummyArrays.Fill(indices, 0);
+        DummyArrays.Fill(indices, 0L);
         nonZeroLongCount = 0;
         ramBytesUsed = BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
     }
@@ -123,7 +123,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
-        long i64bit = 1 << i64;
+        long i64bit = 1L << i64;
         // first check the index, if the i64-th bit is not set, then i is not set
         // note: this relies on the fact that shifts are mod 64 in java
         if ((index & i64bit) == 0)
@@ -135,7 +135,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         // of i64, and that gives us the index of the long that stores the bits we
         // are interested in
         long bits = this.bits[i4096][Long.BitCount(index & (i64bit - 1))];
-        return (bits & (1 << i)) != 0;
+        return (bits & (1L << i)) != 0;
     }
 
     public override bool GetAndSet(int i)
@@ -145,7 +145,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
-        long i64bit = 1 << i64;
+        long i64bit = 1L << i64;
         if ((index & i64bit) != 0)
         {
             // in that case the sub 64-bits block we are interested in already exists,
@@ -153,7 +153,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             // the right of i64 gives us the index of the long we need to update
             int location = Long.BitCount(index & (i64bit - 1));
             // shifts are mod 64 in java
-            long bit = 1 << i;
+            long bit = 1L << i;
             bool v = (bits[i4096][location] & bit) != 0;
             bits[i4096][location] |= bit;
             return v;
@@ -196,14 +196,14 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         int i4096 = i >>> 12;
         long index = indices[i4096];
         int i64 = i >>> 6;
-        long i64bit = 1 << i64;
+        long i64bit = 1L << i64;
         if ((index & i64bit) != 0)
         {
             // in that case the sub 64-bits block we are interested in already exists,
             // we just need to set a bit in an existing long: the number of ones on
             // the right of i64 gives us the index of the long we need to update
             // shifts are mod 64 in java
-            bits[i4096][Long.BitCount(index & (i64bit - 1))] |= 1 << i;
+            bits[i4096][Long.BitCount(index & (i64bit - 1))] |= 1L << i;
         }
         else if (index == 0)
         {
@@ -228,7 +228,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         // shifts are mod 64 in java
         bits[i4096] = new long[]
         {
-            1 << i
+            1L << i
         };
         ++nonZeroLongCount;
         ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED;
@@ -246,7 +246,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             // since we only store non-zero longs, if the last value is 0, it means
             // that we already have extra space, make use of it
             Array.Copy(bitArray, o, bitArray, o + 1, bitArray.Length - o - 1);
-            bitArray[o] = 1 << i;
+            bitArray[o] = 1L << i;
         }
         else
         {
@@ -254,7 +254,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             int newSize = Oversize(bitArray.Length + 1);
             long[] newBitArray = new long[newSize];
             Array.Copy(bitArray, 0, newBitArray, 0, o);
-            newBitArray[o] = 1 << i;
+            newBitArray[o] = 1L << i;
             Array.Copy(bitArray, o, newBitArray, o + 1, bitArray.Length - o);
             bits[i4096] = newBitArray;
             // we may slightly overestimate size here, but keep it cheap
@@ -273,16 +273,16 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             Debug.Fail("Consistent(i)");
         int i4096 = i >>> 12;
         int i64 = i >>> 6;
-        And(i4096, i64, ~(1 << i));
+        And(i4096, i64, ~(1L << i));
     }
 
     private void And(int i4096, int i64, long mask)
     {
         long index = indices[i4096];
-        if ((index & (1 << i64)) != 0)
+        if ((index & (1L << i64)) != 0)
         {
             // offset of the long bits we are interested in in the array
-            int o = Long.BitCount(index & ((1 << i64) - 1));
+            int o = Long.BitCount(index & ((1L << i64) - 1));
             long bits = this.bits[i4096][o] & mask;
             if (bits == 0)
             {
@@ -297,7 +297,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     private void RemoveLong(int i4096, int i64, long index, int o)
     {
-        index &= ~(1 << i64);
+        index &= ~(1L << i64);
         indices[i4096] = index;
         if (index == 0)
         {
@@ -309,7 +309,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             int length = Long.BitCount(index);
             long[] bitArray = bits[i4096];
             Array.Copy(bitArray, o + 1, bitArray, o, length - o);
-            bitArray[length] = 0;
+            bitArray[length] = 0L;
         }
 
         nonZeroLongCount -= 1;
@@ -349,7 +349,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     // create a long that has bits set to one between from and to
     private static long Mask(int from, int to)
     {
-        return ((1 << (to - from) << 1) - 1) << from;
+        return ((1L << (to - from) << 1) - 1) << from;
     }
 
     private void ClearWithinBlock(int i4096, int from, int to)
@@ -367,7 +367,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             And(i4096, lastLong, ~Mask(0, to));
             for (int i = lastLong - 1; i >= firstLong + 1; --i)
             {
-                And(i4096, i, 0);
+                And(i4096, i, 0L);
             }
 
             And(i4096, firstLong, ~Mask(from, 63));
@@ -425,7 +425,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
         int i64 = start >>> 6;
-        long i64bit = 1 << i64;
+        long i64bit = 1L << i64;
         int o = Long.BitCount(index & (i64bit - 1));
         if ((index & i64bit) != 0)
         {
@@ -485,13 +485,13 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
         int i64 = i >>> 6;
-        long indexBits = index & ((1 << i64) - 1);
+        long indexBits = index & ((1L << i64) - 1);
         int o = Long.BitCount(indexBits);
-        if ((index & (1 << i64)) != 0)
+        if ((index & (1L << i64)) != 0)
         {
             // There is at least one bit that is set in the same long, check if there
             // is one bit that is set that is lower than i
-            long bits = bitArray[o] & ((1 << i << 1) - 1);
+            long bits = bitArray[o] & ((1L << i << 1) - 1);
             if (bits != 0)
             {
                 return (i64 << 6) | (63 - Long.NumberOfLeadingZeros(bits));
@@ -516,13 +516,13 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// </summary>
     private long LongBits(long index, long[] bits, int i64)
     {
-        if ((index & (1 << i64)) == 0)
+        if ((index & (1L << i64)) == 0)
         {
-            return 0;
+            return 0L;
         }
         else
         {
-            return bits[Long.BitCount(index & ((1 << i64) - 1))];
+            return bits[Long.BitCount(index & ((1L << i64) - 1))];
         }
     }
 
@@ -566,8 +566,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             // bitIndex is the index of a bit which is set in newIndex and newO is the number of 1 bits on
             // its right
             int bitIndex = 63 - i;
-            if (!(newO == Long.BitCount(newIndex & ((1 << bitIndex) - 1))))
-                Debug.Fail("newO==Long.BitCount(newIndex&((1<<bitIndex)-1))");
+            if (!(newO == Long.BitCount(newIndex & ((1L << bitIndex) - 1))))
+                Debug.Fail("newO==Long.BitCount(newIndex&((1L<<bitIndex)-1))");
             newBits[newO] = LongBits(currentIndex, currentBits, bitIndex) | LongBits(index, bits, bitIndex);
         }
 
@@ -605,8 +605,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         int i4096 = firstDoc >>> 12;
         int i64 = firstDoc >>> 6;
-        long index = 1 << i64;
-        long currentLong = 1 << firstDoc;
+        long index = 1L << i64;
+        long currentLong = 1L << firstDoc;
         // we store at most 64 longs per block so preallocate in order never to have to resize
         long[] longs = new long[64];
         int numLongs = 0;
@@ -616,7 +616,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
             if (doc64 == i64)
             {
                 // still in the same long, just set the bit
-                currentLong |= 1 << doc;
+                currentLong |= 1L << doc;
             }
             else
             {
@@ -624,7 +624,7 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
                 int doc4096 = doc >>> 12;
                 if (doc4096 == i4096)
                 {
-                    index |= 1 << doc64;
+                    index |= 1L << doc64;
                 }
                 else
                 {
@@ -632,13 +632,13 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
                     Or(i4096, index, longs, numLongs);
                     // and reset state for the new block
                     i4096 = doc4096;
-                    index = 1 << doc64;
+                    index = 1L << doc64;
                     numLongs = 0;
                 }
 
                 // we are on a new long, reset state
                 i64 = doc64;
-                currentLong = 1 << doc;
+                currentLong = 1L << doc;
             }
         }
 

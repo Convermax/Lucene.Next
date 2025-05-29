@@ -191,7 +191,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         int j = 0;
         if (hasEmptyKey)
         {
-            cloned[j++] = 0;
+            cloned[j++] = 0L;
         }
 
         long[] keys = this.keys;
@@ -250,7 +250,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         int before = Size();
         if (other.Count() >= Size())
         {
-            if (hasEmptyKey && other.Contains(0))
+            if (hasEmptyKey && other.Contains(0L))
             {
                 hasEmptyKey = false;
             }
@@ -311,7 +311,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0);
+        DummyArrays.Fill(keys, 0L);
     }
 
     public virtual void Release()
@@ -465,7 +465,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
             if (index == mask + 1 && this.pclass.hasEmptyKey)
             {
                 cursor.index = index++;
-                cursor.value = 0;
+                cursor.value = 0L;
                 return cursor;
             }
 
@@ -793,7 +793,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         }
 
         // Mark the last found gap slot without a conflict as empty.
-        keys[gapSlot] = 0;
+        keys[gapSlot] = 0L;
         assigned--;
     }
 

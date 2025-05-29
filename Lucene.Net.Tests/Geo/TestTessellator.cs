@@ -35,23 +35,23 @@ public class TestTessellator : LuceneTestCase
         // note: we don't quantize because the tessellator operates on non quantized vertices
         AssertTrue(Tessellator.LinesIntersect(rect.minLon, rect.minLat, rect.maxLon, rect.maxLat, rect.maxLon, rect.minLat, rect.minLon, rect.maxLat));
         // test closest encoded value
-        AssertFalse(Tessellator.LinesIntersect(rect.minLon, rect.maxLat, rect.maxLon, rect.maxLat, rect.minLon - 1, rect.minLat, rect.minLon - 1, rect.maxLat));
+        AssertFalse(Tessellator.LinesIntersect(rect.minLon, rect.maxLat, rect.maxLon, rect.maxLat, rect.minLon - 1D, rect.minLat, rect.minLon - 1, rect.maxLat));
     }
 
     public virtual void TestSimpleTessellation()
     {
-        Polygon poly = GeoTestUtil.CreateRegularPolygon(0, 0, 100000, 100000);
-        Polygon inner = new Polygon(new double[] { -1, -1, 0.5, 1, 1, 0.5, -1 }, new double[] { 1, -1, -0.5, -1, 1, 0.5, 1 });
-        Polygon inner2 = new Polygon(new double[] { -1, -1, 0.5, 1, 1, 0.5, -1 }, new double[] { -2, -4, -3.5, -4, -2, -2.5, -2 });
+        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 100000, 100000);
+        Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
+        Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
         poly = new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
         AssertTrue(Tessellator.Tessellate(poly, Random().NextBoolean()).Count > 0);
     }
 
     public virtual void TestSimpleTessellationAtNight()
     {
-        Polygon poly = GeoTestUtil.CreateRegularPolygon(0, 0, 1000000, 1000000);
-        Polygon inner = new Polygon(new double[] { -1, -1, 0.5, 1, 1, 0.5, -1 }, new double[] { 1, -1, -0.5, -1, 1, 0.5, 1 });
-        Polygon inner2 = new Polygon(new double[] { -1, -1, 0.5, 1, 1, 0.5, -1 }, new double[] { -2, -4, -3.5, -4, -2, -2.5, -2 });
+        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 1000000, 1000000);
+        Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
+        Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
         poly = new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
         AssertTrue(Tessellator.Tessellate(poly, Random().NextBoolean()).Count > 0);
     }
@@ -428,7 +428,7 @@ public class TestTessellator : LuceneTestCase
             else
             {
                 IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygons[i], Random().NextBoolean());
-                AssertEquals(Area(polygons[i]), Area(tessellation), 0);
+                AssertEquals(Area(polygons[i]), Area(tessellation), 0.0);
                 foreach (Tessellator.Triangle t in tessellation)
                 {
                     CheckTriangleEdgesFromPolygon(polygons[i], t);
@@ -569,7 +569,7 @@ public class TestTessellator : LuceneTestCase
         foreach (Polygon polygon in polygons)
         {
             IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, true);
-            AssertEquals(Area(polygon), Area(tessellation), 0);
+            AssertEquals(Area(polygon), Area(tessellation), 0.0);
             foreach (Tessellator.Triangle t in tessellation)
             {
                 CheckTriangleEdgesFromPolygon(polygon, t);
@@ -584,7 +584,7 @@ public class TestTessellator : LuceneTestCase
         foreach (Polygon polygon in polygons)
         {
             IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, true);
-            AssertEquals(Area(polygon), Area(tessellation), 0);
+            AssertEquals(Area(polygon), Area(tessellation), 0.0);
             foreach (Tessellator.Triangle t in tessellation)
             {
                 CheckTriangleEdgesFromPolygon(polygon, t);
@@ -599,7 +599,7 @@ public class TestTessellator : LuceneTestCase
         foreach (Polygon polygon in polygons)
         {
             IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            AssertEquals(Area(polygon), Area(tessellation), 0); // don't check edges as it takes several minutes
+            AssertEquals(Area(polygon), Area(tessellation), 0.0); // don't check edges as it takes several minutes
         }
     }
 
@@ -610,7 +610,7 @@ public class TestTessellator : LuceneTestCase
         foreach (Polygon polygon in polygons)
         {
             IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            AssertEquals(Area(polygon), Area(tessellation), 0); // don't check edges as it takes several minutes
+            AssertEquals(Area(polygon), Area(tessellation), 0.0); // don't check edges as it takes several minutes
         }
     }
 
@@ -639,7 +639,7 @@ public class TestTessellator : LuceneTestCase
     {
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-        AssertEquals(Area(polygon), Area(tessellation), 0);
+        AssertEquals(Area(polygon), Area(tessellation), 0.0);
         foreach (Tessellator.Triangle t in tessellation)
         {
             CheckTriangleEdgesFromPolygon(polygon, t);
@@ -654,7 +654,7 @@ public class TestTessellator : LuceneTestCase
             val += p.GetPolyLon(i) * p.GetPolyLat(i + 1) - p.GetPolyLat(i) * p.GetPolyLon(i + 1);
         }
 
-        double area = Math.Abs(val / 2);
+        double area = Math.Abs(val / 2.);
         foreach (Polygon hole in p.GetHoles())
         {
             area -= Area(hole);

@@ -28,7 +28,7 @@ internal sealed class ApproximatePriorityQueue<T>
     // higher weight.
     private readonly IList<T> slots = new List((sizeof(long) * 8));
     // A bitset where ones indicate that the corresponding index in `slots` is taken.
-    private long usedSlots = 0;
+    private long usedSlots = 0L;
     internal ApproximatePriorityQueue()
     {
         for (int i = 0; i < (sizeof(long) * 8); ++i)
@@ -56,7 +56,7 @@ internal sealed class ApproximatePriorityQueue<T>
             Debug.Fail("destinationSlot>=expectedSlot");
         if (destinationSlot < (sizeof(long) * 8))
         {
-            usedSlots |= 1 << destinationSlot;
+            usedSlots |= 1L << destinationSlot;
             T previous = slots[destinationSlot] = entry;
             if (!(previous == null))
                 Debug.Fail("previous==null");
@@ -87,7 +87,7 @@ internal sealed class ApproximatePriorityQueue<T>
             T entry = slots[nextUsedSlot];
             if (predicate.Test(entry))
             {
-                usedSlots &= ~(1 << nextUsedSlot);
+                usedSlots &= ~(1L << nextUsedSlot);
                 slots[nextUsedSlot] = null;
                 return entry;
             }
@@ -151,7 +151,7 @@ internal sealed class ApproximatePriorityQueue<T>
         }
         else
         {
-            usedSlots &= ~(1 << index);
+            usedSlots &= ~(1L << index);
             slots[index] = null;
         }
 

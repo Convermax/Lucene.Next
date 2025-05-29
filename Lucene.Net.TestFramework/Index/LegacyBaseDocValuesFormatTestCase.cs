@@ -507,10 +507,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", -8841491950446638677));
+        doc.Add(new NumericDocValuesField("dv", -8841491950446638677L));
         iwriter.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 9062230939892376225));
+        doc.Add(new NumericDocValuesField("dv", 9062230939892376225L));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
         iwriter.Dispose();
@@ -520,9 +520,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             Debug.Fail("ireader.Leaves().Count==1");
         NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(-8841491950446638677, dv.LongValue());
+        AssertEquals(-8841491950446638677L, dv.LongValue());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(9062230939892376225, dv.LongValue());
+        AssertEquals(9062230939892376225L, dv.LongValue());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -2631,7 +2631,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numIterations; i++)
         {
             long min = -(((long)(Random().NextInt(1 << 30))) << 32);
-            long mul = Random().NextInt() & 0xFFFFFFFF;
+            long mul = Random().NextInt() & 0xFFFFFFFFL;
             LongSupplier longs = (() => min + mul * Random().NextInt(1 << 20));
             DoTestNumericsVsStoredFields(density, longs);
         }
@@ -3664,7 +3664,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
-        doc.Add(new NumericDocValuesField("field", 42));
+        doc.Add(new NumericDocValuesField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
@@ -3694,7 +3694,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
-        doc.Add(new SortedNumericDocValuesField("field", 42));
+        doc.Add(new SortedNumericDocValuesField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)

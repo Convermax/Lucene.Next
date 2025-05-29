@@ -125,7 +125,7 @@ public sealed class LongBitSet : Accountable
 
         if ((numBits & 0x3f) == 0)
             return true;
-        long mask = -1 << numBits;
+        long mask = -1L << numBits;
         return (bits[numWords - 1] & mask) == 0;
     }
 
@@ -169,7 +169,7 @@ public sealed class LongBitSet : Accountable
         int i = (int)((index >> 6));
         // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         return (bits[i] & bitmask) != 0;
     }
 
@@ -179,7 +179,7 @@ public sealed class LongBitSet : Accountable
             Debug.Fail("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bits[wordNum] |= bitmask;
     }
 
@@ -189,7 +189,7 @@ public sealed class LongBitSet : Accountable
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] |= bitmask;
         return val;
@@ -200,7 +200,7 @@ public sealed class LongBitSet : Accountable
         if (!(index >= 0 && index < numBits))
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         int wordNum = (int)((index >> 6));
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bits[wordNum] &= ~bitmask;
     }
 
@@ -210,7 +210,7 @@ public sealed class LongBitSet : Accountable
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] &= ~bitmask;
         return val;
@@ -333,7 +333,7 @@ public sealed class LongBitSet : Accountable
 
         if (numWords > other.numWords)
         {
-            DummyArrays.Fill(bits, other.numWords, numWords, 0);
+            DummyArrays.Fill(bits, other.numWords, numWords, 0L);
         }
     }
 
@@ -388,9 +388,9 @@ public sealed class LongBitSet : Accountable
 
         int startWord = (int)((startIndex >> 6));
         int endWord = (int)(((endIndex - 1) >> 6));
-        long startmask = -1 << startIndex;
+        long startmask = -1L << startIndex;
         // 64-(endIndex&0x3f) is the same as -endIndex since only the lowest 6 bits are used
-        long endmask = -1 >>> -endIndex;
+        long endmask = -1L >>> -endIndex;
         if (startWord == endWord)
         {
             bits[startWord] ^= (startmask & endmask);
@@ -416,7 +416,7 @@ public sealed class LongBitSet : Accountable
         // div 64
         int wordNum = (int)((index >> 6));
         // mod 64 is implicit
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bits[wordNum] ^= bitmask;
     }
 
@@ -438,9 +438,9 @@ public sealed class LongBitSet : Accountable
 
         int startWord = (int)((startIndex >> 6));
         int endWord = (int)(((endIndex - 1) >> 6));
-        long startmask = -1 << startIndex;
+        long startmask = -1L << startIndex;
         // 64-(endIndex&0x3f) is the same as -endIndex since only the lowest 6 bits are used
-        long endmask = -1 >>> -endIndex;
+        long endmask = -1L >>> -endIndex;
         if (startWord == endWord)
         {
             bits[startWord] |= (startmask & endmask);
@@ -448,7 +448,7 @@ public sealed class LongBitSet : Accountable
         }
 
         bits[startWord] |= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, -1);
+        DummyArrays.Fill(bits, startWord + 1, endWord, -1L);
         bits[endWord] |= endmask;
     }
 
@@ -470,8 +470,8 @@ public sealed class LongBitSet : Accountable
 
         int startWord = (int)((startIndex >> 6));
         int endWord = (int)(((endIndex - 1) >> 6));
-        long startmask = -1 << startIndex;
-        long endmask = -1 >>> -endIndex;
+        long startmask = -1L << startIndex;
+        long endmask = -1L >>> -endIndex;
         // invert masks since we are clearing
         startmask = ~startmask;
         endmask = ~endmask;
@@ -482,7 +482,7 @@ public sealed class LongBitSet : Accountable
         }
 
         bits[startWord] &= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, 0);
+        DummyArrays.Fill(bits, startWord + 1, endWord, 0L);
         bits[endWord] &= endmask;
     }
 

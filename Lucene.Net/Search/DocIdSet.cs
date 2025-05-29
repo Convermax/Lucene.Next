@@ -43,7 +43,7 @@ public abstract class DocIdSet : Accountable
 
         public override long RamBytesUsed()
         {
-            return 0;
+            return 0L;
         }
     }
 

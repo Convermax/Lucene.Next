@@ -36,7 +36,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         MergePolicy mergePolicy = NewLogMergePolicy(true, 10);
         // This test expects all of its segments to be in CFS
-        mergePolicy.SetNoCFSRatio(1);
+        mergePolicy.SetNoCFSRatio(1.0);
         mergePolicy.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
         int i;
@@ -45,7 +45,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             AddDoc(writer, i);
         }
 
-        writer.GetConfig().GetMergePolicy().SetNoCFSRatio(0);
+        writer.GetConfig().GetMergePolicy().SetNoCFSRatio(0.0);
         writer.GetConfig().SetUseCompoundFile(false);
         for (; i < 45; i++)
         {

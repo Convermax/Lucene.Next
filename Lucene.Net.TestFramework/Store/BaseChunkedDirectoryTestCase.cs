@@ -128,7 +128,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
             Org.Apache.Lucene.Store.IndexOutput io = dir.CreateOutput("zeroBytes", NewIOContext(Random()));
             io.Dispose();
             IndexInput ii = dir.OpenInput("zeroBytes", NewIOContext(Random()));
-            ii.Seek(0);
+            ii.Seek(0L);
             ii.Dispose();
             dir.Dispose();
         }
@@ -144,7 +144,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
             io.Dispose();
             IndexInput slicer = dir.OpenInput("zeroBytes", NewIOContext(Random()));
             IndexInput ii = slicer.Slice("zero-length slice", 0, 0);
-            ii.Seek(0);
+            ii.Seek(0L);
             ii.Dispose();
             slicer.Dispose();
             dir.Dispose();
@@ -400,9 +400,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
             using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
                 @out.WriteByte((byte)(2));
-                @out.WriteLong(3);
+                @out.WriteLong(3L);
                 @out.WriteLong(long.MaxValue);
-                @out.WriteLong(-3);
+                @out.WriteLong(-3L);
             }
 
             using (IndexInput input = dir.OpenInput("littleEndianLongs", NewIOContext(Random())))
@@ -411,7 +411,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
                 AssertEquals(2, input.ReadByte());
                 long[] l = new long[4];
                 input.ReadLongs(l, 1, 3);
-                AssertArrayEquals(new long[] { 0, 3, long.MaxValue, -3 }, l);
+                AssertArrayEquals(new long[] { 0L, 3L, long.MaxValue, -3L }, l);
                 AssertEquals(25, input.GetFilePointer());
             }
         }

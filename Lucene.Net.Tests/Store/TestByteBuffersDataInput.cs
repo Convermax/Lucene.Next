@@ -218,7 +218,7 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         ByteBuffer page = ByteBuffer.Wrap(pageBytes);
         // Add some head shift on the first buffer.
         int shift = RandomIntBetween(0, pageBytes.Length / 2);
-        long simulatedLength = RandomLongBetween(0, 2018) + 4 * int.MaxValue;
+        long simulatedLength = RandomLongBetween(0, 2018) + 4L * int.MaxValue;
         IList<ByteBuffer> buffers = new List();
         long remaining = simulatedLength + shift;
         while (remaining > 0)

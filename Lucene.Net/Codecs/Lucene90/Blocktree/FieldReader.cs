@@ -103,11 +103,11 @@ public sealed class FieldReader : Terms
     /// </summary>
     internal static long ReadMSBVLong(Org.Apache.Lucene.Store.DataInput @in)
     {
-        long l = 0;
+        long l = 0L;
         while (true)
         {
             byte b = @in.ReadByte();
-            l = (l << 7) | (b & 0x7F);
+            l = (l << 7) | (b & 0x7FL);
             if ((b & 0x80) == 0)
             {
                 break;

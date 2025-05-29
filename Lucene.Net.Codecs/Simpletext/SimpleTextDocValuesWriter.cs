@@ -296,7 +296,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
         DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
-        int maxOrdBytes = Convert.ToString(valueCount + 1).Length();
+        int maxOrdBytes = Convert.ToString(valueCount + 1L).Length();
         sb.SetLength(0);
         for (int i = 0; i < maxOrdBytes; i++)
         {
@@ -350,7 +350,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
                 ord = values.OrdValue();
             }
 
-            SimpleTextUtil.Write(data, ordEncoder.Format(ord + 1), scratch);
+            SimpleTextUtil.Write(data, ordEncoder.Format(ord + 1L), scratch);
             SimpleTextUtil.WriteNewline(data);
         }
     }

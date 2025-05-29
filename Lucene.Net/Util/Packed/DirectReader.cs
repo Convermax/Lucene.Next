@@ -84,7 +84,7 @@ public class DirectReader
     /// </summary>
     public static Org.Apache.Lucene.Util.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long numValues)
     {
-        return GetMergeInstance(slice, bitsPerValue, 0, numValues);
+        return GetMergeInstance(slice, bitsPerValue, 0L, numValues);
     }
 
     /// <summary>
@@ -139,7 +139,7 @@ public class DirectReader
             {
                 // bitsPerValue is a multiple of 8: 8, 16, 24, 32, 30, 48, 56, 64
                 int bytesPerValue = bitsPerValue / (sizeof(byte) * 8);
-                long mask = bitsPerValue == 64 ? ~0 : (1 << bitsPerValue) - 1;
+                long mask = bitsPerValue == 64 ? ~0L : (1L << bitsPerValue) - 1;
                 long offset = baseOffset + (index * bitsPerValue) / 8;
                 for (int i = 0; i < MERGE_BUFFER_SIZE; ++i)
                 {
@@ -167,7 +167,7 @@ public class DirectReader
             {
                 // bitsPerValue is 1, 2 or 4
                 int valuesPerLong = (sizeof(long) * 8) / bitsPerValue;
-                long mask = (1 << bitsPerValue) - 1;
+                long mask = (1L << bitsPerValue) - 1;
                 long offset = baseOffset + (index * bitsPerValue) / 8;
                 int i = 0;
                 for (int l = 0; l < 2 * bitsPerValue; ++l)
@@ -186,7 +186,7 @@ public class DirectReader
                 // bitsPerValue is 12, 20 or 28
                 // Read values 2 by 2
                 int numBytesFor2Values = bitsPerValue * 2 / (sizeof(byte) * 8);
-                long mask = (1 << bitsPerValue) - 1;
+                long mask = (1L << bitsPerValue) - 1;
                 long offset = baseOffset + (index * bitsPerValue) / 8;
                 for (int i = 0; i < MERGE_BUFFER_SIZE; i += 2)
                 {
@@ -450,7 +450,7 @@ public class DirectReader
         {
             try
             {
-                return @in.ReadInt(this.offset + (index << 2)) & 0xFFFFFFFF;
+                return @in.ReadInt(this.offset + (index << 2)) & 0xFFFFFFFFL;
             }
             catch (System.IO.IOException e)
             {
@@ -473,7 +473,7 @@ public class DirectReader
         {
             try
             {
-                return @in.ReadLong(this.offset + index * 5) & 0xFFFFFFFFFF;
+                return @in.ReadLong(this.offset + index * 5) & 0xFFFFFFFFFFL;
             }
             catch (System.IO.IOException e)
             {
@@ -496,7 +496,7 @@ public class DirectReader
         {
             try
             {
-                return @in.ReadLong(this.offset + index * 6) & 0xFFFFFFFFFFFF;
+                return @in.ReadLong(this.offset + index * 6) & 0xFFFFFFFFFFFFL;
             }
             catch (System.IO.IOException e)
             {
@@ -519,7 +519,7 @@ public class DirectReader
         {
             try
             {
-                return @in.ReadLong(this.offset + index * 7) & 0xFFFFFFFFFFFFFF;
+                return @in.ReadLong(this.offset + index * 7) & 0xFFFFFFFFFFFFFFL;
             }
             catch (System.IO.IOException e)
             {

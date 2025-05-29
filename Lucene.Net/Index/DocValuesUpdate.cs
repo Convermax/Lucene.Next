@@ -90,7 +90,7 @@ internal abstract class DocValuesUpdate
     {
         private readonly BytesRef value;
         /* Size of BytesRef: 2*INT + ARRAY_HEADER + PTR */
-        private static readonly long RAW_VALUE_SIZE_IN_BYTES = 2 * sizeof(int) + NUM_BYTES_ARRAY_HEADER + NUM_BYTES_OBJECT_REF;
+        private static readonly long RAW_VALUE_SIZE_IN_BYTES = 2L * sizeof(int) + NUM_BYTES_ARRAY_HEADER + NUM_BYTES_OBJECT_REF;
         internal BinaryDocValuesUpdate(Term term, string field, BytesRef value) : this(term, field, value, BufferedUpdates.MAX_INT)
         {
         }

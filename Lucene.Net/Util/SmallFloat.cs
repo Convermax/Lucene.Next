@@ -70,7 +70,7 @@ public class SmallFloat
         // on Java1.5 & 1.6 JVMs, prebuilding a decoding array and doing a lookup
         // is only a little bit faster (anywhere from 0% to 7%)
         if (b == 0)
-            return 0F;
+            return 0.0F;
         int bits = (b & 0xff) << (24 - numMantissaBits);
         bits += (63 - zeroExp) << 24;
         return Float.IntBitsToFloat(bits);
@@ -112,7 +112,7 @@ public class SmallFloat
         // on Java1.5 & 1.6 JVMs, prebuilding a decoding array and doing a lookup
         // is only a little bit faster (anywhere from 0% to 7%)
         if (b == 0)
-            return 0F;
+            return 0.0F;
         int bits = (b & 0xff) << (24 - 3);
         bits += (63 - 15) << 24;
         return Float.IntBitsToFloat(bits);

@@ -38,7 +38,7 @@ internal sealed class FixedBits : Bits
         int i = index >> 6;
         // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         return (bits[i] & bitmask) != 0;
     }
 

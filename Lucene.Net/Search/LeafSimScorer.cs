@@ -55,7 +55,7 @@ public sealed class LeafSimScorer
         else
         {
             // default norm
-            return 1;
+            return 1L;
         }
     }
 

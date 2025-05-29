@@ -65,7 +65,7 @@ public class OrdToDocDISIReaderConfiguration
             // docsWithFieldOffset
             outputMeta.WriteLong(-2);
             // docsWithFieldLength
-            outputMeta.WriteLong(0);
+            outputMeta.WriteLong(0L);
             // jumpTableEntryCount
             outputMeta.WriteShort((short)(-1));
             // denseRankPower
@@ -76,7 +76,7 @@ public class OrdToDocDISIReaderConfiguration
             // docsWithFieldOffset
             outputMeta.WriteLong(-1);
             // docsWithFieldLength
-            outputMeta.WriteLong(0);
+            outputMeta.WriteLong(0L);
             // jumpTableEntryCount
             outputMeta.WriteShort((short)(-1));
             // denseRankPower

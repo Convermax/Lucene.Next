@@ -1062,8 +1062,8 @@ public sealed class Tessellator
         Node node = start;
         Node nextNode;
         bool lIsInside = false;
-        double lDx = (x0 + x1) / 2F;
-        double lDy = (y0 + y1) / 2F;
+        double lDx = (x0 + x1) / 2.0F;
+        double lDy = (y0 + y1) / 2.0F;
         do
         {
             nextNode = node.next;

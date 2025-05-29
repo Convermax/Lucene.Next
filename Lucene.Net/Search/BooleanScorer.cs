@@ -147,7 +147,7 @@ internal sealed class BooleanScorer : BulkScorer
         {
             int i = doc & MASK;
             int idx = i >>> 6;
-            this.pclass.matching[idx] |= 1 << i;
+            this.pclass.matching[idx] |= 1L << i;
             if (this.pclass.buckets != null)
             {
                 Bucket bucket = this.pclass.buckets[i];
@@ -174,7 +174,7 @@ internal sealed class BooleanScorer : BulkScorer
             for (int idx = 0; idx < matching.Length; idx++)
             {
                 long bits = matching[idx];
-                while (bits != 0)
+                while (bits != 0L)
                 {
                     int ntz = Long.NumberOfTrailingZeros(bits);
                     if (buckets != null)
@@ -195,7 +195,7 @@ internal sealed class BooleanScorer : BulkScorer
                         consumer.Accept(@base | (idx << 6) | ntz);
                     }
 
-                    bits ^= 1 << ntz;
+                    bits ^= 1L << ntz;
                 }
             }
         }
@@ -280,7 +280,7 @@ internal sealed class BooleanScorer : BulkScorer
 
         docIdStreamView.@base = @base;
         collector.Collect(docIdStreamView);
-        DummyArrays.Fill(matching, 0);
+        DummyArrays.Fill(matching, 0L);
     }
 
     private BulkScorerAndDoc Advance(int min)

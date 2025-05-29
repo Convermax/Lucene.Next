@@ -64,7 +64,7 @@ public class TestIndexSearcher : LuceneTestCase
     // should not throw exception
     public virtual void TestHugeN()
     {
-        ExecutorService service = new ThreadPoolExecutor(4, 4, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestIndexSearcher"));
+        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestIndexSearcher"));
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader),

@@ -415,13 +415,13 @@ public class TestWildcardQuery : LuceneTestCase
         LeafReaderContext lrc = reader.Leaves()[0];
         WildcardQuery query = new WildcardQuery(new Term("body", "foo*"));
         Query rewritten = searcher.Rewrite(query);
-        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
         ScorerSupplier supplier = weight.ScorerSupplier(lrc);
         // Sum the terms doc freqs
         AssertEquals(2000, supplier.Cost());
         query = new WildcardQuery(new Term("body", "bar*"));
         rewritten = searcher.Rewrite(query);
-        weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
         supplier = weight.ScorerSupplier(lrc);
         // Too many terms, assume worst-case all terms match
         AssertEquals(3000, supplier.Cost());

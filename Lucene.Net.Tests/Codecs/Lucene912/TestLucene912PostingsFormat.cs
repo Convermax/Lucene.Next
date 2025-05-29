@@ -121,19 +121,19 @@ public class TestLucene912PostingsFormat : BasePostingsFormatTestCase
     public virtual void TestImpactSerialization()
     {
         // omit norms and omit freqs
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 1)));
+        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 1L)));
         // omit freqs
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 42)));
+        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 42L)));
         // omit freqs with very large norms
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, -100)));
+        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, -100L)));
         // omit norms
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(30, 1)));
+        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(30, 1L)));
         // omit norms with large freq
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(500, 1)));
+        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(500, 1L)));
         // freqs and norms, basic
-        DoTestImpactSerialization(Arrays.AsList(new Org.Apache.Lucene.Index.Impact(1, 7), new Org.Apache.Lucene.Index.Impact(3, 9), new Org.Apache.Lucene.Index.Impact(7, 10), new Org.Apache.Lucene.Index.Impact(15, 11), new Org.Apache.Lucene.Index.Impact(20, 13), new Org.Apache.Lucene.Index.Impact(28, 14)));
+        DoTestImpactSerialization(Arrays.AsList(new Org.Apache.Lucene.Index.Impact(1, 7L), new Org.Apache.Lucene.Index.Impact(3, 9L), new Org.Apache.Lucene.Index.Impact(7, 10L), new Org.Apache.Lucene.Index.Impact(15, 11L), new Org.Apache.Lucene.Index.Impact(20, 13L), new Org.Apache.Lucene.Index.Impact(28, 14L)));
         // freqs and norms, high values
-        DoTestImpactSerialization(Arrays.AsList(new Org.Apache.Lucene.Index.Impact(2, 2), new Org.Apache.Lucene.Index.Impact(10, 10), new Org.Apache.Lucene.Index.Impact(12, 50), new Org.Apache.Lucene.Index.Impact(50, -100), new Org.Apache.Lucene.Index.Impact(1000, -80), new Org.Apache.Lucene.Index.Impact(1005, -3)));
+        DoTestImpactSerialization(Arrays.AsList(new Org.Apache.Lucene.Index.Impact(2, 2L), new Org.Apache.Lucene.Index.Impact(10, 10L), new Org.Apache.Lucene.Index.Impact(12, 50L), new Org.Apache.Lucene.Index.Impact(50, -100L), new Org.Apache.Lucene.Index.Impact(1000, -80L), new Org.Apache.Lucene.Index.Impact(1005, -3L)));
     }
 
     private void DoTestImpactSerialization(IList<Org.Apache.Lucene.Index.Impact> impacts)

@@ -480,7 +480,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     query = bq.GetQuery();
                 }
 
-                shouldClauses.Put(query, shouldClauses.GetOrDefault(query, 0) + boost);
+                shouldClauses.Put(query, shouldClauses.GetOrDefault(query, 0D) + boost);
             }
 
             if (shouldClauses.Count != clauseSets[Occur.SHOULD].Count)
@@ -524,7 +524,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     query = bq.GetQuery();
                 }
 
-                mustClauses.Put(query, mustClauses.GetOrDefault(query, 0) + boost);
+                mustClauses.Put(query, mustClauses.GetOrDefault(query, 0D) + boost);
             }
 
             if (mustClauses.Count != clauseSets[Occur.MUST].Count)

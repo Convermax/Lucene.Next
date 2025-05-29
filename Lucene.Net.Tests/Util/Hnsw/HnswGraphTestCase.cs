@@ -1248,7 +1248,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                 case BYTE:
                     AssertArrayEquals("vectors do not match for doc=" + uDoc, (byte[])(VectorValue(u, ord)), (byte[])(VectorValue(v, ord)));
                 case FLOAT32:
-                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(VectorValue(u, ord)), (float[])(VectorValue(v, ord)), 0.0001F);
+                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(VectorValue(u, ord)), (float[])(VectorValue(v, ord)), 1E-4F);
                 default:
                     throw new ArgumentException("unknown vector encoding: " + GetVectorEncoding());
                     break;

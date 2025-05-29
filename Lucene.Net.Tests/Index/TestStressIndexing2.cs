@@ -135,7 +135,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
         w.Commit();
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
-        lmp.SetNoCFSRatio(0);
+        lmp.SetNoCFSRatio(0.0);
         lmp.SetMergeFactor(mergeFactor);
         threads = new IndexingThread[nThreads];
         for (int i = 0; i < threads.Length; i++)
@@ -179,7 +179,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Dictionary<string, Org.Apache.Lucene.Document.Document> docs = new Dictionary();
         Org.Apache.Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
-        lmp.SetNoCFSRatio(0);
+        lmp.SetNoCFSRatio(0.0);
         lmp.SetMergeFactor(mergeFactor);
         threads = new IndexingThread[nThreads];
         for (int i = 0; i < threads.Length; i++)

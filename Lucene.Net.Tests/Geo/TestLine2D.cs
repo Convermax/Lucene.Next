@@ -46,8 +46,8 @@ public class TestLine2D : LuceneTestCase
     {
         Line line = new Line(new double[] { 0.5, 0, 1, 2, 3 }, new double[] { 0.5, 0, 0, 2, 2 });
         Component2D line2D = Line2D.Create(line);
-        int ax = GeoEncodingUtils.EncodeLongitude(0);
-        int ay = GeoEncodingUtils.EncodeLatitude(0);
+        int ax = GeoEncodingUtils.EncodeLongitude(0.0);
+        int ay = GeoEncodingUtils.EncodeLatitude(0.0);
         int bx = GeoEncodingUtils.EncodeLongitude(1);
         int by = GeoEncodingUtils.EncodeLatitude(0);
         int cx = GeoEncodingUtils.EncodeLongitude(0);

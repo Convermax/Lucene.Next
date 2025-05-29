@@ -44,8 +44,8 @@ public class TestPoint2D : LuceneTestCase
     public virtual void TestTriangleIntersects()
     {
         Component2D point2D = Point2D.Create(new Point(0, 0));
-        double ax = 0;
-        double ay = 0;
+        double ax = 0.0;
+        double ay = 0.0;
         double bx = 1;
         double by = 0;
         double cx = 0;
@@ -60,8 +60,8 @@ public class TestPoint2D : LuceneTestCase
     public virtual void TestTriangleContains()
     {
         Component2D point2D = Point2D.Create(new Point(0, 0));
-        double ax = 0;
-        double ay = 0;
+        double ax = 0.0;
+        double ay = 0.0;
         AssertTrue(point2D.Contains(ax, ay));
         AssertEquals(Component2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean()));
     }

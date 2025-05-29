@@ -27,7 +27,7 @@ public class NormalizationZ : Normalization
     /// <summary>
     /// Calls {@link #NormalizationZ(float) NormalizationZ(0.3)}
     /// </summary>
-    public NormalizationZ() : this(0.3F)
+    public NormalizationZ() : this(0.30F)
     {
     }
 

@@ -86,7 +86,7 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
     //   * 16 bytes: min / max value,
     //   * 8 bytes:  min / max docID
     //   * 4 bytes: number of documents
-    private static readonly long SKIP_INDEX_INTERVAL_BYTES = 29;
+    private static readonly long SKIP_INDEX_INTERVAL_BYTES = 29L;
     // number of intervals represented as a shift to create a new level, this is 1 << 3 == 8
     // intervals.
     internal static readonly int SKIP_INDEX_LEVEL_SHIFT = 3;
@@ -100,7 +100,7 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
     static Lucene90DocValuesFormat()
     {
         // Size of the interval minus read bytes (1 byte for level and 4 bytes for maxDocID)
-        SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[0] = SKIP_INDEX_INTERVAL_BYTES - 5;
+        SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[0] = SKIP_INDEX_INTERVAL_BYTES - 5L;
         for (int level = 1; level < SKIP_INDEX_MAX_LEVEL; level++)
         {
             // jump from previous level

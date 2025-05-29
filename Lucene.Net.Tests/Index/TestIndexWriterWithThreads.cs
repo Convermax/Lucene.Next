@@ -734,7 +734,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     public virtual void StressUpdateSingleDocWithThreads(bool useSoftDeletes, bool forceMerge)
     {
         using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(1E-05), useSoftDeletes))
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(0.00001), useSoftDeletes))
         {
             int numThreads = TEST_NIGHTLY ? 3 + Random().NextInt(3) : 3;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];

@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util.Fst;
 public sealed class PositiveIntOutputs : Outputs<long>
 {
-    private static readonly long NO_OUTPUT = 0;
+    private static readonly long NO_OUTPUT = 0L;
     private static readonly PositiveIntOutputs singleton = new PositiveIntOutputs();
     private PositiveIntOutputs()
     {

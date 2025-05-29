@@ -69,11 +69,11 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestOneValue()
     {
-        HashSet<long> set1 = new HashSet(Arrays.AsList(42));
-        DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42 });
+        HashSet<long> set1 = new HashSet(Arrays.AsList(42L));
+        DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L });
         AssertEquals(1, set2.Count);
-        AssertEquals(42, set2.minValue);
-        AssertEquals(42, set2.maxValue);
+        AssertEquals(42L, set2.minValue);
+        AssertEquals(42L, set2.maxValue);
         AssertEquals(set1, set2);
         set1 = new HashSet(Arrays.AsList(long.MinValue));
         set2 = new DocValuesLongHashSet(new long[] { long.MinValue });
@@ -85,14 +85,14 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestTwoValues()
     {
-        HashSet<long> set1 = new HashSet(Arrays.AsList(42, long.MaxValue));
-        DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42, long.MaxValue });
+        HashSet<long> set1 = new HashSet(Arrays.AsList(42L, long.MaxValue));
+        DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L, long.MaxValue });
         AssertEquals(2, set2.Count);
         AssertEquals(42, set2.minValue);
         AssertEquals(long.MaxValue, set2.maxValue);
         AssertEquals(set1, set2);
-        set1 = new HashSet(Arrays.AsList(long.MinValue, 42));
-        set2 = new DocValuesLongHashSet(new long[] { long.MinValue, 42 });
+        set1 = new HashSet(Arrays.AsList(long.MinValue, 42L));
+        set2 = new DocValuesLongHashSet(new long[] { long.MinValue, 42L });
         AssertEquals(2, set2.Count);
         AssertEquals(long.MinValue, set2.minValue);
         AssertEquals(42, set2.maxValue);
@@ -101,10 +101,10 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestSameValue()
     {
-        DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42, 42 });
+        DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L, 42L });
         AssertEquals(1, set2.Count);
-        AssertEquals(42, set2.minValue);
-        AssertEquals(42, set2.maxValue);
+        AssertEquals(42L, set2.minValue);
+        AssertEquals(42L, set2.maxValue);
     }
 
     public virtual void TestSameMissingPlaceholder()

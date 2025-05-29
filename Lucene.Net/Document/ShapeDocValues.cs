@@ -497,20 +497,20 @@ internal abstract class ShapeDocValues
                 {
                     this.length = Math.Hypot(ax - bx, ay - by);
                     // weight by length
-                    this.midX = (0.5 * (ax + bx)) * length;
+                    this.midX = (0.5D * (ax + bx)) * length;
                     // weight by length
-                    this.midY = (0.5 * (ay + by)) * length;
+                    this.midY = (0.5D * (ay + by)) * length;
                     this.signedArea = 0;
                 }
                 else
                 {
                     double cx = encoder.DecodeX(t.cX);
                     double cy = encoder.DecodeY(t.cY);
-                    this.signedArea = Math.Abs(0.5 * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
+                    this.signedArea = Math.Abs(0.5D * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
                     // weight by signed area
-                    this.midX = ((ax + bx + cx) / 3) * signedArea;
+                    this.midX = ((ax + bx + cx) / 3D) * signedArea;
                     // weight by signed area
-                    this.midY = ((ay + by + cy) / 3) * signedArea;
+                    this.midY = ((ay + by + cy) / 3D) * signedArea;
                     this.length = 0;
                 }
             }
@@ -1089,7 +1089,7 @@ internal abstract class ShapeDocValues
     protected static int VLongSize(long i)
     {
         int size = 0;
-        while ((i & ~0x7F) != 0)
+        while ((i & ~0x7FL) != 0L)
         {
             i >>>= 7;
             ++size;

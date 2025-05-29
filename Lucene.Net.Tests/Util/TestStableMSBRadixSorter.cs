@@ -206,7 +206,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
 
         BytesRef[] substrings = substringsSet.ToArray(new BytesRef[substringsSet.Count]);
         double[] chance = new double[substrings.Length];
-        double sum = 0;
+        double sum = 0.0;
         for (int i = 0; i < substrings.Length; i++)
         {
             chance[i] = Random().NextDouble();
@@ -214,7 +214,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
         }
 
         // give each substring a random chance of occurring:
-        double accum = 0;
+        double accum = 0.0;
         for (int i = 0; i < substrings.Length; i++)
         {
             accum += chance[i] / sum;
@@ -230,7 +230,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
             for (int i = 0; i < count; i++)
             {
                 double v = Random().NextDouble();
-                accum = 0;
+                accum = 0.0;
                 for (int j = 0; j < substrings.Length; j++)
                 {
                     accum += chance[j];

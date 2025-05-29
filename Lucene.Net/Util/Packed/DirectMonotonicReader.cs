@@ -31,7 +31,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
     public class Meta
     {
         // Use a shift of 63 so that there would be a single block regardless of the number of values.
-        private static readonly Meta SINGLE_ZERO_BLOCK = new Meta(1, 63);
+        private static readonly Meta SINGLE_ZERO_BLOCK = new Meta(1L, 63);
         private readonly int blockShift;
         private readonly int numBlocks;
         private readonly long[] mins;
@@ -72,7 +72,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
             meta.offsets[i] = metaIn.ReadLong();
             byte bpvs = metaIn.ReadByte();
             meta.bpvs[i] = bpvs;
-            allValuesZero = allValuesZero && min == 0 && avgInt == 0 && bpvs == 0;
+            allValuesZero = allValuesZero && min == 0L && avgInt == 0 && bpvs == 0;
         }
 
         // save heap in case all values are zero
@@ -101,7 +101,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
             }
             else if (merging && i < meta.numBlocks - 1 && meta.blockShift >= DirectReader.MERGE_BUFFER_SHIFT)
             {
-                readers[i] = DirectReader.GetMergeInstance(data, meta.bpvs[i], meta.offsets[i], 1 << meta.blockShift);
+                readers[i] = DirectReader.GetMergeInstance(data, meta.bpvs[i], meta.offsets[i], 1L << meta.blockShift);
             }
             else
             {
@@ -121,7 +121,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
     private DirectMonotonicReader(int blockShift, Org.Apache.Lucene.Util.LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
     {
         this.blockShift = blockShift;
-        this.blockMask = (1 << blockShift) - 1;
+        this.blockMask = (1L << blockShift) - 1;
         this.readers = readers;
         this.mins = mins;
         this.avgs = avgs;
@@ -148,7 +148,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
         int block = Math.ToIntExact(index >>> blockShift);
         long blockIndex = index & blockMask;
         long lowerBound = mins[block] + (long)((avgs[block] * blockIndex));
-        long upperBound = lowerBound + (1 << bpvs[block]) - 1;
+        long upperBound = lowerBound + (1L << bpvs[block]) - 1;
         if (bpvs[block] == 64 || upperBound < lowerBound)
         {
             // overflow

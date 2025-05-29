@@ -110,7 +110,7 @@ public class LockStressTest
 
                 if (i % 500 == 0)
                 {
-                    System.@out.Println((i * 100 / count) + "% done.");
+                    System.@out.Println((i * 100. / count) + "% done.");
                 }
 
                 Thread.Sleep(sleepTimeMS);

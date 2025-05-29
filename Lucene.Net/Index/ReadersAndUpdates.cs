@@ -374,7 +374,7 @@ internal sealed class ReadersAndUpdates
 
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write %d pending numeric DV updates for field=%s, seg=%s, bytes=%.3f MB", updatesToApply.Count, field, info, bytes / 1024 / 1024));
+                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write %d pending numeric DV updates for field=%s, seg=%s, bytes=%.3f MB", updatesToApply.Count, field, info, bytes / 1024. / 1024.));
                 }
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
@@ -626,7 +626,7 @@ internal sealed class ReadersAndUpdates
             // we write approximately that many bytes (based on Lucene46DVF):
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
-            long estInfosSize = 40 + 90 * fieldInfos.Count();
+            long estInfosSize = 40 + 90L * fieldInfos.Count();
             Org.Apache.Lucene.Store.IOContext infosContext = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), estInfosSize));
             // separately also track which files were created for this gen
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);

@@ -140,9 +140,9 @@ internal sealed class DocIdsWriter
                     int doc6 = docIds[start + i + 5];
                     int doc7 = docIds[start + i + 6];
                     int doc8 = docIds[start + i + 7];
-                    long l1 = (doc1 & 0xffffff) << 40 | (doc2 & 0xffffff) << 16 | ((doc3 >>> 8) & 0xffff);
-                    long l2 = (doc3 & 0xff) << 56 | (doc4 & 0xffffff) << 32 | (doc5 & 0xffffff) << 8 | ((doc6 >> 16) & 0xff);
-                    long l3 = (doc6 & 0xffff) << 48 | (doc7 & 0xffffff) << 24 | (doc8 & 0xffffff);
+                    long l1 = (doc1 & 0xffffffL) << 40 | (doc2 & 0xffffffL) << 16 | ((doc3 >>> 8) & 0xffffL);
+                    long l2 = (doc3 & 0xffL) << 56 | (doc4 & 0xffffffL) << 32 | (doc5 & 0xffffffL) << 8 | ((doc6 >> 16) & 0xffL);
+                    long l3 = (doc6 & 0xffffL) << 48 | (doc7 & 0xffffffL) << 24 | (doc8 & 0xffffffL);
                     @out.WriteLong(l1);
                     @out.WriteLong(l2);
                     @out.WriteLong(l3);
@@ -186,16 +186,16 @@ internal sealed class DocIdsWriter
             if (currentWordIndex < nextWordIndex)
             {
                 @out.WriteLong(currentWord);
-                currentWord = 0;
+                currentWord = 0L;
                 currentWordIndex++;
                 while (currentWordIndex < nextWordIndex)
                 {
                     currentWordIndex++;
-                    @out.WriteLong(0);
+                    @out.WriteLong(0L);
                 }
             }
 
-            currentWord |= 1 << index;
+            currentWord |= 1L << index;
         }
 
         @out.WriteLong(currentWord);

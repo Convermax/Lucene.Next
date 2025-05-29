@@ -36,7 +36,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         double[] min = new[]
         {
             112.7,
-            296,
+            296.0,
             512.4
         };
         double[] max = new[]
@@ -56,7 +56,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         double[] nonMatchingMin = new[]
         {
             256.7,
-            296,
+            296.0,
             532.4
         };
         double[] nonMatchingMax = new[]
@@ -82,7 +82,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         {
             116.7,
             319.4,
-            533
+            533.0
         };
         Query query = DoubleRangeDocValuesField.NewSlowIntersectsQuery("dv", lowRange, highRange);
         AssertEquals(searcher.Count(query), iters);
@@ -90,11 +90,11 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         {
             116.3,
             299.3,
-            517
+            517.0
         };
         double[] highRange2 = new[]
         {
-            121,
+            121.0,
             317.1,
             531.2
         };
@@ -274,7 +274,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         float[] min = new[]
         {
             3.7F,
-            11F,
+            11.0F,
             33.4F
         };
         float[] max = new[]
@@ -317,7 +317,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         float[] highRange = new[]
         {
-            6F,
+            6.0F,
             17.6F,
             47.1F
         };
@@ -326,7 +326,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         float[] lowRange2 = new[]
         {
             6.1F,
-            17F,
+            17.0F,
             31.3F
         };
         float[] highRange2 = new[]
@@ -346,7 +346,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         double[] doubleMin = new[]
         {
             112.7,
-            296,
+            296.0,
             512.4F
         };
         double[] doubleMax = new[]
@@ -374,7 +374,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         float[] floatMin = new[]
         {
             3.7F,
-            11F,
+            11.0F,
             33.4F
         };
         float[] floatMax = new[]

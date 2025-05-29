@@ -68,7 +68,7 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestDouble()
     {
         MutableValueDouble xxx = new MutableValueDouble();
-        if (!(xxx.value == 0))
+        if (!(xxx.value == 0.0D))
             Debug.Fail("defaults have changed, test utility may not longer be as high");
         if (!(xxx.exists))
             Debug.Fail("defaults have changed, test utility may not longer be as high");
@@ -81,11 +81,11 @@ public class TestMutableValues : LuceneTestCase
         AssertInEquality(xxx, yyy);
         yyy.exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42;
+        xxx.value = 42.0D;
         xxx.exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99;
+        yyy.value = -99.0D;
         yyy.exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
@@ -130,7 +130,7 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestFloat()
     {
         MutableValueFloat xxx = new MutableValueFloat();
-        if (!(xxx.value == 0F))
+        if (!(xxx.value == 0.0F))
             Debug.Fail("defaults have changed, test utility may not longer be as high");
         if (!(xxx.exists))
             Debug.Fail("defaults have changed, test utility may not longer be as high");
@@ -143,11 +143,11 @@ public class TestMutableValues : LuceneTestCase
         AssertInEquality(xxx, yyy);
         yyy.exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42F;
+        xxx.value = 42.0F;
         xxx.exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99F;
+        yyy.value = -99.0F;
         yyy.exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
@@ -161,7 +161,7 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestLong()
     {
         MutableValueLong xxx = new MutableValueLong();
-        if (!(xxx.value == 0))
+        if (!(xxx.value == 0L))
             Debug.Fail("defaults have changed, test utility may not longer be as high");
         if (!(xxx.exists))
             Debug.Fail("defaults have changed, test utility may not longer be as high");
@@ -174,11 +174,11 @@ public class TestMutableValues : LuceneTestCase
         AssertInEquality(xxx, yyy);
         yyy.exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42;
+        xxx.value = 42L;
         xxx.exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99;
+        yyy.value = -99L;
         yyy.exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);

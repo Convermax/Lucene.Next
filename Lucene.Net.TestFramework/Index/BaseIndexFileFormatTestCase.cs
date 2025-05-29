@@ -92,7 +92,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 Dictionary<object, object> map = (Dictionary<object, object>)(o);
                 queue.AddAll(map.KeySet());
                 queue.AddAll(map.Values());
-                v = 2 * map.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+                v = 2L * map.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
             }
             else
             {
@@ -599,7 +599,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 catch (ObjectDisposedException ace)
                 {
                     // OK: writer was closed by abort; we just reopen now:
-                    dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration
+                    dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
                     AssertTrue(INDEX_WRITER_ACCESS.IsDeleterClosed(iw));
                     AssertTrue(allowAlreadyClosed);
                     allowAlreadyClosed = false;
@@ -626,7 +626,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                             try
                             {
                                 ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
-                                dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration
+                                dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
                                 TestUtil.CheckReader(ir);
                             }
                             finally
@@ -636,7 +636,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                         }
                         else
                         {
-                            dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration:
+                            dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration:
                             // or we make slowExists angry and trip a scarier assert!
                             iw.Commit();
                         }
@@ -649,7 +649,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     catch (ObjectDisposedException ace)
                     {
                         // OK: writer was closed by abort; we just reopen now:
-                        dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration
+                        dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
                         AssertTrue(INDEX_WRITER_ACCESS.IsDeleterClosed(iw));
                         AssertTrue(allowAlreadyClosed);
                         allowAlreadyClosed = false;
@@ -669,7 +669,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
             try
             {
-                dir.SetRandomIOExceptionRateOnOpen(0); // disable exceptions on openInput until next iteration:
+                dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration:
                 // or we make slowExists angry and trip a scarier assert!
                 iw.Dispose();
             }

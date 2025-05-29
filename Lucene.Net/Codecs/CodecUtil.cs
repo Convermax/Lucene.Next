@@ -583,7 +583,7 @@ public sealed class CodecUtil
     internal static long ReadCRC(IndexInput input)
     {
         long value = ReadBELong(input);
-        if ((value & 0xFFFFFFFF00000000) != 0)
+        if ((value & 0xFFFFFFFF00000000L) != 0)
         {
             throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal CRC-32 checksum: " + value, input);
         }
@@ -599,7 +599,7 @@ public sealed class CodecUtil
     internal static void WriteCRC(Org.Apache.Lucene.Store.IndexOutput output)
     {
         long value = output.GetChecksum();
-        if ((value & 0xFFFFFFFF00000000) != 0)
+        if ((value & 0xFFFFFFFF00000000L) != 0)
         {
             throw new InvalidOperationException("Illegal CRC-32 checksum: " + value + " (resource=" + output + ")");
         }
@@ -640,6 +640,6 @@ public sealed class CodecUtil
     /// </summary>
     public static long ReadBELong(Org.Apache.Lucene.Store.DataInput @in)
     {
-        return (((long)(ReadBEInt(@in))) << 32) | (ReadBEInt(@in) & 0xFFFFFFFF);
+        return (((long)(ReadBEInt(@in))) << 32) | (ReadBEInt(@in) & 0xFFFFFFFFL);
     }
 }

@@ -239,7 +239,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             entry.addressesOffset = meta.ReadLong();
             // Old count of uncompressed addresses
-            long numAddresses = entry.numDocsWithField + 1;
+            long numAddresses = entry.numDocsWithField + 1L;
             int blockShift = meta.ReadVInt();
             entry.addressesMeta = DirectMonotonicReader.LoadMeta(meta, numAddresses, blockShift);
             entry.addressesLength = meta.ReadLong();
@@ -285,7 +285,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         entry.termsDictSize = meta.ReadVLong();
         int blockShift = meta.ReadInt();
-        long addressesSize = (entry.termsDictSize + (1 << TERMS_DICT_BLOCK_LZ4_SHIFT) - 1) >>> TERMS_DICT_BLOCK_LZ4_SHIFT;
+        long addressesSize = (entry.termsDictSize + (1L << TERMS_DICT_BLOCK_LZ4_SHIFT) - 1) >>> TERMS_DICT_BLOCK_LZ4_SHIFT;
         entry.termsAddressesMeta = DirectMonotonicReader.LoadMeta(meta, addressesSize, blockShift);
         entry.maxTermLength = meta.ReadInt();
         entry.maxBlockLength = meta.ReadInt();
@@ -294,7 +294,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         entry.termsAddressesOffset = meta.ReadLong();
         entry.termsAddressesLength = meta.ReadLong();
         entry.termsDictIndexShift = meta.ReadInt();
-        long indexSize = (entry.termsDictSize + (1 << entry.termsDictIndexShift) - 1) >>> entry.termsDictIndexShift;
+        long indexSize = (entry.termsDictSize + (1L << entry.termsDictIndexShift) - 1) >>> entry.termsDictIndexShift;
         entry.termsIndexAddressesMeta = DirectMonotonicReader.LoadMeta(meta, 1 + indexSize, blockShift);
         entry.termsIndexOffset = meta.ReadLong();
         entry.termsIndexLength = meta.ReadLong();
@@ -530,7 +530,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
                 else
                 {
-                    Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
+                    Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0L, entry.numValues);
                     if (entry.table != null)
                     {
                         long[] table = entry.table;
@@ -575,7 +575,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
                 else
                 {
-                    Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
+                    Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0L, entry.numValues);
                     if (entry.table != null)
                     {
                         long[] table = entry.table;
@@ -797,7 +797,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
+                Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0L, entry.numValues);
                 if (entry.table != null)
                 {
                     long[] table = entry.table;
@@ -1081,7 +1081,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         public override BytesRef BinaryValue()
         {
             long startOffset = addresses[doc];
-            bytes.length = (int)((addresses[doc + 1] - startOffset));
+            bytes.length = (int)((addresses[doc + 1L] - startOffset));
             bytesSlice.Seek(startOffset);
             bytesSlice.ReadBytes(bytes.bytes, 0, bytes.length);
             return bytes;
@@ -1130,7 +1130,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             int index = disi.Index();
             long startOffset = addresses[index];
-            bytes.length = (int)((addresses[index + 1] - startOffset));
+            bytes.length = (int)((addresses[index + 1L] - startOffset));
             bytesSlice.Seek(startOffset);
             bytesSlice.ReadBytes(bytes.bytes, 0, bytes.length);
             return bytes;
@@ -1174,7 +1174,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 slice.Prefetch(0, 1);
             }
 
-            Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, ordsEntry.bitsPerValue, 0, ordsEntry.numValues);
+            Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, ordsEntry.bitsPerValue, 0L, ordsEntry.numValues);
             if (ordsEntry.docsWithFieldOffset == -1)
             {
                 // dense
@@ -1358,7 +1358,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 case NOT_FOUND:
                 case END:
                 default:
-                    return Math.ToIntExact(-1 - termsEnum.Ord());
+                    return Math.ToIntExact(-1L - termsEnum.Ord());
                     break;
             }
         }
@@ -1404,7 +1404,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 case NOT_FOUND:
                 case END:
                 default:
-                    return -1 - termsEnum.Ord();
+                    return -1L - termsEnum.Ord();
                     break;
             }
         }
@@ -1436,7 +1436,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             RandomAccessInput addressesSlice = data.RandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
             blockAddresses = DirectMonotonicReader.GetInstance(entry.termsAddressesMeta, addressesSlice, this.pclass.merging);
             bytes = data.Slice("terms", entry.termsDataOffset, entry.termsDataLength);
-            blockMask = (1 << TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
+            blockMask = (1L << TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
             RandomAccessInput indexAddressesSlice = data.RandomAccessSlice(entry.termsIndexAddressesOffset, entry.termsIndexAddressesLength);
             indexAddresses = DirectMonotonicReader.GetInstance(entry.termsIndexAddressesMeta, indexAddressesSlice, this.pclass.merging);
             indexBytes = data.Slice("terms-index", entry.termsIndexOffset, entry.termsIndexLength);
@@ -1454,7 +1454,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 return null;
             }
 
-            if ((ord & blockMask) == 0)
+            if ((ord & blockMask) == 0L)
             {
                 DecompressBlock();
             }
@@ -1519,7 +1519,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private long SeekTermsIndex(BytesRef text)
         {
-            long lo = 0;
+            long lo = 0L;
             long hi = (entry.termsDictSize - 1) >> entry.termsDictIndexShift;
             while (lo <= hi)
             {
@@ -1560,15 +1560,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private long SeekBlock(BytesRef text)
         {
             long index = SeekTermsIndex(text);
-            if (index == -1)
+            if (index == -1L)
             {
                 // empty terms dict
                 this.ord = 0;
-                return -2;
+                return -2L;
             }
 
             long ordLo = index << entry.termsDictIndexShift;
-            long ordHi = Math.Min(entry.termsDictSize, ordLo + (1 << entry.termsDictIndexShift)) - 1;
+            long ordHi = Math.Min(entry.termsDictSize, ordLo + (1L << entry.termsDictIndexShift)) - 1L;
             long blockLo = ordLo >>> TERMS_DICT_BLOCK_LZ4_SHIFT;
             long blockHi = ordHi >>> TERMS_DICT_BLOCK_LZ4_SHIFT;
             while (blockLo <= blockHi)
@@ -1681,7 +1681,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override long TotalTermFreq()
         {
-            return -1;
+            return -1L;
         }
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
@@ -1766,7 +1766,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             start = addresses[target];
-            end = addresses[target + 1];
+            end = addresses[target + 1L];
             count = (int)((end - start));
             return doc = target;
         }
@@ -1774,7 +1774,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         public override bool AdvanceExact(int target)
         {
             start = addresses[target];
-            end = addresses[target + 1];
+            end = addresses[target + 1L];
             count = (int)((end - start));
             doc = target;
             return true;
@@ -1852,7 +1852,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 int index = disi.Index();
                 start = addresses[index];
-                end = addresses[index + 1];
+                end = addresses[index + 1L];
                 count = (int)((end - start));
                 set = true;
             }
@@ -1937,7 +1937,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         public override bool AdvanceExact(int target)
         {
             curr = addresses[target];
-            long end = addresses[target + 1];
+            long end = addresses[target + 1L];
             count = (int)((end - curr));
             doc = target;
             return true;
@@ -1966,7 +1966,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             curr = addresses[target];
-            long end = addresses[target + 1];
+            long end = addresses[target + 1L];
             count = (int)((end - curr));
             return doc = target;
         }
@@ -2040,7 +2040,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 int index = disi.Index();
                 curr = addresses[index];
-                long end = addresses[index + 1];
+                long end = addresses[index + 1L];
                 count = (int)((end - curr));
                 set = true;
             }

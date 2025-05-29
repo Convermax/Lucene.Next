@@ -602,7 +602,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
@@ -623,7 +623,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -644,7 +644,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -663,7 +663,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.DeleteAll();
         doc = new Org.Apache.Lucene.Document.Document();
@@ -679,7 +679,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Commit();
         writer.DeleteAll();
@@ -696,7 +696,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -715,7 +715,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
@@ -739,7 +739,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
@@ -765,7 +765,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
@@ -789,7 +789,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("dv", 0));
+        doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();

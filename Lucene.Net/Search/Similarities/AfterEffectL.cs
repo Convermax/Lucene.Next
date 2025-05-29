@@ -32,7 +32,7 @@ public class AfterEffectL : AfterEffect
 
     public override double ScoreTimes1pTfn(BasicStats stats)
     {
-        return 1;
+        return 1.0;
     }
 
     public override Explanation Explain(BasicStats stats, double tfn)

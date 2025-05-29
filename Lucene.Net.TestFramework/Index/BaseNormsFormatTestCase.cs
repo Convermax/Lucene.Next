@@ -259,7 +259,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     {
         public long GetAsLong()
         {
-            return r.NextBoolean() ? 1000000 : -5000;
+            return r.NextBoolean() ? 1000000L : -5000;
         }
     }
 
@@ -278,7 +278,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     {
         public long GetAsLong()
         {
-            return r.NextBoolean() ? 1000000 : -5000;
+            return r.NextBoolean() ? 1000000L : -5000;
         }
     }
 

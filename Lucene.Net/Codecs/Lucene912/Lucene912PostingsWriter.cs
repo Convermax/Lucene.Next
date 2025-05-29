@@ -239,7 +239,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
                     // This can happen if indexing hits a problem after adding a doc to the
                     // postings but before buffering the norm. Such documents are written
                     // deleted and will go away on the first merge.
-                    norm = 1;
+                    norm = 1L;
                 }
                 else
                 {
@@ -250,7 +250,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
             }
             else
             {
-                norm = 1;
+                norm = 1L;
             }
 
             level0FreqNormAccumulator.Add(termDocFreq, norm);
@@ -350,7 +350,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     {
         if (!(v >= 0))
             Debug.Fail("v>=0");
-        if ((v & ~0x7FFF) == 0)
+        if ((v & ~0x7FFFL) == 0)
         {
             @out.WriteShort((short)(v));
         }

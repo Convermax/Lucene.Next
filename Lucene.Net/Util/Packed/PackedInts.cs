@@ -864,7 +864,7 @@ public class PackedInts
     /// <remarks>@lucene.internal</remarks>
     public static long MaxValue(int bitsPerValue)
     {
-        return bitsPerValue == 64 ? long.MaxValue : ~(~0 << bitsPerValue);
+        return bitsPerValue == 64 ? long.MaxValue : ~(~0L << bitsPerValue);
     }
 
     /// <summary>

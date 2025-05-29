@@ -93,7 +93,7 @@ public class GeoTestUtil
         else if (surpriseMe == 3 && low <= 0 && high >= 0)
         {
             // may trigger divide by 0
-            baseValue = 0;
+            baseValue = 0.0;
         }
         else if (surpriseMe == 4)
         {
@@ -443,12 +443,12 @@ public class GeoTestUtil
         // System.out.println("make gon=" + gons);
         for (int i = 0; i < gons; i++)
         {
-            double angle = 360 - i * (360 / gons);
+            double angle = 360.0 - i * (360.0 / gons);
             // System.out.println("  angle " + angle);
             double x = Math.Cos(Math.ToRadians(angle));
             double y = Math.Sin(Math.ToRadians(angle));
-            double factor = 2;
-            double step = 1;
+            double factor = 2.0;
+            double step = 1.0;
             int last = 0;
             // System.out.println("angle " + angle + " slope=" + slope);
             // Iterate out along one spoke until we hone in on the point that's nearly exactly
@@ -479,7 +479,7 @@ public class GeoTestUtil
                     if (last == 1)
                     {
                         // System.out.println("      half-step");
-                        step /= 2;
+                        step /= 2.0;
                     }
 
                     last = -1;
@@ -492,7 +492,7 @@ public class GeoTestUtil
                     if (last == -1)
                     {
                         // System.out.println("      half-step");
-                        step /= 2;
+                        step /= 2.0;
                     }
 
                     last = 1;
@@ -531,7 +531,7 @@ public class GeoTestUtil
     {
         double lat = NextLatitude();
         double lon = NextLongitude();
-        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2 + 1;
+        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
         return new Circle(lat, lon, radiusMeters);
     }
 
@@ -551,7 +551,7 @@ public class GeoTestUtil
             {
                 int gons = TestUtil.NextInt(Random(), 4, 500);
                 // So the poly can cover at most 50% of the earth's surface:
-                double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2 + 1;
+                double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
                 try
                 {
                     return CreateRegularPolygon(NextLatitude(), NextLongitude(), radiusMeters, gons);
@@ -659,17 +659,17 @@ public class GeoTestUtil
                 double radiusDelta = Random().NextDouble();
                 List<double> lats = new List();
                 List<double> lons = new List();
-                double angle = 0;
+                double angle = 0.0;
                 while (true)
                 {
-                    angle += Random().NextDouble() * 40;
+                    angle += Random().NextDouble() * 40.0;
                     // System.out.println("  angle " + angle);
                     if (angle > 360)
                     {
                         break;
                     }
 
-                    double len = radius * (1 - radiusDelta + radiusDelta * Random().NextDouble());
+                    double len = radius * (1.0 - radiusDelta + radiusDelta * Random().NextDouble());
                     // System.out.println("    len=" + len);
                     double lat = centerLat + len * Math.Cos(Math.ToRadians(angle));
                     double lon = centerLon + len * Math.Sin(Math.ToRadians(angle));

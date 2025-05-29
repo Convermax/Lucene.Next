@@ -528,7 +528,7 @@ public sealed class StandardTokenizerImpl
         zzFinalHighSurrogate = 0;
         yyline = 0;
         yycolumn = 0;
-        yychar = 0;
+        yychar = 0L;
     }
 
     /// <summary>

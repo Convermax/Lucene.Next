@@ -52,7 +52,7 @@ public class AxiomaticF3LOG : Axiomatic
     /// </summary>
     protected override double Ln(BasicStats stats, double freq, double docLen)
     {
-        return 1;
+        return 1.0;
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public class AxiomaticF3LOG : Axiomatic
     /// </summary>
     protected override double Tfln(BasicStats stats, double freq, double docLen)
     {
-        return 1;
+        return 1.0;
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public class AxiomaticF3LOG : Axiomatic
     /// </summary>
     protected override double Idf(BasicStats stats, double freq, double docLen)
     {
-        return Math.Log((stats.GetNumberOfDocuments() + 1) / stats.GetDocFreq());
+        return Math.Log((stats.GetNumberOfDocuments() + 1.0) / stats.GetDocFreq());
     }
 
     /// <summary>

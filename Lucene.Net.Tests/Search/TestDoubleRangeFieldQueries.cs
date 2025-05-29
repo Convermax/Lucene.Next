@@ -43,7 +43,7 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
                 }
                 else
                 {
-                    return (Random().NextInt(15) - 7) / 3;
+                    return (Random().NextInt(15) - 7) / 3D;
                 }
 
                 break;
@@ -100,15 +100,15 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -10, -10 }, new double[] { 9.1, 10.1 }));
+        document.Add(new DoubleRange(FIELD_NAME, new double[] { -10.0, -10.0 }, new double[] { 9.1, 10.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { 10, -10 }, new double[] { 20, 10 }));
+        document.Add(new DoubleRange(FIELD_NAME, new double[] { 10.0, -10.0 }, new double[] { 20.0, 10.0 }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
         document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { -20, -20 }, new double[] { 30, 30.1 }));
+        document.Add(new DoubleRange(FIELD_NAME, new double[] { -20.0, -20.0 }, new double[] { 30.0, 30.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Org.Apache.Lucene.Document.Document();
@@ -124,7 +124,7 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { Double.NEGATIVE_INFINITY, 1.2 }, new double[] { -11, 29.9 }));
+        document.Add(new DoubleRange(FIELD_NAME, new double[] { Double.NEGATIVE_INFINITY, 1.2 }, new double[] { -11.0, 29.9 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Org.Apache.Lucene.Document.Document();
@@ -133,10 +133,10 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         // search
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(7, searcher.Count(DoubleRange.NewIntersectsQuery(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 })));
-        AssertEquals(2, searcher.Count(DoubleRange.NewWithinQuery(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 })));
-        AssertEquals(2, searcher.Count(DoubleRange.NewContainsQuery(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 })));
-        AssertEquals(5, searcher.Count(DoubleRange.NewCrossesQuery(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 })));
+        AssertEquals(7, searcher.Count(DoubleRange.NewIntersectsQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(2, searcher.Count(DoubleRange.NewWithinQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(2, searcher.Count(DoubleRange.NewContainsQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
+        AssertEquals(5, searcher.Count(DoubleRange.NewCrossesQuery(FIELD_NAME, new double[] { -11.0, -15.0 }, new double[] { 15.0, 20.0 })));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

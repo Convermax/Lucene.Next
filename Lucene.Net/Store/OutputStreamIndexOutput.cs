@@ -25,7 +25,7 @@ public class OutputStreamIndexOutput : Org.Apache.Lucene.Store.IndexOutput
 {
     private readonly CRC32 crc = new CRC32();
     private readonly XBufferedOutputStream os;
-    private long bytesWritten = 0;
+    private long bytesWritten = 0L;
     private bool flushedOnClose = false;
     /// <summary>
     /// Creates a new {@link OutputStreamIndexOutput} with the given buffer size.

@@ -190,7 +190,7 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
         internal override Explanation Explain(string field, string feature, float w, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(w).Score(freq, 1);
+            float score = Scorer(w).Score(freq, 1L);
             return Explanation.Match(score, "Linear function on the " + field + " field for the " + feature + " feature, computed as w * S from:", Explanation.Match(w, "w, weight of this function"), Explanation.Match(featureValue, "S, feature value"));
         }
 
@@ -268,7 +268,7 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
         internal override Explanation Explain(string field, string feature, float w, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(w).Score(freq, 1);
+            float score = Scorer(w).Score(freq, 1L);
             return Explanation.Match(score, "Log function on the " + field + " field for the " + feature + " feature, computed as w * log(a + S) from:", Explanation.Match(w, "w, weight of this function"), Explanation.Match(scalingFactor, "a, scaling factor"), Explanation.Match(featureValue, "S, feature value"));
         }
     }
@@ -351,7 +351,7 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
         internal override Explanation Explain(string field, string feature, float weight, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(weight).Score(freq, 1);
+            float score = Scorer(weight).Score(freq, 1L);
             return Explanation.Match(score, "Saturation function on the " + field + " field for the " + feature + " feature, computed as w * S / (S + k) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(featureValue, "S, feature value"));
         }
     }
@@ -418,7 +418,7 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
         internal override Explanation Explain(string field, string feature, float weight, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(weight).Score(freq, 1);
+            float score = Scorer(weight).Score(freq, 1L);
             return Explanation.Match(score, "Sigmoid function on the " + field + " field for the " + feature + " feature, computed as w * S^a / (S^a + k^a) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(a, "a, exponent, higher values make the function grow slower before k and faster after k"), Explanation.Match(featureValue, "S, feature value"));
         }
     }

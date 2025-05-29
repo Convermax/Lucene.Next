@@ -29,7 +29,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 public class TestLongValuesSource : LuceneTestCase
 {
-    private static readonly long LEAST_LONG_VALUE = 45;
+    private static readonly long LEAST_LONG_VALUE = 45L;
     private Org.Apache.Lucene.Store.Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
@@ -73,7 +73,7 @@ public class TestLongValuesSource : LuceneTestCase
         // sort increasing
         results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(onefield.GetSortField(false)));
         first = (FieldDoc)(results.scoreDocs[0]);
-        AssertEquals(0, first.fields[0]);
+        AssertEquals(0L, first.fields[0]);
     }
 
     public virtual void TestSortMissingExplicit()
@@ -122,7 +122,7 @@ public class TestLongValuesSource : LuceneTestCase
 
     public virtual void TestRewriteSame()
     {
-        SortField longField = LongValuesSource.Constant(1).GetSortField(false);
+        SortField longField = LongValuesSource.Constant(1L).GetSortField(false);
         AssertSame(longField, longField.Rewrite(searcher));
     }
 

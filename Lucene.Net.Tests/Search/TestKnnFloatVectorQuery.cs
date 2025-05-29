@@ -60,7 +60,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
-            AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0F, 1F }, 10);
+            AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10);
             AssertEquals("KnnFloatVectorQuery:field[0.0,...][10]", query.ToString("ignored"));
             AssertDocScoreQueryToString(query.Rewrite(NewSearcher(reader)));
         }
@@ -222,7 +222,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 IndexReader indexReader = searcher.GetIndexReader();
                 int[] segments = AbstractKnnVectorQuery.FindSegmentStarts(indexReader.Leaves(), docs);
                 AbstractKnnVectorQuery.DocAndScoreQuery query = new AbstractKnnVectorQuery.DocAndScoreQuery(docs, scores, maxScore, segments, indexReader.GetContext().Id());
-                Weight w = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+                Weight w = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1.0F);
                 TopDocs topDocs = searcher.Search(query, 100);
                 AssertEquals(scoreDocs.Length, topDocs.totalHits.Value());
                 AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
@@ -245,7 +245,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     }
                     else
                     {
-                        AssertTrue(leafReaderContext.ToString(), scorer.GetMaxScore(NO_MORE_DOCS) > 0F);
+                        AssertTrue(leafReaderContext.ToString(), scorer.GetMaxScore(NO_MORE_DOCS) > 0.0F);
                         AssertTrue(count > 0);
                         int iteratorCount = 0;
                         while (scorer.GetEnumerator().NextDoc() != NO_MORE_DOCS)

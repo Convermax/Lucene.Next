@@ -373,7 +373,7 @@ public class TestTaskExecutor : LuceneTestCase
 
     public virtual void TestTaskRejectionDoesNotFailExecution()
     {
-        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue(1)))
+        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue(1)))
         {
             // enough tasks to cause queuing and rejections on the executor
             int taskCount = 1000;

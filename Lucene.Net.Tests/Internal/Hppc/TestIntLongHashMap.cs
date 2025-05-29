@@ -256,10 +256,10 @@ public class TestIntLongHashMap : LuceneTestCase
         map.Put(key1, value1);
         AssertTrue(map.ContainsKey(key1));
         AssertEquals(value1, map[key1]);
-        map.Put(key2, 0);
+        map.Put(key2, 0L);
         AssertEquals(2, map.Count);
         AssertTrue(map.ContainsKey(key2));
-        AssertEquals(0, map[key2]);
+        AssertEquals(0L, map[key2]);
     }
 
     /* */
@@ -269,10 +269,10 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(value1, map.Put(key1, value3));
         AssertEquals(value3, map[key1]);
         AssertEquals(1, map.Count);
-        AssertEquals(value3, map.Put(key1, 0));
+        AssertEquals(value3, map.Put(key1, 0L));
         AssertTrue(map.ContainsKey(key1));
-        AssertEquals(0, map[key1]);
-        AssertEquals(0, map.Put(key1, value1));
+        AssertEquals(0L, map[key1]);
+        AssertEquals(0L, map.Put(key1, value1));
         AssertEquals(value1, map[key1]);
         AssertEquals(1, map.Count);
     }
@@ -338,7 +338,7 @@ public class TestIntLongHashMap : LuceneTestCase
     {
         map.Put(key1, value1);
         AssertEquals(value1, map.Remove(key1));
-        AssertEquals(0, map.Remove(key1));
+        AssertEquals(0L, map.Remove(key1));
         AssertEquals(0, map.Count);
         // These are internals, but perhaps worth asserting too.
         AssertEquals(0, map.assigned);
@@ -359,20 +359,20 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(1, map.Keys().Count);
         AssertEquals(empty, map.Keys().GetEnumerator().Next().value);
         AssertEquals(value1, map.Values().GetEnumerator().Next().value);
-        AssertEquals(value1, map.Put(empty, 0));
+        AssertEquals(value1, map.Put(empty, 0L));
         AssertEquals(1, map.Count);
         AssertTrue(map.ContainsKey(empty));
-        AssertEquals(0, map[empty]);
+        AssertEquals(0L, map[empty]);
         map.Remove(empty);
-        AssertEquals(0, map[empty]);
+        AssertEquals(0L, map[empty]);
         AssertEquals(0, map.Count);
-        AssertEquals(0, map.Put(empty, value1));
+        AssertEquals(0L, map.Put(empty, value1));
         AssertEquals(value1, map.Put(empty, value2));
         map.Clear();
         AssertFalse(map.IndexExists(map.IndexOf(empty)));
-        AssertEquals(0, map.Put(empty, value1));
+        AssertEquals(0L, map.Put(empty, value1));
         map.Clear();
-        AssertEquals(0, map.Remove(empty));
+        AssertEquals(0L, map.Remove(empty));
     }
 
     /* */
@@ -410,8 +410,8 @@ public class TestIntLongHashMap : LuceneTestCase
         // These are internals, but perhaps worth asserting too.
         AssertEquals(0, map.assigned);
         // Check values are cleared.
-        AssertEquals(0, map.Put(key1, value1));
-        AssertEquals(0, map.Remove(key2));
+        AssertEquals(0L, map.Put(key1, value1));
+        AssertEquals(0L, map.Remove(key2));
         map.Clear();
         // Check if the map behaves properly upon subsequent use.
         TestPutWithExpansions();
@@ -530,8 +530,8 @@ public class TestIntLongHashMap : LuceneTestCase
 
     public virtual void TestEmptyValue()
     {
-        AssertEquals(0, map.Put(key1, 0));
-        AssertEquals(0, map[key1]);
+        AssertEquals(0L, map.Put(key1, 0L));
+        AssertEquals(0L, map[key1]);
         AssertTrue(map.ContainsKey(key1));
         map.Remove(key1);
         AssertFalse(map.ContainsKey(key1));
@@ -572,7 +572,7 @@ public class TestIntLongHashMap : LuceneTestCase
                         else
                         {
                             map.IndexInsert(index, key, value);
-                            previousValue = 0;
+                            previousValue = 0L;
                         }
                     }
                     else

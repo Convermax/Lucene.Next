@@ -254,7 +254,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 long curGen = maxPerSegmentGen[segmentName];
                 if (curGen == null)
                 {
-                    curGen = 0;
+                    curGen = 0L;
                 }
 
                 try

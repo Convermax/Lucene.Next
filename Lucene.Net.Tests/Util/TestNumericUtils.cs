@@ -31,7 +31,7 @@ public class TestNumericUtils : LuceneTestCase
     {
         BytesRef previous = null;
         BytesRef current = new BytesRef(new byte[sizeof(long) ]);
-        for (long value = -100000; value < 100000; value++)
+        for (long value = -100000L; value < 100000L; value++)
         {
             NumericUtils.LongToSortableBytes(value, current.bytes, current.offset);
             if (previous == null)
@@ -89,7 +89,7 @@ public class TestNumericUtils : LuceneTestCase
         int size = TestUtil.NextInt(Random(), 3, 16);
         BytesRef previous = null;
         BytesRef current = new BytesRef(new byte[size]);
-        for (long value = -100000; value < 100000; value++)
+        for (long value = -100000L; value < 100000L; value++)
         {
             NumericUtils.BigIntToSortableBytes(BigInteger.ValueOf(value), size, current.bytes, current.offset);
             if (previous == null)
@@ -120,17 +120,17 @@ public class TestNumericUtils : LuceneTestCase
             long.MinValue,
             long.MinValue + 1,
             long.MinValue + 2,
-            -5003400000000,
-            -4000,
-            -3000,
-            -2000,
-            -1000,
-            -1,
-            0,
-            1,
-            10,
-            300,
-            50006789999999999,
+            -5003400000000L,
+            -4000L,
+            -3000L,
+            -2000L,
+            -1000L,
+            -1L,
+            0L,
+            1L,
+            10L,
+            300L,
+            50006789999999999L,
             long.MaxValue - 2,
             long.MaxValue - 1,
             long.MaxValue
@@ -244,18 +244,18 @@ public class TestNumericUtils : LuceneTestCase
         double[] values = new double[]
         {
             Double.NEGATIVE_INFINITY,
-            -2.3E+25,
-            -1000000000000000,
-            -1,
-            -0.1,
-            -0.01,
-            -0,
-            +0,
-            0.01,
-            0.1,
-            1,
-            1000000000000000,
-            2.3E+25,
+            -2.3E25,
+            -1.0E15,
+            -1.0,
+            -1.0E-1,
+            -1.0E-2,
+            -0.0,
+            +0.0,
+            1.0E-2,
+            1.0E-1,
+            1.0,
+            1.0E15,
+            2.3E25,
             Double.POSITIVE_INFINITY,
             Double.NaN
         };
@@ -277,10 +277,10 @@ public class TestNumericUtils : LuceneTestCase
     public static readonly double[] DOUBLE_NANs = new[]
     {
         Double.NaN,
-        BitConverter.Int64BitsToDouble(0x7ff0000000000001),
-        BitConverter.Int64BitsToDouble(0x7fffffffffffffff),
-        BitConverter.Int64BitsToDouble(0xfff0000000000001),
-        BitConverter.Int64BitsToDouble(0xffffffffffffffff)
+        BitConverter.Int64BitsToDouble(0x7ff0000000000001L),
+        BitConverter.Int64BitsToDouble(0x7fffffffffffffffL),
+        BitConverter.Int64BitsToDouble(0xfff0000000000001L),
+        BitConverter.Int64BitsToDouble(0xffffffffffffffffL)
     };
     public virtual void TestSortableDoubleNaN()
     {
@@ -302,18 +302,18 @@ public class TestNumericUtils : LuceneTestCase
         float[] values = new float[]
         {
             Float.NEGATIVE_INFINITY,
-            -2.3E+25F,
-            -1E+15F,
-            -1F,
-            -0.1F,
-            -0.01F,
-            -0F,
-            +0F,
-            0.01F,
-            0.1F,
-            1F,
-            1E+15F,
-            2.3E+25F,
+            -2.3E25F,
+            -1.0E15F,
+            -1.0F,
+            -1.0E-1F,
+            -1.0E-2F,
+            -0.0F,
+            +0.0F,
+            1.0E-2F,
+            1.0E-1F,
+            1.0F,
+            1.0E15F,
+            2.3E25F,
             Float.POSITIVE_INFINITY,
             Float.NaN
         };

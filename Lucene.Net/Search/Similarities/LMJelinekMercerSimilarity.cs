@@ -67,7 +67,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
     {
-        if (stats.GetBoost() != 1)
+        if (stats.GetBoost() != 1.0D)
         {
             subs.Add(Explanation.Match((float)(stats.GetBoost()), "boost"));
         }

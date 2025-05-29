@@ -1538,8 +1538,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new LongPoint("f", 1));
-        doc.Add(new LongPoint("g", 42, 43));
+        doc.Add(new LongPoint("f", 1L));
+        doc.Add(new LongPoint("g", 42L, 43L));
         w1.AddDocument(doc);
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
@@ -1568,7 +1568,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         internal int expectedDoc = 0;
         public void Visit(int docID, byte[] packedValue)
         {
-            AssertEquals(LongPoint.Pack(1), new BytesRef(packedValue));
+            AssertEquals(LongPoint.Pack(1L), new BytesRef(packedValue));
             AssertEquals(expectedDoc++, docID);
         }
 
@@ -1588,7 +1588,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         internal int expectedDoc = 0;
         public void Visit(int docID, byte[] packedValue)
         {
-            AssertEquals(LongPoint.Pack(42, 43), new BytesRef(packedValue));
+            AssertEquals(LongPoint.Pack(42L, 43L), new BytesRef(packedValue));
             AssertEquals(expectedDoc++, docID);
         }
 

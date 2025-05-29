@@ -109,7 +109,7 @@ public sealed class Polygon : LatLonGeometry
         double maxLat = polyLats[0];
         double minLon = polyLons[0];
         double maxLon = polyLons[0];
-        double windingSum = 0;
+        double windingSum = 0D;
         int numPts = polyLats.Length - 1;
         for (int i = 1, j = 0; i < numPts; j = i++)
         {

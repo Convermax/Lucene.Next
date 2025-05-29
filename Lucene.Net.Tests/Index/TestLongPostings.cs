@@ -111,7 +111,7 @@ public class TestLongPostings : LuceneTestCase
 
         IndexReader r;
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
-        iwc.SetRAMBufferSizeMB(16 + 16 * Random().NextDouble());
+        iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
         iwc.SetMaxBufferedDocs(-1);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         for (int idx = 0; idx < NUM_DOCS; idx++)
@@ -340,7 +340,7 @@ public class TestLongPostings : LuceneTestCase
         if (true)
         {
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
-            iwc.SetRAMBufferSizeMB(16 + 16 * Random().NextDouble());
+            iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
             iwc.SetMaxBufferedDocs(-1);
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);

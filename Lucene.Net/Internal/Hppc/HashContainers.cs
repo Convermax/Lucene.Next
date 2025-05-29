@@ -28,11 +28,11 @@ internal class HashContainers
     /// <summary>
     /// Minimal sane load factor (99 empty slots per 100).
     /// </summary>
-    internal static readonly float MIN_LOAD_FACTOR = 1 / 100F;
+    internal static readonly float MIN_LOAD_FACTOR = 1 / 100.0F;
     /// <summary>
     /// Maximum sane load factor (1 empty slot per 100).
     /// </summary>
-    internal static readonly float MAX_LOAD_FACTOR = 99 / 100F;
+    internal static readonly float MAX_LOAD_FACTOR = 99 / 100.0F;
     /// <summary>
     /// Minimum hash buffer size.
     /// </summary>

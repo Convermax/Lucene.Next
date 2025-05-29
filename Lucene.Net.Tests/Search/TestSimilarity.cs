@@ -43,12 +43,12 @@ public class TestSimilarity : LuceneTestCase
 
         public override float Idf(long docFreq, long docCount)
         {
-            return 1F;
+            return 1.0F;
         }
 
         public override Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] stats)
         {
-            return Explanation.Match(1F, "Inexplicable");
+            return Explanation.Match(1.0F, "Inexplicable");
         }
     }
 
@@ -69,7 +69,7 @@ public class TestSimilarity : LuceneTestCase
         Term a = new Term("field", "a");
         Term b = new Term("field", "b");
         Term c = new Term("field", "c");
-        AssertScore(searcher, new TermQuery(b), 1F);
+        AssertScore(searcher, new TermQuery(b), 1.0F);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         bq.Add(new TermQuery(a), BooleanClause.Occur.SHOULD);
         bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
@@ -77,7 +77,7 @@ public class TestSimilarity : LuceneTestCase
         searcher.Search(bq.Build(), new AnonymousCollectorManager());
         PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
         // System.out.println(pq.toString("field"));
-        AssertScore(searcher, pq, 1F);
+        AssertScore(searcher, pq, 1.0F);
         pq = new PhraseQuery(2, a.Field(), a.Bytes(), b.Bytes());
         // System.out.println(pq.toString("field"));
         AssertScore(searcher, pq, 0.5F);

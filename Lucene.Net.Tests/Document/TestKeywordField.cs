@@ -108,7 +108,7 @@ public class TestKeywordField : LuceneTestCase
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
         AssertTrue(values.AdvanceExact(0));
         AssertEquals(1, values.DocValueCount());
-        AssertEquals(0, values.NextOrd());
+        AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
         Org.Apache.Lucene.Document.Document storedDoc = leaf.StoredFields().Document(0);
         AssertEquals(new BytesRef("value"), storedDoc.GetBinaryValue("field"));
@@ -130,7 +130,7 @@ public class TestKeywordField : LuceneTestCase
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
         AssertTrue(values.AdvanceExact(0));
         AssertEquals(1, values.DocValueCount());
-        AssertEquals(0, values.NextOrd());
+        AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
         Org.Apache.Lucene.Document.Document storedDoc = leaf.StoredFields().Document(0);
         AssertEquals("value", storedDoc["field"]);

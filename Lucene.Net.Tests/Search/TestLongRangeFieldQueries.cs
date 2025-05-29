@@ -44,11 +44,11 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
                     case 64:
                         return Random().NextLong();
                     default:
-                        long v = TestUtil.NextLong(Random(), 0, (1 << bpv) - 1);
+                        long v = TestUtil.NextLong(Random(), 0, (1L << bpv) - 1);
                         if (bpv > 0)
                         {
                             // negative values sometimes
-                            v -= 1 << (bpv - 1);
+                            v -= 1L << (bpv - 1);
                         }
 
                         return v;

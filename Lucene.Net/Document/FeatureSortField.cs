@@ -122,7 +122,7 @@ internal sealed class FeatureSortField : SortField
             }
             else
             {
-                return 0F;
+                return 0.0F;
             }
         }
 

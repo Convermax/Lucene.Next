@@ -111,7 +111,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // docsWithFieldOffset
             meta.WriteLong(-2);
             // docsWithFieldLength
-            meta.WriteLong(0);
+            meta.WriteLong(0L);
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
@@ -122,7 +122,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // docsWithFieldOffset
             meta.WriteLong(-1);
             // docsWithFieldLength
-            meta.WriteLong(0);
+            meta.WriteLong(0L);
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower

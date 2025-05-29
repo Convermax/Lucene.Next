@@ -48,7 +48,7 @@ public sealed class TestRateLimiter : LuceneTestCase
 
     public void TestThreads()
     {
-        double targetMBPerSec = 10 + 20 * Random().NextDouble();
+        double targetMBPerSec = 10.0 + 20 * Random().NextDouble();
         SimpleRateLimiter limiter = new SimpleRateLimiter(targetMBPerSec);
         CountDownLatch startingGun = new CountDownLatch(1);
         ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 3, 6)];
@@ -67,7 +67,7 @@ public sealed class TestRateLimiter : LuceneTestCase
         }
 
         long endNS = System.NanoTime();
-        double actualMBPerSec = (totBytes.Get() / 1024 / 1024) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+        double actualMBPerSec = (totBytes.Get() / 1024. / 1024.) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
         // TODO: this may false trip .... could be we can only assert that it never exceeds the max, so
         // slow jenkins doesn't trip:
         double ratio = actualMBPerSec / targetMBPerSec;

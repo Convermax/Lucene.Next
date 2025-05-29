@@ -44,11 +44,11 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader r0 = DirectoryReader.Open(w);
         ThreadWrapper nrtThread = new AnonymousThreadWrapper1(r0, startingGun, done);
         nrtThread.Start();
-        dir.SetRandomIOExceptionRate(0.1);
+        dir.SetRandomIOExceptionRate(.1);
         startingGun.CountDown();
         commitThread.Join();
         nrtThread.Join();
-        dir.SetRandomIOExceptionRate(0);
+        dir.SetRandomIOExceptionRate(0.0);
         w.Dispose();
         dir.Dispose();
     }

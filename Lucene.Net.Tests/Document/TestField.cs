@@ -33,12 +33,12 @@ public class TestField : LuceneTestCase
 {
     public virtual void TestDoublePoint()
     {
-        Org.Apache.Lucene.Document.Field field = new DoublePoint("foo", 5);
+        Org.Apache.Lucene.Document.Field field = new DoublePoint("foo", 5D);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
         // ok
-        field.SetDoubleValue(6);
+        field.SetDoubleValue(6D);
         TrySetIntValue(field);
         TrySetFloatValue(field);
         TrySetLongValue(field);
@@ -46,19 +46,19 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6, field.NumericValue().DoubleValue(), 0);
+        AssertEquals(6D, field.NumericValue().DoubleValue(), 0.0D);
         AssertEquals("DoublePoint <foo:6.0>", field.ToString());
     }
 
     public virtual void TestDoublePoint2D()
     {
-        DoublePoint field = new DoublePoint("foo", 5, 4);
+        DoublePoint field = new DoublePoint("foo", 5D, 4D);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
         TrySetDoubleValue(field);
         // ok
-        field.SetDoubleValues(6, 7);
+        field.SetDoubleValues(6D, 7D);
         TrySetIntValue(field);
         TrySetFloatValue(field);
         TrySetLongValue(field);
@@ -76,12 +76,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestDoubleDocValuesField()
     {
-        DoubleDocValuesField field = new DoubleDocValuesField("foo", 5);
+        DoubleDocValuesField field = new DoubleDocValuesField("foo", 5D);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
         // ok
-        field.SetDoubleValue(6);
+        field.SetDoubleValue(6D);
         TrySetIntValue(field);
         TrySetFloatValue(field);
         TrySetLongValue(field);
@@ -89,7 +89,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6, BitConverter.Int64BitsToDouble(field.NumericValue().LongValue()), 0);
+        AssertEquals(6D, BitConverter.Int64BitsToDouble(field.NumericValue().LongValue()), 0.0D);
     }
 
     public virtual void TestFloatDocValuesField()
@@ -107,7 +107,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6F, Float.IntBitsToFloat(field.NumericValue().IntValue()), 0F);
+        AssertEquals(6F, Float.IntBitsToFloat(field.NumericValue().IntValue()), 0.0F);
     }
 
     public virtual void TestFloatPoint()
@@ -125,7 +125,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6F, field.NumericValue().FloatValue(), 0F);
+        AssertEquals(6F, field.NumericValue().FloatValue(), 0.0F);
         AssertEquals("FloatPoint <foo:6.0>", field.ToString());
     }
 
@@ -251,8 +251,8 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(6, field.NumericValue().LongValue());
-            AssertEquals(6, NumericUtils.SortableBytesToLong(field.BinaryValue().bytes, 0));
+            AssertEquals(6L, field.NumericValue().LongValue());
+            AssertEquals(6L, NumericUtils.SortableBytesToLong(field.BinaryValue().bytes, 0));
             AssertEquals("LongField <foo:6>", field.ToString());
             if (field.FieldType().Stored())
             {
@@ -274,8 +274,8 @@ public class TestField : LuceneTestCase
         };
         foreach (Org.Apache.Lucene.Document.Field field in fields)
         {
-            AssertEquals(12.6F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0F);
-            AssertEquals(12.6F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals(12.6F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0.0F);
+            AssertEquals(12.6F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
             AssertEquals("FloatField <foo:12.6>", field.ToString());
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -288,8 +288,8 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(-28.8F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0F);
-            AssertEquals(-28.8F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals(-28.8F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0.0F);
+            AssertEquals(-28.8F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
             AssertEquals("FloatField <foo:-28.8>", field.ToString());
             if (field.FieldType().Stored())
             {
@@ -311,8 +311,8 @@ public class TestField : LuceneTestCase
         };
         foreach (Org.Apache.Lucene.Document.Field field in fields)
         {
-            AssertEquals(12.7, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0F);
-            AssertEquals(12.7, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals(12.7, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0.0F);
+            AssertEquals(12.7, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
             AssertEquals("DoubleField <foo:12.7>", field.ToString());
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -325,12 +325,12 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(-28.8, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0F);
-            AssertEquals(-28.8, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals(-28.8, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0.0F);
+            AssertEquals(-28.8, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
             AssertEquals("DoubleField <foo:-28.8>", field.ToString());
             if (field.FieldType().Stored())
             {
-                AssertEquals(-28.8, field.StoredValue().GetDoubleValue(), 0);
+                AssertEquals(-28.8, field.StoredValue().GetDoubleValue(), 0D);
             }
             else
             {
@@ -341,7 +341,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestNumericDocValuesField()
     {
-        NumericDocValuesField field = new NumericDocValuesField("foo", 5);
+        NumericDocValuesField field = new NumericDocValuesField("foo", 5L);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -354,7 +354,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6, field.NumericValue().LongValue());
+        AssertEquals(6L, field.NumericValue().LongValue());
     }
 
     public virtual void TestLongPoint()
@@ -610,11 +610,11 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldDouble()
     {
-        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1);
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1D);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
-        field.SetDoubleValue(5);
+        field.SetDoubleValue(5D);
         TrySetIntValue(field);
         TrySetFloatValue(field);
         TrySetLongValue(field);
@@ -622,7 +622,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5, field.NumericValue().DoubleValue(), 0);
+        AssertEquals(5D, field.NumericValue().DoubleValue(), 0.0D);
     }
 
     public virtual void TestStoredFieldFloat()
@@ -639,12 +639,12 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5F, field.NumericValue().FloatValue(), 0F);
+        AssertEquals(5F, field.NumericValue().FloatValue(), 0.0F);
     }
 
     public virtual void TestStoredFieldLong()
     {
-        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1);
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1L);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -656,7 +656,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5, field.NumericValue().LongValue());
+        AssertEquals(5L, field.NumericValue().LongValue());
     }
 
     public virtual void TestIndexedBinaryField()

@@ -39,7 +39,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     {
         LogDocMergePolicy logByteSizeMergePolicy = new LogDocMergePolicy();
         // make sure we use plain
-        logByteSizeMergePolicy.SetNoCFSRatio(0);
+        logByteSizeMergePolicy.SetNoCFSRatio(0.0);
         // files
         conf.SetMergePolicy(logByteSizeMergePolicy);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);

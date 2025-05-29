@@ -74,7 +74,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         this.perThreadPool = documentsWriter.perThreadPool;
         this.flushPolicy = config.GetFlushPolicy();
         this.config = config;
-        this.hardMaxBytesPerDWPT = config.GetRAMPerThreadHardLimitMB() * 1024 * 1024;
+        this.hardMaxBytesPerDWPT = config.GetRAMPerThreadHardLimitMB() * 1024L * 1024L;
         this.documentsWriter = documentsWriter;
     }
 
@@ -178,10 +178,10 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         }
 
         // No more than ~0.1% of the RAM buffer size.
-        long granularity = (long)((ramBufferSizeMB * 1024));
+        long granularity = (long)((ramBufferSizeMB * 1024.D));
         // Or 16kB, so that with e.g. 64 active DWPTs, we'd never be missing more than 64*16kB = 1MB in
         // the global RAM buffer accounting.
-        granularity = Math.Min(granularity, 16 * 1024);
+        granularity = Math.Min(granularity, 16 * 1024L);
         return granularity;
     }
 
@@ -342,12 +342,12 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             {
                 if (stall)
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", NetBytes() / 1024 / 1024, GetFlushingBytes() / 1024 / 1024, fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
                     stallStartNS = System.NanoTime();
                 }
                 else
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (System.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024 / 1024, GetFlushingBytes() / 1024 / 1024, fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (System.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
                 }
             }
         }

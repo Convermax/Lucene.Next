@@ -55,7 +55,7 @@ internal class ConjunctionScorer : Scorer
 
     public override float Score()
     {
-        double sum = 0;
+        double sum = 0.0D;
         foreach (Scorer scorer in scorers)
         {
             sum += scorer.Score();

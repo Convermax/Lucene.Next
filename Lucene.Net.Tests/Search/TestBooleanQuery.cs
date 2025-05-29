@@ -176,7 +176,7 @@ public class TestBooleanQuery : LuceneTestCase
         q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
         q.Add(pq, BooleanClause.Occur.MUST);
         AssertEquals(0, s.Search(q.Build(), 10).totalHits.Value());
-        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("field", "a")), pq), 1F);
+        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("field", "a")), pq), 1.0F);
         AssertEquals(1, s.Search(dmq, 10).totalHits.Value());
         r.Dispose();
         w.Dispose();
@@ -457,7 +457,7 @@ public class TestBooleanQuery : LuceneTestCase
         {
             float actualScore = scorer.Score();
             float expectedScore = searcher.Explain(bq2, docBase + doc).GetValue().FloatValue();
-            AssertEquals(expectedScore, actualScore, 0.0001);
+            AssertEquals(expectedScore, actualScore, 10E-5);
             matched.Set(true);
         }
     }
@@ -706,7 +706,7 @@ public class TestBooleanQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LongPoint longPoint = new LongPoint("long", 3);
+        LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Store.NO);
         doc.Add(stringField);
@@ -717,23 +717,23 @@ public class TestBooleanQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.FILTER).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3L), Occur.FILTER).Build();
         Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // Both queries match a single doc, BooleanWeight can't figure out the count of the conjunction
         AssertEquals(-1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3L), Occur.FILTER).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // One query has a count of 0, the conjunction has a count of 0 too
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5L), Occur.FILTER).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // One query has a count of 0, the conjunction has a count of 0 too
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0L, 10L), Occur.FILTER).Build();
         // One query matches all docs, the count of the conjunction is the count of the other query
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 1, 5), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 1L, 5L), Occur.FILTER).Build();
         // One query matches all docs, the count of the conjunction is the count of the other query
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(1, weight.Count(reader.Leaves()[0]));
@@ -746,51 +746,51 @@ public class TestBooleanQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LongPoint longPoint = new LongPoint("long", 3);
-        LongPoint longPoint3dim = new LongPoint("long3dim", 3, 4, 5);
+        LongPoint longPoint = new LongPoint("long", 3L);
+        LongPoint longPoint3dim = new LongPoint("long3dim", 3L, 4L, 5L);
         doc.Add(longPoint);
         doc.Add(longPoint3dim);
         StringField stringField = new StringField("string", "abc", Store.NO);
         doc.Add(stringField);
         writer.AddDocument(doc);
         longPoint.SetLongValue(10);
-        longPoint3dim.SetLongValues(10, 11, 12);
+        longPoint3dim.SetLongValues(10L, 11L, 12L);
         stringField.SetStringValue("xyz");
         writer.AddDocument(doc);
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 3), Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 3L), Occur.SHOULD).Build();
         Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // Both queries match a single doc, BooleanWeight can't figure out the count of the disjunction
         AssertEquals(-1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 3), Occur.SHOULD).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 3L), Occur.SHOULD).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // One query has a count of 0, the disjunction count is the other count
         AssertEquals(1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 5), Occur.SHOULD).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 5L), Occur.SHOULD).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // One query has a count of 0, the disjunction count is the other count
         AssertEquals(1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.SHOULD).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewRangeQuery("long", 0L, 10L), Occur.SHOULD).Build();
         // One query matches all docs, the count of the disjunction is the number of docs
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(2, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.SHOULD).Add(LongPoint.NewRangeQuery("long", 1, 5), Occur.SHOULD).Build();
+        query = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.SHOULD).Add(LongPoint.NewRangeQuery("long", 1L, 5L), Occur.SHOULD).Build();
         // One query matches all docs, the count of the disjunction is the number of docs
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(2, weight.Count(reader.Leaves()[0]));
         long[] lower = new long[]
         {
-            4,
-            5,
-            6
+            4L,
+            5L,
+            6L
         };
         long[] upper = new long[]
         {
-            9,
-            10,
-            11
+            9L,
+            10L,
+            11L
         };
         Query unknownCountQuery = LongPoint.NewRangeQuery("long3dim", lower, upper);
         if (!(reader.Leaves().Count == 1))
@@ -1065,7 +1065,7 @@ public class TestBooleanQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LongPoint longPoint = new LongPoint("long", 3);
+        LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Store.NO);
         doc.Add(stringField);
@@ -1076,24 +1076,24 @@ public class TestBooleanQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.MUST_NOT).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3L), Occur.MUST_NOT).Build();
         Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // Both queries match a single doc, BooleanWeight can't figure out the count of the query
         AssertEquals(-1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.MUST_NOT).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3L), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // the positive clause doesn't match any docs, so the overall query doesn't either
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5), Occur.MUST_NOT).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5L), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         // the negative clause doesn't match any docs, so the overall count is the count of the positive
         // clause
         AssertEquals(1, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.MUST_NOT).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0L, 10L), Occur.MUST_NOT).Build();
         // the negative clause matches all docs, so the query doesn't match any docs
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
         AssertEquals(0, weight.Count(reader.Leaves()[0]));
-        query = new BooleanQuery.Builder().Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.MUST).Add(new TermQuery(new Term("string", "abc")), Occur.MUST_NOT).Build();
+        query = new BooleanQuery.Builder().Add(LongPoint.NewRangeQuery("long", 0L, 10L), Occur.MUST).Add(new TermQuery(new Term("string", "abc")), Occur.MUST_NOT).Build();
         // The positive clause matches all docs, so we can subtract the number of matches of the
         // negative clause
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
@@ -1107,7 +1107,7 @@ public class TestBooleanQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LongPoint longPoint = new LongPoint("long", 3);
+        LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Store.NO);
         doc.Add(stringField);
@@ -1132,19 +1132,19 @@ public class TestBooleanQuery : LuceneTestCase
                         query = new TermQuery(new Term("string", "abc"));
                         break;
                     case 1:
-                        query = LongPoint.NewExactQuery("long", 3);
+                        query = LongPoint.NewExactQuery("long", 3L);
                         break;
                     case 2:
                         query = new TermQuery(new Term("string", "missing"));
                         break;
                     case 3:
-                        query = LongPoint.NewExactQuery("long", 5);
+                        query = LongPoint.NewExactQuery("long", 5L);
                         break;
                     case 4:
                         query = new MatchAllDocsQuery();
                         break;
                     default:
-                        query = LongPoint.NewRangeQuery("long", 0, 10);
+                        query = LongPoint.NewRangeQuery("long", 0L, 10L);
                         break;
                 }
 

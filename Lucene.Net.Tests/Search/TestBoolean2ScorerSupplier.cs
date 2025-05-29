@@ -489,7 +489,7 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         FakeScorerSupplier clause2 = new FakeScorerSupplier(10, 10);
         subs[Occur.MUST].Add(clause2);
         Scorer scorer = new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.TOP_SCORES, 0, 100)[10];
-        AssertEquals(2, scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0);
+        AssertEquals(2.0, scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0.0);
         subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
         foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
@@ -499,6 +499,6 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(clause1);
         subs[Occur.SHOULD].Add(clause2);
         scorer = new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.TOP_SCORES, 0, 100)[10];
-        AssertEquals(2, scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0);
+        AssertEquals(2.0, scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0.0);
     }
 }

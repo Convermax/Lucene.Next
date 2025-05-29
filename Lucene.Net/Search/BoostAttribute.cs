@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 public interface BoostAttribute : Org.Apache.Lucene.Util.Attribute
 {
-    internal float DEFAULT_BOOST = 1F;
+    internal float DEFAULT_BOOST = 1.0F;
     /// <summary>
     /// Sets the boost in this attribute
     /// </summary>

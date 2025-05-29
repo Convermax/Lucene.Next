@@ -85,42 +85,42 @@ internal class Lev1TParametricDescription : Org.Apache.Lucene.Util.Automaton.Lev
     // 1 vectors; 2 states per vector; array length = 2
     private static readonly long[] toStates0 = new long[]
     {
-        0x2
+        0x2L
     };
     private static readonly long[] offsetIncrs0 = new long[]
     {
-        0x0
+        0x0L
     };
     // 2 vectors; 3 states per vector; array length = 6
     private static readonly long[] toStates1 = new long[]
     {
-        0xa43
+        0xa43L
     };
     private static readonly long[] offsetIncrs1 = new long[]
     {
-        0x38
+        0x38L
     };
     // 4 vectors; 6 states per vector; array length = 24
     private static readonly long[] toStates2 = new long[]
     {
-        0xb45a491412180003,
-        0x69
+        0xb45a491412180003L,
+        0x69L
     };
     private static readonly long[] offsetIncrs2 = new long[]
     {
-        0x5555558a0000
+        0x5555558a0000L
     };
     // 8 vectors; 6 states per vector; array length = 48
     private static readonly long[] toStates3 = new long[]
     {
-        0xa1904864900c0003,
-        0x5a6d196a45a49169,
-        0x9634
+        0xa1904864900c0003L,
+        0x5a6d196a45a49169L,
+        0x9634L
     };
     private static readonly long[] offsetIncrs3 = new long[]
     {
-        0x5555ba08a0fc0000,
-        0x55555555
+        0x5555ba08a0fc0000L,
+        0x55555555L
     };
     public Lev1TParametricDescription(int w) : base(w, 1, new int[] { 0, 1, 0, -1, -1, -1 })
     {

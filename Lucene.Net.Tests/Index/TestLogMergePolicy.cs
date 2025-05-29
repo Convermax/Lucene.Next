@@ -33,7 +33,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     public virtual void TestDefaultForcedMergeMB()
     {
         LogByteSizeMergePolicy mp = new LogByteSizeMergePolicy();
-        AssertTrue(mp.GetMaxMergeMBForForcedMerge() > 0);
+        AssertTrue(mp.GetMaxMergeMBForForcedMerge() > 0.0);
     }
 
     protected override void AssertSegmentInfos(MergePolicy policy, SegmentInfos infos)

@@ -197,7 +197,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestSmallRAMBuffer()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(1E-06).SetMergePolicy(NewLogMergePolicy(10)));
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.000001).SetMergePolicy(NewLogMergePolicy(10)));
         int lastNumSegments = GetSegmentCount(dir);
         for (int j = 0; j < 9; j++)
         {
@@ -252,7 +252,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 AssertTrue(flushCount > lastFlushCount);
                 lastFlushCount = flushCount;
-                writer.GetConfig().SetRAMBufferSizeMB(1E-06);
+                writer.GetConfig().SetRAMBufferSizeMB(0.000001);
                 writer.GetConfig().SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
             }
             else if (j < 20)
@@ -272,7 +272,7 @@ public class TestIndexWriter : LuceneTestCase
             }
             else if (30 == j)
             {
-                writer.GetConfig().SetRAMBufferSizeMB(1E-06);
+                writer.GetConfig().SetRAMBufferSizeMB(0.000001);
                 writer.GetConfig().SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
             }
             else if (j < 40)
@@ -1219,7 +1219,7 @@ public class TestIndexWriter : LuceneTestCase
 
             MergePolicy mergePolicy = NewLogMergePolicy(true);
             // This test expects all of its segments to be in CFS
-            mergePolicy.SetNoCFSRatio(1);
+            mergePolicy.SetNoCFSRatio(1.0);
             mergePolicy.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -1399,7 +1399,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter indexWriter = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.01).SetMergePolicy(NewLogMergePolicy()));
-        indexWriter.GetConfig().GetMergePolicy().SetNoCFSRatio(0);
+        indexWriter.GetConfig().GetMergePolicy().SetNoCFSRatio(0.0);
         string BIG = "alskjhlaksjghlaksjfhalksvjepgjioefgjnsdfjgefgjhelkgjhqewlrkhgwlekgrhwelkgjhwelkgrhwlkejg";
         BIG = BIG + BIG + BIG + BIG;
         FieldType customType = new FieldType(TextField.TYPE_STORED);
@@ -3305,7 +3305,7 @@ public class TestIndexWriter : LuceneTestCase
                 }
                 else
                 {
-                    w.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("foo", 1));
+                    w.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("foo", 1L));
                 }
 
                 deleteBytesUsed = w.docWriter.flushControl.GetDeleteBytesUsed();
@@ -4968,7 +4968,7 @@ public class TestIndexWriter : LuceneTestCase
                     Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
                     d.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     writer.AddDocument(d);
-                    AssertEquals(i + 1, writer.GetPendingNumDocs());
+                    AssertEquals(i + 1L, writer.GetPendingNumDocs());
                 }
 
                 AssertEquals(numDocs, writer.GetPendingNumDocs());

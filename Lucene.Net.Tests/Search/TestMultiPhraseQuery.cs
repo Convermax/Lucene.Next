@@ -333,7 +333,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
         TopDocs hits = s.Search(mpqb.Build(), 2);
         AssertEquals(2, hits.totalHits.Value());
-        AssertEquals(hits.scoreDocs[0].score, hits.scoreDocs[1].score, 1E-05);
+        AssertEquals(hits.scoreDocs[0].score, hits.scoreDocs[1].score, 1E-5);
         /*
          for(int hit=0;hit<hits.totalHits.value();hit++) {
          ScoreDoc sd = hits.scoreDocs[hit];

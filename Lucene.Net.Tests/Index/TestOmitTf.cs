@@ -46,12 +46,12 @@ public class TestOmitTf : LuceneTestCase
 
         public override float Idf(long docFreq, long docCount)
         {
-            return 1F;
+            return 1.0F;
         }
 
         public override Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
         {
-            return Explanation.Match(1F, "Inexplicable");
+            return Explanation.Match(1.0F, "Inexplicable");
         }
     }
 
@@ -111,7 +111,7 @@ public class TestOmitTf : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
-        lmp.SetNoCFSRatio(0);
+        lmp.SetNoCFSRatio(0.0);
         Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
         Org.Apache.Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", omitType);
         d.Add(f1);
@@ -192,7 +192,7 @@ public class TestOmitTf : LuceneTestCase
         {
             // System.out.println("Q1: Doc=" + doc + " score=" + score);
             float score = scorer.Score();
-            AssertTrue("got score=" + score, score == 1F);
+            AssertTrue("got score=" + score, score == 1.0F);
         }
     }
 
@@ -215,7 +215,7 @@ public class TestOmitTf : LuceneTestCase
         {
             // System.out.println("Q2: Doc=" + doc + " score=" + score);
             float score = scorer.Score();
-            AssertEquals(1F + doc, score, 1E-05F);
+            AssertEquals(1.0F + doc, score, 0.00001F);
         }
     }
 
@@ -238,7 +238,7 @@ public class TestOmitTf : LuceneTestCase
         {
             // System.out.println("Q1: Doc=" + doc + " score=" + score);
             float score = scorer.Score();
-            AssertTrue(score == 1F);
+            AssertTrue(score == 1.0F);
             AssertFalse(doc % 2 == 0);
         }
     }
@@ -262,7 +262,7 @@ public class TestOmitTf : LuceneTestCase
         {
             float score = scorer.Score();
             // System.out.println("Q1: Doc=" + doc + " score=" + score);
-            AssertTrue(score == 1F);
+            AssertTrue(score == 1.0F);
             AssertTrue(doc % 2 == 0);
         }
     }

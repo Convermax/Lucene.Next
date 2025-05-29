@@ -32,15 +32,15 @@ internal sealed class BulkOperationPacked24 : BulkOperationPacked
         {
             long block0 = blocks[blocksOffset++];
             values[valuesOffset++] = (int)((block0 >>> 40));
-            values[valuesOffset++] = (int)(((block0 >>> 16) & 16777215));
+            values[valuesOffset++] = (int)(((block0 >>> 16) & 16777215L));
             long block1 = blocks[blocksOffset++];
-            values[valuesOffset++] = (int)((((block0 & 65535) << 8) | (block1 >>> 56)));
-            values[valuesOffset++] = (int)(((block1 >>> 32) & 16777215));
-            values[valuesOffset++] = (int)(((block1 >>> 8) & 16777215));
+            values[valuesOffset++] = (int)((((block0 & 65535L) << 8) | (block1 >>> 56)));
+            values[valuesOffset++] = (int)(((block1 >>> 32) & 16777215L));
+            values[valuesOffset++] = (int)(((block1 >>> 8) & 16777215L));
             long block2 = blocks[blocksOffset++];
-            values[valuesOffset++] = (int)((((block1 & 255) << 16) | (block2 >>> 48)));
-            values[valuesOffset++] = (int)(((block2 >>> 24) & 16777215));
-            values[valuesOffset++] = (int)((block2 & 16777215));
+            values[valuesOffset++] = (int)((((block1 & 255L) << 16) | (block2 >>> 48)));
+            values[valuesOffset++] = (int)(((block2 >>> 24) & 16777215L));
+            values[valuesOffset++] = (int)((block2 & 16777215L));
         }
     }
 
@@ -61,15 +61,15 @@ internal sealed class BulkOperationPacked24 : BulkOperationPacked
         {
             long block0 = blocks[blocksOffset++];
             values[valuesOffset++] = block0 >>> 40;
-            values[valuesOffset++] = (block0 >>> 16) & 16777215;
+            values[valuesOffset++] = (block0 >>> 16) & 16777215L;
             long block1 = blocks[blocksOffset++];
-            values[valuesOffset++] = ((block0 & 65535) << 8) | (block1 >>> 56);
-            values[valuesOffset++] = (block1 >>> 32) & 16777215;
-            values[valuesOffset++] = (block1 >>> 8) & 16777215;
+            values[valuesOffset++] = ((block0 & 65535L) << 8) | (block1 >>> 56);
+            values[valuesOffset++] = (block1 >>> 32) & 16777215L;
+            values[valuesOffset++] = (block1 >>> 8) & 16777215L;
             long block2 = blocks[blocksOffset++];
-            values[valuesOffset++] = ((block1 & 255) << 16) | (block2 >>> 48);
-            values[valuesOffset++] = (block2 >>> 24) & 16777215;
-            values[valuesOffset++] = block2 & 16777215;
+            values[valuesOffset++] = ((block1 & 255L) << 16) | (block2 >>> 48);
+            values[valuesOffset++] = (block2 >>> 24) & 16777215L;
+            values[valuesOffset++] = block2 & 16777215L;
         }
     }
 

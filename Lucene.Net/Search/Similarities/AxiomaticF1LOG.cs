@@ -66,7 +66,7 @@ public class AxiomaticF1LOG : Axiomatic
     /// </summary>
     protected override double Tfln(BasicStats stats, double freq, double docLen)
     {
-        return 1;
+        return 1.0;
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public class AxiomaticF1LOG : Axiomatic
     /// </summary>
     protected override double Idf(BasicStats stats, double freq, double docLen)
     {
-        return Math.Log((stats.GetNumberOfDocuments() + 1) / stats.GetDocFreq());
+        return Math.Log((stats.GetNumberOfDocuments() + 1.0) / stats.GetDocFreq());
     }
 
     /// <summary>
@@ -82,7 +82,7 @@ public class AxiomaticF1LOG : Axiomatic
     /// </summary>
     protected override double Gamma(BasicStats stats, double freq, double docLen)
     {
-        return 0;
+        return 0.0;
     }
 
     protected override Explanation TfExplain(BasicStats stats, double freq, double docLen)

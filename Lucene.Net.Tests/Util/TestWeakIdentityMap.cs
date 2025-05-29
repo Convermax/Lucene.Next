@@ -115,7 +115,7 @@ public class TestWeakIdentityMap : LuceneTestCase
                 int newSize = map.Count();
                 AssertTrue("previousSize(" + size + ")>=newSize(" + newSize + ")", size >= newSize);
                 size = newSize;
-                Thread.Sleep(100);
+                Thread.Sleep(100L);
                 c = 0;
                 for (IEnumerator<string> it = map.KeyIterator(); it.HasNext();)
                 {
@@ -178,7 +178,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         finally
         {
             exec.Shutdown();
-            while (!exec.AwaitTermination(1000, TimeUnit.MILLISECONDS))
+            while (!exec.AwaitTermination(1000L, TimeUnit.MILLISECONDS))
             {
             }
         }
@@ -199,7 +199,7 @@ public class TestWeakIdentityMap : LuceneTestCase
                 int newSize = map.Count();
                 AssertTrue("previousSize(" + size + ")>=newSize(" + newSize + ")", size >= newSize);
                 size = newSize;
-                Thread.Sleep(100);
+                Thread.Sleep(100L);
                 int c = 0;
                 for (IEnumerator<object> it = map.KeyIterator(); it.HasNext();)
                 {

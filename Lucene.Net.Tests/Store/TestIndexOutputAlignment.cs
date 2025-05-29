@@ -25,19 +25,19 @@ public class TestIndexOutputAlignment : LuceneTestCase
 {
     public virtual void TestAlignmentCalculation()
     {
-        AssertEquals(0, IndexOutput.AlignOffset(0, sizeof(long) ));
-        AssertEquals(0, IndexOutput.AlignOffset(0, sizeof(int)));
-        AssertEquals(0, IndexOutput.AlignOffset(0, sizeof(short)));
-        AssertEquals(0, IndexOutput.AlignOffset(0, sizeof(byte)));
-        AssertEquals(8, IndexOutput.AlignOffset(1, sizeof(long) ));
-        AssertEquals(4, IndexOutput.AlignOffset(1, sizeof(int)));
-        AssertEquals(2, IndexOutput.AlignOffset(1, sizeof(short)));
-        AssertEquals(1, IndexOutput.AlignOffset(1, sizeof(byte)));
-        AssertEquals(32, IndexOutput.AlignOffset(25, sizeof(long) ));
-        AssertEquals(28, IndexOutput.AlignOffset(25, sizeof(int)));
-        AssertEquals(26, IndexOutput.AlignOffset(25, sizeof(short)));
-        AssertEquals(25, IndexOutput.AlignOffset(25, sizeof(byte)));
-        long val = 1 << 48;
+        AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(long) ));
+        AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(int)));
+        AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(short)));
+        AssertEquals(0L, IndexOutput.AlignOffset(0L, sizeof(byte)));
+        AssertEquals(8L, IndexOutput.AlignOffset(1L, sizeof(long) ));
+        AssertEquals(4L, IndexOutput.AlignOffset(1L, sizeof(int)));
+        AssertEquals(2L, IndexOutput.AlignOffset(1L, sizeof(short)));
+        AssertEquals(1L, IndexOutput.AlignOffset(1L, sizeof(byte)));
+        AssertEquals(32L, IndexOutput.AlignOffset(25L, sizeof(long) ));
+        AssertEquals(28L, IndexOutput.AlignOffset(25L, sizeof(int)));
+        AssertEquals(26L, IndexOutput.AlignOffset(25L, sizeof(short)));
+        AssertEquals(25L, IndexOutput.AlignOffset(25L, sizeof(byte)));
+        long val = 1L << 48;
         AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(long) ));
         AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(int)));
         AssertEquals(val, IndexOutput.AlignOffset(val - 1, sizeof(short)));
@@ -54,13 +54,13 @@ public class TestIndexOutputAlignment : LuceneTestCase
         AssertInvalidAligment(6);
         AssertInvalidAligment(43);
         AssertInvalidAligment(int.MinValue);
-        AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(-1, 1)));
+        AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(-1L, 1)));
         AssertThrows(typeof(ArithmeticException), (() => IndexOutput.AlignOffset(long.MaxValue, 2)));
     }
 
     private static void AssertInvalidAligment(int size)
     {
-        AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(1, size)));
+        AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(1L, size)));
     }
 
     public virtual void TestOutputAlignment()

@@ -189,6 +189,6 @@ public sealed class Term : IComparable<Term>, Accountable
 
     public long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + (bytes != null ? RamUsageEstimator.AlignObjectSize(bytes.bytes.Length + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) : 0);
+        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + (bytes != null ? RamUsageEstimator.AlignObjectSize(bytes.bytes.Length + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) : 0L);
     }
 }

@@ -361,7 +361,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetRAMBufferSizeMB(0.2);
+        iwc.SetRAMBufferSizeMB(.2);
         Codec codec = TestUtil.GetDefaultCodec();
         iwc.SetCodec(codec);
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);

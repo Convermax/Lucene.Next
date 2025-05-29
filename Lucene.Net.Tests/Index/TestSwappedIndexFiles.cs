@@ -57,12 +57,12 @@ public class TestSwappedIndexFiles : LuceneTestCase
         if (useCFS == false)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetMergePolicy().SetNoCFSRatio(0);
+            conf.GetMergePolicy().SetNoCFSRatio(0.0);
         }
         else
         {
             conf.SetUseCompoundFile(true);
-            conf.GetMergePolicy().SetNoCFSRatio(1);
+            conf.GetMergePolicy().SetNoCFSRatio(1.0);
         }
 
         RandomIndexWriter w = new RandomIndexWriter(random, dir, conf);

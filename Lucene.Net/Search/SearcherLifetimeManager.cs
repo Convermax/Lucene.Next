@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 public class SearcherLifetimeManager : IDisposable
 {
-    internal static readonly double NANOS_PER_SEC = 1000000000;
+    internal static readonly double NANOS_PER_SEC = 1000000000.0;
     private class SearcherTracker : IComparable<SearcherTracker>, IDisposable
     {
         public readonly IndexSearcher searcher;
@@ -196,14 +196,14 @@ public class SearcherLifetimeManager : IDisposable
             }
 
             Collections.Sort(trackers);
-            double lastRecordTimeSec = 0;
+            double lastRecordTimeSec = 0.0;
             double now = System.NanoTime() / NANOS_PER_SEC;
             foreach (SearcherTracker tracker in trackers)
             {
                 double ageSec;
-                if (lastRecordTimeSec == 0)
+                if (lastRecordTimeSec == 0.0)
                 {
-                    ageSec = 0;
+                    ageSec = 0.0;
                 }
                 else
                 {

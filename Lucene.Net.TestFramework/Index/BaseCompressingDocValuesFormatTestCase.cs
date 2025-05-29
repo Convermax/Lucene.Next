@@ -90,7 +90,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             Org.Apache.Lucene.Index.IndexWriter iwriter = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             // prime
             long @base = 13;
-            long day = 1000 * 60 * 60 * 24;
+            long day = 1000L * 60 * 60 * 24;
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);
             doc.Add(dvf);

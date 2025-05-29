@@ -100,7 +100,7 @@ public abstract class IndexOutput : Org.Apache.Lucene.Store.DataOutput, IDisposa
     /// </summary>
     public static long AlignOffset(long offset, int alignmentBytes)
     {
-        if (offset < 0)
+        if (offset < 0L)
         {
             throw new ArgumentException("Offset must be positive");
         }
@@ -110,6 +110,6 @@ public abstract class IndexOutput : Org.Apache.Lucene.Store.DataOutput, IDisposa
             throw new ArgumentException("Alignment must be a power of 2");
         }
 
-        return Math.AddExact(offset - 1, alignmentBytes) & (-alignmentBytes);
+        return Math.AddExact(offset - 1L, alignmentBytes) & (-alignmentBytes);
     }
 }

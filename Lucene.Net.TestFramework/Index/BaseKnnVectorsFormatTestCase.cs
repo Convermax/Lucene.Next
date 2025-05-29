@@ -863,7 +863,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
                     AssertEquals(fieldDocCounts[field], docCount);
                     // Account for quantization done when indexing fields w/BYTE encoding
-                    double delta = fieldVectorEncodings[field] == VectorEncoding.BYTE ? numDocs * 0.01 : 1E-05;
+                    double delta = fieldVectorEncodings[field] == VectorEncoding.BYTE ? numDocs * 0.01 : 1E-5;
                     AssertEquals(fieldTotals[field], checksum, delta);
                 }
             }
@@ -1701,11 +1701,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         if (!(dim > 0))
             Debug.Fail("dim>0");
         float[] v = new float[dim];
-        double squareSum = 0;
+        double squareSum = 0.0;
         // keep generating until we don't get a zero-length vector
-        while (squareSum == 0)
+        while (squareSum == 0.0)
         {
-            squareSum = 0;
+            squareSum = 0.0;
             for (int i = 0; i < dim; i++)
             {
                 v[i] = Random().NextFloat();
@@ -1962,7 +1962,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                 }
 
-                AssertEquals("encoding=" + vectorEncoding, fieldValuesCheckSum, checksum, vectorEncoding == VectorEncoding.BYTE ? numDocs * 0.2 : 1E-05);
+                AssertEquals("encoding=" + vectorEncoding, fieldValuesCheckSum, checksum, vectorEncoding == VectorEncoding.BYTE ? numDocs * 0.2 : 1E-5);
                 AssertEquals(fieldDocCount, docCount);
                 AssertEquals(fieldSumDocIDs, sumDocIds);
                 AssertEquals(fieldSumDocIDs, sumOrdToDocIds);

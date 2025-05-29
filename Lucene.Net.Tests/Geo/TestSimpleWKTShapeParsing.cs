@@ -35,9 +35,9 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         AssertTrue(shape is double[]);
         double[] point = (double[])(shape);
         // lon
-        AssertEquals(101, point[0], 0);
+        AssertEquals(101D, point[0], 0D);
         // lat
-        AssertEquals(10, point[1], 1);
+        AssertEquals(10D, point[1], 1D);
     }
 
     /// <summary>
@@ -62,12 +62,12 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         AssertTrue(shape is double[][]);
         double[][] pts = (double[][])(shape);
         AssertEquals(3, pts.Length, 0);
-        AssertEquals(101, pts[0][0], 0);
-        AssertEquals(10, pts[0][1], 0);
-        AssertEquals(180, pts[1][0], 0);
-        AssertEquals(90, pts[1][1], 0);
-        AssertEquals(-180, pts[2][0], 0);
-        AssertEquals(-90, pts[2][1], 0);
+        AssertEquals(101D, pts[0][0], 0);
+        AssertEquals(10D, pts[0][1], 0);
+        AssertEquals(180D, pts[1][0], 0);
+        AssertEquals(90D, pts[1][1], 0);
+        AssertEquals(-180D, pts[2][0], 0);
+        AssertEquals(-90D, pts[2][1], 0);
     }
 
     /// <summary>
@@ -92,12 +92,12 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         AssertTrue(shape is Line);
         Line line = (Line)(shape);
         AssertEquals(3, line.NumPoints(), 0);
-        AssertEquals(101, line.GetLon(0), 0);
-        AssertEquals(10, line.GetLat(0), 0);
-        AssertEquals(180, line.GetLon(1), 0);
-        AssertEquals(90, line.GetLat(1), 0);
-        AssertEquals(-180, line.GetLon(2), 0);
-        AssertEquals(-90, line.GetLat(2), 0);
+        AssertEquals(101D, line.GetLon(0), 0);
+        AssertEquals(10D, line.GetLat(0), 0);
+        AssertEquals(180D, line.GetLon(1), 0);
+        AssertEquals(90D, line.GetLat(1), 0);
+        AssertEquals(-180D, line.GetLon(2), 0);
+        AssertEquals(-90D, line.GetLat(2), 0);
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon);
         Polygon polygon = (Polygon)(shape);
-        AssertEquals(new Polygon(new double[] { 0, 0, 1, 1, 0 }, new double[] { 100, 101, 101, 100, 100 }), polygon);
+        AssertEquals(new Polygon(new double[] { 0.0, 0.0, 1.0, 1.0, 0.0 }, new double[] { 100.0, 101.0, 101.0, 100.0, 100.0 }), polygon);
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon);
         Polygon hole = new Polygon(new double[] { 0.5, 0.75, 0.75, 0.5, 0.5 }, new double[] { 100.5, 100.5, 100.75, 100.75, 100.5 });
-        Polygon expected = new Polygon(new double[] { 0, 0, 1, 1, 0 }, new double[] { 100, 101, 101, 100, 100 }, hole);
+        Polygon expected = new Polygon(new double[] { 0.0, 0.0, 1.0, 1.0, 0.0 }, new double[] { 100.0, 101.0, 101.0, 100.0, 100.0 }, hole);
         Polygon polygon = (Polygon)(shape);
         AssertEquals(expected, polygon);
     }
@@ -177,8 +177,8 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         AssertTrue(shape is Polygon[]);
         Polygon[] polygons = (Polygon[])(shape);
         AssertEquals(2, polygons.Length);
-        AssertEquals(new Polygon(new double[] { 0, 0, 1, 1, 0 }, new double[] { 100, 101, 101, 100, 100 }), polygons[0]);
-        AssertEquals(new Polygon(new double[] { 2, 2, 3, 3, 2 }, new double[] { 10, 11, 11, 10, 10 }), polygons[1]);
+        AssertEquals(new Polygon(new double[] { 0.0, 0.0, 1.0, 1.0, 0.0 }, new double[] { 100.0, 101.0, 101.0, 100.0, 100.0 }), polygons[0]);
+        AssertEquals(new Polygon(new double[] { 2.0, 2.0, 3.0, 3.0, 2.0 }, new double[] { 10.0, 11.0, 11.0, 10.0, 10.0 }), polygons[1]);
     }
 
     /// <summary>
@@ -205,10 +205,10 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Rectangle);
         Rectangle bbox = (Rectangle)(shape);
-        AssertEquals(-180, bbox.minLon, 0);
-        AssertEquals(180, bbox.maxLon, 0);
-        AssertEquals(-90, bbox.minLat, 0);
-        AssertEquals(90, bbox.maxLat, 0);
+        AssertEquals(-180D, bbox.minLon, 0);
+        AssertEquals(180D, bbox.maxLon, 0);
+        AssertEquals(-90D, bbox.minLat, 0);
+        AssertEquals(90D, bbox.maxLat, 0);
     }
 
     /// <summary>

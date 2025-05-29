@@ -251,7 +251,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 1E-06);
+                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
             }
         }
     }

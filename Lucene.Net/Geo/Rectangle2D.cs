@@ -259,7 +259,7 @@ internal sealed class Rectangle2D : Component2D
         // behavior of LatLonPoint.newBoxQuery()
         double minLongitude = rectangle.minLon;
         bool crossesDateline = rectangle.minLon > rectangle.maxLon;
-        if (minLongitude == 180 && crossesDateline)
+        if (minLongitude == 180.0 && crossesDateline)
         {
             minLongitude = -180;
             crossesDateline = false;

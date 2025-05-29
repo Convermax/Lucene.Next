@@ -241,9 +241,9 @@ public abstract class DataOutput
     // write a potentially negative vLong
     private void WriteSignedVLong(long i)
     {
-        while ((i & ~0x7F) != 0)
+        while ((i & ~0x7FL) != 0L)
         {
-            WriteByte((byte)(((i & 0x7F) | 0x80)));
+            WriteByte((byte)(((i & 0x7FL) | 0x80L)));
             i >>>= 7;
         }
 

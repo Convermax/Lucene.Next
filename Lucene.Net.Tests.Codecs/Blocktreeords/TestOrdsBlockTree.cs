@@ -47,11 +47,11 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         // Test next()
         AssertEquals(new BytesRef("a"), te.Next());
-        AssertEquals(0, te.Ord());
+        AssertEquals(0L, te.Ord());
         AssertEquals(new BytesRef("b"), te.Next());
-        AssertEquals(1, te.Ord());
+        AssertEquals(1L, te.Ord());
         AssertEquals(new BytesRef("c"), te.Next());
-        AssertEquals(2, te.Ord());
+        AssertEquals(2L, te.Ord());
         AssertNull(te.Next());
         // Test seekExact by term
         AssertTrue(te.SeekExact(new BytesRef("b")));
@@ -427,7 +427,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef(new byte[] { 0x22 })));
         AssertEquals("a", te.Term().Utf8ToString());
-        AssertEquals(1, te.Ord());
+        AssertEquals(1L, te.Ord());
         r.Dispose();
         w.Dispose();
         dir.Dispose();

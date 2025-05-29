@@ -241,14 +241,14 @@ public class FuzzyQuery : MultiTermQuery
         {
             return (int)(Math.Min(minimumSimilarity, LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE));
         }
-        else if (minimumSimilarity == 0F)
+        else if (minimumSimilarity == 0.0F)
         {
             // 0 means exact, not infinite # of edits!
             return 0;
         }
         else
         {
-            return Math.Min((int)(((1 - minimumSimilarity) * termLen)), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
+            return Math.Min((int)(((1D - minimumSimilarity) * termLen)), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
         }
     }
 }

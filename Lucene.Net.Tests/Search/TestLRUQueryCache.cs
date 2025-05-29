@@ -530,7 +530,7 @@ public class TestLRUQueryCache : LuceneTestCase
         long actualRamBytesUsed = RamUsageTester.RamUsed(queryCache, acc);
         long expectedRamBytesUsed = queryCache.RamBytesUsed();
         // error < 30%
-        AssertEquals((double)(actualRamBytesUsed), (double)(expectedRamBytesUsed), 30 * actualRamBytesUsed / 100);
+        AssertEquals((double)(actualRamBytesUsed), (double)(expectedRamBytesUsed), 30.D * actualRamBytesUsed / 100.D);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1769,7 +1769,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1);
         ScorerSupplier supplier = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
         AssertFalse(scorerCreated.Get());
-        supplier[Random().NextLong() & 0x7FFFFFFFFFFFFFFF];
+        supplier[Random().NextLong() & 0x7FFFFFFFFFFFFFFFL];
         AssertTrue(scorerCreated.Get());
         reader.Dispose();
         w.Dispose();
@@ -1895,7 +1895,7 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertEquals(2, searcher.Count(query));
         // both segments cached
         AssertEquals(2, query.scorerCreatedCount.Get());
-        w.UpdateNumericDocValue(new Term("text", "text"), "field", 2);
+        w.UpdateNumericDocValue(new Term("text", "text"), "field", 2L);
         reader.Dispose();
         reader = DirectoryReader.Open(w);
         searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above

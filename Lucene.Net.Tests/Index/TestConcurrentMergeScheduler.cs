@@ -77,7 +77,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
-        KnnFloatVectorField knnField = new KnnFloatVectorField("knn", new float[] { 0F, 0F });
+        KnnFloatVectorField knnField = new KnnFloatVectorField("knn", new float[] { 0.0F, 0.0F });
         doc.Add(idField);
         // Add knn float vectors to test parallel merge
         doc.Add(knnField);
@@ -237,7 +237,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Org.Apache.Lucene.Store.Directory directory = NewDirectory();
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
-        KnnFloatVectorField knnField = new KnnFloatVectorField("knn", new float[] { 0F, 0F });
+        KnnFloatVectorField knnField = new KnnFloatVectorField("knn", new float[] { 0.0F, 0.0F });
         doc.Add(idField);
         doc.Add(knnField);
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(100)).SetCommitOnClose(false);

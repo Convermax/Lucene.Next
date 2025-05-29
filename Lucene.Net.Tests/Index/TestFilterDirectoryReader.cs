@@ -138,12 +138,12 @@ public class TestFilterDirectoryReader : LuceneTestCase
         w.Dispose();
         AtomicInt64 numDocsCallCount = new AtomicInt64();
         Org.Apache.Lucene.Index.DirectoryReader directoryReaderWrapper = new NumDocsCountingFilterDirectoryReader(directoryReader, numDocsCallCount);
-        AssertEquals(0, numDocsCallCount.Get());
+        AssertEquals(0L, numDocsCallCount.Get());
         AssertEquals(1, directoryReaderWrapper.NumDocs());
         // one segment, so called once
-        AssertEquals(1, numDocsCallCount.Get());
+        AssertEquals(1L, numDocsCallCount.Get());
         AssertEquals(1, directoryReaderWrapper.NumDocs());
-        AssertEquals(1, numDocsCallCount.Get());
+        AssertEquals(1L, numDocsCallCount.Get());
         directoryReader.Dispose();
         dir.Dispose();
     }

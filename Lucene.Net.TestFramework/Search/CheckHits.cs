@@ -186,7 +186,7 @@ public class CheckHits
 
     public static void CheckEqual(Query query, ScoreDoc[] hits1, ScoreDoc[] hits2)
     {
-        float scoreTolerance = 1E-06F;
+        float scoreTolerance = 1.0E-6F;
         if (hits1.Length != hits2.Length)
         {
             Fail("Unequal lengths: hits1=" + hits1.Length + ",hits2=" + hits2.Length);
@@ -349,7 +349,7 @@ public class CheckHits
         // TODO: clean this up if we use junit 5 (the assert message is costly)
         try
         {
-            AssertEquals(score, value, 0);
+            AssertEquals(score, value, 0D);
         }
         catch (Exception e)
         {

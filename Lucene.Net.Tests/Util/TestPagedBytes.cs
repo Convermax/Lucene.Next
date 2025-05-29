@@ -214,7 +214,7 @@ public class TestPagedBytes : LuceneTestCase
             arr[i] = (byte)(i);
         }
 
-        long numBytes = (1 << 31) + TestUtil.NextInt(Random(), 1, blockSize * 3);
+        long numBytes = (1L << 31) + TestUtil.NextInt(Random(), 1, blockSize * 3);
         PagedBytes p = new PagedBytes(blockBits);
         Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         for (long i = 0; i < numBytes;)
@@ -232,7 +232,7 @@ public class TestPagedBytes : LuceneTestCase
         PagedBytes.Reader reader = p.Freeze(Random().NextBoolean());
         foreach (long offset in new long[]
         {
-            0,
+            0L,
             int.MaxValue,
             numBytes - 1,
             TestUtil.NextLong(Random(), 1, numBytes - 2)

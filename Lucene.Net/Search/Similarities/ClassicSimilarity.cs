@@ -43,7 +43,7 @@ public class ClassicSimilarity : TFIDFSimilarity
     /// <remarks>@lucene.experimental</remarks>
     public override float LengthNorm(int numTerms)
     {
-        return (float)((1 / Math.Sqrt(numTerms)));
+        return (float)((1.0 / Math.Sqrt(numTerms)));
     }
 
     /// <summary>
@@ -67,7 +67,7 @@ public class ClassicSimilarity : TFIDFSimilarity
     /// </summary>
     public override float Idf(long docFreq, long docCount)
     {
-        return (float)((Math.Log((docCount + 1) / (double)((docFreq + 1))) + 1));
+        return (float)((Math.Log((docCount + 1) / (double)((docFreq + 1))) + 1.0));
     }
 
     public override string ToString()

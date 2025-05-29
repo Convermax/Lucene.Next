@@ -44,17 +44,17 @@ public class TestLucene99ScalarQuantizedVectorsWriter : LuceneTestCase
 
     public virtual void TestBuildScalarQuantizerMIP()
     {
-        AssertScalarQuantizer(new float[] { 2F, 20F }, 0.9F, (byte)(7), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
+        AssertScalarQuantizer(new float[] { 2.0F, 20.0F }, 0.9F, (byte)(7), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
         AssertScalarQuantizer(new float[] { 2.4375F, 19.0625F }, 0F, (byte)(7), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
-        AssertScalarQuantizer(new float[] { 2F, 20F }, 0.9F, (byte)(4), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
+        AssertScalarQuantizer(new float[] { 2.0F, 20.0F }, 0.9F, (byte)(4), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
         AssertScalarQuantizer(new float[] { 2.6875F, 19.0625F }, 0F, (byte)(4), VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
     }
 
     public virtual void TestBuildScalarQuantizerEuclidean()
     {
-        AssertScalarQuantizer(new float[] { 2F, 20F }, 0.9F, (byte)(7), VectorSimilarityFunction.EUCLIDEAN);
+        AssertScalarQuantizer(new float[] { 2.0F, 20.0F }, 0.9F, (byte)(7), VectorSimilarityFunction.EUCLIDEAN);
         AssertScalarQuantizer(new float[] { 2.125F, 19.375F }, 0F, (byte)(7), VectorSimilarityFunction.EUCLIDEAN);
-        AssertScalarQuantizer(new float[] { 2F, 20F }, 0.9F, (byte)(4), VectorSimilarityFunction.EUCLIDEAN);
+        AssertScalarQuantizer(new float[] { 2.0F, 20.0F }, 0.9F, (byte)(4), VectorSimilarityFunction.EUCLIDEAN);
         AssertScalarQuantizer(new float[] { 2.1875F, 19.0625F }, 0F, (byte)(4), VectorSimilarityFunction.EUCLIDEAN);
     }
 

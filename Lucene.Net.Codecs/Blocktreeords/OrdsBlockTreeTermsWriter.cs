@@ -157,8 +157,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 
     internal static long EncodeOutput(long fp, bool hasTerms, bool isFloor)
     {
-        if (!(fp < (1 << 62)))
-            Debug.Fail("fp<(1<<62)");
+        if (!(fp < (1L << 62)))
+            Debug.Fail("fp<(1L<<62)");
         return (fp << 2) | (hasTerms ? OUTPUT_FLAG_HAS_TERMS : 0) | (isFloor ? OUTPUT_FLAG_IS_FLOOR : 0);
     }
 

@@ -68,8 +68,8 @@ public class TestTopDocsMerge : LuceneTestCase
     {
         TopDocs[] topDocs = new TopDocs[]
         {
-            new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1F, 5) }),
-            new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1F, -1) })
+            new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, 5) }),
+            new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, -1) })
         };
         if (Random().NextBoolean())
         {
@@ -96,7 +96,7 @@ public class TestTopDocsMerge : LuceneTestCase
             ScoreDoc[] scoreDocs = new ScoreDoc[numHits];
             for (int j = 0; j < scoreDocs.Length; j++)
             {
-                float score = useConstantScore ? 1F : Random().NextFloat();
+                float score = useConstantScore ? 1.0F : Random().NextFloat();
                 // we set the shard index to index in the list here but shuffle the entire list below
                 scoreDocs[j] = new ScoreDoc((100 * i) + j, score, i);
             }

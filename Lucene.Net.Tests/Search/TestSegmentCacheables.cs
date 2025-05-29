@@ -66,7 +66,7 @@ public class TestSegmentCacheables : LuceneTestCase
         AssertTrue(dv2_dv34.IsCacheable(ctx));
         AssertTrue(seg_dv1_dv2_dv34.IsCacheable(ctx));
         AssertFalse(dv2_non.IsCacheable(ctx));
-        w.UpdateNumericDocValue(new Term("text", "text"), "field3", 2);
+        w.UpdateNumericDocValue(new Term("text", "text"), "field3", 2L);
         w.Commit();
         reader.Dispose();
         reader = DirectoryReader.Open(dir);

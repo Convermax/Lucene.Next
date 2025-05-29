@@ -86,7 +86,7 @@ public class SerialIOCountingDirectory : FilterDirectory
         private readonly ReadAdvice readAdvice;
         private readonly LongHashSet pendingPages = new LongHashSet();
         private long currentPage = long.MinValue;
-        public SerializedIOCountingIndexInput(IndexInput @in, ReadAdvice readAdvice) : this(@in, readAdvice, 0, @in.Length())
+        public SerializedIOCountingIndexInput(IndexInput @in, ReadAdvice readAdvice) : this(@in, readAdvice, 0L, @in.Length())
         {
         }
 

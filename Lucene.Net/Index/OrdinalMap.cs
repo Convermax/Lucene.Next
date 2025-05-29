@@ -246,7 +246,7 @@ public class OrdinalMap : Accountable
         // slow anyway
         PackedLongValues.Builder globalOrdDeltas = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         PackedLongValues.Builder firstSegments = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
-        long firstSegmentBits = 0;
+        long firstSegmentBits = 0L;
         PackedLongValues.Builder[] ordDeltas = new PackedLongValues.Builder[subs.Length];
         for (int i = 0; i < ordDeltas.Length; i++)
         {
@@ -335,7 +335,7 @@ public class OrdinalMap : Accountable
         this.valueCount = globalOrd;
         // If the first segment contains all of the global ords, then we can apply a small optimization
         // and hardcode the first segment indices and global ord deltas as all zeroes.
-        if (ordDeltaBits.Length > 0 && ordDeltaBits[0] == 0 && firstSegmentBits == 0)
+        if (ordDeltaBits.Length > 0 && ordDeltaBits[0] == 0L && firstSegmentBits == 0L)
         {
             this.firstSegments = LongValues.ZEROES;
             this.globalOrdDeltas = LongValues.ZEROES;
@@ -355,7 +355,7 @@ public class OrdinalMap : Accountable
         for (int i = 0; i < ordDeltas.Length; ++i)
         {
             PackedLongValues deltas = ordDeltas[i].Build();
-            if (ordDeltaBits[i] == 0)
+            if (ordDeltaBits[i] == 0L)
             {
                 // segment ords perfectly match global ordinals
                 // likely in case of low cardinalities and large segments

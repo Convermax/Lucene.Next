@@ -295,8 +295,8 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 
     public long RamBytesUsed()
     {
-        long neighborArrayBytes0 = (long)(nsize0) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2 + sizeof(int) * 3;
-        long neighborArrayBytes = (long)(nsize) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2 + sizeof(int) * 3;
+        long neighborArrayBytes0 = (long)(nsize0) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2L + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2L + sizeof(int) * 3;
+        long neighborArrayBytes = (long)(nsize) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2L + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2L + sizeof(int) * 3;
         long total = 0;
         total += Size() * (neighborArrayBytes0 + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER; // for graph and level 0;
         // for non-zero level
@@ -307,7 +307,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         total += 1;
         total += RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int); // field: entryNode
         // 3 AtomicInteger
-        total += 3 * (sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER);
+        total += 3L * (sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER);
         // field: cur
         total += RamUsageEstimator.NUM_BYTES_OBJECT_REF;
         // field: levelToNodes

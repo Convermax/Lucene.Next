@@ -614,19 +614,19 @@ public class TestIndexWriterDelete : LuceneTestCase
                 if (0 == x)
                 {
                     thisDiskFree = diskFree;
-                    if (diskRatio >= 2)
+                    if (diskRatio >= 2.0)
                     {
                         rate /= 2;
                     }
 
-                    if (diskRatio >= 4)
+                    if (diskRatio >= 4.0)
                     {
                         rate /= 2;
                     }
 
-                    if (diskRatio >= 6)
+                    if (diskRatio >= 6.0)
                     {
-                        rate = 0;
+                        rate = 0.0;
                     }
 
                     if (VERBOSE)
@@ -640,14 +640,14 @@ public class TestIndexWriterDelete : LuceneTestCase
                 else
                 {
                     thisDiskFree = 0;
-                    rate = 0;
+                    rate = 0.0;
                     if (VERBOSE)
                     {
                         System.@out.Println("\ncycle: same writer: unlimited disk space");
                     }
 
                     testName = "reader re-use after disk full";
-                    dir.SetRandomIOExceptionRateOnOpen(0);
+                    dir.SetRandomIOExceptionRateOnOpen(0.0);
                 }
 
                 dir.SetMaxSizeInBytes(thisDiskFree);
@@ -712,8 +712,8 @@ public class TestIndexWriterDelete : LuceneTestCase
                 // prevent throwing a random exception here!!
                 double randomIOExceptionRate = dir.GetRandomIOExceptionRate();
                 long maxSizeInBytes = dir.GetMaxSizeInBytes();
-                dir.SetRandomIOExceptionRate(0);
-                dir.SetRandomIOExceptionRateOnOpen(0);
+                dir.SetRandomIOExceptionRate(0.0);
+                dir.SetRandomIOExceptionRateOnOpen(0.0);
                 dir.SetMaxSizeInBytes(0);
                 if (!success)
                 {
@@ -833,7 +833,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         Org.Apache.Lucene.Index.IndexWriter modifier = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy()));
         MergePolicy lmp = modifier.GetConfig().GetMergePolicy();
-        lmp.SetNoCFSRatio(1);
+        lmp.SetNoCFSRatio(1.0);
         dir.FailOn(failure.Reset());
         FieldType custom1 = new FieldType();
         custom1.SetStored(true);
@@ -1124,7 +1124,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         // note this test explicitly disables payloads
         Analyzer analyzer = new AnonymousAnalyzer();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(4).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(4.0).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(NewTextField("field", "go 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20", Field.Store.NO));
         int num = AtLeast(1);

@@ -233,7 +233,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
             else
             {
                 chars[len++] = (char)((((ch - 0x0010000) >> 10) + UnicodeUtil.UNI_SUR_HIGH_START));
-                chars[len++] = (char)((((ch - 0x0010000) & 0x3FF) + UnicodeUtil.UNI_SUR_LOW_START));
+                chars[len++] = (char)((((ch - 0x0010000) & 0x3FFL) + UnicodeUtil.UNI_SUR_LOW_START));
             }
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));

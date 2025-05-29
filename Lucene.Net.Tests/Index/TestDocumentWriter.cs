@@ -313,7 +313,7 @@ public class TestDocumentWriter : LuceneTestCase
 
             w.AddDocument(doc);
             AssertTrue(w.HasChangesInRam());
-            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan(numFields * 16384));
+            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan(numFields * 16384L));
         }
     }
 

@@ -44,7 +44,7 @@ public class TestFieldsReader : LuceneTestCase
 
         dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
-        conf.GetMergePolicy().SetNoCFSRatio(0);
+        conf.GetMergePolicy().SetNoCFSRatio(0.0);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         writer.AddDocument(testDoc);
         writer.Dispose();

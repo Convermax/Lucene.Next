@@ -146,8 +146,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             using (var executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("testConfined")))
             {
                 // ensure accessible
-                AssertEquals(16, @in.Slice("test", 0, @in.Length()).Length());
-                AssertEquals(15, @in.Slice("test", 1, @in.Length() - 1).Length());
+                AssertEquals(16L, @in.Slice("test", 0, @in.Length()).Length());
+                AssertEquals(15L, @in.Slice("test", 1, @in.Length() - 1).Length());
                 // ensure not accessible
                 Callable<object> task1 = (() => @in.Slice("test", 0, @in.Length()));
                 var x = ExpectThrows(ISE, (() => GetAndUnwrap(executor.Submit(task1))));

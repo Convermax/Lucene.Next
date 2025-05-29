@@ -33,7 +33,7 @@ public class QueryTimeoutImpl : QueryTimeout
     ///     to effectively never time out.</param>
     public QueryTimeoutImpl(long timeAllowed)
     {
-        if (timeAllowed < 0)
+        if (timeAllowed < 0L)
         {
             timeAllowed = long.MaxValue;
         }

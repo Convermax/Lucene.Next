@@ -66,7 +66,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Default value is 16 MB (which means flush when buffered docs consume approximately 16 MB RAM).
     /// </summary>
-    public static readonly double DEFAULT_RAM_BUFFER_SIZE_MB = 16;
+    public static readonly double DEFAULT_RAM_BUFFER_SIZE_MB = 16.0;
     /// <summary>
     /// Default setting (true) for {@link #setReaderPooling}.
     /// </summary>

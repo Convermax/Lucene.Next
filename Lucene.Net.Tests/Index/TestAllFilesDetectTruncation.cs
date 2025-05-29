@@ -53,7 +53,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         if (cfs == false)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetMergePolicy().SetNoCFSRatio(0);
+            conf.GetMergePolicy().SetNoCFSRatio(0.0);
         }
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
@@ -66,9 +66,9 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         doc.Add(termString);
         Org.Apache.Lucene.Document.Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);
-        Org.Apache.Lucene.Document.Field pointNumber = new LongPoint("long", 0);
+        Org.Apache.Lucene.Document.Field pointNumber = new LongPoint("long", 0L);
         doc.Add(pointNumber);
-        Org.Apache.Lucene.Document.Field dvNumber = new NumericDocValuesField("long", 0);
+        Org.Apache.Lucene.Document.Field dvNumber = new NumericDocValuesField("long", 0L);
         doc.Add(dvNumber);
         KnnFloatVectorField vector = new KnnFloatVectorField("vector", new float[16]);
         doc.Add(vector);

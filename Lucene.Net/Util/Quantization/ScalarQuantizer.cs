@@ -110,7 +110,7 @@ public class ScalarQuantizer
         // we add the `(dx - dxq) * dxq` term to account for the fact that the quantized value
         // will be rounded to the nearest whole number and lose some accuracy
         // Additionally, we account for the global correction of `minQuantile^2` in the equation
-        return minQuantile * (v - minQuantile / 2F) + (dx - dxq) * dxq;
+        return minQuantile * (v - minQuantile / 2.0F) + (dx - dxq) * dxq;
     }
 
     /// <summary>
@@ -626,13 +626,13 @@ public class ScalarQuantizer
 
     private class OnlineMeanAndVar
     {
-        private double mean = 0;
-        private double var = 0;
+        private double mean = 0.0;
+        private double var = 0.0;
         private int n = 0;
         internal virtual void Reset()
         {
-            mean = 0;
-            var = 0;
+            mean = 0.0;
+            var = 0.0;
             n = 0;
         }
 
@@ -698,7 +698,7 @@ public class ScalarQuantizer
                 corr.Add(1 - errors.Var() / scoreVariance);
             }
 
-            return Double.IsNaN(corr.mean) ? 0 : corr.mean;
+            return Double.IsNaN(corr.mean) ? 0.0 : corr.mean;
         }
     }
 }

@@ -24,7 +24,7 @@ namespace Org.Apache.Lucene.Search;
 public class TestCachingCollector : LuceneTestCase
 {
     // 1 byte out of MB
-    private static readonly double ONE_BYTE = 1 / (1024 * 1024);
+    private static readonly double ONE_BYTE = 1.0 / (1024 * 1024);
     private class MockScorable : Scorable
     {
         public override float Score()
@@ -55,7 +55,7 @@ public class TestCachingCollector : LuceneTestCase
 
         )
         {
-            CachingCollector cc = CachingCollector.Create(new NoOpCollector(), cacheScores, 1);
+            CachingCollector cc = CachingCollector.Create(new NoOpCollector(), cacheScores, 1.0);
             LeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             // collect 1000 docs

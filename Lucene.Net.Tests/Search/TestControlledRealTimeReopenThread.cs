@@ -66,7 +66,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 System.@out.Println("TEST: wrap NRTCachingDir");
             }
 
-            return new NRTCachingDirectory(@in, 5, 60);
+            return new NRTCachingDirectory(@in, 5.0, 60.0);
         }
         else
         {
@@ -237,7 +237,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     protected override void DoAfterWriter(ExecutorService es)
     {
         double minReopenSec = 0.01 + 0.05 * Random().NextDouble();
-        double maxReopenSec = minReopenSec * (1 + 10 * Random().NextDouble());
+        double maxReopenSec = minReopenSec * (1.0 + 10 * Random().NextDouble());
         if (VERBOSE)
         {
             System.@out.Println("TEST: make SearcherManager maxReopenSec=" + maxReopenSec + " minReopenSec=" + minReopenSec);
@@ -600,7 +600,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             long l = iw.AddDocument(d);
             controlledRealTimeReopenThread.WaitForGeneration(l);
             long wait = System.NanoTime() - start;
-            AssertTrue("waited too long for generation " + wait, wait < (maxStaleSecs * 1000000000));
+            AssertTrue("waited too long for generation " + wait, wait < (maxStaleSecs * 1000000000L));
             IndexSearcher searcher = sm.Acquire();
             TopDocs td = searcher.Search(new TermQuery(new Term("count", i + "")), 10);
             sm.Release(searcher);

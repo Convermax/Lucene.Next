@@ -97,7 +97,7 @@ public class TestSortOptimization : LuceneTestCase
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
                 AssertEquals(i, ((long)(fieldDoc.fields[0])).IntValue());
                 float score = (float)(fieldDoc.fields[1]);
-                AssertEquals(1, score, 0.001);
+                AssertEquals(1.0, score, 0.001);
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
@@ -189,7 +189,7 @@ public class TestSortOptimization : LuceneTestCase
             // Puring.GREATER_THAN_OR_EQUAL_TO
             SortField sortField = new SortField("my_field", SortField.Type.LONG);
             // set a competitive missing value
-            sortField.SetMissingValue(0);
+            sortField.SetMissingValue(0L);
             Sort sort = new Sort(sortField);
             TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
@@ -203,9 +203,9 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField1 = new SortField("my_field1", SortField.Type.LONG);
             SortField sortField2 = new SortField("my_field2", SortField.Type.LONG);
             // set a competitive missing value
-            sortField1.SetMissingValue(0);
+            sortField1.SetMissingValue(0L);
             // set a competitive missing value
-            sortField2.SetMissingValue(0);
+            sortField2.SetMissingValue(0L);
             Sort sort = new Sort(sortField1, sortField2);
             CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
@@ -217,7 +217,7 @@ public class TestSortOptimization : LuceneTestCase
             // test that optimization is run when missing value setting of SortField is NOT competitive
             SortField sortField = new SortField("my_field", SortField.Type.LONG);
             // set a NON competitive missing value
-            sortField.SetMissingValue(100);
+            sortField.SetMissingValue(100L);
             Sort sort = new Sort(sortField);
             TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
@@ -260,10 +260,10 @@ public class TestSortOptimization : LuceneTestCase
         {
             // test that optimization is run when missing value setting of SortField is NOT competitive
             // with after on asc order
-            long afterValue = 3;
+            long afterValue = 3L;
             FieldDoc after = new FieldDoc(3, Float.NaN, new long[] { afterValue });
             SortField sortField = new SortField("my_field", SortField.Type.LONG);
-            sortField.SetMissingValue(2);
+            sortField.SetMissingValue(2L);
             Sort sort = new Sort(sortField);
             TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
@@ -320,7 +320,7 @@ public class TestSortOptimization : LuceneTestCase
             // Test that optimization is run with NumericDocValues when missing value is NOT competitive
             SortField sortField = new SortField("my_field", SortField.Type.LONG, true);
             // missing value is not competitive
-            sortField.SetMissingValue(0);
+            sortField.SetMissingValue(0L);
             Sort sort = new Sort(sortField);
             CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
             topDocs1 = searcher.Search(new MatchAllDocsQuery(), manager);
@@ -332,7 +332,7 @@ public class TestSortOptimization : LuceneTestCase
             // produce the same results
             SortField sortField = new SortField("my_field", SortField.Type.LONG, true);
             // missing value is not competitive
-            sortField.SetMissingValue(0);
+            sortField.SetMissingValue(0L);
             Sort sort = new Sort(sortField);
             sortField.SetOptimizeSortWithPoints(false);
             CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
@@ -358,9 +358,9 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField1 = new SortField("my_field", SortField.Type.LONG, true);
             SortField sortField2 = new SortField("other", SortField.Type.LONG, true);
             // missing value is not competitive
-            sortField1.SetMissingValue(0);
+            sortField1.SetMissingValue(0L);
             // missing value is not competitive
-            sortField2.SetMissingValue(0);
+            sortField2.SetMissingValue(0L);
             Sort multiSorts = new Sort(new SortField[] { sortField1, sortField2 });
             CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(multiSorts, numHits, null, totalHitsThreshold, true);
             TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
@@ -633,7 +633,7 @@ public class TestSortOptimization : LuceneTestCase
             // sort by _doc + _score with search after should trigger optimization
             {
                 Sort sort = new Sort(FIELD_DOC, FIELD_SCORE);
-                FieldDoc after = new FieldDoc(searchAfter, Float.NaN, new object[] { searchAfter, 1F });
+                FieldDoc after = new FieldDoc(searchAfter, Float.NaN, new object[] { searchAfter, 1.0F });
                 TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
                 TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
                 int expNumHits = (searchAfter >= (numDocs - numHits)) ? (numDocs - searchAfter - 1) : numHits;

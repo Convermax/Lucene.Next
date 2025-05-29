@@ -30,7 +30,7 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
     {
         this.bitsPerValue = bitsPerValue;
         this.valueCount = 64 / bitsPerValue;
-        this.mask = (1 << bitsPerValue) - 1;
+        this.mask = (1L << bitsPerValue) - 1;
     }
 
     public override int LongBlockCount()
@@ -55,7 +55,7 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 
     private static long ReadLong(byte[] blocks, int blocksOffset)
     {
-        return (blocks[blocksOffset++] & 0xFF) << 56 | (blocks[blocksOffset++] & 0xFF) << 48 | (blocks[blocksOffset++] & 0xFF) << 40 | (blocks[blocksOffset++] & 0xFF) << 32 | (blocks[blocksOffset++] & 0xFF) << 24 | (blocks[blocksOffset++] & 0xFF) << 16 | (blocks[blocksOffset++] & 0xFF) << 8 | blocks[blocksOffset++] & 0xFF;
+        return (blocks[blocksOffset++] & 0xFFL) << 56 | (blocks[blocksOffset++] & 0xFFL) << 48 | (blocks[blocksOffset++] & 0xFFL) << 40 | (blocks[blocksOffset++] & 0xFFL) << 32 | (blocks[blocksOffset++] & 0xFFL) << 24 | (blocks[blocksOffset++] & 0xFFL) << 16 | (blocks[blocksOffset++] & 0xFFL) << 8 | blocks[blocksOffset++] & 0xFFL;
     }
 
     private int Decode(long block, long[] values, int valuesOffset)
@@ -95,10 +95,10 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 
     private long Encode(int[] values, int valuesOffset)
     {
-        long block = values[valuesOffset++] & 0xFFFFFFFF;
+        long block = values[valuesOffset++] & 0xFFFFFFFFL;
         for (int j = 1; j < valueCount; ++j)
         {
-            block |= (values[valuesOffset++] & 0xFFFFFFFF) << (j * bitsPerValue);
+            block |= (values[valuesOffset++] & 0xFFFFFFFFL) << (j * bitsPerValue);
         }
 
         return block;

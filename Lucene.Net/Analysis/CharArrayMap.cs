@@ -555,8 +555,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotImplementedException();
         }
-
-        private readonly CharArrayMap pclass;
     }
 
     private sealed class MapEntry : KeyValuePair<object, V>

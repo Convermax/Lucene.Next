@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public class TestVectorUtil : LuceneTestCase
 {
-    public static readonly double DELTA = 0.0001;
+    public static readonly double DELTA = 1E-4;
     public virtual void TestBasicDotProduct()
     {
         AssertEquals(5, VectorUtil.DotProduct(new float[] { 1, 2, 3 }, new float[] { -10, 0, 5 }), 0);
@@ -111,7 +111,7 @@ public class TestVectorUtil : LuceneTestCase
         float[] v = RandomVector();
         // ensure the vector is non-zero so that cosine is defined
         v[0] = Random().NextFloat() + 0.01F;
-        AssertEquals(1F, VectorUtil.Cosine(v, v), DELTA);
+        AssertEquals(1.0F, VectorUtil.Cosine(v, v), DELTA);
     }
 
     public virtual void TestOrthogonalCosine()
@@ -365,7 +365,7 @@ public class TestVectorUtil : LuceneTestCase
         byte[] v = RandomVectorBytes();
         // ensure the vector is non-zero so that cosine is defined
         v[0] = (byte)((Random().NextInt(126) + 1));
-        AssertEquals(1F, VectorUtil.Cosine(v, v), DELTA);
+        AssertEquals(1.0F, VectorUtil.Cosine(v, v), DELTA);
     }
 
     public virtual void TestOrthogonalCosineBytes()

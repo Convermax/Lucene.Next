@@ -40,7 +40,7 @@ public class IndriAndScorer : IndriDisjunctionScorer
     private float ScoreDoc(IList<Scorer> subScorers, int docId)
     {
         double score = 0;
-        double boostSum = 0;
+        double boostSum = 0.0;
         foreach (Scorer scorer in subScorers)
         {
             if (scorer is IndriScorer)

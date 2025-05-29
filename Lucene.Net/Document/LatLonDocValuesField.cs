@@ -66,7 +66,7 @@ public class LatLonDocValuesField : Org.Apache.Lucene.Document.Field
     {
         int latitudeEncoded = EncodeLatitude(latitude);
         int longitudeEncoded = EncodeLongitude(longitude);
-        fieldsData = Long.ValueOf((((long)(latitudeEncoded)) << 32) | (longitudeEncoded & 0xFFFFFFFF));
+        fieldsData = Long.ValueOf((((long)(latitudeEncoded)) << 32) | (longitudeEncoded & 0xFFFFFFFFL));
     }
 
     /// <summary>
@@ -131,15 +131,15 @@ public class LatLonDocValuesField : Org.Apache.Lucene.Document.Field
         // represented in the encoding
         // and should not drag in extra bogus junk! TODO: should encodeCeil just throw
         // ArithmeticException to be less trappy here?
-        if (minLatitude == 90)
+        if (minLatitude == 90.0)
         {
             // range cannot match as 90.0 can never exist
             return new MatchNoDocsQuery("LatLonDocValuesField.newBoxQuery with minLatitude=90.0");
         }
 
-        if (minLongitude == 180)
+        if (minLongitude == 180.0)
         {
-            if (maxLongitude == 180)
+            if (maxLongitude == 180.0)
             {
                 // range cannot match as 180.0 can never exist
                 return new MatchNoDocsQuery("LatLonDocValuesField.newBoxQuery with minLongitude=maxLongitude=180.0");
@@ -147,7 +147,7 @@ public class LatLonDocValuesField : Org.Apache.Lucene.Document.Field
             else if (maxLongitude < minLongitude)
             {
                 // encodeCeil() with dateline wrapping!
-                minLongitude = -180;
+                minLongitude = -180.0;
             }
         }
 

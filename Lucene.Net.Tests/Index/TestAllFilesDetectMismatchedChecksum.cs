@@ -40,7 +40,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS, which makes it harder to test due to its double checksumming
         conf.SetUseCompoundFile(false);
-        conf.GetMergePolicy().SetNoCFSRatio(0);
+        conf.GetMergePolicy().SetNoCFSRatio(0.0);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         FieldType textWithTermVectorsType = new FieldType(TextField.TYPE_STORED);
@@ -51,9 +51,9 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         doc.Add(termString);
         Org.Apache.Lucene.Document.Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);
-        Org.Apache.Lucene.Document.Field pointNumber = new LongPoint("long", 0);
+        Org.Apache.Lucene.Document.Field pointNumber = new LongPoint("long", 0L);
         doc.Add(pointNumber);
-        Org.Apache.Lucene.Document.Field dvNumber = new NumericDocValuesField("long", 0);
+        Org.Apache.Lucene.Document.Field dvNumber = new NumericDocValuesField("long", 0L);
         doc.Add(dvNumber);
         KnnFloatVectorField vector = new KnnFloatVectorField("vector", new float[16]);
         doc.Add(vector);

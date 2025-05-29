@@ -368,7 +368,7 @@ public class QueryUtils
             {
                 -1
             };
-            float maxDiff = 1E-05F;
+            float maxDiff = 1E-5F;
             LeafReader[] lastReader = new[]
             {
                 null
@@ -524,7 +524,7 @@ public class QueryUtils
     public static void CheckFirstSkipTo(Query q, IndexSearcher s)
     {
         // System.out.println("checkFirstSkipTo: "+q);
-        float maxDiff = 0.001F;
+        float maxDiff = 1E-3F;
         int[] lastDoc = new[]
         {
             -1
@@ -586,7 +586,7 @@ public class QueryUtils
                 {
                     ScorerSupplier supplier = w.ScorerSupplier(context[leafPtr]);
                     // only checking one doc, so leadCost = 1
-                    Scorer scorer = supplier[1];
+                    Scorer scorer = supplier[1L];
                     AssertTrue("query collected " + doc + " but advance(" + i + ") says no more docs!", scorer.GetEnumerator().Advance(i) != DocIdSetIterator.NO_MORE_DOCS);
                     AssertEquals("query collected " + doc + " but advance(" + i + ") got to " + scorer.DocID(), doc, scorer.DocID());
                     float advanceScore = scorer.Score();

@@ -86,7 +86,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         // sort increasing
         results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(onefield.GetSortField(false)));
         first = (FieldDoc)(results.scoreDocs[0]);
-        AssertEquals(0, first.fields[0]);
+        AssertEquals(0D, first.fields[0]);
     }
 
     public virtual void TestSortMissingExplicit()
@@ -300,7 +300,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     public virtual void TestRewriteSame()
     {
-        SortField doubleField = DoubleValuesSource.Constant(1).GetSortField(false);
+        SortField doubleField = DoubleValuesSource.Constant(1.0).GetSortField(false);
         AssertSame(doubleField, doubleField.Rewrite(searcher));
     }
 
@@ -329,7 +329,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         public override void Collect(int doc)
         {
             AssertTrue(v.AdvanceExact(doc));
-            AssertEquals(scorer.Score(), v.DoubleValue(), 1E-05);
+            AssertEquals(scorer.Score(), v.DoubleValue(), 0.00001);
         }
 
         public override ScoreMode ScoreMode()

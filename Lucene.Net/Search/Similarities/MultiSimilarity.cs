@@ -62,7 +62,7 @@ public class MultiSimilarity : Similarity
 
         public override float Score(float freq, long norm)
         {
-            double sum = 0;
+            double sum = 0D;
             foreach (Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
             {
                 sum += subScorer.Score(freq, norm);

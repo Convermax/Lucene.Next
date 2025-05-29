@@ -43,11 +43,11 @@ internal sealed class DocValuesLongHashSet : Accountable
     /// </summary>
     internal DocValuesLongHashSet(long[] values)
     {
-        int tableSize = Math.ToIntExact(values.Length * 3 / 2);
+        int tableSize = Math.ToIntExact(values.Length * 3L / 2);
         // make it a power of 2
         tableSize = 1 << PackedInts.BitsRequired(tableSize);
-        if (!(tableSize >= values.Length * 3 / 2))
-            Debug.Fail("tableSize>=values.length*3/2");
+        if (!(tableSize >= values.Length * 3L / 2))
+            Debug.Fail("tableSize>=values.length*3L/2");
         table = new long[tableSize];
         DummyArrays.Fill(table, MISSING);
         mask = tableSize - 1;

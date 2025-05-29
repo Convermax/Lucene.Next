@@ -36,13 +36,13 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     // would be good to investigate further...
     protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
-        return new NRTCachingDirectory(new ByteBuffersDirectory(), 0.1 + 2 * Random().NextDouble(), 0.1 + 5 * Random().NextDouble());
+        return new NRTCachingDirectory(new ByteBuffersDirectory(), .1 + 2.0 * Random().NextDouble(), .1 + 5.0 * Random().NextDouble());
     }
 
     public virtual void TestNRTAndCommit()
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        NRTCachingDirectory cachedDir = new NRTCachingDirectory(dir, 2, 25);
+        NRTCachingDirectory cachedDir = new NRTCachingDirectory(dir, 2.0, 25.0);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
@@ -116,7 +116,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     {
         Analyzer analyzer = null;
         Org.Apache.Lucene.Store.Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
-        NRTCachingDirectory cachedFSDir = new NRTCachingDirectory(fsDir, 2, 25);
+        NRTCachingDirectory cachedFSDir = new NRTCachingDirectory(fsDir, 2.0, 25.0);
         Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(analyzer);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(cachedFSDir, conf);
         writer.Dispose();
@@ -126,7 +126,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     public virtual void TestCreateTempOutputSameName()
     {
         Org.Apache.Lucene.Store.Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
-        NRTCachingDirectory nrtDir = new NRTCachingDirectory(fsDir, 2, 25);
+        NRTCachingDirectory nrtDir = new NRTCachingDirectory(fsDir, 2.0, 25.0);
         string name = "foo_bar_0.tmp";
         nrtDir.CreateOutput(name, IOContext.DEFAULT).Dispose();
         Org.Apache.Lucene.Store.IndexOutput @out = nrtDir.CreateTempOutput("foo", "bar", IOContext.DEFAULT);

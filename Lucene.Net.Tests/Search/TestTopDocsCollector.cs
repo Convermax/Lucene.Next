@@ -614,7 +614,7 @@ public class TestTopDocsCollector : LuceneTestCase
 
         AssertTrue(termCount > 0);
         // Target ~10 terms to search:
-        double chance = 10 / termCount;
+        double chance = 10.0 / termCount;
         termsEnum = terms.GetEnumerator();
         while (termsEnum.Next() != null)
         {

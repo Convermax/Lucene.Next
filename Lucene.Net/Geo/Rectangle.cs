@@ -109,7 +109,7 @@ public class Rectangle : LatLonGeometry
         double radLat = Math.ToRadians(centerLat);
         double radLon = Math.ToRadians(centerLon);
         // LUCENE-7143
-        double radDistance = (radiusMeters + 0.07) / EARTH_MEAN_RADIUS_METERS;
+        double radDistance = (radiusMeters + 7E-2) / EARTH_MEAN_RADIUS_METERS;
         double minLat = radLat - radDistance;
         double maxLat = radLat + radDistance;
         double minLon;
@@ -120,13 +120,13 @@ public class Rectangle : LatLonGeometry
             minLon = radLon - deltaLon;
             if (minLon < MIN_LON_RADIANS)
             {
-                minLon += 2 * PI;
+                minLon += 2D * PI;
             }
 
             maxLon = radLon + deltaLon;
             if (maxLon > MAX_LON_RADIANS)
             {
-                maxLon -= 2 * PI;
+                maxLon -= 2D * PI;
             }
         }
         else
@@ -144,7 +144,7 @@ public class Rectangle : LatLonGeometry
     /// <summary>
     /// maximum error from {@link #axisLat(double, double)}. logic must be prepared to handle this
     /// </summary>
-    public static readonly double AXISLAT_ERROR = Math.ToDegrees(0.1 / EARTH_MEAN_RADIUS_METERS);
+    public static readonly double AXISLAT_ERROR = Math.ToDegrees(0.1D / EARTH_MEAN_RADIUS_METERS);
     /// <summary>
     /// Calculate the latitude of a circle's intersections with its bbox meridians.
     /// 
@@ -169,9 +169,9 @@ public class Rectangle : LatLonGeometry
         // We ensure r is in the range (0, PI/2) and l1 in the range (0, PI/2]. This means we
         // cannot divide by 0, and we will always get a positive value in the range [0, 1) as
         // the argument to arc cosine, resulting in a range (0, PI/2].
-        double PIO2 = Math.PI / 2;
+        double PIO2 = Math.PI / 2D;
         double l1 = Math.ToRadians(centerLat);
-        double r = (radiusMeters + 0.07) / EARTH_MEAN_RADIUS_METERS;
+        double r = (radiusMeters + 7E-2) / EARTH_MEAN_RADIUS_METERS;
         // if we are within radius range of a pole, the lat is the pole itself
         if (Math.Abs(l1) + r >= MAX_LAT_RADIANS)
         {

@@ -178,7 +178,7 @@ public class RandomCodec : AssertingCodec
         int maxItemsPerBlock = 2 * (Math.Max(2, minItemsPerBlock - 1)) + random.NextInt(100);
         int lowFreqCutoff = TestUtil.NextInt(random, 2, 100);
         maxPointsInLeafNode = TestUtil.NextInt(random, 16, 2048);
-        maxMBSortInHeap = 5 + (3 * random.NextDouble());
+        maxMBSortInHeap = 5.0 + (3 * random.NextDouble());
         bkdSplitRandomSeed = random.NextInt();
         Add(avoidCodecs, TestUtil.GetDefaultPostingsFormat(minItemsPerBlock, maxItemsPerBlock), new FSTPostingsFormat(), new DirectPostingsFormat(LuceneTestCase.Rarely(random) ? 1 : (LuceneTestCase.Rarely(random) ? int.MaxValue : maxItemsPerBlock), LuceneTestCase.Rarely(random) ? 1 : (LuceneTestCase.Rarely(random) ? int.MaxValue : lowFreqCutoff)), new TestBloomFilteredLucenePostings(), new MockRandomPostingsFormat(random), new BlockTreeOrdsPostingsFormat(minItemsPerBlock, maxItemsPerBlock), new LuceneFixedGap(TestUtil.NextInt(random, 1, 1000)), new LuceneVarGapFixedInterval(TestUtil.NextInt(random, 1, 1000)), new LuceneVarGapDocFreqInterval(TestUtil.NextInt(random, 1, 100), TestUtil.NextInt(random, 1, 1000)), TestUtil.GetDefaultPostingsFormat(), new AssertingPostingsFormat());
         AddDocValues(avoidCodecs, TestUtil.GetDefaultDocValuesFormat(), new Lucene90DocValuesFormat(), new AssertingDocValuesFormat());

@@ -150,7 +150,7 @@ internal sealed class PosixNativeAccess : NativeAccess
     {
 
         // Note: madvise is bypassed if the segment should be preloaded via MemorySegment#load.
-        if (segment.ByteSize() == 0)
+        if (segment.ByteSize() == 0L)
         {
 
             // empty segments should be excluded, because they may have no address at all

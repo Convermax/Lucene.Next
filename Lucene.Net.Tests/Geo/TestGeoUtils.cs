@@ -166,47 +166,47 @@ public class TestGeoUtils : LuceneTestCase
             double centerLat = GeoTestUtil.NextLatitude();
             double centerLon = GeoTestUtil.NextLongitude();
             Rectangle rect = Rectangle.FromPointDistance(centerLat, centerLon, Double.POSITIVE_INFINITY);
-            AssertEquals(-180, rect.minLon, 0);
-            AssertEquals(180, rect.maxLon, 0);
-            AssertEquals(-90, rect.minLat, 0);
-            AssertEquals(90, rect.maxLat, 0);
+            AssertEquals(-180.0, rect.minLon, 0.0D);
+            AssertEquals(180.0, rect.maxLon, 0.0D);
+            AssertEquals(-90.0, rect.minLat, 0.0D);
+            AssertEquals(90.0, rect.maxLat, 0.0D);
             AssertFalse(rect.CrossesDateline());
         }
     }
 
     public virtual void TestAxisLat()
     {
-        double earthCircumference = 2 * Math.PI * GeoUtils.EARTH_MEAN_RADIUS_METERS;
-        AssertEquals(90, Rectangle.AxisLat(0, earthCircumference / 4), 0);
+        double earthCircumference = 2D * Math.PI * GeoUtils.EARTH_MEAN_RADIUS_METERS;
+        AssertEquals(90, Rectangle.AxisLat(0, earthCircumference / 4), 0.0D);
         for (int i = 0; i < 100; ++i)
         {
             bool reallyBig = Random().NextInt(10) == 0;
             double maxRadius = reallyBig ? 1.1 * earthCircumference : earthCircumference / 8;
             double radius = maxRadius * Random().NextDouble();
-            double prevAxisLat = Rectangle.AxisLat(0, radius);
-            for (double lat = 0.1; lat < 90; lat += 0.1)
+            double prevAxisLat = Rectangle.AxisLat(0.0D, radius);
+            for (double lat = 0.1D; lat < 90D; lat += 0.1D)
             {
                 double nextAxisLat = Rectangle.AxisLat(lat, radius);
-                Rectangle bbox = Rectangle.FromPointDistance(lat, 180, radius);
-                double dist = SloppyMath.HaversinMeters(lat, 180, nextAxisLat, bbox.maxLon);
+                Rectangle bbox = Rectangle.FromPointDistance(lat, 180D, radius);
+                double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.maxLon);
                 if (nextAxisLat < GeoUtils.MAX_LAT_INCL)
                 {
-                    AssertEquals("lat = " + lat, dist, radius, 0.1);
+                    AssertEquals("lat = " + lat, dist, radius, 0.1D);
                 }
 
                 AssertTrue("lat = " + lat, prevAxisLat <= nextAxisLat);
                 prevAxisLat = nextAxisLat;
             }
 
-            prevAxisLat = Rectangle.AxisLat(-0, radius);
-            for (double lat = -0.1; lat > -90; lat -= 0.1)
+            prevAxisLat = Rectangle.AxisLat(-0.0D, radius);
+            for (double lat = -0.1D; lat > -90D; lat -= 0.1D)
             {
                 double nextAxisLat = Rectangle.AxisLat(lat, radius);
-                Rectangle bbox = Rectangle.FromPointDistance(lat, 180, radius);
-                double dist = SloppyMath.HaversinMeters(lat, 180, nextAxisLat, bbox.maxLon);
+                Rectangle bbox = Rectangle.FromPointDistance(lat, 180D, radius);
+                double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.maxLon);
                 if (nextAxisLat > GeoUtils.MIN_LAT_INCL)
                 {
-                    AssertEquals("lat = " + lat, dist, radius, 0.1);
+                    AssertEquals("lat = " + lat, dist, radius, 0.1D);
                 }
 
                 AssertTrue("lat = " + lat, prevAxisLat >= nextAxisLat);
@@ -224,9 +224,9 @@ public class TestGeoUtils : LuceneTestCase
         for (int i = 0; i < iters; i++)
         {
             // circle
-            double centerLat = -90 + 180 * random.NextDouble();
-            double centerLon = -180 + 360 * random.NextDouble();
-            double radius = 50000000 * random.NextDouble();
+            double centerLat = -90 + 180.0 * random.NextDouble();
+            double centerLon = -180 + 360.0 * random.NextDouble();
+            double radius = 50000000D * random.NextDouble();
             Rectangle box = Rectangle.FromPointDistance(centerLat, centerLon, radius);
             // TODO: remove this leniency!
             if (box.CrossesDateline())

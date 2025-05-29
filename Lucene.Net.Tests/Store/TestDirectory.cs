@@ -62,7 +62,7 @@ public class TestDirectory : LuceneTestCase
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, true);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 // read again without using buffer
-                input.Seek(1);
+                input.Seek(1L);
                 DummyArrays.Fill(largeReadBuffer, (byte)(0));
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, false);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);

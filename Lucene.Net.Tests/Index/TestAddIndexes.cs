@@ -493,7 +493,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         LogByteSizeMergePolicy lmp = new LogByteSizeMergePolicy();
-        lmp.SetNoCFSRatio(0);
+        lmp.SetNoCFSRatio(0.0);
         lmp.SetMergeFactor(100);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(5).SetMergePolicy(lmp));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -517,7 +517,7 @@ public class TestAddIndexes : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
         lmp = new LogByteSizeMergePolicy();
         lmp.SetMinMergeMB(0.0001);
-        lmp.SetNoCFSRatio(0);
+        lmp.SetNoCFSRatio(0.0);
         lmp.SetMergeFactor(4);
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(lmp));
         writer.AddIndexes(dir);
@@ -1372,7 +1372,7 @@ public class TestAddIndexes : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(true));
         MergePolicy lmp = conf.GetMergePolicy();
         // Force creation of CFS:
-        lmp.SetNoCFSRatio(1);
+        lmp.SetNoCFSRatio(1.0);
         lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
         Org.Apache.Lucene.Index.IndexWriter w3 = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         TestUtil.AddIndexesSlowly(w3, readers);

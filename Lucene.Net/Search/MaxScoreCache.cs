@@ -37,7 +37,7 @@ public sealed class MaxScoreCache
     {
         this.impactsSource = impactsSource;
         this.scorer = scorer;
-        this.globalMaxScore = scorer.Score(float.MaxValue, 1);
+        this.globalMaxScore = scorer.Score(float.MaxValue, 1L);
         maxScoreCache = new float[0];
         maxScoreCacheUpTo = new int[0];
     }

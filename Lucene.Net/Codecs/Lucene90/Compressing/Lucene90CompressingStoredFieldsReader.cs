@@ -288,7 +288,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         else
         {
             // positive double
-            long bits = ((long)(b)) << 56 | ((@in.ReadInt() & 0xFFFFFFFF) << 24) | ((@in.ReadShort() & 0xFFFF) << 8) | (@in.ReadByte() & 0xFF);
+            long bits = ((long)(b)) << 56 | ((@in.ReadInt() & 0xFFFFFFFFL) << 24) | ((@in.ReadShort() & 0xFFFFL) << 8) | (@in.ReadByte() & 0xFFL);
             return BitConverter.Int64BitsToDouble(bits);
         }
     }

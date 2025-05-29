@@ -52,7 +52,7 @@ public sealed class PackedDataInput
             }
 
             int bits = Math.Min(bitsPerValue, remainingBits);
-            r = (r << bits) | ((current >>> (remainingBits - bits)) & ((1 << bits) - 1));
+            r = (r << bits) | ((current >>> (remainingBits - bits)) & ((1L << bits) - 1));
             bitsPerValue -= bits;
             remainingBits -= bits;
         }

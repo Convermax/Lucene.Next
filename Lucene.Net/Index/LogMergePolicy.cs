@@ -542,13 +542,13 @@ public abstract class LogMergePolicy : MergePolicy
                     extra += " [skip: too large]";
                 }
 
-                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.ROOT, "%.3f MB", segBytes / 1024 / 1024) + extra, mergeContext);
+                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.ROOT, "%.3f MB", segBytes / 1024. / 1024.) + extra, mergeContext);
             }
         }
 
         float levelFloor;
         if (minMergeSize <= 0)
-            levelFloor = (float)(0);
+            levelFloor = (float)(0.0);
         else
             levelFloor = (float)((Math.Log((double)(minMergeSize)) / norm));
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = null;
@@ -558,7 +558,7 @@ public abstract class LogMergePolicy : MergePolicy
         // when numMergeableSegments is 0.
         float[] maxLevels = new float[numMergeableSegments + 1];
         // -1 is definitely the minimum value, because Math.log(1) is 0.
-        maxLevels[numMergeableSegments] = -1F;
+        maxLevels[numMergeableSegments] = -1.0F;
         for (int i = numMergeableSegments - 1; i >= 0; i--)
         {
             maxLevels[i] = Math.Max(levels[i].level, maxLevels[i + 1]);

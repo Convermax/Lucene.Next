@@ -83,7 +83,7 @@ public class TestSegmentMerger : LuceneTestCase
         int docsMerged = mergeState.segmentInfo.MaxDoc();
         AssertTrue(docsMerged == 2);
         // Should be able to open a new SegmentReader against the new directory
-        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1, -1, -1, StringHelper.RandomId()), Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(mergedReader != null);
         AssertTrue(mergedReader.NumDocs() == 2);
         Org.Apache.Lucene.Document.Document newDoc1 = mergedReader.StoredFields().Document(0);

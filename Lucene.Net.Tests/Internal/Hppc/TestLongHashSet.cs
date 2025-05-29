@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Internal.Hppc;
 public class TestLongHashSet : LuceneTestCase
 {
-    private static readonly long EMPTY_KEY = 0;
+    private static readonly long EMPTY_KEY = 0L;
     private readonly long keyE = 0;
     private readonly long key1 = Cast(1);
     private readonly long key2 = Cast(2);
@@ -347,7 +347,7 @@ public class TestLongHashSet : LuceneTestCase
                 long key = Cast(rnd.NextInt(size));
                 if (rnd.NextInt(50) == 0)
                 {
-                    key = 0;
+                    key = 0L;
                 }
 
                 if (rnd.NextBoolean())

@@ -34,11 +34,11 @@ internal class DirectPackedReader : PackedInts.ReaderImpl
         startPointer = @in.GetFilePointer();
         if (bitsPerValue == 64)
         {
-            valueMask = -1;
+            valueMask = -1L;
         }
         else
         {
-            valueMask = (1 << bitsPerValue) - 1;
+            valueMask = (1L << bitsPerValue) - 1;
         }
     }
 
@@ -64,19 +64,19 @@ internal class DirectPackedReader : PackedInts.ReaderImpl
                     rawValue = @in.ReadShort();
                     break;
                 case 3:
-                    rawValue = ((long)(@in.ReadShort()) << 8) | (@in.ReadByte() & 0xFF);
+                    rawValue = ((long)(@in.ReadShort()) << 8) | (@in.ReadByte() & 0xFFL);
                     break;
                 case 4:
                     rawValue = @in.ReadInt();
                     break;
                 case 5:
-                    rawValue = ((long)(@in.ReadInt()) << 8) | (@in.ReadByte() & 0xFF);
+                    rawValue = ((long)(@in.ReadInt()) << 8) | (@in.ReadByte() & 0xFFL);
                     break;
                 case 6:
-                    rawValue = ((long)(@in.ReadInt()) << 16) | (@in.ReadShort() & 0xFFFF);
+                    rawValue = ((long)(@in.ReadInt()) << 16) | (@in.ReadShort() & 0xFFFFL);
                     break;
                 case 7:
-                    rawValue = ((long)(@in.ReadInt()) << 24) | ((@in.ReadShort() & 0xFFFF) << 8) | (@in.ReadByte() & 0xFF);
+                    rawValue = ((long)(@in.ReadInt()) << 24) | ((@in.ReadShort() & 0xFFFFL) << 8) | (@in.ReadByte() & 0xFFL);
                     break;
                 case 8:
                     rawValue = @in.ReadLong();
@@ -84,7 +84,7 @@ internal class DirectPackedReader : PackedInts.ReaderImpl
                 case 9:
                     // We must be very careful not to shift out relevant bits. So we account for right shift
                     // we would normally do on return here, and reset it.
-                    rawValue = (@in.ReadLong() << (8 - shiftRightBits)) | ((@in.ReadByte() & 0xFF) >>> shiftRightBits);
+                    rawValue = (@in.ReadLong() << (8 - shiftRightBits)) | ((@in.ReadByte() & 0xFFL) >>> shiftRightBits);
                     shiftRightBits = 0;
                     break;
                 default:

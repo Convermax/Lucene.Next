@@ -61,7 +61,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         this.length = length;
         this.chunkSizePower = chunkSizePower;
         this.confined = confined;
-        this.chunkSizeMask = (1 << chunkSizePower) - 1;
+        this.chunkSizeMask = (1L << chunkSizePower) - 1L;
         this.curSegment = segments[0];
     }
 
@@ -84,7 +84,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
     // the unused parameter is just to silence javac about unused variables
     internal virtual Exception HandlePositionalIOOBE(Exception unused, string action, long pos)
     {
-        if (pos < 0)
+        if (pos < 0L)
         {
             return new ArgumentException(action + " negative position (pos=" + pos + "): " + this);
         }
@@ -142,9 +142,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
                 }
 
                 curSegment = segments[curSegmentIndex];
-                curPosition = 0;
+                curPosition = 0L;
             }
-            while (curSegment.ByteSize() == 0);
+            while (curSegment.ByteSize() == 0L);
             byte v = curSegment.Get(LAYOUT_BYTE, curPosition);
             curPosition++;
             return v;
@@ -197,7 +197,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
                 }
 
                 curSegment = segments[curSegmentIndex];
-                curPosition = 0;
+                curPosition = 0L;
                 curAvail = curSegment.ByteSize();
             }
 
@@ -528,7 +528,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
                     throw new System.IO.EndOfStreamException("read past EOF: " + this);
                 }
 
-                pos = 0;
+                pos = 0L;
                 curAvail = segments[si].ByteSize();
             }
 
@@ -649,7 +649,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
 
     public override MemorySegmentIndexInput Clone()
     {
-        MemorySegmentIndexInput clone = BuildSlice((string)(null), 0, this.length);
+        MemorySegmentIndexInput clone = BuildSlice((string)(null), 0L, this.length);
         try
         {
             clone.Seek(GetFilePointer());
@@ -705,7 +705,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         // asSlice():
         MemorySegment[] slices = ArrayUtil.CopyOfSubArray(segments, startIndex, endIndex + 1);
         // set the last segment's limit for the sliced view.
-        slices[slices.Length - 1] = slices[slices.Length - 1].AsSlice(0, sliceEnd & chunkSizeMask);
+        slices[slices.Length - 1] = slices[slices.Length - 1].AsSlice(0L, sliceEnd & chunkSizeMask);
         offset = offset & chunkSizeMask;
         string newResourceDescription = GetFullSliceDescription(sliceDescription);
         if (slices.Length == 1)
@@ -909,7 +909,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             this.offset = offset;
             try
             {
-                Seek(0);
+                Seek(0L);
             }
             catch (System.IO.IOException ioe)
             {
@@ -927,7 +927,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
 
         public override void Seek(long pos)
         {
-            if (!(pos >= 0))
+            if (!(pos >= 0L))
                 Debug.Fail("negative position");
             base.Seek(pos + offset);
         }

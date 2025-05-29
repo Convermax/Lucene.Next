@@ -412,7 +412,7 @@ public abstract class PointValues
         {
             case CELL_OUTSIDE_QUERY:
                 // This cell is fully outside the query shape: no points added
-                return 0;
+                return 0L;
             case CELL_INSIDE_QUERY:
                 // This cell is fully inside the query shape: add all points
                 return pointTree.Count();
@@ -457,7 +457,7 @@ public abstract class PointValues
             // math all docs
             return docCount;
         }
-        else if (size == docCount || estimatedPointCount == 0)
+        else if (size == docCount || estimatedPointCount == 0L)
         {
             // if the point count estimate is 0 or we have only single values
             // return this estimate
@@ -471,8 +471,8 @@ public abstract class PointValues
             // D * (1 - ((N - n) / N)^(N/D))
             // where D is the total number of docs, N the total number of points and n the estimated point
             // count
-            long docEstimate = (long)((docCount * (1 - Math.Pow((size - estimatedPointCount) / size, size / docCount))));
-            return docEstimate == 0 ? 1 : docEstimate;
+            long docEstimate = (long)((docCount * (1D - Math.Pow((size - estimatedPointCount) / size, size / docCount))));
+            return docEstimate == 0L ? 1L : docEstimate;
         }
     }
 

@@ -40,7 +40,7 @@ public class GrowableWriter : PackedInts.Mutable
 
     private static long Mask(int bitsPerValue)
     {
-        return bitsPerValue == 64 ? ~0 : PackedInts.MaxValue(bitsPerValue);
+        return bitsPerValue == 64 ? ~0L : PackedInts.MaxValue(bitsPerValue);
     }
 
     public virtual long Get(int index)

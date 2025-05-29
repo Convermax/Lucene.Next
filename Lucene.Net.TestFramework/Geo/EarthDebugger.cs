@@ -74,14 +74,14 @@ public class EarthDebugger
         }
     }
 
-    private static double MAX_KM_PER_STEP = 100;
+    private static double MAX_KM_PER_STEP = 100.0;
     // Web GL earth connects dots by tunneling under the earth, so we approximate a great circle by
     // sampling it, to minimize how deep in the
     // earth each segment tunnels:
     private int GetStepCount(double minLat, double maxLat, double minLon, double maxLon)
     {
         double distanceMeters = SloppyMath.HaversinMeters(minLat, minLon, maxLat, maxLon);
-        return Math.Max(1, (int)(Math.Round((distanceMeters / 1000) / MAX_KM_PER_STEP)));
+        return Math.Max(1, (int)(Math.Round((distanceMeters / 1000.0) / MAX_KM_PER_STEP)));
     }
 
     // first point is inclusive, last point is exclusive!
@@ -228,10 +228,10 @@ public class EarthDebugger
             {
                 double x = Math.Cos(Math.ToRadians(angle));
                 double y = Math.Sin(Math.ToRadians(angle));
-                double factor = 2;
-                double step = 1;
+                double factor = 2.0;
+                double step = 1.0;
                 int last = 0;
-                double lastDistanceMeters = 0;
+                double lastDistanceMeters = 0.0;
                 // System.out.println("angle " + angle + " slope=" + slope);
                 while (true)
                 {
@@ -242,7 +242,7 @@ public class EarthDebugger
                     {
                         // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
-                        angle += 360 / steps;
+                        angle += 360. / steps;
                         continue;
                     }
 
@@ -250,7 +250,7 @@ public class EarthDebugger
                     {
                         // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
-                        angle += 360 / steps;
+                        angle += 360. / steps;
                         continue;
                     }
 
@@ -271,7 +271,7 @@ public class EarthDebugger
                         if (last == 1)
                         {
                             // System.out.println("      half-step");
-                            step /= 2;
+                            step /= 2.0;
                         }
 
                         last = -1;
@@ -284,14 +284,14 @@ public class EarthDebugger
                         if (last == -1)
                         {
                             // System.out.println("      half-step");
-                            step /= 2;
+                            step /= 2.0;
                         }
 
                         last = 1;
                     }
                 }
 
-                angle += 360 / steps;
+                angle += 360. / steps;
             }
     }
 

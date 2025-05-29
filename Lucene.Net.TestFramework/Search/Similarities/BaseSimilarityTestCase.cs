@@ -59,9 +59,9 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     /// Return a new similarity with all parameters randomized within valid ranges.
     /// </summary>
     protected abstract Similarity GetSimilarity(Random random);
-    internal static readonly long MAXDOC_FORTESTING = 1 << 48;
+    internal static readonly long MAXDOC_FORTESTING = 1L << 48;
     // must be at least MAXDOC_FORTESTING + int.MaxValue
-    internal static readonly long MAXTOKENS_FORTESTING = 1 << 49;
+    internal static readonly long MAXTOKENS_FORTESTING = 1L << 49;
     /// <summary>
     /// returns a random corpus that is at least possible given the norm value for a single document.
     /// </summary>

@@ -92,7 +92,7 @@ public class TestLatLonShape : LuceneTestCase
         // search and verify we found our doc
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(0, searcher.Count(NewRectQuery("field", -89.9, -89.8, -179.9, -179.8)));
+        AssertEquals(0, searcher.Count(NewRectQuery("field", -89.9, -89.8, -179.9, -179.8D)));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -137,7 +137,7 @@ public class TestLatLonShape : LuceneTestCase
         Query q = NewRectQuery(FIELDNAME, minLat, maxLat, minLon, maxLon);
         AssertEquals(2, searcher.Count(q));
         // search a disjoint bbox
-        q = NewRectQuery(FIELDNAME, p.minLat - 1, p.minLat + 1, p.minLon - 1, p.minLon + 1);
+        q = NewRectQuery(FIELDNAME, p.minLat - 1D, p.minLat + 1, p.minLon - 1D, p.minLon + 1D);
         AssertEquals(0, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -221,7 +221,7 @@ public class TestLatLonShape : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a random polygon with a hole
-        Polygon inner = new Polygon(new double[] { -1, -1, 1, 1, -1 }, new double[] { -91, -89, -89, -91, -91 });
+        Polygon inner = new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -91D, -89D, -89D, -91.0, -91.0 });
         Polygon outer = GeoTestUtil.CreateRegularPolygon(0, -90, AtLeast(1000000), numVertices);
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
@@ -231,7 +231,7 @@ public class TestLatLonShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         // search a bbox in the hole
-        Query q = NewRectQuery(FIELDNAME, inner.minLat + 1E-06, inner.maxLat - 1E-06, inner.minLon + 1E-06, inner.maxLon - 1E-06);
+        Query q = NewRectQuery(FIELDNAME, inner.minLat + 1E-6, inner.maxLat - 1E-6, inner.minLon + 1E-6, inner.maxLon - 1E-6);
         AssertEquals(0, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -258,7 +258,7 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
         // add a random polygon with a hole
-        Polygon inner = new Polygon(new double[] { -1, -1, 1, 1, -1 }, new double[] { -91, -89, -89, -91, -91 });
+        Polygon inner = new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -91D, -89D, -89D, -91.0, -91.0 });
         Polygon outer = GeoTestUtil.CreateRegularPolygon(0, -90, AtLeast(1000000), numVertices);
         document = new Org.Apache.Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
@@ -268,13 +268,13 @@ public class TestLatLonShape : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query q = NewRectQuery(FIELDNAME, -1, 1, p.minLon, p.maxLon);
+        Query q = NewRectQuery(FIELDNAME, -1D, 1D, p.minLon, p.maxLon);
         AssertEquals(1, searcher.Count(q));
         // search a disjoint bbox
-        q = NewRectQuery(FIELDNAME, p.minLat - 1, p.minLat + 1, p.minLon - 1, p.minLon + 1);
+        q = NewRectQuery(FIELDNAME, p.minLat - 1D, p.minLat + 1, p.minLon - 1D, p.minLon + 1D);
         AssertEquals(0, searcher.Count(q));
         // search a bbox in the hole
-        q = NewRectQuery(FIELDNAME, inner.minLat + 1E-06, inner.maxLat - 1E-06, inner.minLon + 1E-06, inner.maxLon - 1E-06);
+        q = NewRectQuery(FIELDNAME, inner.minLat + 1E-6, inner.maxLat - 1E-6, inner.minLon + 1E-6, inner.maxLon - 1E-6);
         AssertEquals(0, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -284,8 +284,8 @@ public class TestLatLonShape : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Polygon indexPoly1 = new Polygon(new double[] { -7.5, 15, 15, 0, -7.5 }, new double[] { -180, -180, -176, -176, -180 });
-        Polygon indexPoly2 = new Polygon(new double[] { 15, -7.5, -15, -10, 15, 15 }, new double[] { 180, 180, 176, 174, 176, 180 });
+        Polygon indexPoly1 = new Polygon(new double[] { -7.5D, 15D, 15D, 0D, -7.5D }, new double[] { -180D, -180D, -176D, -176D, -180D });
+        Polygon indexPoly2 = new Polygon(new double[] { 15D, -7.5D, -15D, -10D, 15D, 15D }, new double[] { 180D, 180D, 176D, 174D, 176D, 180D });
         AddPolygonsToDoc("test", doc, indexPoly1);
         AddPolygonsToDoc("test", doc, indexPoly2);
         w.AddDocument(doc);
@@ -296,8 +296,8 @@ public class TestLatLonShape : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Polygon[] searchPoly = new Polygon[]
         {
-            new Polygon(new double[] { -20, 20, 20, -20, -20 }, new double[] { -180, -180, -170, -170, -180 }),
-            new Polygon(new double[] { 20, -20, -20, 20, 20 }, new double[] { 180, 180, 170, 170, 180 })
+            new Polygon(new double[] { -20D, 20D, 20D, -20D, -20D }, new double[] { -180D, -180D, -170D, -170D, -180D }),
+            new Polygon(new double[] { 20D, -20D, -20D, 20D, 20D }, new double[] { 180D, 180D, 170D, 170D, 180D })
         };
         Query q = LatLonShape.NewPolygonQuery("test", QueryRelation.WITHIN, searchPoly);
         AssertEquals(1, searcher.Count(q));
@@ -323,8 +323,8 @@ public class TestLatLonShape : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Polygon indexPoly1 = new Polygon(new double[] { -2, -2, 2, 2, -2 }, new double[] { 178, 180, 180, 178, 178 });
-        Polygon indexPoly2 = new Polygon(new double[] { -2, -2, 2, 2, -2 }, new double[] { -180, -178, -178, -180, -180 });
+        Polygon indexPoly1 = new Polygon(new double[] { -2D, -2D, 2D, 2D, -2D }, new double[] { 178D, 180D, 180D, 178D, 178D });
+        Polygon indexPoly2 = new Polygon(new double[] { -2D, -2D, 2D, 2D, -2D }, new double[] { -180D, -178D, -178D, -180D, -180D });
         AddPolygonsToDoc("test", doc, indexPoly1);
         AddPolygonsToDoc("test", doc, indexPoly2);
         w.AddDocument(doc);
@@ -335,8 +335,8 @@ public class TestLatLonShape : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Polygon[] searchPoly = new Polygon[]
         {
-            new Polygon(new double[] { -1, -1, 1, 1, -1 }, new double[] { 179, 180, 180, 179, 179 }),
-            new Polygon(new double[] { -1, -1, 1, 1, -1 }, new double[] { -180, -179, -179, -180, -180 })
+            new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { 179D, 180D, 180D, 179D, 179D }),
+            new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -180D, -179D, -179D, -180D, -180D })
         };
         Query q;
         q = LatLonShape.NewPolygonQuery("test", QueryRelation.INTERSECTS, searchPoly);
@@ -358,7 +358,7 @@ public class TestLatLonShape : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Polygon poly = new Polygon(new double[] { -1.490648725633769E-132, 90, 90, -1.490648725633769E-132 }, new double[] { 0, 0, 180, 0 });
+        Polygon poly = new Polygon(new double[] { -1.490648725633769E-132D, 90D, 90D, -1.490648725633769E-132D }, new double[] { 0D, 0D, 180D, 0D });
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, poly);
         writer.AddDocument(document);
@@ -367,7 +367,7 @@ public class TestLatLonShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         // search a bbox in the hole
-        Query q = LatLonShape.NewBoxQuery(FIELDNAME, QueryRelation.DISJOINT, -29.46555603761226, 0, 8.381903171539307E-08, 0.9999999403953552);
+        Query q = LatLonShape.NewBoxQuery(FIELDNAME, QueryRelation.DISJOINT, -29.46555603761226D, 0.0D, 8.381903171539307E-8D, 0.9999999403953552D);
         AssertEquals(1, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -403,8 +403,8 @@ public class TestLatLonShape : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Polygon indexPoly1 = new Polygon(new double[] { -7.5, 15, 15, 0, -7.5 }, new double[] { -180, -180, -176, -176, -180 });
-        Polygon indexPoly2 = new Polygon(new double[] { 15, -7.5, -15, -10, 15, 15 }, new double[] { 180, 180, 176, 174, 176, 180 });
+        Polygon indexPoly1 = new Polygon(new double[] { -7.5D, 15D, 15D, 0D, -7.5D }, new double[] { -180D, -180D, -176D, -176D, -180D });
+        Polygon indexPoly2 = new Polygon(new double[] { 15D, -7.5D, -15D, -10D, 15D, 15D }, new double[] { 180D, 180D, 176D, 174D, 176D, 180D });
         AddPolygonsToDoc(FIELDNAME, doc, indexPoly1);
         AddPolygonsToDoc(FIELDNAME, doc, indexPoly2);
         w.AddDocument(doc);
@@ -415,8 +415,8 @@ public class TestLatLonShape : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Polygon[] searchPoly = new Polygon[]
         {
-            new Polygon(new double[] { -20, 20, 20, -20, -20 }, new double[] { -180, -180, -170, -170, -180 }),
-            new Polygon(new double[] { 20, -20, -20, 20, 20 }, new double[] { 180, 180, 170, 170, 180 })
+            new Polygon(new double[] { -20D, 20D, 20D, -20D, -20D }, new double[] { -180D, -180D, -170D, -170D, -180D }),
+            new Polygon(new double[] { 20D, -20D, -20D, 20D, 20D }, new double[] { 180D, 180D, 170D, 170D, 180D })
         };
         Query q = LatLonShape.NewPolygonQuery(FIELDNAME, QueryRelation.WITHIN, searchPoly);
         AssertEquals(1, searcher.Count(q));
@@ -493,10 +493,10 @@ public class TestLatLonShape : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // test polygons:
-        Polygon indexPoly1 = new Polygon(new double[] { 4, 4, 3, 3, 4 }, new double[] { 3, 4, 4, 3, 3 });
-        Polygon indexPoly2 = new Polygon(new double[] { 2, 2, 1, 1, 2 }, new double[] { 6, 7, 7, 6, 6 });
-        Polygon indexPoly3 = new Polygon(new double[] { 1, 1, 0, 0, 1 }, new double[] { 3, 4, 4, 3, 3 });
-        Polygon indexPoly4 = new Polygon(new double[] { 2, 2, 1, 1, 2 }, new double[] { 0, 1, 1, 0, 0 });
+        Polygon indexPoly1 = new Polygon(new double[] { 4D, 4D, 3D, 3D, 4D }, new double[] { 3D, 4D, 4D, 3D, 3D });
+        Polygon indexPoly2 = new Polygon(new double[] { 2D, 2D, 1D, 1D, 2D }, new double[] { 6D, 7D, 7D, 6D, 6D });
+        Polygon indexPoly3 = new Polygon(new double[] { 1D, 1D, 0D, 0D, 1D }, new double[] { 3D, 4D, 4D, 3D, 3D });
+        Polygon indexPoly4 = new Polygon(new double[] { 2D, 2D, 1D, 1D, 2D }, new double[] { 0D, 1D, 1D, 0D, 0D });
         // index polygons:
         Org.Apache.Lucene.Document.Document doc;
         AddPolygonsToDoc(FIELDNAME, doc = new Org.Apache.Lucene.Document.Document(), indexPoly1);
@@ -514,7 +514,7 @@ public class TestLatLonShape : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Polygon[] searchPoly = new Polygon[]
         {
-            new Polygon(new double[] { 4, 4, 0, 0, 4 }, new double[] { 0, 7, 7, 0, 0 })
+            new Polygon(new double[] { 4D, 4D, 0D, 0D, 4D }, new double[] { 0D, 7D, 7D, 0D, 0D })
         };
         Query q = LatLonShape.NewPolygonQuery(FIELDNAME, QueryRelation.WITHIN, searchPoly);
         AssertEquals(4, searcher.Count(q));
@@ -551,9 +551,9 @@ public class TestLatLonShape : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // test polygons:
         // [5, 5], [10, 6], [10, 10], [5, 10], [5, 5] ]
-        Polygon indexPoly1 = new Polygon(new double[] { 5, 6, 10, 10, 5 }, new double[] { 5, 10, 10, 5, 5 });
+        Polygon indexPoly1 = new Polygon(new double[] { 5D, 6D, 10D, 10D, 5D }, new double[] { 5D, 10D, 10D, 5D, 5D });
         // [ [6, 6], [9, 6], [9, 9], [6, 9], [6, 6] ]
-        Polygon indexPoly2 = new Polygon(new double[] { 6, 6, 9, 9, 6 }, new double[] { 6, 9, 9, 6, 6 });
+        Polygon indexPoly2 = new Polygon(new double[] { 6D, 6D, 9D, 9D, 6D }, new double[] { 6D, 9D, 9D, 6D, 6D });
         // index polygons:
         Org.Apache.Lucene.Document.Document doc;
         AddPolygonsToDoc(FIELDNAME, doc = new Org.Apache.Lucene.Document.Document(), indexPoly1);
@@ -636,7 +636,7 @@ public class TestLatLonShape : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         double lat = GeoTestUtil.NextLatitude();
         double lon = GeoTestUtil.NextLongitude();
-        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2 + 1;
+        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
         Circle circle = new Circle(lat, lon, radiusMeters);
         Component2D circle2D = LatLonGeometry.Create(circle);
         int expected;
@@ -666,8 +666,8 @@ public class TestLatLonShape : LuceneTestCase
         double[] lats = new double[]
         {
             -22.350172194105966,
-            90,
-            90,
+            90.0,
+            90.0,
             -22.350172194105966,
             -22.350172194105966
         };
@@ -733,7 +733,7 @@ public class TestLatLonShape : LuceneTestCase
         Query q = LatLonShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, geometries);
         TopDocs topDocs = s.Search(q, 1);
         AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(1, topDocs.scoreDocs[0].score, 0);
+        AssertEquals(1.0, topDocs.scoreDocs[0].score, 0.0);
         IOUtils.Dispose(r, dir);
     }
 
@@ -777,7 +777,7 @@ public class TestLatLonShape : LuceneTestCase
             1E-10
         };
         Polygon polygon = new Polygon(lats, lons);
-        Line line = new Line(new double[] { 0, 0.001 }, new double[] { 0, 0 });
+        Line line = new Line(new double[] { 0.0, 0.001 }, new double[] { 0.0, 0.0 });
         // Index the polygon
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
@@ -834,7 +834,7 @@ public class TestLatLonShape : LuceneTestCase
         Polygon polygonQuery = new Polygon(new double[] { 4, 4, 6, 6, 4 }, new double[] { 4, 6, 6, 4, 4 });
         Query query = LatLonShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, polygonQuery);
         AssertEquals(0, searcher.Count(query));
-        Rectangle rectangle = new Rectangle(4, 6, 4, 6);
+        Rectangle rectangle = new Rectangle(4.0, 6.0, 4.0, 6.0);
         query = LatLonShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, rectangle);
         AssertEquals(0, searcher.Count(query));
         Circle circle = new Circle(5, 5, 10000);

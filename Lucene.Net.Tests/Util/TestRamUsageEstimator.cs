@@ -37,7 +37,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     {
         AssertTrue(RamUsed("test string") > ShallowSizeOfInstance(typeof(string)));
         Holder holder = new Holder();
-        holder.holder = new Holder("string2", 5000);
+        holder.holder = new Holder("string2", 5000L);
         AssertTrue(RamUsed(holder) > ShallowSizeOfInstance(typeof(Holder)));
         AssertTrue(RamUsed(holder) > RamUsed(holder.holder));
         AssertTrue(ShallowSizeOfInstance(typeof(HolderSubclass)) >= ShallowSizeOfInstance(typeof(Holder)));
@@ -121,7 +121,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestMap()
     {
         Dictionary<string, object> map = new Dictionary();
-        map.Put("primitive", 1234);
+        map.Put("primitive", 1234L);
         map.Put("string", "string");
         for (int i = 0; i < 100; i++)
         {
@@ -142,7 +142,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestCollection()
     {
         IList<object> list = new List();
-        list.Add(1234);
+        list.Add(1234L);
         list.Add("string");
         for (int i = 0; i < 100; i++)
         {
@@ -161,7 +161,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1F);
+        DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), BooleanClause.Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), BooleanClause.Occur.MUST_NOT).Add(dismax, BooleanClause.Occur.MUST).Build();
         long actual = RamUsed(bq);
         long estimated = RamUsageEstimator.SizeOfObject(bq);
@@ -208,7 +208,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     private class Holder
     {
-        internal long field1 = 5000;
+        internal long field1 = 5000L;
         internal string name = "name";
         internal Holder holder;
         internal long field2, field3, field4;

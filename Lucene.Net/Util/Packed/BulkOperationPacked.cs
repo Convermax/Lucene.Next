@@ -54,11 +54,11 @@ internal class BulkOperationPacked : BulkOperation
         this.byteValueCount = byteValueCount;
         if (bitsPerValue == 64)
         {
-            this.mask = ~0;
+            this.mask = ~0L;
         }
         else
         {
-            this.mask = (1 << bitsPerValue) - 1;
+            this.mask = (1L << bitsPerValue) - 1;
         }
 
         this.intMask = (int)(mask);
@@ -94,7 +94,7 @@ internal class BulkOperationPacked : BulkOperation
             bitsLeft -= bitsPerValue;
             if (bitsLeft < 0)
             {
-                values[valuesOffset++] = ((blocks[blocksOffset++] & ((1 << (bitsPerValue + bitsLeft)) - 1)) << -bitsLeft) | (blocks[blocksOffset] >>> (64 + bitsLeft));
+                values[valuesOffset++] = ((blocks[blocksOffset++] & ((1L << (bitsPerValue + bitsLeft)) - 1)) << -bitsLeft) | (blocks[blocksOffset] >>> (64 + bitsLeft));
                 bitsLeft += 64;
             }
             else
@@ -106,11 +106,11 @@ internal class BulkOperationPacked : BulkOperation
 
     public override void Decode(byte[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations)
     {
-        long nextValue = 0;
+        long nextValue = 0L;
         int bitsLeft = bitsPerValue;
         for (int i = 0; i < iterations * byteBlockCount; ++i)
         {
-            long bytes = blocks[blocksOffset++] & 0xFF;
+            long bytes = blocks[blocksOffset++] & 0xFFL;
             if (bitsLeft > 8)
             {
                 // just buffer
@@ -130,7 +130,7 @@ internal class BulkOperationPacked : BulkOperation
 
                 // then buffer
                 bitsLeft = bitsPerValue - bits;
-                nextValue = (bytes & ((1 << bits) - 1)) << bitsLeft;
+                nextValue = (bytes & ((1L << bits) - 1)) << bitsLeft;
             }
         }
 
@@ -151,7 +151,7 @@ internal class BulkOperationPacked : BulkOperation
             bitsLeft -= bitsPerValue;
             if (bitsLeft < 0)
             {
-                values[valuesOffset++] = (int)((((blocks[blocksOffset++] & ((1 << (bitsPerValue + bitsLeft)) - 1)) << -bitsLeft) | (blocks[blocksOffset] >>> (64 + bitsLeft))));
+                values[valuesOffset++] = (int)((((blocks[blocksOffset++] & ((1L << (bitsPerValue + bitsLeft)) - 1)) << -bitsLeft) | (blocks[blocksOffset] >>> (64 + bitsLeft))));
                 bitsLeft += 64;
             }
             else
@@ -218,7 +218,7 @@ internal class BulkOperationPacked : BulkOperation
                 // bitsLeft < 0
                 nextBlock |= values[valuesOffset] >>> -bitsLeft;
                 blocks[blocksOffset++] = nextBlock;
-                nextBlock = (values[valuesOffset++] & ((1 << -bitsLeft) - 1)) << (64 + bitsLeft);
+                nextBlock = (values[valuesOffset++] & ((1L << -bitsLeft) - 1)) << (64 + bitsLeft);
                 bitsLeft += 64;
             }
         }
@@ -233,11 +233,11 @@ internal class BulkOperationPacked : BulkOperation
             bitsLeft -= bitsPerValue;
             if (bitsLeft > 0)
             {
-                nextBlock |= (values[valuesOffset++] & 0xFFFFFFFF) << bitsLeft;
+                nextBlock |= (values[valuesOffset++] & 0xFFFFFFFFL) << bitsLeft;
             }
             else if (bitsLeft == 0)
             {
-                nextBlock |= (values[valuesOffset++] & 0xFFFFFFFF);
+                nextBlock |= (values[valuesOffset++] & 0xFFFFFFFFL);
                 blocks[blocksOffset++] = nextBlock;
                 nextBlock = 0;
                 bitsLeft = 64;
@@ -245,9 +245,9 @@ internal class BulkOperationPacked : BulkOperation
             else
             {
                 // bitsLeft < 0
-                nextBlock |= (values[valuesOffset] & 0xFFFFFFFF) >>> -bitsLeft;
+                nextBlock |= (values[valuesOffset] & 0xFFFFFFFFL) >>> -bitsLeft;
                 blocks[blocksOffset++] = nextBlock;
-                nextBlock = (values[valuesOffset++] & ((1 << -bitsLeft) - 1)) << (64 + bitsLeft);
+                nextBlock = (values[valuesOffset++] & ((1L << -bitsLeft) - 1)) << (64 + bitsLeft);
                 bitsLeft += 64;
             }
         }
@@ -281,7 +281,7 @@ internal class BulkOperationPacked : BulkOperation
 
                 // then buffer
                 bitsLeft = 8 - bits;
-                nextBlock = (int)(((v & ((1 << bits) - 1)) << bitsLeft));
+                nextBlock = (int)(((v & ((1L << bits) - 1)) << bitsLeft));
             }
         }
 
@@ -296,8 +296,8 @@ internal class BulkOperationPacked : BulkOperation
         for (int i = 0; i < byteValueCount * iterations; ++i)
         {
             int v = values[valuesOffset++];
-            if (!(PackedInts.BitsRequired(v & 0xFFFFFFFF) <= bitsPerValue))
-                Debug.Fail("PackedInts.BitsRequired(v&0xFFFFFFFF)<=bitsPerValue");
+            if (!(PackedInts.BitsRequired(v & 0xFFFFFFFFL) <= bitsPerValue))
+                Debug.Fail("PackedInts.BitsRequired(v&0xFFFFFFFFL)<=bitsPerValue");
             if (bitsPerValue < bitsLeft)
             {
                 // just buffer

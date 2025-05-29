@@ -365,7 +365,7 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
             byte b6 = ReadByte(pos + 5);
             byte b7 = ReadByte(pos + 6);
             byte b8 = ReadByte(pos + 7);
-            return (b8 & 0xFF) << 56 | (b7 & 0xFF) << 48 | (b6 & 0xFF) << 40 | (b5 & 0xFF) << 32 | (b4 & 0xFF) << 24 | (b3 & 0xFF) << 16 | (b2 & 0xFF) << 8 | (b1 & 0xFF);
+            return (b8 & 0xFFL) << 56 | (b7 & 0xFFL) << 48 | (b6 & 0xFFL) << 40 | (b5 & 0xFFL) << 32 | (b4 & 0xFFL) << 24 | (b3 & 0xFFL) << 16 | (b2 & 0xFFL) << 8 | (b1 & 0xFFL);
         }
     }
 
@@ -625,7 +625,7 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
             long absEnd = absStart + length;
             int blockBytes = ByteBuffersDataInput.DetermineBlockPage(buffers);
             int blockBits = Integer.NumberOfTrailingZeros(blockBytes);
-            long blockMask = (1 << blockBits) - 1;
+            long blockMask = (1L << blockBits) - 1;
             int endOffset = Math.ToIntExact(absEnd & blockMask);
             List<ByteBuffer> cloned = buffers.SubList(Math.ToIntExact(absStart / blockBytes), Math.ToIntExact(absEnd / blockBytes + (endOffset == 0 ? 0 : 1))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LITTLE_ENDIAN))).Collect(Collectors.ToCollection(List.New()));
             if (endOffset == 0)

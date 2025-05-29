@@ -48,12 +48,12 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
         if (bitsRequired == 64)
         {
             // no need to delta-encode
-            min = 0;
+            min = 0L;
         }
-        else if (min > 0)
+        else if (min > 0L)
         {
             // make min as small as possible so that writeVLong requires fewer bytes
-            min = Math.Max(0, max - PackedInts.MaxValue(bitsRequired));
+            min = Math.Max(0L, max - PackedInts.MaxValue(bitsRequired));
         }
 
         int token = (bitsRequired << BPV_SHIFT) | (min == 0 ? MIN_VALUE_EQUALS_0 : 0);

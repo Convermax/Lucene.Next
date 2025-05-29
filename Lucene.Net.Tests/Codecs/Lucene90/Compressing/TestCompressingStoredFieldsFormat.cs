@@ -29,7 +29,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
 public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 {
-    internal static readonly long SECOND = 1000;
+    internal static readonly long SECOND = 1000L;
     internal static readonly long HOUR = 60 * 60 * SECOND;
     internal static readonly long DAY = 24 * HOUR;
     protected override Codec GetCodec()
@@ -72,8 +72,8 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         // round-trip special values
         float[] special = new[]
         {
-            -0F,
-            +0F,
+            -0.0F,
+            +0.0F,
             Float.NEGATIVE_INFINITY,
             Float.POSITIVE_INFINITY,
             float.MinValue,
@@ -133,8 +133,8 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         // round-trip special values
         double[] special = new[]
         {
-            -0,
-            +0,
+            -0.0D,
+            +0.0D,
             Double.NEGATIVE_INFINITY,
             Double.POSITIVE_INFINITY,
             double.MinValue,
@@ -219,7 +219,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         for (int i = 0; i < 100000; i++)
         {
             int numBits = r.NextInt(65);
-            long l1 = r.NextLong() & ((1 << numBits) - 1);
+            long l1 = r.NextLong() & ((1L << numBits) - 1);
             switch (r.NextInt(4))
             {
                 case 0:

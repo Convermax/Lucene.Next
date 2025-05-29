@@ -93,11 +93,11 @@ internal class Lev1ParametricDescription : Org.Apache.Lucene.Util.Automaton.Leve
      */
     private static readonly long[] toStates0 = new long[]
     {
-        0x2
+        0x2L
     };
     private static readonly long[] offsetIncrs0 = new long[]
     {
-        0x0
+        0x0L
     };
     /*
      *   2 vectors; 3 states per vector; array length = 6
@@ -111,11 +111,11 @@ internal class Lev1ParametricDescription : Org.Apache.Lucene.Util.Automaton.Leve
      */
     private static readonly long[] toStates1 = new long[]
     {
-        0xa43
+        0xa43L
     };
     private static readonly long[] offsetIncrs1 = new long[]
     {
-        0x38
+        0x38L
     };
     /*
      *   4 vectors; 5 states per vector; array length = 20
@@ -131,11 +131,11 @@ internal class Lev1ParametricDescription : Org.Apache.Lucene.Util.Automaton.Leve
      */
     private static readonly long[] toStates2 = new long[]
     {
-        0x4da292442420003
+        0x4da292442420003L
     };
     private static readonly long[] offsetIncrs2 = new long[]
     {
-        0x5555528000
+        0x5555528000L
     };
     /*
      *   8 vectors; 5 states per vector; array length = 40
@@ -155,13 +155,13 @@ internal class Lev1ParametricDescription : Org.Apache.Lucene.Util.Automaton.Leve
      */
     private static readonly long[] toStates3 = new long[]
     {
-        0x14d0812112018003,
-        0xb1a29b46d48a49
+        0x14d0812112018003L,
+        0xb1a29b46d48a49L
     };
     private static readonly long[] offsetIncrs3 = new long[]
     {
-        0x555555e80a0f0000,
-        0x5555
+        0x555555e80a0f0000L,
+        0x5555L
     };
     public Lev1ParametricDescription(int w) : base(w, 1, new int[] { 0, 1, 0, -1, -1 })
     {

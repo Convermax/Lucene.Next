@@ -61,7 +61,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet (%s), packetCount=%d, bytesUsed=%.3f MB", packet, updates.Count, bytesUsed.Get() / 1024 / 1024));
+                infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet (%s), packetCount=%d, bytesUsed=%.3f MB", packet, updates.Count, bytesUsed.Get() / 1024. / 1024.));
             }
 
             if (!(CheckDeleteStats()))

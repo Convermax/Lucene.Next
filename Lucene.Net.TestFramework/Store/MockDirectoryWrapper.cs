@@ -1006,8 +1006,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     throw new Exception("MockDirectoryWrapper: cannot close: there are still open locks: " + openLocks, cause);
                 }
 
-                randomIOExceptionRate = 0;
-                randomIOExceptionRateOnOpen = 0;
+                randomIOExceptionRate = 0.0;
+                randomIOExceptionRateOnOpen = 0.0;
                 if ((GetCheckIndexOnClose() || assertNoUnreferencedFilesOnClose) && DirectoryReader.IndexExists(this))
                 {
                     if (GetCheckIndexOnClose())

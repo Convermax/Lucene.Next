@@ -253,7 +253,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                 if (acceptDocs == null || acceptDocs[doc])
                 {
                     int i = doc - innerWindowMin;
-                    windowMatches[i >>> 6] |= 1 << i;
+                    windowMatches[i >>> 6] |= 1L << i;
                     windowScores[i] += top.scorer.Score();
                 }
             }
@@ -265,15 +265,15 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         for (int wordIndex = 0; wordIndex < windowMatches.Length; ++wordIndex)
         {
             long bits = windowMatches[wordIndex];
-            windowMatches[wordIndex] = 0;
-            while (bits != 0)
+            windowMatches[wordIndex] = 0L;
+            while (bits != 0L)
             {
                 int ntz = Long.NumberOfTrailingZeros(bits);
-                bits ^= 1 << ntz;
+                bits ^= 1L << ntz;
                 int index = wordIndex << 6 | ntz;
                 int doc = innerWindowMin + index;
                 double score = windowScores[index];
-                windowScores[index] = 0;
+                windowScores[index] = 0D;
                 ScoreNonEssentialClauses(collector, doc, score, firstEssentialScorer);
             }
         }
@@ -290,7 +290,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             DisiWrapper scorer = allScorers[i];
             int upTo = scorer.scorer.AdvanceShallow(Math.Max(scorer.doc, windowMin));
             // upTo is inclusive
-            windowMax = (int)(Math.Min(windowMax, upTo + 1));
+            windowMax = (int)(Math.Min(windowMax, upTo + 1L));
         }
 
         return windowMax;
@@ -363,7 +363,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
         DummyArrays.Sort(scratch, ((scorer1, scorer2) =>
         {
-            return Double.Compare((double)(scorer1.maxWindowScore) / Math.Max(1, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1, scorer2.cost));
+            return Double.Compare((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
         }));
         double maxScoreSum = 0;
         firstEssentialScorer = 0;

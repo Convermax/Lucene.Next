@@ -74,7 +74,7 @@ public class TestThreadedForceMerge : LuceneTestCase
             for (int i = 0; i < NUM_THREADS; i++)
                 threads[i].Join();
             AssertTrue(!failed);
-            int expectedDocCount = (int)(((1 + iter) * (200 + 8 * NUM_ITER2 * (NUM_THREADS / 2) * (1 + NUM_THREADS))));
+            int expectedDocCount = (int)(((1 + iter) * (200 + 8 * NUM_ITER2 * (NUM_THREADS / 2.0) * (1 + NUM_THREADS))));
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().numDocs);
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().maxDoc);
             writer.Dispose();

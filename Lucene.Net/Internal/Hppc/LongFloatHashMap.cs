@@ -439,7 +439,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0); /*  */
+        DummyArrays.Fill(keys, 0L); /*  */
     }
 
     public virtual void Release()

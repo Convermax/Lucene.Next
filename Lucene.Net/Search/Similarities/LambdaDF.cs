@@ -32,7 +32,7 @@ public class LambdaDF : Lambda
 
     public override float Lambda(BasicStats stats)
     {
-        float lambda = (float)(((stats.GetDocFreq() + 1) / (stats.GetNumberOfDocuments() + 1)));
+        float lambda = (float)(((stats.GetDocFreq() + 1.0) / (stats.GetNumberOfDocuments() + 1.0)));
         if (lambda == 1)
         {
             // Distribution SPL cannot work with values of lambda that are equal to 1

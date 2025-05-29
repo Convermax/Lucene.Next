@@ -52,7 +52,7 @@ public class TestByteArrayDataInput : LuceneTestCase
         @out.WriteByte((byte)(43));
         @out.WriteShort((short)(12345));
         @out.WriteInt(1234567890);
-        @out.WriteLong(1234567890123456789);
+        @out.WriteLong(1234567890123456789L);
         int size = @out.GetPosition();
         AssertEquals(15, size);
         // read the primitives using ByteBuffer to ensure encoding in byte array is LE:
@@ -60,14 +60,14 @@ public class TestByteArrayDataInput : LuceneTestCase
         AssertEquals(43, buf.Get());
         AssertEquals(12345, buf.GetShort());
         AssertEquals(1234567890, buf.GetInt());
-        AssertEquals(1234567890123456789, buf.GetLong());
+        AssertEquals(1234567890123456789L, buf.GetLong());
         AssertEquals(0, buf.Remaining());
         // read the primitives using ByteArrayDataInput:
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, 0, size);
         AssertEquals(43, @in.ReadByte());
         AssertEquals(12345, @in.ReadShort());
         AssertEquals(1234567890, @in.ReadInt());
-        AssertEquals(1234567890123456789, @in.ReadLong());
+        AssertEquals(1234567890123456789L, @in.ReadLong());
         AssertTrue(@in.Eof());
     }
 }

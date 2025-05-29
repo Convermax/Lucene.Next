@@ -636,7 +636,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
         internal DoubleValuesComparatorSource(DoubleValuesSource producer)
         {
             this.producer = producer;
-            this.missingValue = 0;
+            this.missingValue = 0D;
         }
 
         internal virtual void SetMissingValue(double missingValue)

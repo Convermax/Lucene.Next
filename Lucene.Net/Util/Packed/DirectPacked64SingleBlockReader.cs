@@ -34,7 +34,7 @@ internal sealed class DirectPacked64SingleBlockReader : PackedInts.ReaderImpl
         this.bitsPerValue = bitsPerValue;
         startPointer = @in.GetFilePointer();
         valuesPerBlock = 64 / bitsPerValue;
-        mask = ~(~0 << bitsPerValue);
+        mask = ~(~0L << bitsPerValue);
     }
 
     public override long Get(int index)

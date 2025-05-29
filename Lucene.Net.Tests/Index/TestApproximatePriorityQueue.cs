@@ -26,15 +26,15 @@ public class TestApproximatePriorityQueue : LuceneTestCase
     public virtual void TestBasics()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
-        pq.Add(8, 8);
-        pq.Add(32, 32);
-        pq.Add(0, 0);
+        pq.Add(8L, 8L);
+        pq.Add(32L, 32L);
+        pq.Add(0L, 0L);
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(32), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(32L), pq.Poll(((x) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(8), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(8L), pq.Poll(((x) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(0), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
         AssertTrue(pq.IsEmpty());
         AssertNull(pq.Poll(((x) => true)));
     }
@@ -42,33 +42,33 @@ public class TestApproximatePriorityQueue : LuceneTestCase
     public virtual void TestPollThenAdd()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
-        pq.Add(8, 8);
-        AssertEquals(Long.ValueOf(8), pq.Poll(((x) => true)));
+        pq.Add(8L, 8L);
+        AssertEquals(Long.ValueOf(8L), pq.Poll(((x) => true)));
         AssertNull(pq.Poll(((x) => true)));
-        pq.Add(0, 0);
-        AssertEquals(Long.ValueOf(0), pq.Poll(((x) => true)));
+        pq.Add(0L, 0L);
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
         AssertNull(pq.Poll(((x) => true)));
-        pq.Add(0, 0);
-        AssertEquals(Long.ValueOf(0), pq.Poll(((x) => true)));
+        pq.Add(0L, 0L);
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
         AssertNull(pq.Poll(((x) => true)));
     }
 
     public virtual void TestCollision()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
-        pq.Add(2, 2);
-        pq.Add(1, 1);
-        pq.Add(0, 0);
+        pq.Add(2L, 2L);
+        pq.Add(1L, 1L);
+        pq.Add(0L, 0L);
         // Same nlz as 2
-        pq.Add(3, 3);
+        pq.Add(3L, 3L);
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(2), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(2L), pq.Poll(((x) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(1), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(1L), pq.Poll(((x) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(3), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(3L), pq.Poll(((x) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(0), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
         AssertTrue(pq.IsEmpty());
         AssertNull(pq.Poll(((x) => true)));
     }
@@ -76,10 +76,10 @@ public class TestApproximatePriorityQueue : LuceneTestCase
     public virtual void TestPollWithPredicate()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
-        pq.Add(8, 8);
-        pq.Add(32, 32);
-        pq.Add(0, 0);
-        AssertEquals(Long.ValueOf(8), pq.Poll(((x) => x == 8)));
+        pq.Add(8L, 8L);
+        pq.Add(32L, 32L);
+        pq.Add(0L, 0L);
+        AssertEquals(Long.ValueOf(8L), pq.Poll(((x) => x == 8)));
         AssertNull(pq.Poll(((x) => x == 8)));
         AssertFalse(pq.IsEmpty());
     }
@@ -87,13 +87,13 @@ public class TestApproximatePriorityQueue : LuceneTestCase
     public virtual void TestCollisionPollWithPredicate()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
-        pq.Add(2, 2);
-        pq.Add(1, 1);
-        pq.Add(0, 0);
+        pq.Add(2L, 2L);
+        pq.Add(1L, 1L);
+        pq.Add(0L, 0L);
         // Same nlz as 2
-        pq.Add(3, 3);
-        AssertEquals(Long.ValueOf(1), pq.Poll(((x) => x % 2 == 1)));
-        AssertEquals(Long.ValueOf(3), pq.Poll(((x) => x % 2 == 1)));
+        pq.Add(3L, 3L);
+        AssertEquals(Long.ValueOf(1L), pq.Poll(((x) => x % 2 == 1)));
+        AssertEquals(Long.ValueOf(3L), pq.Poll(((x) => x % 2 == 1)));
         AssertNull(pq.Poll(((x) => x % 2 == 1)));
         AssertFalse(pq.IsEmpty());
     }
@@ -101,15 +101,15 @@ public class TestApproximatePriorityQueue : LuceneTestCase
     public virtual void TestRemove()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
-        pq.Add(8, 8);
-        pq.Add(32, 32);
-        pq.Add(0, 0);
-        AssertFalse(pq.Remove(16));
-        AssertFalse(pq.Remove(9));
-        AssertTrue(pq.Remove(8));
-        AssertTrue(pq.Remove(0));
-        AssertFalse(pq.Remove(0));
-        AssertTrue(pq.Remove(32));
+        pq.Add(8L, 8L);
+        pq.Add(32L, 32L);
+        pq.Add(0L, 0L);
+        AssertFalse(pq.Remove(16L));
+        AssertFalse(pq.Remove(9L));
+        AssertTrue(pq.Remove(8L));
+        AssertTrue(pq.Remove(0L));
+        AssertFalse(pq.Remove(0L));
+        AssertTrue(pq.Remove(32L));
         AssertTrue(pq.IsEmpty());
     }
 }

@@ -97,10 +97,10 @@ public class ThrottledIndexOutput : FilterIndexOutput
         if (pendingBytes > 0 && (closing || pendingBytes > minBytesWritten))
         {
             // nano to sec
-            long actualBps = (timeElapsed / pendingBytes) * 1000000000;
+            long actualBps = (timeElapsed / pendingBytes) * 1000000000L;
             if (actualBps > bytesPerSecond)
             {
-                long expected = (pendingBytes * 1000 / bytesPerSecond);
+                long expected = (pendingBytes * 1000L / bytesPerSecond);
                 long delay = expected - TimeUnit.NANOSECONDS.ToMillis(timeElapsed);
                 pendingBytes = 0;
                 timeElapsed = 0;

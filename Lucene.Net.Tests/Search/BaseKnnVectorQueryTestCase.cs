@@ -158,7 +158,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             IndexSearcher searcher = NewSearcher(reader);
             Query vectorQuery = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10);
             ScoreDoc[] scoreDocs = searcher.Search(vectorQuery, 3).scoreDocs;
-            Query boostQuery = new BoostQuery(vectorQuery, 3F);
+            Query boostQuery = new BoostQuery(vectorQuery, 3.0F);
             ScoreDoc[] boostScoreDocs = searcher.Search(boostQuery, 3).scoreDocs;
             AssertEquals(scoreDocs.Length, boostScoreDocs.Length);
             for (int i = 0; i < scoreDocs.Length; i++)
@@ -166,7 +166,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 ScoreDoc scoreDoc = scoreDocs[i];
                 ScoreDoc boostScoreDoc = boostScoreDocs[i];
                 AssertEquals(scoreDoc.doc, boostScoreDoc.doc);
-                AssertEquals(scoreDoc.score * 3F, boostScoreDoc.score, 0.001F);
+                AssertEquals(scoreDoc.score * 3.0F, boostScoreDoc.score, 0.001F);
             }
         }
     }
@@ -361,9 +361,9 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AssertIdMatches(reader, "id2", scoreDocs[0]);
             AssertIdMatches(reader, "id0", scoreDocs[1]);
             AssertIdMatches(reader, "id1", scoreDocs[2]);
-            AssertEquals(1, scoreDocs[0].score, 1E-07);
-            AssertEquals(1 / 2F, scoreDocs[1].score, 1E-07);
-            AssertEquals(1 / 3F, scoreDocs[2].score, 1E-07);
+            AssertEquals(1.0, scoreDocs[0].score, 1E-7);
+            AssertEquals(1 / 2F, scoreDocs[1].score, 1E-7);
+            AssertEquals(1 / 3F, scoreDocs[2].score, 1E-7);
         }
     }
 
@@ -864,8 +864,8 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0F, 1F }, 2);
-            AbstractKnnVectorQuery exactQuery = GetKnnVectorQuery("field", new float[] { 0F, 1F }, 10, new MatchAllDocsQuery());
+            AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 2);
+            AbstractKnnVectorQuery exactQuery = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10, new MatchAllDocsQuery());
             // Expect some results without timeout
             AssertEquals(2, searcher.Count(query));
             // Same for exact search

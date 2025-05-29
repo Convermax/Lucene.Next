@@ -71,8 +71,8 @@ public class TestVectorSimilarityCollector : LuceneTestCase
 
         // All nodes above resultSimilarity appear in order of collection
         AssertArrayEquals(new int[] { 4, 3, 2, 7, 9 }, resultNodes);
-        AssertArrayEquals(new float[] { 0.5F, 0.6F, 0.9F, 0.7F, 0.8F }, resultScores, 0.001F);
+        AssertArrayEquals(new float[] { 0.5F, 0.6F, 0.9F, 0.7F, 0.8F }, resultScores, 1E-3F);
         // Min competitive similarity is minimum of traversalSimilarity or best result encountered
-        AssertArrayEquals(new float[] { 0.1F, 0.2F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F }, minCompetitiveSimilarities, 0.001F);
+        AssertArrayEquals(new float[] { 0.1F, 0.2F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F }, minCompetitiveSimilarities, 1E-3F);
     }
 }

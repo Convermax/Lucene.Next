@@ -135,17 +135,17 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Approximate memory usage that we assign to a Hashtable / HashMap entry.
     /// </summary>
-    public static readonly long HASHTABLE_RAM_BYTES_PER_ENTRY = (2 * NUM_BYTES_OBJECT_REF) * 2;
+    public static readonly long HASHTABLE_RAM_BYTES_PER_ENTRY = (2L * NUM_BYTES_OBJECT_REF) * 2;
     /// <summary>
     /// Approximate memory usage that we assign to a LinkedHashMap entry.
     /// </summary>
-    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2 * NUM_BYTES_OBJECT_REF; // previous & next references
+    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2L * NUM_BYTES_OBJECT_REF; // previous & next references
     /// <summary>
     /// Aligns an object size to be the next multiple of {@link #NUM_BYTES_OBJECT_ALIGNMENT}.
     /// </summary>
     public static long AlignObjectSize(long size)
     {
-        size += (long)(NUM_BYTES_OBJECT_ALIGNMENT) - 1;
+        size += (long)(NUM_BYTES_OBJECT_ALIGNMENT) - 1L;
         return size - (size % NUM_BYTES_OBJECT_ALIGNMENT);
     }
 

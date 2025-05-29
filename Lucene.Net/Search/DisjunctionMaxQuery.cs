@@ -247,7 +247,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             if (match)
             {
                 float score = (float)((max + otherSum * this.pclass.tieBreakerMultiplier));
-                string desc = this.pclass.tieBreakerMultiplier == 0F ? "max of:" : "max plus " + this.pclass.tieBreakerMultiplier + " times others of:";
+                string desc = this.pclass.tieBreakerMultiplier == 0.0F ? "max of:" : "max plus " + this.pclass.tieBreakerMultiplier + " times others of:";
                 return Explanation.Match(score, desc, subsOnMatch);
             }
             else
@@ -285,7 +285,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             return disjuncts.GetEnumerator().Next();
         }
 
-        if (tieBreakerMultiplier == 1F)
+        if (tieBreakerMultiplier == 1.0F)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             foreach (Query sub in disjuncts)
@@ -350,7 +350,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         }
 
         buffer.Append(")");
-        if (tieBreakerMultiplier != 0F)
+        if (tieBreakerMultiplier != 0.0F)
         {
             buffer.Append("~");
             buffer.Append(tieBreakerMultiplier);

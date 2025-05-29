@@ -177,7 +177,7 @@ public class FSTCompiler<T>
     {
         private readonly INPUT_TYPE inputType;
         private readonly Outputs<T> outputs;
-        private double suffixRAMLimitMB = 32;
+        private double suffixRAMLimitMB = 32.0;
         private bool allowFixedLengthArcs = true;
         private Org.Apache.Lucene.Store.DataOutput dataOutput;
         private float directAddressingMaxOversizingFactor = DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;

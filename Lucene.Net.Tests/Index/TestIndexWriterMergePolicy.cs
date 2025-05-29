@@ -384,15 +384,15 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private void AssertSetters(MergePolicy lmp)
     {
-        lmp.SetMaxCFSSegmentSizeMB(2);
-        AssertEquals(2, lmp.GetMaxCFSSegmentSizeMB(), EPSILON);
+        lmp.SetMaxCFSSegmentSizeMB(2.0);
+        AssertEquals(2.0, lmp.GetMaxCFSSegmentSizeMB(), EPSILON);
         lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
-        AssertEquals(long.MaxValue / 1024 / 1024, lmp.GetMaxCFSSegmentSizeMB(), EPSILON * long.MaxValue);
-        lmp.SetMaxCFSSegmentSizeMB(long.MaxValue / 1024 / 1024);
-        AssertEquals(long.MaxValue / 1024 / 1024, lmp.GetMaxCFSSegmentSizeMB(), EPSILON * long.MaxValue);
+        AssertEquals(long.MaxValue / 1024. / 1024., lmp.GetMaxCFSSegmentSizeMB(), EPSILON * long.MaxValue);
+        lmp.SetMaxCFSSegmentSizeMB(long.MaxValue / 1024. / 1024.);
+        AssertEquals(long.MaxValue / 1024. / 1024., lmp.GetMaxCFSSegmentSizeMB(), EPSILON * long.MaxValue);
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            lmp.SetMaxCFSSegmentSizeMB(-2);
+            lmp.SetMaxCFSSegmentSizeMB(-2.0);
         })); // TODO: Add more checks for other non-double setters!
     }
 

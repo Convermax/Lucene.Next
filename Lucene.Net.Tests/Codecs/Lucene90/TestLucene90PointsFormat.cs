@@ -40,7 +40,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
             // randomize parameters
             maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 500);
-            double maxMBSortInHeap = 3 + (3 * Random().NextDouble());
+            double maxMBSortInHeap = 3.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
                 System.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
@@ -161,7 +161,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)((docCount * (1 - Math.Pow((numDocs - pointCount) / points.Count()(), points.Count()() / docCount)))));
+            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Count()(), points.Count()() / docCount)))));
         }
         else
         {
@@ -295,7 +295,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)((docCount * (1 - Math.Pow((numDocs - pointCount) / points.Count()(), points.Count()() / docCount)))));
+            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Count()(), points.Count()() / docCount)))));
         }
         else
         {

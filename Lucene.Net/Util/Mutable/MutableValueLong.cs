@@ -25,8 +25,8 @@ public class MutableValueLong : MutableValue
     public long value;
     public override object ToObject()
     {
-        if (!(exists || 0 == value))
-            Debug.Fail("exists||0==value");
+        if (!(exists || 0L == value))
+            Debug.Fail("exists||0L==value");
         return exists ? value : null;
     }
 
@@ -47,16 +47,16 @@ public class MutableValueLong : MutableValue
 
     public override bool EqualsSameType(object other)
     {
-        if (!(exists || 0 == value))
-            Debug.Fail("exists||0==value");
+        if (!(exists || 0L == value))
+            Debug.Fail("exists||0L==value");
         MutableValueLong b = (MutableValueLong)(other);
         return value == b.value && exists == b.exists;
     }
 
     public override int CompareSameType(object other)
     {
-        if (!(exists || 0 == value))
-            Debug.Fail("exists||0==value");
+        if (!(exists || 0L == value))
+            Debug.Fail("exists||0L==value");
         MutableValueLong b = (MutableValueLong)(other);
         long bv = b.value;
         if (value < bv)
@@ -70,8 +70,8 @@ public class MutableValueLong : MutableValue
 
     public override int GetHashCode()
     {
-        if (!(exists || 0 == value))
-            Debug.Fail("exists||0==value");
+        if (!(exists || 0L == value))
+            Debug.Fail("exists||0L==value");
         return (int)(value) + (int)((value >> 32));
     }
 }

@@ -27,7 +27,7 @@ public sealed class SlowImpactsEnum : ImpactsEnum
     private static readonly Impacts DUMMY_IMPACTS = new AnonymousImpacts();
     private sealed class AnonymousImpacts : Impacts
     {
-        private readonly IList<Org.Apache.Lucene.Index.Impact> impacts = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+        private readonly IList<Org.Apache.Lucene.Index.Impact> impacts = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
         public override int NumLevels()
         {
             return 1;

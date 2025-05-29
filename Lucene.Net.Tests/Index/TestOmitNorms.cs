@@ -124,7 +124,7 @@ public class TestOmitNorms : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
-        lmp.SetNoCFSRatio(0);
+        lmp.SetNoCFSRatio(0.0);
         Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);

@@ -35,7 +35,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The tolerance range for float equality.
     /// </summary>
-    private static float FLOAT_EPSILON = 1E-05F;
+    private static float FLOAT_EPSILON = 1E-5F;
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
@@ -196,7 +196,7 @@ public class TestSimilarityBase : LuceneTestCase
         long sumDf;
         if (sumTtf == -1)
         {
-            sumDf = TestUtil.NextLong(Random(), stats.GetNumberOfDocuments(), 2 * stats.GetNumberOfDocuments());
+            sumDf = TestUtil.NextLong(Random(), stats.GetNumberOfDocuments(), 2L * stats.GetNumberOfDocuments());
         }
         else
         {
@@ -284,7 +284,7 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestAllDocumentsRelevant()
     {
         BasicStats stats = CreateStats();
-        float mult = (0F + stats.GetNumberOfDocuments()) / stats.GetDocFreq();
+        float mult = (0.0F + stats.GetNumberOfDocuments()) / stats.GetDocFreq();
         stats.SetTotalTermFreq((int)((stats.GetTotalTermFreq() * mult)));
         stats.SetDocFreq(stats.GetNumberOfDocuments());
         UnitTestCore(stats, FREQ, DOC_LEN);
@@ -402,7 +402,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BasicStats stats = CreateStats();
         stats.SetNumberOfFieldTokens(1);
-        stats.SetAvgFieldLength(1F / stats.GetNumberOfDocuments());
+        stats.SetAvgFieldLength(1.0F / stats.GetNumberOfDocuments());
         stats.SetDocFreq(1);
         stats.SetTotalTermFreq(1);
         UnitTestCore(stats, 1, DOC_LEN);
@@ -423,9 +423,9 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestLMDirichlet()
     {
-        float p = (FREQ + 2000F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1F)) / (DOC_LEN + 2000F);
-        float a = 2000F / (DOC_LEN + 2000F);
-        float gold = (float)((Math.Log(p / (a * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1F))) + Math.Log(a)));
+        float p = (FREQ + 2000.0F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F)) / (DOC_LEN + 2000.0F);
+        float a = 2000.0F / (DOC_LEN + 2000.0F);
+        float gold = (float)((Math.Log(p / (a * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F))) + Math.Log(a)));
         CorrectnessTestCore(new LMDirichletSimilarity(), gold);
     }
 
@@ -434,8 +434,8 @@ public class TestSimilarityBase : LuceneTestCase
     /// </summary>
     public virtual void TestLMJelinekMercer()
     {
-        float p = (1 - 0.1F) * FREQ / DOC_LEN + 0.1F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1F);
-        float gold = (float)((Math.Log(p / (0.1F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1F)))));
+        float p = (1 - 0.1F) * FREQ / DOC_LEN + 0.1F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F);
+        float gold = (float)((Math.Log(p / (0.1F * (TOTAL_TERM_FREQ + 1) / (NUMBER_OF_FIELD_TOKENS + 1.0F)))));
         CorrectnessTestCore(new LMJelinekMercerSimilarity(0.1F), gold);
     }
 
@@ -445,7 +445,7 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestLLForIB()
     {
         SimilarityBase sim = new IBSimilarity(new DistributionLL(), new LambdaDF(), new Normalization.NoNormalization());
-        CorrectnessTestCore(sim, 4.1785746F);
+        CorrectnessTestCore(sim, 4.178574562072754F);
     }
 
     /// <summary>
@@ -454,7 +454,7 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestSPLForIB()
     {
         SimilarityBase sim = new IBSimilarity(new DistributionSPL(), new LambdaTTF(), new Normalization.NoNormalization());
-        CorrectnessTestCore(sim, 2.2387238F);
+        CorrectnessTestCore(sim, 2.2387237548828125F);
     }
 
     /// <summary>
@@ -463,7 +463,7 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestIneB2()
     {
         SimilarityBase sim = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2());
-        CorrectnessTestCore(sim, 5.7476034F);
+        CorrectnessTestCore(sim, 5.747603416442871F);
     }
 
     /// <summary>
@@ -472,7 +472,7 @@ public class TestSimilarityBase : LuceneTestCase
     public virtual void TestGL1()
     {
         SimilarityBase sim = new DFRSimilarity(new BasicModelG(), new AfterEffectL(), new NormalizationH1());
-        CorrectnessTestCore(sim, 1.6390541F);
+        CorrectnessTestCore(sim, 1.6390540599822998F);
     }
 
     /// <summary>

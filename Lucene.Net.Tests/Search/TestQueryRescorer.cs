@@ -92,7 +92,7 @@ public class TestQueryRescorer : LuceneTestCase
         PhraseQuery phraseQuery = new PhraseQuery(1, fieldName, wordOne, wordTwo);
         // rescore, requesting a smaller topN
         int topN = Random().NextInt(numDocs - 1);
-        TopDocs phraseQueryHits = QueryRescorer.Rescore(searcher, hits, phraseQuery, 2, topN);
+        TopDocs phraseQueryHits = QueryRescorer.Rescore(searcher, hits, phraseQuery, 2.0, topN);
         AssertEquals(topN, phraseQueryHits.scoreDocs.Length);
         for (int i = 1; i < phraseQueryHits.scoreDocs.Length; i++)
         {
@@ -122,10 +122,10 @@ public class TestQueryRescorer : LuceneTestCase
         PhraseQuery phraseQuery = new PhraseQuery(1, fieldName, wordOne, wordTwo);
         // rescore, requesting the same hits as topN
         int topN = numDocs;
-        TopDocs firstRescoreHits = QueryRescorer.Rescore(searcher, hits1, phraseQuery, 2, topN);
+        TopDocs firstRescoreHits = QueryRescorer.Rescore(searcher, hits1, phraseQuery, 2.0, topN);
         // now rescore again, where topN is less than numDocs
         topN = Random().NextInt(numDocs - 1);
-        ScoreDoc[] secondRescoreHits = QueryRescorer.Rescore(searcher, hits2, phraseQuery, 2, topN).scoreDocs;
+        ScoreDoc[] secondRescoreHits = QueryRescorer.Rescore(searcher, hits2, phraseQuery, 2.0, topN).scoreDocs;
         ScoreDoc[] expectedTopNScoreDocs = ArrayUtil.CopyOfSubArray(firstRescoreHits.scoreDocs, 0, topN);
         CheckHits.CheckEqual(phraseQuery, expectedTopNScoreDocs, secondRescoreHits);
         reader.Dispose();
@@ -159,7 +159,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         // Now, resort using PhraseQuery:
         PhraseQuery pq = new PhraseQuery(5, "field", "wizard", "oz");
-        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2, 10);
+        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2.0, 10);
         // Resorting changed the order:
         AssertEquals(2, hits2.totalHits.Value());
         AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
@@ -196,7 +196,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         // Now, resort using TermQuery on term that does not exist.
         TermQuery tq = new TermQuery(new Term("field", "gold"));
-        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, tq, 2, 10);
+        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, tq, 2.0, 10);
         // Just testing that null scorer is handled.
         AssertEquals(2, hits2.totalHits.Value());
         r.Dispose();
@@ -246,7 +246,7 @@ public class TestQueryRescorer : LuceneTestCase
             float score = firstPassScore;
             if (secondPassMatches)
             {
-                score -= 2 * secondPassScore;
+                score -= 2.0 * secondPassScore;
             }
 
             return score;
@@ -292,7 +292,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertTrue(s.Contains("combined first and second pass score"));
         AssertTrue(s.Contains("first pass score"));
         AssertTrue(s.Contains("= second pass score"));
-        AssertEquals(hits2.scoreDocs[0].score, explain.GetValue().DoubleValue(), 0F);
+        AssertEquals(hits2.scoreDocs[0].score, explain.GetValue().DoubleValue(), 0.0F);
         docID = hits2.scoreDocs[1].doc;
         explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         s = explain.ToString();
@@ -301,7 +301,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertTrue(s.Contains("first pass score"));
         AssertTrue(s.Contains("no second pass score"));
         AssertFalse(s.Contains("= second pass score"));
-        AssertEquals(hits2.scoreDocs[1].score, explain.GetValue().DoubleValue(), 0F);
+        AssertEquals(hits2.scoreDocs[1].score, explain.GetValue().DoubleValue(), 0.0F);
         r.Dispose();
         dir.Dispose();
     }
@@ -313,7 +313,7 @@ public class TestQueryRescorer : LuceneTestCase
             float score = firstPassScore;
             if (secondPassMatches)
             {
-                score += 2 * secondPassScore;
+                score += 2.0 * secondPassScore;
             }
 
             return score;
@@ -346,7 +346,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         // Now, resort using PhraseQuery, no slop:
         PhraseQuery pq = new PhraseQuery("field", "wizard", "oz");
-        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2, 10);
+        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2.0, 10);
         // Resorting changed the order:
         AssertEquals(2, hits2.totalHits.Value());
         AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);

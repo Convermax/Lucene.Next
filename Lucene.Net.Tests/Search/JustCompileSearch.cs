@@ -58,7 +58,7 @@ internal sealed class JustCompileSearch
 
         public override long RamBytesUsed()
         {
-            return 0;
+            return 0L;
         }
     }
 

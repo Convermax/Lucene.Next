@@ -31,7 +31,7 @@ public class TestDirectMonotonic : LuceneTestCase
         AssertEquals("numValues can't be negative, got -1", e.GetMessage());
         e = ExpectThrows(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 10, 1)));
         AssertEquals("blockShift must be in [2-22], got 1", e.GetMessage());
-        e = ExpectThrows(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 1 << 40, 5)));
+        e = ExpectThrows(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 1L << 40, 5)));
         AssertEquals("blockShift is too low for the provided number of values: blockShift=5, numValues=1099511627776, MAX_ARRAY_LENGTH=" + ArrayUtil.MAX_ARRAY_LENGTH, e.GetMessage());
     }
 
@@ -62,7 +62,7 @@ public class TestDirectMonotonic : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         int blockShift = 2;
-        IList<long> actualValues = DummyArrays.AsList(1, 2, 5, 7, 8, 100);
+        IList<long> actualValues = DummyArrays.AsList(1L, 2L, 5L, 7L, 8L, 100L);
         int numValues = actualValues.Count;
         long dataLength;
         using (Org.Apache.Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
@@ -162,7 +162,7 @@ public class TestDirectMonotonic : LuceneTestCase
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
             AssertEquals(metaIn.Length(), metaIn.GetFilePointer());
             // read meta again and assert singleton Meta#SINGLE_ZERO_BLOCK instance is read every time
-            metaIn.Seek(0);
+            metaIn.Seek(0L);
             AssertSame(meta, DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift));
             Org.Apache.Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
@@ -271,7 +271,7 @@ public class TestDirectMonotonic : LuceneTestCase
                 int bpv = TestUtil.NextInt(Random(), 4, 61);
                 for (int i = 0; i < array.Length; ++i)
                 {
-                    array[i] = @base + TestUtil.NextLong(Random(), 0, (1 << bpv) - 1);
+                    array[i] = @base + TestUtil.NextLong(Random(), 0, (1L << bpv) - 1);
                 }
 
                 DummyArrays.Sort(array);
@@ -298,10 +298,10 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, array.Length, blockShift);
-            DirectMonotonicReader reader = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dir.FileLength("data")));
+            DirectMonotonicReader reader = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0L, dir.FileLength("data")));
             if (array.Length == 0)
             {
-                AssertEquals(-1, reader.BinarySearch(0, array.Length, 42));
+                AssertEquals(-1, reader.BinarySearch(0, array.Length, 42L));
             }
             else
             {

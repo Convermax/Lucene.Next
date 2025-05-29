@@ -27,7 +27,7 @@ public class TestSmallFloat : LuceneTestCase
     internal static float Orig_byteToFloat(byte b)
     {
         if (b == 0)
-            return 0F;
+            return 0.0F;
         int mantissa = b & 7;
         int exponent = (b >> 3) & 31;
         int bits = ((exponent + (63 - 15)) << 24) | (mantissa << 21);
@@ -37,9 +37,9 @@ public class TestSmallFloat : LuceneTestCase
     // original lucene floatToByte (since lucene 1.3)
     internal static byte Orig_floatToByte_v13(float f)
     {
-        if (f < 0F)
-            f = 0F;
-        if (f == 0F)
+        if (f < 0.0F)
+            f = 0.0F;
+        if (f == 0.0F)
             return 0;
         // parse float into parts
         int bits = Float.FloatToIntBits(f);
@@ -67,9 +67,9 @@ public class TestSmallFloat : LuceneTestCase
     // except with the underflow detection bug fixed for values like 5.8123817E-10f
     internal static byte Orig_floatToByte(float f)
     {
-        if (f < 0F)
-            f = 0F;
-        if (f == 0F)
+        if (f < 0.0F)
+            f = 0.0F;
+        if (f == 0.0F)
             return 0;
         // parse float into parts
         int bits = Float.FloatToIntBits(f);
@@ -100,8 +100,8 @@ public class TestSmallFloat : LuceneTestCase
             float f1 = Orig_byteToFloat((byte)(i));
             float f2 = SmallFloat.ByteToFloat((byte)(i), 3, 15);
             float f3 = SmallFloat.Byte315ToFloat((byte)(i));
-            AssertEquals(f1, f2, 0);
-            AssertEquals(f2, f3, 0);
+            AssertEquals(f1, f2, 0.0);
+            AssertEquals(f2, f3, 0.0);
         }
     }
 
@@ -155,12 +155,12 @@ public class TestSmallFloat : LuceneTestCase
         int iters = AtLeast(1000);
         for (int iter = 0; iter < iters; ++iter)
         {
-            long l = TestUtil.NextLong(Random(), 0, 1 << TestUtil.NextInt(Random(), 5, 61));
+            long l = TestUtil.NextLong(Random(), 0, 1L << TestUtil.NextInt(Random(), 5, 61));
             int numBits = 64 - Long.NumberOfLeadingZeros(l);
             long expected = l;
             if (numBits > 4)
             {
-                long mask = ~0 << (numBits - 4);
+                long mask = ~0L << (numBits - 4);
                 expected &= mask;
             }
 

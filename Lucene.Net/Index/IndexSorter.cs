@@ -139,7 +139,7 @@ public interface IndexSorter
             }
             else
             {
-                missingValue = 0;
+                missingValue = 0L;
             }
 
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
@@ -220,7 +220,7 @@ public interface IndexSorter
             }
             else
             {
-                missingValue = 0;
+                missingValue = 0L;
             }
 
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
@@ -294,7 +294,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            int missValueBits = Float.FloatToIntBits(missingValue != null ? missingValue : 0F);
+            int missValueBits = Float.FloatToIntBits(missingValue != null ? missingValue : 0.0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider[readers[readerIndex]];
@@ -360,7 +360,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue : 0F);
+            long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue : 0.0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider[readers[readerIndex]];

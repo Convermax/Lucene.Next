@@ -270,13 +270,13 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
     {
         if (norms == null)
         {
-            return 1;
+            return 1L;
         }
 
         bool found = norms.AdvanceExact(doc);
         if (found == false)
         {
-            return 1;
+            return 1L;
         }
 
         return norms.LongValue();

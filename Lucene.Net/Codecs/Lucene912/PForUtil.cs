@@ -69,7 +69,7 @@ internal sealed class PForUtil
             }
         }
 
-        long max = 0;
+        long max = 0L;
         for (int i = 1; i <= top.Count(); ++i)
         {
             max = Math.Max(max, top[i]);
@@ -79,7 +79,7 @@ internal sealed class PForUtil
         // We store the patch on a byte, so we can't decrease the number of bits required by more than 8
         int patchedBitsRequired = Math.Max(PackedInts.BitsRequired(topValue), maxBitsRequired - 8);
         int numExceptions = 0;
-        long maxUnpatchedValue = (1 << patchedBitsRequired) - 1;
+        long maxUnpatchedValue = (1L << patchedBitsRequired) - 1;
         for (int i = 2; i <= top.Count(); ++i)
         {
             if (top[i] > maxUnpatchedValue)

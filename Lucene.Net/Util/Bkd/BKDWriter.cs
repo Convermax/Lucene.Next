@@ -46,7 +46,7 @@ public class BKDWriter : IDisposable
     /// <summary>
     /// Default maximum heap to use, before spilling to (slower) disk
     /// </summary>
-    public static readonly float DEFAULT_MAX_MB_SORT_IN_HEAP = 16F;
+    public static readonly float DEFAULT_MAX_MB_SORT_IN_HEAP = 16.0F;
     /// <summary>
     /// BKD tree configuration
     /// </summary>
@@ -114,7 +114,7 @@ public class BKDWriter : IDisposable
 
     private static void VerifyParams(double maxMBSortInHeap, long totalPointCount)
     {
-        if (maxMBSortInHeap < 0)
+        if (maxMBSortInHeap < 0.0)
         {
             throw new ArgumentException("maxMBSortInHeap must be >= 0.0 (got: " + maxMBSortInHeap + ")");
         }
@@ -723,6 +723,7 @@ public class BKDWriter : IDisposable
         }
 
         private readonly BKDWriter pclass;
+        private readonly BKDWriter pclass;
     }
 
     private int GetNumLeftLeafNodes(int numLeaves)
@@ -740,8 +741,8 @@ public class BKDWriter : IDisposable
         // distribute unbalanced leaf nodes
         numLeftLeafNodes += Math.Min(unbalancedLeafNodes, numLeftLeafNodes);
         // we should always place unbalanced leaf nodes on the left
-        if (!(numLeftLeafNodes >= numLeaves - numLeftLeafNodes && numLeftLeafNodes <= 2 * (numLeaves - numLeftLeafNodes)))
-            Debug.Fail("numLeftLeafNodes>=numLeaves-numLeftLeafNodes&&numLeftLeafNodes<=2*(numLeaves-numLeftLeafNodes)");
+        if (!(numLeftLeafNodes >= numLeaves - numLeftLeafNodes && numLeftLeafNodes <= 2L * (numLeaves - numLeftLeafNodes)))
+            Debug.Fail("numLeftLeafNodes>=numLeaves-numLeftLeafNodes&&numLeftLeafNodes<=2L*(numLeaves-numLeftLeafNodes)");
         return numLeftLeafNodes;
     }
 
@@ -883,7 +884,7 @@ public class BKDWriter : IDisposable
         IList<byte[]> blocks = new List();
         byte[] lastSplitValues = new byte[config.BytesPerDim() * config.NumIndexDims()];
         // System.out.println("\npack index");
-        int totalSize = RecursePackIndex(writeBuffer, leafNodes, 0, blocks, lastSplitValues, new bool[config.NumIndexDims()], false, 0, leafNodes.NumLeaves());
+        int totalSize = RecursePackIndex(writeBuffer, leafNodes, 0L, blocks, lastSplitValues, new bool[config.NumIndexDims()], false, 0, leafNodes.NumLeaves());
         // Compact the byte[] blocks into single byte index:
         byte[] index = new byte[totalSize];
         int upto = 0;

@@ -31,11 +31,11 @@ public class TieredMergePolicy : MergePolicy
     // User-specified maxMergeAtOnce. In practice we always take the min of its
     // value and segsPerTier to avoid suboptimal merging.
     private int maxMergeAtOnce = 10;
-    private long maxMergedSegmentBytes = 5 * 1024 * 1024 * 1024;
-    private long floorSegmentBytes = 2 * 1024 * 1024;
-    private double segsPerTier = 10;
-    private double forceMergeDeletesPctAllowed = 10;
-    private double deletesPctAllowed = 20;
+    private long maxMergedSegmentBytes = 5 * 1024 * 1024 * 1024L;
+    private long floorSegmentBytes = 2 * 1024 * 1024L;
+    private double segsPerTier = 10.0;
+    private double forceMergeDeletesPctAllowed = 10.0;
+    private double deletesPctAllowed = 20.0;
     private int targetSearchConcurrency = 1;
     /// <summary>
     /// Sole constructor, setting all settings to their defaults.
@@ -83,7 +83,7 @@ public class TieredMergePolicy : MergePolicy
     /// </summary>
     public virtual TieredMergePolicy SetMaxMergedSegmentMB(double v)
     {
-        if (v < 0)
+        if (v < 0.0)
         {
             throw new ArgumentException("maxMergedSegmentMB must be >=0 (got " + v + ")");
         }
@@ -99,7 +99,7 @@ public class TieredMergePolicy : MergePolicy
     /// <remarks>@see#setMaxMergedSegmentMB</remarks>
     public virtual double GetMaxMergedSegmentMB()
     {
-        return maxMergedSegmentBytes / 1024 / 1024;
+        return maxMergedSegmentBytes / 1024.0 / 1024.0;
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public class TieredMergePolicy : MergePolicy
     /// </summary>
     public virtual TieredMergePolicy SetFloorSegmentMB(double v)
     {
-        if (v <= 0)
+        if (v <= 0.0)
         {
             throw new ArgumentException("floorSegmentMB must be > 0.0 (got " + v + ")");
         }
@@ -162,7 +162,7 @@ public class TieredMergePolicy : MergePolicy
     /// <remarks>@see#setFloorSegmentMB</remarks>
     public virtual double GetFloorSegmentMB()
     {
-        return floorSegmentBytes / (1024 * 1024);
+        return floorSegmentBytes / (1024 * 1024.);
     }
 
     protected override long MaxFullFlushMergeSize()
@@ -176,7 +176,7 @@ public class TieredMergePolicy : MergePolicy
     /// </summary>
     public virtual TieredMergePolicy SetForceMergeDeletesPctAllowed(double v)
     {
-        if (v < 0 || v > 100)
+        if (v < 0.0 || v > 100.0)
         {
             throw new ArgumentException("forceMergeDeletesPctAllowed must be between 0.0 and 100.0 inclusive (got " + v + ")");
         }
@@ -202,7 +202,7 @@ public class TieredMergePolicy : MergePolicy
     /// </summary>
     public virtual TieredMergePolicy SetSegmentsPerTier(double v)
     {
-        if (v < 2)
+        if (v < 2.0)
         {
             throw new ArgumentException("segmentsPerTier must be >= 2.0 (got " + v + ")");
         }
@@ -334,7 +334,7 @@ public class TieredMergePolicy : MergePolicy
                     extra += " [floored]";
                 }
 
-                Message("  seg=" + SegString(mergeContext, Collections.Singleton(segSizeDocs.segInfo)) + " size=" + String.Format(Locale.ROOT, "%.3f", segBytes / 1024 / 1024) + " MB" + extra, mergeContext);
+                Message("  seg=" + SegString(mergeContext, Collections.Singleton(segSizeDocs.segInfo)) + " size=" + String.Format(Locale.ROOT, "%.3f", segBytes / 1024. / 1024.) + " MB" + extra, mergeContext);
             }
 
             if (merging.Contains(segSizeDocs.segInfo))
@@ -568,7 +568,7 @@ public class TieredMergePolicy : MergePolicy
                 MergeScore score = Score(candidate, hitTooLarge, segInfosSizes);
                 if (Verbose(mergeContext))
                 {
-                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", totAfterMergeBytes / 1024 / 1024), mergeContext);
+                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", totAfterMergeBytes / 1024. / 1024.), mergeContext);
                 }
 
                 if ((bestScore == null || score.GetScore() < bestScore.GetScore()) && (!hitTooLarge || !maxMergeIsRunning))
@@ -602,7 +602,7 @@ public class TieredMergePolicy : MergePolicy
                 spec.Add(merge);
                 if (Verbose(mergeContext))
                 {
-                    Message("  add merge=" + SegString(mergeContext, merge.segments) + " size=" + String.Format(Locale.ROOT, "%.3f MB", bestMergeBytes / 1024 / 1024) + " score=" + String.Format(Locale.ROOT, "%.3f", bestScore.GetScore()) + " " + bestScore.GetExplanation() + (bestTooLarge ? " [max merge]" : ""), mergeContext);
+                    Message("  add merge=" + SegString(mergeContext, merge.segments) + " size=" + String.Format(Locale.ROOT, "%.3f MB", bestMergeBytes / 1024. / 1024.) + " score=" + String.Format(Locale.ROOT, "%.3f", bestScore.GetScore()) + " " + bestScore.GetExplanation() + (bestTooLarge ? " [max merge]" : ""), mergeContext);
                 }
             }
 
@@ -642,7 +642,7 @@ public class TieredMergePolicy : MergePolicy
             // "cascade" and so it cannot lead to N^2 merge cost
             // over time:
             int mergeFactor = (int)(Math.Min(maxMergeAtOnce, segsPerTier));
-            skew = 1 / mergeFactor;
+            skew = 1.0 / mergeFactor;
         }
         else
         {
@@ -844,7 +844,7 @@ public class TieredMergePolicy : MergePolicy
         while (true)
         {
             IList<SegmentCommitInfo> candidate = new List();
-            long currentCandidateBytes = 0;
+            long currentCandidateBytes = 0L;
             while (index >= 0 && resultingSegments > maxSegmentCount)
             {
                 SegmentCommitInfo current = sortedSizeAndDocs[index].segInfo;
@@ -915,7 +915,7 @@ public class TieredMergePolicy : MergePolicy
             if (!(AssertDelCount(delCount, info)))
                 Debug.Fail("AssertDelCount(delCount,info)");
             totalDelCount += delCount;
-            double pctDeletes = 100 * ((double)(delCount)) / info.info.MaxDoc();
+            double pctDeletes = 100. * ((double)(delCount)) / info.info.MaxDoc();
             haveWork = haveWork || (pctDeletes > forceMergeDeletesPctAllowed && !merging.Contains(info));
         }
 
@@ -929,7 +929,7 @@ public class TieredMergePolicy : MergePolicy
         while (iter.HasNext())
         {
             SegmentSizeAndDocs segSizeDocs = iter.Next();
-            double pctDeletes = 100 * ((double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc));
+            double pctDeletes = 100. * ((double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc));
             if (merging.Contains(segSizeDocs.segInfo) || pctDeletes <= forceMergeDeletesPctAllowed)
             {
                 iter.Remove();
@@ -958,8 +958,8 @@ public class TieredMergePolicy : MergePolicy
     {
         StringBuilder sb = new StringBuilder("[" + GetType().GetSimpleName() + ": ");
         sb.Append("maxMergeAtOnce=").Append(maxMergeAtOnce).Append(", ");
-        sb.Append("maxMergedSegmentMB=").Append(maxMergedSegmentBytes / 1024 / 1024).Append(", ");
-        sb.Append("floorSegmentMB=").Append(floorSegmentBytes / 1024 / 1024).Append(", ");
+        sb.Append("maxMergedSegmentMB=").Append(maxMergedSegmentBytes / 1024. / 1024.).Append(", ");
+        sb.Append("floorSegmentMB=").Append(floorSegmentBytes / 1024. / 1024.).Append(", ");
         sb.Append("forceMergeDeletesPctAllowed=").Append(forceMergeDeletesPctAllowed).Append(", ");
         sb.Append("segmentsPerTier=").Append(segsPerTier).Append(", ");
         sb.Append("maxCFSSegmentSizeMB=").Append(GetMaxCFSSegmentSizeMB()).Append(", ");

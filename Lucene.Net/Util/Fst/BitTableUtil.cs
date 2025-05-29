@@ -35,7 +35,7 @@ internal class BitTableUtil
         if (!(bitIndex >= 0))
             Debug.Fail("bitIndex=" + bitIndex);
         reader.SkipBytes(bitIndex >> 3);
-        return (ReadByte(reader) & (1 << (bitIndex & ((sizeof(byte) * 8) - 1)))) != 0;
+        return (ReadByte(reader) & (1L << (bitIndex & ((sizeof(byte) * 8) - 1)))) != 0;
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ internal class BitTableUtil
             int numRemainingBytes = (remainingBits + ((sizeof(byte) * 8) - 1)) >> 3;
             // Prepare a mask with 1s on the right up to bitIndex exclusive.
             // Shifts are mod 64.
-            long mask = (1 << bitIndex) - 1;
+            long mask = (1L << bitIndex) - 1L;
             // Count the bits set only within the mask part, so up to bitIndex exclusive.
             bitCount += Long.BitCount(ReadUpTo8Bytes(numRemainingBytes, reader) & mask);
         }
@@ -179,7 +179,7 @@ internal class BitTableUtil
 
     private static long ReadByte(FST.BytesReader reader)
     {
-        return reader.ReadByte() & 0xFF;
+        return reader.ReadByte() & 0xFFL;
     }
 
     private static long ReadUpTo8Bytes(int numBytes, FST.BytesReader reader)

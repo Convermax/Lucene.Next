@@ -47,7 +47,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(OpenMode.CREATE_OR_APPEND, conf.GetOpenMode());
         // we don't need to assert this, it should be unspecified
         AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
-        AssertEquals(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB, conf.GetRAMBufferSizeMB(), 0);
+        AssertEquals(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB, conf.GetRAMBufferSizeMB(), 0.0);
         AssertEquals(IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS, conf.GetMaxBufferedDocs());
         AssertEquals(IndexWriterConfig.DEFAULT_READER_POOLING, conf.GetReaderPooling());
         AssertNull(conf.GetMergedSegmentWarmer());
@@ -168,7 +168,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(-1, IndexWriterConfig.DISABLE_AUTO_FLUSH);
         AssertEquals(IndexWriterConfig.DISABLE_AUTO_FLUSH, IndexWriterConfig.DEFAULT_MAX_BUFFERED_DELETE_TERMS);
         AssertEquals(IndexWriterConfig.DISABLE_AUTO_FLUSH, IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS);
-        AssertEquals(16, IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB, 0);
+        AssertEquals(16.0, IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB, 0.0);
         AssertEquals(true, IndexWriterConfig.DEFAULT_READER_POOLING);
         AssertEquals(true, IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM);
     }
@@ -270,7 +270,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         iwc.SetMergePolicy(NewLogMergePolicy(true));
         // Start false:
         iwc.SetUseCompoundFile(false);
-        iwc.GetMergePolicy().SetNoCFSRatio(0);
+        iwc.GetMergePolicy().SetNoCFSRatio(0.0D);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
@@ -287,7 +287,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         // no compound files after merge
         AssertFalse("Expected Non-CFS after merge", w.NewestSegment().info.GetUseCompoundFile());
         MergePolicy lmp = w.GetConfig().GetMergePolicy();
-        lmp.SetNoCFSRatio(1);
+        lmp.SetNoCFSRatio(1.0);
         lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
         w.AddDocument(doc);
         w.ForceMerge(1);

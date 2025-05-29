@@ -127,7 +127,7 @@ public class TestDirectPacked : LuceneTestCase
         for (int i = 0; i < numIters; i++)
         {
             long[] original = RandomLongs(random, bpv);
-            int bitsRequired = bpv == 64 ? 64 : DirectWriter.BitsRequired(1 << (bpv - 1));
+            int bitsRequired = bpv == 64 ? 64 : DirectWriter.BitsRequired(1L << (bpv - 1));
             string name = "bpv" + bpv + "_" + i;
             Org.Apache.Lucene.Store.IndexOutput output = directory.CreateOutput(name, IOContext.DEFAULT);
             for (long j = 0; j < offset; ++j)

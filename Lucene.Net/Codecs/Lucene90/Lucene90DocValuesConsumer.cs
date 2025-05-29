@@ -384,7 +384,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
         else
         {
-            firstValue = 0;
+            firstValue = 0L;
         }
 
         values = valuesProducer.GetSortedNumeric(field);
@@ -456,7 +456,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldOffset
             meta.WriteLong(-2);
             // docsWithFieldLength
-            meta.WriteLong(0);
+            meta.WriteLong(0L);
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
@@ -468,7 +468,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldOffset
             meta.WriteLong(-1);
             // docsWithFieldLength
-            meta.WriteLong(0);
+            meta.WriteLong(0L);
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
@@ -707,7 +707,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldOffset
             meta.WriteLong(-2);
             // docsWithFieldLength
-            meta.WriteLong(0);
+            meta.WriteLong(0L);
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
@@ -718,7 +718,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldOffset
             meta.WriteLong(-1);
             // docsWithFieldLength
-            meta.WriteLong(0);
+            meta.WriteLong(0L);
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
@@ -954,7 +954,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         long size = values.GetValueCount();
         meta.WriteInt(Lucene90DocValuesFormat.TERMS_DICT_REVERSE_INDEX_SHIFT);
         long start = data.GetFilePointer();
-        long numBlocks = 1 + ((size + Lucene90DocValuesFormat.TERMS_DICT_REVERSE_INDEX_MASK) >>> Lucene90DocValuesFormat.TERMS_DICT_REVERSE_INDEX_SHIFT);
+        long numBlocks = 1L + ((size + Lucene90DocValuesFormat.TERMS_DICT_REVERSE_INDEX_MASK) >>> Lucene90DocValuesFormat.TERMS_DICT_REVERSE_INDEX_SHIFT);
         ByteBuffersDataOutput addressBuffer = new ByteBuffersDataOutput();
         DirectMonotonicWriter writer;
         using (ByteBuffersIndexOutput addressOutput = new ByteBuffersIndexOutput(addressBuffer, "temp", "temp"))
@@ -1033,7 +1033,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             long start = data.GetFilePointer();
             meta.WriteLong(start);
             meta.WriteVInt(DIRECT_MONOTONIC_BLOCK_SHIFT);
-            DirectMonotonicWriter addressesWriter = DirectMonotonicWriter.GetInstance(meta, data, numDocsWithField + 1, DIRECT_MONOTONIC_BLOCK_SHIFT);
+            DirectMonotonicWriter addressesWriter = DirectMonotonicWriter.GetInstance(meta, data, numDocsWithField + 1L, DIRECT_MONOTONIC_BLOCK_SHIFT);
             long addr = 0;
             addressesWriter.Add(addr);
             SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);

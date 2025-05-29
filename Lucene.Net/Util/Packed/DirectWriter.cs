@@ -81,7 +81,7 @@ public sealed class DirectWriter
         }
 
         // Avoid writing bits from values that are outside of the range we need to encode
-        DummyArrays.Fill(nextValues, off, nextValues.Length, 0);
+        DummyArrays.Fill(nextValues, off, nextValues.Length, 0L);
         Encode(nextValues, off, nextBlocks, bitsPerValue);
         int blockCount = (int)(PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
         output.WriteBytes(nextBlocks, blockCount);

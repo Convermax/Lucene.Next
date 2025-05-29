@@ -36,7 +36,7 @@ public class RandomIndexWriter : IDisposable
     private readonly Random r;
     internal int docCount;
     internal int flushAt;
-    private double flushAtFactor = 1;
+    private double flushAtFactor = 1.0;
     private bool getReaderCalled;
     // only if WE created it (then we close it)
     private readonly Analyzer analyzer;
@@ -147,11 +147,11 @@ public class RandomIndexWriter : IDisposable
         if (useSoftDeletes)
         {
             c.SetSoftDeletesField("___soft_deletes");
-            softDeletesRatio = 1 / (double)(1) + r.NextInt(10);
+            softDeletesRatio = 1.D / (double)(1) + r.NextInt(10);
         }
         else
         {
-            softDeletesRatio = 0;
+            softDeletesRatio = 0D;
         }
 
         w = MockIndexWriter(dir, c, r);
@@ -300,7 +300,7 @@ public class RandomIndexWriter : IDisposable
             }
 
             flushAt += TestUtil.NextInt(r, (int)((flushAtFactor * 10)), (int)((flushAtFactor * 1000)));
-            if (flushAtFactor < 2000000)
+            if (flushAtFactor < 2E6)
             {
                 // gradually but exponentially increase time b/w flushes
                 flushAtFactor *= 1.05;

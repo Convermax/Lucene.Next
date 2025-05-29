@@ -161,7 +161,7 @@ public abstract class LMSimilarity : SimilarityBase
 
         public virtual double ComputeProbability(BasicStats stats)
         {
-            return (stats.GetTotalTermFreq() + 1) / (stats.GetNumberOfFieldTokens() + 1);
+            return (stats.GetTotalTermFreq() + 1D) / (stats.GetNumberOfFieldTokens() + 1D);
         }
 
         public virtual string GetName()

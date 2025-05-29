@@ -94,7 +94,7 @@ public class NIOFSDirectory : FSDirectory
         public NIOFSIndexInput(string resourceDesc, FileChannel fc, Org.Apache.Lucene.Store.IOContext context) : base(resourceDesc, context)
         {
             this.channel = fc;
-            this.off = 0;
+            this.off = 0L;
             this.end = fc.Count();
         }
 

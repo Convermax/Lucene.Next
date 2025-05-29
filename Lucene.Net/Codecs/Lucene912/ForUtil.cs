@@ -43,17 +43,17 @@ public sealed class ForUtil
 
     internal static long Mask32(int bitsPerValue)
     {
-        return ExpandMask32((1 << bitsPerValue) - 1);
+        return ExpandMask32((1L << bitsPerValue) - 1);
     }
 
     internal static long Mask16(int bitsPerValue)
     {
-        return ExpandMask16((1 << bitsPerValue) - 1);
+        return ExpandMask16((1L << bitsPerValue) - 1);
     }
 
     internal static long Mask8(int bitsPerValue)
     {
-        return ExpandMask8((1 << bitsPerValue) - 1);
+        return ExpandMask8((1L << bitsPerValue) - 1);
     }
 
     internal static void Expand8(long[] arr)
@@ -61,14 +61,14 @@ public sealed class ForUtil
         for (int i = 0; i < 16; ++i)
         {
             long l = arr[i];
-            arr[i] = (l >>> 56) & 0xFF;
-            arr[16 + i] = (l >>> 48) & 0xFF;
-            arr[32 + i] = (l >>> 40) & 0xFF;
-            arr[48 + i] = (l >>> 32) & 0xFF;
-            arr[64 + i] = (l >>> 24) & 0xFF;
-            arr[80 + i] = (l >>> 16) & 0xFF;
-            arr[96 + i] = (l >>> 8) & 0xFF;
-            arr[112 + i] = l & 0xFF;
+            arr[i] = (l >>> 56) & 0xFFL;
+            arr[16 + i] = (l >>> 48) & 0xFFL;
+            arr[32 + i] = (l >>> 40) & 0xFFL;
+            arr[48 + i] = (l >>> 32) & 0xFFL;
+            arr[64 + i] = (l >>> 24) & 0xFFL;
+            arr[80 + i] = (l >>> 16) & 0xFFL;
+            arr[96 + i] = (l >>> 8) & 0xFFL;
+            arr[112 + i] = l & 0xFFL;
         }
     }
 
@@ -85,10 +85,10 @@ public sealed class ForUtil
         for (int i = 0; i < 32; ++i)
         {
             long l = arr[i];
-            arr[i] = (l >>> 48) & 0xFFFF;
-            arr[32 + i] = (l >>> 32) & 0xFFFF;
-            arr[64 + i] = (l >>> 16) & 0xFFFF;
-            arr[96 + i] = l & 0xFFFF;
+            arr[i] = (l >>> 48) & 0xFFFFL;
+            arr[32 + i] = (l >>> 32) & 0xFFFFL;
+            arr[64 + i] = (l >>> 16) & 0xFFFFL;
+            arr[96 + i] = l & 0xFFFFL;
         }
     }
 
@@ -106,7 +106,7 @@ public sealed class ForUtil
         {
             long l = arr[i];
             arr[i] = l >>> 32;
-            arr[64 + i] = l & 0xFFFFFFFF;
+            arr[64 + i] = l & 0xFFFFFFFFL;
         }
     }
 
@@ -235,7 +235,7 @@ public sealed class ForUtil
     {
         int numLongs = bitsPerValue << 1;
         long mask = MASKS32[bitsPerValue];
-        pdu.SplitLongs(numLongs, longs, 32 - bitsPerValue, 32, mask, tmp, 0, -1);
+        pdu.SplitLongs(numLongs, longs, 32 - bitsPerValue, 32, mask, tmp, 0, -1L);
         int remainingBitsPerLong = 32 - bitsPerValue;
         long mask32RemainingBitsPerLong = MASKS32[remainingBitsPerLong];
         int tmpIdx = 0;

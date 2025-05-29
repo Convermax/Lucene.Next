@@ -50,14 +50,14 @@ public class MergeRateLimiter : RateLimiter
         lock (this)
         {
             // 0.0 is allowed: it means the merge is paused
-            if (mbPerSec < 0)
+            if (mbPerSec < 0.0)
             {
                 throw new ArgumentException("mbPerSec must be positive; got: " + mbPerSec);
             }
 
             this.mbPerSec = mbPerSec;
             // NOTE: Double.POSITIVE_INFINITY casts to long.MaxValue
-            this.minPauseCheckBytes = Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000) * mbPerSec * 1024 * 1024)));
+            this.minPauseCheckBytes = Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
             if (!(minPauseCheckBytes >= 0))
                 Debug.Fail("minPauseCheckBytes>=0");
         }
@@ -125,7 +125,7 @@ public class MergeRateLimiter : RateLimiter
 
         // read from volatile rate once.
         double rate = mbPerSec;
-        double secondsToPause = (bytes / 1024 / 1024) / rate;
+        double secondsToPause = (bytes / 1024. / 1024.) / rate;
         AtomicInt64 curPauseNSSetter = new AtomicInt64();
         // While we use updateAndGet to avoid a race condition between multiple threads, this doesn't
         // mean
@@ -169,7 +169,7 @@ public class MergeRateLimiter : RateLimiter
         long start = System.NanoTime();
         try
         {
-            mergeProgress.PauseNanos(curPauseNS, rate == 0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == mbPerSec));
+            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == mbPerSec));
         }
         catch (InterruptedException ie)
         {

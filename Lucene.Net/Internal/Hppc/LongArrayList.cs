@@ -321,11 +321,11 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
         {
             if (newSize < elementsCount)
             {
-                DummyArrays.Fill(buffer, newSize, elementsCount, 0);
+                DummyArrays.Fill(buffer, newSize, elementsCount, 0L);
             }
             else
             {
-                DummyArrays.Fill(buffer, elementsCount, newSize, 0);
+                DummyArrays.Fill(buffer, elementsCount, newSize, 0L);
             }
         }
         else
@@ -359,7 +359,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     /// </summary>
     public virtual void Clear()
     {
-        DummyArrays.Fill(buffer, 0, elementsCount, 0);
+        DummyArrays.Fill(buffer, 0, elementsCount, 0L);
         this.elementsCount = 0;
     }
 

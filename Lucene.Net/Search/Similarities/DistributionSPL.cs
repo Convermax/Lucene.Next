@@ -37,7 +37,7 @@ public class DistributionSPL : Distribution
         double q = 1 - 1 / (tfn + 1);
         if (q == 1)
         {
-            q = Math.NextDown(1);
+            q = Math.NextDown(1.0);
         }
 
         double pow = Math.Pow(lambda, q);

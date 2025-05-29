@@ -233,7 +233,7 @@ public class TestXYShape : LuceneTestCase
         Query q = XYShape.NewGeometryQuery(FIELDNAME, QueryRelation.CONTAINS, geometries);
         TopDocs topDocs = s.Search(q, 1);
         AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(1, topDocs.scoreDocs[0].score, 0);
+        AssertEquals(1.0, topDocs.scoreDocs[0].score, 0.0);
         IOUtils.Dispose(r, dir);
     }
 

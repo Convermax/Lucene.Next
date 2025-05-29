@@ -125,7 +125,7 @@ public class TestIndexedDISI : LuceneTestCase
                 index++;
             }
 
-            IndexedDISI disi = new IndexedDISI(@in, 0, @in.Length(), jumpTableentryCount, denseRankPower, cardinality);
+            IndexedDISI disi = new IndexedDISI(@in, 0L, @in.Length(), jumpTableentryCount, denseRankPower, cardinality);
             // Advance 1 docID beyond end
             AssertFalse("There should be no set bit beyond the valid docID range", disi.AdvanceExact(set.length()));
             disi.Advance(doc); // Should be the special docID signifyin NO_MORE_DOCS from the BitSetIterator
@@ -245,9 +245,9 @@ public class TestIndexedDISI : LuceneTestCase
         {
             for (int i = 0; i < set.length(); i++)
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableentryCount, denseRankPower, cardinality);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 AssertEquals("The bit at " + i + " should be correct with advanceExact", set[i], disi.AdvanceExact(i));
-                IndexedDISI disi2 = new IndexedDISI(@in, 0, length, jumpTableentryCount, denseRankPower, cardinality);
+                IndexedDISI disi2 = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 disi2.Advance(i);
                 // Proper sanity check with jump tables as an error could make them seek backwards
                 AssertTrue("The docID should at least be " + i + " after advance(" + i + ") but was " + disi2.DocID(), i <= disi2.DocID());
@@ -347,7 +347,7 @@ public class TestIndexedDISI : LuceneTestCase
 
             using (IndexInput @in = dir.OpenInput("sparse", IOContext.DEFAULT))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MAX_ARRAY_LENGTH);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MAX_ARRAY_LENGTH);
                 AssertEquals(start, disi.NextDoc());
                 AssertEquals(IndexedDISI.Method.SPARSE, disi.method);
             }
@@ -363,7 +363,7 @@ public class TestIndexedDISI : LuceneTestCase
 
             using (IndexInput @in = dir.OpenInput("bar", IOContext.DEFAULT))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MAX_ARRAY_LENGTH + 1);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, IndexedDISI.MAX_ARRAY_LENGTH + 1);
                 AssertEquals(start, disi.NextDoc());
                 AssertEquals(IndexedDISI.Method.DENSE, disi.method);
             }
@@ -483,7 +483,7 @@ public class TestIndexedDISI : LuceneTestCase
 
             using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
             {
-                new IndexedDISI(@in, 0, length, jumpTableEntryCount, denseRankPowerRead, set.Cardinality());
+                new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPowerRead, set.Cardinality());
             } // This tests the legality of the denseRankPower only, so we don't do anything with the disi
         }
     }
@@ -509,7 +509,7 @@ public class TestIndexedDISI : LuceneTestCase
             int step = 16000;
             using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableentryCount, denseRankPower, cardinality);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
                 AssertAdvanceEquality(disi, disi2, step);
             }
@@ -561,7 +561,7 @@ public class TestIndexedDISI : LuceneTestCase
 
         using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
         {
-            IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableentryCount, denseRankPower, cardinality);
+            IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
             BitSetIterator disi2 = new BitSetIterator(set, cardinality);
             AssertSingleStepEquality(disi, disi2);
         }
@@ -580,7 +580,7 @@ public class TestIndexedDISI : LuceneTestCase
         {
             using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableentryCount, denseRankPower, cardinality);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
                 AssertAdvanceEquality(disi, disi2, step);
             }
@@ -599,7 +599,7 @@ public class TestIndexedDISI : LuceneTestCase
         {
             using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
             {
-                IndexedDISI disi = new IndexedDISI(@in, 0, length, jumpTableentryCount, denseRankPower, cardinality);
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
                 int disi2length = set.length();
                 AssertAdvanceExactRandomized(disi, disi2, disi2length, step);

@@ -103,7 +103,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                                 }
                                 else if (thingToDo == 1)
                                 {
-                                    iw.UpdateNumericDocValue(new Term("id", Convert.ToString(i)), "dv", i + 1);
+                                    iw.UpdateNumericDocValue(new Term("id", Convert.ToString(i)), "dv", i + 1L);
                                 }
                                 else if (thingToDo == 2)
                                 {

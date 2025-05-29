@@ -32,10 +32,10 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     /// </summary>
     public static double NextUp(double d)
     {
-        if (BitConverter.DoubleToInt64Bits(d) == 0x8000000000000000)
+        if (BitConverter.DoubleToInt64Bits(d) == 0x8000000000000000L)
         {
             // -0d
-            return +0;
+            return +0D;
         }
 
         return Math.NextUp(d);
@@ -48,7 +48,7 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     /// </summary>
     public static double NextDown(double d)
     {
-        if (BitConverter.DoubleToInt64Bits(d) == 0)
+        if (BitConverter.DoubleToInt64Bits(d) == 0L)
         {
             // +0d
             return -0F;

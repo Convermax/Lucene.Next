@@ -133,7 +133,7 @@ public class TestSynonymQuery : LuceneTestCase
         // All docs must have the same score
         for (int i = 0; i < topDocs.scoreDocs.Length; ++i)
         {
-            AssertEquals(topDocs.scoreDocs[0].score, topDocs.scoreDocs[i].score, 0F);
+            AssertEquals(topDocs.scoreDocs[0].score, topDocs.scoreDocs[i].score, 0.0F);
         }
 
         reader.Dispose();
@@ -196,7 +196,7 @@ public class TestSynonymQuery : LuceneTestCase
         // All docs must have the same score
         for (int i = 0; i < topDocs.scoreDocs.Length; ++i)
         {
-            AssertEquals(topDocs.scoreDocs[0].score, topDocs.scoreDocs[i].score, 0F);
+            AssertEquals(topDocs.scoreDocs[0].score, topDocs.scoreDocs[i].score, 0.0F);
         }
 
         reader.Dispose();

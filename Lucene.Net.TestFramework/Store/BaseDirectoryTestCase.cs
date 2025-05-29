@@ -151,7 +151,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.Dispose();
             IndexInput input = dir.OpenInput("long", NewIOContext(Random()));
             AssertEquals(8, input.Length());
-            AssertEquals(-5000, input.ReadLong());
+            AssertEquals(-5000L, input.ReadLong());
             input.Dispose();
         }
     }
@@ -162,9 +162,9 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
-                @out.WriteLong(3);
+                @out.WriteLong(3L);
                 @out.WriteLong(long.MaxValue);
-                @out.WriteLong(-3);
+                @out.WriteLong(-3L);
             }
 
             using (IndexInput input = dir.OpenInput("littleEndianLongs", NewIOContext(Random())))
@@ -172,7 +172,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 AssertEquals(24, input.Length());
                 long[] l = new long[4];
                 input.ReadLongs(l, 1, 3);
-                AssertArrayEquals(new long[] { 0, 3, long.MaxValue, -3 }, l);
+                AssertArrayEquals(new long[] { 0L, 3L, long.MaxValue, -3L }, l);
                 AssertEquals(24, input.GetFilePointer());
             }
         }
@@ -185,9 +185,9 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
                 @out.WriteByte((byte)(2));
-                @out.WriteLong(3);
+                @out.WriteLong(3L);
                 @out.WriteLong(long.MaxValue);
-                @out.WriteLong(-3);
+                @out.WriteLong(-3L);
             }
 
             using (IndexInput input = dir.OpenInput("littleEndianLongs", NewIOContext(Random())))
@@ -196,7 +196,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 AssertEquals(2, input.ReadByte());
                 long[] l = new long[4];
                 input.ReadLongs(l, 1, 3);
-                AssertArrayEquals(new long[] { 0, 3, long.MaxValue, -3 }, l);
+                AssertArrayEquals(new long[] { 0L, 3L, long.MaxValue, -3L }, l);
                 AssertEquals(25, input.GetFilePointer());
             }
         }
@@ -725,8 +725,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             o.WriteBytes(bytes, 0, bytes.Length);
             o.Dispose();
             IndexInput i = dir.OpenInput("out", NewIOContext(Random()));
-            i.Seek(2 * bufferLength - 1);
-            i.Seek(3 * bufferLength);
+            i.Seek(2L * bufferLength - 1);
+            i.Seek(3L * bufferLength);
             i.Seek(bufferLength);
             i.ReadBytes(bytes, 0, 2 * bufferLength);
             i.Dispose();
@@ -1006,18 +1006,18 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertEquals(input.Length(), slice.Length());
             for (int i = 0; i < longs.Length; i++)
             {
-                AssertEquals(longs[i], slice.ReadLong(i * 8));
+                AssertEquals(longs[i], slice.ReadLong(i * 8L));
             }
 
             // subslices
             for (int i = 1; i < longs.Length; i++)
             {
-                long offset = i * 8;
+                long offset = i * 8L;
                 RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 for (int j = i; j < longs.Length; j++)
                 {
-                    AssertEquals(longs[j], subslice.ReadLong((j - i) * 8));
+                    AssertEquals(longs[j], subslice.ReadLong((j - i) * 8L));
                 }
             }
 
@@ -1037,7 +1037,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 AssertEquals(padded.Length() - i, whole.Length());
                 for (int j = 0; j < longs.Length; j++)
                 {
-                    AssertEquals(longs[j], whole.ReadLong(j * 8));
+                    AssertEquals(longs[j], whole.ReadLong(j * 8L));
                 }
 
                 padded.Dispose();
@@ -1067,18 +1067,18 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertEquals(input.Length(), slice.Length());
             for (int i = 0; i < ints.Length; i++)
             {
-                AssertEquals(ints[i], slice.ReadInt(i * 4));
+                AssertEquals(ints[i], slice.ReadInt(i * 4L));
             }
 
             // subslices
             for (int i = 1; i < ints.Length; i++)
             {
-                long offset = i * 4;
+                long offset = i * 4L;
                 RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 for (int j = i; j < ints.Length; j++)
                 {
-                    AssertEquals(ints[j], subslice.ReadInt((j - i) * 4));
+                    AssertEquals(ints[j], subslice.ReadInt((j - i) * 4L));
                 }
             }
 
@@ -1098,7 +1098,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 AssertEquals(padded.Length() - i, whole.Length());
                 for (int j = 0; j < ints.Length; j++)
                 {
-                    AssertEquals(ints[j], whole.ReadInt(j * 4));
+                    AssertEquals(ints[j], whole.ReadInt(j * 4L));
                 }
 
                 padded.Dispose();
@@ -1128,18 +1128,18 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertEquals(input.Length(), slice.Length());
             for (int i = 0; i < shorts.Length; i++)
             {
-                AssertEquals(shorts[i], slice.ReadShort(i * 2));
+                AssertEquals(shorts[i], slice.ReadShort(i * 2L));
             }
 
             // subslices
             for (int i = 1; i < shorts.Length; i++)
             {
-                long offset = i * 2;
+                long offset = i * 2L;
                 RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 for (int j = i; j < shorts.Length; j++)
                 {
-                    AssertEquals(shorts[j], subslice.ReadShort((j - i) * 2));
+                    AssertEquals(shorts[j], subslice.ReadShort((j - i) * 2L));
                 }
             }
 
@@ -1159,7 +1159,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 AssertEquals(padded.Length() - i, whole.Length());
                 for (int j = 0; j < shorts.Length; j++)
                 {
-                    AssertEquals(shorts[j], whole.ReadShort(j * 2));
+                    AssertEquals(shorts[j], whole.ReadShort(j * 2L));
                 }
 
                 padded.Dispose();
@@ -1563,7 +1563,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             @out.WriteShort((short)(12345));
             @out.WriteInt(1234567890);
             @out.WriteGroupVInts(values, 4);
-            @out.WriteLong(1234567890123456789);
+            @out.WriteLong(1234567890123456789L);
             @out.Dispose();
             long[] restored = new long[4];
             IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT);
@@ -1572,7 +1572,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertEquals(1234567890, @in.ReadInt());
             GroupVIntUtil.ReadGroupVInts(@in, restored, 4);
             AssertArrayEquals(values, restored);
-            AssertEquals(1234567890123456789, @in.ReadLong());
+            AssertEquals(1234567890123456789L, @in.ReadLong());
             @in.Dispose();
         }
     }
@@ -1585,7 +1585,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             long[] values = new long[size];
             long[] restore = new long[size];
             // values[0] = 2147483648 as long, but as int it is -2147483648
-            values[0] = 1 << 31;
+            values[0] = 1L << 31;
             for (int i = 0; i < size; i++)
             {
                 if (Random().NextBoolean())
@@ -1609,7 +1609,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
             }
 
-            values[0] = 0xFFFFFFFF + 1;
+            values[0] = 0xFFFFFFFFL + 1;
             AssertThrows(typeof(ArithmeticException), (() => @out.WriteGroupVInts(values, 4)));
         }
     }

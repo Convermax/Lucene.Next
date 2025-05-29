@@ -40,7 +40,7 @@ public class IndexSearcher
     {
         int maxCachedQueries = 1000;
         // min of 32MB or 5% of the heap size
-        long maxRamBytesUsed = Math.Min(1 << 25, Runtime.GetRuntime().MaxMemory() / 20);
+        long maxRamBytesUsed = Math.Min(1L << 25, Runtime.GetRuntime().MaxMemory() / 20);
         DEFAULT_QUERY_CACHE = new LRUQueryCache(maxCachedQueries, maxRamBytesUsed);
     }
 

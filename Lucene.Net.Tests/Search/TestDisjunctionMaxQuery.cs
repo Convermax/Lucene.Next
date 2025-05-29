@@ -35,7 +35,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     /// <summary>
     /// threshold for comparing floats
     /// </summary>
-    public static readonly float SCORE_COMP_THRESH = 0F;
+    public static readonly float SCORE_COMP_THRESH = 0.0000F;
     /// <summary>
     /// Similarity to eliminate tf, idf and lengthNorm effects to isolate test case.
     /// 
@@ -50,10 +50,10 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
         public override float Tf(float freq)
         {
-            if (freq > 0F)
-                return 1F;
+            if (freq > 0.0F)
+                return 1.0F;
             else
-                return 0F;
+                return 0.0F;
         }
 
         public override float LengthNorm(int length)
@@ -64,7 +64,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
         public override float Idf(long docFreq, long docCount)
         {
-            return 1F;
+            return 1.0F;
         }
     }
 
@@ -160,7 +160,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestSkipToFirsttimeMiss()
     {
-        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(Tq("id", "d1"), Tq("dek", "DOES_NOT_EXIST")), 0F);
+        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(Tq("id", "d1"), Tq("dek", "DOES_NOT_EXIST")), 0.0F);
         QueryUtils.Check(Random(), dq, s);
         AssertTrue(s.GetTopReaderContext() is LeafReaderContext);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
@@ -175,7 +175,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestSkipToFirsttimeHit()
     {
-        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "DOES_NOT_EXIST")), 0F);
+        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "DOES_NOT_EXIST")), 0.0F);
         AssertTrue(s.GetTopReaderContext() is LeafReaderContext);
         QueryUtils.Check(Random(), dq, s);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
@@ -187,7 +187,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestSimpleEqualScores1()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("hed", "elephant")), 0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("hed", "elephant")), 0.0F);
         QueryUtils.Check(Random(), q, s);
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
@@ -208,7 +208,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestSimpleEqualScores2()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "elephant")), 0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "elephant")), 0.0F);
         QueryUtils.Check(Random(), q, s);
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
@@ -229,7 +229,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestSimpleEqualScores3()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("hed", "elephant"), Tq("dek", "albino"), Tq("dek", "elephant")), 0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("hed", "elephant"), Tq("dek", "albino"), Tq("dek", "elephant")), 0.0F);
         QueryUtils.Check(Random(), q, s);
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
@@ -274,14 +274,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         {
-            DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0F);
+            DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0.0F);
             // true,false);
             q.Add(q1, BooleanClause.Occur.MUST);
             QueryUtils.Check(Random(), q1, s);
         }
 
         {
-            DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0F);
+            DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0.0F);
             // true,false);
             q.Add(q2, BooleanClause.Occur.MUST);
             QueryUtils.Check(Random(), q2, s);
@@ -309,13 +309,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         {
-            DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0F);
+            DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0.0F);
             // false,false);
             q.Add(q1, BooleanClause.Occur.SHOULD);
         }
 
         {
-            DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0F);
+            DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0.0F);
             // false,false);
             q.Add(q2, BooleanClause.Occur.SHOULD);
         }
@@ -433,7 +433,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         Query sub1 = Tq("hed", "albino");
         Query sub2 = Tq("hed", "elephant");
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 1F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 1.0F);
         Query rewritten = s.Rewrite(q);
         Query expected = new BooleanQuery.Builder().Add(sub1, BooleanClause.Occur.SHOULD).Add(sub2, BooleanClause.Occur.SHOULD).Build();
         AssertEquals(expected, rewritten);
@@ -441,7 +441,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestRewriteEmpty()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Collections.EmptyList(), 0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Collections.EmptyList(), 0.0F);
         Query rewritten = s.Rewrite(q);
         Query expected = new MatchNoDocsQuery();
         AssertEquals(expected, rewritten);
@@ -452,18 +452,18 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         // the order that disjuncts are provided in should not matter for equals() comparisons
         Query sub1 = Tq("hed", "albino");
         Query sub2 = Tq("hed", "elephant");
-        Query q1 = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 1F);
-        Query q2 = new DisjunctionMaxQuery(Arrays.AsList(sub2, sub1), 1F);
+        Query q1 = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 1.0F);
+        Query q2 = new DisjunctionMaxQuery(Arrays.AsList(sub2, sub1), 1.0F);
         AssertEquals(q1, q2);
     }
 
     public virtual void TestRandomTopDocs()
     {
         DoTestRandomTopDocs(2, 0.05F, 0.05F);
-        DoTestRandomTopDocs(2, 1F, 0.05F);
-        DoTestRandomTopDocs(3, 1F, 0.5F, 0.05F);
-        DoTestRandomTopDocs(4, 1F, 0.5F, 0.05F, 0F);
-        DoTestRandomTopDocs(4, 1F, 0.5F, 0.05F, 0F);
+        DoTestRandomTopDocs(2, 1.0F, 0.05F);
+        DoTestRandomTopDocs(3, 1.0F, 0.5F, 0.05F);
+        DoTestRandomTopDocs(4, 1.0F, 0.5F, 0.05F, 0F);
+        DoTestRandomTopDocs(4, 1.0F, 0.5F, 0.05F, 0F);
     }
 
     public virtual void TestExplainMatch()
@@ -471,7 +471,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         // Both match
         Query sub1 = Tq("hed", "elephant");
         Query sub2 = Tq("dek", "elephant");
-        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0F);
+        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
         LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
         Explanation explanation = dw.Explain(context, 1);
@@ -485,7 +485,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         // No match
         Query sub1 = Tq("abc", "elephant");
         Query sub2 = Tq("def", "elephant");
-        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0F);
+        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
         LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
         Explanation explanation = dw.Explain(context, 1);
@@ -500,7 +500,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub1 = Tq("hed", "elephant");
         // Doesn't match
         Query sub2 = Tq("def", "elephant");
-        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0F);
+        DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
         LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
         Explanation explanation = dw.Explain(context, 1);

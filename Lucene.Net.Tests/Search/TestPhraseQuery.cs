@@ -39,7 +39,7 @@ public class TestPhraseQuery : LuceneTestCase
     /// <summary>
     /// threshold for comparing floats
     /// </summary>
-    public static readonly float SCORE_COMP_THRESH = 1E-06F;
+    public static readonly float SCORE_COMP_THRESH = 1E-6F;
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private PhraseQuery query;
@@ -279,7 +279,7 @@ public class TestPhraseQuery : LuceneTestCase
         AssertEquals(3, hits.Length);
         // Make sure that those matches where the terms appear closer to
         // each other get a higher score:
-        AssertEquals(1, hits[0].score, 0.01);
+        AssertEquals(1.0, hits[0].score, 0.01);
         AssertEquals(0, hits[0].doc);
         AssertEquals(0.63, hits[1].score, 0.01);
         AssertEquals(1, hits[1].doc);

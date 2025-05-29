@@ -248,7 +248,7 @@ public sealed class CheckIndex : IDisposable
             /// <summary>
             /// Number of fields successfully tested
             /// </summary>
-            public long totFields = 0;
+            public long totFields = 0L;
             /// <summary>
             /// Exception thrown during term index test (null on success)
             /// </summary>
@@ -267,7 +267,7 @@ public sealed class CheckIndex : IDisposable
             /// <summary>
             /// Number of fields successfully tested
             /// </summary>
-            public long totFields = 0;
+            public long totFields = 0L;
             /// <summary>
             /// Exception thrown during term index test (null on success)
             /// </summary>
@@ -286,19 +286,19 @@ public sealed class CheckIndex : IDisposable
             /// <summary>
             /// Number of terms with at least one live doc.
             /// </summary>
-            public long termCount = 0;
+            public long termCount = 0L;
             /// <summary>
             /// Number of terms with zero live docs.
             /// </summary>
-            public long delTermCount = 0;
+            public long delTermCount = 0L;
             /// <summary>
             /// Total frequency across all terms.
             /// </summary>
-            public long totFreq = 0;
+            public long totFreq = 0L;
             /// <summary>
             /// Total number of positions.
             /// </summary>
-            public long totPos = 0;
+            public long totPos = 0L;
             /// <summary>
             /// Exception thrown during term index test (null on success)
             /// </summary>
@@ -760,7 +760,7 @@ public sealed class CheckIndex : IDisposable
                 delCount += info.GetDelCount();
             }
 
-            infoStream.Printf(Locale.ROOT, "%.2f%% total deletions; %d documents; %d deletions%n", 100 * delCount / maxDoc, maxDoc, delCount);
+            infoStream.Printf(Locale.ROOT, "%.2f%% total deletions; %d documents; %d deletions%n", 100. * delCount / maxDoc, maxDoc, delCount);
         }
 
         // find the oldest and newest segment versions
@@ -1049,7 +1049,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             segInfoStat.numFiles = info.Files().Count;
-            segInfoStat.sizeMB = info.SizeInBytes() / (1024 * 1024);
+            segInfoStat.sizeMB = info.SizeInBytes() / (1024. * 1024.);
             // nf#format is not thread-safe, and would generate random non-valid results in concurrent
             // setting
             lock (nf)
@@ -2282,7 +2282,7 @@ public sealed class CheckIndex : IDisposable
                 // Test seeking by ord
                 if (hasOrd && status.termCount - termCountStart > 0)
                 {
-                    int seekCount = (int)(Math.Min(10000, termCount));
+                    int seekCount = (int)(Math.Min(10000L, termCount));
                     if (seekCount > 0)
                     {
                         BytesRef[] seekTerms = new BytesRef[seekCount];

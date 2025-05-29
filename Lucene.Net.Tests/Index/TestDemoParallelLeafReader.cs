@@ -697,7 +697,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
-            tmp.SetFloorSegmentMB(0.01);
+            tmp.SetFloorSegmentMB(.01);
             iwc.SetMergePolicy(tmp);
             return iwc;
         }
@@ -755,7 +755,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
-            tmp.SetFloorSegmentMB(0.01);
+            tmp.SetFloorSegmentMB(.01);
             iwc.SetMergePolicy(tmp);
             return iwc;
         }
@@ -874,7 +874,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
-            tmp.SetFloorSegmentMB(0.01);
+            tmp.SetFloorSegmentMB(.01);
             iwc.SetMergePolicy(tmp);
             if (TEST_NIGHTLY)
             {

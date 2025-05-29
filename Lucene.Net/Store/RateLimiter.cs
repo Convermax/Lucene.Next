@@ -70,7 +70,7 @@ public abstract class RateLimiter
         public override void SetMBPerSec(double mbPerSec)
         {
             this.mbPerSec = mbPerSec;
-            minPauseCheckBytes = (long)(((MIN_PAUSE_CHECK_MSEC / 1000) * mbPerSec * 1024 * 1024));
+            minPauseCheckBytes = (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024));
         }
 
         public override long GetMinPauseCheckBytes()
@@ -96,7 +96,7 @@ public abstract class RateLimiter
         public override long Pause(long bytes)
         {
             long startNS = System.NanoTime();
-            double secondsToPause = (bytes / 1024 / 1024) / mbPerSec;
+            double secondsToPause = (bytes / 1024. / 1024.) / mbPerSec;
             long targetNS;
             // Sync'd to read + write lastNS:
             lock (this)
@@ -133,7 +133,7 @@ public abstract class RateLimiter
                         // this up to 1 msec:
                         int sleepNS;
                         int sleepMS;
-                        if (pauseNS > 100000 * int.MaxValue)
+                        if (pauseNS > 100000L * int.MaxValue)
                         {
                             // Not really practical (sleeping for 25 days) but we shouldn't overflow int:
                             sleepMS = int.MaxValue;

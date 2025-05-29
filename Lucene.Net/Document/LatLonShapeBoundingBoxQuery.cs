@@ -239,9 +239,9 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         /// </summary>
         private static double ValidateMinLon(double minLon, double maxLon)
         {
-            if (minLon == 180 && minLon > maxLon)
+            if (minLon == 180.0 && minLon > maxLon)
             {
-                return -180;
+                return -180D;
             }
 
             return minLon;

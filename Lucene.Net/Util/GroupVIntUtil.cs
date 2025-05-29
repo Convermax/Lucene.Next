@@ -28,10 +28,10 @@ public sealed class GroupVIntUtil
     // we use long array instead of int array to make negative integer to be read as positive long.
     private static readonly long[] MASKS = new long[]
     {
-        0xFF,
-        0xFFFF,
-        0xFFFFFF,
-        0xFFFFFFFF
+        0xFFL,
+        0xFFFFL,
+        0xFFFFFFL,
+        0xFFFFFFFFL
     };
     /// <summary>
     /// Read all the group varints, including the tail vints. we need a long[] because this is what
@@ -50,7 +50,7 @@ public sealed class GroupVIntUtil
 
         for (; i < limit; ++i)
         {
-            dst[i] = @in.ReadVInt() & 0xFFFFFFFF;
+            dst[i] = @in.ReadVInt() & 0xFFFFFFFFL;
         }
     }
 
@@ -79,13 +79,13 @@ public sealed class GroupVIntUtil
         switch (numBytesMinus1)
         {
             case 0:
-                return @in.ReadByte() & 0xFF;
+                return @in.ReadByte() & 0xFFL;
             case 1:
-                return @in.ReadShort() & 0xFFFF;
+                return @in.ReadShort() & 0xFFFFL;
             case 2:
-                return (@in.ReadShort() & 0xFFFF) | ((@in.ReadByte() & 0xFF) << 16);
+                return (@in.ReadShort() & 0xFFFFL) | ((@in.ReadByte() & 0xFFL) << 16);
             default:
-                return @in.ReadInt() & 0xFFFFFFFF;
+                return @in.ReadInt() & 0xFFFFFFFFL;
                 break;
         }
     }
@@ -147,7 +147,7 @@ public sealed class GroupVIntUtil
 
     private static int ToInt(long value)
     {
-        if ((Long.CompareUnsigned(value, 0xFFFFFFFF) > 0))
+        if ((Long.CompareUnsigned(value, 0xFFFFFFFFL) > 0))
         {
             throw new ArithmeticException("integer overflow");
         }

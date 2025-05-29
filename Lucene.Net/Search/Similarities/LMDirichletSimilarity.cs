@@ -77,12 +77,12 @@ public class LMDirichletSimilarity : LMSimilarity
     protected override double Score(BasicStats stats, double freq, double docLen)
     {
         double score = stats.GetBoost() * (Math.Log(1 + freq / (mu * ((LMStats)(stats)).GetCollectionProbability())) + Math.Log(mu / (docLen + mu)));
-        return score > 0 ? score : 0;
+        return score > 0.0D ? score : 0.0D;
     }
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
     {
-        if (stats.GetBoost() != 1)
+        if (stats.GetBoost() != 1.0D)
         {
             subs.Add(Explanation.Match((float)(stats.GetBoost()), "query boost"));
         }

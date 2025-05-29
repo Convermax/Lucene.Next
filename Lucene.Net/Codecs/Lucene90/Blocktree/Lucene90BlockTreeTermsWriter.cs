@@ -161,8 +161,8 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
 
     internal static long EncodeOutput(long fp, bool hasTerms, bool isFloor)
     {
-        if (!(fp < (1 << 62)))
-            Debug.Fail("fp<(1<<62)");
+        if (!(fp < (1L << 62)))
+            Debug.Fail("fp<(1L<<62)");
         return (fp << 2) | (hasTerms ? Lucene90BlockTreeTermsReader.OUTPUT_FLAG_HAS_TERMS : 0) | (isFloor ? Lucene90BlockTreeTermsReader.OUTPUT_FLAG_IS_FLOOR : 0);
     }
 
@@ -209,11 +209,11 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         l <<= (sizeof(long) * 8) - bytesNeeded * 7;
         for (int i = 1; i < bytesNeeded; i++)
         {
-            scratchBytes.WriteByte((byte)((((l >>> 57) & 0x7F) | 0x80)));
+            scratchBytes.WriteByte((byte)((((l >>> 57) & 0x7FL) | 0x80)));
             l = l << 7;
         }
 
-        scratchBytes.WriteByte((byte)((((l >>> 57) & 0x7F))));
+        scratchBytes.WriteByte((byte)((((l >>> 57) & 0x7FL))));
     }
 
     private sealed class PendingBlock : PendingEntry
@@ -302,7 +302,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 fstVersion = FST.VERSION_90;
             }
 
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).SuffixRAMLimitMB(0).DataOutput(GetOnHeapReaderWriter(pageBits)).SetVersion(fstVersion).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).SuffixRAMLimitMB(0D).DataOutput(GetOnHeapReaderWriter(pageBits)).SetVersion(fstVersion).Build();
             // if (DEBUG) {
             //  System.out.println("  compile index for prefix=" + prefix);
             // }
@@ -694,12 +694,12 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
             // We also only start compressing when the prefix length is greater than 2 since blocks whose
             // prefix length is
             // 1 or 2 always all get visited when running a fuzzy query whose max number of edits is 2.
-            if (suffixWriter.Length() > 2 * numEntries && prefixLength > 2)
+            if (suffixWriter.Length() > 2L * numEntries && prefixLength > 2)
             {
                 // LZ4 inserts references whenever it sees duplicate strings of 4 chars or more, so only try
                 // it out if the
                 // average suffix length is greater than 6.
-                if (suffixWriter.Length() > 6 * numEntries)
+                if (suffixWriter.Length() > 6L * numEntries)
                 {
                     if (compressionHashTable == null)
                     {

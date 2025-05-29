@@ -178,7 +178,7 @@ public class TestDoc : LuceneTestCase
             }
         }
 
-        return new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        return new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId());
     }
 
     private void PrintSegment(PrintWriter @out, SegmentCommitInfo si)

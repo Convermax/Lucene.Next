@@ -227,7 +227,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         {
             if (name.EndsWith(".liv"))
             {
-                return 0;
+                return 0L;
             }
 
             if (name.EndsWith(".fake") == false)
@@ -394,7 +394,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
-        double avgDocSizeMB = 5 / 1024;
+        double avgDocSizeMB = 5. / 1024;
         for (int numDocs = 0; numDocs < totalDocs;)
         {
             int flushDocCount = TestUtil.NextInt(Random(), 1, maxDocsPerFlush);
@@ -450,7 +450,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
-        double avgDocSizeMB = 5 / 1024;
+        double avgDocSizeMB = 5. / 1024;
         for (int numDocs = 0; numDocs < totalDocs;)
         {
             int flushDocCount;
@@ -525,7 +525,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // Both the docs per flush and doc size are small because these are the typical cases that used
         // to trigger pathological O(n^2) merging due to floor segment sizes
-        double avgDocSizeMB = 10 / 1024 / 1024;
+        double avgDocSizeMB = 10. / 1024 / 1024;
         int maxDocsPerFlush = 3;
         int totalDocs = 10000;
         int numFlushes = 0;

@@ -44,7 +44,7 @@ public class TestStressNRT : LuceneTestCase
         syncArr = new object[ndocs];
         for (int i = 0; i < ndocs; i++)
         {
-            model.Put(i, -1);
+            model.Put(i, -1L);
             syncArr[i] = new object ();
         }
 
@@ -451,7 +451,7 @@ public class TestStressNRT : LuceneTestCase
                         results = searcher.Search(q, 1);
                         if (results.totalHits.Value() == 0)
                         {
-                            if (val == -1)
+                            if (val == -1L)
                             {
                                 // expected... no doc was added yet
                                 r.DecRef();
@@ -493,7 +493,7 @@ public class TestStressNRT : LuceneTestCase
             }
             catch (Exception e)
             {
-                operations.Set(-1);
+                operations.Set(-1L);
                 System.@out.Println(Thread.CurrentThread().GetName() + ": FAILED: unexpected exception");
                 e.PrintStackTrace(System.@out);
                 throw new Exception(e);

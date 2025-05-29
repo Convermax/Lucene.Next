@@ -152,7 +152,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
             ii.ReadBytes(actual, 0, actual.Length);
             AssertEquals(new BytesRef(bytes), new BytesRef(actual));
             // reinit:
-            ii.Seek(0);
+            ii.Seek(0L);
             // check impl (we must check size < chunksize: currently, if size==chunkSize, we get 2
             // buffers, the second one empty:
             AssertCorrectImpl(size < chunkSize, ii);

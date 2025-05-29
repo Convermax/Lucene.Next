@@ -98,7 +98,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     w.AddDocument(docs.NextDoc());
                 }
 
-                dir.SetRandomIOExceptionRateOnOpen(0);
+                dir.SetRandomIOExceptionRateOnOpen(0.0);
                 if (ms is ConcurrentMergeScheduler)
                 {
                     ((ConcurrentMergeScheduler)(ms)).Sync();
@@ -117,7 +117,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 // dir.setRandomIOExceptionRateOnOpen(rate);
                 // Verify numDocs only increases, to catch IndexWriter
                 // accidentally deleting the index:
-                dir.SetRandomIOExceptionRateOnOpen(0);
+                dir.SetRandomIOExceptionRateOnOpen(0.0);
                 AssertTrue(DirectoryReader.IndexExists(dir));
                 if (r2 == null)
                 {
@@ -196,7 +196,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             {
                 // Make a copy of a non-empty index so we can use
                 // it to addIndexes later:
-                dir.SetRandomIOExceptionRateOnOpen(0);
+                dir.SetRandomIOExceptionRateOnOpen(0.0);
                 r = DirectoryReader.Open(dir);
                 dirCopy = NewMockFSDirectory(CreateTempDir("TestIndexWriterOutOfFileDescriptors.copy"));
                 HashSet<string> files = new HashSet();

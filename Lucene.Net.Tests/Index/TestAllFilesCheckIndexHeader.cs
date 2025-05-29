@@ -39,7 +39,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         if (Random().NextInt(5) != 1)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetMergePolicy().SetNoCFSRatio(0);
+            conf.GetMergePolicy().SetNoCFSRatio(0.0);
         }
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);

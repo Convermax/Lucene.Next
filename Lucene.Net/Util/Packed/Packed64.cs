@@ -52,7 +52,7 @@ internal class Packed64 : PackedInts.MutableImpl
         PackedInts.Format format = PackedInts.Format.PACKED;
         int longCount = format.LongCount(PackedInts.VERSION_CURRENT, valueCount, bitsPerValue);
         this.blocks = new long[longCount];
-        maskRight = ~0 << (BLOCK_SIZE - bitsPerValue) >>> (BLOCK_SIZE - bitsPerValue);
+        maskRight = ~0L << (BLOCK_SIZE - bitsPerValue) >>> (BLOCK_SIZE - bitsPerValue);
         bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
     }
 
@@ -150,7 +150,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
         // Two blocks
         blocks[elementPos] = blocks[elementPos] & ~(maskRight >>> endBits) | (value >>> endBits);
-        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0 >>> endBits) | (value << (BLOCK_SIZE - endBits));
+        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0L >>> endBits) | (value << (BLOCK_SIZE - endBits));
     }
 
     public override int Set(int index, long[] arr, int off, int len)
@@ -296,7 +296,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override void Clear()
     {
-        DummyArrays.Fill(blocks, 0);
+        DummyArrays.Fill(blocks, 0L);
     }
 
     public long this[int index]

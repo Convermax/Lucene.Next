@@ -165,14 +165,14 @@ internal class StoredFieldsInts
             for (int i = 0; i < 16; ++i)
             {
                 long l = values[step + i];
-                values[step + i] = (l >>> 56) & 0xFF;
-                values[step + 16 + i] = (l >>> 48) & 0xFF;
-                values[step + 32 + i] = (l >>> 40) & 0xFF;
-                values[step + 48 + i] = (l >>> 32) & 0xFF;
-                values[step + 64 + i] = (l >>> 24) & 0xFF;
-                values[step + 80 + i] = (l >>> 16) & 0xFF;
-                values[step + 96 + i] = (l >>> 8) & 0xFF;
-                values[step + 112 + i] = l & 0xFF;
+                values[step + i] = (l >>> 56) & 0xFFL;
+                values[step + 16 + i] = (l >>> 48) & 0xFFL;
+                values[step + 32 + i] = (l >>> 40) & 0xFFL;
+                values[step + 48 + i] = (l >>> 32) & 0xFFL;
+                values[step + 64 + i] = (l >>> 24) & 0xFFL;
+                values[step + 80 + i] = (l >>> 16) & 0xFFL;
+                values[step + 96 + i] = (l >>> 8) & 0xFFL;
+                values[step + 112 + i] = l & 0xFFL;
             }
         }
 
@@ -192,10 +192,10 @@ internal class StoredFieldsInts
             for (int i = 0; i < 32; ++i)
             {
                 long l = values[step + i];
-                values[step + i] = (l >>> 48) & 0xFFFF;
-                values[step + 32 + i] = (l >>> 32) & 0xFFFF;
-                values[step + 64 + i] = (l >>> 16) & 0xFFFF;
-                values[step + 96 + i] = l & 0xFFFF;
+                values[step + i] = (l >>> 48) & 0xFFFFL;
+                values[step + 32 + i] = (l >>> 32) & 0xFFFFL;
+                values[step + 64 + i] = (l >>> 16) & 0xFFFFL;
+                values[step + 96 + i] = l & 0xFFFFL;
             }
         }
 
@@ -216,7 +216,7 @@ internal class StoredFieldsInts
             {
                 long l = values[step + i];
                 values[step + i] = l >>> 32;
-                values[step + 64 + i] = l & 0xFFFFFFFF;
+                values[step + 64 + i] = l & 0xFFFFFFFFL;
             }
         }
 

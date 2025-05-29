@@ -197,7 +197,7 @@ public class LiveIndexWriterConfig
     {
         lock (this)
         {
-            if (ramBufferSizeMB != IndexWriterConfig.DISABLE_AUTO_FLUSH && ramBufferSizeMB <= 0)
+            if (ramBufferSizeMB != IndexWriterConfig.DISABLE_AUTO_FLUSH && ramBufferSizeMB <= 0.0)
             {
                 throw new ArgumentException("ramBufferSize should be > 0.0 MB when enabled");
             }

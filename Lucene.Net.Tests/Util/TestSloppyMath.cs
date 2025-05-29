@@ -28,11 +28,11 @@ public class TestSloppyMath : LuceneTestCase
     // accuracy for cos()
     internal static double COS_DELTA = 1E-15;
     // accuracy for asin()
-    internal static double ASIN_DELTA = 1E-07;
+    internal static double ASIN_DELTA = 1E-7;
     // accuracy for haversinMeters()
-    internal static double HAVERSIN_DELTA = 0.38;
+    internal static double HAVERSIN_DELTA = 38E-2;
     // accuracy for haversinMeters() for "reasonable" distances (< 1000km)
-    internal static double REASONABLE_HAVERSIN_DELTA = 1E-05;
+    internal static double REASONABLE_HAVERSIN_DELTA = 1E-5;
     public virtual void TestCos()
     {
         AssertTrue(Double.IsNaN(Cos(Double.NaN)));
@@ -97,32 +97,32 @@ public class TestSloppyMath : LuceneTestCase
         AssertTrue(Double.IsNaN(HaversinMeters(1, 1, Double.NaN, 1)));
         AssertTrue(Double.IsNaN(HaversinMeters(1, Double.NaN, 1, 1)));
         AssertTrue(Double.IsNaN(HaversinMeters(Double.NaN, 1, 1, 1)));
-        AssertEquals(0, HaversinMeters(0, 0, 0, 0), 0);
-        AssertEquals(0, HaversinMeters(0, -180, 0, -180), 0);
-        AssertEquals(0, HaversinMeters(0, -180, 0, 180), 0);
-        AssertEquals(0, HaversinMeters(0, 180, 0, 180), 0);
-        AssertEquals(0, HaversinMeters(90, 0, 90, 0), 0);
-        AssertEquals(0, HaversinMeters(90, -180, 90, -180), 0);
-        AssertEquals(0, HaversinMeters(90, -180, 90, 180), 0);
-        AssertEquals(0, HaversinMeters(90, 180, 90, 180), 0);
+        AssertEquals(0, HaversinMeters(0, 0, 0, 0), 0D);
+        AssertEquals(0, HaversinMeters(0, -180, 0, -180), 0D);
+        AssertEquals(0, HaversinMeters(0, -180, 0, 180), 0D);
+        AssertEquals(0, HaversinMeters(0, 180, 0, 180), 0D);
+        AssertEquals(0, HaversinMeters(90, 0, 90, 0), 0D);
+        AssertEquals(0, HaversinMeters(90, -180, 90, -180), 0D);
+        AssertEquals(0, HaversinMeters(90, -180, 90, 180), 0D);
+        AssertEquals(0, HaversinMeters(90, 180, 90, 180), 0D);
         // Test half a circle on the equator, using WGS84 mean earth radius in meters
         double earthRadiusMs = 6371008.7714;
         double halfCircle = earthRadiusMs * Math.PI;
-        AssertEquals(halfCircle, HaversinMeters(0, 0, 0, 180), 0);
+        AssertEquals(halfCircle, HaversinMeters(0, 0, 0, 180), 0D);
         Random r = Random();
         double randomLat1 = 40.7143528 + (r.NextInt(10) - 5) * 360;
         double randomLon1 = -74.0059731 + (r.NextInt(10) - 5) * 360;
         double randomLat2 = 40.65 + (r.NextInt(10) - 5) * 360;
         double randomLon2 = -73.95 + (r.NextInt(10) - 5) * 360;
-        AssertEquals(8572.1137, HaversinMeters(randomLat1, randomLon1, randomLat2, randomLon2), 0.01);
+        AssertEquals(8572.1137, HaversinMeters(randomLat1, randomLon1, randomLat2, randomLon2), 0.01D);
         // from solr and ES tests (with their respective epsilons)
-        AssertEquals(0, HaversinMeters(40.7143528, -74.0059731, 40.7143528, -74.0059731), 0);
-        AssertEquals(5285.89, HaversinMeters(40.7143528, -74.0059731, 40.759011, -73.9844722), 0.01);
-        AssertEquals(462.1, HaversinMeters(40.7143528, -74.0059731, 40.718266, -74.007819), 0.01);
-        AssertEquals(1054.98, HaversinMeters(40.7143528, -74.0059731, 40.7051157, -74.0088305), 0.01);
-        AssertEquals(1258.12, HaversinMeters(40.7143528, -74.0059731, 40.7247222, -74), 0.01);
-        AssertEquals(2028.52, HaversinMeters(40.7143528, -74.0059731, 40.731033, -73.9962255), 0.01);
-        AssertEquals(8572.11, HaversinMeters(40.7143528, -74.0059731, 40.65, -73.95), 0.01);
+        AssertEquals(0, HaversinMeters(40.7143528, -74.0059731, 40.7143528, -74.0059731), 0D);
+        AssertEquals(5285.89, HaversinMeters(40.7143528, -74.0059731, 40.759011, -73.9844722), 0.01D);
+        AssertEquals(462.10, HaversinMeters(40.7143528, -74.0059731, 40.718266, -74.007819), 0.01D);
+        AssertEquals(1054.98, HaversinMeters(40.7143528, -74.0059731, 40.7051157, -74.0088305), 0.01D);
+        AssertEquals(1258.12, HaversinMeters(40.7143528, -74.0059731, 40.7247222, -74), 0.01D);
+        AssertEquals(2028.52, HaversinMeters(40.7143528, -74.0059731, 40.731033, -73.9962255), 0.01D);
+        AssertEquals(8572.11, HaversinMeters(40.7143528, -74.0059731, 40.65, -73.95), 0.01D);
     }
 
     /// <summary>
@@ -142,14 +142,14 @@ public class TestSloppyMath : LuceneTestCase
             int expected = Integer.Signum(Double.Compare(HaversinMeters(centerLat, centerLon, lat1, lon1), HaversinMeters(centerLat, centerLon, lat2, lon2)));
             int actual = Integer.Signum(Double.Compare(HaversinSortKey(centerLat, centerLon, lat1, lon1), HaversinSortKey(centerLat, centerLon, lat2, lon2)));
             AssertEquals(expected, actual);
-            AssertEquals(HaversinMeters(centerLat, centerLon, lat1, lon1), HaversinMeters(HaversinSortKey(centerLat, centerLon, lat1, lon1)), 0);
-            AssertEquals(HaversinMeters(centerLat, centerLon, lat2, lon2), HaversinMeters(HaversinSortKey(centerLat, centerLon, lat2, lon2)), 0);
+            AssertEquals(HaversinMeters(centerLat, centerLon, lat1, lon1), HaversinMeters(HaversinSortKey(centerLat, centerLon, lat1, lon1)), 0.0D);
+            AssertEquals(HaversinMeters(centerLat, centerLon, lat2, lon2), HaversinMeters(HaversinSortKey(centerLat, centerLon, lat2, lon2)), 0.0D);
         }
     }
 
     public virtual void TestHaversinFromSortKey()
     {
-        AssertEquals(0, HaversinMeters(0), 0);
+        AssertEquals(0.0, HaversinMeters(0), 0.0D);
     }
 
     public virtual void TestAgainstSlowVersion()

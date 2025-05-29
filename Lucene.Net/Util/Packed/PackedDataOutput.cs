@@ -48,12 +48,12 @@ public sealed class PackedDataOutput
             if (remainingBits == 0)
             {
                 @out.WriteByte((byte)(current));
-                current = 0;
+                current = 0L;
                 remainingBits = 8;
             }
 
             int bits = Math.Min(remainingBits, bitsPerValue);
-            current = current | (((value >>> (bitsPerValue - bits)) & ((1 << bits) - 1)) << (remainingBits - bits));
+            current = current | (((value >>> (bitsPerValue - bits)) & ((1L << bits) - 1)) << (remainingBits - bits));
             bitsPerValue -= bits;
             remainingBits -= bits;
         }
@@ -70,6 +70,6 @@ public sealed class PackedDataOutput
         }
 
         remainingBits = 8;
-        current = 0;
+        current = 0L;
     }
 }

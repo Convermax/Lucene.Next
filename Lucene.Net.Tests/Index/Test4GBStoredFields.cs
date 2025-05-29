@@ -39,7 +39,7 @@ public class Test4GBStoredFields : LuceneTestCase
         dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        iwc.SetRAMBufferSizeMB(256);
+        iwc.SetRAMBufferSizeMB(256.0);
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         iwc.SetMergePolicy(NewLogMergePolicy(false, 10));
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
@@ -74,7 +74,7 @@ public class Test4GBStoredFields : LuceneTestCase
 
         Org.Apache.Lucene.Document.Field f = new Org.Apache.Lucene.Document.Field("fld", value, ft);
         doc.Add(f);
-        int numDocs = (int)(((1 << 32) / valueLength + 100));
+        int numDocs = (int)(((1L << 32) / valueLength + 100));
         for (int i = 0; i < numDocs; ++i)
         {
             w.AddDocument(doc);
@@ -94,7 +94,7 @@ public class Test4GBStoredFields : LuceneTestCase
                 if (file.EndsWith(".fdt"))
                 {
                     long fileLength = dir.FileLength(file);
-                    if (fileLength >= 1 << 32)
+                    if (fileLength >= 1L << 32)
                     {
                         found = true;
                     }

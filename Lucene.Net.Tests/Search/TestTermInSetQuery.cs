@@ -277,7 +277,7 @@ public class TestTermInSetQuery : LuceneTestCase
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 1E-06);
+                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
             }
         }
     }
@@ -359,7 +359,7 @@ public class TestTermInSetQuery : LuceneTestCase
         long actualRamBytesUsed = RamUsageTester.RamUsed(query);
         long expectedRamBytesUsed = query.RamBytesUsed();
         // error margin within 5%
-        AssertEquals((double)(expectedRamBytesUsed), (double)(actualRamBytesUsed), actualRamBytesUsed / 20);
+        AssertEquals((double)(expectedRamBytesUsed), (double)(actualRamBytesUsed), actualRamBytesUsed / 20.D);
     }
 
     private class TermsCountingDirectoryReaderWrapper : FilterDirectoryReader

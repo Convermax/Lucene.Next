@@ -132,14 +132,14 @@ public sealed class MathUtil
         if (BitConverter.DoubleToRawInt64Bits(a) < 0)
         {
             a = Math.Abs(a);
-            sign = -1;
+            sign = -1.0D;
         }
         else
         {
-            sign = 1;
+            sign = 1.0D;
         }
 
-        return sign * Math.Log(Math.Sqrt(a * a + 1) + a);
+        return sign * Math.Log(Math.Sqrt(a * a + 1.0D) + a);
     }
 
     /// <summary>
@@ -156,7 +156,7 @@ public sealed class MathUtil
     /// </summary>
     public static double Acosh(double a)
     {
-        return Math.Log(Math.Sqrt(a * a - 1) + a);
+        return Math.Log(Math.Sqrt(a * a - 1.0D) + a);
     }
 
     /// <summary>
@@ -179,14 +179,14 @@ public sealed class MathUtil
         if (BitConverter.DoubleToRawInt64Bits(a) < 0)
         {
             a = Math.Abs(a);
-            mult = -0.5;
+            mult = -0.5D;
         }
         else
         {
-            mult = 0.5;
+            mult = 0.5D;
         }
 
-        return mult * Math.Log((1 + a) / (1 - a));
+        return mult * Math.Log((1.0D + a) / (1.0D - a));
     }
 
     /// <summary>
@@ -203,7 +203,7 @@ public sealed class MathUtil
         }
 
         // u = unit roundoff in the paper, also called machine precision or machine epsilon
-        double u = Math.Scalb(1, -52);
+        double u = Math.Scalb(1.0, -52);
         return (numValues - 1) * u;
     }
 
@@ -230,6 +230,6 @@ public sealed class MathUtil
         // much since the delta that is introduced by this error factor is usually
         // cancelled by the float cast.
         double b = MathUtil.SumRelativeErrorBound(numValues);
-        return (1 + 2 * b) * sum;
+        return (1.0 + 2 * b) * sum;
     }
 }

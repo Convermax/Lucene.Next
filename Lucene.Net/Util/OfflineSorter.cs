@@ -169,7 +169,7 @@ public class OfflineSorter
 
         public override string ToString()
         {
-            return String.Format(Locale.ROOT, "time=%.2f sec. total (%.2f reading, %.2f sorting, %.2f merging), lines=%d, temp files=%d, merges=%d, soft ram limit=%.2f MB", totalTimeMS / 1000, readTimeMS / 1000, sortTimeMS.Get() / 1000, mergeTimeMS.Get() / 1000, lineCount, tempMergeFiles, mergeRounds, (double)(bufferSize) / MB);
+            return String.Format(Locale.ROOT, "time=%.2f sec. total (%.2f reading, %.2f sorting, %.2f merging), lines=%d, temp files=%d, merges=%d, soft ram limit=%.2f MB", totalTimeMS / 1000.0D, readTimeMS / 1000.0D, sortTimeMS.Get() / 1000.0D, mergeTimeMS.Get() / 1000.0D, lineCount, tempMergeFiles, mergeRounds, (double)(bufferSize) / MB);
         }
 
         private readonly OfflineSorter pclass;

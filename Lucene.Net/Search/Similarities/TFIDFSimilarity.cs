@@ -89,7 +89,7 @@ public abstract class TFIDFSimilarity : Similarity
     public virtual Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
     {
         // sum into a double before casting into a float
-        double idf = 0;
+        double idf = 0D;
         IList<Explanation> subs = new List();
         foreach (TermStatistics stat in termStats)
         {

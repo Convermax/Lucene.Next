@@ -60,7 +60,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
 
         AssertTrue(termCount > 0);
         // Target ~10 terms to search:
-        double chance = 10 / termCount;
+        double chance = 10.0 / termCount;
         termsEnum = terms.GetEnumerator();
         Dictionary<BytesRef, TopDocs> answers = new Dictionary();
         while (termsEnum.Next() != null)

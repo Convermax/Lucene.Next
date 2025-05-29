@@ -1704,7 +1704,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     level--;
                 }
 
-                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
             }
 
             private readonly BlockImpactsDocsEnum pclass;
@@ -2110,7 +2110,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     level--;
                 }
 
-                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
             }
 
             private readonly BlockImpactsPostingsEnum pclass;
@@ -2302,7 +2302,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         }
         else
         {
-            return (s & 0x7FFF) | (@in.ReadVLong() << 15);
+            return (s & 0x7FFFL) | (@in.ReadVLong() << 15);
         }
     }
 
@@ -2331,7 +2331,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             impacts = new Org.Apache.Lucene.Index.Impact[capacity];
             for (int i = 0; i < capacity; ++i)
             {
-                impacts[i] = new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1);
+                impacts[i] = new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L);
             }
         }
 

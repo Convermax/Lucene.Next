@@ -35,12 +35,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // One shared point with MBR -> MinY, MinX
     public virtual void TestPolygonEncodingMinLatMinLon()
     {
-        double ay = 0;
-        double ax = 0;
-        double by = 1;
-        double blon = 2;
-        double cy = 2;
-        double cx = 1;
+        double ay = 0.0;
+        double ax = 0.0;
+        double by = 1.0;
+        double blon = 2.0;
+        double cy = 2.0;
+        double cx = 1.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);
@@ -63,12 +63,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // One shared point with MBR -> MinLat, MaxLon
     public virtual void TestPolygonEncodingMinLatMaxLon()
     {
-        double ay = 1;
-        double ax = 0;
-        double by = 0;
-        double blon = 2;
-        double cy = 2;
-        double cx = 1;
+        double ay = 1.0;
+        double ax = 0.0;
+        double by = 0.0;
+        double blon = 2.0;
+        double cy = 2.0;
+        double cx = 1.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);
@@ -91,12 +91,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // One shared point with MBR -> MaxLat, MaxLon
     public virtual void TestPolygonEncodingMaxLatMaxLon()
     {
-        double ay = 1;
-        double ax = 0;
-        double by = 2;
-        double blon = 2;
-        double cy = 0;
-        double cx = 1;
+        double ay = 1.0;
+        double ax = 0.0;
+        double by = 2.0;
+        double blon = 2.0;
+        double cy = 0.0;
+        double cx = 1.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(cy);
@@ -119,12 +119,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // One shared point with MBR -> MaxLat, MinLon
     public virtual void TestPolygonEncodingMaxLatMinLon()
     {
-        double ay = 2;
-        double ax = 0;
-        double by = 1;
-        double blon = 2;
-        double cy = 0;
-        double cx = 1;
+        double ay = 2.0;
+        double ax = 0.0;
+        double by = 1.0;
+        double blon = 2.0;
+        double cy = 0.0;
+        double cx = 1.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(cy);
@@ -147,12 +147,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // Two shared point with MBR -> [MinLat, MinLon], [MaxLat, MaxLon], third point below
     public virtual void TestPolygonEncodingMinLatMinLonMaxLatMaxLonBelow()
     {
-        double ay = 0;
-        double ax = 0;
+        double ay = 0.0;
+        double ax = 0.0;
         double by = 0.25;
         double blon = 0.75;
-        double cy = 2;
-        double cx = 2;
+        double cy = 2.0;
+        double cx = 2.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);
@@ -175,10 +175,10 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // Two shared point with MBR -> [MinLat, MinLon], [MaxLat, MaxLon], third point above
     public virtual void TestPolygonEncodingMinLatMinLonMaxLatMaxLonAbove()
     {
-        double ay = 0;
-        double ax = 0;
-        double by = 2;
-        double bx = 2;
+        double ay = 0.0;
+        double ax = 0.0;
+        double by = 2.0;
+        double bx = 2.0;
         double cy = 1.75;
         double cx = 1.25;
         int ayEnc = EncodeY(ay);
@@ -203,12 +203,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // Two shared point with MBR -> [MinLat, MaxLon], [MaxLat, MinLon], third point below
     public virtual void TestPolygonEncodingMinLatMaxLonMaxLatMinLonBelow()
     {
-        double ay = 8;
-        double ax = 6;
+        double ay = 8.0;
+        double ax = 6.0;
         double by = 6.25;
         double bx = 6.75;
-        double cy = 6;
-        double cx = 8;
+        double cy = 6.0;
+        double cx = 8.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);
@@ -231,10 +231,10 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // Two shared point with MBR -> [MinLat, MaxLon], [MaxLat, MinLon], third point above
     public virtual void TestPolygonEncodingMinLatMaxLonMaxLatMinLonAbove()
     {
-        double ay = 2;
-        double ax = 0;
-        double by = 0;
-        double bx = 2;
+        double ay = 2.0;
+        double ax = 0.0;
+        double by = 0.0;
+        double bx = 2.0;
         double cy = 1.75;
         double cx = 1.25;
         int ayEnc = EncodeY(ay);
@@ -259,12 +259,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // all points shared with MBR
     public virtual void TestPolygonEncodingAllSharedAbove()
     {
-        double ay = 0;
-        double ax = 0;
-        double by = 0;
-        double bx = 2;
-        double cy = 2;
-        double cx = 2;
+        double ay = 0.0;
+        double ax = 0.0;
+        double by = 0.0;
+        double bx = 2.0;
+        double cy = 2.0;
+        double cx = 2.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);
@@ -287,12 +287,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     // all points shared with MBR
     public virtual void TestPolygonEncodingAllSharedBelow()
     {
-        double ay = 2;
-        double ax = 0;
-        double by = 0;
-        double bx = 0;
-        double cy = 2;
-        double cx = 2;
+        double ay = 2.0;
+        double ax = 0.0;
+        double by = 0.0;
+        double bx = 0.0;
+        double cy = 2.0;
+        double cx = 2.0;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);
@@ -350,8 +350,8 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
 
     public virtual void TestPointEncoding()
     {
-        double lat = 45;
-        double lon = 45;
+        double lat = 45.0;
+        double lon = 45.0;
         int latEnc = EncodeY(lat);
         int lonEnc = EncodeX(lon);
         byte[] b = new byte[7 * ShapeField.BYTES];
@@ -368,9 +368,9 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
 
     public virtual void TestLineEncodingSameLat()
     {
-        double lat = 2;
-        double ax = 0;
-        double bx = 2;
+        double lat = 2.0;
+        double ax = 0.0;
+        double bx = 2.0;
         int latEnc = EncodeY(lat);
         int axEnc = EncodeX(ax);
         int bxEnc = EncodeX(bx);
@@ -404,9 +404,9 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
 
     public virtual void TestLineEncodingSameLon()
     {
-        double ay = 0;
-        double by = 2;
-        double lon = 2;
+        double ay = 0.0;
+        double by = 2.0;
+        double lon = 2.0;
         int ayEnc = EncodeY(ay);
         int byEnc = EncodeY(by);
         int lonEnc = EncodeX(lon);
@@ -440,10 +440,10 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
 
     public virtual void TestLineEncoding()
     {
-        double ay = 0;
-        double by = 2;
-        double ax = 0;
-        double bx = 2;
+        double ay = 0.0;
+        double by = 2.0;
+        double ax = 0.0;
+        double bx = 2.0;
         int ayEnc = EncodeY(ay);
         int byEnc = EncodeY(by);
         int axEnc = EncodeX(ax);
@@ -655,12 +655,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
 
     public virtual void TestDegeneratedTriangle()
     {
-        double ay = 1E-26;
-        double ax = 0;
-        double by = -1;
-        double bx = 0;
-        double cy = 1;
-        double cx = 0;
+        double ay = 1E-26D;
+        double ax = 0.0D;
+        double by = -1.0D;
+        double bx = 0.0D;
+        double cy = 1.0D;
+        double cx = 0.0D;
         int ayEnc = EncodeY(ay);
         int axEnc = EncodeX(ax);
         int byEnc = EncodeY(by);

@@ -100,15 +100,15 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -10F, -10F }, new float[] { 9.1F, 10.1F }));
+        document.Add(new FloatRange(FIELD_NAME, new float[] { -10.0F, -10.0F }, new float[] { 9.1F, 10.1F }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { 10F, -10F }, new float[] { 20F, 10F }));
+        document.Add(new FloatRange(FIELD_NAME, new float[] { 10.0F, -10.0F }, new float[] { 20.0F, 10.0F }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
         document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { -20F, -20F }, new float[] { 30F, 30.1F }));
+        document.Add(new FloatRange(FIELD_NAME, new float[] { -20.0F, -20.0F }, new float[] { 30.0F, 30.1F }));
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Org.Apache.Lucene.Document.Document();
@@ -124,7 +124,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Org.Apache.Lucene.Document.Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { Float.NEGATIVE_INFINITY, 1.2F }, new float[] { -11F, 29.9F }));
+        document.Add(new FloatRange(FIELD_NAME, new float[] { Float.NEGATIVE_INFINITY, 1.2F }, new float[] { -11.0F, 29.9F }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Org.Apache.Lucene.Document.Document();
@@ -133,10 +133,10 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         // search
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(7, searcher.Count(FloatRange.NewIntersectsQuery(FIELD_NAME, new float[] { -11F, -15F }, new float[] { 15F, 20F })));
-        AssertEquals(2, searcher.Count(FloatRange.NewWithinQuery(FIELD_NAME, new float[] { -11F, -15F }, new float[] { 15F, 20F })));
-        AssertEquals(2, searcher.Count(FloatRange.NewContainsQuery(FIELD_NAME, new float[] { -11F, -15F }, new float[] { 15F, 20F })));
-        AssertEquals(5, searcher.Count(FloatRange.NewCrossesQuery(FIELD_NAME, new float[] { -11F, -15F }, new float[] { 15F, 20F })));
+        AssertEquals(7, searcher.Count(FloatRange.NewIntersectsQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(2, searcher.Count(FloatRange.NewWithinQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(2, searcher.Count(FloatRange.NewContainsQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
+        AssertEquals(5, searcher.Count(FloatRange.NewCrossesQuery(FIELD_NAME, new float[] { -11.0F, -15.0F }, new float[] { 15.0F, 20.0F })));
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

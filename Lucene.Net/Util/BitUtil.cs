@@ -188,13 +188,13 @@ public sealed class BitUtil
     }
 
     // magic numbers for bit interleaving
-    private static readonly long MAGIC0 = 0x5555555555555555;
-    private static readonly long MAGIC1 = 0x3333333333333333;
-    private static readonly long MAGIC2 = 0x0F0F0F0F0F0F0F0F;
-    private static readonly long MAGIC3 = 0x00FF00FF00FF00FF;
-    private static readonly long MAGIC4 = 0x0000FFFF0000FFFF;
-    private static readonly long MAGIC5 = 0x00000000FFFFFFFF;
-    private static readonly long MAGIC6 = 0xAAAAAAAAAAAAAAAA;
+    private static readonly long MAGIC0 = 0x5555555555555555L;
+    private static readonly long MAGIC1 = 0x3333333333333333L;
+    private static readonly long MAGIC2 = 0x0F0F0F0F0F0F0F0FL;
+    private static readonly long MAGIC3 = 0x00FF00FF00FF00FFL;
+    private static readonly long MAGIC4 = 0x0000FFFF0000FFFFL;
+    private static readonly long MAGIC5 = 0x00000000FFFFFFFFL;
+    private static readonly long MAGIC6 = 0xAAAAAAAAAAAAAAAAL;
     // shift values for bit interleaving
     private static readonly long SHIFT0 = 1;
     private static readonly long SHIFT1 = 2;
@@ -208,8 +208,8 @@ public sealed class BitUtil
     /// </summary>
     public static long Interleave(int even, int odd)
     {
-        long v1 = 0x00000000FFFFFFFF & even;
-        long v2 = 0x00000000FFFFFFFF & odd;
+        long v1 = 0x00000000FFFFFFFFL & even;
+        long v2 = 0x00000000FFFFFFFFL & odd;
         v1 = (v1 | (v1 << SHIFT4)) & MAGIC4;
         v1 = (v1 | (v1 << SHIFT3)) & MAGIC3;
         v1 = (v1 | (v1 << SHIFT2)) & MAGIC2;

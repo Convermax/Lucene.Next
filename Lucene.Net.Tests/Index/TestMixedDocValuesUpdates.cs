@@ -473,7 +473,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during binary updates
-        writer.GetConfig().SetRAMBufferSizeMB(2048 / 1024 / 1024);
+        writer.GetConfig().SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
         int numUpdates = AtLeast(100);
         //    System.out.println("numUpdates=" + numUpdates);
         for (int i = 0; i < numUpdates; i++)

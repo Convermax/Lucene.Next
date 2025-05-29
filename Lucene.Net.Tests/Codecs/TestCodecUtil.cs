@@ -250,13 +250,13 @@ public class TestCodecUtil : LuceneTestCase
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         Org.Apache.Lucene.Store.IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
         // bad
-        CodecUtil.WriteBELong(output, -1);
+        CodecUtil.WriteBELong(output, -1L);
         // bad
-        CodecUtil.WriteBELong(output, 1 << 32);
+        CodecUtil.WriteBELong(output, 1L << 32);
         // bad);
-        CodecUtil.WriteBELong(output, -(1 << 32));
+        CodecUtil.WriteBELong(output, -(1L << 32));
         // ok
-        CodecUtil.WriteBELong(output, (1 << 32) - 1);
+        CodecUtil.WriteBELong(output, (1L << 32) - 1);
         output.Dispose();
         IndexInput input = new BufferedChecksumIndexInput(new ByteBuffersIndexInput(@out.ToDataInput(), "temp"));
         // read 3 bogus values
@@ -280,25 +280,25 @@ public class TestCodecUtil : LuceneTestCase
         // wrap the index input where we control the checksum for mocking
         Org.Apache.Lucene.Store.IndexOutput fakeOutput = new AnonymousOrgApacheLuceneStoreIndexOutput("fake", "fake", output, fakeChecksum);
         // bad
-        fakeChecksum.Set(-1);
+        fakeChecksum.Set(-1L);
         ExpectThrows(typeof(InvalidOperationException), (() =>
         {
             CodecUtil.WriteCRC(fakeOutput);
         }));
         // bad
-        fakeChecksum.Set(1 << 32);
+        fakeChecksum.Set(1L << 32);
         ExpectThrows(typeof(InvalidOperationException), (() =>
         {
             CodecUtil.WriteCRC(fakeOutput);
         }));
         // bad
-        fakeChecksum.Set(-(1 << 32));
+        fakeChecksum.Set(-(1L << 32));
         ExpectThrows(typeof(InvalidOperationException), (() =>
         {
             CodecUtil.WriteCRC(fakeOutput);
         }));
         // ok
-        fakeChecksum.Set((1 << 32) - 1);
+        fakeChecksum.Set((1L << 32) - 1);
         CodecUtil.WriteCRC(fakeOutput);
     }
 

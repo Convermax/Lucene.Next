@@ -310,7 +310,7 @@ public class TestSort : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("value", 3000000000));
+        doc.Add(new NumericDocValuesField("value", 3000000000L));
         doc.Add(NewStringField("value", "3000000000", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
@@ -343,7 +343,7 @@ public class TestSort : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("value", 3000000000));
+        doc.Add(new NumericDocValuesField("value", 3000000000L));
         doc.Add(NewStringField("value", "3000000000", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
@@ -608,11 +608,11 @@ public class TestSort : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleDocValuesField("value", +0));
+        doc.Add(new DoubleDocValuesField("value", +0D));
         doc.Add(NewStringField("value", "+0", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleDocValuesField("value", -0));
+        doc.Add(new DoubleDocValuesField("value", -0D));
         doc.Add(NewStringField("value", "-0", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
@@ -805,10 +805,10 @@ public class TestSort : LuceneTestCase
         using (Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader())
         {
             IndexSearcher searcher = NewSearcher(reader);
-            LongValuesSource longSource = LongValuesSource.Constant(1);
+            LongValuesSource longSource = LongValuesSource.Constant(1L);
             Sort sort = new Sort(longSource.GetSortField(false));
             AssertSame(sort, sort.Rewrite(searcher));
-            DoubleValuesSource doubleSource = DoubleValuesSource.Constant(1);
+            DoubleValuesSource doubleSource = DoubleValuesSource.Constant(1.0);
             sort = new Sort(doubleSource.GetSortField(false));
             AssertSame(sort, sort.Rewrite(searcher));
         }
@@ -899,10 +899,10 @@ public class TestSort : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("value", 3));
+        doc.Add(new NumericDocValuesField("value", 3L));
         if (indexed)
         {
-            doc.Add(new LongPoint("value", 3));
+            doc.Add(new LongPoint("value", 3L));
         }
 
         doc.Add(new StringField("id", "0", Store.NO));
@@ -919,8 +919,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.LONG));
         TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
         AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -956,8 +956,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE));
         TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
         AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -993,8 +993,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.FLOAT));
         TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
         AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0F, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0F, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
         ir.Dispose();
         dir.Dispose();
     }

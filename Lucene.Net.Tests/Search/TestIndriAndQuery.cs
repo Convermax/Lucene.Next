@@ -33,7 +33,7 @@ public class TestIndriAndQuery : LuceneTestCase
     /// <summary>
     /// threshold for comparing floats
     /// </summary>
-    public static readonly float SCORE_COMP_THRESH = 0F;
+    public static readonly float SCORE_COMP_THRESH = 0.0000F;
     public Similarity sim = new IndriDirichletSimilarity();
     public Org.Apache.Lucene.Store.Directory index;
     public IndexReader r;

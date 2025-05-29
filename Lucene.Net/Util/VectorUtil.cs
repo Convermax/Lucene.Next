@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public sealed class VectorUtil
 {
-    private static readonly float EPSILON = 0.0001F;
+    private static readonly float EPSILON = 1E-4F;
     private static readonly VectorUtilSupport IMPL = VectorizationProvider.GetInstance().GetVectorUtilSupport();
     private VectorUtil()
     {
@@ -120,7 +120,7 @@ public sealed class VectorUtil
     public static bool IsUnitVector(float[] v)
     {
         double l1norm = IMPL.DotProduct(v, v);
-        return Math.Abs(l1norm - 1) <= EPSILON;
+        return Math.Abs(l1norm - 1.0D) <= EPSILON;
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public sealed class VectorUtil
             }
         }
 
-        if (Math.Abs(l1norm - 1) <= EPSILON)
+        if (Math.Abs(l1norm - 1.0D) <= EPSILON)
         {
             return v;
         }

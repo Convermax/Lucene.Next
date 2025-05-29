@@ -114,7 +114,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             // we write terms+1 offsets, term n's length is n+1 - n
             try
             {
-                termOffsets.Add(0);
+                termOffsets.Add(0L);
             }
             catch (System.IO.IOException bogus)
             {

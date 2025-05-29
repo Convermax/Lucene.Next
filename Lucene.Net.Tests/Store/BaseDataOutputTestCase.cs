@@ -148,7 +148,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         }));
         GENERATORS.Add(((dst, rnd) =>
         {
-            long v = rnd.NextLong() & (-1 >>> 1);
+            long v = rnd.NextLong() & (-1L >>> 1);
             dst.WriteVLong(v);
             return ((src) => AssertEquals("readVLong()", v, src.ReadVLong()));
         }));

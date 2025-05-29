@@ -381,7 +381,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         int blockCount = blocks.Count();
         if (blockCount >= 1)
         {
-            long fullBlockSize = (blockCount - 1) * BlockSize();
+            long fullBlockSize = (blockCount - 1L) * BlockSize();
             long lastBlockSize = blocks.GetLast().Position();
             size = fullBlockSize + lastBlockSize;
         }

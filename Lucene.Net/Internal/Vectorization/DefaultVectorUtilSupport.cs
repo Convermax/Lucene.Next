@@ -74,9 +74,9 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 
     public float Cosine(float[] a, float[] b)
     {
-        float sum = 0F;
-        float norm1 = 0F;
-        float norm2 = 0F;
+        float sum = 0.0F;
+        float norm1 = 0.0F;
+        float norm2 = 0.0F;
         int i = 0;
         // if the array is big, unroll it
         if (a.Length > 32)

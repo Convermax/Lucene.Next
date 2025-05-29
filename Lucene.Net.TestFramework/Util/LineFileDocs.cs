@@ -78,9 +78,9 @@ public class LineFileDocs : IDisposable
 
     private long RandomSeekPos(Random random, long size)
     {
-        if (random == null || size <= 3)
+        if (random == null || size <= 3L)
         {
-            return 0;
+            return 0L;
         }
         else
         {
@@ -95,7 +95,7 @@ public class LineFileDocs : IDisposable
             System.IO.Stream @is = GetType().GetResourceAsStream(path);
             // true if the InputStream is not already randomly seek'd after the if/else block below:
             bool needSkip;
-            long size = 0, seekTo = 0;
+            long size = 0L, seekTo = 0L;
             if (@is == null)
             {
                 // if it's not in classpath, we load it as absolute filesystem path (e.g. Jenkins' home dir)
@@ -125,7 +125,7 @@ public class LineFileDocs : IDisposable
                     // exception in readline() below, because we seeked part way through a multi-byte (in UTF-8)
                     // encoded
                     // unicode character:
-                    if (seekTo > 0)
+                    if (seekTo > 0L)
                     {
                         int b;
                         do
@@ -165,7 +165,7 @@ public class LineFileDocs : IDisposable
                 {
                     IList<long> skipPoints = new List();
                     // explicitly insert implicit 0 as the first skip point:
-                    skipPoints.Add(0);
+                    skipPoints.Add(0L);
                     while (true)
                     {
                         string line = reader.ReadLine();
@@ -237,7 +237,7 @@ public class LineFileDocs : IDisposable
             date = new StringField("date", "", Field.Store.YES);
             doc.Add(date);
             // A numeric DV field that can be used for DV updates
-            pageViews = new NumericDocValuesField("page_views", 0);
+            pageViews = new NumericDocValuesField("page_views", 0L);
             doc.Add(pageViews);
         }
     }

@@ -113,7 +113,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
                 AssertEquals(3, topDocs.scoreDocs.Length);
                 StoredFields fields = r.StoredFields();
                 AssertEquals("0", fields.Document(topDocs.scoreDocs[0].doc)["id"]);
-                AssertEquals(1, topDocs.scoreDocs[0].score, 1E-12);
+                AssertEquals(1.0, topDocs.scoreDocs[0].score, 1E-12);
                 AssertEquals("2", fields.Document(topDocs.scoreDocs[1].doc)["id"]);
                 AssertEquals(0.625, topDocs.scoreDocs[1].score, 1E-12);
                 AssertEquals("1", fields.Document(topDocs.scoreDocs[2].doc)["id"]);

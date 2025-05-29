@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Document;
 public class TestShapeDocValues : LuceneTestCase
 {
-    private static double TOLERANCE = 1E-07;
+    private static double TOLERANCE = 1E-7;
     private static readonly string FIELD_NAME = "field";
     public virtual void TestSimpleDocValue()
     {
@@ -104,14 +104,14 @@ public class TestShapeDocValues : LuceneTestCase
             by = decodeY.Apply(t.bY);
             cx = decodeX.Apply(t.cX);
             cy = decodeY.Apply(t.cY);
-            double signedArea = Math.Abs(0.5 * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
+            double signedArea = Math.Abs(0.5D * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
             // accumulate midPoints and signed area
-            numXPly += (((ax + bx + cx) / 3) * signedArea);
-            numYPly += (((ay + by + cy) / 3) * signedArea);
+            numXPly += (((ax + bx + cx) / 3D) * signedArea);
+            numYPly += (((ay + by + cy) / 3D) * signedArea);
             totalSignedArea += signedArea;
         }
 
-        totalSignedArea = totalSignedArea == 0 ? 1 : totalSignedArea;
+        totalSignedArea = totalSignedArea == 0D ? 1 : totalSignedArea;
         return createPoint.Apply(numXPly / totalSignedArea, numYPly / totalSignedArea);
     }
 
@@ -154,8 +154,8 @@ public class TestShapeDocValues : LuceneTestCase
         Polygon p = (Polygon)(SimpleWKTShapeParser.Parse(mp));
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
         LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FIELD_NAME, tess);
-        AssertEquals(0, dvField.GetCentroid().GetLat(), 1E-07);
-        AssertEquals(-60, dvField.GetCentroid().GetLon(), 1E-07);
+        AssertEquals(0D, dvField.GetCentroid().GetLat(), 1E-7);
+        AssertEquals(-60.0, dvField.GetCentroid().GetLon(), 1E-7);
         AssertEquals(TYPE.TRIANGLE, dvField.GetHighestDimensionType());
     }
 
@@ -185,9 +185,9 @@ public class TestShapeDocValues : LuceneTestCase
 
     private Polygon GetTestPolygonWithHole()
     {
-        Polygon poly = GeoTestUtil.CreateRegularPolygon(0, 0, 100000, 7);
-        Polygon inner = new Polygon(new double[] { -1, -1, 0.5, 1, 1, 0.5, -1 }, new double[] { 1, -1, -0.5, -1, 1, 0.5, 1 });
-        Polygon inner2 = new Polygon(new double[] { -1, -1, 0.5, 1, 1, 0.5, -1 }, new double[] { -2, -4, -3.5, -4, -2, -2.5, -2 });
+        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 100000, 7);
+        Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
+        Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
         return new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
     }
 

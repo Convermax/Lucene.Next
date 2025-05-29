@@ -48,28 +48,28 @@ public sealed class English
             i = -i;
         }
 
-        if (i >= 1000000000000000000)
+        if (i >= 1000000000000000000L)
         {
             // quadrillion
-            LongToEnglish(i / 1000000000000000000, result);
+            LongToEnglish(i / 1000000000000000000L, result);
             result.Append("quintillion, ");
-            i = i % 1000000000000000000;
+            i = i % 1000000000000000000L;
         }
 
-        if (i >= 1000000000000000)
+        if (i >= 1000000000000000L)
         {
             // quadrillion
-            LongToEnglish(i / 1000000000000000, result);
+            LongToEnglish(i / 1000000000000000L, result);
             result.Append("quadrillion, ");
-            i = i % 1000000000000000;
+            i = i % 1000000000000000L;
         }
 
-        if (i >= 1000000000000)
+        if (i >= 1000000000000L)
         {
             // trillions
-            LongToEnglish(i / 1000000000000, result);
+            LongToEnglish(i / 1000000000000L, result);
             result.Append("trillion, ");
-            i = i % 1000000000000;
+            i = i % 1000000000000L;
         }
 
         if (i >= 1000000000)

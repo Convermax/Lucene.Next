@@ -62,7 +62,7 @@ internal sealed class BulkOperationPacked16 : BulkOperationPacked
     {
         for (int j = 0; j < iterations; ++j)
         {
-            values[valuesOffset++] = ((blocks[blocksOffset++] & 0xFF) << 8) | (blocks[blocksOffset++] & 0xFF);
+            values[valuesOffset++] = ((blocks[blocksOffset++] & 0xFFL) << 8) | (blocks[blocksOffset++] & 0xFFL);
         }
     }
 }

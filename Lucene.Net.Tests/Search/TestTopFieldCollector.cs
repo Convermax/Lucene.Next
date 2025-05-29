@@ -202,7 +202,7 @@ public class TestTopFieldCollector : LuceneTestCase
             foreach (FieldDoc after in new FieldDoc[]
             {
                 null,
-                new FieldDoc(4, Float.NaN, new object[] { 2 })
+                new FieldDoc(4, Float.NaN, new object[] { 2L })
             }
 
             )

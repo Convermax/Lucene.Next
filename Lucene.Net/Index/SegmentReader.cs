@@ -187,7 +187,7 @@ public sealed class SegmentReader : CodecReader
             else
             {
                 // simple case, no DocValues updates
-                return segDocValues.GetDocValuesProducer(-1, si, dir, fieldInfos);
+                return segDocValues.GetDocValuesProducer(-1L, si, dir, fieldInfos);
             }
         }
     }
@@ -231,7 +231,7 @@ public sealed class SegmentReader : CodecReader
             }
             else if (docValuesProducer != null)
             {
-                segDocValues.DecRef(LongArrayList.From(-1));
+                segDocValues.DecRef(LongArrayList.From(-1L));
             }
         }
     }

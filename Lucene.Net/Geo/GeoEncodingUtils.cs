@@ -29,9 +29,9 @@ public sealed class GeoEncodingUtils
     /// number of bits used for quantizing latitude and longitude values
     /// </summary>
     public static readonly short BITS = 32;
-    private static readonly double LAT_SCALE = (0x1 << BITS) / 180;
+    private static readonly double LAT_SCALE = (0x1L << BITS) / 180.0D;
     private static readonly double LAT_DECODE = 1 / LAT_SCALE;
-    private static readonly double LON_SCALE = (0x1 << BITS) / 360;
+    private static readonly double LON_SCALE = (0x1L << BITS) / 360.0D;
     private static readonly double LON_DECODE = 1 / LON_SCALE;
     public static readonly int MIN_LON_ENCODED = EncodeLongitude(MIN_LON_INCL);
     public static readonly int MAX_LON_ENCODED = EncodeLongitude(MAX_LON_INCL);
@@ -50,7 +50,7 @@ public sealed class GeoEncodingUtils
     {
         CheckLatitude(latitude);
         // the maximum possible value cannot be encoded without overflow
-        if (latitude == 90)
+        if (latitude == 90.0D)
         {
             latitude = Math.NextDown(latitude);
         }
@@ -68,7 +68,7 @@ public sealed class GeoEncodingUtils
     {
         GeoUtils.CheckLatitude(latitude);
         // the maximum possible value cannot be encoded without overflow
-        if (latitude == 90)
+        if (latitude == 90.0D)
         {
             latitude = Math.NextDown(latitude);
         }
@@ -86,7 +86,7 @@ public sealed class GeoEncodingUtils
     {
         CheckLongitude(longitude);
         // the maximum possible value cannot be encoded without overflow
-        if (longitude == 180)
+        if (longitude == 180.0D)
         {
             longitude = Math.NextDown(longitude);
         }
@@ -104,7 +104,7 @@ public sealed class GeoEncodingUtils
     {
         GeoUtils.CheckLongitude(longitude);
         // the maximum possible value cannot be encoded without overflow
-        if (longitude == 180)
+        if (longitude == 180.0D)
         {
             longitude = Math.NextDown(longitude);
         }
@@ -224,7 +224,7 @@ public sealed class GeoEncodingUtils
             {
                 // crosses dateline
                 // wrap
-                maxLon2 += 1 << 32;
+                maxLon2 += 1L << 32;
             }
 
             lonShift = ComputeShift(minLon2, maxLon2);

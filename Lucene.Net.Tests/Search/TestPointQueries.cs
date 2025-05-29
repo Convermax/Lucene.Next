@@ -98,20 +98,20 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", -7F));
+        doc.Add(new FloatPoint("point", -7.0F));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", 0F));
+        doc.Add(new FloatPoint("point", 0.0F));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", 3F));
+        doc.Add(new FloatPoint("point", 3.0F));
         w.AddDocument(doc);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -8F, 1F)));
-        AssertEquals(3, s.Count(FloatPoint.NewRangeQuery("point", -7F, 3F)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", -7F)));
-        AssertEquals(0, s.Count(FloatPoint.NewExactQuery("point", -6F)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -8.0F, 1.0F)));
+        AssertEquals(3, s.Count(FloatPoint.NewRangeQuery("point", -7.0F, 3.0F)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", -7.0F)));
+        AssertEquals(0, s.Count(FloatPoint.NewExactQuery("point", -6.0F)));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -132,10 +132,10 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(doc);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
-        AssertEquals(2, s.Count(LongPoint.NewRangeQuery("point", -8, 1)));
-        AssertEquals(3, s.Count(LongPoint.NewRangeQuery("point", -7, 3)));
-        AssertEquals(1, s.Count(LongPoint.NewExactQuery("point", -7)));
-        AssertEquals(0, s.Count(LongPoint.NewExactQuery("point", -6)));
+        AssertEquals(2, s.Count(LongPoint.NewRangeQuery("point", -8L, 1L)));
+        AssertEquals(3, s.Count(LongPoint.NewRangeQuery("point", -7L, 3L)));
+        AssertEquals(1, s.Count(LongPoint.NewExactQuery("point", -7L)));
+        AssertEquals(0, s.Count(LongPoint.NewExactQuery("point", -6L)));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -146,20 +146,20 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", -7));
+        doc.Add(new DoublePoint("point", -7.0));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", 0));
+        doc.Add(new DoublePoint("point", 0.0));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", 3));
+        doc.Add(new DoublePoint("point", 3.0));
         w.AddDocument(doc);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -8, 1)));
-        AssertEquals(3, s.Count(DoublePoint.NewRangeQuery("point", -7, 3)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -7)));
-        AssertEquals(0, s.Count(DoublePoint.NewExactQuery("point", -6)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -8.0, 1.0)));
+        AssertEquals(3, s.Count(DoublePoint.NewRangeQuery("point", -7.0, 3.0)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -7.0)));
+        AssertEquals(0, s.Count(DoublePoint.NewExactQuery("point", -6.0)));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -173,10 +173,10 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new DoublePoint("point", Double.NEGATIVE_INFINITY));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", -0));
+        doc.Add(new DoublePoint("point", -0.0D));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", +0));
+        doc.Add(new DoublePoint("point", +0.0D));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new DoublePoint("point", double.MinValue));
@@ -194,8 +194,8 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         // exact queries
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.NEGATIVE_INFINITY)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -0)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", +0)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -0.0D)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", +0.0D)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.MinValue)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.MaxValue)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.POSITIVE_INFINITY)));
@@ -205,17 +205,17 @@ public class TestPointQueries : LuceneTestCase
         {
             Double.MaxValue,
             Double.NaN,
-            +0,
+            +0.0D,
             Double.NEGATIVE_INFINITY,
             double.MinValue,
-            -0,
+            -0.0D,
             Double.POSITIVE_INFINITY
         };
         AssertEquals(7, s.Count(DoublePoint.NewSetQuery("point", set)));
         // ranges
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.NEGATIVE_INFINITY, -0)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -0, 0)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0, double.MinValue)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.NEGATIVE_INFINITY, -0.0D)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -0.0D, 0.0D)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0.0D, double.MinValue)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MinValue, Double.MaxValue)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.MaxValue, Double.POSITIVE_INFINITY)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.POSITIVE_INFINITY, Double.NaN)));
@@ -232,10 +232,10 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new FloatPoint("point", Float.NEGATIVE_INFINITY));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", -0F));
+        doc.Add(new FloatPoint("point", -0.0F));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", +0F));
+        doc.Add(new FloatPoint("point", +0.0F));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new FloatPoint("point", float.MinValue));
@@ -253,8 +253,8 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         // exact queries
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", Float.NEGATIVE_INFINITY)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", -0F)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", +0F)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", -0.0F)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", +0.0F)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.MinValue)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.MaxValue)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", Float.POSITIVE_INFINITY)));
@@ -264,17 +264,17 @@ public class TestPointQueries : LuceneTestCase
         {
             float.MaxValue,
             Float.NaN,
-            +0F,
+            +0.0F,
             Float.NEGATIVE_INFINITY,
             float.MinValue,
-            -0F,
+            -0.0F,
             Float.POSITIVE_INFINITY
         };
         AssertEquals(7, s.Count(FloatPoint.NewSetQuery("point", set)));
         // ranges
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", Float.NEGATIVE_INFINITY, -0F)));
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -0F, 0F)));
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", 0F, float.MinValue)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", Float.NEGATIVE_INFINITY, -0.0F)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -0.0F, 0.0F)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", 0.0F, float.MinValue)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MinValue, float.MaxValue)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MaxValue, Float.POSITIVE_INFINITY)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", Float.POSITIVE_INFINITY, Float.NaN)));
@@ -973,8 +973,8 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
-        AssertEquals(1, s.Count(LongPoint.NewRangeQuery("value", long.MinValue, 0)));
-        AssertEquals(1, s.Count(LongPoint.NewRangeQuery("value", 0, long.MaxValue)));
+        AssertEquals(1, s.Count(LongPoint.NewRangeQuery("value", long.MinValue, 0L)));
+        AssertEquals(1, s.Count(LongPoint.NewRangeQuery("value", 0L, long.MaxValue)));
         AssertEquals(2, s.Count(LongPoint.NewRangeQuery("value", long.MinValue, long.MaxValue)));
         IOUtils.Dispose(r, w, dir);
     }
@@ -1098,7 +1098,7 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         IndexSearcher s = new IndexSearcher(r);
-        AssertEquals(0, s.Count(LongPoint.NewRangeQuery("value", 17, 13)));
+        AssertEquals(0, s.Count(LongPoint.NewRangeQuery("value", 17L, 13L)));
         IOUtils.Dispose(r, w, dir);
     }
 
@@ -1111,7 +1111,7 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
-        AssertEquals(0, s.Count(LongPoint.NewRangeQuery("value", 17, 13)));
+        AssertEquals(0, s.Count(LongPoint.NewRangeQuery("value", 17L, 13L)));
         IOUtils.Dispose(r, w, dir);
     }
 
@@ -1168,7 +1168,7 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
-        doc.Add(new LongPoint("value", 0));
+        doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         // Add document that won't be deleted to avoid IW dropping
         // segment below since it's 100% deleted:
@@ -1177,14 +1177,14 @@ public class TestPointQueries : LuceneTestCase
         // Need another segment so we invoke BKDWriter.merge
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
-        doc.Add(new LongPoint("value", 0));
+        doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.DeleteDocuments(new Term("id", "0"));
         w.ForceMerge(1);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
-        doc.Add(new LongPoint("value", 0));
+        doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
         w.DeleteDocuments(new Term("id", "0"));
@@ -1197,7 +1197,7 @@ public class TestPointQueries : LuceneTestCase
         if (Codec.GetDefault().GetName().Equals("Lucene84"))
         {
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 16, 2048);
-            double maxMBSortInHeap = 5 + (3 * Random().NextDouble());
+            double maxMBSortInHeap = 5.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
                 System.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
@@ -1239,27 +1239,27 @@ public class TestPointQueries : LuceneTestCase
         iwc.SetCodec(GetCodec());
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new LongPoint("long", 5));
+        doc.Add(new LongPoint("long", 5L));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new IntPoint("int", 42));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatPoint("float", 2F));
+        doc.Add(new FloatPoint("float", 2.0F));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("double", 1));
+        doc.Add(new DoublePoint("double", 1.0));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
         IndexSearcher s = NewSearcher(r, false);
         AssertEquals(1, s.Count(IntPoint.NewExactQuery("int", 42)));
         AssertEquals(0, s.Count(IntPoint.NewExactQuery("int", 41)));
-        AssertEquals(1, s.Count(LongPoint.NewExactQuery("long", 5)));
-        AssertEquals(0, s.Count(LongPoint.NewExactQuery("long", -1)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("float", 2F)));
-        AssertEquals(0, s.Count(FloatPoint.NewExactQuery("float", 1F)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("double", 1)));
-        AssertEquals(0, s.Count(DoublePoint.NewExactQuery("double", 2)));
+        AssertEquals(1, s.Count(LongPoint.NewExactQuery("long", 5L)));
+        AssertEquals(0, s.Count(LongPoint.NewExactQuery("long", -1L)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("float", 2.0F)));
+        AssertEquals(0, s.Count(FloatPoint.NewExactQuery("float", 1.0F)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("double", 1.0)));
+        AssertEquals(0, s.Count(DoublePoint.NewExactQuery("double", 2.0)));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -1271,16 +1271,16 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals("field:[1 TO 2]", IntPoint.NewRangeQuery("field", 1, 2).ToString());
         AssertEquals("field:[-2 TO 1]", IntPoint.NewRangeQuery("field", -2, 1).ToString());
         // longs
-        AssertEquals("field:[1099511627776 TO 2199023255552]", LongPoint.NewRangeQuery("field", 1 << 40, 1 << 41).ToString());
-        AssertEquals("field:[-5 TO 6]", LongPoint.NewRangeQuery("field", -5, 6).ToString());
+        AssertEquals("field:[1099511627776 TO 2199023255552]", LongPoint.NewRangeQuery("field", 1L << 40, 1L << 41).ToString());
+        AssertEquals("field:[-5 TO 6]", LongPoint.NewRangeQuery("field", -5L, 6L).ToString());
         // floats
         AssertEquals("field:[1.3 TO 2.5]", FloatPoint.NewRangeQuery("field", 1.3F, 2.5F).ToString());
-        AssertEquals("field:[-2.9 TO 1.0]", FloatPoint.NewRangeQuery("field", -2.9F, 1F).ToString());
+        AssertEquals("field:[-2.9 TO 1.0]", FloatPoint.NewRangeQuery("field", -2.9F, 1.0F).ToString());
         // doubles
         AssertEquals("field:[1.3 TO 2.5]", DoublePoint.NewRangeQuery("field", 1.3, 2.5).ToString());
-        AssertEquals("field:[-2.9 TO 1.0]", DoublePoint.NewRangeQuery("field", -2.9, 1).ToString());
+        AssertEquals("field:[-2.9 TO 1.0]", DoublePoint.NewRangeQuery("field", -2.9, 1.0).ToString());
         // n-dimensional double
-        AssertEquals("field:[1.3 TO 2.5],[-2.9 TO 1.0]", DoublePoint.NewRangeQuery("field", new double[] { 1.3, -2.9 }, new double[] { 2.5, 1 }).ToString());
+        AssertEquals("field:[1.3 TO 2.5],[-2.9 TO 1.0]", DoublePoint.NewRangeQuery("field", new double[] { 1.3, -2.9 }, new double[] { 2.5, 1.0 }).ToString());
     }
 
     private int[] ToArray(HashSet<int> valuesSet)
@@ -1638,23 +1638,23 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new IntPoint("int", 17));
-        doc.Add(new LongPoint("long", 17));
-        doc.Add(new FloatPoint("float", 17F));
-        doc.Add(new DoublePoint("double", 17));
+        doc.Add(new LongPoint("long", 17L));
+        doc.Add(new FloatPoint("float", 17.0F));
+        doc.Add(new DoublePoint("double", 17.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 17 }));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new IntPoint("int", 42));
-        doc.Add(new LongPoint("long", 42));
-        doc.Add(new FloatPoint("float", 42F));
-        doc.Add(new DoublePoint("double", 42));
+        doc.Add(new LongPoint("long", 42L));
+        doc.Add(new FloatPoint("float", 42.0F));
+        doc.Add(new DoublePoint("double", 42.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 42 }));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new IntPoint("int", 97));
-        doc.Add(new LongPoint("long", 97));
-        doc.Add(new FloatPoint("float", 97F));
-        doc.Add(new DoublePoint("double", 97));
+        doc.Add(new LongPoint("long", 97L));
+        doc.Add(new FloatPoint("float", 97.0F));
+        doc.Add(new DoublePoint("double", 97.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 97 }));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -1701,8 +1701,8 @@ public class TestPointQueries : LuceneTestCase
     {
         AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
         AssertEquals(FloatPoint.NewSetQuery("foo", 1F, 2F, 3F), FloatPoint.NewSetQuery("foo", DummyArrays.AsList(1F, 2F, 3F)));
-        AssertEquals(LongPoint.NewSetQuery("foo", 1, 2, 3), LongPoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
-        AssertEquals(DoublePoint.NewSetQuery("foo", 1, 2, 3), DoublePoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
+        AssertEquals(LongPoint.NewSetQuery("foo", 1L, 2L, 3L), LongPoint.NewSetQuery("foo", DummyArrays.AsList(1L, 2L, 3L)));
+        AssertEquals(DoublePoint.NewSetQuery("foo", 1D, 2D, 3D), DoublePoint.NewSetQuery("foo", DummyArrays.AsList(1D, 2D, 3D)));
     }
 
     public virtual void TestBasicMultiValuedPointInSetQuery()
@@ -1714,12 +1714,12 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new IntPoint("int", 17));
         doc.Add(new IntPoint("int", 42));
-        doc.Add(new LongPoint("long", 17));
-        doc.Add(new LongPoint("long", 42));
-        doc.Add(new FloatPoint("float", 17F));
-        doc.Add(new FloatPoint("float", 42F));
-        doc.Add(new DoublePoint("double", 17));
-        doc.Add(new DoublePoint("double", 42));
+        doc.Add(new LongPoint("long", 17L));
+        doc.Add(new LongPoint("long", 42L));
+        doc.Add(new FloatPoint("float", 17.0F));
+        doc.Add(new FloatPoint("float", 42.0F));
+        doc.Add(new DoublePoint("double", 17.0));
+        doc.Add(new DoublePoint("double", 42.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 17 }));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 42 }));
         w.AddDocument(doc);
@@ -1763,9 +1763,9 @@ public class TestPointQueries : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new IntPoint("int", 17));
-        doc.Add(new LongPoint("long", 17));
-        doc.Add(new FloatPoint("float", 17F));
-        doc.Add(new DoublePoint("double", 17));
+        doc.Add(new LongPoint("long", 17L));
+        doc.Add(new FloatPoint("float", 17.0F));
+        doc.Add(new DoublePoint("double", 17.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 17 }));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -1988,11 +1988,11 @@ public class TestPointQueries : LuceneTestCase
         // int
         AssertEquals("int:{-42 18}", IntPoint.NewSetQuery("int", -42, 18).ToString());
         // long
-        AssertEquals("long:{-42 18}", LongPoint.NewSetQuery("long", -42, 18).ToString());
+        AssertEquals("long:{-42 18}", LongPoint.NewSetQuery("long", -42L, 18L).ToString());
         // float
-        AssertEquals("float:{-42.0 18.0}", FloatPoint.NewSetQuery("float", -42F, 18F).ToString());
+        AssertEquals("float:{-42.0 18.0}", FloatPoint.NewSetQuery("float", -42.0F, 18.0F).ToString());
         // double
-        AssertEquals("double:{-42.0 18.0}", DoublePoint.NewSetQuery("double", -42, 18).ToString());
+        AssertEquals("double:{-42.0 18.0}", DoublePoint.NewSetQuery("double", -42.0, 18.0).ToString());
         // binary
         AssertEquals("bytes:{[12] [2a]}", BinaryPoint.NewSetQuery("bytes", new byte[] { 42 }, new byte[] { 18 }).ToString());
     }
@@ -2274,8 +2274,8 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestNextUp()
     {
-        AssertTrue(Double.Compare(0, DoublePoint.NextUp(-0)) == 0);
-        AssertTrue(Double.Compare(double.MinValue, DoublePoint.NextUp(0)) == 0);
+        AssertTrue(Double.Compare(0D, DoublePoint.NextUp(-0D)) == 0);
+        AssertTrue(Double.Compare(double.MinValue, DoublePoint.NextUp(0D)) == 0);
         AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.MaxValue)) == 0);
         AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.POSITIVE_INFINITY)) == 0);
         AssertTrue(Double.Compare(-Double.MaxValue, DoublePoint.NextUp(Double.NEGATIVE_INFINITY)) == 0);
@@ -2288,8 +2288,8 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestNextDown()
     {
-        AssertTrue(Double.Compare(-0, DoublePoint.NextDown(0)) == 0);
-        AssertTrue(Double.Compare(-double.MinValue, DoublePoint.NextDown(-0)) == 0);
+        AssertTrue(Double.Compare(-0D, DoublePoint.NextDown(0D)) == 0);
+        AssertTrue(Double.Compare(-double.MinValue, DoublePoint.NextDown(-0D)) == 0);
         AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(-Double.MaxValue)) == 0);
         AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(Double.NEGATIVE_INFINITY)) == 0);
         AssertTrue(Double.Compare(Double.MaxValue, DoublePoint.NextDown(Double.POSITIVE_INFINITY)) == 0);

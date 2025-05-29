@@ -25,17 +25,17 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
 {
     public static void TestDoubleEqualsWithAllowedUlps()
     {
-        AssertTrue(DoubleUlpEquals(0, -0, 1));
-        AssertTrue(DoubleUlpEquals(double.MinValue, -0, 1));
+        AssertTrue(DoubleUlpEquals(0.0, -0.0, 1));
+        AssertTrue(DoubleUlpEquals(double.MinValue, -0.0, 1));
         AssertFalse(DoubleUlpEquals(double.MinValue, -double.MinValue, 1));
-        AssertTrue(DoubleUlpEquals(1, 1 + Math.Ulp(1), 1));
-        AssertFalse(DoubleUlpEquals(1, 1 + 2 * Math.Ulp(1), 1));
+        AssertTrue(DoubleUlpEquals(1.0, 1 + Math.Ulp(1D), 1));
+        AssertFalse(DoubleUlpEquals(1.0, 1 + 2 * Math.Ulp(1D), 1));
         foreach (double value in new double[]
         {
-            153,
-            -128,
-            0,
-            1
+            153.0,
+            -128.0,
+            0.0,
+            1.0
         }
 
         )
@@ -70,12 +70,12 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertFalse(DoubleUlpEquals(0, Double.MaxValue, int.MaxValue));
         // Here: f == 5.304989477E-315;
         // it is used to test the maximum ULP distance between two opposite sign numbers.
-        double f = BitConverter.Int64BitsToDouble(1 << 30);
+        double f = BitConverter.Int64BitsToDouble(1L << 30);
         AssertFalse(DoubleUlpEquals(-f, f, int.MaxValue));
         AssertTrue(DoubleUlpEquals(-f, Math.NextDown(f), int.MaxValue));
         AssertTrue(DoubleUlpEquals(Math.NextUp(-f), f, int.MaxValue));
         // Maximum distance between same sign numbers.
-        double f2 = BitConverter.Int64BitsToDouble((1 << 30) + int.MaxValue);
+        double f2 = BitConverter.Int64BitsToDouble((1L << 30) + int.MaxValue);
         AssertTrue(DoubleUlpEquals(f, f2, int.MaxValue));
         AssertFalse(DoubleUlpEquals(f, Math.NextUp(f2), int.MaxValue));
         AssertFalse(DoubleUlpEquals(Math.NextDown(f), f2, int.MaxValue));
@@ -83,17 +83,17 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
 
     public static void TestFloatEqualsWithAllowedUlps()
     {
-        AssertTrue(FloatUlpEquals(0F, -0F, (short)(1)));
-        AssertTrue(FloatUlpEquals(float.MinValue, -0F, (short)(1)));
+        AssertTrue(FloatUlpEquals(0.0F, -0.0F, (short)(1)));
+        AssertTrue(FloatUlpEquals(float.MinValue, -0.0F, (short)(1)));
         AssertFalse(FloatUlpEquals(float.MinValue, -float.MinValue, (short)(1)));
-        AssertTrue(FloatUlpEquals(1F, 1F + Math.Ulp(1F), (short)(1)));
-        AssertFalse(FloatUlpEquals(1F, 1F + 2 * Math.Ulp(1F), (short)(1)));
+        AssertTrue(FloatUlpEquals(1.0F, 1F + Math.Ulp(1F), (short)(1)));
+        AssertFalse(FloatUlpEquals(1.0F, 1F + 2 * Math.Ulp(1F), (short)(1)));
         foreach (float value in new float[]
         {
-            153F,
-            -128F,
-            0F,
-            1F
+            153.0F,
+            -128.0F,
+            0.0F,
+            1.0F
         }
 
         )

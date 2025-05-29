@@ -65,7 +65,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(random);
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         MergePolicy mp = conf.GetMergePolicy();
-        mp.SetNoCFSRatio(useCompoundFiles ? 1 : 0);
+        mp.SetNoCFSRatio(useCompoundFiles ? 1.0 : 0.0);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, conf);
         if (VERBOSE)
         {

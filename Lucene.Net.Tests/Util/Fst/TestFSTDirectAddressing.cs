@@ -62,14 +62,14 @@ public class TestFSTDirectAddressing : LuceneTestCase
         // Size is 1648 when we use only list-encoding. We were previously failing to ever de-dup
         // direct addressing, which led this case to blow up.
         // This test will fail if there is more than 1% size increase with direct addressing.
-        AssertTrue("FST size = " + size + " B", size <= 1648 * 1.01);
+        AssertTrue("FST size = " + size + " B", size <= 1648 * 1.01D);
     }
 
     public virtual void TestWorstCaseForDirectAddressing()
     {
         // This test will fail if there is more than 1% memory increase with direct addressing in this
         // worst case.
-        double MEMORY_INCREASE_LIMIT_PERCENT = 1;
+        double MEMORY_INCREASE_LIMIT_PERCENT = 1D;
         int NUM_WORDS = 1000000;
         // Generate words with specially crafted bytes.
         HashSet<BytesRef> wordSet = new HashSet();
@@ -106,7 +106,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
     private static void PrintStats(FSTCompiler<object> fstCompiler, long ramBytesUsed, double directAddressingMemoryIncreasePercent)
     {
         System.@out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
-        System.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "%.2f MB", ramBytesUsed / 1024 / 1024) + String.Format(Locale.ENGLISH, " (%.2f %% increase with direct addressing)", directAddressingMemoryIncreasePercent));
+        System.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "%.2f MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.ENGLISH, " (%.2f %% increase with direct addressing)", directAddressingMemoryIncreasePercent));
         System.@out.Println("num nodes = " + fstCompiler.nodeCount);
         long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
         System.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " (%.2f %% of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));

@@ -84,13 +84,13 @@ public sealed class BitMixer
     /// <remarks>@see"http://zimbry.blogspot.com/2011/09/better-bit-mixing-improving-on.html"</remarks>
     public static long Mix64(long z)
     {
-        z = (z ^ (z >>> 32)) * 0x4cd6944c5cc20b6d;
-        z = (z ^ (z >>> 29)) * 0xfc12c5b19d3259e9;
+        z = (z ^ (z >>> 32)) * 0x4cd6944c5cc20b6dL;
+        z = (z ^ (z >>> 29)) * 0xfc12c5b19d3259e9L;
         return z ^ (z >>> 32);
     }
 
     private static readonly int PHI_C32 = 0x9e3779b9;
-    private static readonly long PHI_C64 = 0x9e3779b97f4a7c15;
+    private static readonly long PHI_C64 = 0x9e3779b97f4a7c15L;
     public static int MixPhi(byte k)
     {
         int h = k * PHI_C32;

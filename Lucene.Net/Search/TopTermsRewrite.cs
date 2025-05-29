@@ -63,7 +63,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
             // We allow negative term scores (fuzzy query does this, for example) while collecting the
             // terms,
             // but truncate such boosts to 0.0f when building the query:
-            AddClause(b, term, st.termState.DocFreq(), Math.Max(0F, st.boost), st.termState); // add to query
+            AddClause(b, term, st.termState.DocFreq(), Math.Max(0.0F, st.boost), st.termState); // add to query
         }
 
         return Build(b);

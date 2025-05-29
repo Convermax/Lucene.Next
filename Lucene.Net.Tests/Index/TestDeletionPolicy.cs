@@ -212,10 +212,10 @@ public class TestDeletionPolicy : LuceneTestCase
             this.pclass.VerifyCommitOrder(commits);
             IndexCommit lastCommit = commits[commits.Count - 1];
             // Any commit older than expireTime should be deleted:
-            double expireTime = GetCommitTime(lastCommit) / 1000 - expirationTimeSeconds;
+            double expireTime = GetCommitTime(lastCommit) / 1000.0 - expirationTimeSeconds;
             foreach (IndexCommit commit in commits)
             {
-                double modTime = GetCommitTime(commit) / 1000;
+                double modTime = GetCommitTime(commit) / 1000.0;
                 if (commit != lastCommit && modTime < expireTime)
                 {
                     commit.Delete();
@@ -234,11 +234,11 @@ public class TestDeletionPolicy : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestExpirationTimeDeletionPolicy()
     {
-        double SECONDS = 2;
+        double SECONDS = 2.0;
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new ExpirationTimeDeletionPolicy(dir, SECONDS));
         MergePolicy mp = conf.GetMergePolicy();
-        mp.SetNoCFSRatio(1);
+        mp.SetNoCFSRatio(1.0);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
         ExpirationTimeDeletionPolicy policy = (ExpirationTimeDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         Dictionary<string, string> commitData = new Dictionary();
@@ -255,7 +255,7 @@ public class TestDeletionPolicy : LuceneTestCase
             lastDeleteTime = System.NanoTime();
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy);
             mp = conf.GetMergePolicy();
-            mp.SetNoCFSRatio(1);
+            mp.SetNoCFSRatio(1.0);
             writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
             policy = (ExpirationTimeDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
             for (int j = 0; j < 17; j++)
@@ -268,7 +268,7 @@ public class TestDeletionPolicy : LuceneTestCase
             writer.SetLiveCommitData(commitData.EntrySet());
             writer.Commit();
             writer.Dispose();
-            Thread.Sleep((int)((1000 * (SECONDS / 5))));
+            Thread.Sleep((int)((1000.0 * (SECONDS / 5.0))));
         }
 
         // Then simplistic check: just verify that the
@@ -293,7 +293,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 AssertEquals(Version.LATEST, sis.GetMinSegmentLuceneVersion());
                 long modTime = long.Parse(sis.GetUserData()["commitTime"]);
                 oneSecondResolution &= (modTime % 1000) == 0;
-                long leeway = (long)(((SECONDS + (oneSecondResolution ? 1 : 0)) * 1000));
+                long leeway = (long)(((SECONDS + (oneSecondResolution ? 1.0 : 0.0)) * 1000));
                 AssertTrue("commit point was older than " + SECONDS + " seconds (" + (lastDeleteTime - modTime) + " ms) but did not get deleted ", lastDeleteTime - modTime <= leeway);
             }
             catch (System.IO.IOException e)
@@ -325,7 +325,7 @@ public class TestDeletionPolicy : LuceneTestCase
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
             Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new KeepAllDeletionPolicy(dir)).SetMaxBufferedDocs(10).SetMergeScheduler(new SerialMergeScheduler());
             MergePolicy mp = conf.GetMergePolicy();
-            mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+            mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
             KeepAllDeletionPolicy policy = (KeepAllDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
             for (int i = 0; i < 107; i++)
@@ -345,7 +345,7 @@ public class TestDeletionPolicy : LuceneTestCase
             {
                 conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy);
                 mp = conf.GetMergePolicy();
-                mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+                mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
                 if (VERBOSE)
                 {
                     System.@out.Println("TEST: open writer for forceMerge");
@@ -493,7 +493,7 @@ public class TestDeletionPolicy : LuceneTestCase
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
             Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetIndexDeletionPolicy(new KeepNoneOnInitDeletionPolicy()).SetMaxBufferedDocs(10);
             MergePolicy mp = conf.GetMergePolicy();
-            mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+            mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
             KeepNoneOnInitDeletionPolicy policy = (KeepNoneOnInitDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
             for (int i = 0; i < 107; i++)
@@ -504,7 +504,7 @@ public class TestDeletionPolicy : LuceneTestCase
             writer.Dispose();
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy);
             mp = conf.GetMergePolicy();
-            mp.SetNoCFSRatio(1);
+            mp.SetNoCFSRatio(1.0);
             writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
             policy = (KeepNoneOnInitDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
             writer.ForceMerge(1);
@@ -536,7 +536,7 @@ public class TestDeletionPolicy : LuceneTestCase
             {
                 Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetIndexDeletionPolicy(policy).SetMaxBufferedDocs(10);
                 MergePolicy mp = conf.GetMergePolicy();
-                mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+                mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
                 Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
                 policy = (KeepLastNDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
                 for (int i = 0; i < 17; i++)
@@ -598,7 +598,7 @@ public class TestDeletionPolicy : LuceneTestCase
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
             Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetIndexDeletionPolicy(new KeepLastNDeletionPolicy(N)).SetMaxBufferedDocs(10);
             MergePolicy mp = conf.GetMergePolicy();
-            mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+            mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
             KeepLastNDeletionPolicy policy = (KeepLastNDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
             writer.Dispose();
@@ -608,7 +608,7 @@ public class TestDeletionPolicy : LuceneTestCase
             {
                 conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetIndexDeletionPolicy(policy).SetMaxBufferedDocs(10);
                 mp = conf.GetMergePolicy();
-                mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+                mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
                 writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
                 policy = (KeepLastNDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
                 for (int j = 0; j < 17; j++)

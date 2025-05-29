@@ -271,7 +271,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
                 IList<Org.Apache.Lucene.Index.Impact> impactList = impacts[i].GetImpacts(impactsLevel);
                 Org.Apache.Lucene.Index.Impact firstImpact = impactList[0];
-                if (firstImpact.freq == int.MaxValue && firstImpact.norm == 1)
+                if (firstImpact.freq == int.MaxValue && firstImpact.norm == 1L)
                 {
                     // Dummy impacts, ignore it too.
                     continue;
@@ -293,7 +293,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
             if (hasImpacts == false)
             {
-                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
             }
             else if (onlyImpactList != null)
             {

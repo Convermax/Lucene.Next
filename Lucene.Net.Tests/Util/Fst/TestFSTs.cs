@@ -357,7 +357,7 @@ public class TestFSTs : LuceneTestCase
         }
         else
         {
-            suffixRAMLimitMB = (Random().NextDouble() + 0.01) * 10;
+            suffixRAMLimitMB = (Random().NextDouble() + 0.01) * 10.0;
         }
 
         builder.SuffixRAMLimitMB(suffixRAMLimitMB);
@@ -872,11 +872,11 @@ public class TestFSTs : LuceneTestCase
         BytesRef a = NewBytesRef("a");
         BytesRef b = NewBytesRef("b");
         BytesRef c = NewBytesRef("c");
-        fstCompiler.Add(Util.ToIntsRef(a, new IntsRefBuilder()), 17);
-        fstCompiler.Add(Util.ToIntsRef(b, new IntsRefBuilder()), 42);
-        fstCompiler.Add(Util.ToIntsRef(c, new IntsRefBuilder()), 13824324872317238);
+        fstCompiler.Add(Util.ToIntsRef(a, new IntsRefBuilder()), 17L);
+        fstCompiler.Add(Util.ToIntsRef(b, new IntsRefBuilder()), 42L);
+        fstCompiler.Add(Util.ToIntsRef(c, new IntsRefBuilder()), 13824324872317238L);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-        AssertEquals(13824324872317238, (long)(Util.Get(fst, c)));
+        AssertEquals(13824324872317238L, (long)(Util.Get(fst, c)));
         AssertEquals(42, (long)(Util.Get(fst, b)));
         AssertEquals(17, (long)(Util.Get(fst, a)));
         BytesRefFSTEnum<long> fstEnum = new BytesRefFSTEnum(fst);
@@ -1210,8 +1210,8 @@ public class TestFSTs : LuceneTestCase
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE4, outputs).Build();
-        fstCompiler.Add(Util.ToUTF32("slat", new IntsRefBuilder()), 10);
-        fstCompiler.Add(Util.ToUTF32("st", new IntsRefBuilder()), 17);
+        fstCompiler.Add(Util.ToUTF32("slat", new IntsRefBuilder()), 10L);
+        fstCompiler.Add(Util.ToUTF32("st", new IntsRefBuilder()), 17L);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
         System.IO.StringWriter w = new System.IO.StringWriter();
@@ -1247,9 +1247,9 @@ public class TestFSTs : LuceneTestCase
         FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
         // first build the FST from scratch
         IntsRefBuilder scratch = new IntsRefBuilder();
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17L);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // save the FST to DataOutput, here it would not matter whether we are saving to different
         // DataOutput for meta or not
@@ -1269,9 +1269,9 @@ public class TestFSTs : LuceneTestCase
         ByteArrayDataInput metaIn = new ByteArrayDataInput(metdataOS.ToByteArray());
         ByteArrayDataInput dataIn = new ByteArrayDataInput(dataOS.ToByteArray());
         loadedFST = new FST(FST.ReadMetadata(metaIn, outputs), dataIn);
-        AssertEquals(22, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aab"), scratch)).LongValue());
-        AssertEquals(7, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aac"), scratch)).LongValue());
-        AssertEquals(17, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("ax"), scratch)).LongValue());
+        AssertEquals(22L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aab"), scratch)).LongValue());
+        AssertEquals(7L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aac"), scratch)).LongValue());
+        AssertEquals(17L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("ax"), scratch)).LongValue());
     }
 
     // Make sure raw FST can differentiate between final vs
@@ -1289,7 +1289,7 @@ public class TestFSTs : LuceneTestCase
             rootNode.AddArc('a', node);
             FSTCompiler.CompiledNode frozen = new FSTCompiler.CompiledNode();
             frozen.node = fstCompiler.AddNode(node);
-            rootNode.arcs[0].nextFinalOutput = 17;
+            rootNode.arcs[0].nextFinalOutput = 17L;
             rootNode.arcs[0].isFinal = true;
             rootNode.arcs[0].output = nothing;
             rootNode.arcs[0].target = frozen;
@@ -1302,7 +1302,7 @@ public class TestFSTs : LuceneTestCase
             FSTCompiler.CompiledNode frozen = new FSTCompiler.CompiledNode();
             frozen.node = fstCompiler.AddNode(node);
             rootNode.arcs[1].nextFinalOutput = nothing;
-            rootNode.arcs[1].output = 42;
+            rootNode.arcs[1].output = 42L;
             rootNode.arcs[1].target = frozen;
         }
 
@@ -1347,19 +1347,19 @@ public class TestFSTs : LuceneTestCase
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17L);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         Util.TopResults<long> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), minLongComparator, 3, true);
         AssertTrue(res.isComplete);
         AssertEquals(3, res.topN.Count);
         AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].Input());
-        AssertEquals(7, res.topN[0].Output().LongValue());
+        AssertEquals(7L, res.topN[0].Output().LongValue());
         AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].Input());
-        AssertEquals(17, res.topN[1].Output().LongValue());
+        AssertEquals(17L, res.topN[1].Output().LongValue());
         AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].Input());
-        AssertEquals(22, res.topN[2].Output().LongValue());
+        AssertEquals(22L, res.topN[2].Output().LongValue());
     }
 
     public virtual void TestRejectNoLimits()
@@ -1367,11 +1367,11 @@ public class TestFSTs : LuceneTestCase
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcd"), scratch), 17);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcde"), scratch), 17);
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcd"), scratch), 17L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcde"), scratch), 17L);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17L);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         AtomicInt32 rejectCount = new AtomicInt32();
         Util.TopNSearcher<long> searcher = new AnonymousTopNSearcher(fst, 2, 6, minLongComparator, rejectCount);
@@ -1382,7 +1382,7 @@ public class TestFSTs : LuceneTestCase
         AssertTrue(res.isComplete);
         AssertEquals(1, res.topN.Count);
         AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].Input());
-        AssertEquals(7, res.topN[0].Output().LongValue());
+        AssertEquals(7L, res.topN[0].Output().LongValue());
         rejectCount.Set(0);
         searcher = new AnonymousTopNSearcher1(fst, 2, 5, minLongComparator, rejectCount);
         searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), true, new IntsRefBuilder());
@@ -1454,28 +1454,28 @@ public class TestFSTs : LuceneTestCase
         PairOutputs<long, long> outputs = new PairOutputs(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
         FSTCompiler<Pair<long, long>> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), outputs.NewPair(22, 57));
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), outputs.NewPair(7, 36));
-        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), outputs.NewPair(17, 85));
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), outputs.NewPair(22L, 57L));
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), outputs.NewPair(7L, 36L));
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), outputs.NewPair(17L, 85L));
         FST<Pair<long, long>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         Util.TopResults<Pair<long, long>> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), minPairWeightComparator, 3, true);
         AssertTrue(res.isComplete);
         AssertEquals(3, res.topN.Count);
         AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].Input());
         // weight
-        AssertEquals(7, res.topN[0].Output().output1.LongValue());
+        AssertEquals(7L, res.topN[0].Output().output1.LongValue());
         // output
-        AssertEquals(36, res.topN[0].Output().output2.LongValue());
+        AssertEquals(36L, res.topN[0].Output().output2.LongValue());
         AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].Input());
         // weight
-        AssertEquals(17, res.topN[1].Output().output1.LongValue());
+        AssertEquals(17L, res.topN[1].Output().output1.LongValue());
         // output
-        AssertEquals(85, res.topN[1].Output().output2.LongValue());
+        AssertEquals(85L, res.topN[1].Output().output2.LongValue());
         AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].Input());
         // weight
-        AssertEquals(22, res.topN[2].Output().output1.LongValue());
+        AssertEquals(22L, res.topN[2].Output().output1.LongValue());
         // output
-        AssertEquals(57, res.topN[2].Output().output2.LongValue());
+        AssertEquals(57L, res.topN[2].Output().output2.LongValue());
     }
 
     public virtual void TestShortestPathsRandom()
@@ -1763,9 +1763,9 @@ public class TestFSTs : LuceneTestCase
         BytesRef ab = NewBytesRef("ab");
         BytesRef ac = NewBytesRef("ac");
         BytesRef bd = NewBytesRef("bd");
-        fstCompiler.Add(Util.ToIntsRef(ab, new IntsRefBuilder()), 3);
-        fstCompiler.Add(Util.ToIntsRef(ac, new IntsRefBuilder()), 5);
-        fstCompiler.Add(Util.ToIntsRef(bd, new IntsRefBuilder()), 7);
+        fstCompiler.Add(Util.ToIntsRef(ab, new IntsRefBuilder()), 3L);
+        fstCompiler.Add(Util.ToIntsRef(ac, new IntsRefBuilder()), 5L);
+        fstCompiler.Add(Util.ToIntsRef(bd, new IntsRefBuilder()), 7L);
         FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         AssertEquals(3, (long)(Util.Get(fst, ab)));
         AssertEquals(5, (long)(Util.Get(fst, ac)));

@@ -149,16 +149,16 @@ public class MMapDirectory : FSDirectory
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
     public MMapDirectory(System.IO.DirectoryInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
     {
-        if (maxChunkSize <= 0)
+        if (maxChunkSize <= 0L)
         {
             throw new ArgumentException("Maximum chunk size for mmap must be >0");
         }
 
         this.chunkSizePower = (sizeof(long) * 8) - 1 - Long.NumberOfLeadingZeros(maxChunkSize);
-        if (!((1 << chunkSizePower) <= maxChunkSize))
-            Debug.Fail("(1<<chunkSizePower)<=maxChunkSize");
-        if (!((1 << chunkSizePower) > (maxChunkSize / 2)))
-            Debug.Fail("(1<<chunkSizePower)>(maxChunkSize/2)");
+        if (!((1L << chunkSizePower) <= maxChunkSize))
+            Debug.Fail("(1L<<chunkSizePower)<=maxChunkSize");
+        if (!((1L << chunkSizePower) > (maxChunkSize / 2)))
+            Debug.Fail("(1L<<chunkSizePower)>(maxChunkSize/2)");
     }
 
     /// <summary>
@@ -197,7 +197,7 @@ public class MMapDirectory : FSDirectory
     /// <remarks>@see#MMapDirectory(Path, LockFactory, long)</remarks>
     public long GetMaxChunkSize()
     {
-        return 1 << chunkSizePower;
+        return 1L << chunkSizePower;
     }
 
     /// <summary>

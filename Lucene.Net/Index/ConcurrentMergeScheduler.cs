@@ -58,20 +58,20 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Floor for IO write rate limit (we will never go any lower than this)
     /// </summary>
-    private static readonly double MIN_MERGE_MB_PER_SEC = 5;
+    private static readonly double MIN_MERGE_MB_PER_SEC = 5.0;
     /// <summary>
     /// Ceiling for IO write rate limit (we will never go any higher than this)
     /// </summary>
-    private static readonly double MAX_MERGE_MB_PER_SEC = 10240;
+    private static readonly double MAX_MERGE_MB_PER_SEC = 10240.0;
     /// <summary>
     /// Initial value for IO write rate limit when doAutoIOThrottle is true
     /// </summary>
-    private static readonly double START_MB_PER_SEC = 20;
+    private static readonly double START_MB_PER_SEC = 20.0;
     /// <summary>
     /// Merges below this size are not counted in the maxThreadCount, i.e. they can freely run in their
     /// own thread (up until maxMergeCount).
     /// </summary>
-    private static readonly double MIN_BIG_MERGE_MB = 50;
+    private static readonly double MIN_BIG_MERGE_MB = 50.0;
     /// <summary>
     /// Current IO writes throttle rate
     /// </summary>
@@ -428,7 +428,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 double newMBPerSec;
                 if (doPause)
                 {
-                    newMBPerSec = 0;
+                    newMBPerSec = 0.0;
                 }
                 else if (merge.maxNumSegments != -1)
                 {
@@ -463,11 +463,11 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     message.Append(String.Format(Locale.ROOT, "merge thread %s estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s\n", mergeThread.GetName(), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(now - mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                     if (newMBPerSec != curMBPerSec)
                     {
-                        if (newMBPerSec == 0)
+                        if (newMBPerSec == 0.0)
                         {
                             message.Append("  now stop");
                         }
-                        else if (curMBPerSec == 0)
+                        else if (curMBPerSec == 0.0)
                         {
                             if (newMBPerSec == Double.POSITIVE_INFINITY)
                             {
@@ -483,7 +483,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                             message.Append(String.Format(Locale.ROOT, "  now change from %.1f MB/sec to %.1f MB/sec", curMBPerSec, newMBPerSec));
                         }
                     }
-                    else if (curMBPerSec == 0)
+                    else if (curMBPerSec == 0.0)
                     {
                         message.Append("  leave stopped");
                     }
@@ -520,7 +520,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private static string RateToString(double mbPerSec)
     {
-        if (mbPerSec == 0)
+        if (mbPerSec == 0.0)
         {
             return "stopped";
         }
@@ -928,11 +928,11 @@ public class ConcurrentMergeScheduler : MergeScheduler
         foreach (MergeThread mergeThread in mergeThreads)
         {
             long mergeStartNS = mergeThread.merge.mergeStartNS;
-            if (mergeThread.IsAlive() && mergeThread.merge != merge && mergeStartNS != -1 && mergeThread.merge.estimatedMergeBytes >= MIN_BIG_MERGE_MB * 1024 * 1024 && NsToSec(now - mergeStartNS) > 3)
+            if (mergeThread.IsAlive() && mergeThread.merge != merge && mergeStartNS != -1 && mergeThread.merge.estimatedMergeBytes >= MIN_BIG_MERGE_MB * 1024 * 1024 && NsToSec(now - mergeStartNS) > 3.0)
             {
                 double otherMergeMB = BytesToMB(mergeThread.merge.estimatedMergeBytes);
                 double ratio = otherMergeMB / mergeMB;
-                if (ratio > 0.3 && ratio < 3)
+                if (ratio > 0.3 && ratio < 3.0)
                 {
                     return true;
                 }
@@ -993,7 +993,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             if (newBacklog)
             {
                 // This new merge adds to the backlog: increase IO throttle by 20%
-                targetMBPerSec *= 1.2;
+                targetMBPerSec *= 1.20;
                 if (targetMBPerSec > MAX_MERGE_MB_PER_SEC)
                 {
                     targetMBPerSec = MAX_MERGE_MB_PER_SEC;
@@ -1022,7 +1022,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             else
             {
                 // We are not falling behind: decrease IO throttle by 10%
-                targetMBPerSec /= 1.1;
+                targetMBPerSec /= 1.10;
                 if (targetMBPerSec < MIN_MERGE_MB_PER_SEC)
                 {
                     targetMBPerSec = MIN_MERGE_MB_PER_SEC;
@@ -1070,7 +1070,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private static double BytesToMB(long bytes)
     {
-        return bytes / 1024 / 1024;
+        return bytes / 1024. / 1024.;
     }
 
     private static string GetSegmentName(MergePolicy.OneMerge merge)
@@ -1095,7 +1095,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         private readonly ThreadPoolExecutor executor;
         public CachedExecutor()
         {
-            this.executor = new ThreadPoolExecutor(0, 1024, 1, TimeUnit.MINUTES, new SynchronousQueue());
+            this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue());
         }
 
         internal virtual void Shutdown()

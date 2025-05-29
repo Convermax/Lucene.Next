@@ -53,11 +53,11 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
-        AssertEquals(462.1028401330431, (double)(d.fields[0]), 0);
+        AssertEquals(462.1028401330431, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
-        AssertEquals(1054.9842850974826, (double)(d.fields[0]), 0);
+        AssertEquals(1054.9842850974826, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[2]);
-        AssertEquals(5285.881528419706, (double)(d.fields[0]), 0);
+        AssertEquals(5285.881528419706, (double)(d.fields[0]), 0.0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -84,11 +84,11 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
-        AssertEquals(462.1028401330431, (double)(d.fields[0]), 0);
+        AssertEquals(462.1028401330431D, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
-        AssertEquals(1054.9842850974826, (double)(d.fields[0]), 0);
+        AssertEquals(1054.9842850974826, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[2]);
-        AssertEquals(Double.POSITIVE_INFINITY, (double)(d.fields[0]), 0);
+        AssertEquals(Double.POSITIVE_INFINITY, (double)(d.fields[0]), 0.0D);
         reader.Dispose();
         dir.Dispose();
     }

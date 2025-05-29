@@ -49,7 +49,7 @@ public class TestOrdinalMap : LuceneTestCase
         {
             if (o == LongValues.ZEROES || o == LongValues.IDENTITY || o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
             {
-                return 0;
+                return 0L;
             }
 
             if (o is OrdinalMap)

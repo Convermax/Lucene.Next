@@ -712,7 +712,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: %.2f MB used vs IWC Buffer %.2f MB", ramBytesUsed / 1024 / 1024, ramBufferSizeMB));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: %.2f MB used vs IWC Buffer %.2f MB", ramBytesUsed / 1024. / 1024., ramBufferSizeMB));
                         }
 
                         // Sort by largest ramBytesUsed:
@@ -764,7 +764,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for %d segments: now %.2f MB used vs IWC Buffer %.2f MB; took %.2f sec", count, readerPool.RamBytesUsed() / 1024 / 1024, ramBufferSizeMB, ((System.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)))));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for %d segments: now %.2f MB used vs IWC Buffer %.2f MB; took %.2f sec", count, readerPool.RamBytesUsed() / 1024. / 1024., ramBufferSizeMB, ((System.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)))));
                         }
                     }
                 }
@@ -3638,7 +3638,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
         }
 
-        merge.SetMergeInfo(new SegmentCommitInfo(segInfo, 0, numSoftDeleted, -1, -1, -1, StringHelper.RandomId()));
+        merge.SetMergeInfo(new SegmentCommitInfo(segInfo, 0, numSoftDeleted, -1L, -1L, -1L, StringHelper.RandomId()));
         merge.GetMergeInfo().info.SetFiles(new HashSet(trackingDir.GetCreatedFiles()));
         trackingDir.ClearCreatedFiles();
         SetDiagnostics(merge.GetMergeInfo().info, SOURCE_ADDINDEXES_READERS);
@@ -5237,7 +5237,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     if (!(delCount <= info.info.MaxDoc()))
                         Debug.Fail("delCount<=info.info.MaxDoc()");
                     double delRatio = ((double)(delCount)) / info.info.MaxDoc();
-                    merge.estimatedMergeBytes += (long)((info.SizeInBytes() * (1 - delRatio)));
+                    merge.estimatedMergeBytes += (long)((info.SizeInBytes() * (1.0 - delRatio)));
                     merge.totalMergeBytes += info.SizeInBytes();
                 }
             }
@@ -5339,7 +5339,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
             details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
             SetDiagnostics(si, SOURCE_MERGE, details);
-            merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId()));
+            merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()));
             if (infoStream.IsEnabled("IW"))
             {
                 infoStream.Message("IW", "merge seg=" + merge.info.info.name + " " + SegString(merge.segments));
@@ -5640,7 +5640,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                     long t1 = System.NanoTime();
                     double sec = (t1 - merge.mergeStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
-                    double segmentMB = (merge.info.SizeInBytes() / 1024 / 1024);
+                    double segmentMB = (merge.info.SizeInBytes() / 1024. / 1024.);
                     infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
                 }
                 else
@@ -5774,7 +5774,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024 / 1024, merge.estimatedMergeBytes / 1024 / 1024));
+                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024. / 1024., merge.estimatedMergeBytes / 1024. / 1024.));
             }
 
             Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();

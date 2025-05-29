@@ -286,7 +286,7 @@ internal class NearestNeighbor
         if (pointLat >= minLat && pointLat <= maxLat && pointLon >= minLon && pointLon <= maxLon)
         {
             // point is inside the cell!
-            return 0;
+            return 0.0;
         }
 
         double d1 = SloppyMath.HaversinSortKey(pointLat, pointLon, minLat, minLon);

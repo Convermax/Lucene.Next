@@ -33,7 +33,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
     /// </summary>
     public virtual void TestLatitudeQuantization()
     {
-        double LATITUDE_DECODE = 180 / (0x1 << 32);
+        double LATITUDE_DECODE = 180.0D / (0x1L << 32);
         Random random = Random();
         for (int i = 0; i < 10000; i++)
         {
@@ -41,7 +41,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
             double min = MIN_LAT_INCL + (encoded - (long)(int.MinValue)) * LATITUDE_DECODE;
             double decoded = DecodeLatitude(encoded);
             // should exactly equal expected value
-            AssertEquals(min, decoded, 0);
+            AssertEquals(min, decoded, 0.0D);
             // should round-trip
             AssertEquals(encoded, EncodeLatitude(decoded));
             AssertEquals(encoded, EncodeLatitudeCeil(decoded));
@@ -52,7 +52,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
                 // all double values between [min .. max) should encode to the current integer
                 // all double values between (min .. max] should encodeCeil to the next integer.
                 double max = min + LATITUDE_DECODE;
-                AssertEquals(max, DecodeLatitude(encoded + 1), 0);
+                AssertEquals(max, DecodeLatitude(encoded + 1), 0.0D);
                 AssertEquals(encoded + 1, EncodeLatitude(max));
                 AssertEquals(encoded + 1, EncodeLatitudeCeil(max));
                 // first and last doubles in range that will be quantized
@@ -84,7 +84,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
     /// </summary>
     public virtual void TestLongitudeQuantization()
     {
-        double LONGITUDE_DECODE = 360 / (0x1 << 32);
+        double LONGITUDE_DECODE = 360.0D / (0x1L << 32);
         Random random = Random();
         for (int i = 0; i < 10000; i++)
         {
@@ -92,7 +92,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
             double min = MIN_LON_INCL + (encoded - (long)(int.MinValue)) * LONGITUDE_DECODE;
             double decoded = DecodeLongitude(encoded);
             // should exactly equal expected value
-            AssertEquals(min, decoded, 0);
+            AssertEquals(min, decoded, 0.0D);
             // should round-trip
             AssertEquals(encoded, EncodeLongitude(decoded));
             AssertEquals(encoded, EncodeLongitudeCeil(decoded));
@@ -103,7 +103,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
                 // all double values between [min .. max) should encode to the current integer
                 // all double values between (min .. max] should encodeCeil to the next integer.
                 double max = min + LONGITUDE_DECODE;
-                AssertEquals(max, DecodeLongitude(encoded + 1), 0);
+                AssertEquals(max, DecodeLongitude(encoded + 1), 0.0D);
                 AssertEquals(encoded + 1, EncodeLongitude(max));
                 AssertEquals(encoded + 1, EncodeLongitudeCeil(max));
                 // first and last doubles in range that will be quantized

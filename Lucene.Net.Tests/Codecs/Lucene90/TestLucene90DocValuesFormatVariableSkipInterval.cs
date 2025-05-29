@@ -51,7 +51,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
             for (int i = 0; i < numDocs; i++)
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-                doc.Add(NumericDocValuesField.IndexedField("dv", 0));
+                doc.Add(NumericDocValuesField.IndexedField("dv", 0L));
                 writer.AddDocument(doc);
             }
 
@@ -62,8 +62,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
                 skipper.Advance(0);
-                AssertEquals(0, skipper.MinValue(0));
-                AssertEquals(0, skipper.MaxValue(0));
+                AssertEquals(0L, skipper.MinValue(0));
+                AssertEquals(0L, skipper.MaxValue(0));
                 AssertEquals(numDocs, skipper.DocCount(0));
                 skipper.Advance(skipper.MaxDocID(0) + 1);
                 AssertEquals(DocIdSetIterator.NO_MORE_DOCS, skipper.MinDocID(0));
@@ -145,7 +145,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 {
                     Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("sort", totaldocs++));
-                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0));
+                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
                     writer.AddDocument(doc);
                 }
 
@@ -165,8 +165,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 skipper.Advance(0);
                 for (int i = 0; i < gaps; i++)
                 {
-                    AssertEquals(0, skipper.MinValue(0));
-                    AssertEquals(0, skipper.MaxValue(0));
+                    AssertEquals(0L, skipper.MinValue(0));
+                    AssertEquals(0L, skipper.MaxValue(0));
                     AssertEquals(numDocs[i], skipper.DocCount(0));
                     skipper.Advance(skipper.MaxDocID(0) + 1);
                 }
@@ -195,7 +195,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 {
                     Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("sort", totaldocs++));
-                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0));
+                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
                     writer.AddDocument(doc);
                 }
 
@@ -204,8 +204,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                     // add doc with mutivalues
                     Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("sort", totaldocs++));
-                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0));
-                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0));
+                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
+                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
                     writer.AddDocument(doc);
                     numDocs[i + 1] = 1;
                 }
@@ -221,8 +221,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 skipper.Advance(0);
                 for (int i = 0; i < gaps; i++)
                 {
-                    AssertEquals(0, skipper.MinValue(0));
-                    AssertEquals(0, skipper.MaxValue(0));
+                    AssertEquals(0L, skipper.MinValue(0));
+                    AssertEquals(0L, skipper.MaxValue(0));
                     AssertEquals(numDocs[i], skipper.DocCount(0));
                     skipper.Advance(skipper.MaxDocID(0) + 1);
                 }

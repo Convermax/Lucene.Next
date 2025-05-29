@@ -159,7 +159,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         // for some edit distance, keep dropping the max edit distance.
         while (maxEdits > 0)
         {
-            float maxBoost = 1F - ((float)(maxEdits) / (float)(termLength));
+            float maxBoost = 1.0F - ((float)(maxEdits) / (float)(termLength));
             if (bottom < maxBoost || (bottom == maxBoost && termAfter == false))
             {
                 break;
@@ -213,13 +213,13 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         if (ed == 0)
         {
             // exact match
-            boostAtt.SetBoost(1F);
+            boostAtt.SetBoost(1.0F);
         }
         else
         {
             int codePointCount = UnicodeUtil.CodePointCount(term);
             int minTermLength = Math.Min(codePointCount, termLength);
-            float similarity = 1F - (float)(ed) / (float)(minTermLength);
+            float similarity = 1.0F - (float)(ed) / (float)(minTermLength);
             boostAtt.SetBoost(similarity);
         }
 

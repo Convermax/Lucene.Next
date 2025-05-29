@@ -438,7 +438,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     {
         assigned = 0;
         hasEmptyKey = false;
-        DummyArrays.Fill(keys, 0); /*  */
+        DummyArrays.Fill(keys, 0L); /*  */
     }
 
     public virtual void Release()

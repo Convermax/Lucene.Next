@@ -283,7 +283,7 @@ internal class Circle2D : Component2D
             else
             {
                 // circle not fully inside, compute closest distance
-                double sumOfSquaredDiffs = 0;
+                double sumOfSquaredDiffs = 0.0D;
                 if (centerX < minX)
                 {
                     double diff = minX - centerX;

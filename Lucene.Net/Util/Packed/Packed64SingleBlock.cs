@@ -62,7 +62,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
     public override void Clear()
     {
-        DummyArrays.Fill(blocks, 0);
+        DummyArrays.Fill(blocks, 0L);
     }
 
     public virtual long RamBytesUsed()
@@ -217,7 +217,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         int toBlock = toIndex / valuesPerBlock;
         if (!(fromBlock * valuesPerBlock == fromIndex))
             Debug.Fail("fromBlock*valuesPerBlock==fromIndex");
-        long blockValue = 0;
+        long blockValue = 0L;
         for (int i = 0; i < valuesPerBlock; ++i)
         {
             blockValue = blockValue | (val << (i * bitsPerValue));
@@ -285,7 +285,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 6;
             int b = index & 63;
             int shift = b << 0;
-            return (blocks[o] >>> shift) & 1;
+            return (blocks[o] >>> shift) & 1L;
         }
 
         public override void Set(int index, long value)
@@ -293,7 +293,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 6;
             int b = index & 63;
             int shift = b << 0;
-            blocks[o] = (blocks[o] & ~(1 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(1L << shift)) | (value << shift);
         }
     }
 
@@ -308,7 +308,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 5;
             int b = index & 31;
             int shift = b << 1;
-            return (blocks[o] >>> shift) & 3;
+            return (blocks[o] >>> shift) & 3L;
         }
 
         public override void Set(int index, long value)
@@ -316,7 +316,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 5;
             int b = index & 31;
             int shift = b << 1;
-            blocks[o] = (blocks[o] & ~(3 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(3L << shift)) | (value << shift);
         }
     }
 
@@ -331,7 +331,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 21;
             int b = index % 21;
             int shift = b * 3;
-            return (blocks[o] >>> shift) & 7;
+            return (blocks[o] >>> shift) & 7L;
         }
 
         public override void Set(int index, long value)
@@ -339,7 +339,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 21;
             int b = index % 21;
             int shift = b * 3;
-            blocks[o] = (blocks[o] & ~(7 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(7L << shift)) | (value << shift);
         }
     }
 
@@ -354,7 +354,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 4;
             int b = index & 15;
             int shift = b << 2;
-            return (blocks[o] >>> shift) & 15;
+            return (blocks[o] >>> shift) & 15L;
         }
 
         public override void Set(int index, long value)
@@ -362,7 +362,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 4;
             int b = index & 15;
             int shift = b << 2;
-            blocks[o] = (blocks[o] & ~(15 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(15L << shift)) | (value << shift);
         }
     }
 
@@ -377,7 +377,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 12;
             int b = index % 12;
             int shift = b * 5;
-            return (blocks[o] >>> shift) & 31;
+            return (blocks[o] >>> shift) & 31L;
         }
 
         public override void Set(int index, long value)
@@ -385,7 +385,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 12;
             int b = index % 12;
             int shift = b * 5;
-            blocks[o] = (blocks[o] & ~(31 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(31L << shift)) | (value << shift);
         }
     }
 
@@ -400,7 +400,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 10;
             int b = index % 10;
             int shift = b * 6;
-            return (blocks[o] >>> shift) & 63;
+            return (blocks[o] >>> shift) & 63L;
         }
 
         public override void Set(int index, long value)
@@ -408,7 +408,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 10;
             int b = index % 10;
             int shift = b * 6;
-            blocks[o] = (blocks[o] & ~(63 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(63L << shift)) | (value << shift);
         }
     }
 
@@ -423,7 +423,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 9;
             int b = index % 9;
             int shift = b * 7;
-            return (blocks[o] >>> shift) & 127;
+            return (blocks[o] >>> shift) & 127L;
         }
 
         public override void Set(int index, long value)
@@ -431,7 +431,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 9;
             int b = index % 9;
             int shift = b * 7;
-            blocks[o] = (blocks[o] & ~(127 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(127L << shift)) | (value << shift);
         }
     }
 
@@ -446,7 +446,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 3;
             int b = index & 7;
             int shift = b << 3;
-            return (blocks[o] >>> shift) & 255;
+            return (blocks[o] >>> shift) & 255L;
         }
 
         public override void Set(int index, long value)
@@ -454,7 +454,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 3;
             int b = index & 7;
             int shift = b << 3;
-            blocks[o] = (blocks[o] & ~(255 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(255L << shift)) | (value << shift);
         }
     }
 
@@ -469,7 +469,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 7;
             int b = index % 7;
             int shift = b * 9;
-            return (blocks[o] >>> shift) & 511;
+            return (blocks[o] >>> shift) & 511L;
         }
 
         public override void Set(int index, long value)
@@ -477,7 +477,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 7;
             int b = index % 7;
             int shift = b * 9;
-            blocks[o] = (blocks[o] & ~(511 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(511L << shift)) | (value << shift);
         }
     }
 
@@ -492,7 +492,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 6;
             int b = index % 6;
             int shift = b * 10;
-            return (blocks[o] >>> shift) & 1023;
+            return (blocks[o] >>> shift) & 1023L;
         }
 
         public override void Set(int index, long value)
@@ -500,7 +500,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 6;
             int b = index % 6;
             int shift = b * 10;
-            blocks[o] = (blocks[o] & ~(1023 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(1023L << shift)) | (value << shift);
         }
     }
 
@@ -515,7 +515,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 5;
             int b = index % 5;
             int shift = b * 12;
-            return (blocks[o] >>> shift) & 4095;
+            return (blocks[o] >>> shift) & 4095L;
         }
 
         public override void Set(int index, long value)
@@ -523,7 +523,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 5;
             int b = index % 5;
             int shift = b * 12;
-            blocks[o] = (blocks[o] & ~(4095 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(4095L << shift)) | (value << shift);
         }
     }
 
@@ -538,7 +538,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 2;
             int b = index & 3;
             int shift = b << 4;
-            return (blocks[o] >>> shift) & 65535;
+            return (blocks[o] >>> shift) & 65535L;
         }
 
         public override void Set(int index, long value)
@@ -546,7 +546,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 2;
             int b = index & 3;
             int shift = b << 4;
-            blocks[o] = (blocks[o] & ~(65535 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(65535L << shift)) | (value << shift);
         }
     }
 
@@ -561,7 +561,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 3;
             int b = index % 3;
             int shift = b * 21;
-            return (blocks[o] >>> shift) & 2097151;
+            return (blocks[o] >>> shift) & 2097151L;
         }
 
         public override void Set(int index, long value)
@@ -569,7 +569,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index / 3;
             int b = index % 3;
             int shift = b * 21;
-            blocks[o] = (blocks[o] & ~(2097151 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(2097151L << shift)) | (value << shift);
         }
     }
 
@@ -584,7 +584,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 1;
             int b = index & 1;
             int shift = b << 5;
-            return (blocks[o] >>> shift) & 4294967295;
+            return (blocks[o] >>> shift) & 4294967295L;
         }
 
         public override void Set(int index, long value)
@@ -592,7 +592,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             int o = index >>> 1;
             int b = index & 1;
             int shift = b << 5;
-            blocks[o] = (blocks[o] & ~(4294967295 << shift)) | (value << shift);
+            blocks[o] = (blocks[o] & ~(4294967295L << shift)) | (value << shift);
         }
     }
 }

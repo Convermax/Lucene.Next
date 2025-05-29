@@ -42,7 +42,7 @@ public class TestOutputStreamIndexOutput : LuceneTestCase
 
         @out.WriteShort((short)(12345));
         @out.WriteInt(1234567890);
-        @out.WriteLong(1234567890123456789);
+        @out.WriteLong(1234567890123456789L);
         AssertEquals(offset + 14, @out.GetFilePointer());
         @out.Dispose();
         // read the primitives using ByteBuffer to ensure encoding in byte array is LE:
@@ -54,7 +54,7 @@ public class TestOutputStreamIndexOutput : LuceneTestCase
 
         AssertEquals(12345, buf.GetShort());
         AssertEquals(1234567890, buf.GetInt());
-        AssertEquals(1234567890123456789, buf.GetLong());
+        AssertEquals(1234567890123456789L, buf.GetLong());
         AssertEquals(0, buf.Remaining());
     }
 }

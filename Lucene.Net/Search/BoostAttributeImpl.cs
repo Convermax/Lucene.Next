@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 public sealed class BoostAttributeImpl : AttributeImpl, BoostAttribute
 {
-    private float boost = 1F;
+    private float boost = 1.0F;
     public void SetBoost(float boost)
     {
         this.boost = boost;
@@ -36,7 +36,7 @@ public sealed class BoostAttributeImpl : AttributeImpl, BoostAttribute
 
     public override void Clear()
     {
-        boost = 1F;
+        boost = 1.0F;
     }
 
     public override void CopyTo(AttributeImpl target)

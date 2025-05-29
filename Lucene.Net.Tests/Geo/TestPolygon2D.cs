@@ -487,8 +487,8 @@ public class TestPolygon2D : LuceneTestCase
                 // center of poly
                 double[] a = new double[]
                 {
-                    0,
-                    0
+                    0D,
+                    0D
                 };
                 double[] b = new double[]
                 {

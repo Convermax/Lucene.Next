@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Bloom;
 public class MurmurHash64 : HashFunction
 {
-    private static readonly long M64 = 0xc6a4a7935bd1e995;
+    private static readonly long M64 = 0xc6a4a7935bd1e995L;
     private static readonly int R64 = 47;
     public static readonly HashFunction INSTANCE = new MurmurHash64();
     /// <summary>
@@ -35,7 +35,7 @@ public class MurmurHash64 : HashFunction
     /// <returns>The 64-bit hash of the given array</returns>
     public static long Hash64(byte[] data, int seed, int offset, int length)
     {
-        long h = (seed & 0xffffffff) ^ (length * M64);
+        long h = (seed & 0xffffffffL) ^ (length * M64);
         int nblocks = length >> 3;
         // body
         for (int i = 0; i < nblocks; i++)

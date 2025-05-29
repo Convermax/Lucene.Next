@@ -69,7 +69,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
 
     protected override Circle NextCircle()
     {
-        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2 + 1;
+        double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
         return new Circle(NextLatitude(), NextLongitude(), radiusMeters);
     }
 

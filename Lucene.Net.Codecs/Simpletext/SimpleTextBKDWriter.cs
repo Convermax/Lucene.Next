@@ -37,7 +37,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// <summary>
     /// Default maximum heap to use, before spilling to (slower) disk
     /// </summary>
-    public static readonly float DEFAULT_MAX_MB_SORT_IN_HEAP = 16F;
+    public static readonly float DEFAULT_MAX_MB_SORT_IN_HEAP = 16.0F;
     /// <summary>
     /// How many dimensions we are storing at the leaf (data) nodes
     /// </summary>
@@ -101,7 +101,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     public static void VerifyParams(double maxMBSortInHeap, long totalPointCount)
     {
-        if (maxMBSortInHeap < 0)
+        if (maxMBSortInHeap < 0.0)
         {
             throw new ArgumentException("maxMBSortInHeap must be >= 0.0 (got: " + maxMBSortInHeap + ")");
         }

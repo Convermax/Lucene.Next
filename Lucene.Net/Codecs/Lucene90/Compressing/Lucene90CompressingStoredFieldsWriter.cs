@@ -210,7 +210,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 Debug.Fail("lengths[i]>=0");
         }
 
-        bool sliced = bufferedDocs.Count() >= 2 * chunkSize;
+        bool sliced = bufferedDocs.Count() >= 2L * chunkSize;
         bool dirtyChunk = force;
         WriteHeader(docBase, numBufferedDocs, numStoredFields, lengths, sliced, dirtyChunk);
         ByteBuffersDataInput bytebuffers = bufferedDocs.ToDataInput();
@@ -297,9 +297,9 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
     // -0 isn't compressed.
     internal static readonly int NEGATIVE_ZERO_FLOAT = Float.FloatToIntBits(-0F);
-    internal static readonly long NEGATIVE_ZERO_DOUBLE = BitConverter.DoubleToInt64Bits(-0);
+    internal static readonly long NEGATIVE_ZERO_DOUBLE = BitConverter.DoubleToInt64Bits(-0D);
     // for compression of timestamps
-    internal static readonly long SECOND = 1000;
+    internal static readonly long SECOND = 1000L;
     internal static readonly long HOUR = 60 * 60 * SECOND;
     internal static readonly long DAY = 24 * HOUR;
     internal static readonly int SECOND_ENCODING = 0x40;

@@ -927,9 +927,9 @@ public class RandomPostingsTester
         int skipDocInc = maxDoc / numSkips;
         // Sometimes do 100% skipping:
         bool doAllSkipping = options.Contains(Option.SKIPPING) && random.NextInt(7) == 1;
-        double freqAskChance = alwaysTestMax ? 1 : random.NextDouble();
-        double payloadCheckChance = alwaysTestMax ? 1 : random.NextDouble();
-        double offsetCheckChance = alwaysTestMax ? 1 : random.NextDouble();
+        double freqAskChance = alwaysTestMax ? 1.0 : random.NextDouble();
+        double payloadCheckChance = alwaysTestMax ? 1.0 : random.NextDouble();
+        double offsetCheckChance = alwaysTestMax ? 1.0 : random.NextDouble();
         if (LuceneTestCase.VERBOSE)
         {
             if (options.Contains(Option.SKIPPING))
@@ -1156,7 +1156,7 @@ public class RandomPostingsTester
             }
             else
             {
-                docToNorm = ((doc) => 1);
+                docToNorm = ((doc) => 1L);
             }
 
             // First check impacts and block uptos
@@ -1252,7 +1252,7 @@ public class RandomPostingsTester
                     impactsEnum.AdvanceShallow(target);
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, target);
-                    impactsCopy = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+                    impactsCopy = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
@@ -1302,7 +1302,7 @@ public class RandomPostingsTester
                     max = doc + delta;
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
-                    impactsCopy = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+                    impactsCopy = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)

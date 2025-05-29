@@ -65,7 +65,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedVsStoredFields(AtLeast(100), 1, 1, 32766);
+            DoTestSortedVsStoredFields(AtLeast(100), 1D, 1, 32766);
         }
     }
 
@@ -74,7 +74,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedVsStoredFields(TestUtil.NextInt(Random(), 1024, 2049), 1, 1, 500);
+            DoTestSortedVsStoredFields(TestUtil.NextInt(Random(), 1024, 2049), 1D, 1, 500);
         }
     }
 
@@ -498,9 +498,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
             ByteBuffersDataOutput buffer = new ByteBuffersDataOutput();
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            SortedNumericDocValuesField field1 = new SortedNumericDocValuesField("snum", 0);
+            SortedNumericDocValuesField field1 = new SortedNumericDocValuesField("snum", 0L);
             doc.Add(field1);
-            SortedNumericDocValuesField field2 = new SortedNumericDocValuesField("snum", 0);
+            SortedNumericDocValuesField field2 = new SortedNumericDocValuesField("snum", 0L);
             doc.Add(field2);
             for (int i = 0; i < maxDoc; ++i)
             {
@@ -1029,7 +1029,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         SortedDocValues values = leafReader.GetSortedDocValues("field");
         Org.Apache.Lucene.Index.TermsEnum termsEnum = values.TermsEnum();
         // Position terms enum at 0
-        termsEnum.SeekExact(0);
+        termsEnum.SeekExact(0L);
         AssertEquals(0, termsEnum.Ord());
         // seekCeil to a term which doesn't exist in the index
         AssertEquals(SeekStatus.NOT_FOUND, termsEnum.SeekCeil(new BytesRef("A")));

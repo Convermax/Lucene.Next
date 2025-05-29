@@ -228,7 +228,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
     {
         // Define the boost and allowed delta
         float boost = Random().NextFloat(5, 10);
-        float delta = 0.001F;
+        float delta = 1E-3F;
         using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
@@ -256,7 +256,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
     {
         // Pick number of docs to accept
         int numAccepted = Random().NextInt(numDocs / 3, numDocs / 2);
-        float delta = 0.001F;
+        float delta = 1E-3F;
         V[] vectors = GetRandomVectors(numDocs, dim);
         V queryVector = GetRandomVector(dim);
         // Find score above which we get (at least) numAccepted vectors

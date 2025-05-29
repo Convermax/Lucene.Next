@@ -108,7 +108,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
 
     public virtual void TestDMQ1()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w5"))), 0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w5"))), 0.0F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
 

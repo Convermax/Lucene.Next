@@ -84,7 +84,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
                 totalByteCount += byteCount;
                 byte[] blocks = new byte[byteCount];
                 @in.ReadBytes(blocks, 0, byteCount);
-                long maskRight = ((1 << bitsPerValue) - 1);
+                long maskRight = ((1L << bitsPerValue) - 1);
                 int bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
                 subReaders[i] = new AnonymousOrgApacheLuceneUtilLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
             }
@@ -107,18 +107,18 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
             if (endBits <= 0)
             {
                 // Single block
-                return ((blocks[blockOffset] & 0xFF) >>> -endBits) & maskRight;
+                return ((blocks[blockOffset] & 0xFFL) >>> -endBits) & maskRight;
             }
 
             // Multiple blocks
-            long value = ((blocks[blockOffset++] & 0xFF) << endBits) & maskRight;
+            long value = ((blocks[blockOffset++] & 0xFFL) << endBits) & maskRight;
             while (endBits > BLOCK_SIZE)
             {
                 endBits -= BLOCK_SIZE;
-                value |= (blocks[blockOffset++] & 0xFF) << endBits;
+                value |= (blocks[blockOffset++] & 0xFFL) << endBits;
             }
 
-            return value | ((blocks[blockOffset] & 0xFF) >>> (BLOCK_SIZE - endBits));
+            return value | ((blocks[blockOffset] & 0xFFL) >>> (BLOCK_SIZE - endBits));
         }
 
         private readonly int bitsPerValue;

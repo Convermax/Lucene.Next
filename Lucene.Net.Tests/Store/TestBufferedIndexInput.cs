@@ -60,7 +60,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             {
                 // wrap
                 pos = 0;
-                input.Seek(0);
+                input.Seek(0L);
             }
         }
 
@@ -74,7 +74,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             {
                 // wrap
                 pos = 0;
-                input.Seek(0);
+                input.Seek(0L);
             }
         }
 
@@ -87,7 +87,7 @@ public class TestBufferedIndexInput : LuceneTestCase
             {
                 // wrap
                 pos = 0;
-                input.Seek(0);
+                input.Seek(0L);
             }
         }
     }

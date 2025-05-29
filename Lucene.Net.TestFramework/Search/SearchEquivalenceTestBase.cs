@@ -259,7 +259,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
-            AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 0.0001);
+            AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-5);
         }
     }
 

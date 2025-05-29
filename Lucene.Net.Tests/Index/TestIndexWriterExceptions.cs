@@ -745,7 +745,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(Random().NextBoolean() ? 1E-05 : int.MaxValue).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.INSTANCE))))
+            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(Random().NextBoolean() ? 0.00001 : int.MaxValue).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.INSTANCE))))
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 doc.Add(NewField("contents", "here are some contents", DocCopyIterator.custom5));
@@ -1327,7 +1327,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(true)).SetUseCompoundFile(true));
         MergePolicy lmp = writer.GetConfig().GetMergePolicy();
         // Force creation of CFS:
-        lmp.SetNoCFSRatio(1);
+        lmp.SetNoCFSRatio(1.0);
         lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
         // add 100 documents
         for (int i = 0; i < 100; i++)

@@ -103,7 +103,7 @@ public sealed class XYPolygon : XYGeometry
         float maxX = x[0];
         float minY = CheckVal(y[0]);
         float maxY = y[0];
-        double windingSum = 0;
+        double windingSum = 0D;
         int numPts = x.Length - 1;
         for (int i = 1, j = 0; i < numPts; j = i++)
         {

@@ -30,18 +30,18 @@ public sealed class BlockPackedReaderIterator
     // same as DataInput.readVLong but supports negative values
     internal static long ReadVLong(Org.Apache.Lucene.Store.DataInput @in)
     {
-        long l = 0;
+        long l = 0L;
         for (int shift = 0; shift < 56; shift += 7)
         {
             byte b = @in.ReadByte();
-            l |= (b & 0x7F) << shift;
+            l |= (b & 0x7FL) << shift;
             if (b >= 0)
             {
                 return l;
             }
         }
 
-        return l | ((@in.ReadByte() & 0xFF) << 56);
+        return l | ((@in.ReadByte() & 0xFFL) << 56);
     }
 
     internal Org.Apache.Lucene.Store.DataInput @in;
@@ -99,7 +99,7 @@ public sealed class BlockPackedReaderIterator
         off += skipBuffer;
         ord += skipBuffer;
         count -= skipBuffer;
-        if (count == 0)
+        if (count == 0L)
         {
             return;
         }
@@ -127,7 +127,7 @@ public sealed class BlockPackedReaderIterator
             count -= blockSize;
         }
 
-        if (count == 0)
+        if (count == 0L)
         {
             return;
         }
@@ -220,7 +220,7 @@ public sealed class BlockPackedReaderIterator
             throw new System.IO.IOException("Corrupted");
         }
 
-        long minValue = minEquals0 ? 0 : ZigZagDecode(1 + ReadVLong(@in));
+        long minValue = minEquals0 ? 0L : ZigZagDecode(1L + ReadVLong(@in));
         if (!(minEquals0 || minValue != 0))
             Debug.Fail("minEquals0||minValue!=0");
         if (bitsPerValue == 0)

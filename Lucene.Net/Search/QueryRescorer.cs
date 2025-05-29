@@ -90,13 +90,13 @@ public abstract class QueryRescorer : Rescorer
                     // Query did not match this doc:
                     if (!(actualDoc > targetDoc))
                         Debug.Fail("actualDoc>targetDoc");
-                    hit.score = Combine(hit.score, false, 0F);
+                    hit.score = Combine(hit.score, false, 0.0F);
                 }
             }
             else
             {
                 // Query did not match this doc:
-                hit.score = Combine(hit.score, false, 0F);
+                hit.score = Combine(hit.score, false, 0.0F);
             }
 
             hitUpto++;
@@ -139,7 +139,7 @@ public abstract class QueryRescorer : Rescorer
         float score;
         if (secondPassScore == null)
         {
-            score = Combine(firstPassExplanation.GetValue().FloatValue(), false, 0F);
+            score = Combine(firstPassExplanation.GetValue().FloatValue(), false, 0.0F);
         }
         else
         {

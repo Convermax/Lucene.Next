@@ -231,12 +231,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleField("value", -3, Field.Store.YES));
+        doc.Add(new DoubleField("value", -3D, Field.Store.YES));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleField("value", -5, Field.Store.YES));
-        doc.Add(new DoubleField("value", 7, Field.Store.YES));
+        doc.Add(new DoubleField("value", -5D, Field.Store.YES));
+        doc.Add(new DoubleField("value", 7D, Field.Store.YES));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();

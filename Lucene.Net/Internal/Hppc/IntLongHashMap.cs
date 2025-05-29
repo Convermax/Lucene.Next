@@ -104,7 +104,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         int mask = this.mask;
         if (((key) == 0))
         {
-            long previousValue = hasEmptyKey ? values[mask + 1] : 0;
+            long previousValue = hasEmptyKey ? values[mask + 1] : 0L;
             hasEmptyKey = true;
             values[mask + 1] = value;
             return previousValue;
@@ -137,7 +137,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             }
 
             assigned++;
-            return 0;
+            return 0L;
         }
     }
 
@@ -224,12 +224,12 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         {
             if (!hasEmptyKey)
             {
-                return 0;
+                return 0L;
             }
 
             hasEmptyKey = false;
             long previousValue = values[mask + 1];
-            values[mask + 1] = 0;
+            values[mask + 1] = 0L;
             return previousValue;
         }
         else
@@ -249,7 +249,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
                 slot = (slot + 1) & mask;
             }
 
-            return 0;
+            return 0L;
         }
     }
 
@@ -257,7 +257,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     {
         if (((key) == 0))
         {
-            return hasEmptyKey ? values[mask + 1] : 0;
+            return hasEmptyKey ? values[mask + 1] : 0L;
         }
         else
         {
@@ -275,7 +275,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
                 slot = (slot + 1) & mask;
             }
 
-            return 0;
+            return 0L;
         }
     }
 
@@ -426,7 +426,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             if (!(index == mask + 1))
                 Debug.Fail("index==mask+1");
             hasEmptyKey = false;
-            values[index] = 0;
+            values[index] = 0L;
         }
         else
         {
@@ -1002,7 +1002,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
         // Mark the last found gap slot without a conflict as empty.
         keys[gapSlot] = 0;
-        values[gapSlot] = 0;
+        values[gapSlot] = 0L;
         assigned--;
     }
 

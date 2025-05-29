@@ -60,7 +60,7 @@ internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexI
 
     public long GetDefaultMaxChunkSize()
     {
-        return Constants.JRE_IS_64BIT ? (1 << 34) : (1 << 28);
+        return Constants.JRE_IS_64BIT ? (1L << 34) : (1L << 28);
     }
 
     public bool SupportsMadvise()
@@ -72,11 +72,11 @@ internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexI
     {
         if ((length >>> chunkSizePower) >= int.MaxValue)
             throw new ArgumentException("File too big for chunk size: " + resourceDescription);
-        long chunkSize = 1 << chunkSizePower;
+        long chunkSize = 1L << chunkSizePower;
         // we always allocate one more segments, the last one may be a 0 byte one
         int nrSegments = (int)((length >>> chunkSizePower)) + 1;
         MemorySegment[] segments = new MemorySegment[nrSegments];
-        long startOffset = 0;
+        long startOffset = 0L;
         for (int segNr = 0; segNr < nrSegments; segNr++)
         {
             long segSize = (length > (startOffset + chunkSize)) ? chunkSize : (length - startOffset);

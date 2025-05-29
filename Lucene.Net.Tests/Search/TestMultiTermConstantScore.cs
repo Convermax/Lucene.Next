@@ -32,7 +32,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// <summary>
     /// threshold for comparing floats
     /// </summary>
-    public static readonly float SCORE_COMP_THRESH = 1E-06F;
+    public static readonly float SCORE_COMP_THRESH = 1E-6F;
     public static readonly HashSet<MultiTermQuery.RewriteMethod> CONSTANT_SCORE_REWRITES = Set.Of(MultiTermQuery.CONSTANT_SCORE_REWRITE, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
     internal static Org.Apache.Lucene.Store.Directory small;
     internal static IndexReader reader;

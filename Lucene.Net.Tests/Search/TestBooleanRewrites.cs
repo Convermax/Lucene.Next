@@ -192,7 +192,7 @@ public class TestBooleanRewrites : LuceneTestCase
         }
 
         BooleanQuery bq = new BooleanQuery.Builder().Add(deepBuilder, Occur.FILTER).Build();
-        expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0F);
+        expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0.0F);
         Query rewritten = searcher.Rewrite(bq);
         AssertEquals(expectedQuery, rewritten);
         // the SHOULD clauses cause more rewrites because they incrementally change to `MUST` and then
@@ -228,7 +228,7 @@ public class TestBooleanRewrites : LuceneTestCase
         }
 
         BooleanQuery bq = new BooleanQuery.Builder().Add(deepBuilder, Occur.FILTER).Build();
-        expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0F);
+        expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0.0F);
         Query rewritten = searcher.Rewrite(bq);
         AssertEquals(expectedQuery, rewritten);
         AssertEquals("Depth=" + depth, 1, rewriteQuery.numRewrites);
@@ -243,10 +243,10 @@ public class TestBooleanRewrites : LuceneTestCase
         Query expected = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(bq.GetMinimumNumberShouldMatch()).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
         AssertEquals(expected, searcher.Rewrite(bq));
         bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        expected = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 0F);
+        expected = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 0.0F);
         AssertEquals(expected, searcher.Rewrite(bq));
         bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.FILTER).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        expected = new BoostQuery(new ConstantScoreQuery(new MatchAllDocsQuery()), 0F);
+        expected = new BoostQuery(new ConstantScoreQuery(new MatchAllDocsQuery()), 0.0F);
         AssertEquals(expected, searcher.Rewrite(bq));
     }
 

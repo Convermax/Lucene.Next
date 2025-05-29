@@ -141,7 +141,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
         for (int i = 0; i < 256; i++)
         {
             float boost = stats.normTable[i];
-            AssertFalse("negative boost: " + boost + ", byte=" + i, boost < 0F);
+            AssertFalse("negative boost: " + boost + ", byte=" + i, boost < 0.0F);
             AssertFalse("inf bost: " + boost + ", byte=" + i, Float.IsInfinite(boost));
             AssertFalse("nan boost for byte=" + i, Float.IsNaN(boost));
             if (i > 0)

@@ -38,7 +38,7 @@ public class TestArrayUtil : LuceneTestCase
             {
                 copyCost += currentSize;
                 double copyCostPerElement = ((double)(copyCost)) / currentSize;
-                AssertTrue("cost " + copyCostPerElement, copyCostPerElement < 10);
+                AssertTrue("cost " + copyCostPerElement, copyCostPerElement < 10.0);
             }
 
             currentSize = nextSize;
@@ -350,8 +350,8 @@ public class TestArrayUtil : LuceneTestCase
         AssertArrayEquals(new float[] { 0.1F, 0.2F, 0.3F, 0 }, GrowExact(new float[] { 0.1F, 0.2F, 0.3F }, 4), 0.001F);
         AssertArrayEquals(new float[] { 0.1F, 0.2F, 0.3F, 0, 0 }, GrowExact(new float[] { 0.1F, 0.2F, 0.3F }, 5), 0.001F);
         ExpectThrows(typeof(IndexOutOfBoundsException), (() => GrowExact(new float[] { 1, 2, 3 }, Random().NextInt(3))));
-        AssertArrayEquals(new double[] { 0.1, 0.2, 0.3, 0 }, GrowExact(new double[] { 0.1, 0.2, 0.3 }, 4), 0.001);
-        AssertArrayEquals(new double[] { 0.1, 0.2, 0.3, 0, 0 }, GrowExact(new double[] { 0.1, 0.2, 0.3 }, 5), 0.001);
+        AssertArrayEquals(new double[] { 0.1, 0.2, 0.3, 0.0 }, GrowExact(new double[] { 0.1, 0.2, 0.3 }, 4), 0.001);
+        AssertArrayEquals(new double[] { 0.1, 0.2, 0.3, 0.0, 0.0 }, GrowExact(new double[] { 0.1, 0.2, 0.3 }, 5), 0.001);
         ExpectThrows(typeof(IndexOutOfBoundsException), (() => GrowExact(new double[] { 0.1, 0.2, 0.3 }, Random().NextInt(3))));
         AssertArrayEquals(new byte[] { 1, 2, 3, 0 }, GrowExact(new byte[] { 1, 2, 3 }, 4));
         AssertArrayEquals(new byte[] { 1, 2, 3, 0, 0 }, GrowExact(new byte[] { 1, 2, 3 }, 5));

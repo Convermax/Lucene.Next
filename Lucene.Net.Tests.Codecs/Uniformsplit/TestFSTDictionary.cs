@@ -80,9 +80,9 @@ public class TestFSTDictionary : LuceneTestCase
             FSTDictionary srcDictionary = CreateFSTDictionary(vocab);
             FSTDictionary fstDictionary = SerializeAndReadDictionary(srcDictionary, shouldEncode);
             AssertNotSame(srcDictionary, fstDictionary);
-            AssertEquals(-1, fstDictionary.Browser().SeekBlock(new BytesRef()));
-            AssertNotSame(-1, fstDictionary.Browser().SeekBlock(new BytesRef("aswoon")));
-            AssertNotSame(-1, fstDictionary.Browser().SeekBlock(new BytesRef("z")));
+            AssertEquals(-1L, fstDictionary.Browser().SeekBlock(new BytesRef()));
+            AssertNotSame(-1L, fstDictionary.Browser().SeekBlock(new BytesRef("aswoon")));
+            AssertNotSame(-1L, fstDictionary.Browser().SeekBlock(new BytesRef("z")));
         }
     }
 

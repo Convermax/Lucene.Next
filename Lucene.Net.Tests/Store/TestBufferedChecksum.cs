@@ -29,7 +29,7 @@ public class TestBufferedChecksum : LuceneTestCase
         c.Update(1);
         c.Update(2);
         c.Update(3);
-        AssertEquals(1438416925, c.GetValue());
+        AssertEquals(1438416925L, c.GetValue());
     }
 
     public virtual void TestRandom()

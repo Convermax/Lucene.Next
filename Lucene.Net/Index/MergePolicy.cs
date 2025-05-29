@@ -710,7 +710,7 @@ public abstract class MergePolicy
     /// Default ratio for compound file system usage. Set to <code>1.0</code>, always use compound file
     /// system.
     /// </summary>
-    protected static readonly double DEFAULT_NO_CFS_RATIO = 1;
+    protected static readonly double DEFAULT_NO_CFS_RATIO = 1.0;
     /// <summary>
     /// Default max segment size in order to use compound file system. Set to {@link Long#MAX_VALUE}.
     /// </summary>
@@ -854,7 +854,7 @@ public abstract class MergePolicy
     /// </summary>
     public virtual bool UseCompoundFile(SegmentInfos infos, SegmentCommitInfo mergedInfo, MergeContext mergeContext)
     {
-        if (GetNoCFSRatio() == 0)
+        if (GetNoCFSRatio() == 0.0)
         {
             return false;
         }
@@ -865,7 +865,7 @@ public abstract class MergePolicy
             return false;
         }
 
-        if (GetNoCFSRatio() >= 1)
+        if (GetNoCFSRatio() >= 1.0)
         {
             return true;
         }
@@ -889,10 +889,10 @@ public abstract class MergePolicy
         int delCount = mergeContext.NumDeletesToMerge(info);
         if (!(AssertDelCount(delCount, info)))
             Debug.Fail("AssertDelCount(delCount,info)");
-        double delRatio = info.info.MaxDoc() <= 0 ? 0 : (double)(delCount) / (double)(info.info.MaxDoc());
-        if (!(delRatio <= 1))
-            Debug.Fail("delRatio<=1");
-        return (info.info.MaxDoc() <= 0 ? byteSize : (long)((byteSize * (1 - delRatio))));
+        double delRatio = info.info.MaxDoc() <= 0 ? 0D : (double)(delCount) / (double)(info.info.MaxDoc());
+        if (!(delRatio <= 1.0))
+            Debug.Fail("delRatio<=1.0");
+        return (info.info.MaxDoc() <= 0 ? byteSize : (long)((byteSize * (1.0 - delRatio))));
     }
 
     /// <summary>
@@ -901,7 +901,7 @@ public abstract class MergePolicy
     /// </summary>
     protected virtual long MaxFullFlushMergeSize()
     {
-        return 0;
+        return 0L;
     }
 
     /// <summary>
@@ -946,7 +946,7 @@ public abstract class MergePolicy
     /// </summary>
     public virtual void SetNoCFSRatio(double noCFSRatio)
     {
-        if (noCFSRatio < 0 || noCFSRatio > 1)
+        if (noCFSRatio < 0.0 || noCFSRatio > 1.0)
         {
             throw new ArgumentException("noCFSRatio must be 0.0 to 1.0 inclusive; got " + noCFSRatio);
         }
@@ -959,7 +959,7 @@ public abstract class MergePolicy
     /// </summary>
     public virtual double GetMaxCFSSegmentSizeMB()
     {
-        return maxCFSSegmentSize / 1024 / 1024;
+        return maxCFSSegmentSize / 1024. / 1024.;
     }
 
     /// <summary>
@@ -969,7 +969,7 @@ public abstract class MergePolicy
     /// </summary>
     public virtual void SetMaxCFSSegmentSizeMB(double v)
     {
-        if (v < 0)
+        if (v < 0.0)
         {
             throw new ArgumentException("maxCFSSegmentSizeMB must be >=0 (got " + v + ")");
         }

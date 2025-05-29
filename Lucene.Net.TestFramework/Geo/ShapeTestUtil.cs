@@ -41,7 +41,7 @@ public class ShapeTestUtil
             {
                 int gons = TestUtil.NextInt(random, 4, 500);
                 // So the poly can cover at most 50% of the earth's surface:
-                double radius = random.NextDouble() * 0.5 * float.MaxValue + 1;
+                double radius = random.NextDouble() * 0.5 * float.MaxValue + 1.0;
                 try
                 {
                     return CreateRegularPolygon(NextFloat(random), NextFloat(random), radius, gons);
@@ -180,16 +180,16 @@ public class ShapeTestUtil
             double radiusDelta = random.NextDouble();
             List<float> xList = new List();
             List<float> yList = new List();
-            double angle = 0;
+            double angle = 0.0;
             while (true)
             {
-                angle += random.NextDouble() * 40;
+                angle += random.NextDouble() * 40.0;
                 if (angle > 360)
                 {
                     break;
                 }
 
-                double len = radius * (1 - radiusDelta + radiusDelta * random.NextDouble());
+                double len = radius * (1.0 - radiusDelta + radiusDelta * random.NextDouble());
                 float maxX = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerX), StrictMath.Abs(-float.MaxValue - centerX));
                 float maxY = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerY), StrictMath.Abs(-float.MaxValue - centerY));
                 len = StrictMath.Min(len, StrictMath.Min(maxX, maxY));
@@ -231,7 +231,7 @@ public class ShapeTestUtil
         // System.out.println("make gon=" + gons);
         for (int i = 0; i < gons; i++)
         {
-            double angle = 360 - i * (360 / gons);
+            double angle = 360.0 - i * (360.0 / gons);
             // System.out.println("  angle " + angle);
             double x = Math.Cos(StrictMath.ToRadians(angle));
             double y = Math.Sin(StrictMath.ToRadians(angle));

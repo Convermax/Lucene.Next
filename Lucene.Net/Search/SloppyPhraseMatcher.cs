@@ -82,7 +82,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
         public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
         {
-            return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+            return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
         }
 
         public override int GetDocIdUpTo(int level)

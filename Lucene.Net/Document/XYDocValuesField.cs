@@ -61,7 +61,7 @@ public class XYDocValuesField : Org.Apache.Lucene.Document.Field
     {
         int xEncoded = XYEncodingUtils.Encode(x);
         int yEncoded = XYEncodingUtils.Encode(y);
-        fieldsData = Long.ValueOf((((long)(xEncoded)) << 32) | (yEncoded & 0xFFFFFFFF));
+        fieldsData = Long.ValueOf((((long)(xEncoded)) << 32) | (yEncoded & 0xFFFFFFFFL));
     }
 
     /// <summary>

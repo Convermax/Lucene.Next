@@ -82,7 +82,7 @@ internal sealed class FrozenBufferedUpdates
         bytesUsed = (int)(((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)(BYTES_PER_DEL_QUERY)) + updates.fieldUpdatesBytesUsed.Get()));
         if (infoStream != null && infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "compressed %d to %d bytes (%.2f%%) for deletes/updates; private segment %s", updates.RamBytesUsed(), bytesUsed, 100 * bytesUsed / updates.RamBytesUsed(), privateSegment));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "compressed %d to %d bytes (%.2f%%) for deletes/updates; private segment %s", updates.RamBytesUsed(), bytesUsed, 100. * bytesUsed / updates.RamBytesUsed(), privateSegment));
         }
     }
 

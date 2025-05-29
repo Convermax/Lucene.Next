@@ -29,19 +29,19 @@ public sealed class GeoUtils
     /// <summary>
     /// Minimum longitude value.
     /// </summary>
-    public static readonly double MIN_LON_INCL = -180;
+    public static readonly double MIN_LON_INCL = -180.0D;
     /// <summary>
     /// Maximum longitude value.
     /// </summary>
-    public static readonly double MAX_LON_INCL = 180;
+    public static readonly double MAX_LON_INCL = 180.0D;
     /// <summary>
     /// Minimum latitude value.
     /// </summary>
-    public static readonly double MIN_LAT_INCL = -90;
+    public static readonly double MIN_LAT_INCL = -90.0D;
     /// <summary>
     /// Maximum latitude value.
     /// </summary>
-    public static readonly double MAX_LAT_INCL = 90;
+    public static readonly double MAX_LAT_INCL = 90.0D;
     /// <summary>
     /// min longitude value in radians
     /// </summary>
@@ -93,7 +93,7 @@ public sealed class GeoUtils
 
     // some sloppyish stuff, do we really need this to be done in a sloppy way?
     // unless it is performance sensitive, we should try to remove.
-    private static readonly double PIO2 = Math.PI / 2;
+    private static readonly double PIO2 = Math.PI / 2D;
     /// <summary>
     /// Returns the trigonometric sine of an angle converted as a cos operation.
     /// 

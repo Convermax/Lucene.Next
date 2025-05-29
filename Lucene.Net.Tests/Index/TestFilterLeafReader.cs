@@ -130,7 +130,7 @@ public class TestFilterLeafReader : LuceneTestCase
         {
             public override long LongValue()
             {
-                return docsWithTerms[DocID()] ? base.LongValue() : 0;
+                return docsWithTerms[DocID()] ? base.LongValue() : 0L;
             }
 
             private readonly Org.Apache.Lucene.Index.NumericDocValues ndv;

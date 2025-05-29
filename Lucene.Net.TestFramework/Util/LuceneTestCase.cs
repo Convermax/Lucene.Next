@@ -832,15 +832,15 @@ public abstract class LuceneTestCase : DummyAssert
         {
             case 0:
                 // Disable merge on refresh
-                c.SetMaxFullFlushMergeWaitMillis(0);
+                c.SetMaxFullFlushMergeWaitMillis(0L);
                 break;
             case 1:
                 // Very low timeout, merges will likely not be able to run in time
-                c.SetMaxFullFlushMergeWaitMillis(1);
+                c.SetMaxFullFlushMergeWaitMillis(1L);
                 break;
             default:
                 // Very long timeout, merges will almost always be able to run in time
-                c.SetMaxFullFlushMergeWaitMillis(1000);
+                c.SetMaxFullFlushMergeWaitMillis(1000L);
                 break;
         }
 
@@ -933,12 +933,12 @@ public abstract class LuceneTestCase : DummyAssert
         }
         else
         {
-            mergePolicy.SetNoCFSRatio(r.NextBoolean() ? 1 : 0);
+            mergePolicy.SetNoCFSRatio(r.NextBoolean() ? 1.0 : 0.0);
         }
 
         if (Rarely(r))
         {
-            mergePolicy.SetMaxCFSSegmentSizeMB(0.2 + r.NextDouble() * 2);
+            mergePolicy.SetMaxCFSSegmentSizeMB(0.2 + r.NextDouble() * 2.0);
         }
         else
         {
@@ -960,15 +960,15 @@ public abstract class LuceneTestCase : DummyAssert
 
         if (Rarely(r))
         {
-            tmp.SetMaxMergedSegmentMB(0.2 + r.NextDouble() * 2);
+            tmp.SetMaxMergedSegmentMB(0.2 + r.NextDouble() * 2.0);
         }
         else
         {
             tmp.SetMaxMergedSegmentMB(10 + r.NextDouble() * 100);
         }
 
-        tmp.SetFloorSegmentMB(0.2 + r.NextDouble() * 2);
-        tmp.SetForceMergeDeletesPctAllowed(0 + r.NextDouble() * 30);
+        tmp.SetFloorSegmentMB(0.2 + r.NextDouble() * 2.0);
+        tmp.SetForceMergeDeletesPctAllowed(0.0 + r.NextDouble() * 30.0);
         if (Rarely(r))
         {
             tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 2, 20));
@@ -995,14 +995,14 @@ public abstract class LuceneTestCase : DummyAssert
     public static MergePolicy NewLogMergePolicy(bool useCFS)
     {
         MergePolicy logmp = NewLogMergePolicy();
-        logmp.SetNoCFSRatio(useCFS ? 1 : 0);
+        logmp.SetNoCFSRatio(useCFS ? 1.0 : 0.0);
         return logmp;
     }
 
     public static LogMergePolicy NewLogMergePolicy(bool useCFS, int mergeFactor)
     {
         LogMergePolicy logmp = NewLogMergePolicy();
-        logmp.SetNoCFSRatio(useCFS ? 1 : 0);
+        logmp.SetNoCFSRatio(useCFS ? 1.0 : 0.0);
         logmp.SetMergeFactor(mergeFactor);
         return logmp;
     }
@@ -1149,15 +1149,15 @@ public abstract class LuceneTestCase : DummyAssert
 
                 if (Rarely(r))
                 {
-                    tmp.SetMaxMergedSegmentMB(0.2 + r.NextDouble() * 2);
+                    tmp.SetMaxMergedSegmentMB(0.2 + r.NextDouble() * 2.0);
                 }
                 else
                 {
                     tmp.SetMaxMergedSegmentMB(r.NextDouble() * 100);
                 }
 
-                tmp.SetFloorSegmentMB(0.2 + r.NextDouble() * 2);
-                tmp.SetForceMergeDeletesPctAllowed(0 + r.NextDouble() * 30);
+                tmp.SetFloorSegmentMB(0.2 + r.NextDouble() * 2.0);
+                tmp.SetForceMergeDeletesPctAllowed(0.0 + r.NextDouble() * 30.0);
                 if (Rarely(r))
                 {
                     tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 2, 20));
@@ -1869,7 +1869,7 @@ public abstract class LuceneTestCase : DummyAssert
     public static void SetUpExecutorService()
     {
         int threads = TestUtil.NextInt(Random(), 1, 2);
-        executor = new ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue(), new NamedThreadFactory("LuceneTestCase"));
+        executor = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue(), new NamedThreadFactory("LuceneTestCase"));
         // uncomment to intensify LUCENE-3840
         // executor.prestartAllCoreThreads();
         if (VERBOSE)
@@ -3326,11 +3326,11 @@ public abstract class LuceneTestCase : DummyAssert
             MergePolicy mp = conf.GetMergePolicy();
             if (mp is TieredMergePolicy)
             {
-                ((TieredMergePolicy)(mp)).SetMaxMergedSegmentMB(5000);
+                ((TieredMergePolicy)(mp)).SetMaxMergedSegmentMB(5000.);
             }
             else if (mp is LogByteSizeMergePolicy)
             {
-                ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1000);
+                ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1000.);
             }
             else if (mp is LogMergePolicy)
             {
@@ -3341,7 +3341,7 @@ public abstract class LuceneTestCase : DummyAssert
             // and might use many per-field codecs. turn on CFS for IW flushes
             // and ensure CFS ratio is reasonable to keep it contained.
             conf.SetUseCompoundFile(true);
-            mp.SetNoCFSRatio(Math.Max(0.25, mp.GetNoCFSRatio()));
+            mp.SetNoCFSRatio(Math.Max(0.25D, mp.GetNoCFSRatio()));
         }
 
         return conf;

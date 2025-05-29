@@ -82,7 +82,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
     private static DisiWrapper Wrapper(DocIdSetIterator iterator)
     {
         Query q = new DummyQuery(iterator);
-        Scorer s = q.CreateWeight(null, ScoreMode.COMPLETE_NO_SCORES, 1F).Scorer(null);
+        Scorer s = q.CreateWeight(null, ScoreMode.COMPLETE_NO_SCORES, 1.0F).Scorer(null);
         return new DisiWrapper(s);
     }
 

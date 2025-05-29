@@ -96,7 +96,7 @@ public class BM25Similarity : Similarity
     /// </summary>
     protected virtual float Idf(long docFreq, long docCount)
     {
-        return (float)(Math.Log(1 + (docCount - docFreq + 0.5) / (docFreq + 0.5)));
+        return (float)(Math.Log(1 + (docCount - docFreq + 0.5D) / (docFreq + 0.5D)));
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public class BM25Similarity : Similarity
     public virtual Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
     {
         // sum into a double before casting into a float
-        double idf = 0;
+        double idf = 0D;
         IList<Explanation> details = new List();
         foreach (TermStatistics stat in termStats)
         {
@@ -278,7 +278,7 @@ public class BM25Similarity : Similarity
         {
             IList<Explanation> subs = new List();
             // query boost
-            if (boost != 1F)
+            if (boost != 1.0F)
             {
                 subs.Add(Explanation.Match(boost, "boost"));
             }

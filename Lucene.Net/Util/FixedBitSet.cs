@@ -169,7 +169,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override void Clear()
     {
-        DummyArrays.Fill(bits, 0);
+        DummyArrays.Fill(bits, 0L);
     }
 
     /// <summary>
@@ -187,7 +187,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         if ((numBits & 0x3f) == 0)
             return true;
-        long mask = -1 << numBits;
+        long mask = -1L << numBits;
         return (bits[numWords - 1] & mask) == 0;
     }
 
@@ -256,7 +256,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         int i = index >> 6;
         // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         return (bits[i] & bitmask) != 0;
     }
 
@@ -266,7 +266,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bits[wordNum] |= bitmask;
     }
 
@@ -276,7 +276,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] |= bitmask;
         return val;
@@ -287,7 +287,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         if (!(index >= 0 && index < numBits))
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         int wordNum = index >> 6;
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bits[wordNum] &= ~bitmask;
     }
 
@@ -297,7 +297,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = index >> 6;
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] &= ~bitmask;
         return val;
@@ -499,7 +499,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         if (this.numWords > otherNumWords)
         {
-            DummyArrays.Fill(thisArr, otherNumWords, this.numWords, 0);
+            DummyArrays.Fill(thisArr, otherNumWords, this.numWords, 0L);
         }
     }
 
@@ -591,8 +591,8 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         int startWord = startIndex >> 6;
         int endWord = (endIndex - 1) >> 6;
-        long startmask = -1 << startIndex;
-        long endmask = -1 >>> -endIndex;
+        long startmask = -1L << startIndex;
+        long endmask = -1L >>> -endIndex;
         if (startWord == endWord)
         {
             bits[startWord] ^= (startmask & endmask);
@@ -618,7 +618,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         // div 64
         int wordNum = index >> 6;
         // mod 64 is implicit
-        long bitmask = 1 << index;
+        long bitmask = 1L << index;
         bits[wordNum] ^= bitmask;
     }
 
@@ -640,8 +640,8 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         int startWord = startIndex >> 6;
         int endWord = (endIndex - 1) >> 6;
-        long startmask = -1 << startIndex;
-        long endmask = -1 >>> -endIndex;
+        long startmask = -1L << startIndex;
+        long endmask = -1L >>> -endIndex;
         if (startWord == endWord)
         {
             bits[startWord] |= (startmask & endmask);
@@ -649,7 +649,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
 
         bits[startWord] |= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, -1);
+        DummyArrays.Fill(bits, startWord + 1, endWord, -1L);
         bits[endWord] |= endmask;
     }
 
@@ -666,8 +666,8 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         int startWord = startIndex >> 6;
         int endWord = (endIndex - 1) >> 6;
-        long startmask = -1 << startIndex;
-        long endmask = -1 >>> -endIndex;
+        long startmask = -1L << startIndex;
+        long endmask = -1L >>> -endIndex;
         // invert masks since we are clearing
         startmask = ~startmask;
         endmask = ~endmask;
@@ -678,7 +678,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
 
         bits[startWord] &= startmask;
-        DummyArrays.Fill(bits, startWord + 1, endWord, 0);
+        DummyArrays.Fill(bits, startWord + 1, endWord, 0L);
         bits[endWord] &= endmask;
     }
 

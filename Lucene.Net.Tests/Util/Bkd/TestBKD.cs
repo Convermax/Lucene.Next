@@ -41,7 +41,7 @@ public class TestBKD : LuceneTestCase
         BKDConfig config = new BKDConfig(1, 1, 4, 2);
         using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(100))
         {
-            BKDWriter w = new BKDWriter(100, dir, "tmp", config, 1F, 100);
+            BKDWriter w = new BKDWriter(100, dir, "tmp", config, 1.0F, 100);
             byte[] scratch = new byte[4];
             for (int docID = 0; docID < 100; docID++)
             {
@@ -86,7 +86,7 @@ public class TestBKD : LuceneTestCase
             int numDims = TestUtil.NextInt(Random(), 1, 5);
             int numIndexDims = TestUtil.NextInt(Random(), 1, numDims);
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 100);
-            float maxMB = (float)(3) + (3 * Random().NextFloat());
+            float maxMB = (float)(3.0) + (3 * Random().NextFloat());
             BKDConfig config = new BKDConfig(numDims, numIndexDims, 4, maxPointsInLeafNode);
             BKDWriter w = new BKDWriter(numDocs, dir, "tmp", config, maxMB, numDocs);
             if (VERBOSE)
@@ -213,7 +213,7 @@ public class TestBKD : LuceneTestCase
             int numBytesPerDim = TestUtil.NextInt(Random(), 2, 30);
             int numDims = TestUtil.NextInt(Random(), 1, 5);
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 100);
-            float maxMB = (float)(3) + (3 * Random().NextFloat());
+            float maxMB = (float)(3.0) + (3 * Random().NextFloat());
             BKDConfig config = new BKDConfig(numDims, numDims, numBytesPerDim, maxPointsInLeafNode);
             BKDWriter w = new BKDWriter(numDocs, dir, "tmp", config, maxMB, numDocs);
             BigInteger[][] docs = new BigInteger[numDocs][];
@@ -657,7 +657,7 @@ public class TestBKD : LuceneTestCase
     {
         using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(docValues.Length))
         {
-            double maxMB = (float)(3) + (3 * Random().NextDouble());
+            double maxMB = (float)(3.0) + (3 * Random().NextDouble());
             Verify(dir, docValues, docIDs, numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode, maxMB);
         }
     }
@@ -754,7 +754,7 @@ public class TestBKD : LuceneTestCase
                     segCount = 0;
                     seg++;
                     maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 1000);
-                    maxMB = (float)(3) + (3 * Random().NextDouble());
+                    maxMB = (float)(3.0) + (3 * Random().NextDouble());
                     w = new BKDWriter(numValues, dir, "_" + seg, new BKDConfig(numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode), maxMB, docValues.Length);
                     lastDocIDBase = docID;
                 }
@@ -1291,7 +1291,7 @@ public class TestBKD : LuceneTestCase
         int numValues = AtLeast(5000);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 500);
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 4);
-        double maxMB = (float)(3) + (3 * Random().NextDouble());
+        double maxMB = (float)(3.0) + (3 * Random().NextDouble());
         int numIndexDims = TestUtil.NextInt(Random(), 1, 8);
         int numDataDims = TestUtil.NextInt(Random(), numIndexDims, 8);
         byte[] pointValue1 = new byte[numDataDims * numBytesPerDim];

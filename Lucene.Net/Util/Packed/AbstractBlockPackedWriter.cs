@@ -32,9 +32,9 @@ internal abstract class AbstractBlockPackedWriter
     internal static void WriteVLong(Org.Apache.Lucene.Store.DataOutput @out, long i)
     {
         int k = 0;
-        while ((i & ~0x7F) != 0 && k++ < 8)
+        while ((i & ~0x7FL) != 0L && k++ < 8)
         {
-            @out.WriteByte((byte)(((i & 0x7F) | 0x80)));
+            @out.WriteByte((byte)(((i & 0x7FL) | 0x80L)));
             i >>>= 7;
         }
 
@@ -67,7 +67,7 @@ internal abstract class AbstractBlockPackedWriter
             Debug.Fail("@out!=null");
         this.@out = @out;
         off = 0;
-        ord = 0;
+        ord = 0L;
         finished = false;
     }
 
@@ -149,7 +149,7 @@ internal abstract class AbstractBlockPackedWriter
 
         if (off < values.Length)
         {
-            DummyArrays.Fill(values, off, values.Length, 0);
+            DummyArrays.Fill(values, off, values.Length, 0L);
         }
 
         encoder.Encode(values, 0, blocks, 0, iterations);

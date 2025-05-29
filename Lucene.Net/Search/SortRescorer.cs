@@ -102,11 +102,11 @@ public class SortRescorer : Rescorer
         SortField[] sortFields = sort.GetSort();
         for (int i = 0; i < sortFields.Length; i++)
         {
-            subs.Add(Explanation.Match(0F, "sort field " + sortFields[i].ToString() + " value=" + fieldDoc.fields[i]));
+            subs.Add(Explanation.Match(0.0F, "sort field " + sortFields[i].ToString() + " value=" + fieldDoc.fields[i]));
         }
 
         // TODO: if we could ask the Sort to explain itself then
         // we wouldn't need the separate ExpressionRescorer...
-        return Explanation.Match(0F, "sort field values for sort=" + sort.ToString(), subs);
+        return Explanation.Match(0.0F, "sort field values for sort=" + sort.ToString(), subs);
     }
 }

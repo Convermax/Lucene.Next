@@ -410,7 +410,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             Debug.Fail("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
-        double startMBUsed = lastCommittedBytesUsed / 1024 / 1024;
+        double startMBUsed = lastCommittedBytesUsed / 1024. / 1024.;
         // Apply delete-by-docID now (delete-byDocID only
         // happens when an exception is hit processing that
         // doc, eg if analyzer has some problem w/ the text):
@@ -472,7 +472,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             // postings:
             pendingUpdates.ClearDeleteTerms();
             segmentInfo.SetFiles(new HashSet(directory.GetCreatedFiles()));
-            SegmentCommitInfo segmentInfoPerCommit = new SegmentCommitInfo(segmentInfo, 0, flushState.softDelCountOnFlush, -1, -1, -1, StringHelper.RandomId());
+            SegmentCommitInfo segmentInfoPerCommit = new SegmentCommitInfo(segmentInfo, 0, flushState.softDelCountOnFlush, -1L, -1L, -1L, StringHelper.RandomId());
             if (infoStream.IsEnabled("DWPT"))
             {
                 infoStream.Message("DWPT", "new segment has " + (flushState.liveDocs == null ? 0 : flushState.delCountOnFlush) + " deleted docs");
@@ -495,7 +495,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
 
             if (infoStream.IsEnabled("DWPT"))
             {
-                double newSegmentSize = segmentInfoPerCommit.SizeInBytes() / 1024 / 1024;
+                double newSegmentSize = segmentInfoPerCommit.SizeInBytes() / 1024. / 1024.;
                 infoStream.Message("DWPT", "flushed: segment=" + segmentInfo.name + " ramUsed=" + nf.Format(startMBUsed) + " MB" + " newFlushedSize=" + nf.Format(newSegmentSize) + " MB" + " docs/MB=" + nf.Format(flushState.segmentInfo.MaxDoc() / newSegmentSize));
             }
 

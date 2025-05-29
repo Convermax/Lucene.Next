@@ -26,7 +26,7 @@ namespace Org.Apache.Lucene.Search;
 internal sealed class WANDScorer : Scorer
 {
     internal static readonly int FLOAT_MANTISSA_BITS = 24;
-    private static readonly long MAX_SCALED_SCORE = (1 << 24) - 1;
+    private static readonly long MAX_SCALED_SCORE = (1L << 24) - 1;
     /// <summary>
     /// Return a scaling factor for the given float so that {@code f x 2^scalingFactor} would be in
     /// {@code [2^23, 2^24[}. Special cases:

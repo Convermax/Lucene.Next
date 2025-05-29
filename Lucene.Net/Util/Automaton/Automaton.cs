@@ -1111,6 +1111,6 @@ public class Automaton : Accountable, TransitionAccessor
     public virtual long RamBytesUsed()
     {
         // TODO: BitSet RAM usage (isAccept.size()/8) isn't fully accurate...
-        return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.SizeOf(states) + RamUsageEstimator.SizeOf(transitions) + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + (isAccept.Count() / 8) + RamUsageEstimator.NUM_BYTES_OBJECT_REF + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + 3 * sizeof(int) + 1;
+        return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.SizeOf(states) + RamUsageEstimator.SizeOf(transitions) + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + (isAccept.Count() / 8) + RamUsageEstimator.NUM_BYTES_OBJECT_REF + 2L * RamUsageEstimator.NUM_BYTES_OBJECT_REF + 3 * sizeof(int) + 1;
     }
 }

@@ -188,7 +188,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             AssertEquals(doc, actualIt.NextDoc());
             float expectedScore = expected.Score();
             float actualScore = actual.Score();
-            AssertEquals(expectedScore, actualScore, 0);
+            AssertEquals(expectedScore, actualScore, 0D);
         }
 
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, actualIt.NextDoc());
@@ -211,7 +211,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             AssertEquals(doc, actualIt.Advance(prevDoc + amount));
             float expectedScore = expected.Score();
             float actualScore = actual.Score();
-            AssertEquals(expectedScore, actualScore, 0);
+            AssertEquals(expectedScore, actualScore, 0D);
             prevDoc = doc;
         }
 

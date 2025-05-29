@@ -60,7 +60,7 @@ public class TestSearch : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(random);
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         MergePolicy mp = conf.GetMergePolicy();
-        mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
+        mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, conf);
         string[] docs = new[]
         {

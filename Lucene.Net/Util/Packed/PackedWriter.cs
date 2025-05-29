@@ -76,7 +76,7 @@ internal sealed class PackedWriter : PackedInts.Writer
         {
             while (written < valueCount)
             {
-                Add(0);
+                Add(0L);
             }
         }
 
@@ -89,7 +89,7 @@ internal sealed class PackedWriter : PackedInts.Writer
         encoder.Encode(nextValues, 0, nextBlocks, 0, iterations);
         int blockCount = (int)(format.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
         @out.WriteBytes(nextBlocks, blockCount);
-        DummyArrays.Fill(nextValues, 0);
+        DummyArrays.Fill(nextValues, 0L);
         off = 0;
     }
 

@@ -28,7 +28,7 @@ public class TestBufferedUpdates : LuceneTestCase
     public virtual void TestRamBytesUsed()
     {
         BufferedUpdates bu = new BufferedUpdates("seg1");
-        AssertEquals(bu.RamBytesUsed(), 0);
+        AssertEquals(bu.RamBytesUsed(), 0L);
         AssertFalse(bu.Any());
         int queries = AtLeast(1);
         for (int i = 0; i < queries; i++)
@@ -54,7 +54,7 @@ public class TestBufferedUpdates : LuceneTestCase
         AssertTrue("terms are cleaned, ram in used should decrease", totalUsed > bu.RamBytesUsed());
         bu.Clear();
         AssertFalse(bu.Any());
-        AssertEquals(bu.RamBytesUsed(), 0);
+        AssertEquals(bu.RamBytesUsed(), 0L);
     }
 
     public virtual void TestDeletedTerms()

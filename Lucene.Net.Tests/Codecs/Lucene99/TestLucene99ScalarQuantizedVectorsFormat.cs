@@ -38,7 +38,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
     public override void SetUp()
     {
         bits = Random().NextBoolean() ? 4 : 7;
-        confidenceInterval = Random().NextBoolean() ? Random().NextFloat(0.9F, 1F) : null;
+        confidenceInterval = Random().NextBoolean() ? Random().NextFloat(0.90F, 1.0F) : null;
         if (Random().NextBoolean())
         {
             confidenceInterval = 0F;
@@ -183,7 +183,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
                                 AssertEquals(vector[i], expectedVectors[docId][i]);
                             }
 
-                            AssertEquals(offset, expectedCorrections[docId], 1E-05F);
+                            AssertEquals(offset, expectedCorrections[docId], 0.00001F);
                         }
                     }
                     else

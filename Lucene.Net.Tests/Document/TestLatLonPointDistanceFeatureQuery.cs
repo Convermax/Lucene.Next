@@ -52,9 +52,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LatLonPoint point = new LatLonPoint("foo", 0, 0);
+        LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
-        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0, 0);
+        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0.0, 0.0);
         doc.Add(docValue);
         // 5k
         double pivotDistance = 5000;
@@ -100,9 +100,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LatLonPoint point = new LatLonPoint("foo", 0, 0);
+        LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
-        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0, 0);
+        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0.0, 0.0);
         doc.Add(docValue);
         // 5k
         double pivotDistance = 5000;
@@ -168,7 +168,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         AssertEquals(2, topHits.scoreDocs.Length);
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(7)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(7)), 10, 10);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(3)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(3)), 10, 10);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)((3F * (5 / (5 + distance1))))), new ScoreDoc(0, (float)((3F * (5 / (5 + distance2))))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)((3F * (5. / (5. + distance1))))), new ScoreDoc(0, (float)((3F * (5. / (5. + distance2))))) }, topHits.scoreDocs);
         CheckHits.CheckExplanations(q, "", searcher);
         reader.Dispose();
         w.Dispose();
@@ -318,14 +318,14 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(0)), 0, 0);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(3)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(2)), 0, 0);
         CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(0, (float)((3F * (200 / (200 + distance1))))), new ScoreDoc(3, (float)((3F * (200 / (200 + distance2))))) }, topHits.scoreDocs);
-        q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, -90, 0, 10000);
+        q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, -90, 0, 10000.);
         collectorManager = new TopScoreDocCollectorManager(2, 1);
         topHits = searcher.Search(q, collectorManager);
         AssertEquals(2, topHits.scoreDocs.Length);
         CheckHits.CheckExplanations(q, "", searcher);
         distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(-90)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(0)), -90, 0);
         distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(-45)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(-45)), -90, 0);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)((3F * (10000 / (10000 + distance1))))), new ScoreDoc(4, (float)((3F * (10000 / (10000 + distance2))))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)((3F * (10000. / (10000. + distance1))))), new ScoreDoc(4, (float)((3F * (10000. / (10000. + distance2))))) }, topHits.scoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -336,9 +336,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LatLonPoint point = new LatLonPoint("foo", 0, 0);
+        LatLonPoint point = new LatLonPoint("foo", 0., 0.);
         doc.Add(point);
-        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0, 0);
+        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0., 0.);
         doc.Add(docValue);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
@@ -373,9 +373,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        LatLonPoint point = new LatLonPoint("foo", 0, 0);
+        LatLonPoint point = new LatLonPoint("foo", 0., 0.);
         doc.Add(point);
-        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0, 0);
+        LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0., 0.);
         doc.Add(docValue);
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)

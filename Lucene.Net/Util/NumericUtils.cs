@@ -77,7 +77,7 @@ public sealed class NumericUtils
     /// </summary>
     public static long SortableDoubleBits(long bits)
     {
-        return bits ^ (bits >> 63) & 0x7fffffffffffffff;
+        return bits ^ (bits >> 63) & 0x7fffffffffffffffL;
     }
 
     /// <summary>
@@ -180,7 +180,7 @@ public sealed class NumericUtils
     public static void LongToSortableBytes(long value, byte[] result, int offset)
     {
         // Flip the sign bit so negative longs sort before positive longs:
-        value ^= 0x8000000000000000;
+        value ^= 0x8000000000000000L;
         BitUtil.VH_BE_LONG.Set(result, offset, value);
     }
 
@@ -192,7 +192,7 @@ public sealed class NumericUtils
     {
         long v = (long)(BitUtil.VH_BE_LONG.Get(encoded, offset));
         // Flip the sign bit back
-        v ^= 0x8000000000000000;
+        v ^= 0x8000000000000000L;
         return v;
     }
 

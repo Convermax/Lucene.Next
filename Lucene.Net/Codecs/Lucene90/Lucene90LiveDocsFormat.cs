@@ -119,7 +119,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
                 if (bits[j])
                 {
                     // mod 64
-                    currentBits |= 1 << j;
+                    currentBits |= 1L << j;
                 }
                 else
                 {

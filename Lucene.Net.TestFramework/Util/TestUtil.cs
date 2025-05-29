@@ -1892,7 +1892,7 @@ public sealed class TestUtil
     {
         // keep number of open files lowish
         MergePolicy mp = w.GetConfig().GetMergePolicy();
-        mp.SetNoCFSRatio(1);
+        mp.SetNoCFSRatio(1.0);
         if (mp is LogMergePolicy)
         {
             LogMergePolicy lmp = (LogMergePolicy)(mp);
@@ -1952,7 +1952,7 @@ public sealed class TestUtil
             ScoreDoc expectedSD = expected.scoreDocs[hitIDX];
             ScoreDoc actualSD = actual.scoreDocs[hitIDX];
             DummyAssert.AssertEquals("wrong hit docID", expectedSD.doc, actualSD.doc);
-            DummyAssert.AssertEquals("wrong hit score", expectedSD.score, actualSD.score, 0);
+            DummyAssert.AssertEquals("wrong hit score", expectedSD.score, actualSD.score, 0.0);
             if (expectedSD is FieldDoc)
             {
                 DummyAssert.AssertTrue(actualSD is FieldDoc);

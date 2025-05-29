@@ -170,7 +170,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     {
         string testfile = "_123.test";
         Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(0, 512 * 1024 * 1024));
-        Org.Apache.Lucene.Store.Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir()), 2, 25);
+        Org.Apache.Lucene.Store.Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir()), 2.0, 25.0);
         Org.Apache.Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, context))
         {
@@ -711,7 +711,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         long point = 0;
         AssertSameStreams(msg + ", seek(0)", expected, actual, point);
         // seek to middle
-        point = expected.Length() / 2;
+        point = expected.Length() / 2L;
         AssertSameStreams(msg + ", seek(mid)", expected, actual, point);
         // seek to end - 2
         point = expected.Length() - 2;

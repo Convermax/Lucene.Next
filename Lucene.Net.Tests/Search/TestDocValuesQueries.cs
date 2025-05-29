@@ -156,7 +156,7 @@ public class TestDocValuesQueries : LuceneTestCase
 
             if (Random().NextBoolean())
             {
-                iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0, 10));
+                iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0L, 10L));
             }
 
             IndexReader reader = iw.GetReader();
@@ -244,7 +244,7 @@ public class TestDocValuesQueries : LuceneTestCase
 
             if (Random().NextBoolean())
             {
-                iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0, 10));
+                iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0L, 10L));
             }
 
             IndexReader reader = iw.GetReader();
@@ -384,7 +384,7 @@ public class TestDocValuesQueries : LuceneTestCase
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 1E-06);
+                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
             }
         }
     }
@@ -462,12 +462,12 @@ public class TestDocValuesQueries : LuceneTestCase
         {
             -1.7147449030215377E-208,
             -1.6887024655302576E-11,
-            1.534911516604164E+113,
-            0,
+            1.534911516604164E113,
+            0.0,
             2.6947996404505155E-166,
-            -2.649722021970773E+306,
+            -2.649722021970773E306,
             6.138239235731689E-198,
-            2.3967090122610808E+111
+            2.3967090122610808E111
         };
         for (int i = 0; i < nums.Length; ++i)
         {
@@ -495,10 +495,10 @@ public class TestDocValuesQueries : LuceneTestCase
 
     public virtual void TestSetEquals()
     {
-        AssertEquals(NumericDocValuesField.NewSlowSetQuery("field", 17, 42), NumericDocValuesField.NewSlowSetQuery("field", 17, 42));
-        AssertEquals(NumericDocValuesField.NewSlowSetQuery("field", 17, 42, 32416190071), NumericDocValuesField.NewSlowSetQuery("field", 17, 32416190071, 42));
-        AssertFalse(NumericDocValuesField.NewSlowSetQuery("field", 42).Equals(NumericDocValuesField.NewSlowSetQuery("field2", 42)));
-        AssertFalse(NumericDocValuesField.NewSlowSetQuery("field", 17, 42).Equals(NumericDocValuesField.NewSlowSetQuery("field", 17, 32416190071)));
+        AssertEquals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L), NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L));
+        AssertEquals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L, 32416190071L), NumericDocValuesField.NewSlowSetQuery("field", 17L, 32416190071L, 42L));
+        AssertFalse(NumericDocValuesField.NewSlowSetQuery("field", 42L).Equals(NumericDocValuesField.NewSlowSetQuery("field2", 42L)));
+        AssertFalse(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L).Equals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 32416190071L)));
     }
 
     public virtual void TestDuelSetVsTermsQuery()

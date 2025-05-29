@@ -35,7 +35,7 @@ public class IndriAndWeight : Weight
         weights = new List();
         foreach (BooleanClause c in query)
         {
-            Weight w = searcher.CreateWeight(c.Query(), scoreMode, 1F);
+            Weight w = searcher.CreateWeight(c.Query(), scoreMode, 1.0F);
             weights.Add(w);
         }
     }

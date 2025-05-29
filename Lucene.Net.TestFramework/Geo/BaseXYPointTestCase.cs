@@ -100,12 +100,12 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         ArgumentException expected;
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Float.NaN, 50F);
+            AddPointToDoc("foo", document, Float.NaN, 50.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 50F, Float.NaN);
+            AddPointToDoc("foo", document, 50.0F, Float.NaN);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
     }
@@ -119,22 +119,22 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         ArgumentException expected;
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Float.POSITIVE_INFINITY, 0F);
+            AddPointToDoc("foo", document, Float.POSITIVE_INFINITY, 0.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Float.NEGATIVE_INFINITY, 0F);
+            AddPointToDoc("foo", document, Float.NEGATIVE_INFINITY, 0.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 0F, Float.POSITIVE_INFINITY);
+            AddPointToDoc("foo", document, 0.0F, Float.POSITIVE_INFINITY);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 0F, Float.NEGATIVE_INFINITY);
+            AddPointToDoc("foo", document, 0.0F, Float.NEGATIVE_INFINITY);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
     }
@@ -148,7 +148,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        AddPointToDoc("field", document, 18.313694F, -65.22745F);
+        AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
         IndexReader reader = writer.GetReader();
@@ -189,7 +189,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a location
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        AddPointToDoc("field", document, 18.313694F, -65.22745F);
+        AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search within 50km and verify we found our doc
         IndexReader reader = writer.GetReader();
@@ -277,7 +277,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        AddPointToDoc("field", document, 18.313694F, -65.22745F);
+        AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
         IndexReader reader = writer.GetReader();
@@ -297,7 +297,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        AddPointToDoc("field", document, 18.313694F, -65.22745F);
+        AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
         IndexReader reader = writer.GetReader();
@@ -319,7 +319,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        AddPointToDoc("field", document, 18.313694F, -65.22745F);
+        AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
         IndexReader reader = writer.GetReader();
@@ -341,7 +341,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
         Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-        AddPointToDoc("field", document, 18.313694F, -65.22745F);
+        AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
         IndexReader reader = writer.GetReader();
@@ -1192,7 +1192,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             }
             else if (i == 1)
             {
-                y = (float)((((double)(rect.minY) + rect.maxY) / 2));
+                y = (float)((((double)(rect.minY) + rect.maxY) / 2.0));
             }
             else
             {
@@ -1213,7 +1213,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                         continue;
                     }
 
-                    x = (float)((((double)(rect.minX) + rect.maxX) / 2));
+                    x = (float)((((double)(rect.minX) + rect.maxX) / 2.0));
                 }
                 else
                 {
@@ -1382,10 +1382,10 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         AssertEquals(q1, q2);
         float x = NextX();
         float y = NextY();
-        q1 = NewDistanceQuery("field", x, y, 10000F);
-        q2 = NewDistanceQuery("field", x, y, 10000F);
+        q1 = NewDistanceQuery("field", x, y, 10000.0F);
+        q2 = NewDistanceQuery("field", x, y, 10000.0F);
         AssertEquals(q1, q2);
-        AssertFalse(q1.Equals(NewDistanceQuery("field2", x, y, 10000F)));
+        AssertFalse(q1.Equals(NewDistanceQuery("field2", x, y, 10000.0F)));
         float[] xs = new float[5];
         float[] ys = new float[5];
         xs[0] = rect.minX;
@@ -1414,7 +1414,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         {
             new[]
             {
-                32.76342,
+                32.763420,
                 -96.774
             },
             new[]
@@ -1449,7 +1449,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             },
             new[]
             {
-                32.77865,
+                32.778650,
                 -96.7772
             },
             new[]
@@ -1469,7 +1469,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             },
             new[]
             {
-                -90,
+                -90.0,
                 -14.796283808944777
             },
             new[]
@@ -1542,13 +1542,13 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
     public virtual void TestSmallSetRect2()
     {
-        TopDocs td = SearchSmallSet(NewRectQuery("point", -45F, -44F, -180F, 180F), 20);
+        TopDocs td = SearchSmallSet(NewRectQuery("point", -45.0F, -44.0F, -180.0F, 180.0F), 20);
         AssertEquals(2, td.totalHits.Value());
     }
 
     public virtual void TestSmallSetMultiValued()
     {
-        TopDocs td = SearchSmallSet(NewRectQuery("point", 32.755F, 32.776F, -180F, 180.77F), 20);
+        TopDocs td = SearchSmallSet(NewRectQuery("point", 32.755F, 32.776F, -180F, 180.770F), 20);
         // 3 single valued docs + 2 multi-valued docs
         AssertEquals(5, td.totalHits.Value());
     }
@@ -1561,7 +1561,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
     public virtual void TestSmallSetPoly()
     {
-        TopDocs td = SearchSmallSet(NewPolygonQuery("point", new XYPolygon(new float[] { 33.07313F, 32.994267F, 32.938385F, 33.03745F, 33.136974F, 33.116276F, 33.07313F, 33.07313F }, new float[] { -96.768265F, -96.828F, -96.628876F, -96.49292F, -96.60416F, -96.74492F, -96.768265F, -96.768265F })), 5);
+        TopDocs td = SearchSmallSet(NewPolygonQuery("point", new XYPolygon(new float[] { 33.073130F, 32.9942669F, 32.938386F, 33.0374494F, 33.1369762F, 33.1162747F, 33.073130F, 33.073130F }, new float[] { -96.7682647F, -96.8280029F, -96.6288757F, -96.4929199F, -96.6041564F, -96.7449188F, -96.76826477F, -96.7682647F })), 5);
         AssertEquals(2, td.totalHits.Value());
     }
 
@@ -1573,13 +1573,13 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
     public virtual void TestSmallSetDistance()
     {
-        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.948235F, -96.45381F, 6F), 20);
+        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368F, -96.4538113027811F, 6.0F), 20);
         AssertEquals(11, td.totalHits.Value());
     }
 
     public virtual void TestSmallSetTinyDistance()
     {
-        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 40.72061F, -73.99878F, 0.1F), 20);
+        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 40.720611F, -73.998776F, 0.1F), 20);
         AssertEquals(2, td.totalHits.Value());
     }
 
@@ -1588,7 +1588,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestSmallSetHugeDistance()
     {
-        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.948235F, -96.45381F, float.MaxValue), 20);
+        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368F, -96.4538113027811F, float.MaxValue), 20);
         AssertEquals(24, td.totalHits.Value());
     }
 }

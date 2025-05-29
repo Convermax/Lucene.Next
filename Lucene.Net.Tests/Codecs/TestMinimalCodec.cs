@@ -46,7 +46,7 @@ public class TestMinimalCodec : LuceneTestCase
             {
                 // Avoid using MockMP as it randomly enables compound file creation
                 writerConfig.SetMergePolicy(NewMergePolicy(Random(), false));
-                writerConfig.GetMergePolicy().SetNoCFSRatio(0);
+                writerConfig.GetMergePolicy().SetNoCFSRatio(0.0);
                 writerConfig.GetMergePolicy().SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
             }
 

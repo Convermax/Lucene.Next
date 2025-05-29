@@ -328,11 +328,11 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("id");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1L, values.LongValue());
         AssertEquals(1, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2L, values.LongValue());
         AssertEquals(2, values.NextDoc());
-        AssertEquals(3, values.LongValue());
+        AssertEquals(3L, values.LongValue());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -438,20 +438,20 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3L, values.LongValue());
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2L, values.LongValue());
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1L, values.LongValue());
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1L, values.LongValue());
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2L, values.LongValue());
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3L, values.LongValue());
             }
 
             r.Dispose();
@@ -559,20 +559,20 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3L, values.LongValue());
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2L, values.LongValue());
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1L, values.LongValue());
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1L, values.LongValue());
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2L, values.LongValue());
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3L, values.LongValue());
             }
 
             r.Dispose();
@@ -1231,17 +1231,17 @@ public class TestIndexSorting : LuceneTestCase
         iwc.SetIndexSort(indexSort);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleDocValuesField("foo", 18));
+        doc.Add(new DoubleDocValuesField("foo", 18.0));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleDocValuesField("foo", -1));
+        doc.Add(new DoubleDocValuesField("foo", -1.0));
         w.AddDocument(doc);
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoubleDocValuesField("foo", 7));
+        doc.Add(new DoubleDocValuesField("foo", 7.0));
         w.AddDocument(doc);
         w.ForceMerge(1);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1249,11 +1249,11 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+        AssertEquals(-1.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+        AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+        AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1269,20 +1269,20 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.54)));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(27)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(27.0)));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", 1));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(-1)));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(0)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(-1.0)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(0.0)));
         w.AddDocument(doc);
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", 2));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.0)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.67)));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -1319,7 +1319,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("foo", 18));
+            doc.Add(new DoubleDocValuesField("foo", 18.0));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1328,7 +1328,7 @@ public class TestIndexSorting : LuceneTestCase
             w.AddDocument(new Org.Apache.Lucene.Document.Document());
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("foo", 7));
+            doc.Add(new DoubleDocValuesField("foo", 7.0));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1338,16 +1338,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
             }
 
             r.Dispose();
@@ -1375,7 +1375,7 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 3));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.0)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.76)));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
@@ -1388,8 +1388,8 @@ public class TestIndexSorting : LuceneTestCase
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 2));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7)));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(70)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.0)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(70.0)));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1439,7 +1439,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("foo", 18));
+            doc.Add(new DoubleDocValuesField("foo", 18.0));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1448,7 +1448,7 @@ public class TestIndexSorting : LuceneTestCase
             w.AddDocument(new Org.Apache.Lucene.Document.Document());
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new DoubleDocValuesField("foo", 7));
+            doc.Add(new DoubleDocValuesField("foo", 7.0));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1458,16 +1458,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
             }
 
             AssertEquals(NO_MORE_DOCS, values.NextDoc());
@@ -1496,8 +1496,8 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 2));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18)));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(8262)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.0)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(8262.0)));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1509,7 +1509,7 @@ public class TestIndexSorting : LuceneTestCase
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 1));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.0)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.87)));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1550,17 +1550,17 @@ public class TestIndexSorting : LuceneTestCase
         iwc.SetIndexSort(indexSort);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatDocValuesField("foo", 18F));
+        doc.Add(new FloatDocValuesField("foo", 18.0F));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatDocValuesField("foo", -1F));
+        doc.Add(new FloatDocValuesField("foo", -1.0F));
         w.AddDocument(doc);
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new FloatDocValuesField("foo", 7F));
+        doc.Add(new FloatDocValuesField("foo", 7.0F));
         w.AddDocument(doc);
         w.ForceMerge(1);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1568,11 +1568,11 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+        AssertEquals(-1.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+        AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+        AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1587,21 +1587,21 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", 3));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(29F)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(29.0F)));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", 1));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(-1F)));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(34F)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(-1.0F)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(34.0F)));
         w.AddDocument(doc);
         w.Commit();
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", 2));
-        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7F)));
+        doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7.0F)));
         w.AddDocument(doc);
         w.ForceMerge(1);
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1637,7 +1637,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new FloatDocValuesField("foo", 18F));
+            doc.Add(new FloatDocValuesField("foo", 18.0F));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1646,7 +1646,7 @@ public class TestIndexSorting : LuceneTestCase
             w.AddDocument(new Org.Apache.Lucene.Document.Document());
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new FloatDocValuesField("foo", 7F));
+            doc.Add(new FloatDocValuesField("foo", 7.0F));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1656,16 +1656,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
 
             r.Dispose();
@@ -1693,8 +1693,8 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 3));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726.0F)));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1706,8 +1706,8 @@ public class TestIndexSorting : LuceneTestCase
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 2));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7F)));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7.0F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1757,7 +1757,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new FloatDocValuesField("foo", 18F));
+            doc.Add(new FloatDocValuesField("foo", 18.0F));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1766,7 +1766,7 @@ public class TestIndexSorting : LuceneTestCase
             w.AddDocument(new Org.Apache.Lucene.Document.Document());
             w.Commit();
             doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new FloatDocValuesField("foo", 7F));
+            doc.Add(new FloatDocValuesField("foo", 7.0F));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1776,16 +1776,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18F, Float.IntBitsToFloat((int)(values.LongValue())), 0F);
+                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
 
             AssertEquals(NO_MORE_DOCS, values.NextDoc());
@@ -1814,8 +1814,8 @@ public class TestIndexSorting : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 2));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726F)));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726.0F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
@@ -1828,7 +1828,7 @@ public class TestIndexSorting : LuceneTestCase
             doc = new Org.Apache.Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(12.67F)));
-            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7F)));
+            doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7.0F)));
             w.AddDocument(doc);
             w.ForceMerge(1);
             Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -2222,7 +2222,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
             doc.Add(new NumericDocValuesField("bar", -1));
             w.AddDocument(doc);
-            values.Put(i, -1);
+            values.Put(i, -1L);
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[2];
@@ -3192,7 +3192,7 @@ public class TestIndexSorting : LuceneTestCase
         config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        NumericDocValuesField sort = new NumericDocValuesField("sort", 0);
+        NumericDocValuesField sort = new NumericDocValuesField("sort", 0L);
         doc.Add(sort);
         StringField field = new StringField("field", "a", Field.Store.NO);
         doc.Add(field);
@@ -3241,26 +3241,26 @@ public class TestIndexSorting : LuceneTestCase
         ft.SetTokenized(false);
         ft.Freeze();
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 0));
+        doc.Add(new NumericDocValuesField("sort", 0L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 1));
+        doc.Add(new NumericDocValuesField("sort", 1L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", -1));
+        doc.Add(new NumericDocValuesField("sort", -1L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 2));
+        doc.Add(new NumericDocValuesField("sort", 2L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 3));
+        doc.Add(new NumericDocValuesField("sort", 3L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b", ft));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b", ft));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b", ft));
@@ -3302,23 +3302,23 @@ public class TestIndexSorting : LuceneTestCase
         ft.SetTokenized(true);
         ft.Freeze();
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 0));
+        doc.Add(new NumericDocValuesField("sort", 0L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a a b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 1));
+        doc.Add(new NumericDocValuesField("sort", 1L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", -1));
+        doc.Add(new NumericDocValuesField("sort", -1L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b a b b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 2));
+        doc.Add(new NumericDocValuesField("sort", 2L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 3));
+        doc.Add(new NumericDocValuesField("sort", 3L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b b", ft));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -3373,23 +3373,23 @@ public class TestIndexSorting : LuceneTestCase
         ft.SetTokenized(true);
         ft.Freeze();
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 0));
+        doc.Add(new NumericDocValuesField("sort", 0L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a a b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 1));
+        doc.Add(new NumericDocValuesField("sort", 1L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", -1));
+        doc.Add(new NumericDocValuesField("sort", -1L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b a b b", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 2));
+        doc.Add(new NumericDocValuesField("sort", 2L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "a", ft));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new NumericDocValuesField("sort", 3));
+        doc.Add(new NumericDocValuesField("sort", 3L));
         doc.Add(new Org.Apache.Lucene.Document.Field("field", "b b", ft));
         w.AddDocument(doc);
         w.ForceMerge(1);

@@ -87,7 +87,7 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.Value());
         AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(expectedScore, topDocs.scoreDocs[0].score, 0);
+        AssertEquals(expectedScore, topDocs.scoreDocs[0].score, 0.0);
     }
 
     public virtual void TestBoostQuery()
@@ -97,6 +97,6 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
         TopDocs topDocs = indexSearcher.Search(new BoostQuery(query, boost), 1);
         AssertEquals(1, topDocs.totalHits.Value());
         AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(42F, topDocs.scoreDocs[0].score, 0);
+        AssertEquals(42F, topDocs.scoreDocs[0].score, 0.0);
     }
 }

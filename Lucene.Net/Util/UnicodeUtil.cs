@@ -42,7 +42,7 @@ public sealed class UnicodeUtil
     public static readonly int UNI_REPLACEMENT_CHAR = 0xFFFD;
     private static readonly long UNI_MAX_BMP = 0x0000FFFF;
     private static readonly long HALF_SHIFT = 10;
-    private static readonly long HALF_MASK = 0x3FF;
+    private static readonly long HALF_MASK = 0x3FFL;
     private static readonly int SURROGATE_OFFSET = Character.MIN_SUPPLEMENTARY_CODE_POINT - (UNI_SUR_HIGH_START << HALF_SHIFT) - UNI_SUR_LOW_START;
     /// <summary>
     /// Maximum number of UTF8 bytes per UTF16 character.

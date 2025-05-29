@@ -621,7 +621,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         object missingValue = sortField.GetMissingValue();
         LeafReader reader = context.Reader();
         PointValues pointValues = reader.GetPointValues(field);
-        long missingLongValue = missingValue == null ? 0 : (long)(missingValue);
+        long missingLongValue = missingValue == null ? 0L : (long)(missingValue);
         // all documents have docValues or missing value falls outside the range
         if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < lowerValue || missingLongValue > upperValue))
         {

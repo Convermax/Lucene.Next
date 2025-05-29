@@ -317,7 +317,7 @@ public sealed class SynonymQuery : Query
                 iterators = new List();
                 impacts = new List();
                 termBoosts = new List();
-                cost = 0;
+                cost = 0L;
                 for (int i = 0; i < this.pclass.pclass.terms.length; i++)
                 {
                     IOSupplier<TermState> supplier = termStateSuppliers[i];
@@ -518,7 +518,7 @@ public sealed class SynonymQuery : Query
                     {
                         // One instance doesn't have impacts that cover up to docIdUpTo
                         // Return impacts that trigger the maximum score
-                        return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+                        return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
                     }
 
                     IList<Org.Apache.Lucene.Index.Impact> impactList;

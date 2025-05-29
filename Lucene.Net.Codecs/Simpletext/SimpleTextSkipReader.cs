@@ -84,7 +84,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             // End of postings don't have skip data anymore, so we fill with dummy data
             // like SlowImpactsEnum.
             numLevels = 1;
-            perLevelImpacts.Add(0, Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1)));
+            perLevelImpacts.Add(0, Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L)));
         }
 
         return result;
@@ -176,7 +176,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         for (int level = 0; level < maxNumberOfSkipLevels; level++)
         {
             IList<Org.Apache.Lucene.Index.Impact> impacts = new List();
-            impacts.Add(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1));
+            impacts.Add(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
             perLevelImpacts.Add(level, impacts);
         }
 
