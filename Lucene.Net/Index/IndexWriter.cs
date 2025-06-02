@@ -703,7 +703,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: %.2f MB used vs IWC Buffer %.2f MB", ramBytesUsed / 1024. / 1024., ramBufferSizeMB));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: %.2f MB used vs IWC Buffer %.2f MB", ramBytesUsed / 1024.0 / 1024.0, ramBufferSizeMB));
                         }
 
                         // Sort by largest ramBytesUsed:
@@ -5825,7 +5825,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024. / 1024., merge.estimatedMergeBytes / 1024. / 1024.));
+                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024.0 / 1024.0, merge.estimatedMergeBytes / 1024.0 / 1024.0));
             }
 
             Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();

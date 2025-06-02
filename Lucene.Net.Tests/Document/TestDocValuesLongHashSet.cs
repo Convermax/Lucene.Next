@@ -102,7 +102,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
     public virtual void TestSameValue()
     {
         DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L, 42L });
-        AssertEquals(1, set2.Count);
+        AssertEquals(1, set2.Size());
         AssertEquals(42, set2.minValue);
         AssertEquals(42, set2.maxValue);
     }

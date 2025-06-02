@@ -159,7 +159,7 @@ public class RandomIndexWriter : IDisposable
         if (useSoftDeletes)
         {
             c.SetSoftDeletesField("___soft_deletes");
-            softDeletesRatio = 1.D / (double)(1) + r.NextInt(10);
+            softDeletesRatio = 1.0D / (double)(1) + r.NextInt(10);
         }
         else
         {

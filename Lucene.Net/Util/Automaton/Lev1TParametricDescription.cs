@@ -103,7 +103,7 @@ internal class Lev1TParametricDescription : Lucene.Util.Automaton.LevenshteinAut
     // 4 vectors; 6 states per vector; array length = 24
     private static readonly long[] toStates2 = new long[]
     {
-        0xb45a491412180003L,
+        unchecked((long)0xb45a491412180003L),
         0x69L
     };
     private static readonly long[] offsetIncrs2 = new long[]
@@ -113,7 +113,7 @@ internal class Lev1TParametricDescription : Lucene.Util.Automaton.LevenshteinAut
     // 8 vectors; 6 states per vector; array length = 48
     private static readonly long[] toStates3 = new long[]
     {
-        0xa1904864900c0003L,
+        unchecked((long)0xa1904864900c0003L),
         0x5a6d196a45a49169L,
         0x9634L
     };

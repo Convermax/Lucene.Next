@@ -376,7 +376,7 @@ internal sealed class ReadersAndUpdates
 
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write %d pending numeric DV updates for field=%s, seg=%s, bytes=%.3f MB", updatesToApply.Count, field, info, bytes / 1024. / 1024.));
+                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write %d pending numeric DV updates for field=%s, seg=%s, bytes=%.3f MB", updatesToApply.Count, field, info, bytes / 1024.0 / 1024.0));
                 }
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();

@@ -194,7 +194,7 @@ public sealed class BitUtil
     private static readonly long MAGIC3 = 0x00FF00FF00FF00FFL;
     private static readonly long MAGIC4 = 0x0000FFFF0000FFFFL;
     private static readonly long MAGIC5 = 0x00000000FFFFFFFFL;
-    private static readonly long MAGIC6 = 0xAAAAAAAAAAAAAAAAL;
+    private static readonly long MAGIC6 = unchecked((long)0xAAAAAAAAAAAAAAAAL);
     // shift values for bit interleaving
     private static readonly int SHIFT0 = 1;
     private static readonly int SHIFT1 = 2;

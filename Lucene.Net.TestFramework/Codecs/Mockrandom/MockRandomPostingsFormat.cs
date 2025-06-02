@@ -42,7 +42,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
     {
         if (random == null)
         {
-            this.seedRandom = new AnonymousRandom(0L);
+            this.seedRandom = new AnonymousRandom(0);
         }
         else
         {

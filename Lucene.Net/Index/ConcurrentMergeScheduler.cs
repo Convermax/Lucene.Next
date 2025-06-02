@@ -1071,7 +1071,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private static double BytesToMB(long bytes)
     {
-        return bytes / 1024. / 1024.;
+        return bytes / 1024.0 / 1024.0;
     }
 
     private static string GetSegmentName(MergePolicy.OneMerge merge)

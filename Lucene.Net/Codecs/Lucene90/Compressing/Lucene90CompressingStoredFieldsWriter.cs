@@ -296,7 +296,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal static readonly int NEGATIVE_ZERO_FLOAT = FloatUtils.FloatToIntBits(-0F);
     internal static readonly long NEGATIVE_ZERO_DOUBLE = DoubleUtils.DoubleToInt64Bits(-0d);
     // for compression of timestamps
-    internal static readonly long SECOND = 1000L;
+    internal const long SECOND = 1000L;
     internal const long HOUR = 60 * 60 * SECOND;
     internal const long DAY = 24 * HOUR;
     internal const int SECOND_ENCODING = 0x40;

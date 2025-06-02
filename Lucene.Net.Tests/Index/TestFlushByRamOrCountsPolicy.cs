@@ -49,7 +49,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
     public virtual void TestFlushByRamLargeBuffer()
     {
         // with a 256 mb ram buffer we should never stall
-        RunFlushByRam(1 + Random().NextInt(TEST_NIGHTLY ? 5 : 1), 256.D, true);
+        RunFlushByRam(1 + Random().NextInt(TEST_NIGHTLY ? 5 : 1), 256.0D, true);
     }
 
     protected virtual void RunFlushByRam(int numThreads, double maxRamMB, bool ensureNotStalled)
@@ -83,7 +83,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             threads[x].Join();
         }
 
-        long maxRAMBytes = (long)((iwc.GetRAMBufferSizeMB() * 1024. * 1024.));
+        long maxRAMBytes = (long)((iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0));
         AssertEquals(" all flushes must be due numThreads=" + numThreads, 0, writer.GetFlushingBytes());
         AssertEquals(numDocumentsToIndex, writer.GetDocStats().numDocs);
         AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
@@ -187,7 +187,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
         if (flushPolicy.FlushOnRAM() && !flushPolicy.FlushOnDocCount())
         {
-            long maxRAMBytes = (long)((iwc.GetRAMBufferSizeMB() * 1024. * 1024.));
+            long maxRAMBytes = (long)((iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0));
             AssertTrue("peak bytes without flush exceeded watermark", flushPolicy.peakBytesWithoutFlush <= maxRAMBytes);
             if (flushPolicy.hasMarkedPending)
             {
@@ -258,7 +258,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
                 AssertFalse("single thread must not block numThreads: " + numThreads[i], docsWriter.flushControl.stallControl.HasBlocked());
             }
 
-            if (docsWriter.flushControl.GetPeakNetBytes() > (2.D * iwc.GetRAMBufferSizeMB() * 1024.D * 1024.D))
+            if (docsWriter.flushControl.GetPeakNetBytes() > (2.0D * iwc.GetRAMBufferSizeMB() * 1024.0D * 1024.0D))
             {
                 AssertTrue(docsWriter.flushControl.stallControl.WasStalled());
             }
@@ -354,7 +354,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             {
                 toFlush = dwpt;
             }
-            else if (FlushOnRAM() && activeBytes >= (long)((indexWriterConfig.GetRAMBufferSizeMB() * 1024. * 1024.)))
+            else if (FlushOnRAM() && activeBytes >= (long)((indexWriterConfig.GetRAMBufferSizeMB() * 1024.0 * 1024.0)))
             {
                 toFlush = FindLargestNonPendingWriter(control, dwpt);
                 AssertFalse(toFlush.IsFlushPending());

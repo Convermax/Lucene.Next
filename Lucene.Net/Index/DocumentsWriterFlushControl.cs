@@ -179,7 +179,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         }
 
         // No more than ~0.1% of the RAM buffer size.
-        long granularity = (long)((ramBufferSizeMB * 1024.D));
+        long granularity = (long)((ramBufferSizeMB * 1024.0D));
         // Or 16kB, so that with e.g. 64 active DWPTs, we'd never be missing more than 64*16kB = 1MB in
         // the global RAM buffer accounting.
         granularity = Math.Min(granularity, 16 * 1024L);
@@ -348,7 +348,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 }
                 else
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (DummySystem.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (DummySystem.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush));
                 }
             }
         }

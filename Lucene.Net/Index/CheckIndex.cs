@@ -805,7 +805,7 @@ public sealed class CheckIndex : IDisposable
                 delCount += info.GetDelCount();
             }
 
-            infoStream.Printf(Locale.ROOT, "%.2f%% total deletions; %d documents; %d deletions%n", maxDoc == 0 ? 0 : 100. * delCount / maxDoc, maxDoc, delCount);
+            infoStream.Printf(Locale.ROOT, "%.2f%% total deletions; %d documents; %d deletions%n", maxDoc == 0 ? 0 : 100.0 * delCount / maxDoc, maxDoc, delCount);
         }
 
         // find the oldest and newest segment versions
@@ -1087,7 +1087,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             segInfoStat.numFiles = info.Files().Count;
-            segInfoStat.sizeMB = info.SizeInBytes() / (1024. * 1024.);
+            segInfoStat.sizeMB = info.SizeInBytes() / (1024.0 * 1024.0);
             // nf#format is not thread-safe, and would generate random non-valid results in concurrent
             // setting
             lock (nf)

@@ -67,7 +67,7 @@ public sealed class TestRateLimiter : LuceneTestCase
         }
 
         long endNS = DummySystem.NanoTime();
-        double actualMBPerSec = (totBytes.Get() / 1024. / 1024.) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+        double actualMBPerSec = (totBytes.Get() / 1024.0 / 1024.0) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
         // TODO: this may false trip .... could be we can only assert that it never exceeds the max, so
         // slow jenkins doesn't trip:
         double ratio = actualMBPerSec / targetMBPerSec;

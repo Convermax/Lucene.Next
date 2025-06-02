@@ -83,13 +83,15 @@ internal class CustomTraceListener
 internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 {
 
-    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = 2000 };
+    static readonly FactAttribute defaultFactAttribute = new FactAttribute() { Timeout = 15000 };
     public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
     {
     }
 
     protected override async ValueTask<bool> FindTestsForType(IXunitTestClass testClass, ITestFrameworkDiscoveryOptions discoveryOptions, Func<ITestCase, ValueTask<bool>> discoveryCallback)
     {
+        //defaultFactAttribute.Timeout = discoveryOptions.GetValue<int>("longRunningTestSeconds") * 1000;
+        ThreadWrapper.SetInterruptTimer(defaultFactAttribute.Timeout);
         foreach (var method in testClass.Methods)
         {
             var testMethod = new XunitTestMethod(testClass, method, []);

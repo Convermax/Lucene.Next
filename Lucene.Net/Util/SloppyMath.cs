@@ -63,7 +63,7 @@ public class SloppyMath
         double h2 = 1d - Cos(MathUtils.ToRadians(lon1 - lon2));
         double h = h1 + Cos(x1) * Cos(x2) * h2;
         // clobber crazy precision so subsequent rounding does not create ties.
-        return BitConverter.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
+        return BitConverter.Int64BitsToDouble(DoubleUtils.DoubleToRawInt64Bits(h) & unchecked((long)0xFFFFFFFFFFFFFFF8L));
     }
 
     /// <summary>
@@ -242,21 +242,21 @@ public class SloppyMath
     //  1.66666666666666657415e-01
     private static readonly double ASIN_PS0 = BitConverter.Int64BitsToDouble(0x3fc5555555555555L);
     // -3.25565818622400915405e-01
-    private static readonly double ASIN_PS1 = BitConverter.Int64BitsToDouble(0xbfd4d61203eb6f7dL);
+    private static readonly double ASIN_PS1 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfd4d61203eb6f7dL));
     //  2.01212532134862925881e-01
     private static readonly double ASIN_PS2 = BitConverter.Int64BitsToDouble(0x3fc9c1550e884455L);
     // -4.00555345006794114027e-02
-    private static readonly double ASIN_PS3 = BitConverter.Int64BitsToDouble(0xbfa48228b5688f3bL);
+    private static readonly double ASIN_PS3 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfa48228b5688f3bL));
     //  7.91534994289814532176e-04
     private static readonly double ASIN_PS4 = BitConverter.Int64BitsToDouble(0x3f49efe07501b288L);
     //  3.47933107596021167570e-05
     private static readonly double ASIN_PS5 = BitConverter.Int64BitsToDouble(0x3f023de10dfdf709L);
     // -2.40339491173441421878e+00
-    private static readonly double ASIN_QS1 = BitConverter.Int64BitsToDouble(0xc0033a271c8a2d4bL);
+    private static readonly double ASIN_QS1 = BitConverter.Int64BitsToDouble(unchecked((long)0xc0033a271c8a2d4bL));
     //  2.02094576023350569471e+00
     private static readonly double ASIN_QS2 = BitConverter.Int64BitsToDouble(0x40002ae59c598ac8L);
     // -6.88283971605453293030e-01
-    private static readonly double ASIN_QS3 = BitConverter.Int64BitsToDouble(0xbfe6066c1b8d0159L);
+    private static readonly double ASIN_QS3 = BitConverter.Int64BitsToDouble(unchecked((long)0xbfe6066c1b8d0159L));
     //  7.70381505559019352791e-02
     private static readonly double ASIN_QS4 = BitConverter.Int64BitsToDouble(0x3fb3b8c5b12e9282L);
     /* Initializes look-up tables. */

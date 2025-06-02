@@ -35,7 +35,7 @@ public sealed class BlockPackedReaderIterator
         {
             byte b = @in.ReadByte();
             l |= (b & 0x7FL) << shift;
-            if (b & 0x80 == 0)
+            if ((b & 0x80) == 0)
             {
                 return l;
             }

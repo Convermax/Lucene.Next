@@ -61,7 +61,7 @@ public class TestByteArrayDataInput : LuceneTestCase
         AssertEquals(12345, buf.GetShort());
         AssertEquals(1234567890, buf.GetInt());
         AssertEquals(1234567890123456789L, buf.GetLong());
-        AssertEquals(0, buf.Remaining());
+        AssertEquals(0, buf.Remaining);
         // read the primitives using ByteArrayDataInput:
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, 0, size);
         AssertEquals(43, @in.ReadByte());

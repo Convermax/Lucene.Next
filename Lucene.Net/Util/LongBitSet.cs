@@ -125,7 +125,7 @@ public sealed class LongBitSet : Accountable
 
         if ((numBits & 0x3f) == 0)
             return true;
-        long mask = -1L << numBits;
+        long mask = -1L << (int)numBits;
         return (bits[numWords - 1] & mask) == 0;
     }
 
@@ -169,7 +169,7 @@ public sealed class LongBitSet : Accountable
         int i = (int)((index >> 6));
         // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
-        long bitmask = 1L << index;
+        long bitmask = 1L << (int)index;
         return (bits[i] & bitmask) != 0;
     }
 
@@ -179,7 +179,7 @@ public sealed class LongBitSet : Accountable
             Trace.Fail("index=" + index + " numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
-        long bitmask = 1L << index;
+        long bitmask = 1L << (int)index;
         bits[wordNum] |= bitmask;
     }
 
@@ -189,7 +189,7 @@ public sealed class LongBitSet : Accountable
             Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
-        long bitmask = 1L << index;
+        long bitmask = 1L << (int)index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] |= bitmask;
         return val;
@@ -200,7 +200,7 @@ public sealed class LongBitSet : Accountable
         if (!(index >= 0 && index < numBits))
             Trace.Fail("index=" + index + ", numBits=" + numBits);
         int wordNum = (int)((index >> 6));
-        long bitmask = 1L << index;
+        long bitmask = 1L << (int)index;
         bits[wordNum] &= ~bitmask;
     }
 
@@ -210,7 +210,7 @@ public sealed class LongBitSet : Accountable
             Trace.Fail("index=" + index + ", numBits=" + numBits);
         // div 64
         int wordNum = (int)((index >> 6));
-        long bitmask = 1L << index;
+        long bitmask = 1L << (int)index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] &= ~bitmask;
         return val;
@@ -388,9 +388,9 @@ public sealed class LongBitSet : Accountable
 
         int startWord = (int)((startIndex >> 6));
         int endWord = (int)(((endIndex - 1) >> 6));
-        long startmask = -1L << startIndex;
+        long startmask = -1L << (int)startIndex;
         // 64-(endIndex&0x3f) is the same as -endIndex since only the lowest 6 bits are used
-        long endmask = -1L >>> -endIndex;
+        long endmask = -1L >>> (int)-endIndex;
         if (startWord == endWord)
         {
             bits[startWord] ^= (startmask & endmask);
@@ -416,7 +416,7 @@ public sealed class LongBitSet : Accountable
         // div 64
         int wordNum = (int)((index >> 6));
         // mod 64 is implicit
-        long bitmask = 1L << index;
+        long bitmask = 1L << (int)index;
         bits[wordNum] ^= bitmask;
     }
 
@@ -438,9 +438,9 @@ public sealed class LongBitSet : Accountable
 
         int startWord = (int)((startIndex >> 6));
         int endWord = (int)(((endIndex - 1) >> 6));
-        long startmask = -1L << startIndex;
+        long startmask = -1L << (int)startIndex;
         // 64-(endIndex&0x3f) is the same as -endIndex since only the lowest 6 bits are used
-        long endmask = -1L >>> -endIndex;
+        long endmask = -1L >>> (int)-endIndex;
         if (startWord == endWord)
         {
             bits[startWord] |= (startmask & endmask);
@@ -470,8 +470,8 @@ public sealed class LongBitSet : Accountable
 
         int startWord = (int)((startIndex >> 6));
         int endWord = (int)(((endIndex - 1) >> 6));
-        long startmask = -1L << startIndex;
-        long endmask = -1L >>> -endIndex;
+        long startmask = -1L << (int)startIndex;
+        long endmask = -1L >>> (int)-endIndex;
         // invert masks since we are clearing
         startmask = ~startmask;
         endmask = ~endmask;

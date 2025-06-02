@@ -250,7 +250,7 @@ public class TestQueryRescorer : LuceneTestCase
             float score = firstPassScore;
             if (secondPassMatches)
             {
-                score -= 2.0 * secondPassScore;
+                score -= 2.0F * secondPassScore;
             }
 
             return score;
@@ -321,7 +321,7 @@ public class TestQueryRescorer : LuceneTestCase
             float score = firstPassScore;
             if (secondPassMatches)
             {
-                score += 2.0 * secondPassScore;
+                score += 2.0F * secondPassScore;
             }
 
             return score;

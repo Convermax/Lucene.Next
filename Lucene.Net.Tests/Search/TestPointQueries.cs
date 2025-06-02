@@ -264,7 +264,7 @@ public class TestPointQueries : LuceneTestCase
         float[] set = new float[]
         {
             float.MaxValue,
-            Float.NaN,
+            float.NaN,
             +0.0F,
             float.NegativeInfinity,
             float.MinValue,

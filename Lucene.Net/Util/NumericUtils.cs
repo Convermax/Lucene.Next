@@ -222,7 +222,7 @@ public sealed class NumericUtils
     public static void LongToSortableBytes(long value, byte[] result, int offset)
     {
         // Flip the sign bit so negative longs sort before positive longs:
-        value ^= 0x8000000000000000L;
+        value ^= unchecked((long)0x8000000000000000L);
         BitUtil.VH_BE_LONG.Set(result, offset, value);
     }
 
@@ -234,7 +234,7 @@ public sealed class NumericUtils
     {
         long v = (long)(BitUtil.VH_BE_LONG.Get(encoded, offset));
         // Flip the sign bit back
-        v ^= 0x8000000000000000L;
+        v ^= unchecked((long)0x8000000000000000L);
         return v;
     }
 

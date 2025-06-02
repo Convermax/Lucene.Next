@@ -52,10 +52,6 @@ public static class ThreadingUtils
     {
         @lock.Exit();
     }
-    public static bool IsLocked(this Lock @lock)
-    {
-        throw new NotImplementedException();
-    }
     public static bool TryAcquire(this Semaphore sem)
     {
         return sem.WaitOne(0);

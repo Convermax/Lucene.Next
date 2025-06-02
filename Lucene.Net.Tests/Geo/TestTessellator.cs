@@ -686,7 +686,7 @@ public class TestTessellator : LuceneTestCase
             val += p.GetPolyLon(i) * p.GetPolyLat(i + 1) - p.GetPolyLat(i) * p.GetPolyLon(i + 1);
         }
 
-        double area = Math.Abs(val / 2.);
+        double area = Math.Abs(val / 2.0);
         foreach (Polygon hole in p.GetHoles())
         {
             area -= Area(hole);

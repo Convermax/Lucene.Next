@@ -107,18 +107,18 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
             if (endBits <= 0)
             {
                 // Single block
-                return ((blocks[blockOffset] & 0xFFL) >>> -endBits) & maskRight;
+                return ((blocks[blockOffset] & 0xFFL) >>> (int)-endBits) & maskRight;
             }
 
             // Multiple blocks
-            long value = ((blocks[blockOffset++] & 0xFFL) << endBits) & maskRight;
+            long value = ((blocks[blockOffset++] & 0xFFL) << (int)endBits) & maskRight;
             while (endBits > BLOCK_SIZE)
             {
                 endBits -= BLOCK_SIZE;
-                value |= (blocks[blockOffset++] & 0xFFL) << endBits;
+                value |= (blocks[blockOffset++] & 0xFFL) << (int)endBits;
             }
 
-            return value | ((blocks[blockOffset] & 0xFFL) >>> (BLOCK_SIZE - endBits));
+            return value | ((blocks[blockOffset] & 0xFFL) >>> (int)(BLOCK_SIZE - endBits));
         }
 
         private readonly int bitsPerValue;

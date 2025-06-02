@@ -562,7 +562,7 @@ public class TestLRUQueryCache : LuceneTestCase
         long actualRamBytesUsed = RamUsageTester.RamUsed(queryCache, acc);
         long expectedRamBytesUsed = queryCache.RamBytesUsed();
         // error < 30%
-        AssertEquals((double)(actualRamBytesUsed), (double)(expectedRamBytesUsed), 30.D * actualRamBytesUsed / 100.D);
+        AssertEquals((double)(actualRamBytesUsed), (double)(expectedRamBytesUsed), 30.0D * actualRamBytesUsed / 100.0D);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();

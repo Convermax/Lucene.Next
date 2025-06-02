@@ -596,7 +596,7 @@ public class ScalarQuantizer
     private class OnlineMeanAndVar
     {
         internal double mean = 0.0;
-        private double var = 0.0s;
+        private double var = 0.0d;
         private int n = 0;
         internal virtual void Reset()
         {

@@ -361,7 +361,7 @@ public class TestTermInSetQuery : LuceneTestCase
         long actualRamBytesUsed = RamUsageTester.RamUsed(query);
         long expectedRamBytesUsed = query.RamBytesUsed();
         // error margin within 5%
-        AssertEquals((double)(expectedRamBytesUsed), (double)(actualRamBytesUsed), actualRamBytesUsed / 20.D);
+        AssertEquals((double)(expectedRamBytesUsed), (double)(actualRamBytesUsed), actualRamBytesUsed / 20.0D);
     }
 
     private class TermsCountingDirectoryReaderWrapper : FilterDirectoryReader

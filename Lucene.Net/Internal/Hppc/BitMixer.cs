@@ -85,7 +85,7 @@ public sealed class BitMixer
     public static long Mix64(long z)
     {
         z = (z ^ (z >>> 32)) * 0x4cd6944c5cc20b6dL;
-        z = (z ^ (z >>> 29)) * 0xfc12c5b19d3259e9L;
+        z = (z ^ (z >>> 29)) * unchecked((long)0xfc12c5b19d3259e9L);
         return z ^ (z >>> 32);
     }
 

@@ -792,12 +792,12 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         foreach (PhrasePositions pp in rpp)
         {
             FixedBitSet b = new FixedBitSet(tord.Count);
-            int ord;
+            int? ord;
             foreach (Term t in pp.terms)
             {
-                if ((ord = tord[t]) != null)
+                if ((ord = tord.GetValueOrDefault(t)) != null)
                 {
-                    b.Set(ord);
+                    b.Set(ord.Value);
                 }
             }
 

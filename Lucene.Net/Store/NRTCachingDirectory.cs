@@ -71,7 +71,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
 
     public override string ToString()
     {
-        return "NRTCachingDirectory(" + @in + "; maxCacheMB=" + (maxCachedBytes / 1024. / 1024.) + " maxMergeSizeMB=" + (maxMergeSizeBytes / 1024. / 1024.) + ")";
+        return "NRTCachingDirectory(" + @in + "; maxCacheMB=" + (maxCachedBytes / 1024.0 / 1024.0) + " maxMergeSizeMB=" + (maxMergeSizeBytes / 1024.0 / 1024.0) + ")";
     }
 
     public override string[] ListAll()

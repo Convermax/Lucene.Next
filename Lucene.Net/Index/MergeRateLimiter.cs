@@ -125,7 +125,7 @@ public class MergeRateLimiter : RateLimiter
 
         // read from volatile rate once.
         double rate = Volatile.Read(ref mbPerSec);
-        double secondsToPause = (bytes / 1024. / 1024.) / rate;
+        double secondsToPause = (bytes / 1024.0 / 1024.0) / rate;
         AtomicInt64 curPauseNSSetter = new AtomicInt64();
         // While we use updateAndGet to avoid a race condition between multiple threads, this doesn't
         // mean

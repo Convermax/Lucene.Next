@@ -662,7 +662,7 @@ public class TestPackedInts : LuceneTestCase
         }
 
         // test ramBytesUsed
-        AssertEquals((double)(RamUsageTester.RamUsed(writer)), (double)(writer.RamBytesUsed()), 8.D);
+        AssertEquals((double)(RamUsageTester.RamUsed(writer)), (double)(writer.RamBytesUsed()), 8.0D);
         // test copy
         PagedGrowableWriter copy = writer.Resize(TestUtil.NextLong(random, writer.Size() / 2, writer.Size() * 3 / 2));
         for (long i = 0; i < copy.Size(); ++i)

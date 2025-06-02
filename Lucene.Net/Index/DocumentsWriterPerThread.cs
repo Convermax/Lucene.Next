@@ -516,7 +516,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
 
             if (infoStream.IsEnabled("DWPT"))
             {
-                double newSegmentSize = segmentInfoPerCommit.SizeInBytes() / 1024. / 1024.;
+                double newSegmentSize = segmentInfoPerCommit.SizeInBytes() / 1024.0 / 1024.0;
                 infoStream.Message("DWPT", "flushed: segment=" + segmentInfo.name + " ramUsed=" + nf.Format(startMBUsed) + " MB" + " newFlushedSize=" + nf.Format(newSegmentSize) + " MB" + " docs/MB=" + nf.Format(flushState.segmentInfo.MaxDoc() / newSegmentSize));
             }
 

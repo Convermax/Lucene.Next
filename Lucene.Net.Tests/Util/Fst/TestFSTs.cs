@@ -1490,8 +1490,8 @@ public class TestFSTs : LuceneTestCase
         // weight
         AssertEquals(7L, res.topN[0].output.output1);
         // output
-        AssertEquals(36L, res.topN[0].Output().output2.LongValue());
-        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].Input());
+        AssertEquals(36L, res.topN[0].output.output2.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].input);
         // weight
         AssertEquals(17L, res.topN[1].output.output1);
         // output

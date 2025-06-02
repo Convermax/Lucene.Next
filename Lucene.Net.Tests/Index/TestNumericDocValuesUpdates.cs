@@ -2027,7 +2027,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "doc", Store.NO));
+        doc.Add(new StringField("id", "doc", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
         writer.AddDocument(doc);
@@ -2052,7 +2052,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "doc", Store.NO));
+        doc.Add(new StringField("id", "doc", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
         // update w/ multiple nonexisting terms in same field
@@ -2087,7 +2087,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         writer.Commit();
         writer.Dispose();
-        NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024. * 1024.));
+        NRTCachingDirectory cachingDir = new NRTCachingDirectory(dir, 100, 1 / (1024.0 * 1024.0));
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // we want a single large enough segment so that a doc-values update writes a large file
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);

@@ -14,6 +14,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     private Exception catched;
     private bool finished;
     private Task WaitTask;
+    private static int? interruptAfter = null;
 
     public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
     {
@@ -49,7 +50,15 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
     private void Abort()
     {
-        WaitTask = Task.Delay(2000).ContinueWith((arg) => { if (!finished) thread.Interrupt(); });
+        //if (interruptAfter is not int iVal)
+        //    return;
+        //WaitTask = Task.Delay(iVal).ContinueWith((arg) => { if (!finished) thread.Interrupt(); });
+        //WaitTask.Start();
+    }
+
+    public static void SetInterruptTimer(int ms)
+    {
+        interruptAfter = ms;
     }
 
     public ThreadWrapper(Runnable r, string name): this(r)

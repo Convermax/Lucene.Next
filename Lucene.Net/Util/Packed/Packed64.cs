@@ -150,8 +150,8 @@ internal class Packed64 : PackedInts.MutableImpl
         }
 
         // Two blocks
-        blocks[elementPos] = blocks[elementPos] & ~(maskRight >>> endBits) | (value >>> endBits);
-        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0L >>> endBits) | (value << (BLOCK_SIZE - endBits));
+        blocks[elementPos] = blocks[elementPos] & ~(maskRight >>> (int)endBits) | (value >>> (int)endBits);
+        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0L >>> (int)endBits) | (value << (int)(BLOCK_SIZE - endBits));
     }
 
     public override int Set(int index, long[] arr, int off, int len)

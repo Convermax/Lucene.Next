@@ -242,7 +242,7 @@ public class EarthDebugger
                     {
                         // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
-                        angle += 360. / steps;
+                        angle += 360.0 / steps;
                         continue;
                     }
 
@@ -250,7 +250,7 @@ public class EarthDebugger
                     {
                         // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
-                        angle += 360. / steps;
+                        angle += 360.0 / steps;
                         continue;
                     }
 
@@ -291,7 +291,7 @@ public class EarthDebugger
                     }
                 }
 
-                angle += 360. / steps;
+                angle += 360.0 / steps;
             }
     }
 

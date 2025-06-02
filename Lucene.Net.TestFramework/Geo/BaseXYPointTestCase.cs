@@ -124,7 +124,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         AssertTrue(expected.GetMessage().Contains("invalid value"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, float.NegativeInfinit, 0.0F);
+            AddPointToDoc("foo", document, float.NegativeInfinity, 0.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>

@@ -186,4 +186,52 @@ public class MathUtils
                                      (SIGNIFICAND_WIDTH - 1))
                                     & EXP_BIT_MASK);
     }
+    public static int getExponent(double d)
+    {
+        /*
+         * Bitwise convert d to long, mask out exponent bits, shift
+         * to the right and then subtract out double's bias adjust to
+         * get true exponent value.
+         */
+        return (int)(((DoubleUtils.DoubleToRawInt64Bits(d) & D_EXP_BIT_MASK) >>
+                      (D_SIGNIFICAND_WIDTH - 1)) - D_EXP_BIAS);
+    }
+
+    public const int D_MAX_EXPONENT =1023;
+    public const int D_MIN_EXPONENT = -1022;
+    public static int D_SIGNIFICAND_WIDTH = 53;
+    public static int D_EXP_BIAS = 1023;
+    public static long D_EXP_BIT_MASK = 0x7FF0000000000000L;
+    public static double Ulp(double d)
+    {
+        int exp = getExponent(d);
+
+        switch (exp)
+        {
+            case D_MAX_EXPONENT + 1: return Math.Abs(d);      // NaN or infinity
+            case D_MIN_EXPONENT - 1: return Double.Epsilon; // zero or subnormal
+            default: {
+
+                    // ulp(x) is usually 2^(SIGNIFICAND_WIDTH-1)*(2^ilogb(x))
+                    exp = exp - (D_SIGNIFICAND_WIDTH - 1);
+                    if (exp >= D_MIN_EXPONENT)
+                    {
+                        return PowerOfTwoD(exp);
+                    }
+                    else
+                    {
+                        // return a subnormal result; left shift integer
+                        // representation of Double.MIN_VALUE appropriate
+                        // number of positions
+                        return DoubleUtils.LongBitsToDouble(1L <<
+                                (exp - (D_MIN_EXPONENT - (D_SIGNIFICAND_WIDTH - 1))));
+                    }
+                }
+        }
+        ;
+    }
+    static double PowerOfTwoD(int n)
+    {
+        return DoubleUtils.LongBitsToDouble((long)(n + D_EXP_BIAS) << 24 - 1);
+    }
 }

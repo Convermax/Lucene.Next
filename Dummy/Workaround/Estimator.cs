@@ -16,6 +16,7 @@ public static class JavaLikeExceptionFilter
         {
             case ArgumentException ae:
             case NullReferenceException nr:
+            case InvalidOperationException ioe:
             case System.IO.IOException io:
                 return false;
         }
