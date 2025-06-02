@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public abstract class TimSorter : Org.Apache.Lucene.Index.Sorter
+namespace Lucene.Util;
+public abstract class TimSorter : Lucene.Index.Sorter
 {
     internal static readonly int MINRUN = 32;
     internal static readonly int THRESHOLD = 64;

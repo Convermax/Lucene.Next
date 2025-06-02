@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class LockStressTest
 {
     internal static readonly string LOCK_FILE_NAME = "test.lock";
@@ -80,7 +80,7 @@ public class LockStressTest
             {
                 try
                 {
-                    using (Org.Apache.Lucene.Store.Lock l = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
+                    using (Lucene.Store.Lock l = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
                     {
                         if (rnd.NextInt(10) == 0)
                         {
@@ -91,7 +91,7 @@ public class LockStressTest
 
                             try
                             {
-                                using (Org.Apache.Lucene.Store.Lock secondLock = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
+                                using (Lucene.Store.Lock secondLock = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
                                 {
                                     throw new System.IO.IOException("Double obtain");
                                 }

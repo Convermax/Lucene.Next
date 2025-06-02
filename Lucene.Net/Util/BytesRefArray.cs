@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class BytesRefArray : SortableBytesRefArray
 {
     private readonly ByteBlockPool pool;
@@ -173,9 +173,9 @@ public sealed class BytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> comp;
+        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp;
         private readonly int[] orderedEntries;
-        public AnonymousStableStringSorter(System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> comp, int[] orderedEntries) : base(comp)
+        public AnonymousStableStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, int[] orderedEntries) : base(comp)
         {
             this.comp = comp;
             this.orderedEntries = orderedEntries;
@@ -196,9 +196,9 @@ public sealed class BytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> comp;
+        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp;
         private readonly int[] orderedEntries;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> comp, int[] orderedEntries) : base(comp)
+        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, int[] orderedEntries) : base(comp)
         {
             this.comp = comp;
             this.orderedEntries = orderedEntries;

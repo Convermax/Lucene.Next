@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util.Hnsw;
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene99;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Bitvectors;
+namespace Lucene.Codecs.Bitvectors;
 public sealed class HnswBitVectorsFormat : KnnVectorsFormat
 {
     public static readonly string NAME = "HnswBitVectorsFormat";
@@ -152,7 +152,7 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
             return @delegate.AddField(fieldInfo);
         }
 
-        public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
         {
             @delegate.Flush(maxDoc, sortMap);
         }

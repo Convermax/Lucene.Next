@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
 {
     internal DefaultVectorUtilSupport()

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
+using Lucene.Util;
+using static Lucene.Util.Packed.PackedInts;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
 {
     internal readonly PackedInts.Format format;
@@ -46,7 +46,7 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
         this.format = format;
     }
 
-    protected override Org.Apache.Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
+    protected override Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
     {
         if (!(this.bitsPerValue >= bitsPerValue))
             Debug.Fail("this.bitsPerValue>=bitsPerValue");

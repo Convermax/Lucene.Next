@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexOptions : LuceneTestCase
 {
     public virtual void TestChangeIndexOptionsViaAddDocument()
@@ -39,21 +39,21 @@ public class TestIndexOptions : LuceneTestCase
 
     private void DoTestChangeIndexOptionsViaAddDocument(IndexOptions from, IndexOptions to)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType ft1 = new FieldType(TextField.TYPE_STORED);
         ft1.SetIndexOptions(from);
-        w.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft1)));
+        w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft1)));
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(to);
         if (from == to)
         {
             // no exception
-            w.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft2)));
+            w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)));
         }
         else
         {
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft2)))));
+            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
             AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + from + "', but it has '" + to + "'.", e.GetMessage());
         }
 
@@ -74,16 +74,16 @@ public class TestIndexOptions : LuceneTestCase
 
     private void DoTestChangeIndexOptionsAddIndexesCodecReader(IndexOptions from, IndexOptions to)
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
         FieldType ft1 = new FieldType(TextField.TYPE_STORED);
         ft1.SetIndexOptions(from);
-        w1.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft1)));
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig());
+        w1.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft1)));
+        Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig());
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(to);
-        w2.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft2)));
+        w2.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)));
         using (CodecReader cr = (CodecReader)(GetOnlyLeafReader(DirectoryReader.Open(w2))))
         {
             if (from == to)
@@ -120,16 +120,16 @@ public class TestIndexOptions : LuceneTestCase
 
     private void DoTestChangeIndexOptionsAddIndexesDirectory(IndexOptions from, IndexOptions to)
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
         FieldType ft1 = new FieldType(TextField.TYPE_STORED);
         ft1.SetIndexOptions(from);
-        w1.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft1)));
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig());
+        w1.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft1)));
+        Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig());
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(to);
-        w2.AddDocument(Collections.Singleton(new Org.Apache.Lucene.Document.Field("foo", "bar", ft2)));
+        w2.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)));
         w2.Dispose();
         if (from == to)
         {

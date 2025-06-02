@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestXYPointDistanceSort : LuceneTestCase
 {
     private double CartesianDistance(double x1, double y1, double x2, double y2)
@@ -40,18 +40,18 @@ public class TestXYPointDistanceSort : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceSort()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // add some docs
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new XYDocValuesField("location", 40.759011F, -73.9844722F));
         iw.AddDocument(doc);
         double d1 = CartesianDistance(40.759011F, -73.9844722F, 40.7143528F, -74.0059731F);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new XYDocValuesField("location", 40.718266F, -74.007819F));
         iw.AddDocument(doc);
         double d2 = CartesianDistance(40.718266F, -74.007819F, 40.7143528F, -74.0059731F);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new XYDocValuesField("location", 40.7051157F, -74.0088305F));
         iw.AddDocument(doc);
         double d3 = CartesianDistance(40.7051157F, -74.0088305F, 40.7143528F, -74.0059731F);
@@ -75,16 +75,16 @@ public class TestXYPointDistanceSort : LuceneTestCase
     /// </summary>
     public virtual void TestMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // missing
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new XYDocValuesField("location", 40.718266F, -74.007819F));
         iw.AddDocument(doc);
         double d2 = CartesianDistance(40.718266F, -74.007819F, 40.7143528F, -74.0059731F);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new XYDocValuesField("location", 40.7051157F, -74.0088305F));
         iw.AddDocument(doc);
         double d3 = CartesianDistance(40.7051157F, -74.0088305F, 40.7143528F, -74.0059731F);
@@ -117,6 +117,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
     /// <summary>
     /// Runs with thousands of docs
     /// </summary>
+    [Nightly]
     public virtual void TestRandomHuge()
     {
         for (int iters = 0; iters < 10; iters++)
@@ -183,14 +184,14 @@ public class TestXYPointDistanceSort : LuceneTestCase
 
     private void DoRandomTest(int numDocs, int numQueries)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         // else seeds may not to reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("id", i));
             doc.Add(new NumericDocValuesField("id", i));
             if (Random().NextInt(10) > 7)
@@ -217,7 +218,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
             Result[] expected = new Result[reader.MaxDoc()];
             for (int doc = 0; doc < reader.MaxDoc(); doc++)
             {
-                Org.Apache.Lucene.Document.Document targetDoc = storedFields.Document(doc);
+                Lucene.Document.Document targetDoc = storedFields.Document(doc);
                 double distance;
                 if (targetDoc.GetField("x") == null)
                 {

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class KeepOnlyLastCommitDeletionPolicy : IndexDeletionPolicy
 {
     /// <summary>

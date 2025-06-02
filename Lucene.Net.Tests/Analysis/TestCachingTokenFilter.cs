@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestCachingTokenFilter : BaseTokenStreamTestCase
 {
     private string[] tokens = new string[]
@@ -39,9 +39,9 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     };
     public virtual void TestCaching()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         AtomicInt32 resetCount = new AtomicInt32(0);
         TokenStream stream = new AnonymousTokenStream(this, resetCount);
         stream = new CachingTokenFilter(stream);

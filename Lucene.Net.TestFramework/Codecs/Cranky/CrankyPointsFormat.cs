@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
+using Lucene.Codecs;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Cranky;
+namespace Lucene.Tests.Codecs.Cranky;
 internal class CrankyPointsFormat : PointsFormat
 {
     internal PointsFormat @delegate;
@@ -135,9 +135,9 @@ internal class CrankyPointsFormat : PointsFormat
             return new AnonymousPointValues(this);
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexPointValuesPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+        private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
         {
-            public Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+            public Lucene.Index.PointValues.PointTree Clone()
             {
                 return pointTree.Clone();
             }
@@ -172,7 +172,7 @@ internal class CrankyPointsFormat : PointsFormat
                 return pointTree.Count();
             }
 
-            public void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
             {
                 if (this.pclass.random.NextInt(100) == 0)
                 {
@@ -186,7 +186,7 @@ internal class CrankyPointsFormat : PointsFormat
                 }
             }
 
-            public void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
             {
                 if (this.pclass.random.NextInt(100) == 0)
                 {
@@ -206,8 +206,8 @@ internal class CrankyPointsFormat : PointsFormat
             }
 
             private readonly AnonymousPointValues pclass;
-            private readonly Org.Apache.Lucene.Index.PointValues.PointTree pointTree;
-            public AnonymousOrgApacheLuceneIndexPointValuesPointTree(AnonymousPointValues pclass, Org.Apache.Lucene.Index.PointValues.PointTree pointTree)
+            private readonly Lucene.Index.PointValues.PointTree pointTree;
+            public AnonymousLuceneIndexPointValuesPointTree(AnonymousPointValues pclass, Lucene.Index.PointValues.PointTree pointTree)
             {
                 this.pclass = pclass;
                 this.pointTree = pointTree;
@@ -216,10 +216,10 @@ internal class CrankyPointsFormat : PointsFormat
 
         private sealed class AnonymousPointValues : PointValues
         {
-            public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+            public override Lucene.Index.PointValues.PointTree GetPointTree()
             {
-                Org.Apache.Lucene.Index.PointValues.PointTree pointTree = this.pclass.@delegate.GetPointTree();
-                return new AnonymousOrgApacheLuceneIndexPointValuesPointTree(this, pointTree);
+                Lucene.Index.PointValues.PointTree pointTree = this.pclass.@delegate.GetPointTree();
+                return new AnonymousLuceneIndexPointValuesPointTree(this, pointTree);
             }
 
             public override byte[] GetMinPackedValue()

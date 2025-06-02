@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,11 +23,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIsCurrent : LuceneTestCase
 {
     private RandomIndexWriter writer;
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     public override void SetUp()
     {
         base.SetUp();
@@ -35,7 +35,7 @@ public class TestIsCurrent : LuceneTestCase
         directory = NewDirectory();
         writer = new RandomIndexWriter(Random(), directory);
         // write document
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("UUID", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Commit();
@@ -51,10 +51,11 @@ public class TestIsCurrent : LuceneTestCase
     /// <summary>
     /// Failing testcase showing the trouble
     /// </summary>
+    [Test]
     public virtual void TestDeleteByTermIsCurrent()
     {
         // get reader
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         // assert index has a document and reader is up2date
         AssertEquals("One document should be in the index", 1, writer.GetDocStats().numDocs);
         AssertTrue("One document added, reader should be current", reader.IsCurrent());
@@ -71,10 +72,11 @@ public class TestIsCurrent : LuceneTestCase
     /// <summary>
     /// Testcase for example to show that writer.deleteAll() is working as expected
     /// </summary>
+    [Test]
     public virtual void TestDeleteAllIsCurrent()
     {
         // get reader
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         // assert index has a document and reader is up2date
         AssertEquals("One document should be in the index", 1, writer.GetDocStats().numDocs);
         AssertTrue("Document added, reader should be stale ", reader.IsCurrent());

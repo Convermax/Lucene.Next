@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Bkd;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class Lucene90PointsReader : PointsReader
 {
     private readonly IndexInput indexIn, dataIn;
@@ -51,7 +51,7 @@ public class Lucene90PointsReader : PointsReader
             CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
             CodecUtil.RetrieveChecksum(dataIn);
             long indexLength = -1, dataLength = -1;
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput metaIn = readState.directory.OpenChecksumInput(metaFileName))
+            using (Lucene.Store.ChecksumIndexInput metaIn = readState.directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
@@ -66,7 +66,7 @@ public class Lucene90PointsReader : PointsReader
                         }
                         else if (fieldNumber < 0)
                         {
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal field number: " + fieldNumber, metaIn);
+                            throw new Lucene.Index.CorruptIndexException("Illegal field number: " + fieldNumber, metaIn);
                         }
 
                         PointValues reader = new BKDReader(metaIn, indexIn, dataIn);

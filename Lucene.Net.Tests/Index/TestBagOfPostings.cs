@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("Direct")]
 public class TestBagOfPostings : LuceneTestCase
 {
@@ -36,7 +36,7 @@ public class TestBagOfPostings : LuceneTestCase
         int numTerms = AtLeast(300);
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
         if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TEST_NIGHTLY || RANDOM_MULTIPLIER > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
@@ -60,7 +60,7 @@ public class TestBagOfPostings : LuceneTestCase
 
         Collections.Shuffle(postingsList, Random());
         ConcurrentQueue<string> postings = new ConcurrentQueue(postingsList);
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpostings"));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpostings"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
@@ -84,13 +84,13 @@ public class TestBagOfPostings : LuceneTestCase
         }
 
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         AssertEquals(1, ir.Leaves().Count);
         LeafReader air = ir.Leaves()[0].Reader();
         Terms terms = air.Terms("field");
         // numTerms-1 because there cannot be a term 0 with 0 postings:
         AssertEquals(numTerms - 1, terms.Count);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
         {
@@ -111,8 +111,8 @@ public class TestBagOfPostings : LuceneTestCase
         {
             try
             {
-                Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-                Org.Apache.Lucene.Document.Field field = NewTextField("field", "", Field.Store.NO);
+                Lucene.Document.Document document = new Lucene.Document.Document();
+                Lucene.Document.Field field = NewTextField("field", "", Field.Store.NO);
                 document.Add(field);
                 startingGun.Await();
                 while (!postings.IsEmpty())

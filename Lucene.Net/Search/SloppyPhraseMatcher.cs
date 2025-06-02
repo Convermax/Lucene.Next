@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class SloppyPhraseMatcher : PhraseMatcher
 {
     private readonly PhrasePositions[] phrasePositions;
@@ -51,7 +51,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private PhrasePositions[] rptStack;
     private bool positioned;
     private int matchLength;
-    public SloppyPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, int slop, ScoreMode scoreMode, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost, bool captureLeadMatch) : base(matchCost)
+    public SloppyPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, int slop, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost, bool captureLeadMatch) : base(matchCost)
     {
         this.slop = slop;
         this.numPostings = postings.Length;
@@ -80,9 +80,9 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             return 1;
         }
 
-        public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+        public override IList<Lucene.Index.Impact> GetImpacts(int level)
         {
-            return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+            return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
         }
 
         public override int GetDocIdUpTo(int level)

@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Uniformsplit.UniformSplitPostingsFormat;
-using static Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms.STUniformSplitPostingsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using static Lucene.Codecs.Uniformsplit.UniformSplitPostingsFormat;
+using static Lucene.Codecs.Uniformsplit.Sharedterms.STUniformSplitPostingsFormat;
+using Lucene.Codecs;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Codecs.Uniformsplit.Sharedterms;
 public class STUniformSplitTermsReader : UniformSplitTermsReader
 {
     /// <summary>

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class SuppressingConcurrentMergeScheduler : ConcurrentMergeScheduler
 {
     protected override void HandleMergeException(Exception exc)

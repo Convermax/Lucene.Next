@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using static Org.Apache.Lucene.Geo.GeoUtils;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using static Lucene.Geo.GeoUtils;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public sealed class Tessellator
 {
     // this is a dumb heuristic to control whether we cut over to sorted morton values
@@ -174,7 +174,7 @@ public sealed class Tessellator
     /// Creates a circular doubly linked list using polygon points. The order is governed by the
     /// specified winding order
     /// </summary>
-    private static Node CreateDoublyLinkedList(double[] x, double[] y, Org.Apache.Lucene.Geo.GeoUtils.WindingOrder polyWindingOrder, bool isGeo, int startIndex, Org.Apache.Lucene.Geo.GeoUtils.WindingOrder windingOrder)
+    private static Node CreateDoublyLinkedList(double[] x, double[] y, Lucene.Geo.GeoUtils.WindingOrder polyWindingOrder, bool isGeo, int startIndex, Lucene.Geo.GeoUtils.WindingOrder windingOrder)
     {
         Node lastNode = null;
         // Link points into the circular doubly-linked list in the specified winding order

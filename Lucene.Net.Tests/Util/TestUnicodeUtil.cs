@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Tests.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestUnicodeUtil : LuceneTestCase
 {
     public virtual void TestCodePointCount()
@@ -146,7 +146,7 @@ public class TestUnicodeUtil : LuceneTestCase
         b.AddTransition(s1, s2, 0x7FF, 0x800);
         // utf8 codepoint length range from [3,4]
         b.AddTransition(s1, s2, 0xFFFF, 0x10000);
-        Org.Apache.Lucene.Util.Automaton.Automaton a = b.Finish();
+        Lucene.Util.Automaton.Automaton a = b.Finish();
         CompiledAutomaton c = new CompiledAutomaton(a);
         FiniteStringsIterator it = new FiniteStringsIterator(c.automaton);
         int termCount = 0;

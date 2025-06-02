@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,17 +23,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class LatLonShapeQuery : SpatialQuery
 {
     /// <summary>
     /// Creates a query that matches all indexed shapes to the provided array of {@link LatLonGeometry}
     /// </summary>
-    internal LatLonShapeQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometries(queryRelation, geometries))
+    internal LatLonShapeQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometries(queryRelation, geometries))
     {
     }
 
-    private static LatLonGeometry[] ValidateGeometries(Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
+    private static LatLonGeometry[] ValidateGeometries(Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
     {
         if (geometries != null && queryRelation == QueryRelation.WITHIN)
         {
@@ -62,7 +62,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
+        protected override Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             double minLat = GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(minTriangle, 0));
             double minLon = GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.BYTES));

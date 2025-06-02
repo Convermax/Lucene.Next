@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 internal sealed class PostingsUtil
 {
     /// <summary>
@@ -55,7 +55,7 @@ internal sealed class PostingsUtil
     /// <summary>
     /// Write freq buffer with variable-length encoding and doc buffer with group-varint encoding.
     /// </summary>
-    internal static void WriteVIntBlock(Org.Apache.Lucene.Store.DataOutput docOut, long[] docBuffer, long[] freqBuffer, int num, bool writeFreqs)
+    internal static void WriteVIntBlock(Lucene.Store.DataOutput docOut, long[] docBuffer, long[] freqBuffer, int num, bool writeFreqs)
     {
         if (writeFreqs)
         {

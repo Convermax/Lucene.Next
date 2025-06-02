@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBlockMaxConjunction : LuceneTestCase
 {
     private Query MaybeWrap(Query query)
@@ -53,12 +53,12 @@ public class TestBlockMaxConjunction : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)

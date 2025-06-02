@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class FeatureSortField : SortField
 {
     private readonly string featureName;
@@ -103,7 +103,7 @@ internal sealed class FeatureSortField : SortField
         protected override void DoSetNextReader(LeafReaderContext context)
         {
             Terms terms = Terms.GetTerms(context.Reader(), field);
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(featureName))
             {
                 currentReaderPostingsValues = termsEnum.Postings(currentReaderPostingsValues, PostingsEnum.FREQS);

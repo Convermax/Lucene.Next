@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Internal.Vectorization;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 internal sealed class PForUtil
 {
     private static readonly int MAX_EXCEPTIONS = 7;
@@ -51,7 +51,7 @@ internal sealed class PForUtil
     /// <summary>
     /// Encode 128 integers from {@code longs} into {@code out}.
     /// </summary>
-    internal void Encode(long[] longs, Org.Apache.Lucene.Store.DataOutput @out)
+    internal void Encode(long[] longs, Lucene.Store.DataOutput @out)
     {
         // Determine the top MAX_EXCEPTIONS + 1 values
         LongHeap top = new LongHeap(MAX_EXCEPTIONS + 1);
@@ -153,7 +153,7 @@ internal sealed class PForUtil
     /// <summary>
     /// Skip 128 integers.
     /// </summary>
-    internal void Skip(Org.Apache.Lucene.Store.DataInput @in)
+    internal void Skip(Lucene.Store.DataInput @in)
     {
         int token = (uint)(@in.ReadByte());
         int bitsPerValue = token & 0x1f;

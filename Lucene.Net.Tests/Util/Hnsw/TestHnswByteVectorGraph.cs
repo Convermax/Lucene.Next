@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,9 +23,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
 {
+    [Before]
     public virtual void Setup()
     {
         similarityFunction = RandomizedTest.RandomFrom(VectorSimilarityFunction.Values());
@@ -120,7 +121,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
         return MockByteVectorValues.FromValues(vectors);
     }
 
-    internal override Org.Apache.Lucene.Document.Field KnnVectorField(string name, byte[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Document.Field KnnVectorField(string name, byte[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnByteVectorField(name, vector, similarityFunction);
     }

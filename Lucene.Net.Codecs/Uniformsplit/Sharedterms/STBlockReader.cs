@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Codecs.Uniformsplit.Sharedterms;
 public class STBlockReader : BlockReader
 {
     protected readonly FieldInfos fieldInfos;
@@ -73,9 +73,9 @@ public class STBlockReader : BlockReader
         return nextTerm;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
     {
-        Org.Apache.Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekCeilIgnoreField(searchedTerm);
+        Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekCeilIgnoreField(searchedTerm);
         if (seekStatus != SeekStatus.END)
         {
             if (!TermOccursInField())
@@ -91,7 +91,7 @@ public class STBlockReader : BlockReader
     }
 
     // Visible for testing.
-    internal virtual Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeilIgnoreField(BytesRef searchedTerm)
+    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekCeilIgnoreField(BytesRef searchedTerm)
     {
         return base.SeekCeil(searchedTerm);
     }

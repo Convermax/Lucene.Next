@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,14 +26,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBooleanRewrites : LuceneTestCase
 {
     public virtual void TestOneClauseRewriteOptimization()
     {
         string FIELD = "content";
         string VALUE = "foo";
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         (new RandomIndexWriter(Random(), dir)).Dispose();
         IndexReader r = DirectoryReader.Open(dir);
         TermQuery expected = new TermQuery(new Term(FIELD, VALUE));
@@ -53,14 +53,14 @@ public class TestBooleanRewrites : LuceneTestCase
 
     public virtual void TestSingleFilterClause()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder query1 = new BooleanQuery.Builder();
         query1.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
@@ -252,9 +252,9 @@ public class TestBooleanRewrites : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         TextField f = new TextField("body", "a b c", Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
@@ -316,7 +316,7 @@ public class TestBooleanRewrites : LuceneTestCase
         int numShoulds = 0;
         for (int i = 0; i < numClauses; ++i)
         {
-            Org.Apache.Lucene.Search.BooleanClause.Occur occur = Occur.Values()[random.NextInt(Occur.Values().length)];
+            Lucene.Search.BooleanClause.Occur occur = Occur.Values()[random.NextInt(Occur.Values().length)];
             if (occur == Occur.SHOULD)
             {
                 numShoulds++;

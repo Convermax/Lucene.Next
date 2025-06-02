@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class BlockReader : BaseTermsEnum, Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockReader)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(IndexInput)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteArrayDataInput)) * 2;
@@ -116,7 +116,7 @@ public class BlockReader : BaseTermsEnum, Accountable
         scratchTermState = postingsReader.NewTermState();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
     {
         if (IsCurrentTerm(searchedTerm))
         {
@@ -131,7 +131,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             return SeekStatus.END;
         }
 
-        Org.Apache.Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(searchedTerm, blockStartFP);
+        Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(searchedTerm, blockStartFP);
         if (seekStatus != SeekStatus.END)
         {
             return seekStatus;
@@ -179,7 +179,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// Seeks to the provided term in the block starting at the provided file pointer. Does not exceed
     /// the block.
     /// </summary>
-    protected virtual Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm, long blockStartFP)
+    protected virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm, long blockStartFP)
     {
         InitializeHeader(searchedTerm, blockStartFP);
         if (blockHeader == null)
@@ -201,7 +201,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// 
     /// <p>Scans linearly the terms. Updates the current block line with the current term.
     /// </summary>
-    protected virtual Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
+    protected virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
     {
         if (CompareToMiddleAndJump(searchedTerm) == 0)
         {
@@ -586,8 +586,8 @@ public class BlockReader : BaseTermsEnum, Accountable
         termStateForced = false;
     }
 
-    protected virtual Org.Apache.Lucene.Index.CorruptIndexException NewCorruptIndexException(string msg, long fp)
+    protected virtual Lucene.Index.CorruptIndexException NewCorruptIndexException(string msg, long fp)
     {
-        return new Org.Apache.Lucene.Index.CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.GetFieldInfo().name + "\"", blockInput);
+        return new Lucene.Index.CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.GetFieldInfo().name + "\"", blockInput);
     }
 }

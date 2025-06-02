@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestNeverDelete : LuceneTestCase
 {
     [SuppressForbidden(reason: "Thread sleep")]
@@ -46,7 +46,7 @@ public class TestNeverDelete : LuceneTestCase
         }
 
         HashSet<string> allFiles = new HashSet();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
         int iterations = 0;
         while (++iterations < stopIterations)
         {
@@ -63,7 +63,7 @@ public class TestNeverDelete : LuceneTestCase
                 AssertTrue("file " + fileName + " does not exist", SlowFileExists(d, fileName));
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
             if (r2 != null)
             {
                 r.Dispose();
@@ -92,7 +92,7 @@ public class TestNeverDelete : LuceneTestCase
                 int docCount = 0;
                 while (docCount < stopIterations)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(NewStringField("dc", "" + docCount, Field.Store.YES));
                     doc.Add(NewTextField("field", "here is some text", Field.Store.YES));
                     w.AddDocument(doc);

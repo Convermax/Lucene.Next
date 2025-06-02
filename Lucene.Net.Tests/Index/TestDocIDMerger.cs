@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDocIDMerger : LuceneTestCase
 {
     private class TestSubUnsorted : DocIDMerger.Sub

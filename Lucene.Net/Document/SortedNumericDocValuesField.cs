@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class SortedNumericDocValuesField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class SortedNumericDocValuesField : Lucene.Document.Field
 {
     /// <summary>
     /// Type for sorted numeric DocValues.

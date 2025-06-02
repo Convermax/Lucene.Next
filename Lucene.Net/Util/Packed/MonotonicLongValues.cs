@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Util.Packed.MonotonicBlockPackedReader;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
+using static Lucene.Util.Packed.MonotonicBlockPackedReader;
+using Lucene.Util;
+using static Lucene.Util.Packed.PackedInts;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 internal class MonotonicLongValues : DeltaPackedLongValues
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(MonotonicLongValues));
@@ -53,7 +53,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
 
     internal class Builder : DeltaPackedLongValues.Builder
     {
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Org.Apache.Lucene.Search.BooleanQuery.Builder));
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Search.BooleanQuery.Builder));
         internal float[] averages;
         internal Builder(int pageSize, float acceptableOverheadRatio) : base(pageSize, acceptableOverheadRatio)
         {

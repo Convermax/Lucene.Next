@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Index.MultiDocValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using static Lucene.Index.MultiDocValues;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 {
     internal static CodecReader Wrap(IList<CodecReader> readers)
@@ -59,7 +59,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         }
 
         int majorVersion = -1;
-        Org.Apache.Lucene.Util.Version minVersion = null;
+        Lucene.Util.Version minVersion = null;
         bool hasBlocks = false;
         foreach (CodecReader reader in codecReaders)
         {
@@ -646,7 +646,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new AnonymousPointValues(values);
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
         {
             public void Visit(int docID, byte[] packedValue)
             {
@@ -658,28 +658,28 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 visitor.Visit(docStart + docID);
             }
 
-            public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 return visitor.Compare(minPackedValue, maxPackedValue);
             }
 
-            private readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor;
+            private readonly Lucene.Index.PointValues.IntersectVisitor visitor;
             private readonly int docStart;
-            public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
+            public AnonymousLuceneIndexPointValuesIntersectVisitor(Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
             {
                 this.visitor = visitor;
                 this.docStart = docStart;
             }
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexPointValuesPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+        private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
         {
-            public Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+            public Lucene.Index.PointValues.PointTree Clone()
             {
                 return this;
             }
 
-            public void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
             {
                 foreach (PointValuesSub sub in values)
                 {
@@ -687,7 +687,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
 
-            public void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
             {
                 foreach (PointValuesSub sub in values)
                 {
@@ -695,9 +695,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
 
-            private Org.Apache.Lucene.Index.PointValues.IntersectVisitor WrapIntersectVisitor(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
+            private Lucene.Index.PointValues.IntersectVisitor WrapIntersectVisitor(Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
             {
-                return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(visitor, docStart);
+                return new AnonymousLuceneIndexPointValuesIntersectVisitor(visitor, docStart);
             }
 
             public long Size()
@@ -804,9 +804,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         private sealed class AnonymousPointValues : PointValues
         {
-            public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+            public override Lucene.Index.PointValues.PointTree GetPointTree()
             {
-                return new AnonymousOrgApacheLuceneIndexPointValuesPointTree();
+                return new AnonymousLuceneIndexPointValuesPointTree();
             }
 
             public override byte[] GetMinPackedValue()

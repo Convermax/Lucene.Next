@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class UpgradeIndexMergePolicy : FilterMergePolicy
 {
     /// <summary>
@@ -41,12 +41,12 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
         return !Version.LATEST.Equals(si.info.GetVersion());
     }
 
-    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return @in.FindMerges(null, segmentInfos, mergeContext);
     }
 
-    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         // first find all old segments
         Dictionary<SegmentCommitInfo, bool> oldSegments = new Dictionary();
@@ -66,13 +66,13 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
 
         if (oldSegments.IsEmpty())
             return null;
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = @in.FindForcedMerges(segmentInfos, maxSegmentCount, oldSegments, mergeContext);
+        Lucene.Index.MergePolicy.MergeSpecification spec = @in.FindForcedMerges(segmentInfos, maxSegmentCount, oldSegments, mergeContext);
         if (spec != null)
         {
             // remove all segments that are in merge specification from oldSegments,
             // the resulting set contains all segments that are left over
             // and will be merged to one additional segment:
-            foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge om in spec.merges)
+            foreach (Lucene.Index.MergePolicy.OneMerge om in spec.merges)
             {
                 // om.segments.forEach(::remove) is used here instead of oldSegments.keySet().removeAll()
                 // for performance reasons; when om.segments.size() == oldSegments.size()
@@ -101,10 +101,10 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
             // add the final merge
             if (spec == null)
             {
-                spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+                spec = new Lucene.Index.MergePolicy.MergeSpecification();
             }
 
-            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(newInfos));
+            spec.Add(new Lucene.Index.MergePolicy.OneMerge(newInfos));
         }
 
         return spec;

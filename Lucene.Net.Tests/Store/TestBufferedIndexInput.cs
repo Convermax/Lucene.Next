@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestBufferedIndexInput : LuceneTestCase
 {
     private static readonly long TEST_FILE_LENGTH = 100 * 1024;

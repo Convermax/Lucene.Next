@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVectorScorerSupplier
 {
     internal readonly int vectorByteSize;
@@ -135,10 +135,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return (1 + raw) / 2;
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
+            private readonly Lucene.Index.KnnVectorValues values;
             private readonly CosineSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Index.KnnVectorValues values, CosineSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer(Lucene.Index.KnnVectorValues values, CosineSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -174,10 +174,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return 0.5F + raw / (float)((this.pclass.pclass.values.Dimension() * (1 << 15)));
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
+            private readonly Lucene.Index.KnnVectorValues values;
             private readonly DotProductSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Index.KnnVectorValues values, DotProductSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer1(Lucene.Index.KnnVectorValues values, DotProductSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -212,10 +212,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return 1 / (1F + raw);
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
+            private readonly Lucene.Index.KnnVectorValues values;
             private readonly EuclideanSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer2(Org.Apache.Lucene.Index.KnnVectorValues values, EuclideanSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer2(Lucene.Index.KnnVectorValues values, EuclideanSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -255,10 +255,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return raw + 1;
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
+            private readonly Lucene.Index.KnnVectorValues values;
             private readonly MaxInnerProductSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer3(Org.Apache.Lucene.Index.KnnVectorValues values, MaxInnerProductSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer3(Lucene.Index.KnnVectorValues values, MaxInnerProductSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -274,6 +274,6 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         private readonly Lucene99MemorySegmentByteVectorScorerSupplier pclass;
     }
 
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomVectorScorer Scorer(int ord);
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomVectorScorerSupplier Copy();
+    public abstract Lucene.Util.Hnsw.RandomVectorScorer Scorer(int ord);
+    public abstract Lucene.Util.Hnsw.RandomVectorScorerSupplier Copy();
 }

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
 {
     protected override ShapeType GetShapeType()
@@ -78,17 +78,17 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
         return true;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string name, object o)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         Polygon[] polygons = (Polygon[])(o);
-        IList<Org.Apache.Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List();
         foreach (Polygon polygon in polygons)
         {
-            Org.Apache.Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(name, polygon);
+            Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(name, polygon);
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray(new Org.Apache.Lucene.Document.Field[0]);
+        return allFields.ToArray(new Lucene.Document.Field[0]);
     }
 
     protected override Validator GetValidator()
@@ -104,7 +104,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
             POLYGONVALIDATOR = new TestLatLonPolygonShapeQueries.PolygonValidator(encoder);
         }
 
-        public override Validator SetRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             POLYGONVALIDATOR.queryRelation = relation;
@@ -163,6 +163,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(10000);

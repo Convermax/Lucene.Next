@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public abstract class SimilarityBase : Similarity
 {
     /// <summary>
@@ -42,9 +42,9 @@ public abstract class SimilarityBase : Similarity
     {
     }
 
-    public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
-        Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer[] weights = new Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer[termStats.Length];
+        Lucene.Search.Similarities.Similarity.SimScorer[] weights = new Lucene.Search.Similarities.Similarity.SimScorer[termStats.Length];
         for (int i = 0; i < termStats.Length; i++)
         {
             BasicStats stats = NewStats(collectionStats.Field(), boost);
@@ -166,7 +166,7 @@ public abstract class SimilarityBase : Similarity
     /// {@link SimilarityBase#score(BasicStats, double, double)} and {@link
     /// SimilarityBase#explain(BasicStats, Explanation, double)}, respectively.
     /// </summary>
-    internal sealed class BasicSimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    internal sealed class BasicSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
         internal readonly BasicStats stats;
         internal BasicSimScorer(BasicStats stats)

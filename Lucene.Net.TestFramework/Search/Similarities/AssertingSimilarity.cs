@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Search.Similarities;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search.Similarities;
+namespace Lucene.Tests.Search.Similarities;
 public class AssertingSimilarity : Similarity
 {
     private readonly Similarity @delegate;
@@ -60,7 +60,7 @@ public class AssertingSimilarity : Similarity
         return norm;
     }
 
-    public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
         if (!(boost >= 0))
             Debug.Fail("boost>=0");
@@ -75,17 +75,17 @@ public class AssertingSimilarity : Similarity
         }
 
         // TODO: check that TermStats is in bounds with respect to collection? e.g. docFreq <= maxDoc
-        Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, collectionStats, termStats);
+        Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, collectionStats, termStats);
         if (!(scorer != null))
             Debug.Fail("scorer!=null");
         return new AssertingSimScorer(scorer, boost);
     }
 
-    internal class AssertingSimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    internal class AssertingSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
-        internal readonly Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer @delegate;
+        internal readonly Lucene.Search.Similarities.Similarity.SimScorer @delegate;
         internal readonly float boost;
-        internal AssertingSimScorer(Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer @delegate, float boost) : base()
+        internal AssertingSimScorer(Lucene.Search.Similarities.Similarity.SimScorer @delegate, float boost) : base()
         {
             this.@delegate = @delegate;
             this.boost = boost;

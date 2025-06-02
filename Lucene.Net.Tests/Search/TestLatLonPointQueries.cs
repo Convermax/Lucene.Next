@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Util.Bkd;
+using Lucene.Document;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Geo;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestLatLonPointQueries : BaseGeoPointTestCase
 {
-    protected override void AddPointToDoc(string field, Org.Apache.Lucene.Document.Document doc, double lat, double lon)
+    protected override void AddPointToDoc(string field, Lucene.Document.Document doc, double lat, double lon)
     {
         doc.Add(new LatLonPoint(field, lat, lon));
     }
@@ -66,13 +66,13 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
     public virtual void TestDistanceQueryWithInvertedIntersection()
     {
         int numMatchingDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < numMatchingDocs; ++i)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     AddPointToDoc("field", doc, 18.313694, -65.227444);
                     w.AddDocument(doc);
                 }
@@ -80,7 +80,7 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
                 // Add a handful of docs that don't match
                 for (int i = 0; i < 11; ++i)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     AddPointToDoc("field", doc, 10, -65.227444);
                     w.AddDocument(doc);
                 }

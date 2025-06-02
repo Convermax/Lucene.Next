@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 internal abstract class FieldsIndex : ICloneable, IDisposable
 {
     /// <summary>

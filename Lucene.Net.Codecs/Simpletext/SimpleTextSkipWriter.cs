@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 {
     internal static readonly int skipMultiplier = 3;
@@ -56,7 +56,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         ResetSkip();
     }
 
-    protected override void WriteSkipData(int level, Org.Apache.Lucene.Store.DataOutput skipBuffer)
+    protected override void WriteSkipData(int level, Lucene.Store.DataOutput skipBuffer)
     {
         bool wroteHeader = wroteHeaderPerLevelMap[level];
         if (wroteHeader == null || !wroteHeader)
@@ -74,7 +74,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         SimpleTextUtil.Write(skipBuffer, curDocFilePointer + "", scratch);
         SimpleTextUtil.WriteNewline(skipBuffer);
         CompetitiveImpactAccumulator competitiveFreqNorms = curCompetitiveFreqNorms[level];
-        Collection<Org.Apache.Lucene.Index.Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
+        Collection<Lucene.Index.Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
         if (!(impacts.Count > 0))
             Debug.Fail("impacts.Count>0");
         if (level + 1 < numberOfSkipLevels)
@@ -84,7 +84,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 
         SimpleTextUtil.Write(skipBuffer, IMPACTS);
         SimpleTextUtil.WriteNewline(skipBuffer);
-        foreach (Org.Apache.Lucene.Index.Impact impact in impacts)
+        foreach (Lucene.Index.Impact impact in impacts)
         {
             SimpleTextUtil.Write(skipBuffer, IMPACT);
             SimpleTextUtil.WriteNewline(skipBuffer);
@@ -113,7 +113,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         }
     }
 
-    public override long WriteSkip(Org.Apache.Lucene.Store.IndexOutput output)
+    public override long WriteSkip(Lucene.Store.IndexOutput output)
     {
         long skipOffset = output.GetFilePointer();
         SimpleTextUtil.Write(output, SKIP_LIST);
@@ -132,14 +132,14 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         BufferSkip(numDocs);
     }
 
-    protected override void WriteLevelLength(long levelLength, Org.Apache.Lucene.Store.IndexOutput output)
+    protected override void WriteLevelLength(long levelLength, Lucene.Store.IndexOutput output)
     {
         SimpleTextUtil.Write(output, LEVEL_LENGTH);
         SimpleTextUtil.Write(output, levelLength + "", scratch);
         SimpleTextUtil.WriteNewline(output);
     }
 
-    protected override void WriteChildPointer(long childPointer, Org.Apache.Lucene.Store.DataOutput skipBuffer)
+    protected override void WriteChildPointer(long childPointer, Lucene.Store.DataOutput skipBuffer)
     {
         SimpleTextUtil.Write(skipBuffer, CHILD_POINTER);
         SimpleTextUtil.Write(skipBuffer, childPointer + "", scratch);

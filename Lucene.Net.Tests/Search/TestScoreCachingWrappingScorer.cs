@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestScoreCachingWrappingScorer : LuceneTestCase
 {
     private sealed class SimpleScorer : Scorer
@@ -147,7 +147,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
     };
     public virtual void TestGetScores()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         writer.Commit();
         IndexReader ir = writer.GetReader();

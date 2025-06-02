@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public interface BlockDecoder
 {
     /// <summary>
@@ -35,5 +35,5 @@ public interface BlockDecoder
     // would provide the size and create PositionableDataInput (get/set position)
     // implemented by ByteArrayDataInput and ByteBuffersDataInput.
     // Big length could be supported (> int.MaxValue).
-    BytesRef Decode(Org.Apache.Lucene.Store.DataInput blockBytes, long length);
+    BytesRef Decode(Lucene.Store.DataInput blockBytes, long length);
 }

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using static Org.Apache.Lucene.Search.SortField;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.ArrayUtil;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using static Lucene.Search.SortField;
+using Lucene.Util;
+using static Lucene.Util.ArrayUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class IndexSortSortedNumericDocValuesRangeQuery : Query
 {
     private readonly string field;
@@ -170,11 +170,11 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
             return fallbackWeight.Count(context);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly IndexSortSortedNumericDocValuesRangeQuery pclass;
         private readonly Weight fallbackWeight;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, Weight fallbackWeight) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, Weight fallbackWeight) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
@@ -194,7 +194,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     /// {@code allowEqual}) {@code value}, and return the next greater value on this block. Upon
     /// returning, the {@code pointTree} must be on the leaf node where the value was found.
     /// </summary>
-    private static ValueAndDoc FindNextValue(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    private static ValueAndDoc FindNextValue(Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
         int cmp = comparator.Compare(pointTree.GetMaxPackedValue(), 0, value, 0);
         if (cmp < 0 || (cmp == 0 && allowEqual == false))
@@ -205,7 +205,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         if (pointTree.MoveToChild() == false)
         {
             ValueAndDoc vd = new ValueAndDoc();
-            pointTree.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            pointTree.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
             if (vd.value != null)
             {
                 return vd;
@@ -232,7 +232,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         return null;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -266,7 +266,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
             throw new NotSupportedException();
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -277,7 +277,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     /// its first doc ID or last doc ID depending on {@code lastDoc}. This method returns -1 if there
     /// is no greater value in the dataset.
     /// </summary>
-    private static int NextDoc(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    private static int NextDoc(Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
         ValueAndDoc vd = FindNextValue(pointTree, value, allowEqual, comparator, lastDoc);
         if (vd == null)
@@ -308,13 +308,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     /// greater than the current leaf node that the provided {@link PointTree} is positioned on. This
     /// returns -1 if no other leaf node contains the provided {@code value}.
     /// </summary>
-    private static int LastDoc(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator)
+    private static int LastDoc(Lucene.Index.PointValues.PointTree pointTree, byte[] value, Lucene.Util.ArrayUtil.ByteArrayComparator comparator)
     {
         // Create a stack of nodes that may contain value that we'll use to search for the last leaf
         // node that contains `value`.
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
-        Deque<Org.Apache.Lucene.Index.PointValues.PointTree> stack = new ArrayDeque();
+        Deque<Lucene.Index.PointValues.PointTree> stack = new ArrayDeque();
         outer:
             while (true)
             {
@@ -340,14 +340,14 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
 
         while (stack.IsEmpty() == false)
         {
-            Org.Apache.Lucene.Index.PointValues.PointTree next = stack.Pop();
+            Lucene.Index.PointValues.PointTree next = stack.Pop();
             if (next.MoveToChild() == false)
             {
                 int[] lastDoc = new[]
                 {
                     -1
                 };
-                next.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1());
+                next.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor1());
                 if (lastDoc[0] != -1)
                 {
                     return lastDoc[0];
@@ -373,7 +373,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         return -1;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -389,7 +389,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -399,7 +399,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     {
         if (!(points.GetNumDimensions() == 1))
             Debug.Fail("points.GetNumDimensions()==1");
-        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         return comparator.Compare(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator.Compare(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
     }
 
@@ -407,7 +407,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     {
         if (!(points.GetNumDimensions() == 1))
             Debug.Fail("points.GetNumDimensions()==1");
-        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         return comparator.Compare(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator.Compare(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
     }
 
@@ -475,7 +475,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         }
 
         int minDocId, maxDocId;
-        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         if (reverse)
         {
             minDocId = NextDoc(points.GetPointTree(), queryUpperPoint, false, comparator, true) + 1;

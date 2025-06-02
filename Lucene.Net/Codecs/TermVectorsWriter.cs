@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class TermVectorsWriter : IDisposable, Accountable
 {
     /// <summary>
@@ -99,7 +99,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     /// <remarks>@lucene.internal</remarks>
      // TODO: we should probably nuke this and make a more efficient 4.x format
     // PreFlex-RW could then be slow and buffer (it's only used in tests...)
-    public virtual void AddProx(int numProx, Org.Apache.Lucene.Store.DataInput positions, Org.Apache.Lucene.Store.DataInput offsets)
+    public virtual void AddProx(int numProx, Lucene.Store.DataInput positions, Lucene.Store.DataInput offsets)
     {
         int position = 0;
         int lastOffset = 0;
@@ -256,7 +256,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
 
         StartDocument(numFields);
         string lastFieldName = null;
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = null;
+        Lucene.Index.TermsEnum termsEnum = null;
         PostingsEnum docsAndPositionsEnum = null;
         int fieldCount = 0;
         foreach (string fieldName in vectors)

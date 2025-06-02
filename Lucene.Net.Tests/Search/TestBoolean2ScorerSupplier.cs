@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBoolean2ScorerSupplier : LuceneTestCase
 {
     private class FakeWeight : Weight
@@ -126,8 +126,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestConjunctionCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -142,8 +142,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -164,8 +164,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionWithMinShouldMatchCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -199,8 +199,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         int iters = AtLeast(1000);
         for (int iter = 0; iter < iters; ++iter)
         {
-            Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-            foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+            Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+            foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
             {
                 subs.Put(occur, new List());
             }
@@ -210,7 +210,7 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
             int numRequired = 0;
             for (int j = 0; j < numClauses; ++j)
             {
-                Org.Apache.Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
                 subs[occur].Add(new FakeScorerSupplier(Random().NextInt(100)));
                 if (occur == Occur.SHOULD)
                 {
@@ -255,8 +255,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestConjunctionLeadCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -265,8 +265,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(42, 12));
         subs[RandomPicks.RandomFrom(Random(), DummyArrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12, 12));
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), ScoreMode.Values()), 0, 100)[long.MaxValue]; // triggers assertions as a side-effect
-        subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -279,8 +279,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionLeadCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -296,8 +296,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionWithMinShouldMatchLeadCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -308,8 +308,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(12, 42));
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(30, 42));
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), ScoreMode.Values()), 2, 100)[100]; // triggers assertions as a side-effect
-        subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -319,8 +319,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(12, 20));
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(30, 20));
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), ScoreMode.Values()), 2, 100)[20]; // triggers assertions as a side-effect
-        subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -330,8 +330,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(30, 62));
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(20, 62));
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), ScoreMode.Values()), 2, 100)[100]; // triggers assertions as a side-effect
-        subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -345,8 +345,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestProhibitedLeadCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -369,8 +369,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestMixedLeadCost()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -393,8 +393,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionTopLevelScoringClause()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -410,8 +410,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestConjunctionTopLevelScoringClause()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -427,8 +427,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestFilterTopLevelScoringClause()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -444,8 +444,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestSingleMustScoringClause()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -461,8 +461,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestSingleShouldScoringClause()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -478,8 +478,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
 
     public virtual void TestMaxScoreNonTopLevelScoringClause()
     {
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }
@@ -490,8 +490,8 @@ public class TestBoolean2ScorerSupplier : LuceneTestCase
         subs[Occur.MUST].Add(clause2);
         Scorer scorer = new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.TOP_SCORES, 0, 100)[10];
         AssertEquals(2.0, scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0.0);
-        subs = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        subs = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             subs.Put(occur, new List());
         }

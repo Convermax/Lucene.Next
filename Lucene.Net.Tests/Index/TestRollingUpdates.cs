@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Memory;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Memory;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,9 +28,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestRollingUpdates : LuceneTestCase
 {
+    [Test]
     public virtual void TestRollingUpdates()
     {
         Random random = new Random(Random().NextLong());
@@ -43,7 +44,7 @@ public class TestRollingUpdates : LuceneTestCase
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
         int SIZE = AtLeast(20);
         int id = 0;
         IndexReader r = null;
@@ -58,7 +59,7 @@ public class TestRollingUpdates : LuceneTestCase
         // TODO: sometimes update ids not in order...
         for (int docIter = 0; docIter < numUpdates; docIter++)
         {
-            Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Document.Document doc = docs.NextDoc();
             string myID = Convert.ToString(id);
             if (id == SIZE - 1)
             {
@@ -74,7 +75,7 @@ public class TestRollingUpdates : LuceneTestCase
                 System.@out.Println("  docIter=" + docIter + " id=" + id);
             }
 
-            ((Org.Apache.Lucene.Document.Field)(doc.GetField("docid"))).SetStringValue(myID);
+            ((Lucene.Document.Field)(doc.GetField("docid"))).SetStringValue(myID);
             Term idTerm = new Term("docid", myID);
             bool doUpdate;
             if (s != null && updateCount < SIZE)
@@ -183,11 +184,11 @@ public class TestRollingUpdates : LuceneTestCase
 
     public virtual void TestUpdateSameDoc()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         LineFileDocs docs = new LineFileDocs(Random());
         for (int r = 0; r < 3; r++)
         {
-            Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
             int numUpdates = AtLeast(20);
             int numThreads = TestUtil.NextInt(Random(), 2, 6);
             IndexingThread[] threads = new IndexingThread[numThreads];
@@ -215,9 +216,9 @@ public class TestRollingUpdates : LuceneTestCase
     internal class IndexingThread : ThreadWrapper
     {
         internal readonly LineFileDocs docs;
-        internal readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        internal readonly Lucene.Index.IndexWriter writer;
         internal readonly int num;
-        public IndexingThread(LineFileDocs docs, Org.Apache.Lucene.Index.IndexWriter writer, int num) : base()
+        public IndexingThread(LineFileDocs docs, Lucene.Index.IndexWriter writer, int num) : base()
         {
             this.docs = docs;
             this.writer = writer;
@@ -228,11 +229,11 @@ public class TestRollingUpdates : LuceneTestCase
         {
             try
             {
-                Org.Apache.Lucene.Index.DirectoryReader open = null;
+                Lucene.Index.DirectoryReader open = null;
                 for (int i = 0; i < num; i++)
                 {
                     // docs.nextDoc();
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     BytesRef br = new BytesRef("test");
                     doc.Add(NewStringField("id", br, Field.Store.NO));
                     writer.UpdateDocument(new Term("id", br), doc);
@@ -243,7 +244,7 @@ public class TestRollingUpdates : LuceneTestCase
                             open = DirectoryReader.Open(writer);
                         }
 
-                        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.OpenIfChanged(open);
+                        Lucene.Index.DirectoryReader reader = DirectoryReader.OpenIfChanged(open);
                         if (reader != null)
                         {
                             open.Dispose();

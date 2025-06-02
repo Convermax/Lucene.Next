@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene94;
+namespace Lucene.Codecs.Lucene94;
 public class TestLucene94FieldInfosFormat : BaseFieldInfoFormatTestCase
 {
     protected override Codec GetCodec()

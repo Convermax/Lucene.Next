@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public abstract class IndexOutput : Org.Apache.Lucene.Store.DataOutput, IDisposable
+namespace Lucene.Store;
+public abstract class IndexOutput : Lucene.Store.DataOutput, IDisposable
 {
     /// <summary>
     /// Full description of this output, e.g. which class such as {@code FSIndexOutput}, and the full

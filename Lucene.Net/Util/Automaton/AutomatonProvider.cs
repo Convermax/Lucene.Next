@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public interface AutomatonProvider
 {
     /// <summary>
@@ -28,5 +28,5 @@ public interface AutomatonProvider
     /// <param name = "name">automaton name</param>
     /// <returns>automaton</returns>
     /// <exception cref = "IOException">if errors occur</exception>
-    Org.Apache.Lucene.Util.Automaton.Automaton GetAutomaton(string name);
+    Lucene.Util.Automaton.Automaton GetAutomaton(string name);
 }

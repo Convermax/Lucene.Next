@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
+using Lucene.Index;
+using static Lucene.Search.Similarities.Similarity;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,15 +21,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class LeafSimScorer
 {
-    private readonly Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
     private readonly NumericDocValues norms;
     /// <summary>
     /// Sole constructor: Score documents of {@code reader} with {@code scorer}.
     /// </summary>
-    public LeafSimScorer(Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, LeafReader reader, string field, bool needsScores)
+    public LeafSimScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer, LeafReader reader, string field, bool needsScores)
     {
         this.scorer = Objects.RequireNonNull(scorer);
         norms = needsScores ? reader.GetNormValues(field) : null;
@@ -38,7 +38,7 @@ public sealed class LeafSimScorer
     /// <summary>
     /// Return the wrapped {@link SimScorer}.
     /// </summary>
-    public Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
+    public Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
     {
         return scorer;
     }

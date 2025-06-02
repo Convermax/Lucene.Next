@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.Compress.LZ4;
+using static Lucene.Util.Compress.LZ4;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Compress;
+namespace Lucene.Util.Compress;
 public class TestFastLZ4 : LZ4TestCase
 {
-    protected override Org.Apache.Lucene.Util.Compress.LZ4.HashTable NewHashTable()
+    protected override Lucene.Util.Compress.LZ4.HashTable NewHashTable()
     {
         LZ4.HashTable hashTable = new LZ4.FastCompressionHashTable();
         return new AssertingHashTable(hashTable);

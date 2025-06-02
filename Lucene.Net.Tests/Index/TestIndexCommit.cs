@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,13 +21,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexCommit : LuceneTestCase
 {
+    [Test]
     public virtual void TestEqualsHashCode()
     {
         // LUCENE-2417: equals and hashCode() impl was inconsistent
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         IndexCommit ic1 = new AnonymousIndexCommit(dir);
         IndexCommit ic2 = new AnonymousIndexCommit1(dir);
         AssertEquals(ic1, ic2);
@@ -42,7 +43,7 @@ public class TestIndexCommit : LuceneTestCase
             return "a";
         }
 
-        public override Org.Apache.Lucene.Store.Directory GetDirectory()
+        public override Lucene.Store.Directory GetDirectory()
         {
             return dir;
         }
@@ -77,9 +78,9 @@ public class TestIndexCommit : LuceneTestCase
         }
 
         private readonly // LUCENE-2417: equals and hashCode() impl was inconsistent
-        Org.Apache.Lucene.Store.Directory dir;
+        Lucene.Store.Directory dir;
         public AnonymousIndexCommit(// LUCENE-2417: equals and hashCode() impl was inconsistent
-        Org.Apache.Lucene.Store.Directory dir)
+        Lucene.Store.Directory dir)
         {
             this.dir = dir;
         }
@@ -92,7 +93,7 @@ public class TestIndexCommit : LuceneTestCase
             return "b";
         }
 
-        public override Org.Apache.Lucene.Store.Directory GetDirectory()
+        public override Lucene.Store.Directory GetDirectory()
         {
             return dir;
         }
@@ -127,9 +128,9 @@ public class TestIndexCommit : LuceneTestCase
         }
 
         private readonly // LUCENE-2417: equals and hashCode() impl was inconsistent
-        Org.Apache.Lucene.Store.Directory dir;
+        Lucene.Store.Directory dir;
         public AnonymousIndexCommit1(// LUCENE-2417: equals and hashCode() impl was inconsistent
-        Org.Apache.Lucene.Store.Directory dir)
+        Lucene.Store.Directory dir)
         {
             this.dir = dir;
         }

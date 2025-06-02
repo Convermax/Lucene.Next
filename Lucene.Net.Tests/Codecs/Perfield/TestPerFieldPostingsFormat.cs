@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Tests.Index;
+using Lucene.Codecs;
+using Lucene.Tests.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Perfield;
+namespace Lucene.Codecs.Perfield;
 public class TestPerFieldPostingsFormat : BasePostingsFormatTestCase
 {
     protected override Codec GetCodec()

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class TermBytes : Accountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermBytes));

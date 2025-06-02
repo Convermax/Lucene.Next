@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 {
-    public override RoaringDocIdSet CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length)
+    public override RoaringDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
     {
         RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(length);
         for (int i = bs.NextSetBit(0); i != -1; i = bs.NextSetBit(i + 1))
@@ -34,7 +34,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         return builder.Build();
     }
 
-    public override void AssertEquals(int numBits, Org.Apache.Lucene.Util.BitSet ds1, RoaringDocIdSet ds2)
+    public override void AssertEquals(int numBits, Lucene.Util.BitSet ds1, RoaringDocIdSet ds2)
     {
         base.AssertEquals(numBits, ds1, ds2);
         AssertEquals(ds1.Cardinality(), ds2.Cardinality());

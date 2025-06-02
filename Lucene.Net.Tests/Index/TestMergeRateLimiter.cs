@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,14 +23,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMergeRateLimiter : LuceneTestCase
 {
     public virtual void TestInitDefaults()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         w.Dispose();
         MergeRateLimiter rateLimiter = new MergeRateLimiter(new MergePolicy.OneMergeProgress());
         AssertEquals(Double.POSITIVE_INFINITY, rateLimiter.GetMBPerSec(), 0.0);

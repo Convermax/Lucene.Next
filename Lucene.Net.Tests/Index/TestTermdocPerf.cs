@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class RepeatingTokenizer : Tokenizer
 {
     private readonly Random random;
@@ -74,12 +74,12 @@ internal class RepeatingTokenizer : Tokenizer
 
 public class TestTermdocPerf : LuceneTestCase
 {
-    internal virtual void AddDocs(Random random, Org.Apache.Lucene.Store.Directory dir, int ndocs, string field, string val, int maxTF, float percentDocs)
+    internal virtual void AddDocs(Random random, Lucene.Store.Directory dir, int ndocs, string field, string val, int maxTF, float percentDocs)
     {
         Analyzer analyzer = new AnonymousAnalyzer(val, random, percentDocs, maxTF);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField(field, val, Field.Store.NO));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
         for (int i = 0; i < ndocs; i++)
         {
             writer.AddDocument(doc);
@@ -111,14 +111,14 @@ public class TestTermdocPerf : LuceneTestCase
 
     public virtual int DoTest(int iter, int ndocs, int maxTF, float percentDocs)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         long start = System.NanoTime();
         AddDocs(Random(), dir, ndocs, "foo", "val", maxTF, percentDocs);
         long end = System.NanoTime();
         if (VERBOSE)
             System.@out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
-        Org.Apache.Lucene.Index.TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
+        Lucene.Index.TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
         start = System.NanoTime();
         int ret = 0;
         PostingsEnum tdocs = null;

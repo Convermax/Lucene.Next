@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Codecs.Compressing;
+using Lucene.Codecs.Compressing;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Compressing;
+namespace Lucene.Tests.Codecs.Compressing;
 public class FastCompressingCodec : CompressingCodec
 {
     /// <summary>

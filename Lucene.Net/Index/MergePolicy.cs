@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class MergePolicy
 {
     /// <summary>
@@ -197,7 +197,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Control used to pause/stop/resume the merge thread.
         /// </summary>
-        private readonly Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
+        private readonly Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
         internal volatile long mergeStartNS = -1;
         /// <summary>
         /// Total number of documents in segments to be merged, not accounting for deletions.
@@ -218,7 +218,7 @@ public abstract class MergePolicy
             // clone the list, as the in list may be based off original SegmentInfos and may be modified
             this.segments = List.CopyOf(segments);
             totalMaxDoc = segments.Stream().MapToInt(((i) => i.info.MaxDoc())).Sum();
-            mergeProgress = new Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress();
+            mergeProgress = new Lucene.Index.MergePolicy.OneMergeProgress();
             mergeReaders = List.Of();
             usesPooledReaders = true;
         }
@@ -242,19 +242,19 @@ public abstract class MergePolicy
             mergeReaders = List.CopyOf(readers);
             segments = List.Of();
             totalMaxDoc = totalDocs;
-            mergeProgress = new Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress();
+            mergeProgress = new Lucene.Index.MergePolicy.OneMergeProgress();
             usesPooledReaders = false;
         }
 
         /// <summary>
         /// Constructor for wrapping.
         /// </summary>
-        protected OneMerge(Org.Apache.Lucene.Index.MergePolicy.OneMerge oneMerge)
+        protected OneMerge(Lucene.Index.MergePolicy.OneMerge oneMerge)
         {
             this.segments = oneMerge.segments;
             this.mergeReaders = oneMerge.mergeReaders;
             this.totalMaxDoc = oneMerge.totalMaxDoc;
-            this.mergeProgress = new Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress();
+            this.mergeProgress = new Lucene.Index.MergePolicy.OneMergeProgress();
             this.usesPooledReaders = oneMerge.usesPooledReaders;
         }
 
@@ -323,7 +323,7 @@ public abstract class MergePolicy
         /// <param name = "executor">An executor that can be used to parallelize the reordering logic. May be
         ///     {@code null} if no concurrency is supported.</param>
         /// <remarks>@lucene.experimental</remarks>
-        public virtual Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir, Executor executor)
+        public virtual Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
         {
             return null;
         }
@@ -462,7 +462,7 @@ public abstract class MergePolicy
         /// Returns a {@link OneMergeProgress} instance for this merge, which provides statistics of the
         /// merge threads (run time vs. sleep time) if merging is throttled.
         /// </summary>
-        public virtual Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress GetMergeProgress()
+        public virtual Lucene.Index.MergePolicy.OneMergeProgress GetMergeProgress()
         {
             return mergeProgress;
         }
@@ -563,7 +563,7 @@ public abstract class MergePolicy
         /// <summary>
         /// The subset of segments to be included in the primitive merge.
         /// </summary>
-        public readonly IList<Org.Apache.Lucene.Index.MergePolicy.OneMerge> merges = new List();
+        public readonly IList<Lucene.Index.MergePolicy.OneMerge> merges = new List();
         /// <summary>
         /// Sole constructor. Use {@link #add(MergePolicy.OneMerge)} to add merges.
         /// </summary>
@@ -574,7 +574,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Adds the provided {@link OneMerge} to this specification.
         /// </summary>
-        public virtual void Add(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+        public virtual void Add(Lucene.Index.MergePolicy.OneMerge merge)
         {
             merges.Add(merge);
         }
@@ -583,7 +583,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Returns a description of the merges in this specification.
         /// </summary>
-        public virtual string SegString(Org.Apache.Lucene.Store.Directory dir)
+        public virtual string SegString(Lucene.Store.Directory dir)
         {
             StringBuilder b = new StringBuilder();
             b.Append("MergeSpec:\n");
@@ -749,7 +749,7 @@ public abstract class MergePolicy
     /// <param name = "mergeTrigger">the event that triggered the merge</param>
     /// <param name = "segmentInfos">the total set of segments in the index</param>
     /// <param name = "mergeContext">the IndexWriter to find the merges on</param>
-    public abstract Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext);
+    public abstract Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext);
     /// <summary>
     /// Define the set of merge operations to perform on provided codec readers in {@link
     /// IndexWriter#addIndexes(CodecReader...)}.
@@ -761,10 +761,10 @@ public abstract class MergePolicy
     /// of concurrency possible with the configured merge scheduler.
     /// </summary>
     /// <param name = "readers">CodecReader(s) to merge into the main index</param>
-    public virtual Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
+    public virtual Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
     {
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification mergeSpec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
-        mergeSpec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(readers));
+        Lucene.Index.MergePolicy.MergeSpecification mergeSpec = new Lucene.Index.MergePolicy.MergeSpecification();
+        mergeSpec.Add(new Lucene.Index.MergePolicy.OneMerge(readers));
         return mergeSpec;
     }
 
@@ -778,14 +778,14 @@ public abstract class MergePolicy
     ///     that means this segment was an original segment present in the to-be-merged index; else, it
     ///     was a segment produced by a cascaded merge.</param>
     /// <param name = "mergeContext">the MergeContext to find the merges on</param>
-    public abstract Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext);
+    public abstract Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext);
     /// <summary>
     /// Determine what set of merge operations is necessary in order to expunge all deletes from the
     /// index.
     /// </summary>
     /// <param name = "segmentInfos">the total set of segments in the index</param>
     /// <param name = "mergeContext">the MergeContext to find the merges on</param>
-    public abstract Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext);
+    public abstract Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext);
     /// <summary>
     /// Identifies merges that we want to execute (synchronously) on commit. By default, this will
     /// return {@link #findMerges natural merges} whose segments are all less than the {@link
@@ -810,17 +810,17 @@ public abstract class MergePolicy
     /// <param name = "mergeContext">the MergeContext to find the merges on, which should be used to determine
     ///     which segments are already in a registered merge (see {@link
     ///     MergeContext#getMergingSegments()}).</param>
-    public virtual Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public virtual Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         // This returns natural merges that contain segments below the minimum size
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification mergeSpec = FindMerges(mergeTrigger, segmentInfos, mergeContext);
+        Lucene.Index.MergePolicy.MergeSpecification mergeSpec = FindMerges(mergeTrigger, segmentInfos, mergeContext);
         if (mergeSpec == null)
         {
             return null;
         }
 
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification newMergeSpec = null;
-        foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge oneMerge in mergeSpec.merges)
+        Lucene.Index.MergePolicy.MergeSpecification newMergeSpec = null;
+        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in mergeSpec.merges)
         {
             bool belowMaxFullFlushSize = true;
             foreach (SegmentCommitInfo sci in oneMerge.segments)
@@ -836,7 +836,7 @@ public abstract class MergePolicy
             {
                 if (newMergeSpec == null)
                 {
-                    newMergeSpec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+                    newMergeSpec = new Lucene.Index.MergePolicy.MergeSpecification();
                 }
 
                 newMergeSpec.Add(oneMerge);

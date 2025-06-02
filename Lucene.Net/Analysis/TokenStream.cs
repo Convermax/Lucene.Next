@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public abstract class TokenStream : AttributeSource, IDisposable
 {
     /// <summary>

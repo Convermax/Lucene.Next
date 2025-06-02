@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.TermsEnum;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.TermsEnum;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class TermsEnumIndex
 {
     internal static readonly TermsEnumIndex[] EMPTY_ARRAY = new TermsEnumIndex[0];
@@ -70,10 +70,10 @@ internal class TermsEnumIndex
     }
 
     internal readonly int subIndex;
-    internal Org.Apache.Lucene.Index.TermsEnum termsEnum;
+    internal Lucene.Index.TermsEnum termsEnum;
     private BytesRef currentTerm;
     private long currentTermPrefix8;
-    internal TermsEnumIndex(Org.Apache.Lucene.Index.TermsEnum termsEnum, int subIndex)
+    internal TermsEnumIndex(Lucene.Index.TermsEnum termsEnum, int subIndex)
     {
         this.termsEnum = termsEnum;
         this.subIndex = subIndex;
@@ -104,9 +104,9 @@ internal class TermsEnumIndex
         return term;
     }
 
-    internal virtual Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
-        Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
+        Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
         if (status == SeekStatus.END)
         {
             SetTerm(null);

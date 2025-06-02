@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class IndexReader : IDisposable
 {
     private bool closed = false;
@@ -77,12 +77,12 @@ public abstract class IndexReader : IDisposable
         /// ie. {@link Object#equals} is implemented as {@code ==} and {@link Object#hashCode} is
         /// implemented as {@link System#identityHashCode}.
         /// </summary>
-        Org.Apache.Lucene.Index.IndexReader.CacheKey GetKey();
+        Lucene.Index.IndexReader.CacheKey GetKey();
         /// <summary>
         /// Add a {@link ClosedListener} which will be called when the resource guarded by {@link
         /// #getKey()} is closed.
         /// </summary>
-        void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener);
+        void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener);
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public abstract class IndexReader : IDisposable
         /// <summary>
         /// Invoked when the resource (segment core, or index reader) that is being cached on is closed.
         /// </summary>
-        void OnClose(Org.Apache.Lucene.Index.IndexReader.CacheKey key);
+        void OnClose(Lucene.Index.IndexReader.CacheKey key);
     }
 
     private readonly HashSet<IndexReader> parentReaders = Collections.SynchronizedSet(Collections.NewSetFromMap(new WeakHashMap<IndexReader, bool>()));

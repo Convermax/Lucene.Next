@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,13 +21,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
+[SkippableFact]
 public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 {
     /// <summary>
     /// Create a copy of the given {@link BitSet} which has <code>length</code> bits.
     /// </summary>
-    public abstract T CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length);
+    public abstract T CopyOf(Lucene.Util.BitSet bs, int length);
     /// <summary>
     /// Create a random set which has <code>numBitsSet</code> of its <code>numBits</code> bits set.
     /// </summary>
@@ -68,7 +69,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         return RandomSet(numBits, (int)((percentSet * numBits)));
     }
 
-    protected virtual void AssertEquals(Org.Apache.Lucene.Util.BitSet set1, T set2, int maxDoc)
+    protected virtual void AssertEquals(Lucene.Util.BitSet set1, T set2, int maxDoc)
     {
         for (int i = 0; i < maxDoc; ++i)
         {
@@ -95,7 +96,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             AssertEquals(set1.Cardinality(), set2.Cardinality());
         }
@@ -120,7 +121,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             for (int i = 0; i < numBits; ++i)
             {
@@ -148,7 +149,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             for (int i = 0; i < numBits; ++i)
             {
@@ -177,7 +178,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             for (int start = 0; start < numBits; ++start)
             {
@@ -194,7 +195,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     {
         Random random = Random();
         int numBits = 1 + random.NextInt(100000);
-        Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, 0), numBits);
+        Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, 0), numBits);
         T set2 = CopyOf(set1, numBits);
         int iters = 10000 + random.NextInt(10000);
         for (int i = 0; i < iters; ++i)
@@ -214,7 +215,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     {
         Random random = Random();
         int numBits = 1 + random.NextInt(100000);
-        Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, 0), numBits);
+        Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, 0), numBits);
         T set2 = CopyOf(set1, numBits);
         int iters = 10000 + random.NextInt(10000);
         for (int i = 0; i < iters; ++i)
@@ -248,7 +249,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             int iters = 1 + random.NextInt(numBits * 2);
             for (int i = 0; i < iters; ++i)
@@ -282,7 +283,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             int iters = AtLeast(random, 10);
             for (int i = 0; i < iters; ++i)
@@ -316,7 +317,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
             T set2 = CopyOf(set1, numBits);
             int iters = AtLeast(random, 10);
             for (int i = 0; i < iters; ++i)
@@ -328,7 +329,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         }
     }
 
-    private DocIdSet RandomCopy(Org.Apache.Lucene.Util.BitSet set, int numBits)
+    private DocIdSet RandomCopy(Lucene.Util.BitSet set, int numBits)
     {
         switch (Random().NextInt(5))
         {
@@ -363,7 +364,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     {
         int numBits = 1 + Random().NextInt(100000);
         // empty
-        Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, 0), numBits);
+        Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, 0), numBits);
         T set2 = CopyOf(set1, numBits);
         int iterations = AtLeast(10);
         for (int iter = 0; iter < iterations; ++iter)
@@ -403,7 +404,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         TestOr(Random().NextFloat());
     }
 
-    private class JavaUtilBitSet : Org.Apache.Lucene.Util.BitSet
+    private class JavaUtilBitSet : Lucene.Util.BitSet
     {
         private readonly java.util.BitSet bitSet;
         private readonly int numBits;

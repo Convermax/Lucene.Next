@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 internal class StoredFieldsInts
 {
     private static readonly int BLOCK_SIZE = 128;
@@ -29,7 +29,7 @@ internal class StoredFieldsInts
     {
     }
 
-    internal static void WriteInts(int[] values, int start, int count, Org.Apache.Lucene.Store.DataOutput @out)
+    internal static void WriteInts(int[] values, int start, int count, Lucene.Store.DataOutput @out)
     {
         bool allEqual = true;
         for (int i = 1; i < count; ++i)
@@ -72,7 +72,7 @@ internal class StoredFieldsInts
         }
     }
 
-    private static void WriteInts8(Org.Apache.Lucene.Store.DataOutput @out, int count, int[] values, int offset)
+    private static void WriteInts8(Lucene.Store.DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
         for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
@@ -91,7 +91,7 @@ internal class StoredFieldsInts
         }
     }
 
-    private static void WriteInts16(Org.Apache.Lucene.Store.DataOutput @out, int count, int[] values, int offset)
+    private static void WriteInts16(Lucene.Store.DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
         for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
@@ -110,7 +110,7 @@ internal class StoredFieldsInts
         }
     }
 
-    private static void WriteInts32(Org.Apache.Lucene.Store.DataOutput @out, int count, int[] values, int offset)
+    private static void WriteInts32(Lucene.Store.DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
         for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)

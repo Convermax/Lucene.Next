@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestFailIfDirectoryNotClosed : WithNestedTests
 {
     public TestFailIfDirectoryNotClosed() : base(true)
@@ -31,11 +31,12 @@ public class TestFailIfDirectoryNotClosed : WithNestedTests
     {
         public virtual void TestDummy()
         {
-            Org.Apache.Lucene.Store.Directory dir = LuceneTestCase.NewDirectory();
+            Lucene.Store.Directory dir = LuceneTestCase.NewDirectory();
             System.@out.Println(dir.ToString());
         }
     }
 
+    [Test]
     public virtual void TestFailIfDirectoryNotClosed()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));

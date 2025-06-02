@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexTooManyDocs : LuceneTestCase
 {
     /*
@@ -33,11 +33,11 @@ public class TestIndexTooManyDocs : LuceneTestCase
      */
     public virtual void TestIndexTooManyDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int numMaxDoc = 25;
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
         config.SetRAMBufferSizeMB(0.000001); // force lots of small segments and logs of concurrent deletes
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         try
         {
             IndexWriter.SetMaxDocs(numMaxDoc);
@@ -66,7 +66,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
 
                             for (int d = 0; d < 100; d++)
                             {
-                                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                                Lucene.Document.Document doc = new Lucene.Document.Document();
                                 string id = Convert.ToString(Random().NextInt(numMaxDoc * 2));
                                 doc.Add(new StringField("id", id, Field.Store.NO));
                                 try
@@ -103,10 +103,10 @@ public class TestIndexTooManyDocs : LuceneTestCase
                         {
                             latch.CountDown();
                             latch.Await();
-                            Org.Apache.Lucene.Index.DirectoryReader open = DirectoryReader.Open(writer, true, true);
+                            Lucene.Index.DirectoryReader open = DirectoryReader.Open(writer, true, true);
                             while (done.Get() == false)
                             {
-                                Org.Apache.Lucene.Index.DirectoryReader directoryReader = DirectoryReader.OpenIfChanged(open);
+                                Lucene.Index.DirectoryReader directoryReader = DirectoryReader.OpenIfChanged(open);
                                 if (directoryReader != null)
                                 {
                                     open.Dispose();

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class DisjunctionMatchesIterator : MatchesIterator
 {
     /// <summary>
@@ -75,7 +75,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     {
         Objects.RequireNonNull(field);
         Terms t = Terms.GetTerms(context.Reader(), field);
-        Org.Apache.Lucene.Index.TermsEnum te = t.GetEnumerator();
+        Lucene.Index.TermsEnum te = t.GetEnumerator();
         PostingsEnum reuse = null;
         for (BytesRef term = terms.Next(); term != null; term = terms.Next())
         {
@@ -102,11 +102,11 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     {
         private readonly MatchesIterator first;
         private readonly BytesRefIterator terms;
-        private readonly Org.Apache.Lucene.Index.TermsEnum te;
+        private readonly Lucene.Index.TermsEnum te;
         private readonly int doc;
         private readonly Query query;
         private MatchesIterator it = null;
-        internal TermsEnumDisjunctionMatchesIterator(MatchesIterator first, BytesRefIterator terms, Org.Apache.Lucene.Index.TermsEnum te, int doc, Query query)
+        internal TermsEnumDisjunctionMatchesIterator(MatchesIterator first, BytesRefIterator terms, Lucene.Index.TermsEnum te, int doc, Query query)
         {
             this.first = first;
             this.terms = terms;

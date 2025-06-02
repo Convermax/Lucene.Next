@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Tests.Geo;
+using Lucene.Document;
+using Lucene.Geo;
+using Lucene.Tests.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,10 +22,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestXYPointQueries : BaseXYPointTestCase
 {
-    protected override void AddPointToDoc(string field, Org.Apache.Lucene.Document.Document doc, float x, float y)
+    protected override void AddPointToDoc(string field, Lucene.Document.Document doc, float x, float y)
     {
         doc.Add(new XYPointField(field, x, y));
     }

@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 {
@@ -231,10 +231,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestIntermediateClose()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         // Test can deadlock if we use SMS:
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
         CountDownLatch awaitEnterWarm = new CountDownLatch(1);
         CountDownLatch awaitClose = new CountDownLatch(1);
@@ -257,7 +257,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             searcherManager.Release(searcher);
         }
 
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
         AtomicBoolean success = new AtomicBoolean(false);
         Exception[] exc = new Exception[1];
@@ -361,8 +361,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     public virtual void TestCloseTwice()
     {
         // test that we can close SM twice (per Closeable's contract).
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null)).Dispose();
+        Lucene.Store.Directory dir = NewDirectory();
+        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
         SearcherManager sm = new SearcherManager(dir, null);
         sm.Dispose();
         sm.Dispose();
@@ -371,10 +371,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestReferenceDecrementIllegally()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
         SearcherManager sm = new SearcherManager(writer, false, false, new SearcherFactory());
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
         sm.MaybeRefreshBlocking();
         IndexSearcher acquire = sm.Acquire();
@@ -395,8 +395,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestEnsureOpen()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null)).Dispose();
+        Lucene.Store.Directory dir = NewDirectory();
+        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
         SearcherManager sm = new SearcherManager(dir, null);
         IndexSearcher s = sm.Acquire();
         sm.Dispose();
@@ -417,12 +417,12 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestListenerCalled()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         AtomicBoolean afterRefreshCalled = new AtomicBoolean(false);
         SearcherManager sm = new SearcherManager(iw, false, false, new SearcherFactory());
         sm.AddListener(new AnonymousRefreshListener());
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         AssertFalse(afterRefreshCalled.Get());
         sm.MaybeRefreshBlocking();
@@ -450,7 +450,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     public virtual void TestEvilSearcherFactory()
     {
         Random random = Random();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(random, dir);
         w.Commit();
         IndexReader other = DirectoryReader.Open(dir);
@@ -486,7 +486,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     {
         // make sure that maybeRefreshBlocking releases the lock, otherwise other
         // threads cannot obtain it.
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         w.Dispose();
         SearcherManager sm = new SearcherManager(dir, null);
@@ -540,11 +540,11 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     private class MyFilterDirectoryReader : FilterDirectoryReader
     {
-        public MyFilterDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public MyFilterDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -554,7 +554,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
         }
 
-        protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
         {
             return new MyFilterDirectoryReader(@in);
         }
@@ -568,16 +568,16 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     // LUCENE-6087
     public virtual void TestCustomDirectoryReader()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Index.DirectoryReader nrtReader = w.GetReader();
+        Lucene.Index.DirectoryReader nrtReader = w.GetReader();
         FilterDirectoryReader reader = new MyFilterDirectoryReader(nrtReader);
         AssertEquals(nrtReader, reader.GetDelegate());
         AssertEquals(FilterDirectoryReader.Unwrap(nrtReader), FilterDirectoryReader.Unwrap(reader));
         SearcherManager mgr = new SearcherManager(reader, null);
         for (int i = 0; i < 10; i++)
         {
-            w.AddDocument(new Org.Apache.Lucene.Document.Document());
+            w.AddDocument(new Lucene.Document.Document());
             mgr.MaybeRefresh();
             IndexSearcher s = mgr.Acquire();
             try
@@ -601,9 +601,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestPreviousReaderIsPassed()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Lucene.Document.Document());
         MySearcherFactory factory = new MySearcherFactory();
         SearcherManager sm = new SearcherManager(w, Random().NextBoolean(), false, factory);
         AssertEquals(1, factory.called);
@@ -614,7 +614,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         sm.Release(acquire);
         IndexReader lastReader = factory.lastReader;
         // refresh
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         AssertTrue(sm.MaybeRefresh());
         acquire = sm.Acquire();
         AssertSame(factory.lastReader, acquire.GetIndexReader());
@@ -644,11 +644,11 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     public virtual void TestConcurrentIndexCloseSearchAndRefresh()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        AtomicReference<Org.Apache.Lucene.Index.IndexWriter> writerRef = new AtomicReference();
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
+        AtomicReference<Lucene.Index.IndexWriter> writerRef = new AtomicReference();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(IndexWriter.MAX_TERM_LENGTH);
-        writerRef.Set(new Org.Apache.Lucene.Index.IndexWriter(dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
+        writerRef.Set(new Lucene.Index.IndexWriter(dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
         AtomicReference<SearcherManager> mgrRef = new AtomicReference();
         mgrRef.Set(new SearcherManager(writerRef.Get(), null));
         AtomicBoolean stop = new AtomicBoolean();
@@ -678,8 +678,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 int numDocs = TEST_NIGHTLY ? AtLeast(20000) : AtLeast(200);
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Org.Apache.Lucene.Index.IndexWriter w = writerRef.Get();
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Index.IndexWriter w = writerRef.Get();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(NewTextField("field", TestUtil.RandomAnalysisString(Random(), 256, false), Field.Store.YES));
                     w.AddDocument(doc);
                     if (Random().NextInt(1000) == 17)
@@ -693,7 +693,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                             w.Rollback();
                         }
 
-                        writerRef.Set(new Org.Apache.Lucene.Index.IndexWriter(this.pclass.dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
+                        writerRef.Set(new Lucene.Index.IndexWriter(this.pclass.dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
                     }
                 }
 
@@ -713,10 +713,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         }
 
         private readonly TestSearcherManager pclass;
-        private readonly AtomicReference<Org.Apache.Lucene.Index.IndexWriter> writerRef;
+        private readonly AtomicReference<Lucene.Index.IndexWriter> writerRef;
         private readonly MockAnalyzer analyzer;
         private readonly AtomicBoolean stop;
-        public AnonymousThreadWrapper2(TestSearcherManager pclass, AtomicReference<Org.Apache.Lucene.Index.IndexWriter> writerRef, MockAnalyzer analyzer, AtomicBoolean stop)
+        public AnonymousThreadWrapper2(TestSearcherManager pclass, AtomicReference<Lucene.Index.IndexWriter> writerRef, MockAnalyzer analyzer, AtomicBoolean stop)
         {
             this.pclass = pclass;
             this.writerRef = writerRef;
@@ -863,8 +863,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
         private readonly AtomicBoolean stop;
         private readonly AtomicReference<SearcherManager> mgrRef;
-        private readonly AtomicReference<Org.Apache.Lucene.Index.IndexWriter> writerRef;
-        public AnonymousThreadWrapper5(AtomicBoolean stop, AtomicReference<SearcherManager> mgrRef, AtomicReference<Org.Apache.Lucene.Index.IndexWriter> writerRef)
+        private readonly AtomicReference<Lucene.Index.IndexWriter> writerRef;
+        public AnonymousThreadWrapper5(AtomicBoolean stop, AtomicReference<SearcherManager> mgrRef, AtomicReference<Lucene.Index.IndexWriter> writerRef)
         {
             this.stop = stop;
             this.mgrRef = mgrRef;

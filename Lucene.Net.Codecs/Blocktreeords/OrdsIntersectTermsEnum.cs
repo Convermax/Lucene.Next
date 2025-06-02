@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
+using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,12 +25,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 {
     internal readonly IndexInput @in;
     private OrdsIntersectTermsEnumFrame[] stack;
-    private FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] arcs = new FST.Arc[5];
+    private FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] arcs = new FST.Arc[5];
     internal readonly ByteRunnable byteRunnable;
     protected readonly TransitionAccessor transitionAccessor;
     private readonly BytesRef commonSuffixRef;
@@ -72,7 +72,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             fstReader = fr.index.GetBytesReader();
         }
 
-        FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
+        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
         // Empty string prefix must have an output in the index!
         if (!(arc.IsFinal()))
             Debug.Fail("arc.IsFinal()");
@@ -126,11 +126,11 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         return stack[ord];
     }
 
-    private FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> GetArc(int ord)
+    private FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> GetArc(int ord)
     {
         if (ord >= arcs.Length)
         {
-            FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] next = new FST.Arc[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] next = new FST.Arc[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
             Array.Copy(arcs, 0, next, 0, arcs.Length);
             for (int arcOrd = arcs.Length; arcOrd < next.Length; arcOrd++)
             {
@@ -154,11 +154,11 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         // "bother" with this so we can get the floor data
         // from the index and skip floor blocks when
         // possible:
-        FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = currentFrame.arc;
+        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = currentFrame.arc;
         int idx = currentFrame.prefix;
         if (!(currentFrame.suffix > 0))
             Debug.Fail("currentFrame.suffix>0");
-        Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = currentFrame.outputPrefix;
+        Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = currentFrame.outputPrefix;
         while (idx < f.prefix)
         {
             int target = term.bytes[idx] & 0xff;
@@ -238,7 +238,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             term.bytes = ArrayUtil.Grow(term.bytes, target.length);
         }
 
-        FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = arcs[0];
+        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = arcs[0];
         if (!(arc == currentFrame.arc))
             Debug.Fail("arc==currentFrame.arc");
         for (int idx = 0; idx <= target.length; idx++)
@@ -535,7 +535,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         throw new NotSupportedException();
     }

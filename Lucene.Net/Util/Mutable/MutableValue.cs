@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Mutable;
+namespace Lucene.Util.Mutable;
 public abstract class MutableValue : IComparable<MutableValue>
 {
     public bool exists = true;

@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.BooleanClause;
-using static Org.Apache.Lucene.Search.Weight;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.BooleanClause;
+using static Lucene.Search.Weight;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class BooleanScorerSupplier : ScorerSupplier
 {
     private readonly Dictionary<BooleanClause.Occur, Collection<ScorerSupplier>> subs;
@@ -31,7 +31,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
     private readonly int maxDoc;
     private long cost = -1;
     private bool topLevelScoringClause;
-    internal BooleanScorerSupplier(Weight weight, Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
+    internal BooleanScorerSupplier(Weight weight, Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
     {
         if (minShouldMatch < 0)
         {
@@ -524,7 +524,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
     }
 
-    public Org.Apache.Lucene.Search.Scorer this[long leadCost]
+    public Lucene.Search.Scorer this[long leadCost]
     {
         get
         {

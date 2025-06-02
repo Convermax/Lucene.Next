@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Lucene90.Lucene90NormsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Lucene90.Lucene90NormsFormat;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90NormsConsumer : NormsConsumer
 {
-    internal Org.Apache.Lucene.Store.IndexOutput data, meta;
+    internal Lucene.Store.IndexOutput data, meta;
     internal readonly int maxDoc;
     internal Lucene90NormsConsumer(SegmentWriteState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension)
     {
@@ -181,7 +181,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
     }
 
-    private void WriteValues(NumericDocValues values, int numBytesPerValue, Org.Apache.Lucene.Store.IndexOutput @out)
+    private void WriteValues(NumericDocValues values, int numBytesPerValue, Lucene.Store.IndexOutput @out)
     {
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
         {

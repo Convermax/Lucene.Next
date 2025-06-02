@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Index;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Graph;
+namespace Lucene.Util.Graph;
 public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 {
     private static Token Token(string term, int posInc, int posLength)

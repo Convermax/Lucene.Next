@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDocValues : LuceneTestCase
 {
     /// <summary>
@@ -32,10 +32,10 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndex()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        iw.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetBinary(r, "bogus"));
@@ -53,12 +53,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestMisconfiguredField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // errors
         ExpectThrows(typeof(InvalidOperationException), (() =>
@@ -91,12 +91,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestNumericField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("foo", 3));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetNumeric(r, "foo"));
@@ -124,12 +124,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestBinaryField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new BinaryDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetBinary(r, "foo"));
@@ -160,12 +160,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestSortedField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetSorted(r, "foo"));
@@ -193,12 +193,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestSortedSetField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetSortedSet(r, "foo"));
@@ -229,12 +229,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestSortedNumericField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedNumericDocValuesField("foo", 3));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetSortedNumeric(r, "foo"));
@@ -262,9 +262,9 @@ public class TestDocValues : LuceneTestCase
 
     public virtual void TestAddNullNumericDocValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         if (Random().NextBoolean())
         {
             doc.Add(new NumericDocValuesField("foo", null));

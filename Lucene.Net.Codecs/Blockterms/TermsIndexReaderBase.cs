@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blockterms;
+namespace Lucene.Codecs.Blockterms;
 public abstract class TermsIndexReaderBase : IDisposable
 {
     public abstract FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo);

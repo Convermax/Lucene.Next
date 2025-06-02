@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene90;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Codecs.Lucene94;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Codecs.Perfield;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90;
+using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene94;
+using Lucene.Codecs.Lucene99;
+using Lucene.Codecs.Perfield;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene100;
+namespace Lucene.Codecs.Lucene100;
 public class Lucene100Codec : Codec
 {
     /// <summary>

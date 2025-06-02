@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Codecs.Lucene90;
+using Lucene.Codecs.Lucene90;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Compressing;
+namespace Lucene.Tests.Codecs.Compressing;
 public class DeflateWithPresetCompressingCodec : CompressingCodec
 {
     /// <summary>

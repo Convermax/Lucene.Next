@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,17 +20,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class BitDocIdSet : DocIdSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(BitDocIdSet));
-    private readonly Org.Apache.Lucene.Util.BitSet set;
+    private readonly Lucene.Util.BitSet set;
     private readonly long cost;
     /// <summary>
     /// Wrap the given {@link BitSet} as a {@link DocIdSet}. The provided {@link BitSet} must not be
     /// modified afterwards.
     /// </summary>
-    public BitDocIdSet(Org.Apache.Lucene.Util.BitSet set, long cost)
+    public BitDocIdSet(Lucene.Util.BitSet set, long cost)
     {
         if (cost < 0)
         {
@@ -45,7 +45,7 @@ public class BitDocIdSet : DocIdSet
     /// Same as {@link #BitDocIdSet(BitSet, long)} but uses the set's {@link
     /// BitSet#approximateCardinality() approximate cardinality} as a cost.
     /// </summary>
-    public BitDocIdSet(Org.Apache.Lucene.Util.BitSet set) : this(set, set.ApproximateCardinality())
+    public BitDocIdSet(Lucene.Util.BitSet set) : this(set, set.ApproximateCardinality())
     {
     }
 
@@ -54,7 +54,7 @@ public class BitDocIdSet : DocIdSet
         return new BitSetIterator(set, cost);
     }
 
-    public override Org.Apache.Lucene.Util.BitSet Bits()
+    public override Lucene.Util.BitSet Bits()
     {
         return set;
     }

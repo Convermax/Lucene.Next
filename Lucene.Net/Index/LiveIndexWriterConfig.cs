@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Index.IndexWriter;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Codecs;
+using static Lucene.Index.IndexWriter;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,13 +26,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class LiveIndexWriterConfig
 {
     private readonly Analyzer analyzer;
     private volatile int maxBufferedDocs;
     private volatile double ramBufferSizeMB;
-    private volatile Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
+    private volatile Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
     // modified by IndexWriterConfig
     /// <summary>
     /// {@link IndexDeletionPolicy} controlling when commit points are deleted.
@@ -45,7 +45,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// {@link OpenMode} that {@link IndexWriter} is opened with.
     /// </summary>
-    protected volatile Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode openMode;
+    protected volatile Lucene.Index.IndexWriterConfig.OpenMode openMode;
     /// <summary>
     /// Compatibility version to use for this index.
     /// </summary>
@@ -289,7 +289,7 @@ public class LiveIndexWriterConfig
     /// 
     /// <p>Takes effect on the next merge.
     /// </summary>
-    public virtual LiveIndexWriterConfig SetMergedSegmentWarmer(Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
+    public virtual LiveIndexWriterConfig SetMergedSegmentWarmer(Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
     {
         this.mergedSegmentWarmer = mergeSegmentWarmer;
         return this;
@@ -298,7 +298,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the current merged segment warmer. See {@link IndexReaderWarmer}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
+    public virtual Lucene.Index.IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
     {
         return mergedSegmentWarmer;
     }
@@ -306,7 +306,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the {@link OpenMode} set by {@link IndexWriterConfig#setOpenMode(OpenMode)}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode GetOpenMode()
+    public virtual Lucene.Index.IndexWriterConfig.OpenMode GetOpenMode()
     {
         return openMode;
     }

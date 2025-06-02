@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Cranky;
+namespace Lucene.Tests.Codecs.Cranky;
 internal class CrankyStoredFieldsFormat : StoredFieldsFormat
 {
     internal readonly StoredFieldsFormat @delegate;
@@ -34,12 +34,12 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         this.random = random;
     }
 
-    public override StoredFieldsReader FieldsReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, FieldInfos fn, Org.Apache.Lucene.Store.IOContext context)
+    public override StoredFieldsReader FieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
     {
         return @delegate.FieldsReader(directory, si, fn, context);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public override StoredFieldsWriter FieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
@@ -158,7 +158,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
             @delegate.WriteField(info, value);
         }
 
-        public override void WriteField(FieldInfo info, Org.Apache.Lucene.Store.DataInput value, int length)
+        public override void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
         {
             if (random.NextInt(10000) == 0)
             {

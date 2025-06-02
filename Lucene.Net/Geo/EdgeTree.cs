@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Geo.GeoUtils;
+using static Lucene.Geo.GeoUtils;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 internal sealed class EdgeTree
 {
     // X-Y pair (in original order) of the two vertices

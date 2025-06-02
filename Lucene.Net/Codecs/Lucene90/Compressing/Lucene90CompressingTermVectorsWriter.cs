@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Compressing;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
 {
     internal static readonly string VECTORS_EXTENSION = "tvd";
@@ -44,7 +44,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     internal static readonly int FLAGS_BITS = DirectWriter.BitsRequired(POSITIONS | OFFSETS | PAYLOADS);
     private readonly string segment;
     private FieldsIndexWriter indexWriter;
-    private Org.Apache.Lucene.Store.IndexOutput metaStream, vectorsStream;
+    private Lucene.Store.IndexOutput metaStream, vectorsStream;
     private readonly CompressionMode compressionMode;
     private readonly Compressor compressor;
     private readonly int chunkSize;
@@ -221,7 +221,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal Lucene90CompressingTermVectorsWriter(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, string segmentSuffix, Org.Apache.Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
+    internal Lucene90CompressingTermVectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, string segmentSuffix, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
     {
         if (!(directory != null))
             Debug.Fail("directory!=null");
@@ -797,7 +797,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         CodecUtil.WriteFooter(vectorsStream);
     }
 
-    public override void AddProx(int numProx, Org.Apache.Lucene.Store.DataInput positions, Org.Apache.Lucene.Store.DataInput offsets)
+    public override void AddProx(int numProx, Lucene.Store.DataInput positions, Lucene.Store.DataInput offsets)
     {
         if (!((curField.hasPositions) == (positions != null)))
             Debug.Fail("(curField.hasPositions)==(positions!=null)");
@@ -941,7 +941,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                 int @base = rawDocs.ReadVInt();
                 if (@base != docID)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
+                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
                 }
 
                 int code = rawDocs.ReadVInt();
@@ -955,7 +955,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                 numDocs += bufferedDocs;
                 if (docID > toDocID)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
+                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
                 }
 
                 // copy bytes until the next chunk boundary (or end of chunk data).

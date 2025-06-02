@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Comparators;
-using Org.Apache.Lucene.Store;
+using Lucene.Index;
+using Lucene.Search.Comparators;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class SortedSetSortField : SortField
 {
     private readonly SortedSetSelector.Type selector;
@@ -70,7 +70,7 @@ public class SortedSetSortField : SortField
         {
         }
 
-        public override SortField ReadSortField(Org.Apache.Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(Lucene.Store.DataInput @in)
         {
             SortField sf = new SortedSetSortField(@in.ReadString(), @in.ReadInt() == 1, ReadSelectorType(@in));
             int missingValue = @in.ReadInt();
@@ -86,7 +86,7 @@ public class SortedSetSortField : SortField
             return sf;
         }
 
-        public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
         {
             if (!(sf is SortedSetSortField))
                 Debug.Fail("sfisSortedSetSortField");
@@ -94,7 +94,7 @@ public class SortedSetSortField : SortField
         }
     }
 
-    private static SortedSetSelector.Type ReadSelectorType(Org.Apache.Lucene.Store.DataInput @in)
+    private static SortedSetSelector.Type ReadSelectorType(Lucene.Store.DataInput @in)
     {
         int type = @in.ReadInt();
         if (type >= SortedSetSelector.Type.Values().length)
@@ -105,7 +105,7 @@ public class SortedSetSortField : SortField
         return SortedSetSelector.Type.Values()[type];
     }
 
-    private void Serialize(Org.Apache.Lucene.Store.DataOutput @out)
+    private void Serialize(Lucene.Store.DataOutput @out)
     {
         @out.WriteString(GetField());
         @out.WriteInt(reverse ? 1 : 0);
@@ -200,9 +200,9 @@ public class SortedSetSortField : SortField
         private readonly string field;
         private readonly bool sortMissingLast;
         private readonly bool reverse;
-        private readonly Org.Apache.Lucene.Search.Pruning finalPruning;
+        private readonly Lucene.Search.Pruning finalPruning;
         private readonly SortedSetSortField pclass;
-        public AnonymousTermOrdValComparator(int numHits, string field, bool sortMissingLast, bool reverse, Org.Apache.Lucene.Search.Pruning finalPruning, SortedSetSortField pclass) : base(numHits, field, sortMissingLast, reverse, finalPruning)
+        public AnonymousTermOrdValComparator(int numHits, string field, bool sortMissingLast, bool reverse, Lucene.Search.Pruning finalPruning, SortedSetSortField pclass) : base(numHits, field, sortMissingLast, reverse, finalPruning)
         {
             this.numHits = numHits;
             this.reverse = reverse;
@@ -216,7 +216,7 @@ public class SortedSetSortField : SortField
         return SortedSetSelector.Wrap(DocValues.GetSortedSet(reader, GetField()), selector);
     }
 
-    public override Org.Apache.Lucene.Index.IndexSorter GetIndexSorter()
+    public override Lucene.Index.IndexSorter GetIndexSorter()
     {
         return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues());
     }

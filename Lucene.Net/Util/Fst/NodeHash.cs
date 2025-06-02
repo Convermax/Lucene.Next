@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 internal sealed class NodeHash<T>
 {
     // primary table -- we add nodes into this until it reaches the requested tableSizeLimit/2, then

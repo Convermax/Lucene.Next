@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,13 +26,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestReaderWrapperDVTypeCheck : LuceneTestCase
 {
     public virtual void TestNoDVFieldOnSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig cfg = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         bool sdvExist = false;
         bool ssdvExist = false;
@@ -43,7 +43,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
             docs = TestUtil.NextInt(indexRandom, 1, 4);
             for (int i = 0; i < docs; i++)
             {
-                Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(NewStringField("id", "" + i, Store.NO));
                 if (Rarely(indexRandom))
                 {
@@ -69,7 +69,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
         }
 
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReader wrapper = GetOnlyLeafReader(reader);
         {

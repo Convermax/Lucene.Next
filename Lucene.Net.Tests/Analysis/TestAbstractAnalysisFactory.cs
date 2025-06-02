@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis.Standard;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis.Standard;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestAbstractAnalysisFactory : LuceneTestCase
 {
     public virtual void TestLookupTokenizerSPIName()

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 [SkippableFact("Requires tons of heap to run (30 GB hits OOME but 35 GB passes after ~4.5 hours)")]
 [SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
 [TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
@@ -35,7 +35,7 @@ public class Test2BFST : LuceneTestCase
         int[] ints = new int[7];
         IntsRef input = new IntsRef(ints, 0, ints.Length);
         long seed = Random().NextLong();
-        Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFST"));
+        Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFST"));
         for (int iter = 0; iter < 1; iter++)
         {
             // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
@@ -123,7 +123,7 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         System.@out.Println("\nTEST: save/load FST and re-verify");
-                        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
@@ -214,7 +214,7 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         System.@out.Println("\nTEST: save/load FST and re-verify");
-                        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
@@ -306,7 +306,7 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         System.@out.Println("\nTEST: save/load FST and re-verify");
-                        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);

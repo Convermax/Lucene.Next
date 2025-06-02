@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,14 +24,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestLiveFieldValues : LuceneTestCase
 {
     public virtual void Test()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("livefieldupdates"));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("livefieldupdates"));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         SearcherManager mgr = new SearcherManager(w, new AnonymousSearcherFactory());
         int missing = -1;
         LiveFieldValues<IndexSearcher, int> rt = new AnonymousLiveFieldValues(mgr, missing);
@@ -92,7 +92,7 @@ public class TestLiveFieldValues : LuceneTestCase
             }
             else
             {
-                Org.Apache.Lucene.Document.Document doc = s.StoredFields().Document(hits.scoreDocs[0].doc);
+                Lucene.Document.Document doc = s.StoredFields().Document(hits.scoreDocs[0].doc);
                 return (int)(doc.GetField("field").NumericValue());
             }
         }
@@ -110,7 +110,7 @@ public class TestLiveFieldValues : LuceneTestCase
                 for (int iter = 0; iter < iters; iter++)
                 {
                     // Add/update a document
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     // Threads must not update the same id at the
                     // same time:
                     if (threadRandom.NextDouble() <= addChance)
@@ -185,13 +185,13 @@ public class TestLiveFieldValues : LuceneTestCase
         private readonly double addChance;
         private readonly int threadID;
         private readonly int idCount;
-        private readonly Org.Apache.Lucene.Index.IndexWriter w;
+        private readonly Lucene.Index.IndexWriter w;
         private readonly LiveFieldValues<IndexSearcher, int> rt;
         private readonly double deleteChance;
         private readonly int missing;
         private readonly double reopenChance;
         private readonly SearcherManager mgr;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, Random threadRandom, double addChance, int threadID, int idCount, Org.Apache.Lucene.Index.IndexWriter w, LiveFieldValues<IndexSearcher, int> rt, double deleteChance, int missing, double reopenChance, SearcherManager mgr)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, Random threadRandom, double addChance, int threadID, int idCount, Lucene.Index.IndexWriter w, LiveFieldValues<IndexSearcher, int> rt, double deleteChance, int missing, double reopenChance, SearcherManager mgr)
         {
             this.startingGun = startingGun;
             this.iters = iters;

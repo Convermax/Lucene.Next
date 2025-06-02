@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,11 +29,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestConjunctions : LuceneTestCase
 {
     internal Analyzer analyzer;
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     internal IndexSearcher searcher;
     internal static readonly string F1 = "title";
@@ -43,7 +43,7 @@ public class TestConjunctions : LuceneTestCase
         base.SetUp();
         analyzer = new MockAnalyzer(Random());
         dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         // we will use docids to validate
         config.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
@@ -56,9 +56,9 @@ public class TestConjunctions : LuceneTestCase
         searcher.SetSimilarity(new RawTFSimilarity());
     }
 
-    internal static Org.Apache.Lucene.Document.Document Doc(string v1, string v2)
+    internal static Lucene.Document.Document Doc(string v1, string v2)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField(F1, v1, Store.YES));
         doc.Add(new TextField(F2, v2, Store.YES));
         return doc;
@@ -84,9 +84,9 @@ public class TestConjunctions : LuceneTestCase
 
     public virtual void TestScorerGetChildren()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a b", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);

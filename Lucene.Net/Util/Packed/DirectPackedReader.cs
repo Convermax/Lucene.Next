@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 internal class DirectPackedReader : PackedInts.ReaderImpl
 {
     internal readonly IndexInput @in;

@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Util.BitUtil;
-using static Org.Apache.Lucene.Util.Packed.AbstractBlockPackedWriter;
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.BitUtil;
+using static Lucene.Util.Packed.AbstractBlockPackedWriter;
+using static Lucene.Util.Packed.PackedInts;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,11 +24,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class BlockPackedReaderIterator
 {
     // same as DataInput.readVLong but supports negative values
-    internal static long ReadVLong(Org.Apache.Lucene.Store.DataInput @in)
+    internal static long ReadVLong(Lucene.Store.DataInput @in)
     {
         long l = 0L;
         for (int shift = 0; shift < 56; shift += 7)
@@ -44,7 +44,7 @@ public sealed class BlockPackedReaderIterator
         return l | ((@in.ReadByte() & 0xFFL) << 56);
     }
 
-    internal Org.Apache.Lucene.Store.DataInput @in;
+    internal Lucene.Store.DataInput @in;
     internal readonly int packedIntsVersion;
     internal long valueCount;
     internal readonly int blockSize;
@@ -58,7 +58,7 @@ public sealed class BlockPackedReaderIterator
     /// </summary>
     /// <param name = "blockSize">the number of values of a block, must be equal to the block size of the {@link
     ///     BlockPackedWriter} which has been used to write the stream</param>
-    public BlockPackedReaderIterator(Org.Apache.Lucene.Store.DataInput @in, int packedIntsVersion, int blockSize, long valueCount)
+    public BlockPackedReaderIterator(Lucene.Store.DataInput @in, int packedIntsVersion, int blockSize, long valueCount)
     {
         CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
         this.packedIntsVersion = packedIntsVersion;
@@ -72,7 +72,7 @@ public sealed class BlockPackedReaderIterator
     /// Reset the current reader to wrap a stream of <code>valueCount</code> values contained in <code>
     /// in</code>. The block size remains unchanged.
     /// </summary>
-    public void Reset(Org.Apache.Lucene.Store.DataInput @in, long valueCount)
+    public void Reset(Lucene.Store.DataInput @in, long valueCount)
     {
         this.@in = @in;
         if (!(valueCount >= 0))

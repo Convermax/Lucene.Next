@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,12 +26,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMultiPhraseQuery : LuceneTestCase
 {
     public virtual void TestPhrasePrefix()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("blueberry pie", writer);
         Add("blueberry strudel", writer);
@@ -51,7 +51,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         LinkedList<Term> termsWithPrefix = new LinkedList();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
-        Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
         te.SeekCeil(new BytesRef(prefix));
         do
         {
@@ -119,7 +119,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     // LUCENE-2580
     public virtual void TestTall()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("blueberry chocolate pie", writer);
         Add("blueberry chocolate tart", writer);
@@ -135,9 +135,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         indexStore.Dispose();
     }
 
+    [SkippableFact]
     public virtual void TestMultiSloppyWithRepeats()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("a b c d e f g h i k", writer);
         IndexReader r = writer.GetReader();
@@ -156,7 +157,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestMultiExactWithRepeats()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("a b c d e f g h i k", writer);
         IndexReader r = writer.GetReader();
@@ -173,7 +174,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     private void Add(string s, RandomIndexWriter writer)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("body", s, Field.Store.YES));
         writer.AddDocument(doc);
     }
@@ -184,7 +185,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         // In order to cause the bug, the outer query must have more than one term
         // and all terms required.
         // The contained PhraseMultiQuery must contain exactly one term array.
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("blueberry pie", writer);
         Add("blueberry chewing gum", writer);
@@ -209,7 +210,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestPhrasePrefixWithBooleanQuery()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("This is a test", "object", writer);
         Add("a note", "note", writer);
@@ -232,7 +233,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestNoDocs()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("a note", "note", writer);
         IndexReader reader = writer.GetReader();
@@ -277,7 +278,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     private void Add(string s, string type, RandomIndexWriter writer)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("body", s, Field.Store.YES));
         doc.Add(NewStringField("type", type, Field.Store.NO));
         writer.AddDocument(doc);
@@ -291,7 +292,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestZeroPosIncr()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
         Token[] tokens = new Token[3];
         tokens[0] = new Token();
         tokens[0].Append("a");
@@ -303,10 +304,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         tokens[2].Append("c");
         tokens[2].SetPositionIncrement(0);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
         IndexReader r = writer.GetReader();
@@ -442,10 +443,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
     private void DoTestZeroPosIncrSloppy(Query q, int nExpected)
     {
         // random dir
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig(null);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, cfg);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, cfg);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new TextField("field", new CannedTokenStream(INCR_0_DOC_TOKENS)));
         writer.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(writer);

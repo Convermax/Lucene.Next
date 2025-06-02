@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestCompiledAutomaton : LuceneTestCase
 {
     private CompiledAutomaton Build(int determinizeWorkLimit, params string[] strings)
@@ -33,7 +33,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         }
 
         Collections.Sort(terms);
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeStringUnion(terms);
+        Lucene.Util.Automaton.Automaton a = Automata.MakeStringUnion(terms);
         return new CompiledAutomaton(a, true, false, false);
     }
 
@@ -143,7 +143,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     // LUCENE-6367
     public virtual void TestBinaryAll()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new Org.Apache.Lucene.Util.Automaton.Automaton();
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int state = a.CreateState();
         a.SetAccept(state, true);
         a.AddTransition(state, state, 0, 0xff);
@@ -155,7 +155,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     // LUCENE-6367
     public virtual void TestUnicodeAll()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new Org.Apache.Lucene.Util.Automaton.Automaton();
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int state = a.CreateState();
         a.SetAccept(state, true);
         a.AddTransition(state, state, 0, Character.MAX_CODE_POINT);
@@ -168,7 +168,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     public virtual void TestBinarySingleton()
     {
         // This is just ascii so we can pretend it's binary:
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
+        Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, true);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
     }
@@ -176,7 +176,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     // LUCENE-6367
     public virtual void TestUnicodeSingleton()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
+        Lucene.Util.Automaton.Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, false);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
     }

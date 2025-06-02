@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Util.RamUsageEstimator;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.RamUsageEstimator;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class RamUsageUtil
 {
     private static readonly long BYTES_REF_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRef));

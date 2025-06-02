@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class HnswGraphSearcher
 {
     /// <summary>
@@ -30,13 +30,13 @@ public class HnswGraphSearcher
     /// to allocate, so they're cleared and reused across calls.
     /// </summary>
     private readonly NeighborQueue candidates;
-    private Org.Apache.Lucene.Util.BitSet visited;
+    private Lucene.Util.BitSet visited;
     /// <summary>
     /// Creates a new graph searcher.
     /// </summary>
     /// <param name = "candidates">max heap that will track the candidate nodes to explore</param>
     /// <param name = "visited">bit set that will track nodes that have already been visited</param>
-    public HnswGraphSearcher(NeighborQueue candidates, Org.Apache.Lucene.Util.BitSet visited)
+    public HnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited)
     {
         this.candidates = candidates;
         this.visited = visited;
@@ -290,7 +290,7 @@ public class HnswGraphSearcher
     {
         private NeighborArray cur;
         private int upto;
-        private OnHeapHnswGraphSearcher(NeighborQueue candidates, Org.Apache.Lucene.Util.BitSet visited) : base(candidates, visited)
+        private OnHeapHnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited) : base(candidates, visited)
         {
         }
 

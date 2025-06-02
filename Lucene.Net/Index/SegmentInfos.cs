@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 {
     /// <summary>
@@ -69,11 +69,11 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Which Lucene version wrote this commit.
     /// </summary>
-    private Org.Apache.Lucene.Util.Version luceneVersion;
+    private Lucene.Util.Version luceneVersion;
     /// <summary>
     /// Version of the oldest segment in the index, or null if there are no segments.
     /// </summary>
-    private Org.Apache.Lucene.Util.Version minSegmentLuceneVersion;
+    private Lucene.Util.Version minSegmentLuceneVersion;
     /// <summary>
     /// The Lucene version major that was used to create the index.
     /// </summary>
@@ -134,7 +134,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// segments_N file).
     /// </summary>
     /// <param name = "directory">-- directory to search for the latest segments_N file</param>
-    public static long GetLastCommitGeneration(Org.Apache.Lucene.Store.Directory directory)
+    public static long GetLastCommitGeneration(Lucene.Store.Directory directory)
     {
         return GetLastCommitGeneration(directory.ListAll());
     }
@@ -153,7 +153,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Directory.
     /// </summary>
     /// <param name = "directory">-- directory to search for the latest segments_N file</param>
-    public static string GetLastCommitSegmentsFileName(Org.Apache.Lucene.Store.Directory directory)
+    public static string GetLastCommitSegmentsFileName(Lucene.Store.Directory directory)
     {
         return IndexFileNames.FileNameFromGeneration(IndexFileNames.SEGMENTS, "", GetLastCommitGeneration(directory));
     }
@@ -220,16 +220,16 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <param name = "segmentFileName">-- segment file to load</param>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static SegmentInfos ReadCommit(Org.Apache.Lucene.Store.Directory directory, string segmentFileName)
+    public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName)
     {
         return ReadCommit(directory, segmentFileName, Version.MIN_SUPPORTED_MAJOR);
     }
 
-    internal static SegmentInfos ReadCommit(Org.Apache.Lucene.Store.Directory directory, string segmentFileName, int minSupportedMajorVersion)
+    internal static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName, int minSupportedMajorVersion)
     {
         long generation = GenerationFromSegmentsFileName(segmentFileName);
         // System.out.println(Thread.currentThread() + ": SegmentInfos.readCommit " + segmentFileName);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(segmentFileName))
+        using (Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(segmentFileName))
         {
             try
             {
@@ -237,15 +237,15 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
             catch (System.IO.EndOfStreamException e)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
+                throw new Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
             }
             catch (System.IO.FileNotFoundException e)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
+                throw new Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
             }
             catch (FileNotFoundException e)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
+                throw new Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
             }
         }
     }
@@ -253,7 +253,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Read the commit from the provided {@link ChecksumIndexInput}.
     /// </summary>
-    public static SegmentInfos ReadCommit(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Store.ChecksumIndexInput input, long generation)
+    public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, long generation)
     {
         return ReadCommit(directory, input, generation, Version.MIN_SUPPORTED_MAJOR);
     }
@@ -261,7 +261,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Read the commit from the provided {@link ChecksumIndexInput}.
     /// </summary>
-    internal static SegmentInfos ReadCommit(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Store.ChecksumIndexInput input, long generation, int minSupportedMajorVersion)
+    internal static SegmentInfos ReadCommit(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, long generation, int minSupportedMajorVersion)
     {
         Exception priorE = null;
         int format = -1;
@@ -279,11 +279,11 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             byte[] id = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(id, 0, id.Length);
             CodecUtil.CheckIndexHeaderSuffix(input, Convert.ToString(generation, Character.MAX_RADIX));
-            Org.Apache.Lucene.Util.Version luceneVersion = Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
+            Lucene.Util.Version luceneVersion = Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
             int indexCreatedVersion = input.ReadVInt();
             if (luceneVersion.major < indexCreatedVersion)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Creation version [" + indexCreatedVersion + ".x] can't be greater than the version that wrote the segment infos: [" + luceneVersion + "]", input);
+                throw new Lucene.Index.CorruptIndexException("Creation version [" + indexCreatedVersion + ".x] can't be greater than the version that wrote the segment infos: [" + luceneVersion + "]", input);
             }
 
             if (indexCreatedVersion < minSupportedMajorVersion)
@@ -319,7 +319,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         throw new Exception("Unreachable code");
     }
 
-    private static void ParseSegmentInfos(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Store.DataInput input, SegmentInfos infos, int format)
+    private static void ParseSegmentInfos(Lucene.Store.Directory directory, Lucene.Store.DataInput input, SegmentInfos infos, int format)
     {
         infos.version = CodecUtil.ReadBELong(input);
         // System.out.println("READ sis version=" + infos.version);
@@ -327,7 +327,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         int numSegments = CodecUtil.ReadBEInt(input);
         if (numSegments < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid segment count: " + numSegments, input);
+            throw new Lucene.Index.CorruptIndexException("invalid segment count: " + numSegments, input);
         }
 
         if (numSegments > 0)
@@ -345,14 +345,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             byte[] segmentID = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(segmentID, 0, segmentID.Length);
             Codec codec = ReadCodec(input);
-            Org.Apache.Lucene.Index.SegmentInfo info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.DEFAULT);
+            Lucene.Index.SegmentInfo info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.DEFAULT);
             info.SetCodec(codec);
             totalDocs += info.MaxDoc();
             long delGen = CodecUtil.ReadBELong(input);
             int delCount = CodecUtil.ReadBEInt(input);
             if (delCount < 0 || delCount > info.MaxDoc())
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid deletion count: " + delCount + " vs maxDoc=" + info.MaxDoc(), input);
+                throw new Lucene.Index.CorruptIndexException("invalid deletion count: " + delCount + " vs maxDoc=" + info.MaxDoc(), input);
             }
 
             long fieldInfosGen = CodecUtil.ReadBELong(input);
@@ -360,12 +360,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             int softDelCount = CodecUtil.ReadBEInt(input);
             if (softDelCount < 0 || softDelCount > info.MaxDoc())
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid deletion count: " + softDelCount + " vs maxDoc=" + info.MaxDoc(), input);
+                throw new Lucene.Index.CorruptIndexException("invalid deletion count: " + softDelCount + " vs maxDoc=" + info.MaxDoc(), input);
             }
 
             if (softDelCount + delCount > info.MaxDoc())
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid deletion count: " + (softDelCount + delCount) + " vs maxDoc=" + info.MaxDoc(), input);
+                throw new Lucene.Index.CorruptIndexException("invalid deletion count: " + (softDelCount + delCount) + " vs maxDoc=" + info.MaxDoc(), input);
             }
 
             byte[] sciId;
@@ -382,7 +382,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                         sciId = null;
                         break;
                     default:
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid SegmentCommitInfo ID marker: " + marker, input);
+                        throw new Lucene.Index.CorruptIndexException("invalid SegmentCommitInfo ID marker: " + marker, input);
                         break;
                 }
             }
@@ -412,20 +412,20 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
             siPerCommit.SetDocValuesUpdatesFiles(dvUpdateFiles);
             infos.Add(siPerCommit);
-            Org.Apache.Lucene.Util.Version segmentVersion = info.GetVersion();
+            Lucene.Util.Version segmentVersion = info.GetVersion();
             if (segmentVersion.OnOrAfter(infos.minSegmentLuceneVersion) == false)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("segments file recorded minSegmentLuceneVersion=" + infos.minSegmentLuceneVersion + " but segment=" + info + " has older version=" + segmentVersion, input);
+                throw new Lucene.Index.CorruptIndexException("segments file recorded minSegmentLuceneVersion=" + infos.minSegmentLuceneVersion + " but segment=" + info + " has older version=" + segmentVersion, input);
             }
 
             if (infos.indexCreatedVersionMajor >= 7 && segmentVersion.major < infos.indexCreatedVersionMajor)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("segments file recorded indexCreatedVersionMajor=" + infos.indexCreatedVersionMajor + " but segment=" + info + " has older version=" + segmentVersion, input);
+                throw new Lucene.Index.CorruptIndexException("segments file recorded indexCreatedVersionMajor=" + infos.indexCreatedVersionMajor + " but segment=" + info + " has older version=" + segmentVersion, input);
             }
 
             if (infos.indexCreatedVersionMajor >= 7 && info.GetMinVersion() == null)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("segments infos must record minVersion with indexCreatedVersionMajor=" + infos.indexCreatedVersionMajor, input);
+                throw new Lucene.Index.CorruptIndexException("segments infos must record minVersion with indexCreatedVersionMajor=" + infos.indexCreatedVersionMajor, input);
             }
         }
 
@@ -433,11 +433,11 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         // LUCENE-6299: check we are in bounds
         if (totalDocs > IndexWriter.GetActualMaxDocs())
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + totalDocs, input);
+            throw new Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + totalDocs, input);
         }
     }
 
-    private static Codec ReadCodec(Org.Apache.Lucene.Store.DataInput input)
+    private static Codec ReadCodec(Lucene.Store.DataInput input)
     {
         string name = input.ReadString();
         try
@@ -459,7 +459,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Find the latest commit ({@code segments_N file}) and load all {@link SegmentCommitInfo}s.
     /// </summary>
-    public static SegmentInfos ReadLatestCommit(Org.Apache.Lucene.Store.Directory directory)
+    public static SegmentInfos ReadLatestCommit(Lucene.Store.Directory directory)
     {
         return ReadLatestCommit(directory, Version.MIN_SUPPORTED_MAJOR);
     }
@@ -470,7 +470,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// than the provided minimum supported major version. If the commit's version is older, an {@link
     /// IndexFormatTooOldException} will be thrown.
     /// </summary>
-    public static SegmentInfos ReadLatestCommit(Org.Apache.Lucene.Store.Directory directory, int minSupportedMajorVersion)
+    public static SegmentInfos ReadLatestCommit(Lucene.Store.Directory directory, int minSupportedMajorVersion)
     {
         return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion).Run();
     }
@@ -482,9 +482,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             return ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
         }
 
-        private readonly Org.Apache.Lucene.Store.Directory directory;
+        private readonly Lucene.Store.Directory directory;
         private readonly int minSupportedMajorVersion;
-        public AnonymousFindSegmentsFile(Org.Apache.Lucene.Store.Directory directory, int minSupportedMajorVersion) : base(directory)
+        public AnonymousFindSegmentsFile(Lucene.Store.Directory directory, int minSupportedMajorVersion) : base(directory)
         {
             this.directory = directory;
             this.minSupportedMajorVersion = minSupportedMajorVersion;
@@ -494,13 +494,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     // Only true after prepareCommit has been called and
     // before finishCommit is called
     internal bool pendingCommit;
-    private void Write(Org.Apache.Lucene.Store.Directory directory)
+    private void Write(Lucene.Store.Directory directory)
     {
         long nextGeneration = GetNextPendingGeneration();
         string segmentFileName = IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", nextGeneration);
         // Always advance the generation on write:
         generation = nextGeneration;
-        Org.Apache.Lucene.Store.IndexOutput segnOutput = null;
+        Lucene.Store.IndexOutput segnOutput = null;
         bool success = false;
         try
         {
@@ -531,7 +531,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Write ourselves to the provided {@link IndexOutput}
     /// </summary>
-    public void Write(Org.Apache.Lucene.Store.IndexOutput @out)
+    public void Write(Lucene.Store.IndexOutput @out)
     {
         CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), Convert.ToString(generation, Character.MAX_RADIX));
         @out.WriteVInt(Version.LATEST.major);
@@ -544,12 +544,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         CodecUtil.WriteBEInt(@out, Size());
         if (Size() > 0)
         {
-            Org.Apache.Lucene.Util.Version minSegmentVersion = null;
+            Lucene.Util.Version minSegmentVersion = null;
             // We do a separate loop up front so we can write the minSegmentVersion before
             // any SegmentInfo; this makes it cleaner to throw IndexFormatTooOldExc at read time:
             foreach (SegmentCommitInfo siPerCommit in this)
             {
-                Org.Apache.Lucene.Util.Version segmentVersion = siPerCommit.info.GetVersion();
+                Lucene.Util.Version segmentVersion = siPerCommit.info.GetVersion();
                 if (minSegmentVersion == null || segmentVersion.OnOrAfter(minSegmentVersion) == false)
                 {
                     minSegmentVersion = segmentVersion;
@@ -564,7 +564,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         // write infos
         foreach (SegmentCommitInfo siPerCommit in this)
         {
-            Org.Apache.Lucene.Index.SegmentInfo si = siPerCommit.info;
+            Lucene.Index.SegmentInfo si = siPerCommit.info;
             if (indexCreatedVersionMajor >= 7 && si.minVersion == null)
             {
                 throw new InvalidOperationException("Segments must record minVersion if they have been created on or after Lucene 7: " + si);
@@ -711,11 +711,11 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public abstract class FindSegmentsFile<T>
     {
-        internal readonly Org.Apache.Lucene.Store.Directory directory;
+        internal readonly Lucene.Store.Directory directory;
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        protected FindSegmentsFile(Org.Apache.Lucene.Store.Directory directory)
+        protected FindSegmentsFile(Lucene.Store.Directory directory)
         {
             this.directory = directory;
         }
@@ -838,7 +838,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         this.generation = generation;
     }
 
-    internal void RollbackCommit(Org.Apache.Lucene.Store.Directory dir)
+    internal void RollbackCommit(Lucene.Store.Directory dir)
     {
         if (pendingCommit)
         {
@@ -861,7 +861,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
     /// this {@link SegmentInfos} instance
     /// </summary>
-    internal void PrepareCommit(Org.Apache.Lucene.Store.Directory dir)
+    internal void PrepareCommit(Lucene.Store.Directory dir)
     {
         if (pendingCommit)
         {
@@ -901,7 +901,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Returns the committed segments_N filename.
     /// </summary>
-    internal string FinishCommit(Org.Apache.Lucene.Store.Directory dir)
+    internal string FinishCommit(Lucene.Store.Directory dir)
     {
         if (pendingCommit == false)
         {
@@ -951,7 +951,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <p>Note: {@link #changed()} should be called prior to this method if changes have been made to
     /// this {@link SegmentInfos} instance
     /// </summary>
-    public void Commit(Org.Apache.Lucene.Store.Directory dir)
+    public void Commit(Lucene.Store.Directory dir)
     {
         PrepareCommit(dir);
         FinishCommit(dir);
@@ -1224,7 +1224,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Returns which Lucene {@link Version} wrote this commit, or null if the version this index was
     /// written with did not directly record the version.
     /// </summary>
-    public Org.Apache.Lucene.Util.Version GetCommitLuceneVersion()
+    public Lucene.Util.Version GetCommitLuceneVersion()
     {
         return luceneVersion;
     }
@@ -1232,7 +1232,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Returns the version of the oldest segment, or null if there are no segments.
     /// </summary>
-    public Org.Apache.Lucene.Util.Version GetMinSegmentLuceneVersion()
+    public Lucene.Util.Version GetMinSegmentLuceneVersion()
     {
         return minSegmentLuceneVersion;
     }

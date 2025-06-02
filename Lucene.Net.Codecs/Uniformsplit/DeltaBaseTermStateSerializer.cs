@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene912;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,11 +25,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class DeltaBaseTermStateSerializer : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
-    private static readonly long INT_BLOCK_TERM_STATE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState));
+    private static readonly long INT_BLOCK_TERM_STATE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState));
     protected long baseDocStartFP;
     protected long basePosStartFP;
     protected long basePayStartFP;
@@ -82,14 +82,14 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <p>Simpler variant of {@link Lucene912PostingsWriter#encodeTerm(DataOutput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
-    public virtual void WriteTermState(Org.Apache.Lucene.Store.DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
+    public virtual void WriteTermState(Lucene.Store.DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
         bool hasPositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
         bool hasOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
         bool hasPayloads = fieldInfo.HasPayloads();
-        Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState);
+        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState);
         termStatesOutput.WriteVInt(intTermState.docFreq);
         if (hasFreqs)
         {
@@ -144,12 +144,12 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// BlockTermState, boolean)}.
     /// </summary>
     /// <param name = "reuse">{@link BlockTermState} to reuse; or null to create a new one.</param>
-    public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, Org.Apache.Lucene.Store.DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
+    public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, Lucene.Store.DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
         bool hasPositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-        Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = reuse != null ? Reset((Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(reuse)) : new Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = reuse != null ? Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(reuse)) : new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
         if (!(intTermState.totalTermFreq >= intTermState.docFreq))
@@ -181,7 +181,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         return intTermState;
     }
 
-    protected virtual Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Reset(Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
+    protected virtual Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Reset(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
     {
         // OrdTermState.
         termState.ord = 0;
@@ -209,6 +209,6 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <returns>The estimated RAM usage of the given {@link TermState}.</returns>
     public static long RamBytesUsed(TermState termState)
     {
-        return termState is Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState ? INT_BLOCK_TERM_STATE_RAM_USAGE : RamUsageEstimator.ShallowSizeOf(termState);
+        return termState is Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState ? INT_BLOCK_TERM_STATE_RAM_USAGE : RamUsageEstimator.ShallowSizeOf(termState);
     }
 }

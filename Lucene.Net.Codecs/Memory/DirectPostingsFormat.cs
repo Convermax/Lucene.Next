@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene912;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Memory;
+namespace Lucene.Codecs.Memory;
 public sealed class DirectPostingsFormat : PostingsFormat
 {
     private readonly int minSkipCount;
@@ -263,7 +263,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             BytesRef term;
             PostingsEnum postingsEnum = null;
             PostingsEnum docsAndPositionsEnum = null;
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = termsIn.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = termsIn.GetEnumerator();
             int termOffset = 0;
             IntArrayWriter scratch = new IntArrayWriter();
             // Used for payloads, if any:
@@ -638,12 +638,12 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new DirectTermsEnum();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
             {
@@ -761,7 +761,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return -(low + 1);
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
             {
                 // TODO: we should use the skip pointers; should be
                 // faster than bin search; we should also hold
@@ -1624,7 +1624,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return new SlowImpactsEnum(Postings(null, flags));
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
             {
                 throw new NotSupportedException();
             }

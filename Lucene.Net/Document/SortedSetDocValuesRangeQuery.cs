@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class SortedSetDocValuesRangeQuery : Query
 {
     private readonly string field;
@@ -103,11 +103,11 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return 2;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator singleton;
+        private readonly Lucene.Search.DocIdSetIterator singleton;
         private readonly SortedDocValues singleton;
         private readonly long minOrd;
         private readonly long maxOrd;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator singleton, SortedDocValues singleton, long minOrd, long maxOrd) : base(singleton)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator singleton, SortedDocValues singleton, long minOrd, long maxOrd) : base(singleton)
         {
             this.singleton = singleton;
             this.singleton = singleton;
@@ -143,10 +143,10 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return 2;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly long minOrd;
         private readonly long maxOrd;
-        public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator values, long minOrd, long maxOrd) : base(values)
+        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, long minOrd, long maxOrd) : base(values)
         {
             this.values = values;
             this.minOrd = minOrd;
@@ -280,10 +280,10 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly SortedSetDocValuesRangeQuery pclass;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, SortedSetDocValuesRangeQuery pclass) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SortedSetDocValuesRangeQuery pclass) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

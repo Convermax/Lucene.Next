@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Perfield;
+namespace Lucene.Codecs.Perfield;
 public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 {
     /// <summary>
@@ -85,7 +85,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             return writer.AddField(fieldInfo);
         }
 
-        public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
         {
             foreach (WriterAndSuffix was in formats.Values())
             {

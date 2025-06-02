@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 internal sealed class StringsToAutomaton
 {
     /// <summary>
@@ -239,7 +239,7 @@ internal sealed class StringsToAutomaton
     /// Called after adding all terms. Performs final minimization and converts to a standard {@link
     /// Automaton} instance.
     /// </summary>
-    private Org.Apache.Lucene.Util.Automaton.Automaton CompleteAndConvert()
+    private Lucene.Util.Automaton.Automaton CompleteAndConvert()
     {
         // Final minimization:
         if (this.stateRegistry == null)
@@ -259,7 +259,7 @@ internal sealed class StringsToAutomaton
     /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on {@code
     /// asBinary}.
     /// </summary>
-    internal static Org.Apache.Lucene.Util.Automaton.Automaton Build(IEnumerable<BytesRef> input, bool asBinary)
+    internal static Lucene.Util.Automaton.Automaton Build(IEnumerable<BytesRef> input, bool asBinary)
     {
         StringsToAutomaton builder = new StringsToAutomaton();
         foreach (BytesRef b in input)
@@ -276,7 +276,7 @@ internal sealed class StringsToAutomaton
     /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on {@code
     /// asBinary}.
     /// </summary>
-    internal static Org.Apache.Lucene.Util.Automaton.Automaton Build(BytesRefIterator input, bool asBinary)
+    internal static Lucene.Util.Automaton.Automaton Build(BytesRefIterator input, bool asBinary)
     {
         StringsToAutomaton builder = new StringsToAutomaton();
         for (BytesRef b = input.Next(); b != null; b = input.Next())

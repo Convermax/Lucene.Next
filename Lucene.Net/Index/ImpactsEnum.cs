@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class ImpactsEnum : PostingsEnum, ImpactsSource
 {
     /// <summary>
@@ -30,5 +30,5 @@ public abstract class ImpactsEnum : PostingsEnum, ImpactsSource
     }
 
     public abstract void AdvanceShallow(int target);
-    public abstract Org.Apache.Lucene.Index.Impacts GetImpacts();
+    public abstract Lucene.Index.Impacts GetImpacts();
 }

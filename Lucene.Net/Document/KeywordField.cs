@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class KeywordField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class KeywordField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
     private static readonly FieldType FIELD_TYPE_STORED;
@@ -48,7 +48,7 @@ public class KeywordField : Org.Apache.Lucene.Document.Field
     /// <param name = "value">the BytesRef value</param>
     /// <param name = "stored">whether to store the field</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, BytesRef value, Org.Apache.Lucene.Document.Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, BytesRef value, Lucene.Document.Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = value;
         if (stored == Store.YES)
@@ -68,7 +68,7 @@ public class KeywordField : Org.Apache.Lucene.Document.Field
     /// <param name = "value">the BytesRef value</param>
     /// <param name = "stored">whether to store the field</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, string value, Org.Apache.Lucene.Document.Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, string value, Lucene.Document.Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = new BytesRef(value);
         if (stored == Store.YES)

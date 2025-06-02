@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestLongsRef : LuceneTestCase
 {
     public virtual void TestEmpty()

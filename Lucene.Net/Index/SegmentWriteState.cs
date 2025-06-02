@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
+using Lucene.Codecs;
 // javadocs
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Perfield;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class SegmentWriteState
 {
     /// <summary>
@@ -34,11 +34,11 @@ public class SegmentWriteState
     /// <summary>
     /// {@link Directory} where this segment will be written to.
     /// </summary>
-    public readonly Org.Apache.Lucene.Store.Directory directory;
+    public readonly Lucene.Store.Directory directory;
     /// <summary>
     /// {@link SegmentInfo} describing this segment.
     /// </summary>
-    public readonly Org.Apache.Lucene.Index.SegmentInfo segmentInfo;
+    public readonly Lucene.Index.SegmentInfo segmentInfo;
     /// <summary>
     /// {@link FieldInfos} describing all fields in this segment.
     /// </summary>
@@ -76,11 +76,11 @@ public class SegmentWriteState
     /// {@link IOContext} for all writes; you should pass this to {@link
     /// Directory#createOutput(String,IOContext)}.
     /// </summary>
-    public readonly Org.Apache.Lucene.Store.IOContext context;
+    public readonly Lucene.Store.IOContext context;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SegmentWriteState(InfoStream infoStream, Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, Org.Apache.Lucene.Store.IOContext context) : this(infoStream, directory, segmentInfo, fieldInfos, segUpdates, context, "")
+    public SegmentWriteState(InfoStream infoStream, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, Lucene.Store.IOContext context) : this(infoStream, directory, segmentInfo, fieldInfos, segUpdates, context, "")
     {
     }
 
@@ -91,7 +91,7 @@ public class SegmentWriteState
     /// @see#SegmentWriteState(InfoStream, Directory, SegmentInfo, FieldInfos, BufferedUpdates,
     ///     IOContext)
     /// </remarks>
-    public SegmentWriteState(InfoStream infoStream, Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, Org.Apache.Lucene.Store.IOContext context, string segmentSuffix)
+    public SegmentWriteState(InfoStream infoStream, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, Lucene.Store.IOContext context, string segmentSuffix)
     {
         this.infoStream = infoStream;
         this.segUpdates = segUpdates;

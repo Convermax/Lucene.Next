@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 {
     private readonly string field;
@@ -32,19 +32,19 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     /// </summary>
     /// <param name = "in">the incoming directory reader</param>
     /// <param name = "field">the soft deletes field</param>
-    public SoftDeletesDirectoryReaderWrapper(Org.Apache.Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap(), field))
+    public SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap(), field))
     {
     }
 
-    private SoftDeletesDirectoryReaderWrapper(Org.Apache.Lucene.Index.DirectoryReader @in, SoftDeletesSubReaderWrapper wrapper) : base(@in, wrapper)
+    private SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, SoftDeletesSubReaderWrapper wrapper) : base(@in, wrapper)
     {
         this.field = wrapper.field;
         readerCacheHelper = @in.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(@in.GetReaderCacheHelper());
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
     {
-        Dictionary<Org.Apache.Lucene.Index.IndexReader.CacheKey, LeafReader> readerCache = new Dictionary();
+        Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> readerCache = new Dictionary();
         foreach (LeafReader reader in GetSequentialSubReaders())
         {
             // we try to reuse the life docs instances here if the reader cache key didn't change
@@ -66,11 +66,11 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         return readerCacheHelper;
     }
 
-    private class SoftDeletesSubReaderWrapper : Org.Apache.Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    private class SoftDeletesSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
     {
-        private readonly Dictionary<Org.Apache.Lucene.Index.IndexReader.CacheKey, LeafReader> mapping;
+        private readonly Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> mapping;
         private readonly string field;
-        public SoftDeletesSubReaderWrapper(Dictionary<Org.Apache.Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
+        public SoftDeletesSubReaderWrapper(Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
         {
             Objects.RequireNonNull(field, "Field must not be null");
             if (!(oldReadersCache != null))

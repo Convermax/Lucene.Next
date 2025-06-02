@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Hnsw;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 internal sealed class PanamaVectorizationProvider : VectorizationProvider
 {
     // NOTE: Avoid static fields or initializers which rely on the vector API, as these initializers

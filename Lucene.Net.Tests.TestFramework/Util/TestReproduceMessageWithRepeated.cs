@@ -19,11 +19,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestReproduceMessageWithRepeated : WithNestedTests
 {
     public class Nested : AbstractNestedTest
     {
+        [Test]
         [Repeat(iterations: 10)]
         public virtual void TestMe()
         {
@@ -35,6 +36,7 @@ public class TestReproduceMessageWithRepeated : WithNestedTests
     {
     }
 
+    [Test]
     public virtual void TestRepeatedMessage()
     {
         TestReproduceMessage.CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".testMe");

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
 {
     /// <summary>
@@ -53,7 +53,7 @@ internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
                 continue;
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
+            Lucene.Index.TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
             if (!(termsEnum != null))
                 Debug.Fail("termsEnum!=null");
             if (termsEnum == TermsEnum.EMPTY)
@@ -91,6 +91,6 @@ internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
         /// <summary>
         /// the next segment's {@link TermsEnum} that is used to collect terms
         /// </summary>
-        public abstract void SetNextEnum(Org.Apache.Lucene.Index.TermsEnum termsEnum);
+        public abstract void SetNextEnum(Lucene.Index.TermsEnum termsEnum);
     }
 }

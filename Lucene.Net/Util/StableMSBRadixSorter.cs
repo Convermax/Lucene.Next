@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public abstract class StableMSBRadixSorter : MSBRadixSorter
 {
     private readonly int[] fixedStartOffsets;
@@ -36,7 +36,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     protected abstract void Restore(int i, int j);
-    protected override Org.Apache.Lucene.Index.Sorter GetFallbackSorter(int k)
+    protected override Lucene.Index.Sorter GetFallbackSorter(int k)
     {
         return new AnonymousMergeSorter(this, k);
     }
@@ -111,7 +111,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     /// <summary>
     /// A MergeSorter taking advantage of temporary storage.
     /// </summary>
-    protected abstract class MergeSorter : Org.Apache.Lucene.Index.Sorter
+    protected abstract class MergeSorter : Lucene.Index.Sorter
     {
         public virtual void Sort(int from, int to)
         {

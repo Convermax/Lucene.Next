@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Bkd;
+using static Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal sealed class SimpleTextBKDReader : PointValues
 {
     // Packed array of byte[] holding all split values in the full binary tree:
@@ -59,12 +59,12 @@ internal sealed class SimpleTextBKDReader : PointValues
             Debug.Fail("maxPackedValue.length==config.PackedIndexBytesLength()");
     }
 
-    public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+    public override Lucene.Index.PointValues.PointTree GetPointTree()
     {
         return new SimpleTextPointTree(@in.Clone(), 1, 1, minPackedValue, maxPackedValue);
     }
 
-    private class SimpleTextPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+    private class SimpleTextPointTree : Lucene.Index.PointValues.PointTree
     {
         internal readonly int[] scratchDocIDs;
         internal readonly byte[] scratchPackedValue;
@@ -103,7 +103,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             return MathUtil.Log(numLeaves, 2) + 2;
         }
 
-        public virtual Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+        public virtual Lucene.Index.PointValues.PointTree Clone()
         {
             SimpleTextPointTree index = new SimpleTextPointTree(@in.Clone(), nodeID, level, minPackedValue, maxPackedValue);
             if (IsLeafNode() == false)

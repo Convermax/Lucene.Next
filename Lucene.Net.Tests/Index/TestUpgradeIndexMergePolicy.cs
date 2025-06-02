@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Index.MergePolicy;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestUpgradeIndexMergePolicy : BaseMergePolicyTestCase
 {
     public override MergePolicy MergePolicy()
@@ -38,7 +38,7 @@ public class TestUpgradeIndexMergePolicy : BaseMergePolicyTestCase
     {
     }
 
-    protected override void AssertMerge(MergePolicy policy, Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merge)
+    protected override void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merge)
     {
     }
 }

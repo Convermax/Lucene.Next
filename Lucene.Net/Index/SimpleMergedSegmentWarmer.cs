@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.IndexWriter;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.IndexWriter;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-public class SimpleMergedSegmentWarmer : Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer
+namespace Lucene.Index;
+public class SimpleMergedSegmentWarmer : Lucene.Index.IndexWriter.IndexReaderWarmer
 {
     private readonly InfoStream infoStream;
     /// <summary>

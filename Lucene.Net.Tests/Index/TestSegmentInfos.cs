@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Mockfile;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSegmentInfos : LuceneTestCase
 {
     public virtual void TestIllegalCreatedVersion()
@@ -58,7 +58,7 @@ public class TestSegmentInfos : LuceneTestCase
         byte[] id = StringHelper.RandomId();
         Codec codec = Codec.GetDefault();
         SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
@@ -78,12 +78,12 @@ public class TestSegmentInfos : LuceneTestCase
         byte[] id = StringHelper.RandomId();
         Codec codec = Codec.GetDefault();
         SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
-        info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info = new Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
@@ -104,24 +104,24 @@ public class TestSegmentInfos : LuceneTestCase
     /// </summary>
     public virtual void TestToString()
     {
-        Org.Apache.Lucene.Index.SegmentInfo si;
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.SegmentInfo si;
+        Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
         // diagnostics map
         Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
         // attributes map
         Dictionary<string, string> attributes = Map.Of("akey1", "value1", "akey2", "value2");
         // diagnostics X, attributes X
-        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]", si.ToString());
         // diagnostics O, attributes X
-        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]", si.ToString());
         // diagnostics X, attributes O
-        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), attributes, Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), attributes, Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[attributes=" + attributes + "]", si.ToString());
         // diagnostics O, attributes O
-        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), attributes, Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), attributes, Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]" + ":[attributes=" + attributes + "]", si.ToString());
         dir.Dispose();
     }
@@ -132,7 +132,7 @@ public class TestSegmentInfos : LuceneTestCase
         {
             dir.SetCheckIndexOnClose(false);
             byte[] id = StringHelper.RandomId();
-            Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+            Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
             SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, id);
             AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
             commitInfo.AdvanceDelGen();
@@ -160,12 +160,12 @@ public class TestSegmentInfos : LuceneTestCase
         byte[] id = StringHelper.RandomId();
         Codec codec = Codec.GetDefault();
         SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
-        info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
@@ -179,7 +179,7 @@ public class TestSegmentInfos : LuceneTestCase
             if (file.StartsWith(IndexFileNames.SEGMENTS))
             {
                 using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
-                using (Org.Apache.Lucene.Store.IndexOutput @out = corruptDir.CreateOutput(file, IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput @out = corruptDir.CreateOutput(file, IOContext.DEFAULT))
                 {
                     long corruptIndex = TestUtil.NextLong(Random(), 0, @in.Length() - 1);
                     @out.CopyBytes(@in, corruptIndex);
@@ -201,7 +201,7 @@ public class TestSegmentInfos : LuceneTestCase
                         return;
                     }
                 }
-                catch (Org.Apache.Lucene.Index.CorruptIndexException e)
+                catch (Lucene.Index.CorruptIndexException e)
                 {
                 }
 
@@ -214,7 +214,7 @@ public class TestSegmentInfos : LuceneTestCase
         }
 
         AssertTrue("No segments file found", corrupt);
-        ExpectThrowsAnyOf(Arrays.AsList(typeof(Org.Apache.Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
+        ExpectThrowsAnyOf(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
         dir.Dispose();
         corruptDir.Dispose();
     }
@@ -224,17 +224,17 @@ public class TestSegmentInfos : LuceneTestCase
     /// </summary>
     public virtual void TestAddDiagnostics()
     {
-        Org.Apache.Lucene.Index.SegmentInfo si;
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.SegmentInfo si;
+        Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
         // diagnostics map
         Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
         // adds an additional key/value pair
-        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
         si.AddDiagnostics(Map.Of("key3", "value3"));
         AssertEquals(Map.Of("key1", "value1", "key2", "value2", "key3", "value3"), si.GetDiagnostics());
         // modifies an existing key/value pair
-        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
         si.AddDiagnostics(Map.Of("key2", "foo"));
         AssertEquals(Map.Of("key1", "value1", "key2", "foo"), si.GetDiagnostics());
         dir.Dispose();

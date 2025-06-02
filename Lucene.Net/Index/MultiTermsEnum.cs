@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class MultiTermsEnum : BaseTermsEnum
 {
     private readonly TermMergeQueue queue;
@@ -81,7 +81,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// The terms array must be newly created TermsEnum, ie {@link TermsEnum#next} has not yet been
     /// called.
     /// </summary>
-    public Org.Apache.Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
+    public Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
         if (!(termsEnumsIndex.Length <= top.Length))
             Debug.Fail("termsEnumsIndex.length<=top.length");
@@ -180,7 +180,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         return numTop > 0;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
         queue.Clear();
         numTop = 0;
@@ -195,7 +195,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         lastSeek = lastSeekScratch.Get();
         for (int i = 0; i < numSubs; i++)
         {
-            Org.Apache.Lucene.Index.TermsEnum.SeekStatus status;
+            Lucene.Index.TermsEnum.SeekStatus status;
             // LUCENE-2130: if we had just seek'd already, prior
             // to this seek, and the new seek term is after the
             // previous one, don't try to re-seek this sub if its
@@ -321,7 +321,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // subs that didn't match the last exact seek... but
             // most impls short-circuit if you seekCeil to term
             // they are already on.
-            Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
+            Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
             if (!(status == SeekStatus.FOUND))
                 Debug.Fail("status==SeekStatus.FOUND");
             lastSeekExact = false;

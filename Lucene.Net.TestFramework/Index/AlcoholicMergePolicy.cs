@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class AlcoholicMergePolicy : LogMergePolicy
 {
     private readonly Random random;

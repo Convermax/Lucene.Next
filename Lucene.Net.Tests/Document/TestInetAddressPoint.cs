@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestInetAddressPoint : LuceneTestCase
 {
     /// <summary>
@@ -32,10 +32,10 @@ public class TestInetAddressPoint : LuceneTestCase
     /// </summary>
     public virtual void TestBasics()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with an address
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document = new Lucene.Document.Document();
         IPAddress address = InetAddress.GetByName("1.2.3.4");
         document.Add(new InetAddressPoint("field", address));
         writer.AddDocument(document);
@@ -59,10 +59,10 @@ public class TestInetAddressPoint : LuceneTestCase
     /// </summary>
     public virtual void TestBasicsV6()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with an address
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document = new Lucene.Document.Document();
         IPAddress address = InetAddress.GetByName("fec0::f66d");
         document.Add(new InetAddressPoint("field", address));
         writer.AddDocument(document);

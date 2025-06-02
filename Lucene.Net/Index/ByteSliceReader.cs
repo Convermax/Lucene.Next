@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
+namespace Lucene.Index;
+internal sealed class ByteSliceReader : Lucene.Store.DataInput
 {
     internal ByteBlockPool pool;
     internal int bufferUpto;
@@ -75,7 +75,7 @@ internal sealed class ByteSliceReader : Org.Apache.Lucene.Store.DataInput
         return buffer[upto++];
     }
 
-    public long WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+    public long WriteTo(Lucene.Store.DataOutput @out)
     {
         long size = 0;
         while (true)

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,13 +21,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
 {
     private readonly ReferenceManager<T> manager;
     private readonly long targetMaxStaleNS;
     private readonly long targetMinStaleNS;
-    private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+    private readonly Lucene.Index.IndexWriter writer;
     private volatile bool finish;
     private volatile long waitingGen;
     private volatile long searchingGen;
@@ -43,7 +43,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <param name = "targetMinStaleSec">Mininum time until a new reader can be opened; this sets the lower
     ///     bound on how quickly reopens may occur, when a caller is waiting for a specific generation
     ///     to become visible.</param>
-    public ControlledRealTimeReopenThread(Org.Apache.Lucene.Index.IndexWriter writer, ReferenceManager<T> manager, double targetMaxStaleSec, double targetMinStaleSec)
+    public ControlledRealTimeReopenThread(Lucene.Index.IndexWriter writer, ReferenceManager<T> manager, double targetMaxStaleSec, double targetMinStaleSec)
     {
         if (targetMaxStaleSec < targetMinStaleSec)
         {

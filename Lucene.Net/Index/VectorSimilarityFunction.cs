@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.VectorUtil;
+using static Lucene.Util.VectorUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public enum VectorSimilarityFunction
 {
     /// <summary>

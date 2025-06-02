@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Analysis;
+namespace Lucene.Tests.Analysis;
 public class TestToken : LuceneTestCase
 {
     public virtual void TestCtor()
@@ -77,7 +77,7 @@ public class TestToken : LuceneTestCase
         AssertNotSame(pl, copy.GetPayload());
     }
 
-    public interface SenselessAttribute : Org.Apache.Lucene.Util.Attribute
+    public interface SenselessAttribute : Lucene.Util.Attribute
     {
     }
 
@@ -113,7 +113,7 @@ public class TestToken : LuceneTestCase
         AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute(typeof(SenselessAttribute)) is SenselessAttributeImpl);
         AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute(typeof(CharTermAttribute)) is Token);
         AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute(typeof(OffsetAttribute)) is Token);
-        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute)) is Token);
+        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is Token);
         AssertTrue("PayloadAttribute is not implemented by Token", ts.AddAttribute(typeof(PayloadAttribute)) is Token);
         AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute(typeof(PositionIncrementAttribute)) is Token);
         AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute(typeof(TypeAttribute)) is Token);
@@ -141,7 +141,7 @@ public class TestToken : LuceneTestCase
             Put(typeof(PositionLengthAttribute).GetName() + "#positionLength", 11);
             Put(typeof(PayloadAttribute).GetName() + "#payload", null);
             Put(typeof(TypeAttribute).GetName() + "#type", TypeAttribute.DEFAULT_TYPE);
-            Put(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 8);
+            Put(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 8);
             Put(typeof(TermFrequencyAttribute).GetName() + "#termFrequency", 42);
         }
     }

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.ExitableDirectoryReader;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Index.ExitableDirectoryReader;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,26 +26,26 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestExitableDirectoryReader : LuceneTestCase
 {
     private class TestReader : FilterLeafReader
     {
-        private class TestTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
+        private class TestTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
             internal TestTerms(Terms @in) : base(@in)
             {
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+            public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return new TestTermsEnum(base.GetEnumerator());
             }
         }
 
-        private class TestTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private class TestTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
         {
-            public TestTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in) : base(@in)
+            public TestTermsEnum(Lucene.Index.TermsEnum @in) : base(@in)
             {
             }
 
@@ -95,22 +95,22 @@ public class TestExitableDirectoryReader : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestExitableFilterTermsIndexReader()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("default", "one two", Field.Store.YES));
         writer.AddDocument(d1);
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(NewTextField("default", "one three", Field.Store.YES));
         writer.AddDocument(d2);
-        Org.Apache.Lucene.Document.Document d3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d3 = new Lucene.Document.Document();
         d3.Add(NewTextField("default", "ones two four", Field.Store.YES));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Commit();
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader;
-        Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader;
+        Lucene.Index.DirectoryReader directoryReader;
+        Lucene.Index.DirectoryReader exitableDirectoryReader;
         IndexReader reader;
         IndexSearcher searcher;
         Query query = new PrefixQuery(new Term("default", "o"));
@@ -153,21 +153,21 @@ public class TestExitableDirectoryReader : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestExitableTermsEnumSampleTimeoutCheck()
     {
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Store.Directory directory = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random()))))
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random()))))
             {
                 for (int i = 0; i < 50; i++)
                 {
-                    Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document d1 = new Lucene.Document.Document();
                     d1.Add(NewTextField("default", "term" + i, Field.Store.YES));
                     writer.AddDocument(d1);
                 }
 
                 writer.ForceMerge(1);
                 writer.Commit();
-                Org.Apache.Lucene.Index.DirectoryReader directoryReader;
-                Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader;
+                Lucene.Index.DirectoryReader directoryReader;
+                Lucene.Index.DirectoryReader exitableDirectoryReader;
                 IndexReader reader;
                 IndexSearcher searcher;
                 Query query = new PrefixQuery(new Term("default", "term"));
@@ -196,22 +196,22 @@ public class TestExitableDirectoryReader : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestExitablePointValuesIndexReader()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(new IntPoint("default", 10));
         writer.AddDocument(d1);
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(new IntPoint("default", 100));
         writer.AddDocument(d2);
-        Org.Apache.Lucene.Document.Document d3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d3 = new Lucene.Document.Document();
         d3.Add(new IntPoint("default", 1000));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Commit();
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader;
-        Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader;
+        Lucene.Index.DirectoryReader directoryReader;
+        Lucene.Index.DirectoryReader exitableDirectoryReader;
         IndexReader reader;
         IndexSearcher searcher;
         Query query = IntPoint.NewRangeQuery("default", 10, 20);
@@ -250,14 +250,14 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     public virtual void TestExitableTermsMinAndMax()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         StringField fooField = new StringField("foo", "bar", Field.Store.NO);
         doc.Add(fooField);
         w.AddDocument(doc);
         w.Flush();
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(w);
+        Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(w);
         foreach (LeafReaderContext lfc in directoryReader.Leaves())
         {
             ExitableDirectoryReader.ExitableTerms terms = new AnonymousExitableTerms(lfc.Reader().Terms("foo"), InfiniteQueryTimeout());
@@ -272,7 +272,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     private sealed class AnonymousExitableTerms : ExitableDirectoryReader.ExitableTerms
     {
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             Fail("min and max should be retrieved from block tree, no need to iterate");
             return null;
@@ -311,22 +311,22 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     public virtual void TestDocValues()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         AddDVs(d1, 10);
         writer.AddDocument(d1);
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         AddDVs(d2, 100);
         writer.AddDocument(d2);
-        Org.Apache.Lucene.Document.Document d3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d3 = new Lucene.Document.Document();
         AddDVs(d3, 1000);
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Commit();
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader;
-        Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader;
+        Lucene.Index.DirectoryReader directoryReader;
+        Lucene.Index.DirectoryReader exitableDirectoryReader;
         foreach (DvFactory dvFactory in DummyArrays.AsList(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
         {
             directoryReader = DirectoryReader.Open(directory);
@@ -362,14 +362,14 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     public virtual void TestFloatVectorValues()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int numDoc = AtLeast(20);
         int deletedDoc = AtMost(5);
         int dimension = AtLeast(3);
         for (int i = 0; i < numDoc; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             float[] value = new float[dimension];
             for (int j = 0; j < dimension; j++)
             {
@@ -400,8 +400,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
             queryTimeout = InfiniteQueryTimeout();
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(directory);
-        Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader = directoryReader;
+        Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(directory);
+        Lucene.Index.DirectoryReader exitableDirectoryReader = directoryReader;
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, queryTimeout);
         IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
         LeafReaderContext context = reader.Leaves()[0];
@@ -428,14 +428,14 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     public virtual void TestByteVectorValues()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int numDoc = AtLeast(20);
         int deletedDoc = AtMost(5);
         int dimension = AtLeast(3);
         for (int i = 0; i < numDoc; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             byte[] value = new byte[dimension];
             Random().NextBytes(value);
             doc.Add(new KnnByteVectorField("vector", value, VectorSimilarityFunction.COSINE));
@@ -461,8 +461,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
             queryTimeout = InfiniteQueryTimeout();
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(directory);
-        Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader = directoryReader;
+        Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(directory);
+        Lucene.Index.DirectoryReader exitableDirectoryReader = directoryReader;
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, queryTimeout);
         IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
         LeafReaderContext context = reader.Leaves()[0];
@@ -538,7 +538,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         }
     }
 
-    private void AddDVs(Org.Apache.Lucene.Document.Document d1, int i)
+    private void AddDVs(Lucene.Document.Document d1, int i)
     {
         d1.Add(new NumericDocValuesField("numeric", i));
         d1.Add(new BinaryDocValuesField("binary", new BytesRef("" + i)));

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Tests.Geo;
+using Lucene.Geo;
+using Lucene.Tests.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonShapeEncoding : BaseShapeEncodingTestCase
 {
     protected override int EncodeX(double x)

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestQueryBuilder : LuceneTestCase
 {
     public virtual void TestTerm()
@@ -518,9 +518,9 @@ public class TestQueryBuilder : LuceneTestCase
             return new TokenStreamComponents(components.GetSource(), new MockBoostTokenFilter(components.GetTokenStream()));
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
         private readonly Analyzer msa;
-        public AnonymousAnalyzerWrapper(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer msa) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer msa) : base(reuseStrategy)
         {
             this.msa = msa;
         }

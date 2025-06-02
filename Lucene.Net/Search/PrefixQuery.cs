@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class PrefixQuery : AutomatonQuery
 {
     /// <summary>
@@ -35,17 +35,17 @@ public class PrefixQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query for terms starting with <code>prefix</code> using a defined RewriteMethod
     /// </summary>
-    public PrefixQuery(Term prefix, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes()), true, rewriteMethod)
+    public PrefixQuery(Term prefix, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes()), true, rewriteMethod)
     {
     }
 
     /// <summary>
     /// Build an automaton accepting all terms with the specified prefix.
     /// </summary>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(BytesRef prefix)
+    public static Lucene.Util.Automaton.Automaton ToAutomaton(BytesRef prefix)
     {
         int numStatesAndTransitions = prefix.length + 1;
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = new Org.Apache.Lucene.Util.Automaton.Automaton(numStatesAndTransitions, numStatesAndTransitions);
+        Lucene.Util.Automaton.Automaton automaton = new Lucene.Util.Automaton.Automaton(numStatesAndTransitions, numStatesAndTransitions);
         int lastState = automaton.CreateState();
         for (int i = 0; i < prefix.length; i++)
         {

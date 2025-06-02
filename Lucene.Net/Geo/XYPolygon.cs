@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Geo.XYEncodingUtils;
+using static Lucene.Geo.XYEncodingUtils;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public sealed class XYPolygon : XYGeometry
 {
     private readonly float[] x;

@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextStoredFieldsWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Simpletext.SimpleTextStoredFieldsWriter;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextStoredFieldsReader : StoredFieldsReader
 {
     private long[] offsets;
@@ -33,7 +33,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     private BytesRefBuilder scratch = new BytesRefBuilder();
     private CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
     private readonly FieldInfos fieldInfos;
-    public SimpleTextStoredFieldsReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, FieldInfos fn, Org.Apache.Lucene.Store.IOContext context)
+    public SimpleTextStoredFieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
     {
         this.fieldInfos = fn;
         bool success = false;
@@ -72,7 +72,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     // so we can seek to the documents later.
     private void ReadIndex(int size)
     {
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         offsets = new long[size];
         int upto = 0;
         while (!scratch.Get().Equals(END))

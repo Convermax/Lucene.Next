@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 {
     private readonly Codec codec = TestUtil.GetDefaultCodec();
@@ -35,12 +35,12 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     public virtual void TestFileLengthOrdering()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         // Setup the test segment
         string segment = "_123";
         // internal buffer size used by the stream
         int chunk = 1024;
-        Org.Apache.Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, segment);
+        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, segment);
         byte[] segId = si.GetId();
         IList<string> orderedFiles = new List();
         int randomFileSize = Random().NextInt(0, chunk);
@@ -59,7 +59,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
         // entries file should contain files ordered by their size
         string entriesFileName = IndexFileNames.SegmentFileName(si.name, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
+        using (Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
         {
             Exception priorE = null;
             try

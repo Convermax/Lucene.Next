@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
+using Lucene.Codecs;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public sealed class Lucene90PointsFormat : PointsFormat
 {
     internal static readonly string DATA_CODEC_NAME = "Lucene90PointsFormatData";

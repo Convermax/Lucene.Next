@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Mutable;
+namespace Lucene.Util.Mutable;
 public class MutableValueFloat : MutableValue
 {
     public float value;

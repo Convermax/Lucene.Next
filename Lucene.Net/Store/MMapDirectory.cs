@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Index.IndexFileNames;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.IndexFileNames;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,19 +22,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class MMapDirectory : FSDirectory
 {
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, Org.Apache.Lucene.Store.IOContext> ALL_FILES = ((filename, context) => true);
+    public static readonly BiPredicate<string, Lucene.Store.IOContext> ALL_FILES = ((filename, context) => true);
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, Org.Apache.Lucene.Store.IOContext> NO_FILES = ((filename, context) => false);
+    public static readonly BiPredicate<string, Lucene.Store.IOContext> NO_FILES = ((filename, context) => false);
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
@@ -77,8 +77,8 @@ public class MMapDirectory : FSDirectory
     /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded upon
     /// opening them if they use the {@link ReadAdvice#RANDOM_PRELOAD} advice.
     /// </summary>
-    public static readonly BiPredicate<string, Org.Apache.Lucene.Store.IOContext> BASED_ON_LOAD_IO_CONTEXT = ((filename, context) => context.ReadAdvice() == ReadAdvice.RANDOM_PRELOAD);
-    private BiPredicate<string, Org.Apache.Lucene.Store.IOContext> preload = NO_FILES;
+    public static readonly BiPredicate<string, Lucene.Store.IOContext> BASED_ON_LOAD_IO_CONTEXT = ((filename, context) => context.ReadAdvice() == ReadAdvice.RANDOM_PRELOAD);
+    private BiPredicate<string, Lucene.Store.IOContext> preload = NO_FILES;
     /// <summary>
     /// Default max chunk size:
     /// 
@@ -171,7 +171,7 @@ public class MMapDirectory : FSDirectory
     /// @see#ALL_FILES
     /// @see#NO_FILES
     /// </remarks>
-    public virtual void SetPreload(BiPredicate<string, Org.Apache.Lucene.Store.IOContext> preload)
+    public virtual void SetPreload(BiPredicate<string, Lucene.Store.IOContext> preload)
     {
         this.preload = preload;
     }
@@ -203,7 +203,7 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Creates an IndexInput for the file with the given name.
     /// </summary>
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         EnsureCanRead(name);
@@ -215,7 +215,7 @@ public class MMapDirectory : FSDirectory
     internal static readonly MMapIndexInputProvider<object> PROVIDER;
     public interface MMapIndexInputProvider<A>
     {
-        IndexInput OpenInput(System.IO.DirectoryInfo path, Org.Apache.Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, A attachment);
+        IndexInput OpenInput(System.IO.DirectoryInfo path, Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, A attachment);
         long GetDefaultMaxChunkSize();
         bool SupportsMadvise();
         /// <summary>

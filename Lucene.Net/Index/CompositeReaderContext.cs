@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class CompositeReaderContext : IndexReaderContext
 {
     private readonly IList<IndexReaderContext> children;
@@ -27,7 +27,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     private readonly CompositeReader reader;
     internal static CompositeReaderContext Create(CompositeReader reader)
     {
-        return new Org.Apache.Lucene.Search.BooleanQuery.Builder(reader).Build();
+        return new Lucene.Search.BooleanQuery.Builder(reader).Build();
     }
 
     /// <summary>

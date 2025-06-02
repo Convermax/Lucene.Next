@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SegmentInfo
 {
     // TODO: remove these from this class, for now this is the representation
@@ -46,7 +46,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Where this segment resides.
     /// </summary>
-    public readonly Org.Apache.Lucene.Store.Directory dir;
+    public readonly Lucene.Store.Directory dir;
     private bool isCompoundFile;
     /// <summary>
     /// Id that uniquely identifies this segment.
@@ -61,12 +61,12 @@ public sealed class SegmentInfo
     // The format expected is "x.y" - "2.x" for pre-3.0 indexes (or null), and
     // specific versions afterwards ("3.0.0", "3.1.0" etc.).
     // see o.a.l.util.Version.
-    private readonly Org.Apache.Lucene.Util.Version version;
+    private readonly Lucene.Util.Version version;
     // Tracks the minimum version that contributed documents to a segment. For
     // flush segments, that is the version that wrote it. For merged segments,
     // this is the minimum minVersion of all the segments that have been merged
     // into this segment
-    internal Org.Apache.Lucene.Util.Version minVersion;
+    internal Lucene.Util.Version minVersion;
     private bool hasBlocks;
     internal void SetDiagnostics(Dictionary<string, string> diagnostics)
     {
@@ -101,7 +101,7 @@ public sealed class SegmentInfo
     /// 
     /// <p>Note: this is public only to allow access from the codecs package.
     /// </summary>
-    public SegmentInfo(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Util.Version version, Org.Apache.Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, Dictionary<string, string> diagnostics, byte[] id, Dictionary<string, string> attributes, Sort indexSort)
+    public SegmentInfo(Lucene.Store.Directory dir, Lucene.Util.Version version, Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, Dictionary<string, string> diagnostics, byte[] id, Dictionary<string, string> attributes, Sort indexSort)
     {
         if (!(!(dir is TrackingDirectoryWrapper)))
             Debug.Fail("!(dirisTrackingDirectoryWrapper)");
@@ -276,9 +276,9 @@ public sealed class SegmentInfo
     {
         if (this == obj)
             return true;
-        if (obj is Org.Apache.Lucene.Index.SegmentInfo)
+        if (obj is Lucene.Index.SegmentInfo)
         {
-            Org.Apache.Lucene.Index.SegmentInfo other = (Org.Apache.Lucene.Index.SegmentInfo)(obj);
+            Lucene.Index.SegmentInfo other = (Lucene.Index.SegmentInfo)(obj);
             return other.dir == dir && other.name.Equals(name);
         }
         else
@@ -295,7 +295,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Returns the version of the code which wrote the segment.
     /// </summary>
-    public Org.Apache.Lucene.Util.Version GetVersion()
+    public Lucene.Util.Version GetVersion()
     {
         return version;
     }
@@ -304,7 +304,7 @@ public sealed class SegmentInfo
     /// Return the minimum Lucene version that contributed documents to this segment, or {@code null}
     /// if it is unknown.
     /// </summary>
-    public Org.Apache.Lucene.Util.Version GetMinVersion()
+    public Lucene.Util.Version GetMinVersion()
     {
         return minVersion;
     }

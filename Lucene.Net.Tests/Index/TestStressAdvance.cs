@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestStressAdvance : LuceneTestCase
 {
     public virtual void TestStressAdvance()
@@ -38,13 +38,13 @@ public class TestStressAdvance : LuceneTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             HashSet<int> aDocs = new HashSet();
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
             doc.Add(f);
-            Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
+            Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
             doc.Add(idField);
             int num = AtLeast(4097);
             if (VERBOSE)
@@ -75,7 +75,7 @@ public class TestStressAdvance : LuceneTestCase
             w.ForceMerge(1);
             IList<int> aDocIDs = new List();
             IList<int> bDocIDs = new List();
-            Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+            Lucene.Index.DirectoryReader r = w.GetReader();
             StoredFields storedFields = r.StoredFields();
             int[] idToDocID = new int[r.MaxDoc()];
             for (int docID = 0; docID < idToDocID.Length; docID++)
@@ -91,7 +91,7 @@ public class TestStressAdvance : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Index.TermsEnum te = GetOnlyLeafReader(r).Terms("field").GetEnumerator();
+            Lucene.Index.TermsEnum te = GetOnlyLeafReader(r).Terms("field").GetEnumerator();
             PostingsEnum de = null;
             for (int iter2 = 0; iter2 < 10; iter2++)
             {

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class CommandLineUtil
 {
     private CommandLineUtil()
@@ -79,7 +79,7 @@ public sealed class CommandLineUtil
     /// <exception cref = "ClassNotFoundException">If the specified class cannot be found.</exception>
     public static Type LoadDirectoryClass(string clazzName)
     {
-        return Class.ForName(AdjustDirectoryClassName(clazzName)).AsSubclass(typeof(Org.Apache.Lucene.Store.Directory));
+        return Class.ForName(AdjustDirectoryClassName(clazzName)).AsSubclass(typeof(Lucene.Store.Directory));
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public sealed class CommandLineUtil
         if (clazzName.IndexOf('.') == -1)
         {
             // if not fully qualified, assume .store
-            clazzName = typeof(Org.Apache.Lucene.Store.Directory).GetPackage().GetName() + "." + clazzName;
+            clazzName = typeof(Lucene.Store.Directory).GetPackage().GetName() + "." + clazzName;
         }
 
         return clazzName;

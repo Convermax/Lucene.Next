@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,14 +25,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressFileSystems("ExtrasFS")]
 public class TestAllFilesCheckIndexHeader : LuceneTestCase
 {
     public virtual void Test()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
@@ -75,7 +75,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         dir.Dispose();
     }
 
-    private void CheckIndexHeader(Org.Apache.Lucene.Store.Directory dir)
+    private void CheckIndexHeader(Lucene.Store.Directory dir)
     {
         foreach (string name in dir.ListAll())
         {
@@ -86,7 +86,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         }
     }
 
-    private void CheckOneFile(Org.Apache.Lucene.Store.Directory dir, string victim)
+    private void CheckOneFile(Lucene.Store.Directory dir, string victim)
     {
         // use ramdir explicit, as we do evil things like try to generate broken files, deletes must
         // work.
@@ -115,7 +115,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
                     // time this will only require one iteration!
                     while (true)
                     {
-                        using (Org.Apache.Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
+                        using (Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
                         using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                         {
                             // keeps same file length, but replaces the first wrongBytes with random bytes:
@@ -142,9 +142,9 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(Org.Apache.Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(Org.Apache.Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
         }
     }
 }

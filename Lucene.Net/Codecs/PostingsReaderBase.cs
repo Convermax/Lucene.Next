@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class PostingsReaderBase : IDisposable
 {
     /// <summary>
@@ -44,7 +44,7 @@ public abstract class PostingsReaderBase : IDisposable
     /// Actually decode metadata for next term
     /// </summary>
     /// <remarks>@seePostingsWriterBase#encodeTerm</remarks>
-    public abstract void DecodeTerm(Org.Apache.Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute);
+    public abstract void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute);
     /// <summary>
     /// Must fully consume state, since after this call that TermState may be reused.
     /// </summary>

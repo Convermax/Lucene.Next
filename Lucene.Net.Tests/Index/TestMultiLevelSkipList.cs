@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,16 +27,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMultiLevelSkipList : LuceneTestCase
 {
     internal class CountingDirectory : MockDirectoryWrapper
     {
-        public CountingDirectory(Org.Apache.Lucene.Store.Directory @delegate) : base(Random(), @delegate)
+        public CountingDirectory(Lucene.Store.Directory @delegate) : base(Random(), @delegate)
         {
         }
 
-        public override IndexInput OpenInput(string fileName, Org.Apache.Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string fileName, Lucene.Store.IOContext context)
         {
             IndexInput @in = base.OpenInput(fileName, context);
             if (fileName.EndsWith(".frq"))
@@ -45,6 +45,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         }
     }
 
+    [Before]
     public override void SetUp()
     {
         base.SetUp();
@@ -53,12 +54,12 @@ public class TestMultiLevelSkipList : LuceneTestCase
 
     public virtual void TestSimpleSkip()
     {
-        Org.Apache.Lucene.Store.Directory dir = new CountingDirectory(new ByteBuffersDirectory());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new PayloadAnalyzer()).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Store.Directory dir = new CountingDirectory(new ByteBuffersDirectory());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new PayloadAnalyzer()).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())).SetMergePolicy(NewLogMergePolicy()));
         Term term = new Term("test", "a");
         for (int i = 0; i < 5000; i++)
         {
-            Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d1 = new Lucene.Document.Document();
             d1.Add(NewTextField(term.Field(), term.Text(), Field.Store.NO));
             writer.AddDocument(d1);
         }

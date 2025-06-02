@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.MergePolicy;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class MergeScheduler : IDisposable
 {
     private readonly ExecutorService executor = new SameThreadExecutorService();
@@ -43,7 +43,7 @@ public abstract class MergeScheduler : IDisposable
     /// Wraps the incoming {@link Directory} so that we can merge-throttle it using {@link
     /// RateLimitedIndexOutput}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Store.Directory WrapForMerge(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge, Org.Apache.Lucene.Store.Directory @in)
+    public virtual Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
     {
         // A no-op by default.
         return @in;
@@ -54,7 +54,7 @@ public abstract class MergeScheduler : IDisposable
     /// returns a {@link SameThreadExecutorService} where all intra-merge actions occur in their
     /// calling thread.
     /// </summary>
-    public virtual Executor GetIntraMergeExecutor(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    public virtual Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
     {
         return executor;
     }
@@ -74,7 +74,7 @@ public abstract class MergeScheduler : IDisposable
     /// <summary>
     /// IndexWriter calls this on init.
     /// </summary>
-    internal virtual void Initialize(InfoStream infoStream, Org.Apache.Lucene.Store.Directory directory)
+    internal virtual void Initialize(InfoStream infoStream, Lucene.Store.Directory directory)
     {
         this.infoStream = infoStream;
     }

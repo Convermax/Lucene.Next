@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,10 +27,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestPostingsOffsets : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Index.IndexWriterConfig iwc;
+    internal Lucene.Index.IndexWriterConfig iwc;
     public override void SetUp()
     {
         base.SetUp();
@@ -39,9 +39,9 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         if (Random().NextBoolean())
@@ -58,7 +58,7 @@ public class TestPostingsOffsets : LuceneTestCase
             MakeToken("a", 1, 9, 17),
             MakeToken("c", 1, 19, 50)
         };
-        doc.Add(new Org.Apache.Lucene.Document.Field("content", new CannedTokenStream(tokens), ft));
+        doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens), ft));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
@@ -105,7 +105,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void DoTestNumbers(bool withPayloads)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Analyzer analyzer = withPayloads ? new MockPayloadAnalyzer() : new MockAnalyzer(Random());
         iwc = NewIndexWriterConfig(analyzer);
         // will rely on docids a bit for skipping
@@ -123,9 +123,9 @@ public class TestPostingsOffsets : LuceneTestCase
         int numDocs = AtLeast(500);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new Org.Apache.Lucene.Document.Field("numbers", English.IntToEnglish(i), ft));
-            doc.Add(new Org.Apache.Lucene.Document.Field("oddeven", (i % 2) == 0 ? "even" : "odd", ft));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new Lucene.Document.Field("numbers", English.IntToEnglish(i), ft));
+            doc.Add(new Lucene.Document.Field("oddeven", (i % 2) == 0 ? "even" : "odd", ft));
             doc.Add(new StringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -224,7 +224,7 @@ public class TestPostingsOffsets : LuceneTestCase
     {
         // token -> docID -> tokens
         Dictionary<string, Dictionary<int, IList<Token>>> actualTokens = new Dictionary();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = AtLeast(20);
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
@@ -240,7 +240,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
         for (int docCount = 0; docCount < numDocs; docCount++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", docCount));
             IList<Token> tokens = new List();
             int numTokens = AtLeast(100);
@@ -298,11 +298,11 @@ public class TestPostingsOffsets : LuceneTestCase
             // postingsByDoc.get(docCount).size() + ")");
             }
 
-            doc.Add(new Org.Apache.Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray(new Token[tokens.Count])), ft));
+            doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray(new Token[tokens.Count])), ft));
             w.AddDocument(doc);
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        Lucene.Index.DirectoryReader r = w.GetReader();
         w.Dispose();
         string[] terms = new string[]
         {
@@ -316,7 +316,7 @@ public class TestPostingsOffsets : LuceneTestCase
             // TODO: improve this
             LeafReader sub = ctx.Reader();
             // System.out.println("\nsub=" + sub);
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = sub.Terms("content").GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = sub.Terms("content").GetEnumerator();
             PostingsEnum docs = null;
             PostingsEnum docsAndPositions = null;
             PostingsEnum docsAndPositionsAndOffsets = null;
@@ -392,16 +392,16 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestAddFieldTwice()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType3 = new FieldType(TextField.TYPE_STORED);
         customType3.SetStoreTermVectors(true);
         customType3.SetStoreTermVectorPositions(true);
         customType3.SetStoreTermVectorOffsets(true);
         customType3.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        doc.Add(new Org.Apache.Lucene.Document.Field("content3", "here is more content with aaa aaa aaa", customType3));
-        doc.Add(new Org.Apache.Lucene.Document.Field("content3", "here is more content with aaa aaa aaa", customType3));
+        doc.Add(new Lucene.Document.Field("content3", "here is more content with aaa aaa aaa", customType3));
+        doc.Add(new Lucene.Document.Field("content3", "here is more content with aaa aaa aaa", customType3));
         iw.AddDocument(doc);
         iw.Dispose();
         // checkindex
@@ -448,24 +448,24 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestCrazyOffsetGap()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Analyzer analyzer = new AnonymousAnalyzer();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(analyzer));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
         // add good document
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-            doc.Add(new Org.Apache.Lucene.Document.Field("foo", "bar", ft));
-            doc.Add(new Org.Apache.Lucene.Document.Field("foo", "bar", ft));
+            doc.Add(new Lucene.Document.Field("foo", "bar", ft));
+            doc.Add(new Lucene.Document.Field("foo", "bar", ft));
             iw.AddDocument(doc);
         }));
         iw.Commit();
         iw.Dispose();
         // make sure we see our good doc
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(1, r.NumDocs());
         r.Dispose();
         dir.Dispose();
@@ -486,9 +486,9 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestLegalbutVeryLargeOffsets()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         Token t1 = new Token("foo", 0, int.MaxValue - 500);
         if (Random().NextBoolean())
         {
@@ -503,7 +503,7 @@ public class TestPostingsOffsets : LuceneTestCase
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorOffsets(true);
-        Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("foo", tokenStream, ft);
+        Lucene.Document.Field field = new Lucene.Document.Field("foo", tokenStream, ft);
         doc.Add(field);
         iw.AddDocument(doc);
         iw.Dispose();
@@ -512,7 +512,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     private void CheckTokens(Token[] field1, Token[] field2)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         bool success = false;
         try
@@ -523,9 +523,9 @@ public class TestPostingsOffsets : LuceneTestCase
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
             ft.SetStoreTermVectorOffsets(true);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new Org.Apache.Lucene.Document.Field("body", new CannedTokenStream(field1), ft));
-            doc.Add(new Org.Apache.Lucene.Document.Field("body", new CannedTokenStream(field2), ft));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new Lucene.Document.Field("body", new CannedTokenStream(field1), ft));
+            doc.Add(new Lucene.Document.Field("body", new CannedTokenStream(field2), ft));
             riw.AddDocument(doc);
             riw.Dispose();
             success = true;
@@ -545,7 +545,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     private void CheckTokens(Token[] tokens)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         bool success = false;
         try
@@ -556,8 +556,8 @@ public class TestPostingsOffsets : LuceneTestCase
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
             ft.SetStoreTermVectorOffsets(true);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            doc.Add(new Org.Apache.Lucene.Document.Field("body", new CannedTokenStream(tokens), ft));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new Lucene.Document.Field("body", new CannedTokenStream(tokens), ft));
             riw.AddDocument(doc);
             riw.Dispose();
             success = true;

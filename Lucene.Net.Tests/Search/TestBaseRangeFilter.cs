@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBaseRangeFilter : LuceneTestCase
 {
     public static readonly bool F = false;
@@ -43,7 +43,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         internal int maxR;
         internal int minR;
         internal bool allowNegativeRandomInts;
-        internal Org.Apache.Lucene.Store.Directory index;
+        internal Lucene.Store.Directory index;
         internal TestIndex(Random random, int minR, int maxR, bool allowNegativeRandomInts)
         {
             this.minR = minR;
@@ -84,6 +84,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         return b.ToString();
     }
 
+    [BeforeClass]
     public static void BeforeClassBaseTestRangeFilter()
     {
         maxId = AtLeast(500);
@@ -93,6 +94,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         unsignedIndexReader = Build(Random(), unsignedIndexDir);
     }
 
+    [AfterClass]
     public static void AfterClassBaseTestRangeFilter()
     {
         signedIndexReader.Dispose();
@@ -107,21 +109,21 @@ public class TestBaseRangeFilter : LuceneTestCase
 
     private static IndexReader Build(Random random, TestIndex index)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field idField = NewStringField(random, "id", "", Field.Store.YES);
-        Org.Apache.Lucene.Document.Field idDVField = new SortedDocValuesField("id", new BytesRef());
-        Org.Apache.Lucene.Document.Field intIdField = new IntPoint("id_int", 0);
-        Org.Apache.Lucene.Document.Field intDVField = new NumericDocValuesField("id_int", 0);
-        Org.Apache.Lucene.Document.Field floatIdField = new FloatPoint("id_float", 0);
-        Org.Apache.Lucene.Document.Field floatDVField = new NumericDocValuesField("id_float", 0);
-        Org.Apache.Lucene.Document.Field longIdField = new LongPoint("id_long", 0);
-        Org.Apache.Lucene.Document.Field longDVField = new NumericDocValuesField("id_long", 0);
-        Org.Apache.Lucene.Document.Field doubleIdField = new DoublePoint("id_double", 0);
-        Org.Apache.Lucene.Document.Field doubleDVField = new NumericDocValuesField("id_double", 0);
-        Org.Apache.Lucene.Document.Field randField = NewStringField(random, "rand", "", Field.Store.YES);
-        Org.Apache.Lucene.Document.Field randDVField = new SortedDocValuesField("rand", new BytesRef());
-        Org.Apache.Lucene.Document.Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field idField = NewStringField(random, "id", "", Field.Store.YES);
+        Lucene.Document.Field idDVField = new SortedDocValuesField("id", new BytesRef());
+        Lucene.Document.Field intIdField = new IntPoint("id_int", 0);
+        Lucene.Document.Field intDVField = new NumericDocValuesField("id_int", 0);
+        Lucene.Document.Field floatIdField = new FloatPoint("id_float", 0);
+        Lucene.Document.Field floatDVField = new NumericDocValuesField("id_float", 0);
+        Lucene.Document.Field longIdField = new LongPoint("id_long", 0);
+        Lucene.Document.Field longDVField = new NumericDocValuesField("id_long", 0);
+        Lucene.Document.Field doubleIdField = new DoublePoint("id_double", 0);
+        Lucene.Document.Field doubleDVField = new NumericDocValuesField("id_double", 0);
+        Lucene.Document.Field randField = NewStringField(random, "rand", "", Field.Store.YES);
+        Lucene.Document.Field randDVField = new SortedDocValuesField("rand", new BytesRef());
+        Lucene.Document.Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
+        Lucene.Document.Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
         doc.Add(idField);
         doc.Add(idDVField);
         doc.Add(intIdField);
@@ -198,6 +200,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestPad()
     {
         int[] tests = new int[]

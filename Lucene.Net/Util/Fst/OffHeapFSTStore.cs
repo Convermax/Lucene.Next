@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public sealed class OffHeapFSTStore : FSTReader
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OffHeapFSTStore));
@@ -57,7 +57,7 @@ public sealed class OffHeapFSTStore : FSTReader
         }
     }
 
-    public void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+    public void WriteTo(Lucene.Store.DataOutput @out)
     {
         throw new NotSupportedException("writeToOutput operation is not supported for OffHeapFSTStore");
     }

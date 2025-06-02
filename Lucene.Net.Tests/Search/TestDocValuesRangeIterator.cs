@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestDocValuesRangeIterator : LuceneTestCase
 {
     public virtual void TestSingleLevel()
@@ -264,12 +264,12 @@ public class TestDocValuesRangeIterator : LuceneTestCase
             return 2F;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AtomicBoolean twoPhaseCalled;
         private readonly NumericDocValues values;
         private readonly long queryMin;
         private readonly long queryMax;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator values, AtomicBoolean twoPhaseCalled, NumericDocValues values, long queryMin, long queryMax) : base(values)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, AtomicBoolean twoPhaseCalled, NumericDocValues values, long queryMin, long queryMax) : base(values)
         {
             this.values = values;
             this.twoPhaseCalled = twoPhaseCalled;

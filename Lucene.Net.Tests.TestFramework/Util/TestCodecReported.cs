@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Codecs;
+using Lucene.Codecs;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestCodecReported : WithNestedTests
 {
     public TestCodecReported() : base(true)
@@ -37,6 +37,7 @@ public class TestCodecReported : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestCorrectCodecReported()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));

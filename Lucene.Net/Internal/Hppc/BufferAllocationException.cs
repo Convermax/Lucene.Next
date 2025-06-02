@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 public class BufferAllocationException : Exception
 {
     public BufferAllocationException(string message) : base(message)

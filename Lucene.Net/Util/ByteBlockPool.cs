@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.RamUsageEstimator;
+using static Lucene.Util.RamUsageEstimator;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class ByteBlockPool : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteBlockPool));
@@ -67,7 +67,7 @@ public sealed class ByteBlockPool : Accountable
     /// <summary>
     /// A simple {@link Allocator} that never recycles.
     /// </summary>
-    public sealed class DirectAllocator : Org.Apache.Lucene.Util.IntBlockPool.Allocator
+    public sealed class DirectAllocator : Lucene.Util.IntBlockPool.Allocator
     {
         public DirectAllocator() : base(BYTE_BLOCK_SIZE)
         {
@@ -86,7 +86,7 @@ public sealed class ByteBlockPool : Accountable
     /// <summary>
     /// A simple {@link Allocator} that never recycles, but tracks how much total RAM is in use.
     /// </summary>
-    public class DirectTrackingAllocator : Org.Apache.Lucene.Util.IntBlockPool.Allocator
+    public class DirectTrackingAllocator : Lucene.Util.IntBlockPool.Allocator
     {
         private readonly Counter bytesUsed;
         public DirectTrackingAllocator(Counter bytesUsed) : base(BYTE_BLOCK_SIZE)
@@ -138,8 +138,8 @@ public sealed class ByteBlockPool : Accountable
     /// overflow if there are too many allocated blocks.
     /// </summary>
     public int byteOffset = -BYTE_BLOCK_SIZE;
-    private readonly Org.Apache.Lucene.Util.IntBlockPool.Allocator allocator;
-    public ByteBlockPool(Org.Apache.Lucene.Util.IntBlockPool.Allocator allocator)
+    private readonly Lucene.Util.IntBlockPool.Allocator allocator;
+    public ByteBlockPool(Lucene.Util.IntBlockPool.Allocator allocator)
     {
         this.allocator = allocator;
     }

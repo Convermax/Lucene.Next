@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestConstantScoreQuery : LuceneTestCase
 {
     public virtual void TestCSQ()
@@ -119,14 +119,14 @@ public class TestConstantScoreQuery : LuceneTestCase
 
     public virtual void TestWrapped2Times()
     {
-        Org.Apache.Lucene.Store.Directory directory = null;
+        Lucene.Store.Directory directory = null;
         IndexReader reader = null;
         IndexSearcher searcher = null;
         try
         {
             directory = NewDirectory();
             RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", "term1", Field.Store.NO));
             doc.Add(NewStringField("field", "term2", Field.Store.NO));
             writer.AddDocument(doc);
@@ -193,12 +193,12 @@ public class TestConstantScoreQuery : LuceneTestCase
 
     public virtual void TestConstantScoreQueryAndFilter()
     {
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "b", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -220,14 +220,14 @@ public class TestConstantScoreQuery : LuceneTestCase
 
     public virtual void TestPropagatesApproximations()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         // to still have approximations
         searcher.SetQueryCache(null);

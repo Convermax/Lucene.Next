@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntIntHashMap));
@@ -583,12 +583,12 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -666,12 +666,12 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -718,7 +718,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             return array;
         }
 
-        public abstract System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Internal.Hppc.IntCursor> GetEnumerator();
+        public abstract System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.IntCursor> GetEnumerator();
         public abstract System.Collections.IEnumerator GetEnumerator();
     }
 
@@ -769,12 +769,12 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

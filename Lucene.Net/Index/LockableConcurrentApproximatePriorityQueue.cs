@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class LockableConcurrentApproximatePriorityQueue<T>
 {
     private readonly ConcurrentApproximatePriorityQueue<T> queue;
@@ -44,7 +44,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
         do
         {
             addAndUnlockCount = addAndUnlockCounter.Get();
-            T entry = queue.Poll(Org.Apache.Lucene.Store.Lock.TryLock());
+            T entry = queue.Poll(Lucene.Store.Lock.TryLock());
             if (entry != null)
             {
                 return entry;

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Internal.Hppc.HashContainers;
-using Org.Apache.Lucene.Util;
+using static Lucene.Internal.Hppc.HashContainers;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongArrayList));
@@ -514,12 +514,12 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

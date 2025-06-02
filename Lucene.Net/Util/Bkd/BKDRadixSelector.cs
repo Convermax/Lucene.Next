@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 public sealed class BKDRadixSelector
 {
     // size of the histogram
@@ -41,7 +41,7 @@ public sealed class BKDRadixSelector
     // scratch array to hold temporary data
     private readonly byte[] scratch;
     // Directory to create new Offline writer
-    private readonly Org.Apache.Lucene.Store.Directory tempDir;
+    private readonly Lucene.Store.Directory tempDir;
     // prefix for temp files
     private readonly string tempFileNamePrefix;
     // BKD tree configuration
@@ -49,7 +49,7 @@ public sealed class BKDRadixSelector
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public BKDRadixSelector(BKDConfig config, int maxPointsSortInHeap, Org.Apache.Lucene.Store.Directory tempDir, string tempFileNamePrefix)
+    public BKDRadixSelector(BKDConfig config, int maxPointsSortInHeap, Lucene.Store.Directory tempDir, string tempFileNamePrefix)
     {
         this.config = config;
         this.maxPointsSortInHeap = maxPointsSortInHeap;
@@ -549,7 +549,7 @@ public sealed class BKDRadixSelector
             points.Swap(i, j);
         }
 
-        protected override Org.Apache.Lucene.Index.Sorter GetFallbackSorter(int k)
+        protected override Lucene.Index.Sorter GetFallbackSorter(int k)
         {
             int skypedBytes = k + commonPrefixLength;
             int dimStart = dim * this.pclass.config.BytesPerDim();

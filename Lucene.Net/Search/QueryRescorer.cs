@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class QueryRescorer : Rescorer
 {
     private readonly Query query;
@@ -182,9 +182,9 @@ public abstract class QueryRescorer : Rescorer
             return score;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly double weight;
-        public AnonymousQueryRescorer(Org.Apache.Lucene.Search.Query query, double weight) : base(query)
+        public AnonymousQueryRescorer(Lucene.Search.Query query, double weight) : base(query)
         {
             this.query = query;
             this.weight = weight;

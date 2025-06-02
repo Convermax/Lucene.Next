@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class NoLockFactory : LockFactory
 {
     /// <summary>
@@ -32,12 +32,12 @@ public sealed class NoLockFactory : LockFactory
     {
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(Org.Apache.Lucene.Store.Directory dir, string lockName)
+    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
     {
         return SINGLETON_LOCK;
     }
 
-    private class NoLock : Org.Apache.Lucene.Store.Lock
+    private class NoLock : Lucene.Store.Lock
     {
         public override void Dispose()
         {

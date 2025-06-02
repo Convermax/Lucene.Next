@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class Weight : SegmentCacheable
 {
     protected readonly Query parentQuery;
@@ -356,5 +356,5 @@ public abstract class Weight : SegmentCacheable
         }
     }
 
-    public abstract bool IsCacheable(Org.Apache.Lucene.Index.LeafReaderContext ctx);
+    public abstract bool IsCacheable(Lucene.Index.LeafReaderContext ctx);
 }

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
-using Org.Apache.Lucene.Util.Fst.BytesRefFSTEnum;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
+using Lucene.Util.Fst.BytesRefFSTEnum;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Memory;
+namespace Lucene.Codecs.Memory;
 public class FSTTermsReader : FieldsProducer
 {
     private readonly TreeMap<string, TermsReader> fields = new TreeMap();
@@ -78,29 +78,29 @@ public class FSTTermsReader : FieldsProducer
         @in.Seek(@in.ReadLong());
     }
 
-    private void CheckFieldSummary(Org.Apache.Lucene.Index.SegmentInfo info, IndexInput @in, TermsReader field, TermsReader previous)
+    private void CheckFieldSummary(Lucene.Index.SegmentInfo info, IndexInput @in, TermsReader field, TermsReader previous)
     {
         // #docs with field must be <= #docs
         if (field.docCount < 0 || field.docCount > info.MaxDoc())
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docCount: " + field.docCount + " maxDoc: " + info.MaxDoc(), @in);
+            throw new Lucene.Index.CorruptIndexException("invalid docCount: " + field.docCount + " maxDoc: " + info.MaxDoc(), @in);
         }
 
         // #postings must be >= #docs with field
         if (field.sumDocFreq < field.docCount)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + field.sumDocFreq + " docCount: " + field.docCount, @in);
+            throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + field.sumDocFreq + " docCount: " + field.docCount, @in);
         }
 
         // #positions must be >= #postings
         if (field.sumTotalTermFreq < field.sumDocFreq)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + field.sumTotalTermFreq + " sumDocFreq: " + field.sumDocFreq, @in);
+            throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + field.sumTotalTermFreq + " sumDocFreq: " + field.sumDocFreq, @in);
         }
 
         if (previous != null)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("duplicate fields: " + field.fieldInfo.name, @in);
+            throw new Lucene.Index.CorruptIndexException("duplicate fields: " + field.fieldInfo.name, @in);
         }
     }
 
@@ -200,12 +200,12 @@ public class FSTTermsReader : FieldsProducer
             return docCount;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new SegmentTermsEnum();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
             {
@@ -337,7 +337,7 @@ public class FSTTermsReader : FieldsProducer
                 {
                     // previously positioned, but termOutputs not fetched
                     seekPending = false;
-                    Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
+                    Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
                     if (!(status == SeekStatus.FOUND))
                         Debug.Fail("status==SeekStatus.FOUND");
@@ -353,7 +353,7 @@ public class FSTTermsReader : FieldsProducer
                 return term != null;
             }
 
-            public Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 UpdateEnum(fstEnum.SeekCeil(target));
                 if (term == null)
@@ -501,7 +501,7 @@ public class FSTTermsReader : FieldsProducer
                 state.totalTermFreq = meta.totalTermFreq;
             }
 
-            public Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 decoded = false;
                 DoSeekCeil(target);
@@ -822,7 +822,7 @@ public class FSTTermsReader : FieldsProducer
     internal static void Walk<T>(FST<T> fst)
     {
         List<FST.Arc<T>> queue = new List();
-        Org.Apache.Lucene.Util.BitSet seen = new Org.Apache.Lucene.Util.BitSet();
+        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
         FST.BytesReader reader = fst.GetBytesReader();
         FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc<T>());
         queue.Add(startArc);

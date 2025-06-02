@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
+using Lucene.Codecs.Lucene95;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Quantization;
+namespace Lucene.Util.Quantization;
 public abstract class QuantizedByteVectorValues : ByteVectorValues, HasIndexSlice
 {
     public virtual ScalarQuantizer GetScalarQuantizer()

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class CharArrayMap<V> : AbstractMap<object, V>
 {
     // private only because missing generics
@@ -555,6 +555,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             throw new NotImplementedException();
         }
+
+        private readonly CharArrayMap pclass;
     }
 
     private sealed class MapEntry : KeyValuePair<object, V>

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 {
     internal static readonly BytesRef SI_VERSION = new BytesRef("    version ");
@@ -46,29 +46,29 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
     internal static readonly BytesRef SI_SORT_NAME = new BytesRef("      name ");
     internal static readonly BytesRef SI_SORT_BYTES = new BytesRef("      bytes ");
     public static readonly string SI_EXTENSION = "si";
-    public override Org.Apache.Lucene.Index.SegmentInfo Read(Org.Apache.Lucene.Store.Directory directory, string segmentName, byte[] segmentID, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Index.SegmentInfo Read(Lucene.Store.Directory directory, string segmentName, byte[] segmentID, Lucene.Store.IOContext context)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
         string segFileName = IndexFileNames.SegmentFileName(segmentName, "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(segFileName))
+        using (Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(segFileName))
         {
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_VERSION)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_VERSION)");
-            Org.Apache.Lucene.Util.Version version;
+            Lucene.Util.Version version;
             try
             {
                 version = Version.Parse(ReadString(SI_VERSION.length, scratch));
             }
             catch (ParseException pe)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("unable to parse version string: " + pe.GetMessage(), input, pe);
+                throw new Lucene.Index.CorruptIndexException("unable to parse version string: " + pe.GetMessage(), input, pe);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SI_MIN_VERSION)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_MIN_VERSION)");
-            Org.Apache.Lucene.Util.Version minVersion;
+            Lucene.Util.Version minVersion;
             try
             {
                 string versionString = ReadString(SI_MIN_VERSION.length, scratch);
@@ -83,7 +83,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
             catch (ParseException pe)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("unable to parse version string: " + pe.GetMessage(), input, pe);
+                throw new Lucene.Index.CorruptIndexException("unable to parse version string: " + pe.GetMessage(), input, pe);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
@@ -154,7 +154,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
             if (!Arrays.Equals(segmentID, id))
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("file mismatch, expected: " + StringHelper.IdToString(segmentID) + ", got: " + StringHelper.IdToString(id), input);
+                throw new Lucene.Index.CorruptIndexException("file mismatch, expected: " + StringHelper.IdToString(segmentID) + ", got: " + StringHelper.IdToString(id), input);
             }
 
             SimpleTextUtil.ReadLine(input, scratch);
@@ -192,7 +192,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             }
 
             SimpleTextUtil.CheckFooter(input);
-            Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(directory, version, minVersion, segmentName, docCount, isCompoundFile, hasBlocks, null, diagnostics, id, attributes, indexSort);
+            Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(directory, version, minVersion, segmentName, docCount, isCompoundFile, hasBlocks, null, diagnostics, id, attributes, indexSort);
             info.SetFiles(files);
             return info;
         }
@@ -203,10 +203,10 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
         return new string (scratch.Bytes(), offset, scratch.Length() - offset, StandardCharsets.UTF_8);
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext ioContext)
+    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext ioContext)
     {
         string segFileName = IndexFileNames.SegmentFileName(si.name, "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
-        using (Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput(segFileName, ioContext))
+        using (Lucene.Store.IndexOutput output = dir.CreateOutput(segFileName, ioContext))
         {
             // Only add the file once we've successfully created it, else IFD assert can trip:
             si.AddFile(segFileName);
@@ -292,7 +292,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             for (int i = 0; i < numSortFields; ++i)
             {
                 SortField sortField = indexSort.GetSort()[i];
-                Org.Apache.Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
+                Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
                 if (sorter == null)
                 {
                     throw new InvalidOperationException("Cannot serialize sort " + sortField);
@@ -315,7 +315,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
         }
     }
 
-    internal class BytesRefOutput : Org.Apache.Lucene.Store.DataOutput
+    internal class BytesRefOutput : Lucene.Store.DataOutput
     {
         internal readonly BytesRefBuilder bytes = new BytesRefBuilder();
         public override void WriteByte(byte b)

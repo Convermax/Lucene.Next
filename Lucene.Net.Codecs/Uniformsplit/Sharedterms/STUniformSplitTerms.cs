@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Codecs;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Codecs.Uniformsplit.Sharedterms;
 public class STUniformSplitTerms : UniformSplitTerms
 {
     protected readonly FieldMetadata unionFieldMetadata;
@@ -36,13 +36,13 @@ public class STUniformSplitTerms : UniformSplitTerms
         this.fieldInfos = fieldInfos;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         CheckIntersectAutomatonType(compiled);
         return new STIntersectBlockReader(compiled, startTerm, dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder, fieldInfos);
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+    public override Lucene.Index.TermsEnum GetEnumerator()
     {
         return new STBlockReader(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder, fieldInfos);
     }

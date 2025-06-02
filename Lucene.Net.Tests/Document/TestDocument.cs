@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,17 +27,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestDocument : LuceneTestCase
 {
     internal string binaryVal = "this text will be stored as a byte array in the index";
     internal string binaryVal2 = "this text will be also stored as a byte array in the index";
     public virtual void TestBinaryField()
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType();
         ft.SetStored(true);
-        Org.Apache.Lucene.Document.Field stringFld = new Org.Apache.Lucene.Document.Field("string", binaryVal, ft);
+        Lucene.Document.Field stringFld = new Lucene.Document.Field("string", binaryVal, ft);
         StoredField binaryFld = new StoredField("binary", binaryVal.GetBytes(StandardCharsets.UTF_8));
         StoredField binaryFld2 = new StoredField("binary", binaryVal2.GetBytes(StandardCharsets.UTF_8));
         doc.Add(stringFld);
@@ -72,7 +72,7 @@ public class TestDocument : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestRemoveForNewDocument()
     {
-        Org.Apache.Lucene.Document.Document doc = MakeDocumentWithFields();
+        Lucene.Document.Document doc = MakeDocumentWithFields();
         AssertEquals(10, doc.GetFields().Count);
         doc.RemoveFields("keyword");
         AssertEquals(8, doc.GetFields().Count);
@@ -109,22 +109,22 @@ public class TestDocument : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetStored(true);
         // okay
-        new Org.Apache.Lucene.Document.Field("name", "value", ft);
+        new Lucene.Document.Field("name", "value", ft);
         // okay
         new StringField("name", "value", Field.Store.NO);
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            new Org.Apache.Lucene.Document.Field("name", "value", new FieldType());
+            new Lucene.Document.Field("name", "value", new FieldType());
         }));
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // okay
-        new Org.Apache.Lucene.Document.Field("name", "value", ft);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        new Lucene.Document.Field("name", "value", ft);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft2 = new FieldType();
         ft2.SetStored(true);
         ft2.SetStoreTermVectors(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("name", "value", ft2));
+        doc.Add(new Lucene.Document.Field("name", "value", ft2));
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -135,7 +135,7 @@ public class TestDocument : LuceneTestCase
 
     public virtual void TestClearDocument()
     {
-        Org.Apache.Lucene.Document.Document doc = MakeDocumentWithFields();
+        Lucene.Document.Document doc = MakeDocumentWithFields();
         AssertEquals(10, doc.GetFields().Count);
         doc.Clear();
         AssertEquals(0, doc.GetFields().Count);
@@ -146,7 +146,7 @@ public class TestDocument : LuceneTestCase
     /// </summary>
     public virtual void TestGetFieldsImmutable()
     {
-        Org.Apache.Lucene.Document.Document doc = MakeDocumentWithFields();
+        Lucene.Document.Document doc = MakeDocumentWithFields();
         AssertEquals(10, doc.GetFields().Count);
         IList<IndexableField> fields = doc.GetFields();
         ExpectThrows(typeof(NotSupportedException), (() =>
@@ -175,7 +175,7 @@ public class TestDocument : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestGetValuesForIndexedDocument()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(MakeDocumentWithFields());
         IndexReader reader = writer.GetReader();
@@ -193,7 +193,7 @@ public class TestDocument : LuceneTestCase
 
     public virtual void TestGetValues()
     {
-        Org.Apache.Lucene.Document.Document doc = MakeDocumentWithFields();
+        Lucene.Document.Document doc = MakeDocumentWithFields();
         AssertArrayEquals(new string[] { "test1", "test2" }, doc.GetValues("keyword"));
         AssertArrayEquals(new string[] { "test1", "test2" }, doc.GetValues("text"));
         AssertArrayEquals(new string[] { "test1", "test2" }, doc.GetValues("unindexed"));
@@ -202,7 +202,7 @@ public class TestDocument : LuceneTestCase
 
     public virtual void TestPositionIncrementMultiFields()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(MakeDocumentWithFields());
         IndexReader reader = writer.GetReader();
@@ -216,9 +216,9 @@ public class TestDocument : LuceneTestCase
         dir.Dispose();
     }
 
-    private Org.Apache.Lucene.Document.Document MakeDocumentWithFields()
+    private Lucene.Document.Document MakeDocumentWithFields()
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType stored = new FieldType();
         stored.SetStored(true);
         FieldType indexedNotTokenized = new FieldType();
@@ -228,16 +228,16 @@ public class TestDocument : LuceneTestCase
         doc.Add(new StringField("keyword", "test2", Field.Store.YES));
         doc.Add(new TextField("text", "test1", Field.Store.YES));
         doc.Add(new TextField("text", "test2", Field.Store.YES));
-        doc.Add(new Org.Apache.Lucene.Document.Field("unindexed", "test1", stored));
-        doc.Add(new Org.Apache.Lucene.Document.Field("unindexed", "test2", stored));
+        doc.Add(new Lucene.Document.Field("unindexed", "test1", stored));
+        doc.Add(new Lucene.Document.Field("unindexed", "test2", stored));
         doc.Add(new TextField("unstored", "test1", Field.Store.NO));
         doc.Add(new TextField("unstored", "test2", Field.Store.NO));
-        doc.Add(new Org.Apache.Lucene.Document.Field("indexed_not_tokenized", "test1", indexedNotTokenized));
-        doc.Add(new Org.Apache.Lucene.Document.Field("indexed_not_tokenized", "test2", indexedNotTokenized));
+        doc.Add(new Lucene.Document.Field("indexed_not_tokenized", "test1", indexedNotTokenized));
+        doc.Add(new Lucene.Document.Field("indexed_not_tokenized", "test2", indexedNotTokenized));
         return doc;
     }
 
-    private void DoAssert(Org.Apache.Lucene.Document.Document doc, bool fromIndex)
+    private void DoAssert(Lucene.Document.Document doc, bool fromIndex)
     {
         IndexableField[] keywordFieldValues = doc.GetFields("keyword");
         IndexableField[] textFieldValues = doc.GetFields("text");
@@ -270,11 +270,11 @@ public class TestDocument : LuceneTestCase
 
     public virtual void TestFieldSetValue()
     {
-        Org.Apache.Lucene.Document.Field field = new StringField("id", "id1", Field.Store.YES);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Field field = new StringField("id", "id1", Field.Store.YES);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(field);
         doc.Add(new StringField("keyword", "test", Field.Store.YES));
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(doc);
         field.SetStringValue("id2");
@@ -291,8 +291,8 @@ public class TestDocument : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Org.Apache.Lucene.Document.Document doc2 = storedFields.Document(hits[i].doc);
-            Org.Apache.Lucene.Document.Field f = (Org.Apache.Lucene.Document.Field)(doc2.GetField("id"));
+            Lucene.Document.Document doc2 = storedFields.Document(hits[i].doc);
+            Lucene.Document.Field f = (Lucene.Document.Field)(doc2.GetField("id"));
             if (f.StringValue().Equals("id1"))
                 result |= 1;
             else if (f.StringValue().Equals("id2"))
@@ -316,23 +316,23 @@ public class TestDocument : LuceneTestCase
         {
             Tokenizer tok = new MockTokenizer();
             tok.SetReader(new System.IO.StringReader(""));
-            new Org.Apache.Lucene.Document.Field("foo", tok, StringField.TYPE_STORED);
+            new Lucene.Document.Field("foo", tok, StringField.TYPE_STORED);
         }));
     }
 
     public virtual void TestNumericFieldAsString()
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StoredField("int", 5));
         AssertEquals("5", doc["int"]);
         AssertNull(doc["somethingElse"]);
         doc.Add(new StoredField("int", 4));
         AssertArrayEquals(new string[] { "5", "4" }, doc.GetValues("int"));
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
-        Org.Apache.Lucene.Document.Document sdoc = ir.StoredFields().Document(0);
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Document.Document sdoc = ir.StoredFields().Document(0);
         AssertEquals("5", sdoc["int"]);
         AssertNull(sdoc["somethingElse"]);
         AssertArrayEquals(new string[] { "5", "4" }, sdoc.GetValues("int"));

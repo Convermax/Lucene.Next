@@ -1,14 +1,14 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Codecs.Cranky;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Codecs.Cranky;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,7 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterExceptions2 : LuceneTestCase
 {
@@ -38,7 +38,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
     public virtual void TestBasics()
     {
         // disable slow things: we don't rely upon sleeps here.
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         if (dir is MockDirectoryWrapper)
         {
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
@@ -56,19 +56,19 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         // we don't need a random codec, as we aren't trying to find bugs in the codec here.
         Codec inner = RANDOM_MULTIPLIER > 1 ? Codec.GetDefault() : new AssertingCodec();
         Codec codec = new CrankyCodec(inner, new Random(Random().NextLong()));
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
         conf.SetMergeScheduler(new SerialMergeScheduler());
         conf.SetCodec(codec);
         int numDocs = AtLeast(100);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
         try
         {
             bool allowAlreadyClosed = false;
             for (int i = 0; i < numDocs; i++)
             {
                 // TODO: add crankyDocValuesFields, etc
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("dv", i));
                 doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
@@ -120,7 +120,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(codec);
-                        iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                        iw = new Lucene.Index.IndexWriter(dir, conf);
                     }
                     catch (Exception e)
                     {
@@ -139,7 +139,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                 else
                 {
                     // block docs
-                    Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc2 = new Lucene.Document.Document();
                     doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
                     doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
                     doc2.Add(new StoredField("stored1", "foo"));
@@ -164,7 +164,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(codec);
-                        iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                        iw = new Lucene.Index.IndexWriter(dir, conf);
                     }
                     catch (Exception e)
                     {
@@ -188,7 +188,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     {
                         if (Random().NextBoolean())
                         {
-                            Org.Apache.Lucene.Index.DirectoryReader ir = null;
+                            Lucene.Index.DirectoryReader ir = null;
                             try
                             {
                                 ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
@@ -219,7 +219,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(codec);
-                        iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                        iw = new Lucene.Index.IndexWriter(dir, conf);
                     }
                     catch (Exception e)
                     {

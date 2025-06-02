@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 {
     /// <summary>
@@ -46,12 +46,12 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     {
     }
 
-    public override Bits ReadLiveDocs(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, Org.Apache.Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
         long gen = info.GetDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
         int length = info.info.MaxDoc();
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(name))
+        using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(name))
         {
             Exception priorE = null;
             try
@@ -60,7 +60,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
                 FixedBitSet fbs = ReadFixedBitSet(input, length);
                 if (fbs.Length() - fbs.Cardinality() != info.GetDelCount())
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("bits.deleted=" + (fbs.Length() - fbs.Cardinality()) + " info.delcount=" + info.GetDelCount(), input);
+                    throw new Lucene.Index.CorruptIndexException("bits.deleted=" + (fbs.Length() - fbs.Cardinality()) + " info.delcount=" + info.GetDelCount(), input);
                 }
 
                 return fbs.AsReadOnlyBits();
@@ -89,12 +89,12 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         return new FixedBitSet(data, length);
     }
 
-    public override void WriteLiveDocs(Bits bits, Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Org.Apache.Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
     {
         long gen = info.GetNextDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
         int delCount;
-        using (Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput(name, context))
+        using (Lucene.Store.IndexOutput output = dir.CreateOutput(name, context))
         {
             CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MAX_RADIX));
             delCount = WriteBits(output, bits);
@@ -103,11 +103,11 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 
         if (delCount != info.GetDelCount() + newDelCount)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("bits.deleted=" + delCount + " info.delcount=" + info.GetDelCount() + " newdelcount=" + newDelCount, name);
+            throw new Lucene.Index.CorruptIndexException("bits.deleted=" + delCount + " info.delcount=" + info.GetDelCount() + " newdelcount=" + newDelCount, name);
         }
     }
 
-    private int WriteBits(Org.Apache.Lucene.Store.IndexOutput output, Bits bits)
+    private int WriteBits(Lucene.Store.IndexOutput output, Bits bits)
     {
         int delCount = 0;
         int longCount = FixedBitSet.Bits2words(bits.Length());

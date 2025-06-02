@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Geo.XYEncodingUtils;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Geo.XYEncodingUtils;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Search;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
 {
     protected abstract override ShapeType GetShapeType();
@@ -37,7 +37,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// <summary>
     /// factory method to create a new bounding box query
     /// </summary>
-    protected override Query NewRectQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY)
+    protected override Query NewRectQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY)
     {
         return XYShape.NewBoxQuery(field, queryRelation, (float)(minX), (float)(maxX), (float)(minY), (float)(maxY));
     }
@@ -45,7 +45,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// <summary>
     /// factory method to create a new line query
     /// </summary>
-    protected override Query NewLineQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
+    protected override Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
         return XYShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray<XYLine[]>());
     }
@@ -53,17 +53,17 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// <summary>
     /// factory method to create a new polygon query
     /// </summary>
-    protected override Query NewPolygonQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
+    protected override Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
         return XYShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray<XYPolygon[]>());
     }
 
-    protected override Query NewPointsQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
+    protected override Query NewPointsQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
     {
         return XYShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray<float[][]>());
     }
 
-    protected override Query NewDistanceQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
+    protected override Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
     {
         return XYShape.NewDistanceQuery(field, queryRelation, (XYCircle)(circle));
     }

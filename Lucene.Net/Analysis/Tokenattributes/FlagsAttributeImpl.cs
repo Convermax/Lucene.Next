@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Tokenattributes;
-public class FlagsAttributeImpl : AttributeImpl, Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute
+namespace Lucene.Analysis.Tokenattributes;
+public class FlagsAttributeImpl : AttributeImpl, Lucene.Analysis.Tokenattributes.FlagsAttribute
 {
     private int flags = 0;
     /// <summary>
@@ -68,12 +68,12 @@ public class FlagsAttributeImpl : AttributeImpl, Org.Apache.Lucene.Analysis.Toke
 
     public override void CopyTo(AttributeImpl target)
     {
-        Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute t = (Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute)(target);
+        Lucene.Analysis.Tokenattributes.FlagsAttribute t = (Lucene.Analysis.Tokenattributes.FlagsAttribute)(target);
         t.SetFlags(flags);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute), "flags", flags);
+        reflector.Reflect(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), "flags", flags);
     }
 }

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,12 +26,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSameScoresWithThreads : LuceneTestCase
 {
     public virtual void Test()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
@@ -41,7 +41,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         // System.out.println("bytesToIndex=" + charsToIndex);
         while (charsIndexed < charsToIndex)
         {
-            Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Document.Document doc = docs.NextDoc();
             charsIndexed += doc["body"].Length();
             w.AddDocument(doc); // System.out.println("  bytes=" + charsIndexed + " add: " + doc);
         }
@@ -52,7 +52,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         Terms terms = MultiTerms.GetTerms(r, "body");
         int termCount = 0;
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         while (termsEnum.Next() != null)
         {
             termCount++;

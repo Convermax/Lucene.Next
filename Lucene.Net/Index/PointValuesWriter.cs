@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,12 +22,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class PointValuesWriter
 {
     private readonly FieldInfo fieldInfo;
     private readonly PagedBytes bytes;
-    private readonly Org.Apache.Lucene.Store.DataOutput bytesOut;
+    private readonly Lucene.Store.DataOutput bytesOut;
     private readonly Counter iwBytesUsed;
     private int[] docIDs;
     private int numPoints;
@@ -86,7 +86,7 @@ internal class PointValuesWriter
         return numDocs;
     }
 
-    public virtual void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, PointsWriter writer)
+    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, PointsWriter writer)
     {
         PagedBytes.Reader bytesReader = bytes.Freeze(false);
         MutablePointTree points = new AnonymousMutablePointTree(this, bytesReader);
@@ -188,7 +188,7 @@ internal class PointValuesWriter
 
     private sealed class AnonymousPointValues : PointValues
     {
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             return values;
         }
@@ -260,8 +260,8 @@ internal class PointValuesWriter
     internal sealed class MutableSortingPointValues : MutablePointTree
     {
         private readonly MutablePointTree @in;
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
-        public MutableSortingPointValues(MutablePointTree @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        private readonly Lucene.Index.Sorter.DocMap docMap;
+        public MutableSortingPointValues(MutablePointTree @in, Lucene.Index.Sorter.DocMap docMap)
         {
             this.@in = @in;
             this.docMap = docMap;
@@ -274,10 +274,10 @@ internal class PointValuesWriter
 
         public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
-            @in.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            @in.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
         {
             public void Visit(int docID)
             {

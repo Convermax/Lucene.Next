@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+namespace Lucene.Codecs.Lucene90.Blocktree;
 internal sealed class SegmentTermsEnum : BaseTermsEnum
 {
     // Lazy init:
@@ -490,7 +490,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 return (() =>
                 {
                     currentFrame.LoadBlock();
-                    Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
+                    Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
                     if (result == SeekStatus.FOUND)
                     {
                         // if (DEBUG) {
@@ -555,7 +555,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         return (() =>
         {
             currentFrame.LoadBlock();
-            Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
+            Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
             if (result == SeekStatus.FOUND)
             {
                 // if (DEBUG) {
@@ -581,7 +581,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         return termExistsSupplier != null && termExistsSupplier.Get();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
     {
         if (fr.index == null)
         {
@@ -718,7 +718,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 currentFrame.ScanToFloorFrame(target);
                 currentFrame.LoadBlock();
                 // if (DEBUG) System.out.println("  now scanToTerm");
-                Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
+                Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
                 if (result == SeekStatus.END)
                 {
                     term.CopyBytes(target);
@@ -777,7 +777,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         validIndexPrefix = currentFrame.prefixLength;
         currentFrame.ScanToFloorFrame(target);
         currentFrame.LoadBlock();
-        Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
+        Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
         if (result == SeekStatus.END)
         {
             term.CopyBytes(target);
@@ -1078,7 +1078,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    internal class OutputAccumulator : Org.Apache.Lucene.Store.DataInput
+    internal class OutputAccumulator : Lucene.Store.DataInput
     {
         internal BytesRef[] outputs = new BytesRef[16];
         internal BytesRef current;

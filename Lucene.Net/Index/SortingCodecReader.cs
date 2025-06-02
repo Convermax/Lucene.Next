@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,10 +24,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SortingCodecReader : FilterCodecReader
 {
-    private record SortingBits(Bits @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap) : Bits
+    private record SortingBits(Bits @in, Lucene.Index.Sorter.DocMap docMap) : Bits
     {
         public virtual bool Get(int index)
         {
@@ -43,14 +43,14 @@ public sealed class SortingCodecReader : FilterCodecReader
     private class SortingPointValues : PointValues
     {
         private readonly PointValues @in;
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
-        internal SortingPointValues(PointValues @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        private readonly Lucene.Index.Sorter.DocMap docMap;
+        internal SortingPointValues(PointValues @in, Lucene.Index.Sorter.DocMap docMap)
         {
             this.@in = Objects.RequireNonNull(@in);
             this.docMap = docMap;
         }
 
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             return new SortingPointTree(@in.GetPointTree(), docMap);
         }
@@ -94,9 +94,9 @@ public sealed class SortingCodecReader : FilterCodecReader
     private class SortingPointTree : PointValues.PointTree
     {
         private readonly PointValues.PointTree indexTree;
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        private readonly Lucene.Index.Sorter.DocMap docMap;
         private readonly SortingIntersectVisitor sortingIntersectVisitor;
-        internal SortingPointTree(PointValues.PointTree indexTree, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        internal SortingPointTree(PointValues.PointTree indexTree, Lucene.Index.Sorter.DocMap docMap)
         {
             this.indexTree = indexTree;
             this.docMap = docMap;
@@ -158,9 +158,9 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private class SortingIntersectVisitor : PointValues.IntersectVisitor
     {
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        private readonly Lucene.Index.Sorter.DocMap docMap;
         private PointValues.IntersectVisitor visitor;
-        internal SortingIntersectVisitor(Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        internal SortingIntersectVisitor(Lucene.Index.Sorter.DocMap docMap)
         {
             this.docMap = docMap;
         }
@@ -219,7 +219,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// </summary>
     /// <param name = "values">the values over which to iterate</param>
     /// <param name = "docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
-    public static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+    public static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Lucene.Index.Sorter.DocMap docMap)
     {
         int[] docToOrd = new int[docMap.Count()];
         FixedBitSet docBits = new FixedBitSet(docMap.Count);
@@ -298,7 +298,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     {
         internal readonly FloatVectorValues @delegate;
         internal readonly SortingIteratorSupplier iteratorSupplier;
-        internal SortingFloatVectorValues(FloatVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        internal SortingFloatVectorValues(FloatVectorValues @delegate, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate;
             // SortingValuesIterator consumes the iterator and records the docs and ord mapping
@@ -336,7 +336,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     {
         internal readonly ByteVectorValues @delegate;
         internal readonly SortingIteratorSupplier iteratorSupplier;
-        internal SortingByteVectorValues(ByteVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        internal SortingByteVectorValues(ByteVectorValues @delegate, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate;
             // SortingValuesIterator consumes the iterator and records the docs and ord mapping
@@ -375,14 +375,14 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// </summary>
     public static CodecReader Wrap(CodecReader reader, Sort sort)
     {
-        return Wrap(reader, new Org.Apache.Lucene.Index.Sorter(sort).Sort(reader), sort);
+        return Wrap(reader, new Lucene.Index.Sorter(sort).Sort(reader), sort);
     }
 
     /// <summary>
     /// Expert: same as {@link #wrap(org.apache.lucene.index.CodecReader, Sort)} but operates directly
     /// on a {@link Sorter.DocMap}.
     /// </summary>
-    public static CodecReader Wrap(CodecReader reader, Org.Apache.Lucene.Index.Sorter.DocMap docMap, Sort sort)
+    public static CodecReader Wrap(CodecReader reader, Lucene.Index.Sorter.DocMap docMap, Sort sort)
     {
         LeafMetaData metaData = reader.GetMetaData();
         LeafMetaData newMetaData = new LeafMetaData(metaData.CreatedVersionMajor(), metaData.MinVersion(), sort, metaData.HasBlocks());
@@ -424,9 +424,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return "SortingCodecReader(" + @in + ")";
         }
 
-        private readonly Org.Apache.Lucene.Index.CodecReader reader;
+        private readonly Lucene.Index.CodecReader reader;
         private readonly LeafMetaData newMetaData;
-        public AnonymousFilterCodecReader(Org.Apache.Lucene.Index.CodecReader reader, LeafMetaData newMetaData) : base(reader)
+        public AnonymousFilterCodecReader(Lucene.Index.CodecReader reader, LeafMetaData newMetaData) : base(reader)
         {
             this.reader = reader;
             this.newMetaData = newMetaData;
@@ -434,9 +434,9 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     // pkg-protected to avoid synthetic accessor methods
-    internal readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+    internal readonly Lucene.Index.Sorter.DocMap docMap;
     internal readonly LeafMetaData metaData;
-    private SortingCodecReader(CodecReader @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap, LeafMetaData metaData) : base(@in)
+    private SortingCodecReader(CodecReader @in, Lucene.Index.Sorter.DocMap docMap, LeafMetaData metaData) : base(@in)
     {
         this.docMap = docMap;
         this.metaData = metaData;

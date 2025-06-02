@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,13 +22,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public abstract class BaseDirectoryWrapper : FilterDirectory
 {
     private bool checkIndexOnClose = true;
     private int levelForCheckOnClose = CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS;
     protected volatile bool isOpen = true;
-    protected BaseDirectoryWrapper(Org.Apache.Lucene.Store.Directory @delegate) : base(@delegate)
+    protected BaseDirectoryWrapper(Lucene.Store.Directory @delegate) : base(@delegate)
     {
     }
 

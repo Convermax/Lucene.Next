@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public enum SorePoint
 {
     // STATIC_INITIALIZER, // I assume this will result in JUnit failure to load a suite.

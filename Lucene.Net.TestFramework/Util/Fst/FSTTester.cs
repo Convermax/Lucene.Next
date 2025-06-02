@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,17 +23,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util.Fst;
+namespace Lucene.Tests.Util.Fst;
 public class FSTTester<T>
 {
     public readonly Random random;
     public readonly IList<InputOutput<T>> pairs;
     public readonly int inputMode;
     public readonly Outputs<T> outputs;
-    public readonly Org.Apache.Lucene.Store.Directory dir;
+    public readonly Lucene.Store.Directory dir;
     public long nodeCount;
     public long arcCount;
-    public FSTTester(Random random, Org.Apache.Lucene.Store.Directory dir, int inputMode, IList<InputOutput<T>> pairs, Outputs<T> outputs)
+    public FSTTester(Random random, Lucene.Store.Directory dir, int inputMode, IList<InputOutput<T>> pairs, Outputs<T> outputs)
     {
         this.random = random;
         this.dir = dir;
@@ -270,7 +270,7 @@ public class FSTTester<T>
     public virtual FST<T> DoTest()
     {
         FSTCompiler.Builder<T> fstCompilerBuilder = new FSTCompiler.Builder(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs);
-        Org.Apache.Lucene.Store.IndexOutput indexOutput = null;
+        Lucene.Store.IndexOutput indexOutput = null;
         bool useOffHeap = random.NextBoolean();
         if (useOffHeap)
         {
@@ -325,8 +325,8 @@ public class FSTTester<T>
             fst = FST.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
             if (random.NextBoolean())
             {
-                Org.Apache.Lucene.Store.IOContext context = LuceneTestCase.NewIOContext(random);
-                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", context))
+                Lucene.Store.IOContext context = LuceneTestCase.NewIOContext(random);
+                using (Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", context))
                 {
                     fst.Save(@out, @out);
                 }

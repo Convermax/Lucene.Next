@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public abstract class Similarity
 {
     /// <summary>
@@ -114,7 +114,7 @@ public abstract class Similarity
     /// <param name = "termStats">term-level statistics, such as the document frequency of a term across the
     ///     collection.</param>
     /// <returns>SimWeight object with the information this Similarity needs to score a query.</returns>
-    public abstract Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats);
+    public abstract Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats);
     /// <summary>
     /// Stores the weight for a query across the indexed collection. This abstract implementation is
     /// empty; descendants of {@code Similarity} should subclass {@code SimWeight} and define the

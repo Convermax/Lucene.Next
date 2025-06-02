@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.ByteBlockPool;
+using static Lucene.Util.ByteBlockPool;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class BytesRefBlockPool : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefBlockPool));

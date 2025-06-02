@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.ArrayUtil;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Util;
+using static Lucene.Util.ArrayUtil;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 public sealed class MutablePointTreeReaderUtils
 {
     internal MutablePointTreeReaderUtils()
@@ -109,7 +109,7 @@ public sealed class MutablePointTreeReaderUtils
     /// </summary>
     public static void SortByDim(BKDConfig config, int sortedDim, int[] commonPrefixLengths, MutablePointTree reader, int from, int to, BytesRef scratch1, BytesRef scratch2)
     {
-        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
+        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
         int start = sortedDim * config.BytesPerDim();
         // No need for a fancy radix sort here, this is called on the leaves only so
         // there are not many values to sort
@@ -150,10 +150,10 @@ public sealed class MutablePointTreeReaderUtils
         private readonly BytesRef scratch1;
         private readonly MutablePointTree reader;
         private readonly BytesRef scratch2;
-        private readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
         private readonly int start;
         private readonly BKDConfig config;
-        public AnonymousIntroSorter(BytesRef scratch1, MutablePointTree reader, BytesRef scratch2, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator, int start, BKDConfig config)
+        public AnonymousIntroSorter(BytesRef scratch1, MutablePointTree reader, BytesRef scratch2, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, int start, BKDConfig config)
         {
             this.scratch1 = scratch1;
             this.reader = reader;
@@ -218,11 +218,11 @@ public sealed class MutablePointTreeReaderUtils
         }
 
         private readonly int k;
-        private readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator;
+        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator;
         private readonly int dimStart;
         private readonly int dataStart;
         private readonly int dataEnd;
-        public AnonymousIntroSelector(int k, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator, int dimStart, int dataStart, int dataEnd)
+        public AnonymousIntroSelector(int k, Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator, int dimStart, int dataStart, int dataEnd)
         {
             this.k = k;
             this.dimComparator = dimComparator;
@@ -239,7 +239,7 @@ public sealed class MutablePointTreeReaderUtils
             int dimStart = splitDim * config.BytesPerDim();
             int dataStart = (k < dimCmpBytes) ? config.PackedIndexBytesLength() : config.PackedIndexBytesLength() + k - dimCmpBytes;
             int dataEnd = config.NumDims() * config.BytesPerDim();
-            Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
+            Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
             return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd);
         }
 

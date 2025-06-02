@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Mockfile;
+namespace Lucene.Tests.Mockfile;
 public class WindowsFS : HandleTrackingFS
 {
     // This map also supports fileKey -> Path -> counts

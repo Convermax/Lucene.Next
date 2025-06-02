@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class SortedNumericDocValuesRangeQuery : Query
 {
     private readonly string field;
@@ -103,10 +103,10 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
             return 2;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator singleton;
+        private readonly Lucene.Search.DocIdSetIterator singleton;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly NumericDocValues singleton;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator singleton, AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(singleton)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator singleton, AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(singleton)
         {
             this.singleton = singleton;
             this.pclass = pclass;
@@ -141,10 +141,10 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
             return 2;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
         {
             this.values = values;
             this.pclass = pclass;
@@ -211,11 +211,11 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
             return new DefaultScorerSupplier(scorer);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, SortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

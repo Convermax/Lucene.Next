@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
-internal sealed class GrowableByteArrayDataOutput : Org.Apache.Lucene.Store.DataOutput, Accountable
+namespace Lucene.Util.Fst;
+internal sealed class GrowableByteArrayDataOutput : Lucene.Store.DataOutput, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(GrowableByteArrayDataOutput));
     private static readonly int INITIAL_SIZE = 1 << 8;
@@ -86,7 +86,7 @@ internal sealed class GrowableByteArrayDataOutput : Org.Apache.Lucene.Store.Data
     /// <summary>
     /// Writes all of our bytes to the target {@link DataOutput}.
     /// </summary>
-    public void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+    public void WriteTo(Lucene.Store.DataOutput @out)
     {
         @out.WriteBytes(bytes, 0, nextWrite);
     }

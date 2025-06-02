@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class BooleanScorer : BulkScorer
 {
     internal static readonly int SHIFT = 12;
@@ -114,7 +114,7 @@ internal sealed class BooleanScorer : BulkScorer
             return (BulkScorerAndDoc)(GetHeapArray()[1 + i]);
         }
 
-        public Org.Apache.Lucene.Search.BooleanScorer.BulkScorerAndDoc this[int i]
+        public Lucene.Search.BooleanScorer.BulkScorerAndDoc this[int i]
         {
             get
             {

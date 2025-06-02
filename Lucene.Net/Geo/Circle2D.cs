@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 internal class Circle2D : Component2D
 {
     private readonly DistanceCalculator calculator;
@@ -55,7 +55,7 @@ internal class Circle2D : Component2D
         return calculator.Contains(x, y);
     }
 
-    public virtual Org.Apache.Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+    public virtual Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
         if (calculator.Disjoint(minX, maxX, minY, maxY))
         {
@@ -220,7 +220,7 @@ internal class Circle2D : Component2D
         /// <summary>
         /// Relates this calculator to the provided bounding box
         /// </summary>
-        Org.Apache.Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY);
+        Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY);
         /// <summary>
         /// check if the bounding box is disjoint with this calculator bounding box
         /// </summary>
@@ -270,7 +270,7 @@ internal class Circle2D : Component2D
             this.radiusSquared = (double)(radius) * radius;
         }
 
-        public virtual Org.Apache.Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+        public virtual Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
         {
             if (Component2D.ContainsPoint(centerX, centerY, minX, maxX, minY, maxY))
             {
@@ -392,7 +392,7 @@ internal class Circle2D : Component2D
             this.crossesDateline = rectangle.minLon > rectangle.maxLon;
         }
 
-        public virtual Org.Apache.Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+        public virtual Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
         {
             return GeoUtils.Relate(minY, maxY, minX, maxX, centerLat, centerLon, sortKey, axisLat);
         }
@@ -519,17 +519,17 @@ internal class Circle2D : Component2D
         return new Circle2D(calculator);
     }
 
-    Org.Apache.Lucene.Geo.Component2D.WithinRelation Org.Apache.Lucene.Geo.Component2D.WithinPoint(double x, double y)
+    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Org.Apache.Lucene.Geo.Component2D.WithinRelation Org.Apache.Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Org.Apache.Lucene.Geo.Component2D.WithinRelation Org.Apache.Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

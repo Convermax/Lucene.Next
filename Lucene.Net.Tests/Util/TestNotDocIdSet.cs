@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 {
-    public override NotDocIdSet CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length)
+    public override NotDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
         for (int doc = bs.NextClearBit(0); doc < length; doc = bs.NextClearBit(doc + 1))
@@ -35,7 +35,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         return new NotDocIdSet(length, new BitDocIdSet(set));
     }
 
-    public override void AssertEquals(int numBits, Org.Apache.Lucene.Util.BitSet ds1, NotDocIdSet ds2)
+    public override void AssertEquals(int numBits, Lucene.Util.BitSet ds1, NotDocIdSet ds2)
     {
         base.AssertEquals(numBits, ds1, ds2);
         Bits bits2 = ds2.Bits();

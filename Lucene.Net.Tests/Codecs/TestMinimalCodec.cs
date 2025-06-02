@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public class TestMinimalCodec : LuceneTestCase
 {
     public virtual void TestMinimalCodec()
@@ -41,7 +41,7 @@ public class TestMinimalCodec : LuceneTestCase
     {
         using (BaseDirectoryWrapper dir = NewDirectory())
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig writerConfig = NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(useCompoundFile ? new MinimalCompoundCodec() : new MinimalCodec()).SetUseCompoundFile(useCompoundFile);
+            Lucene.Index.IndexWriterConfig writerConfig = NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(useCompoundFile ? new MinimalCompoundCodec() : new MinimalCodec()).SetUseCompoundFile(useCompoundFile);
             if (!useCompoundFile)
             {
                 // Avoid using MockMP as it randomly enables compound file creation
@@ -50,7 +50,7 @@ public class TestMinimalCodec : LuceneTestCase
                 writerConfig.GetMergePolicy().SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, writerConfig))
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, writerConfig))
             {
                 writer.AddDocument(BasicDocument());
                 writer.Flush();
@@ -63,7 +63,7 @@ public class TestMinimalCodec : LuceneTestCase
                     writer.Commit();
                 }
 
-                using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
                 {
                     AssertEquals(2, reader.NumDocs());
                 }
@@ -74,9 +74,9 @@ public class TestMinimalCodec : LuceneTestCase
     /// <summary>
     /// returns a basic document with no indexed fields
     /// </summary>
-    private static Org.Apache.Lucene.Document.Document BasicDocument()
+    private static Lucene.Document.Document BasicDocument()
     {
-        return new Org.Apache.Lucene.Document.Document();
+        return new Lucene.Document.Document();
     }
 
     /// <summary>

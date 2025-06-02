@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public sealed class IndexedDISI : DocIdSetIterator
 {
     private static readonly int BLOCK_SIZE = 65536; // The number of docIDs that a single block represents
@@ -32,7 +32,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     // Every 512 docIDs / 8 longs
     public static readonly byte DEFAULT_DENSE_RANK_POWER = 9;
     internal static readonly int MAX_ARRAY_LENGTH = (1 << 12) - 1;
-    private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Org.Apache.Lucene.Store.IndexOutput @out)
+    private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Lucene.Store.IndexOutput @out)
     {
         if (!(block >= 0 && block < BLOCK_SIZE))
             Debug.Fail("block>=0&&block<BLOCK_SIZE");
@@ -106,7 +106,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     /// <exception cref = "IOException">if there was an error writing to out.</exception>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
-    internal static short WriteBitSet(DocIdSetIterator it, Org.Apache.Lucene.Store.IndexOutput @out)
+    internal static short WriteBitSet(DocIdSetIterator it, Lucene.Store.IndexOutput @out)
     {
         return WriteBitSet(it, @out, DEFAULT_DENSE_RANK_POWER);
     }
@@ -127,7 +127,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     /// <exception cref = "IOException">if there was an error writing to out.</exception>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
-    public static short WriteBitSet(DocIdSetIterator it, Org.Apache.Lucene.Store.IndexOutput @out, byte denseRankPower)
+    public static short WriteBitSet(DocIdSetIterator it, Lucene.Store.IndexOutput @out, byte denseRankPower)
     {
         // All jumps are relative to the origo
         long origo = @out.GetFilePointer();
@@ -204,7 +204,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     // Flushes the offset & index jump-table for blocks. This should be the last data written to out
     // This method returns the blockCount for the blocks reachable for the jump_table or -1 for no
     // jump-table
-    private static short FlushBlockJumps(int[] jumps, int blockCount, Org.Apache.Lucene.Store.IndexOutput @out)
+    private static short FlushBlockJumps(int[] jumps, int blockCount, Lucene.Store.IndexOutput @out)
     {
         if (blockCount == 2)
         {

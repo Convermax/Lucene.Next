@@ -19,11 +19,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class LockValidatingDirectoryWrapper : FilterDirectory
 {
-    private readonly Org.Apache.Lucene.Store.Lock writeLock;
-    public LockValidatingDirectoryWrapper(Org.Apache.Lucene.Store.Directory @in, Org.Apache.Lucene.Store.Lock writeLock) : base(@in)
+    private readonly Lucene.Store.Lock writeLock;
+    public LockValidatingDirectoryWrapper(Lucene.Store.Directory @in, Lucene.Store.Lock writeLock) : base(@in)
     {
         this.writeLock = writeLock;
     }
@@ -34,13 +34,13 @@ public sealed class LockValidatingDirectoryWrapper : FilterDirectory
         @in.DeleteFile(name);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         writeLock.EnsureValid();
         return @in.CreateOutput(name, context);
     }
 
-    public override void CopyFrom(Org.Apache.Lucene.Store.Directory from, string src, string dest, Org.Apache.Lucene.Store.IOContext context)
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
     {
         writeLock.EnsureValid();
         @in.CopyFrom(from, src, dest, context);

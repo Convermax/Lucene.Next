@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,22 +24,22 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFieldReuse : BaseTokenStreamTestCase
 {
     public virtual void TestStringField()
     {
-        Org.Apache.Lucene.Document.Field stringField = new Org.Apache.Lucene.Document.Field("foo", "bar", StringField.TYPE_NOT_STORED);
+        Lucene.Document.Field stringField = new Lucene.Document.Field("foo", "bar", StringField.TYPE_NOT_STORED);
         // passing null
         TokenStream ts = stringField.TokenStream(null, null);
         AssertTokenStreamContents(ts, new string[] { "bar" }, new int[] { 0 }, new int[] { 3 });
         // now reuse previous stream
-        stringField = new Org.Apache.Lucene.Document.Field("foo", "baz", StringField.TYPE_NOT_STORED);
+        stringField = new Lucene.Document.Field("foo", "baz", StringField.TYPE_NOT_STORED);
         TokenStream ts2 = stringField.TokenStream(null, ts);
         AssertSame(ts, ts2);
         AssertTokenStreamContents(ts, new string[] { "baz" }, new int[] { 0 }, new int[] { 3 });
         // pass a bogus stream and ensure it's still ok
-        stringField = new Org.Apache.Lucene.Document.Field("foo", "beer", StringField.TYPE_NOT_STORED);
+        stringField = new Lucene.Document.Field("foo", "beer", StringField.TYPE_NOT_STORED);
         TokenStream bogus = new CannedTokenStream();
         ts = stringField.TokenStream(null, bogus);
         AssertNotSame(ts, bogus);
@@ -99,9 +99,9 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 
     public virtual void TestIndexWriterActuallyReuses()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
         MyField field1 = new MyField();
         iw.AddDocument(Collections.SingletonList(field1));
         TokenStream previous = field1.lastReturned;

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class ArrayUtil
 {
     /// <summary>
@@ -903,7 +903,7 @@ public sealed class ArrayUtil
     /// <summary>
     /// Return a comparator for exactly the specified number of bytes.
     /// </summary>
-    public static Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator GetUnsignedComparator(int numBytes)
+    public static Lucene.Util.ArrayUtil.ByteArrayComparator GetUnsignedComparator(int numBytes)
     {
         if (numBytes == sizeof(long))
         {

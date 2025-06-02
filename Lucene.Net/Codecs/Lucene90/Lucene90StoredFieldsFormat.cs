@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Codecs.Lucene90.Compressing;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Codecs.Compressing;
+using Lucene.Codecs.Lucene90.Compressing;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class Lucene90StoredFieldsFormat : StoredFieldsFormat
 {
     /// <summary>
@@ -63,7 +63,7 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
         this.mode = Objects.RequireNonNull(mode);
     }
 
-    public override StoredFieldsReader FieldsReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, FieldInfos fn, Org.Apache.Lucene.Store.IOContext context)
+    public override StoredFieldsReader FieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
     {
         string value = si.GetAttribute(MODE_KEY);
         if (value == null)
@@ -75,7 +75,7 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
         return Impl(mode).FieldsReader(directory, si, fn, context);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public override StoredFieldsWriter FieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         string previous = si.PutAttribute(MODE_KEY, mode.Name());
         if (previous != null && previous.Equals(mode.Name()) == false)

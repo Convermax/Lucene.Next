@@ -19,14 +19,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class CharacterRunAutomaton : RunAutomaton
 {
     /// <summary>
     /// Construct from a DFA
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public CharacterRunAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton a) : base(a, Character.MAX_CODE_POINT + 1)
+    public CharacterRunAutomaton(Lucene.Util.Automaton.Automaton a) : base(a, Character.MAX_CODE_POINT + 1)
     {
     }
 

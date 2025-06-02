@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Tests.Util.TestUtil;
+using static Lucene.Tests.Util.TestUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestFloatingPointUlpEquality : LuceneTestCase
 {
     public static void TestDoubleEqualsWithAllowedUlps()

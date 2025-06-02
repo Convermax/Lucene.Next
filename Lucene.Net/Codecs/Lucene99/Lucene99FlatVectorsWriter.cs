@@ -1,12 +1,12 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99FlatVectorsFormat;
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
+using static Lucene.Codecs.Lucene99.Lucene99FlatVectorsFormat;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene95;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,12 +28,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
-    private readonly Org.Apache.Lucene.Store.IndexOutput meta, vectorData;
+    private readonly Lucene.Store.IndexOutput meta, vectorData;
     private readonly IList<FieldWriter<object>> fields = new List();
     private bool finished;
     public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer) : base(scorer)
@@ -66,7 +66,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         return newField;
     }
 
-    public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         foreach (FieldWriter<object> field in fields)
         {
@@ -150,7 +150,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteSortingField(FieldWriter<object> fieldData, int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteSortingField(FieldWriter<object> fieldData, int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         // new ord to old ord
         int[] ordMap = new int[fieldData.docsWithField.Cardinality()];
@@ -208,7 +208,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     public override CloseableRandomVectorScorerSupplier MergeOneFieldToIndex(FieldInfo fieldInfo, MergeState mergeState)
     {
         long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
-        Org.Apache.Lucene.Store.IndexOutput tempVectorData = segmentWriteState.directory.CreateTempOutput(vectorData.GetName(), "temp", segmentWriteState.context);
+        Lucene.Store.IndexOutput tempVectorData = segmentWriteState.directory.CreateTempOutput(vectorData.GetName(), "temp", segmentWriteState.context);
         IndexInput vectorDataInput = null;
         bool success = false;
         try
@@ -269,7 +269,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// Writes the byte vector values to the output and returns a set of documents that contains
     /// vectors.
     /// </summary>
-    private static DocsWithFieldSet WriteByteVectorData(Org.Apache.Lucene.Store.IndexOutput output, ByteVectorValues byteVectorValues)
+    private static DocsWithFieldSet WriteByteVectorData(Lucene.Store.IndexOutput output, ByteVectorValues byteVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
@@ -289,7 +289,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// <summary>
     /// Writes the vector values to the output and returns a set of documents that contains vectors.
     /// </summary>
-    private static DocsWithFieldSet WriteVectorData(Org.Apache.Lucene.Store.IndexOutput output, FloatVectorValues floatVectorValues)
+    private static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, FloatVectorValues floatVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         ByteBuffer buffer = ByteBuffer.Allocate(floatVectorValues.Dimension() * VectorEncoding.FLOAT32.byteSize).Order(ByteOrder.LITTLE_ENDIAN);

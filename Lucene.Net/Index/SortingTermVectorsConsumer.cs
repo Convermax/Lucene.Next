@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene90.Compressing;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90.Compressing;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,16 +24,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
 {
     private static readonly TermVectorsFormat TEMP_TERM_VECTORS_FORMAT = new Lucene90CompressingTermVectorsFormat("TempTermVectors", "", SortingStoredFieldsConsumer.NO_COMPRESSION, 8 * 1024, 128, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
-    internal SortingTermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, directory, info, codec)
+    internal SortingTermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, directory, info, codec)
     {
     }
 
-    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
     {
         base.Flush(fieldsToFlush, state, sortMap, norms);
         if (tmpDirectory != null)
@@ -66,7 +66,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
     {
         if (writer == null)
         {
-            Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(lastDocID, bytesUsed.Get()));
+            Lucene.Store.IOContext context = new Lucene.Store.IOContext(new FlushInfo(lastDocID, bytesUsed.Get()));
             tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
             writer = TEMP_TERM_VECTORS_FORMAT.VectorsWriter(tmpDirectory, info, context);
             lastDocID = 0;
@@ -115,7 +115,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
 
         writer.StartDocument(numFields);
         string lastFieldName = null;
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = null;
+        Lucene.Index.TermsEnum termsEnum = null;
         PostingsEnum docsAndPositionsEnum = null;
         int fieldCount = 0;
         foreach (string fieldName in vectors)

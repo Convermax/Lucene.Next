@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Util.IntBlockPool;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.IntBlockPool;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIntBlockPool : LuceneTestCase
 {
     public virtual void TestWriteReadReset()
@@ -67,7 +67,7 @@ public class TestIntBlockPool : LuceneTestCase
     public virtual void TestTooManyAllocs()
     {
         // Use a mock allocator that doesn't waste memory
-        IntBlockPool pool = new IntBlockPool(new AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator(0));
+        IntBlockPool pool = new IntBlockPool(new AnonymousLuceneUtilIntBlockPoolAllocator(0));
         pool.NextBuffer();
         bool throwsException = false;
         for (int i = 0; i < int.MaxValue / INT_BLOCK_SIZE + 1; i++)
@@ -88,7 +88,7 @@ public class TestIntBlockPool : LuceneTestCase
         AssertTrue(pool.intOffset + INT_BLOCK_SIZE < pool.intOffset);
     }
 
-    private sealed class AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator : IntBlockPool.Allocator
+    private sealed class AnonymousLuceneUtilIntBlockPoolAllocator : IntBlockPool.Allocator
     {
         internal readonly int[] buffer = new int[0];
         public override void RecycleIntBlocks(int[][] blocks, int start, int end)

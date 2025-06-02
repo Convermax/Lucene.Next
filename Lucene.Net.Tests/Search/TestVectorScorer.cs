@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Index.VectorSimilarityFunction;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Index.VectorSimilarityFunction;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,13 +25,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestVectorScorer : LuceneTestCase
 {
     public virtual void TestFindAll()
     {
         VectorEncoding encoding = RandomPicks.RandomFrom(Random(), VectorEncoding.Values());
-        using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Lucene.Store.Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             if (!(reader.Leaves().Count == 1))
@@ -65,13 +65,13 @@ public class TestVectorScorer : LuceneTestCase
     /// <summary>
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields
     /// </summary>
-    private Org.Apache.Lucene.Store.Directory GetIndexStore(string field, VectorEncoding encoding, params float[] contents)
+    private Lucene.Store.Directory GetIndexStore(string field, VectorEncoding encoding, params float[] contents)
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (encoding == VectorEncoding.BYTE)
             {
                 byte[] v = new byte[contents[i].Length];
@@ -94,7 +94,7 @@ public class TestVectorScorer : LuceneTestCase
         // Add some documents without a vector
         for (int i = 0; i < 5; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("other", "value", Field.Store.NO));
             writer.AddDocument(doc);
         }

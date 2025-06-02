@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class PhraseWeight : Weight
 {
     internal readonly ScoreMode scoreMode;
@@ -38,17 +38,17 @@ public abstract class PhraseWeight : Weight
         this.scoreMode = scoreMode;
         this.field = field;
         this.similarity = searcher.GetSimilarity();
-        Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer stats = GetStats(searcher);
+        Lucene.Search.Similarities.Similarity.SimScorer stats = GetStats(searcher);
         if (stats == null)
         {
             // Means no terms or scores are not needed
-            stats = new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer();
+            stats = new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }
 
         this.stats = stats;
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
         public override float Score(float freq, long norm)
         {
@@ -57,7 +57,7 @@ public abstract class PhraseWeight : Weight
     }
 
     protected abstract Similarity.SimScorer GetStats(IndexSearcher searcher);
-    protected abstract PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets);
+    protected abstract PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets);
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         PhraseMatcher matcher = GetPhraseMatcher(context, stats, false);

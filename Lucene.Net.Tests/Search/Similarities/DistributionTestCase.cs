@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Search.Similarities;
+using Lucene.Tests.Search.Similarities;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public abstract class DistributionTestCase : BaseSimilarityTestCase
 {
     protected override Similarity GetSimilarity(Random random)

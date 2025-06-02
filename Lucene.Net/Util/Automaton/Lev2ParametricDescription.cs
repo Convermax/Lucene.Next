@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.Automaton.LevenshteinAutomata;
+using static Lucene.Util.Automaton.LevenshteinAutomata;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
-internal class Lev2ParametricDescription : Org.Apache.Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription
+namespace Lucene.Util.Automaton;
+internal class Lev2ParametricDescription : Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription
 {
     internal override int Transition(int absState, int position, int vector)
     {

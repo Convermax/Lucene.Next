@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
+using Lucene.Document;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class FieldExistsQuery : Query
 {
     private readonly string field;
@@ -300,11 +300,11 @@ public class FieldExistsQuery : Query
             return true;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly FieldExistsQuery pclass;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, FieldExistsQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, FieldExistsQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

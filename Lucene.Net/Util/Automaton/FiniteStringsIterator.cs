@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class FiniteStringsIterator
 {
     /// <summary>
@@ -30,7 +30,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Automaton to create finite string from.
     /// </summary>
-    private readonly Org.Apache.Lucene.Util.Automaton.Automaton a;
+    private readonly Lucene.Util.Automaton.Automaton a;
     /// <summary>
     /// The state where each path should stop or -1 if only accepted states should be final.
     /// </summary>
@@ -38,7 +38,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Tracks which states are in the current path, for cycle detection.
     /// </summary>
-    private readonly Org.Apache.Lucene.Util.BitSet pathStates;
+    private readonly Lucene.Util.BitSet pathStates;
     /// <summary>
     /// Builder for current finite string.
     /// </summary>
@@ -55,7 +55,7 @@ public class FiniteStringsIterator
     /// Constructor.
     /// </summary>
     /// <param name = "a">Automaton to create finite string from.</param>
-    public FiniteStringsIterator(Org.Apache.Lucene.Util.Automaton.Automaton a) : this(a, 0, -1)
+    public FiniteStringsIterator(Lucene.Util.Automaton.Automaton a) : this(a, 0, -1)
     {
     }
 
@@ -66,7 +66,7 @@ public class FiniteStringsIterator
     /// <param name = "startState">The starting state for each path.</param>
     /// <param name = "endState">The state where each path should stop or -1 if only accepted states should be
     ///     final.</param>
-    public FiniteStringsIterator(Org.Apache.Lucene.Util.Automaton.Automaton a, int startState, int endState)
+    public FiniteStringsIterator(Lucene.Util.Automaton.Automaton a, int startState, int endState)
     {
         this.a = a;
         this.endState = endState;
@@ -77,7 +77,7 @@ public class FiniteStringsIterator
         }
 
         this.@string = new IntsRefBuilder();
-        this.pathStates = new Org.Apache.Lucene.Util.BitSet(a.GetNumStates());
+        this.pathStates = new Lucene.Util.BitSet(a.GetNumStates());
         this.@string.SetLength(0);
         this.emitEmptyString = a.IsAccept(0);
         // Start iteration with node startState.
@@ -194,7 +194,7 @@ public class FiniteStringsIterator
         /// </summary>
         public int label;
         private readonly Transition t = new Transition();
-        public virtual void ResetState(Org.Apache.Lucene.Util.Automaton.Automaton a, int state)
+        public virtual void ResetState(Lucene.Util.Automaton.Automaton a, int state)
         {
             if (!(a.GetNumTransitions(state) != 0))
                 Debug.Fail("a.GetNumTransitions(state)!=0");
@@ -209,7 +209,7 @@ public class FiniteStringsIterator
         /// Returns next label of current transition, or advances to next transition and returns its
         /// first label, if current one is exhausted. If there are no more transitions, returns -1.
         /// </summary>
-        public virtual int NextLabel(Org.Apache.Lucene.Util.Automaton.Automaton a)
+        public virtual int NextLabel(Lucene.Util.Automaton.Automaton a)
         {
             if (label > t.max)
             {

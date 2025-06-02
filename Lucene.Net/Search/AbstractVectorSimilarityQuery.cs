@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Knn;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search.Knn;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal abstract class AbstractVectorSimilarityQuery : Query
 {
     protected readonly string field;
@@ -69,9 +69,9 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             return liveDocs == null || liveDocs[doc];
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator innerIter;
+        private readonly Lucene.Search.DocIdSetIterator innerIter;
         private readonly Bits liveDocs;
-        public AnonymousFilteredDocIdSetIterator(Org.Apache.Lucene.Search.DocIdSetIterator innerIter, Bits liveDocs) : base(innerIter)
+        public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator innerIter, Bits liveDocs) : base(innerIter)
         {
             this.liveDocs = liveDocs;
         }
@@ -139,7 +139,7 @@ internal abstract class AbstractVectorSimilarityQuery : Query
                     return null;
                 }
 
-                Org.Apache.Lucene.Util.BitSet acceptDocs;
+                Lucene.Util.BitSet acceptDocs;
                 if (liveDocs == null && scorer.GetEnumerator()is BitSetIterator bitSetIterator)
                 {
                     // If there are no deletions, and matching docs are already cached
@@ -179,11 +179,11 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             return true;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly AbstractVectorSimilarityQuery pclass;
         private readonly IndexSearcher searcher;
         private readonly float boost;
-        public AnonymousWeight(Org.Apache.Lucene.Search.Query query, AbstractVectorSimilarityQuery pclass, IndexSearcher searcher, float boost) : base(query)
+        public AnonymousWeight(Lucene.Search.Query query, AbstractVectorSimilarityQuery pclass, IndexSearcher searcher, float boost) : base(query)
         {
             this.pclass = pclass;
             this.searcher = searcher;
@@ -313,13 +313,13 @@ internal abstract class AbstractVectorSimilarityQuery : Query
                 return score >= threshold;
             }
 
-            private readonly Org.Apache.Lucene.Search.DocIdSetIterator conjunction;
+            private readonly Lucene.Search.DocIdSetIterator conjunction;
             private readonly VectorSimilarityScorerSupplier pclass;
             private readonly DocIdSetIterator vectorIterator;
             private readonly VectorScorer scorer;
             private readonly float boost;
             private readonly float threshold;
-            public AnonymousFilteredDocIdSetIterator1(Org.Apache.Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
+            public AnonymousFilteredDocIdSetIterator1(Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
             {
                 this.conjunction = conjunction;
                 this.pclass = pclass;

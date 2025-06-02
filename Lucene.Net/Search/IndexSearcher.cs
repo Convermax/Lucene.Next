@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class IndexSearcher
 {
     internal static int maxClauseCount = 1024;

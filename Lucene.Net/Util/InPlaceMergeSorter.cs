@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public abstract class InPlaceMergeSorter : Org.Apache.Lucene.Index.Sorter
+namespace Lucene.Util;
+public abstract class InPlaceMergeSorter : Lucene.Index.Sorter
 {
     /// <summary>
     /// Create a new {@link InPlaceMergeSorter}

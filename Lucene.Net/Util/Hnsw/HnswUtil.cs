@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Perfield;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class HnswUtil
 {
     // utility class; only has static methods

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 public sealed class OfflinePointReader : PointReader
 {
     internal long countLeft;
@@ -36,7 +36,7 @@ public sealed class OfflinePointReader : PointReader
     // File name we are reading
     internal readonly string name;
     private readonly OfflinePointValue pointValue;
-    public OfflinePointReader(BKDConfig config, Org.Apache.Lucene.Store.Directory tempDir, string tempFileName, long start, long length, byte[] reusableBuffer)
+    public OfflinePointReader(BKDConfig config, Lucene.Store.Directory tempDir, string tempFileName, long start, long length, byte[] reusableBuffer)
     {
         this.config = config;
         if ((start + length) * config.BytesPerDoc() + CodecUtil.FooterLength() > tempDir.FileLength(tempFileName))
@@ -134,11 +134,11 @@ public sealed class OfflinePointReader : PointReader
     {
         try
         {
-            if (countLeft == 0 && @in is Org.Apache.Lucene.Store.ChecksumIndexInput && @checked == false)
+            if (countLeft == 0 && @in is Lucene.Store.ChecksumIndexInput && @checked == false)
             {
                 // System.out.println("NOW CHECK: " + name);
                 @checked = true;
-                CodecUtil.CheckFooter((Org.Apache.Lucene.Store.ChecksumIndexInput)(@in));
+                CodecUtil.CheckFooter((Lucene.Store.ChecksumIndexInput)(@in));
             }
         }
         finally

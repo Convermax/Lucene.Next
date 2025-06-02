@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Store;
-using static Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Store;
+using static Lucene.Tests.Store.MockDirectoryWrapper;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDemoParallelLeafReader : LuceneTestCase
 {
     internal static readonly bool DEBUG = false;
@@ -36,9 +36,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         /// Key used to store the current schema gen in the SegmentInfo diagnostics
         /// </summary>
         public static readonly string SCHEMA_GEN_KEY = "schema_gen";
-        public readonly Org.Apache.Lucene.Index.IndexWriter w;
+        public readonly Lucene.Index.IndexWriter w;
         public readonly ReaderManager mgr;
-        private readonly Org.Apache.Lucene.Store.Directory indexDir;
+        private readonly Lucene.Store.Directory indexDir;
         private readonly System.IO.DirectoryInfo segsPath;
         /// <summary>
         /// Which segments have been closed, but their parallel index is not yet not removed.
@@ -64,14 +64,14 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             // Per-segment parallel indices are stored under subdirs "segs":
             segsPath = root.Resolve("segs");
             Files.CreateDirectories(segsPath);
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = GetIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = GetIndexWriterConfig();
             iwc.SetMergePolicy(new ReindexingMergePolicy(iwc.GetMergePolicy()));
             if (DEBUG)
             {
                 System.@out.Println("TEST: use IWC:\n" + iwc);
             }
 
-            w = new Org.Apache.Lucene.Index.IndexWriter(indexDir, iwc);
+            w = new Lucene.Index.IndexWriter(indexDir, iwc);
             w.GetConfig().SetMergedSegmentWarmer(((reader) =>
             {
                 // This will build the parallel index for the merged segment before the merge
@@ -89,7 +89,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             mgr = new ReaderManager(new ParallelLeafDirectoryReader(DirectoryReader.Open(w)));
         }
 
-        protected abstract Org.Apache.Lucene.Index.IndexWriterConfig GetIndexWriterConfig();
+        protected abstract Lucene.Index.IndexWriterConfig GetIndexWriterConfig();
         /// <summary>
         /// Optional method to validate that the provided parallel reader in fact reflects the changes in
         /// schemaGen.
@@ -101,7 +101,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         /// <summary>
         /// Override to customize Directory impl.
         /// </summary>
-        protected virtual Org.Apache.Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
+        protected virtual Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
         {
             return FSDirectory.Open(path);
         }
@@ -149,11 +149,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
         private class ParallelLeafDirectoryReader : FilterDirectoryReader
         {
-            public ParallelLeafDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+            public ParallelLeafDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
             {
             }
 
-            private sealed class AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+            private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
             {
                 internal readonly long currentSchemaGen = GetCurrentSchemaGen();
                 public override LeafReader Wrap(LeafReader reader)
@@ -170,7 +170,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 }
             }
 
-            protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+            protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
             {
                 return new ParallelLeafDirectoryReader(@in);
             }
@@ -325,8 +325,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         private class ParallelReaderClosed : IndexReader.ClosedListener
         {
             private readonly SegmentIDAndGen segIDGen;
-            private readonly Org.Apache.Lucene.Store.Directory dir;
-            public ParallelReaderClosed(SegmentIDAndGen segIDGen, Org.Apache.Lucene.Store.Directory dir)
+            private readonly Lucene.Store.Directory dir;
+            public ParallelReaderClosed(SegmentIDAndGen segIDGen, Lucene.Store.Directory dir)
             {
                 this.segIDGen = segIDGen;
                 this.dir = dir;
@@ -362,7 +362,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             if (!(leaf is SegmentReader))
                 Debug.Fail("leafisSegmentReader");
-            Org.Apache.Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
+            Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
             if (DEBUG)
                 System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: getParallelLeafReader: " + leaf + " infoSchemaGen=" + infoSchemaGen + " vs schemaGen=" + schemaGen + " doCache=" + doCache);
@@ -391,7 +391,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     if (parReader == null)
                     {
                         System.IO.DirectoryInfo leafIndex = segsPath.Resolve(segIDGen.ToString());
-                        Org.Apache.Lucene.Store.Directory dir = OpenDirectory(leafIndex);
+                        Lucene.Store.Directory dir = OpenDirectory(leafIndex);
                         if (SlowFileExists(dir, "done") == false)
                         {
                             if (DEBUG)
@@ -473,7 +473,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         // TODO: we could pass a writer already opened...?
-        protected abstract void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Org.Apache.Lucene.Store.Directory parallelDir);
+        protected abstract void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Lucene.Store.Directory parallelDir);
         /// <summary>
         /// Returns the gen for the current schema.
         /// </summary>
@@ -540,7 +540,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         /// </summary>
         private class ReindexingMergePolicy : FilterMergePolicy
         {
-            internal class ReindexingOneMerge : Org.Apache.Lucene.Index.MergePolicy.OneMerge
+            internal class ReindexingOneMerge : Lucene.Index.MergePolicy.OneMerge
             {
                 internal readonly IList<ParallelLeafReader> parallelReaders = new List();
                 internal readonly long schemaGen;
@@ -603,26 +603,26 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 private readonly ReindexingMergePolicy pclass;
             }
 
-            internal class ReindexingMergeSpecification : Org.Apache.Lucene.Index.MergePolicy.MergeSpecification
+            internal class ReindexingMergeSpecification : Lucene.Index.MergePolicy.MergeSpecification
             {
-                public override void Add(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+                public override void Add(Lucene.Index.MergePolicy.OneMerge merge)
                 {
                     base.Add(new ReindexingOneMerge(merge.segments));
                 }
 
-                public override string SegString(Org.Apache.Lucene.Store.Directory dir)
+                public override string SegString(Lucene.Store.Directory dir)
                 {
                     return "ReindexingMergeSpec(" + base.SegString(dir) + ")";
                 }
             }
 
-            internal virtual Org.Apache.Lucene.Index.MergePolicy.MergeSpecification Wrap(Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec)
+            internal virtual Lucene.Index.MergePolicy.MergeSpecification Wrap(Lucene.Index.MergePolicy.MergeSpecification spec)
             {
-                Org.Apache.Lucene.Index.MergePolicy.MergeSpecification wrapped = null;
+                Lucene.Index.MergePolicy.MergeSpecification wrapped = null;
                 if (spec != null)
                 {
                     wrapped = new ReindexingMergeSpecification();
-                    foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
+                    foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
                     {
                         wrapped.Add(merge);
                     }
@@ -638,24 +638,24 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
             }
 
-            public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
             {
                 return Wrap(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
             }
 
-            public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+            public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
             {
                 // TODO: do we need to force-force this?  Ie, wrapped MP may think index is already
                 // optimized, yet maybe its schemaGen is old?  need test!
                 return Wrap(@in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext));
             }
 
-            public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
             {
                 return Wrap(@in.FindForcedDeletesMerges(segmentInfos, mergeContext));
             }
 
-            public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
             {
                 return Wrap(@in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext));
             }
@@ -671,7 +671,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
         }
 
-        internal static long GetSchemaGen(Org.Apache.Lucene.Index.SegmentInfo info)
+        internal static long GetSchemaGen(Lucene.Index.SegmentInfo info)
         {
             string s = info.GetDiagnostics()[SCHEMA_GEN_KEY];
             if (s == null)
@@ -692,9 +692,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
     private sealed class AnonymousReindexingReader : ReindexingReader
     {
-        protected override Org.Apache.Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
+        protected override Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
             tmp.SetFloorSegmentMB(.01);
@@ -702,7 +702,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             return iwc;
         }
 
-        protected override Org.Apache.Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
+        protected override Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
         {
             MockDirectoryWrapper dir = NewMockFSDirectory(path);
             dir.SetUseSlowOpenClosers(false);
@@ -710,20 +710,20 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             return dir;
         }
 
-        protected override void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Org.Apache.Lucene.Store.Directory parallelDir)
+        protected override void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Lucene.Store.Directory parallelDir)
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             // The order of our docIDs must precisely match incoming reader:
             iwc.SetMergePolicy(new LogByteSizeMergePolicy());
-            Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(parallelDir, iwc);
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(parallelDir, iwc);
             int maxDoc = reader.MaxDoc();
             StoredFields storedFields = reader.StoredFields();
             // Slowly parse the stored field into a new doc values field:
             for (int i = 0; i < maxDoc; i++)
             {
                 // TODO: is this still O(blockSize^2)?
-                Org.Apache.Lucene.Document.Document oldDoc = storedFields.Document(i);
-                Org.Apache.Lucene.Document.Document newDoc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document oldDoc = storedFields.Document(i);
+                Lucene.Document.Document newDoc = new Lucene.Document.Document();
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 newDoc.Add(new NumericDocValuesField("number", value));
                 newDoc.Add(new LongPoint("number", value));
@@ -750,9 +750,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
     private sealed class AnonymousReindexingReader1 : ReindexingReader
     {
-        protected override Org.Apache.Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
+        protected override Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
             tmp.SetFloorSegmentMB(.01);
@@ -760,7 +760,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             return iwc;
         }
 
-        protected override Org.Apache.Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
+        protected override Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
         {
             MockDirectoryWrapper dir = NewMockFSDirectory(path);
             dir.SetUseSlowOpenClosers(false);
@@ -768,12 +768,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             return dir;
         }
 
-        protected override void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Org.Apache.Lucene.Store.Directory parallelDir)
+        protected override void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Lucene.Store.Directory parallelDir)
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             // The order of our docIDs must precisely match incoming reader:
             iwc.SetMergePolicy(new LogByteSizeMergePolicy());
-            Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(parallelDir, iwc);
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(parallelDir, iwc);
             int maxDoc = reader.MaxDoc();
             StoredFields storedFields = reader.StoredFields();
             if (oldSchemaGen <= 0)
@@ -782,8 +782,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    Org.Apache.Lucene.Document.Document oldDoc = storedFields.Document(i);
-                    Org.Apache.Lucene.Document.Document newDoc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document oldDoc = storedFields.Document(i);
+                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
                     long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                     newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, value));
                     newDoc.Add(new LongPoint("number", value));
@@ -800,7 +800,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     // TODO: is this still O(blockSize^2)?
                     AssertEquals(i, oldValues.NextDoc());
                     storedFields.Document(i);
-                    Org.Apache.Lucene.Document.Document newDoc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
                     newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, oldValues.LongValue()));
                     w.AddDocument(newDoc);
                 }
@@ -831,7 +831,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             bool failed = false;
             for (int i = 0; i < maxDoc; i++)
             {
-                Org.Apache.Lucene.Document.Document oldDoc = storedFields.Document(i);
+                Lucene.Document.Document oldDoc = storedFields.Document(i);
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 AssertEquals(i, numbers.NextDoc());
                 if (value != numbers.LongValue())
@@ -869,9 +869,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
     private sealed class AnonymousReindexingReader2 : ReindexingReader
     {
-        protected override Org.Apache.Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
+        protected override Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
             tmp.SetFloorSegmentMB(.01);
@@ -885,7 +885,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             return iwc;
         }
 
-        protected override Org.Apache.Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
+        protected override Lucene.Store.Directory OpenDirectory(System.IO.DirectoryInfo path)
         {
             MockDirectoryWrapper dir = NewMockFSDirectory(path);
             dir.SetUseSlowOpenClosers(false);
@@ -893,12 +893,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             return dir;
         }
 
-        protected override void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Org.Apache.Lucene.Store.Directory parallelDir)
+        protected override void Reindex(long oldSchemaGen, long newSchemaGen, LeafReader reader, Lucene.Store.Directory parallelDir)
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             // The order of our docIDs must precisely match incoming reader:
             iwc.SetMergePolicy(new LogByteSizeMergePolicy());
-            Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(parallelDir, iwc);
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(parallelDir, iwc);
             int maxDoc = reader.MaxDoc();
             StoredFields storedFields = reader.StoredFields();
             if (oldSchemaGen <= 0)
@@ -907,8 +907,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    Org.Apache.Lucene.Document.Document oldDoc = storedFields.Document(i);
-                    Org.Apache.Lucene.Document.Document newDoc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document oldDoc = storedFields.Document(i);
+                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
                     long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                     newDoc.Add(new NumericDocValuesField("number", newSchemaGen * value));
                     newDoc.Add(new LongPoint("number", value));
@@ -923,7 +923,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     // TODO: is this still O(blockSize^2)?
                     storedFields.Document(i);
-                    Org.Apache.Lucene.Document.Document newDoc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
                     AssertEquals(i, oldValues.NextDoc());
                     long value = newSchemaGen * (oldValues.LongValue() / oldSchemaGen);
                     newDoc.Add(new NumericDocValuesField("number", value));
@@ -961,7 +961,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             bool failed = false;
             for (int i = 0; i < maxDoc; i++)
             {
-                Org.Apache.Lucene.Document.Document oldDoc = storedFields.Document(i);
+                Lucene.Document.Document oldDoc = storedFields.Document(i);
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 value *= schemaGen;
                 AssertEquals(i, numbers.NextDoc());
@@ -997,13 +997,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         System.IO.DirectoryInfo root = CreateTempDir();
         ReindexingReader reindexer = GetReindexerNewDVFields(root, currentSchemaGen);
         reindexer.Commit();
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
             System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: refresh @ 1 doc");
         reindexer.mgr.MaybeRefresh();
-        Org.Apache.Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
+        Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
         if (DEBUG)
             System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: got reader=" + r);
         try
@@ -1021,7 +1021,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         if (DEBUG)
             System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: commit");
         reindexer.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
@@ -1084,7 +1084,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 reindexer = GetReindexerNewDVFields(root, currentSchemaGen);
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             string id;
             string updateID;
             if (maxID > 0 && Random().NextInt(10) == 7)
@@ -1115,7 +1115,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (DEBUG)
                     System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: refresh @ " + (i + 1) + " docs");
                 reindexer.mgr.MaybeRefresh();
-                Org.Apache.Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
+                Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
                 if (DEBUG)
                     System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: got reader=" + r);
                 try
@@ -1195,7 +1195,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 reindexer = GetReindexerSameDVField(root, currentSchemaGen, mergingSchemaGen);
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             string id;
             string updateID;
             if (maxID > 0 && Random().NextInt(10) == 7)
@@ -1226,7 +1226,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (DEBUG)
                     System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: refresh @ " + (i + 1) + " docs");
                 reindexer.mgr.MaybeRefresh();
-                Org.Apache.Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
+                Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
                 if (DEBUG)
                     System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: got reader=" + r);
                 try
@@ -1288,7 +1288,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         // Verify main index never reflects schema changes beyond mergingSchemaGen:
-        using (Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(root.Resolve("index")))
+        using (Lucene.Store.Directory dir = NewFSDirectory(root.Resolve("index")))
         using (IndexReader r = DirectoryReader.Open(dir))
         {
             foreach (LeafReaderContext ctx in r.Leaves())
@@ -1301,7 +1301,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     StoredFields storedFields = leaf.StoredFields();
                     for (int i = 0; i < maxDoc; i++)
                     {
-                        Org.Apache.Lucene.Document.Document doc = storedFields.Document(i);
+                        Lucene.Document.Document doc = storedFields.Document(i);
                         long value = long.Parse(doc["text"].Split(" ")[1]);
                         AssertEquals(i, numbers.NextDoc());
                         long dvValue = numbers.LongValue();
@@ -1326,13 +1326,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         ReindexingReader reindexer = GetReindexer(tempPath);
         // Start with initial empty commit:
         reindexer.Commit();
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
             System.@out.Println("TEST: refresh @ 1 doc");
         reindexer.mgr.MaybeRefresh();
-        Org.Apache.Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
+        Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
         if (DEBUG)
             System.@out.Println("TEST: got reader=" + r);
         try
@@ -1350,7 +1350,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         if (DEBUG)
             System.@out.Println("TEST: commit");
         reindexer.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
@@ -1417,7 +1417,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 reindexer = GetReindexer(root);
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             string id;
             string updateID;
             if (maxID > 0 && Random().NextInt(10) == 7)
@@ -1448,7 +1448,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (DEBUG)
                     System.@out.Println("TEST: refresh @ " + (i + 1) + " docs");
                 reindexer.mgr.MaybeRefresh();
-                Org.Apache.Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
+                Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
                 if (DEBUG)
                     System.@out.Println("TEST: got reader=" + r);
                 try
@@ -1510,7 +1510,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         bool failed = false;
         for (int i = 0; i < maxDoc; i++)
         {
-            Org.Apache.Lucene.Document.Document oldDoc = storedFields.Document(i);
+            Lucene.Document.Document oldDoc = storedFields.Document(i);
             long value = multiplier * long.Parse(oldDoc["text"].Split(" ")[1]);
             AssertEquals(i, numbers.NextDoc());
             if (value != numbers.LongValue())

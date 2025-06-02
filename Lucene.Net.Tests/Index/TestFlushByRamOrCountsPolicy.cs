@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,15 +24,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFlushByRamOrCountsPolicy : LuceneTestCase
 {
     private static LineFileDocs lineDocFile;
+    [BeforeClass]
     public static void BeforeClass()
     {
         lineDocFile = new LineFileDocs(Random());
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         lineDocFile.Dispose();
@@ -55,14 +57,14 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
     {
         int numDocumentsToIndex = 10 + AtLeast(30);
         AtomicInt32 numDocs = new AtomicInt32(numDocumentsToIndex);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetFlushPolicy(flushPolicy);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetFlushPolicy(flushPolicy);
         iwc.SetRAMBufferSizeMB(maxRamMB);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         flushPolicy = (MockDefaultFlushPolicy)(writer.GetConfig().GetFlushPolicy());
         AssertFalse(flushPolicy.FlushOnDocCount());
         AssertTrue(flushPolicy.FlushOnRAM());
@@ -116,12 +118,12 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         {
             int numDocumentsToIndex = 50 + AtLeast(30);
             AtomicInt32 numDocs = new AtomicInt32(numDocumentsToIndex);
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetFlushPolicy(flushPolicy);
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetFlushPolicy(flushPolicy);
             iwc.SetMaxBufferedDocs(2 + AtLeast(10));
             iwc.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
             flushPolicy = (MockDefaultFlushPolicy)(writer.GetConfig().GetFlushPolicy());
             AssertTrue(flushPolicy.FlushOnDocCount());
             AssertFalse(flushPolicy.FlushOnRAM());
@@ -157,13 +159,13 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         int numThreads = 1 + Random().NextInt(8);
         int numDocumentsToIndex = 50 + AtLeast(70);
         AtomicInt32 numDocs = new AtomicInt32(numDocumentsToIndex);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
         iwc.SetFlushPolicy(flushPolicy);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         flushPolicy = (MockDefaultFlushPolicy)(writer.GetConfig().GetFlushPolicy());
         DocumentsWriter docsWriter = writer.GetDocsWriter();
         AssertNotNull(docsWriter);
@@ -227,13 +229,13 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             MockDirectoryWrapper dir = NewMockDirectory();
             // mock a very slow harddisk sometimes here so that flushing is very slow
             dir.SetThrottling(MockDirectoryWrapper.Throttling.SOMETIMES);
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
             iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
             FlushPolicy flushPolicy = new FlushByRamOrCountsPolicy();
             iwc.SetFlushPolicy(flushPolicy);
             // with such a small ram buffer we should be stalled quite quickly
             iwc.SetRAMBufferSizeMB(0.25);
-            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
             IndexThread[] threads = new IndexThread[numThreads[i]];
             for (int x = 0; x < threads.Length; x++)
             {
@@ -283,12 +285,12 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
 
     public class IndexThread : ThreadWrapper
     {
-        internal Org.Apache.Lucene.Index.IndexWriter writer;
+        internal Lucene.Index.IndexWriter writer;
         internal LiveIndexWriterConfig iwc;
         internal LineFileDocs docs;
         private AtomicInt32 pendingDocs;
         private readonly bool doRandomCommit;
-        public IndexThread(AtomicInt32 pendingDocs, int numThreads, Org.Apache.Lucene.Index.IndexWriter writer, LineFileDocs docs, bool doRandomCommit)
+        public IndexThread(AtomicInt32 pendingDocs, int numThreads, Lucene.Index.IndexWriter writer, LineFileDocs docs, bool doRandomCommit)
         {
             this.pendingDocs = pendingDocs;
             this.writer = writer;
@@ -304,7 +306,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
                 long ramSize = 0;
                 while (pendingDocs.DecrementAndGet() > -1)
                 {
-                    Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
+                    Lucene.Document.Document doc = docs.NextDoc();
                     writer.AddDocument(doc);
                     long newRamSize = writer.RamBytesUsed();
                     if (newRamSize != ramSize)

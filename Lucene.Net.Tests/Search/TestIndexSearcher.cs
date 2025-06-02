@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,10 +27,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestIndexSearcher : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     public override void SetUp()
     {
@@ -40,7 +40,7 @@ public class TestIndexSearcher : LuceneTestCase
         Random random = Random();
         for (int i = 0; i < 100; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", NewBytesRef(Convert.ToString(i % 2 == 0))));
@@ -115,9 +115,9 @@ public class TestIndexSearcher : LuceneTestCase
     public virtual void TestSearchAfterPassedMaxDoc()
     {
         // LUCENE-5128: ensure we get a meaningful message if searchAfter exceeds maxDoc
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r);
@@ -130,12 +130,12 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new StringField("foo", "bar", Store.NO));
@@ -244,11 +244,11 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlices()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 10; i++)
         {
-            w.AddDocument(new Org.Apache.Lucene.Document.Document());
+            w.AddDocument(new Lucene.Document.Document());
             // manually flush, so we get to create multiple segments almost all the times, as well as
             // multiple slices
             w.Flush();

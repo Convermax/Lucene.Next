@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Internal.Hppc;
+using Lucene.Internal.Hppc;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 internal sealed class StateSet : IntSet
 {
     private readonly IntIntHashMap inner;

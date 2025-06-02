@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class IndexFormatTooNewException : System.IO.IOException
 {
     private readonly string resourceDescription;
@@ -51,7 +51,7 @@ public class IndexFormatTooNewException : System.IO.IOException
     /// <param name = "minVersion">the minimum version accepted</param>
     /// <param name = "maxVersion">the maximum version accepted</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooNewException(Org.Apache.Lucene.Store.DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
+    public IndexFormatTooNewException(Lucene.Store.DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
     {
     }
 

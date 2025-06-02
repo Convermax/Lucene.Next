@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,24 +25,24 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestCrash : LuceneTestCase
 {
-    private Org.Apache.Lucene.Index.IndexWriter InitIndex(Random random, bool initialCommit)
+    private Lucene.Index.IndexWriter InitIndex(Random random, bool initialCommit)
     {
         return InitIndex(random, NewMockDirectory(random, NoLockFactory.INSTANCE), initialCommit, true);
     }
 
-    private Org.Apache.Lucene.Index.IndexWriter InitIndex(Random random, MockDirectoryWrapper dir, bool initialCommit, bool commitOnClose)
+    private Lucene.Index.IndexWriter InitIndex(Random random, MockDirectoryWrapper dir, bool initialCommit, bool commitOnClose)
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(commitOnClose));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(commitOnClose));
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         if (initialCommit)
         {
             writer.Commit();
         }
 
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(NewTextField("id", "0", Field.Store.NO));
         for (int i = 0; i < 157; i++)
@@ -50,7 +50,7 @@ public class TestCrash : LuceneTestCase
         return writer;
     }
 
-    private void Crash(Org.Apache.Lucene.Index.IndexWriter writer)
+    private void Crash(Lucene.Index.IndexWriter writer)
     {
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
         ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler());
@@ -65,7 +65,7 @@ public class TestCrash : LuceneTestCase
         // This test relies on being able to open a reader before any commit
         // happened, so we must create an initial commit just to allow that, but
         // before any documents were added.
-        Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
+        Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
         // We create leftover files because merging could be
         // running when we crash:
@@ -77,7 +77,7 @@ public class TestCrash : LuceneTestCase
         // Make a new dir, copying from the crashed dir, and
         // open IW on it, to confirm IW "recovers" after a
         // crash:
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory(dir);
+        Lucene.Store.Directory dir2 = NewDirectory(dir);
         dir.Dispose();
         new RandomIndexWriter(Random(), dir2).Dispose();
         dir2.Dispose();
@@ -93,7 +93,7 @@ public class TestCrash : LuceneTestCase
             System.@out.Println("TEST: initIndex");
         }
 
-        Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
+        Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
         if (VERBOSE)
         {
             System.@out.Println("TEST: done initIndex");
@@ -117,7 +117,7 @@ public class TestCrash : LuceneTestCase
         // Make a new dir, copying from the crashed dir, and
         // open IW on it, to confirm IW "recovers" after a
         // crash:
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory(dir);
+        Lucene.Store.Directory dir2 = NewDirectory(dir);
         dir.Dispose();
         new RandomIndexWriter(Random(), dir2).Dispose();
         dir2.Dispose();
@@ -125,7 +125,7 @@ public class TestCrash : LuceneTestCase
 
     public virtual void TestCrashAfterReopen()
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), false);
+        Lucene.Index.IndexWriter writer = InitIndex(Random(), false);
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
         // We create leftover files because merging could be
         // running when we crash:
@@ -140,7 +140,7 @@ public class TestCrash : LuceneTestCase
         // Make a new dir, copying from the crashed dir, and
         // open IW on it, to confirm IW "recovers" after a
         // crash:
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory(dir);
+        Lucene.Store.Directory dir2 = NewDirectory(dir);
         dir.Dispose();
         new RandomIndexWriter(Random(), dir2).Dispose();
         dir2.Dispose();
@@ -148,7 +148,7 @@ public class TestCrash : LuceneTestCase
 
     public virtual void TestCrashAfterClose()
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), false);
+        Lucene.Index.IndexWriter writer = InitIndex(Random(), false);
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
         writer.Dispose();
         dir.Crash();
@@ -162,7 +162,7 @@ public class TestCrash : LuceneTestCase
     {
         Random random = Random();
         MockDirectoryWrapper dir = NewMockDirectory(random, NoLockFactory.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(random, dir, false, false);
+        Lucene.Index.IndexWriter writer = InitIndex(random, dir, false, false);
         try
         {
             writer.Commit();

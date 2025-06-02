@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public abstract class StringSorter : Org.Apache.Lucene.Index.Sorter
+namespace Lucene.Util;
+public abstract class StringSorter : Lucene.Index.Sorter
 {
     private readonly IComparer<BytesRef> cmp;
     protected readonly BytesRefBuilder scratch1 = new BytesRefBuilder();
@@ -76,7 +76,7 @@ public abstract class StringSorter : Org.Apache.Lucene.Index.Sorter
             return cmp.ByteAt(this.pclass.scratchBytes1, k);
         }
 
-        protected override Org.Apache.Lucene.Index.Sorter GetFallbackSorter(int k)
+        protected override Lucene.Index.Sorter GetFallbackSorter(int k)
         {
             return FallbackSorter(((o1, o2) => cmp.Compare(o1, o2, k)));
         }
@@ -84,12 +84,12 @@ public abstract class StringSorter : Org.Apache.Lucene.Index.Sorter
         private readonly StringSorter pclass;
     }
 
-    protected virtual Org.Apache.Lucene.Index.Sorter RadixSorter(BytesRefComparator cmp)
+    protected virtual Lucene.Index.Sorter RadixSorter(BytesRefComparator cmp)
     {
         return new MSBStringRadixSorter(cmp);
     }
 
-    protected virtual Org.Apache.Lucene.Index.Sorter FallbackSorter(IComparer<BytesRef> cmp)
+    protected virtual Lucene.Index.Sorter FallbackSorter(IComparer<BytesRef> cmp)
     {
         return new AnonymousIntroSorter(this);
     }

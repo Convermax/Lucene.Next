@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexInput : LuceneTestCase
 {
     internal static readonly byte[] READ_TEST_BYTES = new byte[]
@@ -143,6 +143,7 @@ public class TestIndexInput : LuceneTestCase
     internal static int[] INTS;
     internal static long[] LONGS;
     internal static byte[] RANDOM_TEST_BYTES;
+    [BeforeClass]
     public static void BeforeClass()
     {
         Random random = Random();
@@ -171,6 +172,7 @@ public class TestIndexInput : LuceneTestCase
         }
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         INTS = null;
@@ -178,7 +180,7 @@ public class TestIndexInput : LuceneTestCase
         RANDOM_TEST_BYTES = null;
     }
 
-    internal virtual void CheckReads(Org.Apache.Lucene.Store.DataInput @is, Type expectedEx)
+    internal virtual void CheckReads(Lucene.Store.DataInput @is, Type expectedEx)
     {
         AssertEquals(128, @is.ReadVInt());
         AssertEquals(16383, @is.ReadVInt());
@@ -200,7 +202,7 @@ public class TestIndexInput : LuceneTestCase
         AssertEquals("Lu\0ce\0ne", @is.ReadString());
     }
 
-    internal virtual void CheckRandomReads(Org.Apache.Lucene.Store.DataInput @is)
+    internal virtual void CheckRandomReads(Lucene.Store.DataInput @is)
     {
         for (int i = 0; i < COUNT; i++)
         {
@@ -250,8 +252,8 @@ public class TestIndexInput : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Random random = Random();
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-            Org.Apache.Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
             os.WriteBytes(READ_TEST_BYTES, READ_TEST_BYTES.Length);
             os.Dispose();
             IndexInput @is = dir.OpenInput("foo", NewIOContext(random));

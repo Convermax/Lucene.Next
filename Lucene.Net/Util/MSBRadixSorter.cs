@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
+namespace Lucene.Util;
+public abstract class MSBRadixSorter : Lucene.Index.Sorter
 {
     // after that many levels of recursion we fall back to introsort anyway
     // this is used as a protection against the fact that radix sort performs
@@ -56,7 +56,7 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
     /// Get a fall-back sorter which may assume that the first k bytes of all compared strings are
     /// equal.
     /// </summary>
-    protected virtual Org.Apache.Lucene.Index.Sorter GetFallbackSorter(int k)
+    protected virtual Lucene.Index.Sorter GetFallbackSorter(int k)
     {
         return new AnonymousIntroSorter(this, k);
     }

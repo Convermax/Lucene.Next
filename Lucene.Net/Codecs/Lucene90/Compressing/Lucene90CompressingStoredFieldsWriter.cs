@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Compressing;
-using static Org.Apache.Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingStoredFieldsReader;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Compressing;
+using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingStoredFieldsReader;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 {
     /// <summary>
@@ -59,7 +59,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal static readonly int META_VERSION_START = 0;
     private readonly string segment;
     private FieldsIndexWriter indexWriter;
-    private Org.Apache.Lucene.Store.IndexOutput metaStream, fieldsStream;
+    private Lucene.Store.IndexOutput metaStream, fieldsStream;
     private Compressor compressor;
     private readonly CompressionMode compressionMode;
     private readonly int chunkSize;
@@ -81,7 +81,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal Lucene90CompressingStoredFieldsWriter(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, string segmentSuffix, Org.Apache.Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
+    internal Lucene90CompressingStoredFieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, string segmentSuffix, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
     {
         if (!(directory != null))
             Debug.Fail("directory!=null");
@@ -158,7 +158,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
     }
 
-    private static void SaveInts(int[] values, int length, Org.Apache.Lucene.Store.DataOutput @out)
+    private static void SaveInts(int[] values, int length, Lucene.Store.DataOutput @out)
     {
         if (length == 1)
         {
@@ -278,7 +278,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         bufferedDocs.WriteBytes(value.bytes, value.offset, value.length);
     }
 
-    public override void WriteField(FieldInfo info, Org.Apache.Lucene.Store.DataInput value, int length)
+    public override void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
     {
         ++numStoredFieldsInDoc;
         long infoAndBits = (((long)(info.number)) << TYPE_BITS) | BYTE_ARR;
@@ -320,7 +320,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
     /// </ul>
     /// </summary>
-    internal static void WriteZFloat(Org.Apache.Lucene.Store.DataOutput @out, float f)
+    internal static void WriteZFloat(Lucene.Store.DataOutput @out, float f)
     {
         int intVal = (int)(f);
         int floatBits = Float.FloatToIntBits(f);
@@ -360,7 +360,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
     /// </ul>
     /// </summary>
-    internal static void WriteZDouble(Org.Apache.Lucene.Store.DataOutput @out, double d)
+    internal static void WriteZDouble(Lucene.Store.DataOutput @out, double d)
     {
         int intVal = (int)(d);
         long doubleBits = BitConverter.DoubleToInt64Bits(d);
@@ -417,7 +417,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// </ul>
     /// </summary>
      // T for "timestamp"
-    internal static void WriteTLong(Org.Apache.Lucene.Store.DataOutput @out, long l)
+    internal static void WriteTLong(Lucene.Store.DataOutput @out, long l)
     {
         int header;
         if (l % SECOND != 0)
@@ -561,7 +561,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 int bufferedDocs = code >>> 2;
                 if (@base != docID)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
+                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
                 }
 
                 // write a new index entry and new header for this chunk.
@@ -573,7 +573,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 docBase += bufferedDocs;
                 if (docID > toDocID)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
+                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
                 }
 
                 // copy bytes until the next chunk boundary (or end of chunk data).

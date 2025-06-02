@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
 {
     protected override ShapeType GetShapeType()
@@ -41,17 +41,17 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
         return lines;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string name, object o)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         Line[] lines = (Line[])(o);
-        IList<Org.Apache.Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List();
         foreach (Line line in lines)
         {
-            Org.Apache.Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(name, line);
+            Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(name, line);
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray(new Org.Apache.Lucene.Document.Field[0]);
+        return allFields.ToArray(new Lucene.Document.Field[0]);
     }
 
     public override Validator GetValidator()
@@ -67,7 +67,7 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
             LINEVALIDATOR = new TestLatLonLineShapeQueries.LineValidator(encoder);
         }
 
-        public override Validator SetRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             LINEVALIDATOR.queryRelation = relation;
@@ -102,6 +102,7 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(10000);

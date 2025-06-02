@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public class MockDirectoryWrapper : BaseDirectoryWrapper
 {
     internal long maxSize;
@@ -43,7 +43,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     internal ConcurrentDictionary<string, Exception> openLocks = new ConcurrentDictionary();
     internal volatile bool crashed;
     private ThrottledIndexOutput throttledOutput;
-    private Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
+    private Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
     // for testing
     internal bool alwaysCorrupt;
     internal readonly AtomicInt32 inputCloneCount = new AtomicInt32();
@@ -75,7 +75,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public MockDirectoryWrapper(Random random, Org.Apache.Lucene.Store.Directory @delegate) : base(@delegate)
+    public MockDirectoryWrapper(Random random, Lucene.Store.Directory @delegate) : base(@delegate)
     {
         // must make a private random since our methods are
         // called from different threads; else test failures may
@@ -144,7 +144,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         NEVER
     }
 
-    public virtual void SetThrottling(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling)
+    public virtual void SetThrottling(Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling)
     {
         this.throttling = throttling;
     }
@@ -380,7 +380,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         long upto = 0;
                         try
                         {
-                            using (Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 while (upto < length)
                                 {
@@ -405,7 +405,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         string tempFileName = null;
                         try
                         {
-                            using (Org.Apache.Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
+                            using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
                             using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 tempFileName = tempOut.GetName();
@@ -421,7 +421,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         DeleteFile(name);
                         try
                         {
-                            using (Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 @out.CopyBytes(ii, ii.Length());
@@ -445,7 +445,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         string tempFileName = null;
                         try
                         {
-                            using (Org.Apache.Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
+                            using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
                             using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 tempFileName = tempOut.GetName();
@@ -486,7 +486,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         DeleteFile(name);
                         try
                         {
-                            using (Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 @out.CopyBytes(ii, ii.Length());
@@ -507,7 +507,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         DeleteFile(name);
                         try
                         {
-                            using (Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 // just fake access to prevent compiler warning
                                 @out.GetFilePointer();
@@ -760,7 +760,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         failOnCreateOutput = v;
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         lock (this)
         {
@@ -791,15 +791,15 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             unSyncedFiles.Add(name);
             createdFiles.Add(name);
             // System.out.println(Thread.currentThread().getName() + ": MDW: create " + name);
-            Org.Apache.Lucene.Store.IndexOutput delegateOutput = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState, context));
-            Org.Apache.Lucene.Store.IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
+            Lucene.Store.IndexOutput delegateOutput = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState, context));
+            Lucene.Store.IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
             AddFileHandle(io, name, Handle.Output);
             openFilesForWrite.Add(name);
             return MaybeThrottle(name, io);
         }
     }
 
-    private Org.Apache.Lucene.Store.IndexOutput MaybeThrottle(string name, Org.Apache.Lucene.Store.IndexOutput output)
+    private Lucene.Store.IndexOutput MaybeThrottle(string name, Lucene.Store.IndexOutput output)
     {
         // throttling REALLY slows down tests, so don't do it very often for SOMETIMES.
         if (throttling == Throttling.ALWAYS || (throttling == Throttling.SOMETIMES && randomState.NextInt(200) == 0))
@@ -817,7 +817,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         lock (this)
         {
@@ -835,7 +835,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
 
             Init();
-            Org.Apache.Lucene.Store.IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
+            Lucene.Store.IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
             string name = delegateOutput.GetName();
             if (name.ToLowerCase(Locale.ROOT).EndsWith(".tmp") == false)
             {
@@ -844,7 +844,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             unSyncedFiles.Add(name);
             createdFiles.Add(name);
-            Org.Apache.Lucene.Store.IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
+            Lucene.Store.IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
             AddFileHandle(io, name, Handle.Output);
             openFilesForWrite.Add(name);
             return MaybeThrottle(name, io);
@@ -883,7 +883,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         failOnOpenInput = v;
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         lock (this)
         {
@@ -1042,12 +1042,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         // now look for unreferenced files: discount ones that we tried to delete but could not
                         HashSet<string> allFiles = new HashSet(Arrays.AsList(ListAll()));
                         string[] startFiles = allFiles.ToArray(new string[0]);
-                        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
+                        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
                         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
                         // We must do this before opening writer otherwise writer will be angry if there are
                         // pending deletions:
                         TestUtil.DisableVirusChecker(@in);
-                        new Org.Apache.Lucene.Index.IndexWriter(@in, iwc).Rollback();
+                        new Lucene.Index.IndexWriter(@in, iwc).Rollback();
                         string[] endFiles = @in.ListAll();
                         HashSet<string> startSet = new TreeSet(Arrays.AsList(startFiles));
                         HashSet<string> endSet = new TreeSet(Arrays.AsList(endFiles));
@@ -1091,12 +1091,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             throw new Exception("unreferenced files: before delete:\n    " + DummyArrays.ToString(startFiles) + "\n  after delete:\n    " + DummyArrays.ToString(endFiles) + extras);
                         }
 
-                        Org.Apache.Lucene.Index.DirectoryReader ir1 = DirectoryReader.Open(this);
+                        Lucene.Index.DirectoryReader ir1 = DirectoryReader.Open(this);
                         int numDocs1 = ir1.NumDocs();
                         ir1.Dispose();
                         // Don't commit on close, so that no merges will be scheduled.
-                        new Org.Apache.Lucene.Index.IndexWriter(this, new Org.Apache.Lucene.Index.IndexWriterConfig(null).SetCommitOnClose(false)).Dispose();
-                        Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(this);
+                        new Lucene.Index.IndexWriter(this, new Lucene.Index.IndexWriterConfig(null).SetCommitOnClose(false)).Dispose();
+                        Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(this);
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
                         if (!(numDocs1 == numDocs2))
@@ -1143,7 +1143,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public virtual void RemoveIndexOutput(Org.Apache.Lucene.Store.IndexOutput @out, string name)
+    public virtual void RemoveIndexOutput(Lucene.Store.IndexOutput @out, string name)
     {
         lock (this)
         {
@@ -1265,7 +1265,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+    public override Lucene.Store.Lock ObtainLock(string name)
     {
         lock (this)
         {
@@ -1294,12 +1294,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public override Org.Apache.Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+    public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
     {
         return base.OpenChecksumInput(name);
     }
 
-    public override void CopyFrom(Org.Apache.Lucene.Store.Directory from, string src, string dest, Org.Apache.Lucene.Store.IOContext context)
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
     {
         base.CopyFrom(from, src, dest, context);
     }

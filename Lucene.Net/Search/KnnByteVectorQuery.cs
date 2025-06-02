@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Knn;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Knn;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class KnnByteVectorQuery : AbstractKnnVectorQuery
 {
     private static readonly TopDocs NO_RESULTS = TopDocsCollector.EMPTY_TOPDOCS;

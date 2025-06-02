@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestIndexOutputAlignment : LuceneTestCase
 {
     public virtual void TestAlignmentCalculation()
@@ -72,7 +72,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
     {
         try
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = new OutputStreamIndexOutput("test output", "test", new System.IO.MemoryStream(), 8192))
+            using (Lucene.Store.IndexOutput @out = new OutputStreamIndexOutput("test output", "test", new System.IO.MemoryStream(), 8192))
             {
                 for (int i = 0; i < 10 * RANDOM_MULTIPLIER; i++)
                 {

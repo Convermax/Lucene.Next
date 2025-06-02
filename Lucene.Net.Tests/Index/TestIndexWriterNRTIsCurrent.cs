@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,20 +24,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexWriterNRTIsCurrent : LuceneTestCase
 {
     public class ReaderHolder
     {
-        internal volatile Org.Apache.Lucene.Index.DirectoryReader reader;
+        internal volatile Lucene.Index.DirectoryReader reader;
         internal volatile bool stop = false;
     }
 
     public virtual void TestIsCurrentWithThreads()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         ReaderHolder holder = new ReaderHolder();
         int numReaderThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 5) : 2;
         ReaderThread[] threads = new ReaderThread[numReaderThreads];
@@ -72,12 +72,12 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
     public class WriterThread : ThreadWrapper
     {
         private readonly ReaderHolder holder;
-        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        private readonly Lucene.Index.IndexWriter writer;
         private readonly int numOps;
         private bool countdown = true;
         private readonly CountDownLatch latch;
         internal Exception failed;
-        internal WriterThread(ReaderHolder holder, Org.Apache.Lucene.Index.IndexWriter writer, int numOps, Random random, CountDownLatch latch) : base()
+        internal WriterThread(ReaderHolder holder, Lucene.Index.IndexWriter writer, int numOps, Random random, CountDownLatch latch) : base()
         {
             this.holder = holder;
             this.writer = writer;
@@ -87,11 +87,11 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
 
         public virtual void Run()
         {
-            Org.Apache.Lucene.Index.DirectoryReader currentReader = null;
+            Lucene.Index.DirectoryReader currentReader = null;
             Random random = LuceneTestCase.Random();
             try
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new TextField("id", "1", Field.Store.NO));
                 writer.AddDocument(doc);
                 holder.reader = currentReader = DirectoryReader.Open(writer);
@@ -127,7 +127,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     if (random.NextBoolean())
                     {
                         writer.Commit();
-                        Org.Apache.Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(currentReader);
+                        Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(currentReader);
                         if (newReader != null)
                         {
                             currentReader.DecRef();
@@ -195,7 +195,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                 return;
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader reader;
+            Lucene.Index.DirectoryReader reader;
             while ((reader = holder.reader) != null)
             {
                 if (reader.TryIncRef())

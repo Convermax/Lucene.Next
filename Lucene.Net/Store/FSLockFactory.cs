@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class FSLockFactory : LockFactory
 {
     /// <summary>
@@ -31,7 +31,7 @@ public abstract class FSLockFactory : LockFactory
         return NativeFSLockFactory.INSTANCE;
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(Org.Apache.Lucene.Store.Directory dir, string lockName)
+    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
     {
         if (!(dir is FSDirectory))
         {
@@ -45,5 +45,5 @@ public abstract class FSLockFactory : LockFactory
     /// Implement this method to obtain a lock for a FSDirectory instance.
     /// </summary>
     /// <exception cref = "IOException">if the lock could not be obtained.</exception>
-    protected abstract Org.Apache.Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName);
+    protected abstract Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName);
 }

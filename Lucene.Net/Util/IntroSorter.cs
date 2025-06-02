@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public abstract class IntroSorter : Org.Apache.Lucene.Index.Sorter
+namespace Lucene.Util;
+public abstract class IntroSorter : Lucene.Index.Sorter
 {
     /// <summary>
     /// Below this size threshold, the partition selection is simplified to a single median.

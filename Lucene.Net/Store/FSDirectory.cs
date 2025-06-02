@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class FSDirectory : BaseDirectory
 {
     // The underlying filesystem directory
@@ -151,7 +151,7 @@ public abstract class FSDirectory : BaseDirectory
         return Files.Size(directory.Resolve(name));
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         MaybeDeletePendingFiles();
@@ -167,7 +167,7 @@ public abstract class FSDirectory : BaseDirectory
         return new FSIndexOutput(name);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         MaybeDeletePendingFiles();

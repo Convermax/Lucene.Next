@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Store.ByteBuffersDataOutput;
-using Org.Apache.Lucene.Store;
+using static Lucene.Store.ByteBuffersDataOutput;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
-internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, FSTReader
+namespace Lucene.Util.Fst;
+internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
 {
     private readonly ByteBuffersDataOutput dataOutput;
     private readonly int blockBits;
@@ -138,7 +138,7 @@ internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         }
     }
 
-    public void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+    public void WriteTo(Lucene.Store.DataOutput @out)
     {
         dataOutput.CopyTo(@out);
     }

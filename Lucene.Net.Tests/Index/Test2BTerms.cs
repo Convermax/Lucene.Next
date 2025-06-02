@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct")]
 [Monster("very slow, use 5g minimum heap")]
 [TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
@@ -149,7 +149,7 @@ public class Test2BTerms : LuceneTestCase
         dir.SetCheckIndexOnClose(false);
         if (true)
         {
-            Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
             MergePolicy mp = w.GetConfig().GetMergePolicy();
             if (mp is LogByteSizeMergePolicy)
             {
@@ -157,12 +157,12 @@ public class Test2BTerms : LuceneTestCase
                 ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             MyTokenStream ts = new MyTokenStream(Random(), TERMS_PER_DOC);
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetIndexOptions(IndexOptions.DOCS);
             customType.SetOmitNorms(true);
-            Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("field", ts, customType);
+            Lucene.Document.Field field = new Lucene.Document.Field("field", ts, customType);
             doc.Add(field);
             // w.setInfoStream(System.out);
             int numDocs = (int)((TERM_COUNT / TERMS_PER_DOC));
@@ -207,7 +207,7 @@ public class Test2BTerms : LuceneTestCase
     private IList<BytesRef> FindTerms(IndexReader r)
     {
         System.@out.Println("TEST: findTerms");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
         IList<BytesRef> savedTerms = new List();
         int nextSave = TestUtil.NextInt(Random(), 500000, 1000000);
         BytesRef term;
@@ -229,7 +229,7 @@ public class Test2BTerms : LuceneTestCase
         System.@out.Println("TEST: run " + terms.Count + " terms on reader=" + r);
         IndexSearcher s = NewSearcher(r);
         Collections.Shuffle(terms, Random());
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
         bool failed = false;
         for (int iter = 0; iter < 10 * terms.Count; iter++)
         {

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Index.DocumentsWriterDeleteQueue;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,8 +25,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.Store.Lock
+namespace Lucene.Index;
+internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)
@@ -49,9 +49,9 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         internal readonly FieldInfos fieldInfos;
         internal readonly FrozenBufferedUpdates segmentUpdates;
         internal readonly FixedBitSet liveDocs;
-        internal readonly Org.Apache.Lucene.Index.Sorter.DocMap sortMap;
+        internal readonly Lucene.Index.Sorter.DocMap sortMap;
         internal readonly int delCount;
-        private FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        private FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.segmentInfo = segmentInfo;
             this.fieldInfos = fieldInfos;
@@ -102,7 +102,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     // Updates for our still-in-RAM (to be flushed next) segment
     private readonly BufferedUpdates pendingUpdates;
     // Current segment we are working on
-    private readonly Org.Apache.Lucene.Index.SegmentInfo segmentInfo;
+    private readonly Lucene.Index.SegmentInfo segmentInfo;
     // True if we aborted
     private bool aborted = false;
     private SetOnce<bool> flushPending = new SetOnce();
@@ -112,7 +112,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     private readonly InfoStream infoStream;
     private int numDocsInRAM;
     internal readonly DocumentsWriterDeleteQueue deleteQueue;
-    private readonly Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice deleteSlice;
+    private readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice deleteSlice;
     private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
     private readonly AtomicInt64 pendingNumDocs;
     private readonly LiveIndexWriterConfig indexWriterConfig;
@@ -122,7 +122,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     private int numDeletedDocIds = 0;
     private readonly int indexMajorVersionCreated;
     private readonly IndexingChain.ReservedField<NumericDocValuesField> parentField;
-    internal DocumentsWriterPerThread(int indexMajorVersionCreated, string segmentName, Org.Apache.Lucene.Store.Directory directoryOrig, Org.Apache.Lucene.Store.Directory directory, LiveIndexWriterConfig indexWriterConfig, DocumentsWriterDeleteQueue deleteQueue, FieldInfos.Builder fieldInfos, AtomicInt64 pendingNumDocs, bool enableTestPoints)
+    internal DocumentsWriterPerThread(int indexMajorVersionCreated, string segmentName, Lucene.Store.Directory directoryOrig, Lucene.Store.Directory directory, LiveIndexWriterConfig indexWriterConfig, DocumentsWriterDeleteQueue deleteQueue, FieldInfos.Builder fieldInfos, AtomicInt64 pendingNumDocs, bool enableTestPoints)
     {
         this.indexMajorVersionCreated = indexMajorVersionCreated;
         this.directory = new TrackingDirectoryWrapper(directory);
@@ -136,7 +136,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         if (!(numDocsInRAM == 0))
             Debug.Fail("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
-        segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), indexWriterConfig.GetIndexSort());
+        segmentInfo = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), indexWriterConfig.GetIndexSort());
         if (!(numDocsInRAM == 0))
             Debug.Fail("numDocsInRAM==0");
         if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
@@ -400,7 +400,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// <summary>
     /// Flush all pending docs to a new segment
     /// </summary>
-    internal Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
+    internal Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
     {
         if (!(flushPending.Get() == true))
             Debug.Fail("flushPending.Get()==true");
@@ -409,7 +409,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         if (!(deleteSlice.IsEmpty()))
             Debug.Fail("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
-        SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
+        SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, new Lucene.Store.IOContext(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
         double startMBUsed = lastCommittedBytesUsed / 1024. / 1024.;
         // Apply delete-by-docID now (delete-byDocID only
         // happens when an exception is hit processing that
@@ -443,7 +443,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             infoStream.Message("DWPT", "flush postings as segment " + flushState.segmentInfo.name + " numDocs=" + numDocsInRAM);
         }
 
-        Org.Apache.Lucene.Index.Sorter.DocMap sortMap;
+        Lucene.Index.Sorter.DocMap sortMap;
         try
         {
             DocIdSetIterator softDeletedDocs;
@@ -501,7 +501,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
 
             if (!(segmentInfo != null))
                 Debug.Fail("segmentInfo!=null");
-            Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment fs = new Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, sortMap);
+            Lucene.Index.DocumentsWriterPerThread.FlushedSegment fs = new Lucene.Index.DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, sortMap);
             SealFlushedSegment(fs, sortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
             {
@@ -545,7 +545,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         return filesToDelete;
     }
 
-    private FixedBitSet SortLiveDocs(Bits liveDocs, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    private FixedBitSet SortLiveDocs(Bits liveDocs, Lucene.Index.Sorter.DocMap sortMap)
     {
         if (!(liveDocs != null && sortMap != null))
             Debug.Fail("liveDocs!=null&&sortMap!=null");
@@ -566,13 +566,13 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// Seals the {@link SegmentInfo} for the new flushed segment and persists the deleted documents
     /// {@link FixedBitSet}.
     /// </summary>
-    internal void SealFlushedSegment(Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment flushedSegment, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
+    internal void SealFlushedSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment flushedSegment, Lucene.Index.Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
     {
         if (!(flushedSegment != null))
             Debug.Fail("flushedSegment!=null");
         SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
         IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SOURCE_FLUSH);
-        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
+        Lucene.Store.IOContext context = new Lucene.Store.IOContext(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
         bool success = false;
         try
         {
@@ -639,7 +639,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// <summary>
     /// Get current segment info we are writing.
     /// </summary>
-    internal Org.Apache.Lucene.Index.SegmentInfo GetSegmentInfo()
+    internal Lucene.Index.SegmentInfo GetSegmentInfo()
     {
         return segmentInfo;
     }
@@ -767,12 +767,12 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         return hasFlushed.Get() == true;
     }
 
-    public override void Dispose()
+    public override void EnsureValid()
     {
         throw new NotImplementedException();
     }
 
-    public override void EnsureValid()
+    public override void Dispose()
     {
         throw new NotImplementedException();
     }

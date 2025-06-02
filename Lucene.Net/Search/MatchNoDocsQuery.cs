@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class MatchNoDocsQuery : Query
 {
     private readonly string reason;
@@ -66,9 +66,9 @@ public class MatchNoDocsQuery : Query
             return 0;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly MatchNoDocsQuery pclass;
-        public AnonymousWeight(Org.Apache.Lucene.Search.Query query, MatchNoDocsQuery pclass) : base(query)
+        public AnonymousWeight(Lucene.Search.Query query, MatchNoDocsQuery pclass) : base(query)
         {
             this.pclass = pclass;
         }

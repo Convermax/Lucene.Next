@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class TopDocsCollector<T> : Collector
 {
     /// <summary>
@@ -171,6 +171,6 @@ public abstract class TopDocsCollector<T> : Collector
         return NewTopDocs(results, start);
     }
 
-    public abstract Org.Apache.Lucene.Search.LeafCollector GetLeafCollector(Org.Apache.Lucene.Index.LeafReaderContext context);
-    public abstract Org.Apache.Lucene.Search.ScoreMode ScoreMode();
+    public abstract Lucene.Search.LeafCollector GetLeafCollector(Lucene.Index.LeafReaderContext context);
+    public abstract Lucene.Search.ScoreMode ScoreMode();
 }

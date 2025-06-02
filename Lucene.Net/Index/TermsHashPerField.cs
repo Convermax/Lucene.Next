@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.BytesRefHash;
+using Lucene.Util;
+using static Lucene.Util.BytesRefHash;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 {
     private static readonly int HASH_INIT_SIZE = 4;
@@ -294,7 +294,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         return fieldName;
     }
 
-    private sealed class PostingsBytesStartArray : Org.Apache.Lucene.Util.BytesRefHash.BytesStartArray
+    private sealed class PostingsBytesStartArray : Lucene.Util.BytesRefHash.BytesStartArray
     {
         private readonly TermsHashPerField perField;
         private readonly Counter bytesUsed;

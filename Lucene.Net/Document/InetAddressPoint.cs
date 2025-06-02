@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class InetAddressPoint : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class InetAddressPoint : Lucene.Document.Field
 {
     // implementation note: we convert all addresses to IPv6: we expect prefix compression of values,
     // so its not wasteful, but allows one field to handle both IPv4 and IPv6.

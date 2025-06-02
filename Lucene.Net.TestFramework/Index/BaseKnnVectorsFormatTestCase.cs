@@ -1,13 +1,13 @@
-using static Org.Apache.Lucene.Index.VectorSimilarityFunction;
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.VectorSimilarityFunction;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,18 +29,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private VectorEncoding vectorEncoding;
     private VectorSimilarityFunction similarityFunction;
+    [Before]
     public virtual void Init()
     {
         vectorEncoding = RandomVectorEncoding();
         similarityFunction = RandomSimilarity();
     }
 
-    protected override void AddRandomFields(Org.Apache.Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         switch (vectorEncoding)
         {
@@ -87,13 +88,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestIllegalDimChangeTwoDocs()
     {
         // illegal change in the same segment
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
             ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector dimension: expected '4', but it has '6'.";
@@ -101,14 +102,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         // illegal change in a different segment
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
             w.Commit();
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
             ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT";
@@ -119,13 +120,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestIllegalSimilarityFunctionChange()
     {
         // illegal change in the same segment
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
             ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector similarity function: expected 'DOT_PRODUCT', but it has 'EUCLIDEAN'.";
@@ -133,14 +134,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         // illegal change a different segment
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
             w.Commit();
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
             ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN";
@@ -150,18 +151,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalDimChangeTwoWriters()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
                 ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=2, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -173,7 +174,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         using (var dir = NewDirectory())
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
             Codec codec = GetCodec();
             if (codec.KnnVectorsFormat()is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
@@ -184,11 +185,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             TestMergeScheduler mergeScheduler = new TestMergeScheduler();
             iwc.SetMergeScheduler(mergeScheduler);
             iwc.SetMergePolicy(new ForceMergePolicy(iwc.GetMergePolicy()));
-            using (var writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            using (var writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    var doc = new Org.Apache.Lucene.Document.Document();
+                    var doc = new Lucene.Document.Document();
                     doc.Add(new KnnFloatVectorField("field", new float[] { i, i + 1, i + 2, i + 3 }));
                     writer.AddDocument(doc);
                 }
@@ -196,7 +197,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 writer.Commit();
                 for (int i = 0; i < 10; i++)
                 {
-                    var doc = new Org.Apache.Lucene.Document.Document();
+                    var doc = new Lucene.Document.Document();
                     doc.Add(new KnnFloatVectorField("otherVector", new float[] { i, i, i, i }));
                     writer.AddDocument(doc);
                 }
@@ -220,7 +221,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         using (var dir = NewDirectory())
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
             Codec codec = GetCodec();
             if (codec.KnnVectorsFormat()is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
@@ -231,11 +232,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             TestMergeScheduler mergeScheduler = new TestMergeScheduler();
             iwc.SetMergeScheduler(mergeScheduler);
             iwc.SetMergePolicy(new ForceMergePolicy(iwc.GetMergePolicy()));
-            using (var writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            using (var writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    var doc = new Org.Apache.Lucene.Document.Document();
+                    var doc = new Lucene.Document.Document();
                     doc.Add(new KnnByteVectorField("field", new byte[] { (byte)(i), (byte)(i), (byte)(i), (byte)(i) }));
                     writer.AddDocument(doc);
                 }
@@ -243,7 +244,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 writer.Commit();
                 for (int i = 0; i < 10; i++)
                 {
-                    var doc = new Org.Apache.Lucene.Document.Document();
+                    var doc = new Lucene.Document.Document();
                     doc.Add(new KnnByteVectorField("otherVector", new byte[] { (byte)(i), (byte)(i), (byte)(i), (byte)(i) }));
                     writer.AddDocument(doc);
                 }
@@ -301,9 +302,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestWriterRamEstimate()
     {
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[0]);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
         KnnVectorsFormat format = codec.KnnVectorsFormat();
         using (KnnVectorsWriter writer = format.FieldsWriter(state))
@@ -332,18 +333,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalSimilarityFunctionChangeTwoWriters()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
                 ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN", expected.GetMessage());
@@ -354,17 +355,17 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestAddIndexesDirectory0()
     {
         string fieldName = "field";
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 w2.AddIndexes(dir);
                 w2.ForceMerge(1);
@@ -384,17 +385,17 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestAddIndexesDirectory1()
     {
         string fieldName = "field";
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
                 w.AddDocument(doc);
             }
 
             doc.Add(new KnnFloatVectorField(fieldName, new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 w2.AddDocument(doc);
                 w2.AddIndexes(dir);
@@ -416,17 +417,17 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         string fieldName = "field";
         float[] vector = new float[2];
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KnnFloatVectorField(fieldName, vector, VectorSimilarityFunction.DOT_PRODUCT));
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
                 vector[0] = 1;
                 vector[1] = 1;
@@ -452,22 +453,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalDimChangeViaAddIndexesDirectory()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
                 w2.AddDocument(doc);
-                ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new Org.Apache.Lucene.Store.Directory[] { dir })));
+                ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new Lucene.Store.Directory[] { dir })));
                 AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -475,19 +476,19 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalSimilarityFunctionChangeViaAddIndexesDirectory()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
                 w2.AddDocument(doc);
                 ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
@@ -498,22 +499,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalDimChangeViaAddIndexesCodecReader()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
                 w2.AddDocument(doc);
-                using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
+                using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
                     ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
                     AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -524,22 +525,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalSimilarityFunctionChangeViaAddIndexesCodecReader()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
                 w2.AddDocument(doc);
-                using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
+                using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
                     ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
                     AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -550,22 +551,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalDimChangeViaAddIndexesSlowCodecReader()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
                 w2.AddDocument(doc);
-                using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
+                using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
                     ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
                     AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -576,22 +577,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalSimilarityFunctionChangeViaAddIndexesSlowCodecReader()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
                 w2.AddDocument(doc);
-                using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
+                using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
                     ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
                     AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
@@ -602,10 +603,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalMultipleValues()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
@@ -615,22 +616,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalDimensionTooLarge()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
             Exception exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc2);
-            Org.Apache.Lucene.Document.Document doc3 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc3 = new Lucene.Document.Document();
             doc3.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
             exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc3)));
             AssertTrue(exc.GetMessage().Contains("Inconsistency of field data structures across documents for field [f]") || exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             w.Flush();
-            Org.Apache.Lucene.Document.Document doc4 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc4 = new Lucene.Document.Document();
             doc4.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
             exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc4)));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
@@ -639,13 +640,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIllegalEmptyVector()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             Exception e = ExpectThrows(typeof(ArgumentException), (() => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.EUCLIDEAN))));
             AssertEquals("cannot index an empty vector", e.GetMessage());
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.EUCLIDEAN));
             w.AddDocument(doc2);
         }
@@ -654,20 +655,20 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     // Write vectors, one segment with default codec, another with SimpleText, then forceMerge
     public virtual void TestDifferentCodecs1()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetCodec(Codec.ForName("SimpleText"));
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
@@ -678,20 +679,20 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     // Write vectors, one segment with SimpleText, another with default codec, then forceMerge
     public virtual void TestDifferentCodecs2()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(Codec.ForName("SimpleText"));
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
@@ -709,16 +710,16 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestDeleteAllVectorDocs()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "0", Field.Store.NO));
             doc.Add(new KnnFloatVectorField("v", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
-            w.AddDocument(new Org.Apache.Lucene.Document.Document());
+            w.AddDocument(new Lucene.Document.Document());
             w.Commit();
-            using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
             {
                 FloatVectorValues values = GetOnlyLeafReader(r).GetFloatVectorValues("v");
                 AssertNotNull(values);
@@ -727,7 +728,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
             w.DeleteDocuments(new Term("id", "0"));
             w.ForceMerge(1);
-            using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
             {
                 LeafReader leafReader = GetOnlyLeafReader(r);
                 FloatVectorValues values = leafReader.GetFloatVectorValues("v");
@@ -742,15 +743,15 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestKnnVectorFieldMissingFromOneSegment()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir()))
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir()))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "0", Field.Store.NO));
             doc.Add(new KnnFloatVectorField("v0", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("v1", new float[] { 2, 3, 5, 6 }, VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -778,12 +779,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             fieldVectorEncodings[i] = RandomVectorEncoding();
         }
 
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig()))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 for (int field = 0; field < numFields; field++)
                 {
                     string fieldName = "int" + field;
@@ -872,15 +873,15 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestFloatVectorScorerIteration()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
             iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         }
 
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -955,15 +956,15 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestByteVectorScorerIteration()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
             iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         }
 
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -1038,20 +1039,20 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestEmptyFloatVectorData()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            var doc1 = new Org.Apache.Lucene.Document.Document();
+            var doc1 = new Lucene.Document.Document();
             doc1.Add(new StringField("id", "0", Field.Store.NO));
             doc1.Add(new KnnFloatVectorField("v", new float[] { 2, 3, 5, 6 }, DOT_PRODUCT));
             w.AddDocument(doc1);
-            var doc2 = new Org.Apache.Lucene.Document.Document();
+            var doc2 = new Lucene.Document.Document();
             doc2.Add(new StringField("id", "1", Field.Store.NO));
             w.AddDocument(doc2);
             w.DeleteDocuments(new Term("id", Convert.ToString(0)));
             w.Commit();
             w.ForceMerge(1);
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader r = GetOnlyLeafReader(reader);
                 FloatVectorValues values = r.GetFloatVectorValues("v");
@@ -1064,20 +1065,20 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestEmptyByteVectorData()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            var doc1 = new Org.Apache.Lucene.Document.Document();
+            var doc1 = new Lucene.Document.Document();
             doc1.Add(new StringField("id", "0", Field.Store.NO));
             doc1.Add(new KnnByteVectorField("v", new byte[] { 2, 3, 5, 6 }, DOT_PRODUCT));
             w.AddDocument(doc1);
-            var doc2 = new Org.Apache.Lucene.Document.Document();
+            var doc2 = new Lucene.Document.Document();
             doc2.Add(new StringField("id", "1", Field.Store.NO));
             w.AddDocument(doc2);
             w.DeleteDocuments(new Term("id", Convert.ToString(0)));
             w.Commit();
             w.ForceMerge(1);
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader r = GetOnlyLeafReader(reader);
                 ByteVectorValues values = r.GetByteVectorValues("v");
@@ -1112,18 +1113,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             0,
             0
         };
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(3).SetRAMBufferSizeMB(-1)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(3).SetRAMBufferSizeMB(-1)))
         {
-            Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc1 = new Lucene.Document.Document();
             doc1.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.EUCLIDEAN));
             v[0] = 1;
-            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.EUCLIDEAN));
             iw.AddDocument(doc1);
             iw.AddDocument(doc2);
             v[0] = 2;
-            Org.Apache.Lucene.Document.Document doc3 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc3 = new Lucene.Document.Document();
             doc3.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.EUCLIDEAN));
             iw.AddDocument(doc3);
             iw.ForceMerge(1);
@@ -1148,11 +1149,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestSortedIndex()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             Add(iw, fieldName, 1, 1, new float[] { -1, 0 });
             Add(iw, fieldName, 4, 4, new float[] { 0, 1 });
@@ -1180,11 +1181,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestSortedIndexBytes()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             Add(iw, fieldName, 1, 1, new byte[] { -1, 0 });
             Add(iw, fieldName, 4, 4, new byte[] { 0, 1 });
@@ -1211,10 +1212,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndexMultipleKnnVectorFields()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             float[] v = new float[]
             {
                 1,
@@ -1225,7 +1226,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             iw.AddDocument(doc);
             v[0] = 2;
             iw.AddDocument(doc);
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("field3", new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.DOT_PRODUCT));
             iw.AddDocument(doc);
             iw.ForceMerge(1);
@@ -1268,15 +1269,15 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
             iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         }
 
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -1377,15 +1378,15 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandomBytes()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
             iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         }
 
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -1487,10 +1488,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestSearchWithVisitedLimit()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             int numDoc = 300;
             int dimension = 10;
@@ -1553,10 +1554,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandomWithUpdatesAndGraph()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         string fieldName = "field";
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -1646,24 +1647,24 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, string field, int id, float[] vector, VectorSimilarityFunction similarityFunction)
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         Add(iw, field, id, Random().NextInt(100), vector, similarityFunction);
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, string field, int id, byte[] vector, VectorSimilarityFunction similarity)
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, byte[] vector, VectorSimilarityFunction similarity)
     {
         Add(iw, field, id, Random().NextInt(100), vector, similarity);
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, string field, int id, int sortKey, byte[] vector)
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, int sortKey, byte[] vector)
     {
         Add(iw, field, id, sortKey, vector, VectorSimilarityFunction.EUCLIDEAN);
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, string field, int id, int sortKey, byte[] vector, VectorSimilarityFunction similarityFunction)
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, int sortKey, byte[] vector, VectorSimilarityFunction similarityFunction)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         if (vector != null)
         {
             doc.Add(new KnnByteVectorField(field, vector, similarityFunction));
@@ -1676,14 +1677,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         iw.UpdateDocument(idTerm, doc);
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, string field, int id, int sortkey, float[] vector)
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, int sortkey, float[] vector)
     {
         Add(iw, field, id, sortkey, vector, VectorSimilarityFunction.EUCLIDEAN);
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, string field, int id, int sortkey, float[] vector, VectorSimilarityFunction similarityFunction)
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, int sortkey, float[] vector, VectorSimilarityFunction similarityFunction)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         if (vector != null)
         {
             doc.Add(new KnnFloatVectorField(field, vector, similarityFunction));
@@ -1739,11 +1740,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestCheckIndexIncludesVectors()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("v1", RandomNormalizedVector(4), VectorSimilarityFunction.EUCLIDEAN));
                 w.AddDocument(doc);
                 doc.Add(new KnnFloatVectorField("v2", RandomNormalizedVector(4), VectorSimilarityFunction.EUCLIDEAN));
@@ -1785,15 +1786,15 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestAdvance()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
                 int numdocs = AtLeast(1500);
                 string fieldName = "field";
                 for (int i = 0; i < numdocs; i++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     // randomly add a vector field
                     if (Random().NextInt(4) == 3)
                     {
@@ -1860,12 +1861,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         double fieldValuesCheckSum = 0;
         int fieldDocCount = 0;
         long fieldSumDocIDs = 0;
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig()))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 int docID = Random().NextInt(numDocs);
                 doc.Add(new StoredField("id", docID));
                 if (Random().NextInt(4) == 3)
@@ -1921,13 +1922,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 {
                                     int ord = iter.Index();
                                     checksum += byteVectorValues.VectorValue(ord)[0];
-                                    Org.Apache.Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
+                                    Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
                                     sumDocIds += int.Parse(doc["id"]);
                                 }
 
                                 for (int ord = 0; ord < byteVectorValues.Count(); ord++)
                                 {
-                                    Org.Apache.Lucene.Document.Document doc = storedFields.Document(byteVectorValues.OrdToDoc(ord), Set.Of("id"));
+                                    Lucene.Document.Document doc = storedFields.Document(byteVectorValues.OrdToDoc(ord), Set.Of("id"));
                                     sumOrdToDocIds += int.Parse(doc["id"]);
                                 }
                             }
@@ -1948,13 +1949,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 {
                                     int ord = iter.Index();
                                     checksum += vectorValues.VectorValue(ord)[0];
-                                    Org.Apache.Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
+                                    Lucene.Document.Document doc = storedFields.Document(iter.DocID(), Set.Of("id"));
                                     sumDocIds += int.Parse(doc["id"]);
                                 }
 
                                 for (int ord = 0; ord < vectorValues.Count(); ord++)
                                 {
-                                    Org.Apache.Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
+                                    Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
                                     sumOrdToDocIds += int.Parse(doc["id"]);
                                 }
                             }
@@ -1972,17 +1973,17 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMismatchedFields()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KnnFloatVectorField("float", new float[] { 1F, 2F }));
         doc.Add(new KnnByteVectorField("byte", new byte[] { 42 }));
         w1.AddDocument(doc);
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
         w2.AddDocument(doc);
         w2.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
         w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
         reader.Dispose();

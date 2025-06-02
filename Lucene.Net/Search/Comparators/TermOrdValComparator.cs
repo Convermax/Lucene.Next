@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Comparators;
+namespace Lucene.Search.Comparators;
 public class TermOrdValComparator : FieldComparator<BytesRef>
 {
     /* Ords for each slot.
@@ -563,12 +563,12 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private readonly int maxDoc;
         private readonly string field;
         private readonly bool dense;
-        private readonly Org.Apache.Lucene.Index.TermsEnum docValuesTerms;
+        private readonly Lucene.Index.TermsEnum docValuesTerms;
         private int doc = -1;
         private ArrayDeque<PostingsEnumAndOrd> postings;
         private DocIdSetIterator docsWithField;
         private PriorityQueue<PostingsEnumAndOrd> disjunction;
-        internal CompetitiveIterator(LeafReaderContext context, string field, bool dense, Org.Apache.Lucene.Index.TermsEnum docValuesTerms)
+        internal CompetitiveIterator(LeafReaderContext context, string field, bool dense, Lucene.Index.TermsEnum docValuesTerms)
         {
             this.context = context;
             this.maxDoc = context.Reader().MaxDoc();
@@ -686,7 +686,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 docValuesTerms.SeekExact(minOrd);
                 BytesRef minTerm = docValuesTerms.Term();
-                Org.Apache.Lucene.Index.TermsEnum terms = context.Reader().Terms(field).GetEnumerator();
+                Lucene.Index.TermsEnum terms = context.Reader().Terms(field).GetEnumerator();
                 if (terms.SeekExact(minTerm) == false)
                 {
                     throw new InvalidOperationException("Term " + minTerm + " exists in doc values but not in the terms index");

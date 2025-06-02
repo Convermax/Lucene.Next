@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,12 +23,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestNGramPhraseQuery : LuceneTestCase
 {
     private static IndexReader reader;
-    private static Org.Apache.Lucene.Store.Directory directory;
+    private static Lucene.Store.Directory directory;
     private static IndexSearcher searcher;
+    [BeforeClass]
     public static void BeforeClass()
     {
         directory = NewDirectory();
@@ -38,6 +39,7 @@ public class TestNGramPhraseQuery : LuceneTestCase
         searcher = new IndexSearcher(reader);
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();

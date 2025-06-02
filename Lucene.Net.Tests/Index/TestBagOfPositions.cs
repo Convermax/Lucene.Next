@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("Direct")]
 public class TestBagOfPositions : LuceneTestCase
 {
@@ -36,7 +36,7 @@ public class TestBagOfPositions : LuceneTestCase
         int numTerms = AtLeast(100);
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
         if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TEST_NIGHTLY || RANDOM_MULTIPLIER > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
@@ -60,7 +60,7 @@ public class TestBagOfPositions : LuceneTestCase
 
         Collections.Shuffle(postingsList, Random());
         ConcurrentQueue<string> postings = new ConcurrentQueue(postingsList);
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpositions"));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpositions"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
@@ -92,8 +92,8 @@ public class TestBagOfPositions : LuceneTestCase
         for (int threadID = 0; threadID < threadCount; threadID++)
         {
             Random threadRandom = new Random(Random().NextLong());
-            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("field", "", fieldType);
+            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Document.Field field = new Lucene.Document.Field("field", "", fieldType);
             document.Add(field);
             threads[threadID] = new AnonymousThreadWrapper(startingGun, postings, threadRandom, maxTermsPerDoc, field, iw, document);
             threads[threadID].Start();
@@ -106,13 +106,13 @@ public class TestBagOfPositions : LuceneTestCase
         }
 
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         AssertEquals(1, ir.Leaves().Count);
         LeafReader air = ir.Leaves()[0].Reader();
         Terms terms = air.Terms("field");
         // numTerms-1 because there cannot be a term 0 with 0 postings:
         AssertEquals(numTerms - 1, terms.Count);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
         {
@@ -164,10 +164,10 @@ public class TestBagOfPositions : LuceneTestCase
         private readonly ConcurrentQueue<string> postings;
         private readonly Random threadRandom;
         private readonly int maxTermsPerDoc;
-        private readonly Org.Apache.Lucene.Document.Field field;
+        private readonly Lucene.Document.Field field;
         private readonly RandomIndexWriter iw;
-        private readonly Org.Apache.Lucene.Document.Document document;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, ConcurrentQueue<string> postings, Random threadRandom, int maxTermsPerDoc, Org.Apache.Lucene.Document.Field field, RandomIndexWriter iw, Org.Apache.Lucene.Document.Document document)
+        private readonly Lucene.Document.Document document;
+        public AnonymousThreadWrapper(CountDownLatch startingGun, ConcurrentQueue<string> postings, Random threadRandom, int maxTermsPerDoc, Lucene.Document.Field field, RandomIndexWriter iw, Lucene.Document.Document document)
         {
             this.startingGun = startingGun;
             this.postings = postings;

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90.Blocktree;
+using Lucene.Codecs.Lucene912;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 public class BlockTreeOrdsPostingsFormat : PostingsFormat
 {
     private readonly int minTermBlockSize;

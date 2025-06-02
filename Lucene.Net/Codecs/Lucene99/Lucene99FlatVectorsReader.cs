@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene95;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
@@ -55,7 +55,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.META_EXTENSION);
         int versionMeta = -1;
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+        using (Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
         {
             Exception priorE = null;
             try
@@ -76,7 +76,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return versionMeta;
     }
 
-    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Org.Apache.Lucene.Store.IOContext context)
+    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
         IndexInput @in = state.directory.OpenInput(fileName, context);
@@ -86,7 +86,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99FlatVectorsFormat.VERSION_START, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (versionMeta != versionVectorData)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
+                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
             }
 
             CodecUtil.RetrieveChecksum(@in);
@@ -102,14 +102,14 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         }
     }
 
-    private void ReadFields(Org.Apache.Lucene.Store.ChecksumIndexInput meta, FieldInfos infos)
+    private void ReadFields(Lucene.Store.ChecksumIndexInput meta, FieldInfos infos)
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
             FieldInfo info = infos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
 
             FieldEntry fieldEntry = FieldEntry.Create(meta, info);

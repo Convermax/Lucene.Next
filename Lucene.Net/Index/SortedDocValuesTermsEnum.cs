@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class SortedDocValuesTermsEnum : BaseTermsEnum
 {
     private readonly SortedDocValues values;
@@ -35,7 +35,7 @@ internal class SortedDocValuesTermsEnum : BaseTermsEnum
         scratch = new BytesRefBuilder();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         int ord = values.LookupTerm(text);
         if (ord >= 0)

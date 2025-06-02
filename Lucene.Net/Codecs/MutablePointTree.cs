@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
-public abstract class MutablePointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+namespace Lucene.Codecs;
+public abstract class MutablePointTree : Lucene.Index.PointValues.PointTree
 {
     /// <summary>
     /// Sole constructor.
@@ -55,7 +55,7 @@ public abstract class MutablePointTree : Org.Apache.Lucene.Index.PointValues.Poi
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     public abstract void Restore(int i, int j);
-    public Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+    public Lucene.Index.PointValues.PointTree Clone()
     {
         throw new NotSupportedException();
     }
@@ -85,13 +85,13 @@ public abstract class MutablePointTree : Org.Apache.Lucene.Index.PointValues.Poi
         throw new NotSupportedException();
     }
 
-    public virtual void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    public virtual void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         throw new NotSupportedException();
     }
 
     public abstract long Size();
-    public abstract void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor);
+    public abstract void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor);
     object System.ICloneable.Clone()
     {
         return Clone();

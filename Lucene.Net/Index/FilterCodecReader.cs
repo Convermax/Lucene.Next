@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class FilterCodecReader : CodecReader
 {
     /// <summary>
@@ -160,11 +160,11 @@ public abstract class FilterCodecReader : CodecReader
             return numDocs;
         }
 
-        private readonly Org.Apache.Lucene.Index.CodecReader reader;
+        private readonly Lucene.Index.CodecReader reader;
         private readonly CodecReader reader;
         private readonly Bits liveDocs;
         private readonly int numDocs;
-        public AnonymousFilterCodecReader(Org.Apache.Lucene.Index.CodecReader reader, CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
+        public AnonymousFilterCodecReader(Lucene.Index.CodecReader reader, CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
         {
             this.reader = reader;
             this.reader = reader;

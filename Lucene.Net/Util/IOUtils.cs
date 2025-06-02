@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class IOUtils
 {
     /// <summary>
@@ -168,7 +168,7 @@ public sealed class IOUtils
     /// 
     /// <p>Note that the files should not be null.
     /// </summary>
-    public static void DeleteFilesIgnoringExceptions(Org.Apache.Lucene.Store.Directory dir, Collection<string> files)
+    public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, Collection<string> files)
     {
         foreach (string name in files)
         {
@@ -182,7 +182,7 @@ public sealed class IOUtils
         }
     }
 
-    public static void DeleteFilesIgnoringExceptions(Org.Apache.Lucene.Store.Directory dir, params string[] files)
+    public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, params string[] files)
     {
         DeleteFilesIgnoringExceptions(dir, DummyArrays.AsList(files));
     }
@@ -194,7 +194,7 @@ public sealed class IOUtils
     /// </summary>
     /// <param name = "dir">Directory to delete files from</param>
     /// <param name = "names">file names to delete</param>
-    public static void DeleteFiles(Org.Apache.Lucene.Store.Directory dir, Collection<string> names)
+    public static void DeleteFiles(Lucene.Store.Directory dir, Collection<string> names)
     {
         Exception th = null;
         foreach (string name in names)

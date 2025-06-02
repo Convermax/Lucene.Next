@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
-public record BooleanClause(Query query, Org.Apache.Lucene.Search.BooleanClause.Occur occur)
+namespace Lucene.Search;
+public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur)
 {
     /// <summary>
     /// Specifies how clauses are to occur in matching documents.

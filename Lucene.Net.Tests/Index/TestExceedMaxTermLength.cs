@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,17 +24,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestExceedMaxTermLength : LuceneTestCase
 {
     private static readonly int minTestTermLength = IndexWriter.MAX_TERM_LENGTH + 1;
     private static readonly int maxTestTermLength = IndexWriter.MAX_TERM_LENGTH * 2;
-    internal Org.Apache.Lucene.Store.Directory dir = null;
+    internal Lucene.Store.Directory dir = null;
+    [Before]
     public virtual void CreateDir()
     {
         dir = NewDirectory();
     }
 
+    [After]
     public virtual void DestroyDir()
     {
         dir.Dispose();
@@ -45,28 +47,28 @@ public class TestExceedMaxTermLength : LuceneTestCase
     {
         MockAnalyzer mockAnalyzer = new MockAnalyzer(Random());
         mockAnalyzer.SetMaxTokenLength(int.MaxValue);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), mockAnalyzer));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), mockAnalyzer));
         try
         {
             FieldType ft = new FieldType();
             ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
             ft.SetStored(Random().NextBoolean());
             ft.Freeze();
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Org.Apache.Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
+                doc.Add(new Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
             }
 
             // problematic field
             string name = TestUtil.RandomSimpleString(Random(), 1, 50);
             string value = TestUtil.RandomSimpleString(Random(), minTestTermLength, maxTestTermLength);
-            Org.Apache.Lucene.Document.Field f = new Org.Apache.Lucene.Document.Field(name, value, ft);
+            Lucene.Document.Field f = new Lucene.Document.Field(name, value, ft);
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Org.Apache.Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
+                doc.Add(new Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
             }
 
             doc.Add(f);
@@ -89,7 +91,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
 
     public virtual void TestBinaryValue()
     {
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         try
         {
             FieldType ft = new FieldType();
@@ -97,21 +99,21 @@ public class TestExceedMaxTermLength : LuceneTestCase
             ft.SetStored(Random().NextBoolean());
             ft.SetTokenized(false);
             ft.Freeze();
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Org.Apache.Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
+                doc.Add(new Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
             }
 
             // problematic field
             string name = TestUtil.RandomSimpleString(Random(), 1, 50);
             BytesRef value = TestUtil.RandomBinaryTerm(Random(), TestUtil.NextInt(Random(), minTestTermLength, maxTestTermLength));
-            Org.Apache.Lucene.Document.Field f = new Org.Apache.Lucene.Document.Field(name, value, ft);
+            Lucene.Document.Field f = new Lucene.Document.Field(name, value, ft);
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Org.Apache.Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
+                doc.Add(new Lucene.Document.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
             }
 
             doc.Add(f);

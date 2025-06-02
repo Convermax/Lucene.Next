@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
+using Lucene.Codecs;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class SegmentDocValuesProducer : DocValuesProducer
 {
     internal readonly Dictionary<string, DocValuesProducer> dvProducersByField = new Dictionary();
@@ -36,7 +36,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     /// <param name = "coreInfos">fieldinfos for the segment</param>
     /// <param name = "allInfos">all fieldinfos including updated ones</param>
     /// <param name = "segDocValues">producer map</param>
-    internal SegmentDocValuesProducer(SegmentCommitInfo si, Org.Apache.Lucene.Store.Directory dir, FieldInfos coreInfos, FieldInfos allInfos, SegmentDocValues segDocValues)
+    internal SegmentDocValuesProducer(SegmentCommitInfo si, Lucene.Store.Directory dir, FieldInfos coreInfos, FieldInfos allInfos, SegmentDocValues segDocValues)
     {
         try
         {

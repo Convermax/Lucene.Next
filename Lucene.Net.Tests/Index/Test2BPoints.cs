@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct", "Compressing")]
 [TimeoutSuite(millis: int.MaxValue)]
 [Monster("takes at least 4 hours and consumes many GB of temp disk space")]
@@ -34,10 +34,10 @@ public class Test2BPoints : LuceneTestCase
 {
     public virtual void Test1D()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -49,7 +49,7 @@ public class Test2BPoints : LuceneTestCase
         int counter = 0;
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int j = 0; j < 26; j++)
             {
                 long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
@@ -65,7 +65,7 @@ public class Test2BPoints : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(numDocs, s.Count(LongPoint.NewRangeQuery("long", long.MinValue, long.MaxValue)));
         AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Count() > int.MaxValue);
@@ -78,10 +78,10 @@ public class Test2BPoints : LuceneTestCase
 
     public virtual void Test2D()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -93,7 +93,7 @@ public class Test2BPoints : LuceneTestCase
         int counter = 0;
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int j = 0; j < 26; j++)
             {
                 long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
@@ -110,7 +110,7 @@ public class Test2BPoints : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(numDocs, s.Count(LongPoint.NewRangeQuery("long", new long[] { long.MinValue, long.MinValue }, new long[] { long.MaxValue, long.MaxValue })));
         AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Count() > int.MaxValue);

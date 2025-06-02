@@ -1,18 +1,18 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Util.ByteBlockPool;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.DocValuesUpdate;
-using static Org.Apache.Lucene.Index.FieldInfos;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using static Org.Apache.Lucene.Index.MergePolicy;
-using static Org.Apache.Lucene.Index.Sorter;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Util.ByteBlockPool;
+using Lucene.Analysis;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Index.DocValuesUpdate;
+using static Lucene.Index.FieldInfos;
+using static Lucene.Index.IndexWriterConfig;
+using static Lucene.Index.MergePolicy;
+using static Lucene.Index.Sorter;
+using Lucene.Internal.Hppc;
+using Lucene.Internal.Tests;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -34,7 +34,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
 {
     /// <summary>
@@ -111,9 +111,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     // IndexWriter
     private readonly AtomicReference<Exception> tragedy = new AtomicReference(null);
     // original user directory
-    private readonly Org.Apache.Lucene.Store.Directory directoryOrig;
+    private readonly Lucene.Store.Directory directoryOrig;
     // wrapped with additional checks
-    private readonly Org.Apache.Lucene.Store.Directory directory;
+    private readonly Lucene.Store.Directory directory;
     // increments every time a change is completed
     private readonly AtomicInt64 changeCount = new AtomicInt64();
     // last changeCount that was committed
@@ -126,7 +126,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private volatile long pendingCommitChangeCount;
     private Collection<string> filesToCommit;
     private readonly SegmentInfos segmentInfos;
-    internal readonly Org.Apache.Lucene.Index.FieldInfos.FieldNumbers globalFieldNumberMap;
+    internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumberMap;
     internal readonly DocumentsWriter docWriter;
     private readonly EventQueue eventQueue = new EventQueue(this);
     private readonly MergeScheduler.MergeSource mergeSource = new IndexWriterMergeSource(this);
@@ -140,8 +140,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // for a certain thread are processed once the thread returns from IW
         private readonly Semaphore permits = new Semaphore(int.MaxValue);
         private readonly Queue<Event> queue = new ConcurrentQueue();
-        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
-        internal EventQueue(Org.Apache.Lucene.Index.IndexWriter writer)
+        private readonly Lucene.Index.IndexWriter writer;
+        internal EventQueue(Lucene.Index.IndexWriter writer)
         {
             this.writer = writer;
         }
@@ -240,7 +240,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     // used by forceMerge to note those needing merging
     private readonly Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
     private int mergeMaxNumSegments;
-    private Org.Apache.Lucene.Store.Lock writeLock;
+    private Lucene.Store.Lock writeLock;
     private volatile bool closed;
     private volatile bool closing;
     private readonly AtomicBoolean maybeMerge = new AtomicBoolean();
@@ -291,7 +291,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             this.pclass.eventQueue.Add(((w) => w.DeleteNewFiles(files)));
         }
 
-        public void FlushFailed(Org.Apache.Lucene.Index.SegmentInfo info)
+        public void FlushFailed(Lucene.Index.SegmentInfo info)
         {
             this.pclass.eventQueue.Add(((w) => w.FlushFailed(info)));
         }
@@ -373,7 +373,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     ///     instance</returns>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    internal virtual Org.Apache.Lucene.Index.DirectoryReader GetReader(bool applyAllDeletes, bool writeAllDeletes)
+    internal virtual Lucene.Index.DirectoryReader GetReader(bool applyAllDeletes, bool writeAllDeletes)
     {
         EnsureOpen();
         if (writeAllDeletes && applyAllDeletes == false)
@@ -839,7 +839,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "IOException">if the directory cannot be read/written to, or if it does not exist and
     ///     <code>conf.getOpenMode()</code> is <code>OpenMode.APPEND</code> or if there is any other
     ///     low-level IO error</exception>
-    public IndexWriter(Org.Apache.Lucene.Store.Directory d, Org.Apache.Lucene.Index.IndexWriterConfig conf)
+    public IndexWriter(Lucene.Store.Directory d, Lucene.Index.IndexWriterConfig conf)
     {
         enableTestPoints = IsEnableTestPoints();
         // prevent reuse by other instances
@@ -858,7 +858,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             directory = new LockValidatingDirectoryWrapper(d, writeLock);
             mergeScheduler = config.GetMergeScheduler();
             mergeScheduler.Initialize(infoStream, directoryOrig);
-            Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode mode = config.GetOpenMode();
+            Lucene.Index.IndexWriterConfig.OpenMode mode = config.GetOpenMode();
             bool indexExists;
             bool create;
             if (mode == OpenMode.CREATE)
@@ -1131,7 +1131,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         else if (si.info.GetUseCompoundFile())
         {
             // cfs
-            using (Org.Apache.Lucene.Store.Directory cfs = codec.CompoundFormat().GetCompoundReader(si.info.dir, si.info, IOContext.DEFAULT))
+            using (Lucene.Store.Directory cfs = codec.CompoundFormat().GetCompoundReader(si.info.dir, si.info, IOContext.DEFAULT))
             {
                 return reader.Read(cfs, si.info, "", IOContext.READONCE);
             }
@@ -1147,9 +1147,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Loads or returns the already loaded the global field number map for this {@link SegmentInfos}.
     /// If this {@link SegmentInfos} has no global field number map the returned instance is empty
     /// </summary>
-    private Org.Apache.Lucene.Index.FieldInfos.FieldNumbers GetFieldNumberMap()
+    private Lucene.Index.FieldInfos.FieldNumbers GetFieldNumberMap()
     {
-        Org.Apache.Lucene.Index.FieldInfos.FieldNumbers map = new Org.Apache.Lucene.Index.FieldInfos.FieldNumbers(config.GetSoftDeletesField(), config.GetParentField());
+        Lucene.Index.FieldInfos.FieldNumbers map = new Lucene.Index.FieldInfos.FieldNumbers(config.GetSoftDeletesField(), config.GetParentField());
         foreach (SegmentCommitInfo info in segmentInfos)
         {
             FieldInfos fis = ReadFieldInfos(info);
@@ -1301,7 +1301,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Returns the Directory used by this index.
     /// </summary>
-    public virtual Org.Apache.Lucene.Store.Directory GetDirectory()
+    public virtual Lucene.Store.Directory GetDirectory()
     {
         // return the original directory the user supplied, unwrapped.
         return directoryOrig;
@@ -1505,7 +1505,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Org.Apache.Lucene.Document.Field[] softDeletes)
+    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Lucene.Document.Field[] softDeletes)
     {
         if (term == null)
         {
@@ -1568,7 +1568,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// reader. If you need to update documents indexed after opening the NRT reader you must use
     /// {@link #updateDocValues(Term, Field...)}.
     /// </summary>
-    public virtual long TryUpdateDocValue(IndexReader readerIn, int docID, params Org.Apache.Lucene.Document.Field[] fields)
+    public virtual long TryUpdateDocValue(IndexReader readerIn, int docID, params Lucene.Document.Field[] fields)
     {
         lock (this)
         {
@@ -1604,10 +1604,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             switch (update.type)
                             {
                                 case NUMERIC:
-                                    docValuesFieldUpdates.Add(leafDocId, ((Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update)).GetValue());
+                                    docValuesFieldUpdates.Add(leafDocId, ((Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update)).GetValue());
                                     break;
                                 case BINARY:
-                                    docValuesFieldUpdates.Add(leafDocId, ((Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update)).GetValue());
+                                    docValuesFieldUpdates.Add(leafDocId, ((Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update)).GetValue());
                                     break;
                                 case NONE:
                                 case SORTED:
@@ -1815,7 +1815,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Org.Apache.Lucene.Document.Field[] softDeletes)
+    public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Lucene.Document.Field[] softDeletes)
     {
         if (term == null)
         {
@@ -1852,7 +1852,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         try
         {
-            return MaybeProcessEvents(docWriter.UpdateDocValues(new Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value)));
+            return MaybeProcessEvents(docWriter.UpdateDocValues(new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value)));
         }
         catch (Exception tragedy)
         {
@@ -1886,7 +1886,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.BINARY, true);
         try
         {
-            return MaybeProcessEvents(docWriter.UpdateDocValues(new Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, field, value)));
+            return MaybeProcessEvents(docWriter.UpdateDocValues(new Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, field, value)));
         }
         catch (Exception tragedy)
         {
@@ -1905,7 +1905,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public virtual long UpdateDocValues(Term term, params Org.Apache.Lucene.Document.Field[] updates)
+    public virtual long UpdateDocValues(Term term, params Lucene.Document.Field[] updates)
     {
         EnsureOpen();
         DocValuesUpdate[] dvUpdates = BuildDocValuesUpdate(term, updates);
@@ -1920,12 +1920,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private DocValuesUpdate[] BuildDocValuesUpdate(Term term, Org.Apache.Lucene.Document.Field[] updates)
+    private DocValuesUpdate[] BuildDocValuesUpdate(Term term, Lucene.Document.Field[] updates)
     {
         DocValuesUpdate[] dvUpdates = new DocValuesUpdate[updates.Length];
         for (int i = 0; i < updates.Length; i++)
         {
-            Org.Apache.Lucene.Document.Field f = updates[i];
+            Lucene.Document.Field f = updates[i];
             DocValuesType dvType = f.FieldType().DocValuesType();
             if (dvType == null)
             {
@@ -1950,10 +1950,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 case NUMERIC:
                     long value = (long)(f.NumericValue());
-                    dvUpdates[i] = new Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, f.Name(), value);
+                    dvUpdates[i] = new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, f.Name(), value);
                     break;
                 case BINARY:
-                    dvUpdates[i] = new Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, f.Name(), f.BinaryValue());
+                    dvUpdates[i] = new Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, f.Name(), f.BinaryValue());
                     break;
                 case NONE:
                 case SORTED:
@@ -2940,7 +2940,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Atomically adds the segment private delete packet and publishes the flushed segments
     /// SegmentInfo to the index writer.
     /// </summary>
-    private void PublishFlushedSegment(SegmentCommitInfo newSegment, FieldInfos fieldInfos, FrozenBufferedUpdates packet, FrozenBufferedUpdates globalPacket, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    private void PublishFlushedSegment(SegmentCommitInfo newSegment, FieldInfos fieldInfos, FrozenBufferedUpdates packet, FrozenBufferedUpdates globalPacket, Lucene.Index.Sorter.DocMap sortMap)
     {
         lock (this)
         {
@@ -3046,9 +3046,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private void NoDupDirs(params Org.Apache.Lucene.Store.Directory[] dirs)
+    private void NoDupDirs(params Lucene.Store.Directory[] dirs)
     {
-        HashSet<Org.Apache.Lucene.Store.Directory> dups = new HashSet();
+        HashSet<Lucene.Store.Directory> dups = new HashSet();
         for (int i = 0; i < dirs.Length; i++)
         {
             if (dups.Contains(dirs[i]))
@@ -3063,15 +3063,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// Acquires write locks on all the directories; be sure to match with a call to {@link
     /// IOUtils#close} in a finally clause.
     /// </summary>
-    private IList<Org.Apache.Lucene.Store.Lock> AcquireWriteLocks(params Org.Apache.Lucene.Store.Directory[] dirs)
+    private IList<Lucene.Store.Lock> AcquireWriteLocks(params Lucene.Store.Directory[] dirs)
     {
-        IList<Org.Apache.Lucene.Store.Lock> locks = new List(dirs.Length);
+        IList<Lucene.Store.Lock> locks = new List(dirs.Length);
         for (int i = 0; i < dirs.Length; i++)
         {
             bool success = false;
             try
             {
-                Org.Apache.Lucene.Store.Lock @lock = dirs[i].ObtainLock(WRITE_LOCK_NAME);
+                Lucene.Store.Lock @lock = dirs[i].ObtainLock(WRITE_LOCK_NAME);
                 locks.Add(@lock);
                 success = true;
             }
@@ -3118,11 +3118,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <exception cref = "IllegalArgumentException">if addIndexes would cause the index to exceed {@link
     ///     #MAX_DOCS}, or if the indoming index sort does not match this index's index sort</exception>
-    public virtual long AddIndexes(params Org.Apache.Lucene.Store.Directory[] dirs)
+    public virtual long AddIndexes(params Lucene.Store.Directory[] dirs)
     {
         EnsureOpen();
         NoDupDirs(dirs);
-        IList<Org.Apache.Lucene.Store.Lock> locks = AcquireWriteLocks(dirs);
+        IList<Lucene.Store.Lock> locks = AcquireWriteLocks(dirs);
         Sort indexSort = config.GetIndexSort();
         bool successTop = false;
         long seqNo;
@@ -3138,7 +3138,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // long so we can detect int overflow:
             long totalMaxDoc = 0;
             IList<SegmentInfos> commits = new List(dirs.Length);
-            foreach (Org.Apache.Lucene.Store.Directory dir in dirs)
+            foreach (Lucene.Store.Directory dir in dirs)
             {
                 if (infoStream.IsEnabled("IW"))
                 {
@@ -3179,7 +3179,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             infoStream.Message("IW", "addIndexes: process segment origName=" + info.info.name + " newName=" + newSegName + " info=" + info);
                         }
 
-                        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), info.SizeInBytes()));
+                        Lucene.Store.IOContext context = new Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), info.SizeInBytes()));
                         FieldInfos fis = ReadFieldInfos(info);
                         foreach (FieldInfo fi in fis)
                         {
@@ -3453,8 +3453,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private class AddIndexesMergeSource : MergeScheduler.MergeSource
     {
         private readonly Queue<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque();
-        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
-        public AddIndexesMergeSource(Org.Apache.Lucene.Index.IndexWriter writer)
+        private readonly Lucene.Index.IndexWriter writer;
+        public AddIndexesMergeSource(Lucene.Index.IndexWriter writer)
         {
             this.writer = writer;
         }
@@ -3563,7 +3563,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         Flush(false, true);
         string mergedName = NewSegmentName();
-        Org.Apache.Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
+        Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
         int numSoftDeleted = 0;
         bool hasBlocks = false;
         foreach (MergePolicy.MergeReader reader in merge.GetMergeReader())
@@ -3584,11 +3584,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         // Best-effort up front check:
         TestReserveDocs(numDocs);
-        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new MergeInfo(Math.ToIntExact(numDocs), -1, false, UNBOUNDED_MAX_MERGE_SEGMENTS));
+        Lucene.Store.IOContext context = new Lucene.Store.IOContext(new MergeInfo(Math.ToIntExact(numDocs), -1, false, UNBOUNDED_MAX_MERGE_SEGMENTS));
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(mergeDirectory);
         Codec codec = config.GetCodec();
         // We set the min version to null for now, it will be set later by SegmentMerger
-        Org.Apache.Lucene.Index.SegmentInfo segInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
+        Lucene.Index.SegmentInfo segInfo = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
         IList<CodecReader> readers = new List();
         foreach (MergeReader mr in merge.GetMergeReader())
         {
@@ -3677,10 +3677,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Copies the segment files as-is into the IndexWriter's directory.
     /// </summary>
-    private SegmentCommitInfo CopySegmentAsIs(SegmentCommitInfo info, string segName, Org.Apache.Lucene.Store.IOContext context)
+    private SegmentCommitInfo CopySegmentAsIs(SegmentCommitInfo info, string segName, Lucene.Store.IOContext context)
     {
         // Same SI as before but we change directory and name
-        Org.Apache.Lucene.Index.SegmentInfo newInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, info.info.GetVersion(), info.info.GetMinVersion(), segName, info.info.MaxDoc(), info.info.GetUseCompoundFile(), info.info.GetHasBlocks(), info.info.GetCodec(), info.info.GetDiagnostics(), info.info.GetId(), info.info.GetAttributes(), info.info.GetIndexSort());
+        Lucene.Index.SegmentInfo newInfo = new Lucene.Index.SegmentInfo(directoryOrig, info.info.GetVersion(), info.info.GetMinVersion(), segName, info.info.MaxDoc(), info.info.GetUseCompoundFile(), info.info.GetHasBlocks(), info.info.GetCodec(), info.info.GetDiagnostics(), info.info.GetId(), info.info.GetAttributes(), info.info.GetIndexSort());
         SegmentCommitInfo newInfoPerCommit = new SegmentCommitInfo(newInfo, info.GetDelCount(), info.GetSoftDelCount(), info.GetDelGen(), info.GetFieldInfosGen(), info.GetDocValuesGen(), info.GetId());
         newInfo.SetFiles(info.info.Files());
         newInfoPerCommit.SetFieldInfosFiles(info.GetFieldInfosFiles());
@@ -4016,7 +4016,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             Debug.Fail("Thread.HoldsLock(this)");
         if (!(trigger == MergeTrigger.GET_READER || trigger == MergeTrigger.COMMIT))
             Debug.Fail("illegal trigger: " + trigger);
-        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), ((toWrap) => new AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished))), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished))), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
         if (pointInTimeMerges != null)
         {
             bool closeReaders = true;
@@ -4024,7 +4024,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 foreach (MergePolicy.OneMerge merge in pointInTimeMerges.merges)
                 {
-                    Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(merge.GetStoreMergeInfo());
+                    Lucene.Store.IOContext context = new Lucene.Store.IOContext(merge.GetStoreMergeInfo());
                     merge.InitMergeReaders(((sci) =>
                     {
                         ReadersAndUpdates rld = GetPooledInstance(sci, true);
@@ -4065,7 +4065,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return pointInTimeMerges;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
     {
         internal SegmentCommitInfo origInfo;
         internal readonly AtomicBoolean onlyOnce = new AtomicBoolean(false);
@@ -4171,7 +4171,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             return toWrap.WrapForMerge(reader);
         }
 
-        public override Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir, Executor executor)
+        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
         {
             // must delegate
             return toWrap.Reorder(reader, dir, executor);
@@ -4189,7 +4189,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         private readonly MergeTrigger trigger;
         private readonly SegmentInfos mergingSegmentInfos;
         private readonly IOConsumer<SegmentCommitInfo> mergeFinished;
-        public AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(object toWrap, IndexWriter pclass, Func<boolean> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
+        public AnonymousLuceneIndexMergePolicyOneMerge(object toWrap, IndexWriter pclass, Func<boolean> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
         {
             this.toWrap = toWrap;
             this.pclass = pclass;
@@ -5334,7 +5334,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // names.
             string mergeSegmentName = NewSegmentName();
             // We set the min version to null for now, it will be set later by SegmentMerger
-            Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
+            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
             Dictionary<string, string> details = new Dictionary();
             details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
             details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
@@ -5347,12 +5347,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    internal static void SetDiagnostics(Org.Apache.Lucene.Index.SegmentInfo info, string source)
+    internal static void SetDiagnostics(Lucene.Index.SegmentInfo info, string source)
     {
         SetDiagnostics(info, source, null);
     }
 
-    private static void SetDiagnostics(Org.Apache.Lucene.Index.SegmentInfo info, string source, Dictionary<string, string> details)
+    private static void SetDiagnostics(Lucene.Index.SegmentInfo info, string source, Dictionary<string, string> details)
     {
         Dictionary<string, string> diagnostics = new Dictionary();
         diagnostics.Put("source", source);
@@ -5492,8 +5492,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         TestPoint("mergeMiddleStart");
         merge.CheckAborted();
-        Org.Apache.Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
-        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(merge.GetStoreMergeInfo());
+        Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
+        Lucene.Store.IOContext context = new Lucene.Store.IOContext(merge.GetStoreMergeInfo());
         TrackingDirectoryWrapper dirWrapper = new TrackingDirectoryWrapper(mergeDirectory);
         if (infoStream.IsEnabled("IW"))
         {
@@ -5568,7 +5568,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 // Create a merged view of the input segments. This effectively does the merge.
                 CodecReader mergedView = SlowCompositeCodecReaderWrapper.Wrap(mergeReaders);
-                Org.Apache.Lucene.Index.Sorter.DocMap docMap = merge.Reorder(mergedView, directory, intraMergeExecutor);
+                Lucene.Index.Sorter.DocMap docMap = merge.Reorder(mergedView, directory, intraMergeExecutor);
                 if (docMap != null)
                 {
                     reorderDocMaps = new MergeState.DocMap[mergeReaders.Count];
@@ -5777,7 +5777,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024. / 1024., merge.estimatedMergeBytes / 1024. / 1024.));
             }
 
-            Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();
+            Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();
             if (readerPool.IsReaderPoolingEnabled() && mergedSegmentWarmer != null)
             {
                 ReadersAndUpdates rld = GetPooledInstance(merge.info, true);
@@ -6310,7 +6310,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// reference such files when this method is called, because they are not allowed within a compound
     /// file.
     /// </summary>
-    internal static void CreateCompoundFile(InfoStream infoStream, TrackingDirectoryWrapper directory, Org.Apache.Lucene.Index.SegmentInfo info, Org.Apache.Lucene.Store.IOContext context, IOConsumer<Collection<string>> deleteFiles)
+    internal static void CreateCompoundFile(InfoStream infoStream, TrackingDirectoryWrapper directory, Lucene.Index.SegmentInfo info, Lucene.Store.IOContext context, IOConsumer<Collection<string>> deleteFiles)
     {
         // maybe this check is not needed, but why take the risk?
         if (!directory.GetCreatedFiles().IsEmpty())
@@ -6360,7 +6360,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Cleans up residuals from a segment that could not be entirely flushed due to an error
     /// </summary>
-    private void FlushFailed(Org.Apache.Lucene.Index.SegmentInfo info)
+    private void FlushFailed(Lucene.Index.SegmentInfo info)
     {
         lock (this)
         {
@@ -6511,7 +6511,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         /// </summary>
         /// <param name = "writer">the {@link IndexWriter} that executes the event.</param>
         /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
-        void Process(Org.Apache.Lucene.Index.IndexWriter writer);
+        void Process(Lucene.Index.IndexWriter writer);
     }
 
     /// <summary>
@@ -7061,7 +7061,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private record IndexWriterMergeSource(Org.Apache.Lucene.Index.IndexWriter writer) : MergeScheduler.MergeSource
+    private record IndexWriterMergeSource(Lucene.Index.IndexWriter writer) : MergeScheduler.MergeSource
     {
         public virtual MergePolicy.OneMerge GetNextMerge()
         {
@@ -7137,37 +7137,37 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private sealed class AnonymousIndexWriterAccess : IndexWriterAccess
     {
-        public string SegString(Org.Apache.Lucene.Index.IndexWriter iw)
+        public string SegString(Lucene.Index.IndexWriter iw)
         {
             return iw.SegString();
         }
 
-        public int GetSegmentCount(Org.Apache.Lucene.Index.IndexWriter iw)
+        public int GetSegmentCount(Lucene.Index.IndexWriter iw)
         {
             return iw.GetSegmentCount();
         }
 
-        public bool IsClosed(Org.Apache.Lucene.Index.IndexWriter iw)
+        public bool IsClosed(Lucene.Index.IndexWriter iw)
         {
             return iw.IsClosed();
         }
 
-        public Org.Apache.Lucene.Index.DirectoryReader GetReader(Org.Apache.Lucene.Index.IndexWriter iw, bool applyDeletions, bool writeAllDeletes)
+        public Lucene.Index.DirectoryReader GetReader(Lucene.Index.IndexWriter iw, bool applyDeletions, bool writeAllDeletes)
         {
             return iw.GetReader(applyDeletions, writeAllDeletes);
         }
 
-        public int GetDocWriterThreadPoolSize(Org.Apache.Lucene.Index.IndexWriter iw)
+        public int GetDocWriterThreadPoolSize(Lucene.Index.IndexWriter iw)
         {
             return iw.docWriter.perThreadPool.Count();
         }
 
-        public bool IsDeleterClosed(Org.Apache.Lucene.Index.IndexWriter iw)
+        public bool IsDeleterClosed(Lucene.Index.IndexWriter iw)
         {
             return iw.IsDeleterClosed();
         }
 
-        public SegmentCommitInfo NewestSegment(Org.Apache.Lucene.Index.IndexWriter iw)
+        public SegmentCommitInfo NewestSegment(Lucene.Index.IndexWriter iw)
         {
             return iw.NewestSegment();
         }
@@ -7218,7 +7218,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             CheckIndex.CheckImpacts(impacts, max);
         }
 
-        Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
+        Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder Lucene.Internal.Tests.IndexPackageAccess.NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
         {
             return NewFieldInfosBuilder(softDeletesFieldName, parentFieldName);
         }

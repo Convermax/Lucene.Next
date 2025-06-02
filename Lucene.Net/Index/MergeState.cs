@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Index.IndexWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Index.IndexWriter;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class MergeState
 {
     /// <summary>
@@ -34,7 +34,7 @@ public class MergeState
     /// <summary>
     /// {@link SegmentInfo} of the newly merged segment.
     /// </summary>
-    public readonly Org.Apache.Lucene.Index.SegmentInfo segmentInfo;
+    public readonly Lucene.Index.SegmentInfo segmentInfo;
     /// <summary>
     /// {@link FieldInfos} of the newly merged segment.
     /// </summary>
@@ -94,7 +94,7 @@ public class MergeState
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal MergeState(IList<CodecReader> readers, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor)
+    internal MergeState(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor)
     {
         VerifyIndexSort(readers, segmentInfo);
         this.infoStream = infoStream;
@@ -242,7 +242,7 @@ public class MergeState
         }
     }
 
-    private static void VerifyIndexSort(IList<CodecReader> readers, Org.Apache.Lucene.Index.SegmentInfo segmentInfo)
+    private static void VerifyIndexSort(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo)
     {
         Sort indexSort = segmentInfo.GetIndexSort();
         if (indexSort == null)
@@ -297,7 +297,7 @@ public class MergeState
     /// <summary>
     /// Create a new merge instance.
     /// </summary>
-    public MergeState(DocMap[] docMaps, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, Bits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort)
+    public MergeState(DocMap[] docMaps, Lucene.Index.SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, Bits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort)
     {
         this.docMaps = docMaps;
         this.segmentInfo = segmentInfo;

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class NamedThreadFactory : ThreadFactory
 {
     private static readonly AtomicInt32 threadPoolNumber = new AtomicInt32(1);

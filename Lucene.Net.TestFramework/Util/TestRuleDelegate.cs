@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 internal sealed class TestRuleDelegate<T> : TestRule
 {
     private AtomicReference<T> @delegate;

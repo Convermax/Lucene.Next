@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,22 +20,22 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
 {
     private readonly Dictionary<string, string> fileNames = new Dictionary();
-    internal TrackingTmpOutputDirectoryWrapper(Org.Apache.Lucene.Store.Directory @in) : base(@in)
+    internal TrackingTmpOutputDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
     {
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
-        Org.Apache.Lucene.Store.IndexOutput output = base.CreateTempOutput(name, "", context);
+        Lucene.Store.IndexOutput output = base.CreateTempOutput(name, "", context);
         fileNames.Put(name, output.GetName());
         return output;
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         // keep the original file name if no match, it might be a temp file already
         string tmpName = fileNames.GetOrDefault(name, name);

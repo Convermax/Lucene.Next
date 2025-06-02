@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Analysis.CharacterUtils;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Analysis.CharacterUtils;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestCharacterUtils : LuceneTestCase
 {
     public virtual void TestLowerUpper()
@@ -51,6 +51,7 @@ public class TestCharacterUtils : LuceneTestCase
         AssertArrayEquals(ArrayUtil.CopyOfSubArray(orig, o1, o1 + charCount), ArrayUtil.CopyOfSubArray(restored, o3, o3 + charCount));
     }
 
+    [Test]
     public virtual void TestNewCharacterBuffer()
     {
         CharacterBuffer newCharacterBuffer = CharacterUtils.NewCharacterBuffer(1024);
@@ -68,6 +69,7 @@ public class TestCharacterUtils : LuceneTestCase
         }));
     }
 
+    [Test]
     public virtual void TestFillNoHighSurrogate()
     {
         System.IO.TextReader reader = new System.IO.StringReader("helloworld");
@@ -83,6 +85,7 @@ public class TestCharacterUtils : LuceneTestCase
         AssertFalse(CharacterUtils.Fill(buffer, reader));
     }
 
+    [Test]
     public virtual void TestFill()
     {
         string input = "1234𐐜789123\ud801𐐜\ud801";

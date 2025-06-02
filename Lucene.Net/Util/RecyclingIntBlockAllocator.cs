@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.IntBlockPool;
+using static Lucene.Util.IntBlockPool;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public sealed class RecyclingIntBlockAllocator : Org.Apache.Lucene.Util.IntBlockPool.Allocator
+namespace Lucene.Util;
+public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Allocator
 {
     private int[][] freeByteBlocks;
     private readonly int maxBufferedBlocks;

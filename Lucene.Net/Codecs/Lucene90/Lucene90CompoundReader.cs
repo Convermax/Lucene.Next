@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90CompoundReader : CompoundDirectory
 {
     /// <summary>
@@ -35,7 +35,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         internal long length;
     }
 
-    private readonly Org.Apache.Lucene.Store.Directory directory;
+    private readonly Lucene.Store.Directory directory;
     private readonly string segmentName;
     private readonly Dictionary<string, FileEntry> entries;
     private readonly IndexInput handle;
@@ -45,7 +45,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// </summary>
      // TODO: we should just pre-strip "entries" and append segment name up-front like simpletext?
     // this need not be a "general purpose" directory anymore (it only writes index files)
-    public Lucene90CompoundReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public Lucene90CompoundReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         this.directory = directory;
         this.segmentName = si.name;
@@ -68,7 +68,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             // would not detect it:
             if (handle.Length() != expectedLength)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length() + " instead", handle);
+                throw new Lucene.Index.CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length() + " instead", handle);
             }
 
             success = true;
@@ -85,10 +85,10 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// <summary>
     /// Helper method that reads CFS entries from an input stream
     /// </summary>
-    private Dictionary<string, FileEntry> ReadEntries(byte[] segmentID, Org.Apache.Lucene.Store.Directory dir, string entriesFileName)
+    private Dictionary<string, FileEntry> ReadEntries(byte[] segmentID, Lucene.Store.Directory dir, string entriesFileName)
     {
         Dictionary<string, FileEntry> mapping = null;
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
+        using (Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
         {
             Exception priorE = null;
             try
@@ -120,7 +120,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             FileEntry previous = mapping.Put(id, fileEntry);
             if (previous != null)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Duplicate cfs entry id=" + id + " in CFS ", entriesStream);
+                throw new Lucene.Index.CorruptIndexException("Duplicate cfs entry id=" + id + " in CFS ", entriesStream);
             }
 
             fileEntry.offset = entriesStream.ReadLong();
@@ -135,7 +135,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         IOUtils.Dispose(handle);
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         string id = IndexFileNames.StripSegmentName(name);

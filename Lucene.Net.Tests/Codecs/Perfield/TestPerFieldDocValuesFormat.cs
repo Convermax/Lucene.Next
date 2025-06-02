@@ -1,14 +1,14 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,7 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Perfield;
+namespace Lucene.Codecs.Perfield;
 public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
 {
     private Codec codec;
@@ -56,14 +56,14 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     public virtual void TestTwoFieldsTwoFormats()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         DocValuesFormat fast = TestUtil.GetDefaultDocValuesFormat();
         DocValuesFormat slow = DocValuesFormat.ForName("Asserting");
         iwc.SetCodec(new AnonymousAssertingCodec());
-        Org.Apache.Lucene.Index.IndexWriter iwriter = new Org.Apache.Lucene.Index.IndexWriter(directory, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -84,7 +84,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int hitDocID = hits.scoreDocs[i].doc;
-            Org.Apache.Lucene.Document.Document hitDoc = storedFields.Document(hitDocID);
+            Lucene.Document.Document hitDoc = storedFields.Document(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (!(ireader.Leaves().Count == 1))
                 Debug.Fail("ireader.Leaves().Count==1");
@@ -120,17 +120,17 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     {
         MergeRecordingDocValueFormatWrapper dvf1 = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         MergeRecordingDocValueFormatWrapper dvf2 = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetCodec(new AnonymousAssertingCodec1());
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iwriter = new Org.Apache.Lucene.Index.IndexWriter(directory, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("dv1", 5));
         doc.Add(new NumericDocValuesField("dv2", 42));
         doc.Add(new BinaryDocValuesField("dv3", new BytesRef("hello world")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("dv1", 8));
         doc.Add(new NumericDocValuesField("dv2", 45));
         doc.Add(new BinaryDocValuesField("dv3", new BytesRef("goodbye world")));
@@ -166,16 +166,16 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     public virtual void TestDocValuesMergeWithIndexedFields()
     {
         MergeRecordingDocValueFormatWrapper docValuesFormat = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetCodec(new AnonymousAssertingCodec2());
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iwriter = new Org.Apache.Lucene.Index.IndexWriter(directory, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("dv1", 5));
         doc.Add(new TextField("normalField", "not a doc value", Field.Store.NO));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new TextField("anotherField", "again no doc values here", Field.Store.NO));
         doc.Add(new TextField("normalField", "my document without doc values", Field.Store.NO));
         iwriter.AddDocument(doc);

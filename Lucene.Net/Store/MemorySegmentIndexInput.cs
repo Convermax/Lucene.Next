@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput, MemorySegmentAccessInput
 {
     internal static readonly ValueLayout.OfByte LAYOUT_BYTE = ValueLayout.JAVA_BYTE;
@@ -988,7 +988,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
     }
 
     public abstract System.MemorySegment SegmentSliceOrNull(long pos, long len);
-    Org.Apache.Lucene.Store.MemorySegmentAccessInput Org.Apache.Lucene.Store.MemorySegmentAccessInput.Clone()
+    Lucene.Store.MemorySegmentAccessInput Lucene.Store.MemorySegmentAccessInput.Clone()
     {
         return Clone();
     }

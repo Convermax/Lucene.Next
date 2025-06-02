@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Search;
+using Lucene.Index;
+using Lucene.Tests.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSimpleExplanations : BaseExplanationTestCase
 {
     public virtual void TestT1()
@@ -670,6 +670,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         Qtest(query, new int[] { 0, 1, 2, 3 });
     }
 
+    [Test]
     public virtual void TestEquality()
     {
         Explanation e1 = Explanation.Match(1F, "an explanation");

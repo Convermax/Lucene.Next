@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public abstract class BaseSpatialTestCase : LuceneTestCase
 {
     /// <summary>
@@ -36,7 +36,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     protected static readonly string FIELD_NAME = "shape";
     public readonly Encoder ENCODER;
     public readonly Validator VALIDATOR;
-    protected static readonly Org.Apache.Lucene.Document.ShapeField.QueryRelation[] POINT_LINE_RELATIONS = new[]
+    protected static readonly Lucene.Document.ShapeField.QueryRelation[] POINT_LINE_RELATIONS = new[]
     {
         QueryRelation.INTERSECTS,
         QueryRelation.DISJOINT,
@@ -90,6 +90,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
         DoTestRandom(AtLeast(20));
     }
 
+    [Nightly]
     public virtual void TestRandomBig()
     {
         DoTestRandom(20000);
@@ -131,14 +132,14 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     /// <summary>
     /// creates the array of LatLonShape.Triangle values that are used to index the shape
     /// </summary>
-    protected abstract Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string field, object shape);
+    protected abstract Lucene.Document.Field[] CreateIndexableFields(string field, object shape);
     /// <summary>
     /// adds a shape to a provided document
     /// </summary>
-    private void AddShapeToDoc(string field, Org.Apache.Lucene.Document.Document doc, object shape)
+    private void AddShapeToDoc(string field, Lucene.Document.Document doc, object shape)
     {
-        Org.Apache.Lucene.Document.Field[] fields = CreateIndexableFields(field, shape);
-        foreach (Org.Apache.Lucene.Document.Field f in fields)
+        Lucene.Document.Field[] fields = CreateIndexableFields(field, shape);
+        foreach (Lucene.Document.Field f in fields)
         {
             doc.Add(f);
         }
@@ -157,7 +158,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     protected abstract double RectMinY(object rect);
     protected abstract double RectMaxY(object rect);
     protected abstract bool RectCrossesDateline(object rect);
-    protected virtual Org.Apache.Lucene.Document.ShapeField.QueryRelation[] GetSupportedQueryRelations()
+    protected virtual Lucene.Document.ShapeField.QueryRelation[] GetSupportedQueryRelations()
     {
         return QueryRelation.Values();
     }
@@ -185,23 +186,23 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     /// <summary>
     /// factory method to create a new bounding box query
     /// </summary>
-    protected abstract Query NewRectQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY);
+    protected abstract Query NewRectQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY);
     /// <summary>
     /// factory method to create a new line query
     /// </summary>
-    protected abstract Query NewLineQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines);
+    protected abstract Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines);
     /// <summary>
     /// factory method to create a new polygon query
     /// </summary>
-    protected abstract Query NewPolygonQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons);
+    protected abstract Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons);
     /// <summary>
     /// factory method to create a new point query
     /// </summary>
-    protected abstract Query NewPointsQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points);
+    protected abstract Query NewPointsQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points);
     /// <summary>
     /// factory method to create a new distance query
     /// </summary>
-    protected abstract Query NewDistanceQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, object circle);
+    protected abstract Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle);
     protected abstract Component2D ToLine2D(params object[] line);
     protected abstract Component2D ToPolygon2D(params object[] polygon);
     protected abstract Component2D ToPoint2D(params object[] points);
@@ -209,7 +210,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     protected abstract Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY);
     private void Verify(params object[] shapes)
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         int mbd = iwc.GetMaxBufferedDocs();
         if (mbd != -1 && mbd < shapes.Length / 100)
@@ -217,7 +218,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(shapes.Length / 100);
         }
 
-        Org.Apache.Lucene.Store.Directory dir;
+        Lucene.Store.Directory dir;
         if (shapes.Length > 1000)
         {
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
@@ -227,7 +228,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // index random polygons
         IndexRandomShapes(w, shapes);
         // query testing
@@ -237,12 +238,12 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
         IOUtils.Dispose(w, reader, dir);
     }
 
-    protected virtual void IndexRandomShapes(Org.Apache.Lucene.Index.IndexWriter w, params object[] shapes)
+    protected virtual void IndexRandomShapes(Lucene.Index.IndexWriter w, params object[] shapes)
     {
         HashSet<int> deleted = new HashSet();
         for (int id = 0; id < shapes.Length; ++id)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (shapes[id] != null)
@@ -301,7 +302,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
 
             // BBox
             object rect = RandomQueryBox();
-            Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), GetSupportedQueryRelations());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), GetSupportedQueryRelations());
             Query query = NewRectQuery(FIELD_NAME, queryRelation, RectMinX(rect), RectMaxX(rect), RectMinY(rect), RectMaxY(rect));
             if (VERBOSE)
             {
@@ -409,7 +410,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             // line
             object queryLine = RandomQueryLine(shapes);
             Component2D queryLine2D = ToLine2D(queryLine);
-            Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
             Query query = NewLineQuery(FIELD_NAME, queryRelation, queryLine);
             if (VERBOSE)
             {
@@ -501,7 +502,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             // Polygon
             object queryPolygon = RandomQueryPolygon();
             Component2D queryPoly2D = ToPolygon2D(queryPolygon);
-            Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
             Query query = NewPolygonQuery(FIELD_NAME, queryRelation, queryPolygon);
             if (VERBOSE)
             {
@@ -591,7 +592,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             }
 
             object[] queryPoints = NextPoints();
-            Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
             Component2D queryPoly2D;
             Query query;
             if (queryRelation == QueryRelation.CONTAINS)
@@ -695,7 +696,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             // Polygon
             object queryCircle = RandomQueryCircle();
             Component2D queryCircle2D = ToCircle2D(queryCircle);
-            Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
             Query query = NewDistanceQuery(FIELD_NAME, queryRelation, queryCircle);
             if (VERBOSE)
             {
@@ -815,18 +816,18 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             this.encoder = encoder;
         }
 
-        protected Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = QueryRelation.INTERSECTS;
+        protected Lucene.Document.ShapeField.QueryRelation queryRelation = QueryRelation.INTERSECTS;
         public abstract bool TestComponentQuery(Component2D line2d, object shape);
-        public virtual Validator SetRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation relation)
+        public virtual Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {
             this.queryRelation = relation;
             return this;
         }
 
-        public virtual bool TestComponentQuery(Component2D query, Org.Apache.Lucene.Document.Field[] fields)
+        public virtual bool TestComponentQuery(Component2D query, Lucene.Document.Field[] fields)
         {
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();
-            foreach (Org.Apache.Lucene.Document.Field field in fields)
+            foreach (Lucene.Document.Field field in fields)
             {
                 bool intersects;
                 bool contains;
@@ -889,11 +890,11 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
             return queryRelation == QueryRelation.INTERSECTS ? false : true;
         }
 
-        protected virtual Component2D.WithinRelation TestWithinQuery(Component2D query, Org.Apache.Lucene.Document.Field[] fields)
+        protected virtual Component2D.WithinRelation TestWithinQuery(Component2D query, Lucene.Document.Field[] fields)
         {
             Component2D.WithinRelation answer = Component2D.WithinRelation.DISJOINT;
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();
-            foreach (Org.Apache.Lucene.Document.Field field in fields)
+            foreach (Lucene.Document.Field field in fields)
             {
                 ShapeField.DecodeTriangle(field.BinaryValue().bytes, decodedTriangle);
                 Component2D.WithinRelation relation;

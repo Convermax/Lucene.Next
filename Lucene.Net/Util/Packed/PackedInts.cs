@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public class PackedInts
 {
     /// <summary>
@@ -446,10 +446,10 @@ public class PackedInts
 
     internal abstract class ReaderIteratorImpl : ReaderIterator
     {
-        protected readonly Org.Apache.Lucene.Store.DataInput @in;
+        protected readonly Lucene.Store.DataInput @in;
         protected readonly int bitsPerValue;
         protected readonly int valueCount;
-        protected ReaderIteratorImpl(int valueCount, int bitsPerValue, Org.Apache.Lucene.Store.DataInput @in)
+        protected ReaderIteratorImpl(int valueCount, int bitsPerValue, Lucene.Store.DataInput @in)
         {
             this.@in = @in;
             this.bitsPerValue = bitsPerValue;
@@ -477,7 +477,7 @@ public class PackedInts
             return valueCount;
         }
 
-        public abstract Org.Apache.Lucene.Util.LongsRef Next(int count);
+        public abstract Lucene.Util.LongsRef Next(int count);
         public abstract int Ord();
     }
 
@@ -565,7 +565,7 @@ public class PackedInts
         }
     }
 
-    internal abstract class MutableImpl : Org.Apache.Lucene.Util.Packed.PackedInts.Mutable
+    internal abstract class MutableImpl : Lucene.Util.Packed.PackedInts.Mutable
     {
         protected readonly int valueCount;
         protected readonly int bitsPerValue;
@@ -651,10 +651,10 @@ public class PackedInts
     /// <remarks>@lucene.internal</remarks>
     public abstract class Writer
     {
-        protected readonly Org.Apache.Lucene.Store.DataOutput @out;
+        protected readonly Lucene.Store.DataOutput @out;
         protected readonly int valueCount;
         protected readonly int bitsPerValue;
-        protected Writer(Org.Apache.Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue)
+        protected Writer(Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue)
         {
             if (!(bitsPerValue <= 64))
                 Debug.Fail("bitsPerValue<=64");
@@ -735,7 +735,7 @@ public class PackedInts
     /// @seePackedInts#getWriterNoHeader(DataOutput, Format, int, int, int)
     /// @lucene.internal
     /// </remarks>
-    public static ReaderIterator GetReaderIteratorNoHeader(Org.Apache.Lucene.Store.DataInput @in, Format format, int version, int valueCount, int bitsPerValue, int mem)
+    public static ReaderIterator GetReaderIteratorNoHeader(Lucene.Store.DataInput @in, Format format, int version, int valueCount, int bitsPerValue, int mem)
     {
         CheckVersion(version);
         return new PackedReaderIterator(format, version, valueCount, bitsPerValue, @in, mem);
@@ -757,7 +757,7 @@ public class PackedInts
     /// <param name = "acceptableOverheadRatio">an acceptable overhead ratio per value</param>
     /// <returns>a mutable packed integer array</returns>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, float acceptableOverheadRatio)
+    public static Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, float acceptableOverheadRatio)
     {
         FormatAndBits formatAndBits = FastestFormatAndBits(valueCount, bitsPerValue, acceptableOverheadRatio);
         return GetMutable(valueCount, formatAndBits.bitsPerValue, formatAndBits.format);
@@ -768,7 +768,7 @@ public class PackedInts
     /// format.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, PackedInts.Format format)
+    public static Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, PackedInts.Format format)
     {
         if (!(valueCount >= 0))
             Debug.Fail("valueCount>=0");
@@ -824,7 +824,7 @@ public class PackedInts
     /// @seePackedInts#getReaderIteratorNoHeader(DataInput, Format, int, int, int, int)
     /// @lucene.internal
     /// </remarks>
-    public static Writer GetWriterNoHeader(Org.Apache.Lucene.Store.DataOutput @out, Format format, int valueCount, int bitsPerValue, int mem)
+    public static Writer GetWriterNoHeader(Lucene.Store.DataOutput @out, Format format, int valueCount, int bitsPerValue, int mem)
     {
         return new PackedWriter(format, @out, valueCount, bitsPerValue, mem);
     }
@@ -871,7 +871,7 @@ public class PackedInts
     /// Copy <code>src[srcPos:srcPos+len]</code> into <code>dest[destPos:destPos+len]</code> using at
     /// most <code>mem</code> bytes.
     /// </summary>
-    public static void Copy(System.IO.TextReader src, int srcPos, Org.Apache.Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
+    public static void Copy(System.IO.TextReader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
     {
         if (!(srcPos + len <= src.Count()))
             Debug.Fail("srcPos+len<=src.Count");
@@ -896,7 +896,7 @@ public class PackedInts
     /// <summary>
     /// Same as {@link #copy(Reader, int, Mutable, int, int, int)} but using a pre-allocated buffer.
     /// </summary>
-    internal static void Copy(System.IO.TextReader src, int srcPos, Org.Apache.Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
+    internal static void Copy(System.IO.TextReader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
     {
         if (!(buf.Length > 0))
             Debug.Fail("buf.length>0");

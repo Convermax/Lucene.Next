@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestNeedsScores : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     internal IndexSearcher searcher;
     public override void SetUp()
@@ -38,7 +38,7 @@ public class TestNeedsScores : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 5; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new TextField("field", "this is document " + i, Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -165,9 +165,9 @@ public class TestNeedsScores : LuceneTestCase
                 return new AnonymousScorerSupplier(this, scorer);
             }
 
-            private readonly Org.Apache.Lucene.Search.Weight w;
+            private readonly Lucene.Search.Weight w;
             private readonly Weight w;
-            public AnonymousFilterWeight(Org.Apache.Lucene.Search.Weight w, Weight w) : base(w)
+            public AnonymousFilterWeight(Lucene.Search.Weight w, Weight w) : base(w)
             {
                 this.w = w;
                 this.w = w;

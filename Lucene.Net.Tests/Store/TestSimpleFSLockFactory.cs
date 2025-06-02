@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return NewFSDirectory(path, SimpleFSLockFactory.INSTANCE);
     }
@@ -34,10 +34,10 @@ public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestDeleteLockFile()
     {
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
+        Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
         try
         {
-            Org.Apache.Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
+            Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
             @lock.EnsureValid();
             try
             {

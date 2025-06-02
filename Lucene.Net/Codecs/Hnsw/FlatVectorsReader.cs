@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Hnsw;
+namespace Lucene.Codecs.Hnsw;
 public abstract class FlatVectorsReader : KnnVectorsReader, Accountable
 {
     /// <summary>

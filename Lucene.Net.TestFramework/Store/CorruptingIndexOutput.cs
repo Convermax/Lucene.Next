@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,13 +20,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public class CorruptingIndexOutput : FilterIndexOutput
 {
-    internal readonly Org.Apache.Lucene.Store.Directory dir;
+    internal readonly Lucene.Store.Directory dir;
     internal readonly long byteToCorrupt;
     private bool closed;
-    public CorruptingIndexOutput(Org.Apache.Lucene.Store.Directory dir, long byteToCorrupt, Org.Apache.Lucene.Store.IndexOutput @out) : base("CorruptingIndexOutput(" + @out + ")", @out.GetName(), @out)
+    public CorruptingIndexOutput(Lucene.Store.Directory dir, long byteToCorrupt, Lucene.Store.IndexOutput @out) : base("CorruptingIndexOutput(" + @out + ")", @out.GetName(), @out)
     {
         this.dir = dir;
         this.byteToCorrupt = byteToCorrupt;
@@ -54,7 +54,7 @@ public class CorruptingIndexOutput : FilterIndexOutput
     {
         // Now corrupt the specfied byte:
         string newTempName;
-        using (Org.Apache.Lucene.Store.IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
+        using (Lucene.Store.IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
         using (IndexInput @in = dir.OpenInput(@out.GetName(), IOContext.DEFAULT))
         {
             newTempName = tmpOut.GetName();

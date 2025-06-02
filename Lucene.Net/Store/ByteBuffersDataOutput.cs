@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, Accountable
+namespace Lucene.Store;
+public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 {
     private static readonly ByteBuffer EMPTY = ByteBuffer.Allocate(0).Order(ByteOrder.LITTLE_ENDIAN);
     private static readonly byte[] EMPTY_BYTE_ARRAY = new[]
@@ -322,7 +322,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
         return arr;
     }
 
-    public override void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
+    public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
     {
         if (!(numBytes >= 0))
             Debug.Fail("numBytes=" + numBytes);
@@ -356,7 +356,7 @@ public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, 
     /// <summary>
     /// Copy the current content of this object into another {@link DataOutput}.
     /// </summary>
-    public void CopyTo(Org.Apache.Lucene.Store.DataOutput output)
+    public void CopyTo(Lucene.Store.DataOutput output)
     {
         foreach (ByteBuffer bb in blocks)
         {

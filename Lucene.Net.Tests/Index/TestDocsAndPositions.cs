@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDocsAndPositions : LuceneTestCase
 {
     private string fieldName;
@@ -41,11 +41,11 @@ public class TestDocsAndPositions : LuceneTestCase
     /// </summary>
     public virtual void TestPositionsSimple()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int i = 0; i < 39; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetOmitNorms(true);
             doc.Add(NewField(fieldName, "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10", customType));
@@ -94,7 +94,7 @@ public class TestDocsAndPositions : LuceneTestCase
         Terms terms = reader.Terms(fieldName);
         if (terms != null)
         {
-            Org.Apache.Lucene.Index.TermsEnum te = terms.GetEnumerator();
+            Lucene.Index.TermsEnum te = terms.GetEnumerator();
             if (te.SeekExact(bytes))
             {
                 return te.Postings(null, PostingsEnum.ALL);
@@ -111,7 +111,7 @@ public class TestDocsAndPositions : LuceneTestCase
     /// </summary>
     public virtual void TestRandomPositions()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = AtLeast(47);
         int max = 1051;
@@ -121,7 +121,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             List<int> positions = new List();
             StringBuilder builder = new StringBuilder();
             int num = AtLeast(131);
@@ -207,7 +207,7 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual void TestRandomDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = AtLeast(49);
         int max = 15678;
@@ -217,7 +217,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             StringBuilder builder = new StringBuilder();
             for (int j = 0; j < 199; j++)
             {
@@ -305,14 +305,14 @@ public class TestDocsAndPositions : LuceneTestCase
     /// </summary>
     public virtual void TestLargeNumberOfPositions()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int howMany = 1000;
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
         for (int i = 0; i < 39; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             StringBuilder builder = new StringBuilder();
             for (int j = 0; j < howMany; j++)
             {
@@ -369,19 +369,19 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual void TestDocsEnumStart()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         writer.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
         PostingsEnum disi = TestUtil.Docs(Random(), r, "foo", NewBytesRef("bar"), null, PostingsEnum.NONE);
         int docid = disi.DocID();
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         // now reuse and check again
-        Org.Apache.Lucene.Index.TermsEnum te = r.Terms("foo").GetEnumerator();
+        Lucene.Index.TermsEnum te = r.Terms("foo").GetEnumerator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
         disi = TestUtil.Docs(Random(), te, disi, PostingsEnum.NONE);
         docid = disi.DocID();
@@ -394,19 +394,19 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual void TestDocsAndPositionsEnumStart()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         writer.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
         PostingsEnum disi = r.Postings(new Term("foo", "bar"), PostingsEnum.ALL);
         int docid = disi.DocID();
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         // now reuse and check again
-        Org.Apache.Lucene.Index.TermsEnum te = r.Terms("foo").GetEnumerator();
+        Lucene.Index.TermsEnum te = r.Terms("foo").GetEnumerator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
         disi = te.Postings(disi, PostingsEnum.ALL);
         docid = disi.DocID();

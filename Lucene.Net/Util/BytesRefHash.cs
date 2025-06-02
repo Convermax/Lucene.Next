@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.ByteBlockPool;
+using static Lucene.Util.ByteBlockPool;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class BytesRefHash : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
@@ -35,7 +35,7 @@ public sealed class BytesRefHash : Accountable
     private int count;
     private int lastCount = -1;
     private int[] ids;
-    private readonly Org.Apache.Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray;
+    private readonly Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray;
     private readonly Counter bytesUsed;
     /// <summary>
     /// Creates a new {@link BytesRefHash} with a {@link ByteBlockPool} using a {@link
@@ -48,14 +48,14 @@ public sealed class BytesRefHash : Accountable
     /// <summary>
     /// Creates a new {@link BytesRefHash}
     /// </summary>
-    public BytesRefHash(ByteBlockPool pool) : this(pool, DEFAULT_CAPACITY, new Org.Apache.Lucene.Util.BytesRefHash.DirectBytesStartArray(DEFAULT_CAPACITY))
+    public BytesRefHash(ByteBlockPool pool) : this(pool, DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(DEFAULT_CAPACITY))
     {
     }
 
     /// <summary>
     /// Creates a new {@link BytesRefHash}
     /// </summary>
-    public BytesRefHash(ByteBlockPool pool, int capacity, Org.Apache.Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray)
+    public BytesRefHash(ByteBlockPool pool, int capacity, Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray)
     {
         hashSize = capacity;
         hashHalfSize = hashSize >> 1;
@@ -197,7 +197,7 @@ public sealed class BytesRefHash : Accountable
 
     private sealed class AnonymousStringSorter : StringSorter
     {
-        protected override Org.Apache.Lucene.Index.Sorter RadixSorter(BytesRefComparator cmp)
+        protected override Lucene.Index.Sorter RadixSorter(BytesRefComparator cmp)
         {
             return new AnonymousMSBStringRadixSorter(cmp);
         }
@@ -214,10 +214,10 @@ public sealed class BytesRefHash : Accountable
             this.pclass.pool.FillBytesRef(result, this.pclass.bytesStart[compact[i]]);
         }
 
-        private readonly System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> cmp;
+        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp;
         private readonly BytesRefHash pclass;
         private readonly int[] compact;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> cmp, BytesRefHash pclass, int[] compact) : base(cmp)
+        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp, BytesRefHash pclass, int[] compact) : base(cmp)
         {
             this.pclass = pclass;
             this.compact = compact;
@@ -555,7 +555,7 @@ public sealed class BytesRefHash : Accountable
     /// A simple {@link BytesStartArray} that tracks memory allocation using a private {@link Counter}
     /// instance.
     /// </summary>
-    public class DirectBytesStartArray : Org.Apache.Lucene.Util.BytesRefHash.BytesStartArray
+    public class DirectBytesStartArray : Lucene.Util.BytesRefHash.BytesStartArray
     {
         protected readonly int initSize;
         private int[] bytesStart;

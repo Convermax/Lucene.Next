@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public class TestGrowableByteArrayDataOutput : LuceneTestCase
 {
     public virtual void TestRandom()
@@ -111,8 +111,8 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                     System.@out.Println("TEST: save/load final bytes");
                 }
 
-                Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-                Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("bytes", IOContext.DEFAULT);
+                Lucene.Store.Directory dir = NewDirectory();
+                Lucene.Store.IndexOutput @out = dir.CreateOutput("bytes", IOContext.DEFAULT);
                 bytes.WriteTo(@out);
                 @out.Dispose();
                 IndexInput @in = dir.OpenInput("bytes", IOContext.DEFAULT);

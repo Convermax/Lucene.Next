@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,20 +24,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexReaderClose : LuceneTestCase
 {
     public virtual void TestCloseUnderException()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random())));
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random())));
+        writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
         writer.Dispose();
         int iters = 1000 + 1 + Random().NextInt(20);
         for (int j = 0; j < iters; j++)
         {
-            Org.Apache.Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
+            Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
             bool throwOnClose = !Rarely();
             LeafReader leaf = GetOnlyLeafReader(open);
             FilterLeafReader reader = new AnonymousFilterLeafReader(leaf, throwOnClose);
@@ -113,9 +113,9 @@ public class TestIndexReaderClose : LuceneTestCase
             }
         }
 
-        private readonly Org.Apache.Lucene.Index.LeafReader leaf;
+        private readonly Lucene.Index.LeafReader leaf;
         private readonly bool throwOnClose;
-        public AnonymousFilterLeafReader(Org.Apache.Lucene.Index.LeafReader leaf, bool throwOnClose) : base(leaf)
+        public AnonymousFilterLeafReader(Lucene.Index.LeafReader leaf, bool throwOnClose) : base(leaf)
         {
             this.leaf = leaf;
             this.throwOnClose = throwOnClose;
@@ -128,7 +128,7 @@ public class TestIndexReaderClose : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 1, 5);
         for (int i = 0; i < numDocs; ++i)
         {
-            w.AddDocument(new Org.Apache.Lucene.Document.Document());
+            w.AddDocument(new Lucene.Document.Document());
             if (Random().NextBoolean())
             {
                 w.Commit();
@@ -198,10 +198,10 @@ public class TestIndexReaderClose : LuceneTestCase
 
     public virtual void TestRegisterListenerOnClosedReader()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         w.Dispose();
         // The reader is open, everything should work
         r.GetReaderCacheHelper().AddClosedListener(((key) =>

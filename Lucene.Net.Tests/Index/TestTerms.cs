@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,14 +25,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestTerms : LuceneTestCase
 {
     public virtual void TestTermMinMaxBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a b c cc ddd", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -46,14 +46,14 @@ public class TestTerms : LuceneTestCase
 
     public virtual void TestTermMinMaxRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         BytesRef minTerm = null;
         BytesRef maxTerm = null;
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             // System.out.println("  doc " + i);
             CannedBinaryTokenStream.BinaryToken[] tokens = new CannedBinaryTokenStream.BinaryToken[AtLeast(10)];
             for (int j = 0; j < tokens.Length; j++)
@@ -77,7 +77,7 @@ public class TestTerms : LuceneTestCase
                 tokens[j] = new CannedBinaryTokenStream.BinaryToken(tokenBytes);
             }
 
-            Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
+            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
             doc.Add(field);
             w.AddDocument(doc);
         }

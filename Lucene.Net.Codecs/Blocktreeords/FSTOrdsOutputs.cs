@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,10 +22,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 {
-    public static readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = new Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(new BytesRef(), 0, 0);
+    public static readonly Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = new Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(new BytesRef(), 0, 0);
     private static readonly BytesRef NO_BYTES = new BytesRef();
     /// <summary>
     /// </summary>
@@ -59,7 +59,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
     }
 
-    public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Common(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output1, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output2)
+    public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Common(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output1, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output2)
     {
         BytesRef bytes1 = output1.bytes;
         BytesRef bytes2 = output2.bytes;
@@ -105,7 +105,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         return NewOutput(prefixBytes, Math.Min(output1.startOrd, output2.startOrd), Math.Min(output1.endOrd, output2.endOrd));
     }
 
-    public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Subtract(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output inc)
+    public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Subtract(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output inc)
     {
         if (!(output != null))
             Debug.Fail("output!=null");
@@ -147,7 +147,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
     }
 
-    public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Add(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
+    public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Add(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
         if (!(prefix != null))
             Debug.Fail("prefix!=null");
@@ -171,7 +171,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
     }
 
-    public override void Write(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Org.Apache.Lucene.Store.DataOutput @out)
+    public override void Write(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Lucene.Store.DataOutput @out)
     {
         @out.WriteVInt(prefix.bytes.length);
         @out.WriteBytes(prefix.bytes.bytes, prefix.bytes.offset, prefix.bytes.length);
@@ -179,7 +179,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         @out.WriteVLong(prefix.endOrd);
     }
 
-    public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Read(Org.Apache.Lucene.Store.DataInput @in)
+    public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Read(Lucene.Store.DataInput @in)
     {
         int len = @in.ReadVInt();
         BytesRef bytes;
@@ -196,11 +196,11 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
         long startOrd = @in.ReadVLong();
         long endOrd = @in.ReadVLong();
-        Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output result = NewOutput(bytes, startOrd, endOrd);
+        Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output result = NewOutput(bytes, startOrd, endOrd);
         return result;
     }
 
-    public override void SkipOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public override void SkipOutput(Lucene.Store.DataInput @in)
     {
         int len = @in.ReadVInt();
         @in.SkipBytes(len);
@@ -208,17 +208,17 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         @in.ReadVLong();
     }
 
-    public override void SkipFinalOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public override void SkipFinalOutput(Lucene.Store.DataInput @in)
     {
         SkipOutput(@in);
     }
 
-    public override Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output GetNoOutput()
+    public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output GetNoOutput()
     {
         return NO_OUTPUT;
     }
 
-    public override string OutputToString(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
+    public override string OutputToString(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
         if ((output.endOrd == 0 || output.endOrd == long.MaxValue) && output.startOrd == 0)
         {
@@ -230,7 +230,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
     }
 
-    public Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NewOutput(BytesRef bytes, long startOrd, long endOrd)
+    public Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NewOutput(BytesRef bytes, long startOrd, long endOrd)
     {
         if (bytes.length == 0 && startOrd == 0 && endOrd == 0)
         {
@@ -238,11 +238,11 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
         else
         {
-            return new Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(bytes, startOrd, endOrd);
+            return new Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(bytes, startOrd, endOrd);
         }
     }
 
-    public override long RamBytesUsed(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
+    public override long RamBytesUsed(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
         return 2 * RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(long)  + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + 2 * sizeof(int) + output.bytes.length;
     }

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,15 +20,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class BitSetIterator : DocIdSetIterator
 {
     private static T GetBitSet<T>(DocIdSetIterator iterator, Type clazz)
-        where T : Org.Apache.Lucene.Util.BitSet
+        where T : Lucene.Util.BitSet
     {
         if (iterator is BitSetIterator)
         {
-            Org.Apache.Lucene.Util.BitSet bits = ((BitSetIterator)(iterator)).bits;
+            Lucene.Util.BitSet bits = ((BitSetIterator)(iterator)).bits;
             if (!(bits != null))
                 Debug.Fail("bits!=null");
             if (clazz.IsInstance(bits))
@@ -56,14 +56,14 @@ public class BitSetIterator : DocIdSetIterator
         return GetBitSet(iterator, typeof(SparseFixedBitSet));
     }
 
-    private readonly Org.Apache.Lucene.Util.BitSet bits;
+    private readonly Lucene.Util.BitSet bits;
     private readonly int length;
     private readonly long cost;
     private int doc = -1;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public BitSetIterator(Org.Apache.Lucene.Util.BitSet bits, long cost)
+    public BitSetIterator(Lucene.Util.BitSet bits, long cost)
     {
         if (cost < 0)
         {
@@ -78,7 +78,7 @@ public class BitSetIterator : DocIdSetIterator
     /// <summary>
     /// Return the wrapped {@link BitSet}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Util.BitSet GetBitSet()
+    public virtual Lucene.Util.BitSet GetBitSet()
     {
         return bits;
     }

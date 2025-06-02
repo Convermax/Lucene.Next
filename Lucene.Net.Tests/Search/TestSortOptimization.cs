@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Search.SortField;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.SortField;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,18 +27,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSortOptimization : LuceneTestCase
 {
     public virtual void TestLongSortOptimization()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("my_field", i));
             doc.Add(new LongPoint("my_field", i));
             writer.AddDocument(doc);
@@ -122,13 +122,13 @@ public class TestSortOptimization : LuceneTestCase
     /// </summary>
     public virtual void TestLongSortOptimizationOnFieldNotIndexedWithPoints()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(100);
         // my_field is not indexed with points
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("my_field", i));
             writer.AddDocument(doc);
         }
@@ -158,13 +158,13 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestSortOptimizationWithMissingValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if ((i % 500) != 0)
             {
                 // miss values on every 500th document
@@ -288,14 +288,14 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestNumericDocValuesOptimizationWithMissingValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         int numDocs = AtLeast(10000);
         int missValuesNumDocs = numDocs / 2;
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i <= missValuesNumDocs)
             {
             }
@@ -374,13 +374,13 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestSortOptimizationEqualValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         int numDocs = AtLeast(TEST_NIGHTLY ? 50000 : 10000);
         for (int i = 1; i <= numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("my_field1", 100)); // all docs have the same value of my_field1
             doc.Add(new IntPoint("my_field1", 100));
             doc.Add(new NumericDocValuesField("my_field2", numDocs - i)); // diff values for the field my_field2
@@ -469,12 +469,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestFloatSortOptimization()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             float f = 1F * i;
             doc.Add(new FloatDocValuesField("my_field", f));
             doc.Add(new FloatPoint("my_field", i));
@@ -516,17 +516,17 @@ public class TestSortOptimization : LuceneTestCase
     {
         int numIndices = 3;
         int numDocsInIndex = AtLeast(50);
-        Org.Apache.Lucene.Store.Directory[] dirs = new Org.Apache.Lucene.Store.Directory[numIndices];
+        Lucene.Store.Directory[] dirs = new Lucene.Store.Directory[numIndices];
         IndexReader[] readers = new IndexReader[numIndices];
         for (int i = 0; i < numIndices; i++)
         {
             dirs[i] = NewDirectory();
-            Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dirs[i], config))
+            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dirs[i], config))
             {
                 for (int docID = 0; docID < numDocsInIndex; docID++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("my_field", docID * numIndices + i));
                     writer.AddDocument(doc);
                 }
@@ -585,12 +585,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestDocSortOptimizationWithAfter()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(150);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             writer.AddDocument(doc);
             if ((i > 0) && (i % 50 == 0))
             {
@@ -673,14 +673,14 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestDocSortOptimizationWithAfterCollectsAllDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(TEST_NIGHTLY ? 50000 : 5000);
         bool multipleSegments = Random().NextBoolean();
         int numDocsInSegment = numDocs / 10 + Random().NextInt(numDocs / 10);
         for (int i = 1; i <= numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             writer.AddDocument(doc);
             if (multipleSegments && (i % numDocsInSegment == 0))
             {
@@ -714,13 +714,13 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestDocSortOptimization()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(100);
         int seg = 1;
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new LongPoint("lf", i));
             doc.Add(new StoredField("slf", i));
             doc.Add(new StringField("tf", "seg" + seg, Field.Store.YES));
@@ -765,7 +765,7 @@ public class TestSortOptimization : LuceneTestCase
             StoredFields storedFields = searcher.StoredFields();
             for (int i = 0; i < numHits; i++)
             {
-                Org.Apache.Lucene.Document.Document d = storedFields.Document(topDocs.scoreDocs[i].doc);
+                Lucene.Document.Document d = storedFields.Document(topDocs.scoreDocs[i].doc);
                 AssertEquals(Convert.ToString(i + lowerRange), d["slf"]);
                 AssertEquals("seg1", d["tf"]);
             }
@@ -787,12 +787,12 @@ public class TestSortOptimization : LuceneTestCase
     /// </summary>
     public virtual void TestDocSort()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = 4;
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "id" + i, Field.Store.NO));
             if (i < 2)
             {
@@ -824,9 +824,9 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestPointValidation()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("intField", 4));
         doc.Add(new NumericDocValuesField("intField", 4));
         doc.Add(new LongPoint("longField", 42));
@@ -858,15 +858,15 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestMaxDocVisited()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(10000);
         long offset = 100 + Random().NextInt(100);
         long smallestValue = 50 + Random().NextInt(50);
         bool flushed = false;
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("my_field", i + offset));
             doc.Add(new LongPoint("my_field", i + offset));
             writer.AddDocument(doc);
@@ -875,7 +875,7 @@ public class TestSortOptimization : LuceneTestCase
                 flushed = true;
                 writer.Flush();
                 // Index the smallest value to the first slot of the second segment
-                doc = new Org.Apache.Lucene.Document.Document();
+                doc = new Lucene.Document.Document();
                 doc.Add(new NumericDocValuesField("my_field", smallestValue));
                 doc.Add(new LongPoint("my_field", smallestValue));
                 writer.AddDocument(doc);
@@ -895,8 +895,8 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestRandomLong()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         IList<long> seqNos = new List();
         int limit = TEST_NIGHTLY ? 10000 : 1000;
         int iterations = limit + Random().NextInt(limit);
@@ -921,7 +921,7 @@ public class TestSortOptimization : LuceneTestCase
         int pendingDocs = 0;
         foreach (long seqNo in seqNos)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("seq_no", seqNo));
             doc.Add(new LongPoint("seq_no", seqNo));
             writer.AddDocument(doc);
@@ -987,14 +987,14 @@ public class TestSortOptimization : LuceneTestCase
     // with sort optimization produce the same results
     public virtual void TestSortOptimizationOnSortedNumericField()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(5000);
         for (int i = 0; i < numDocs; ++i)
         {
             int value = Random().NextInt();
             int value2 = Random().NextInt();
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new LongField("my_field", value, Field.Store.NO));
             doc.Add(new LongField("my_field", value2, Field.Store.NO));
             writer.AddDocument(doc);
@@ -1066,12 +1066,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestStringSortOptimization()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(1000)));
             doc.Add(new KeywordField("my_field", value, Field.Store.NO));
             writer.AddDocument(doc);
@@ -1080,7 +1080,7 @@ public class TestSortOptimization : LuceneTestCase
                 writer.Flush();
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         DoTestStringSortOptimization(reader);
         DoTestStringSortOptimizationDisabled(reader);
@@ -1090,17 +1090,17 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestStringSortOptimizationWithMissingValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         int numDocs = AtLeast(10000);
         // one segment with all values missing to start with
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Document.Document());
         for (int i = 0; i < numDocs - 2; ++i)
         {
             // multiple segments
             if (i % 2000 == 0)
                 writer.Flush();
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextInt(2) == 0)
             {
                 BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(1000)));
@@ -1112,15 +1112,15 @@ public class TestSortOptimization : LuceneTestCase
 
         writer.Flush();
         // And one empty segment with all values missing to finish with
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         DoTestStringSortOptimization(reader);
         reader.Dispose();
         dir.Dispose();
     }
 
-    private void DoTestStringSortOptimization(Org.Apache.Lucene.Index.DirectoryReader reader)
+    private void DoTestStringSortOptimization(Lucene.Index.DirectoryReader reader)
     {
         int numDocs = reader.NumDocs();
         int numHits = 5;
@@ -1221,7 +1221,7 @@ public class TestSortOptimization : LuceneTestCase
         }
     }
 
-    public virtual void DoTestStringSortOptimizationDisabled(Org.Apache.Lucene.Index.DirectoryReader reader)
+    public virtual void DoTestStringSortOptimizationDisabled(Lucene.Index.DirectoryReader reader)
     {
         SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
         sortField.SetMissingValue(SortField.STRING_LAST);
@@ -1236,7 +1236,7 @@ public class TestSortOptimization : LuceneTestCase
         AssertEquals(numDocs, topDocs.totalHits.Value());
     }
 
-    private TopDocs AssertSort(Org.Apache.Lucene.Index.DirectoryReader reader, Sort sort, int n, FieldDoc after)
+    private TopDocs AssertSort(Lucene.Index.DirectoryReader reader, Sort sort, int n, FieldDoc after)
     {
         TopDocs topDocs = AssertSearchHits(reader, sort, n, after);
         SortField[] sortField2 = ArrayUtil.GrowExact(sort.GetSort(), sort.GetSort().Length + 1);
@@ -1255,7 +1255,7 @@ public class TestSortOptimization : LuceneTestCase
         return topDocs;
     }
 
-    private TopDocs AssertSearchHits(Org.Apache.Lucene.Index.DirectoryReader reader, Sort sort, int n, FieldDoc after)
+    private TopDocs AssertSearchHits(Lucene.Index.DirectoryReader reader, Sort sort, int n, FieldDoc after)
     {
         // single threaded so totalHits is deterministic
         IndexSearcher searcher = NewSearcher(reader, true, true, false);
@@ -1270,11 +1270,11 @@ public class TestSortOptimization : LuceneTestCase
 
     private sealed class NoIndexDirectoryReader : FilterDirectoryReader
     {
-        public NoIndexDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoIndexDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper : Org.Apache.Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -1282,7 +1282,7 @@ public class TestSortOptimization : LuceneTestCase
             }
         }
 
-        protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
         {
             throw new NotSupportedException();
         }

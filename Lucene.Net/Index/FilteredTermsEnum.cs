@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
+namespace Lucene.Index;
+public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
 {
     private BytesRef initialSeekTerm;
     private bool doSeek;
@@ -32,7 +32,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     /// <summary>
     /// The delegate {@link TermsEnum}.
     /// </summary>
-    protected readonly Org.Apache.Lucene.Index.TermsEnum tenum;
+    protected readonly Lucene.Index.TermsEnum tenum;
     /// <summary>
     /// Return value, if term should be accepted or the iteration should {@code END}. The {@code
     /// *_SEEK} values denote, that after handling the current term the enum should call {@link
@@ -73,7 +73,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     /// Creates a filtered {@link TermsEnum} on a terms enum.
     /// </summary>
     /// <param name = "tenum">the terms enumeration to filter.</param>
-    protected FilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum) : this(tenum, true)
+    protected FilteredTermsEnum(Lucene.Index.TermsEnum tenum) : this(tenum, true)
     {
     }
 
@@ -81,7 +81,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     /// Creates a filtered {@link TermsEnum} on a terms enum.
     /// </summary>
     /// <param name = "tenum">the terms enumeration to filter.</param>
-    protected FilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, bool startWithSeek)
+    protected FilteredTermsEnum(Lucene.Index.TermsEnum tenum, bool startWithSeek)
     {
         if (!(tenum != null))
             Debug.Fail("tenum!=null");
@@ -169,7 +169,7 @@ public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
     /// This enum does not support seeking!
     /// </summary>
     /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
         throw new NotSupportedException(GetType().GetName() + " does not support seeking");
     }

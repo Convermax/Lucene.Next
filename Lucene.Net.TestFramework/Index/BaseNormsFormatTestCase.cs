@@ -1,13 +1,13 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 {
     /// <summary>
@@ -475,6 +475,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// a more thorough n-common that tests all low bpv
     /// </summary>
+    [Nightly]
     public virtual void TestNCommonBig()
     {
         int iterations = AtLeast(1);
@@ -514,6 +515,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// a more thorough n-common that tests all low bpv and sparse docs
     /// </summary>
+    [Nightly]
     public virtual void TestSparseNCommonBig()
     {
         AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
@@ -580,16 +582,16 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             norms[i] = longs.GetAsLong();
         }
 
-        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         CannedNormSimilarity sim = new CannedNormSimilarity(norms);
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
+        Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
         doc.Add(dvField);
@@ -598,7 +600,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             idField.SetStringValue(Convert.ToString(i));
             if (docsWithField[i] == false)
             {
-                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(idField);
                 writer.AddDocument(doc2);
             }
@@ -627,7 +629,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         writer.Commit();
         // compare
-        Org.Apache.Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         CheckNormsVsDocValues(ir);
         ir.Dispose();
         writer.ForceMerge(1);
@@ -683,13 +685,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
         {
             throw new NotSupportedException();
         }
     }
 
-    protected override void AddRandomFields(Org.Apache.Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         // TODO: improve
         doc.Add(new TextField("foobar", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
@@ -730,13 +732,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
      */
     public virtual void TestUndeadNorms()
     {
-        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(500);
         IList<int> toDelete = new List();
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "" + i, Field.Store.NO));
             if (Random().NextInt(5) == 1)
             {
@@ -808,16 +810,16 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             norms[i] = Random().NextLong();
         }
 
-        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         conf.SetSimilarity(new CannedNormSimilarity(norms));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
+        Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
         doc.Add(dvField);
@@ -826,7 +828,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             idField.SetStringValue(Convert.ToString(i));
             if (docsWithField[i] == false)
             {
-                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(idField);
                 writer.AddDocument(doc2);
             }
@@ -844,7 +846,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader());
+        Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader());
         writer.Dispose();
         int numThreads = TestUtil.NextInt(Random(), 3, 30);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
@@ -888,13 +890,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndependantIterators()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
         doc.Add(indexedField);
         for (int i = 0; i < 3; ++i)
         {
@@ -924,15 +926,15 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndependantSparseIterators()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
         doc.Add(indexedField);
-        Org.Apache.Lucene.Document.Document emptyDoc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
         for (int i = 0; i < 3; ++i)
         {
             writer.AddDocument(doc);

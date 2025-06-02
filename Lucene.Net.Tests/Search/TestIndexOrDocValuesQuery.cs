@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,16 +26,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestIndexOrDocValuesQuery : LuceneTestCase
 {
     public virtual void TestUseIndexForSelectiveQueries()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         for (int i = 0; i < 2000; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i == 42)
             {
                 doc.Add(new StringField("f1", "bar", Store.NO));
@@ -83,12 +83,12 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
 
     public virtual void TestUseIndexForSelectiveMultiValueQueries()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i < numDocs / 2)
             {
                 doc.Add(new StringField("f1", "bar", Store.NO));
@@ -147,12 +147,12 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     // Weight#count is delegated to the inner weight
     public virtual void TestQueryMatchesCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         int numDocs = Random().NextInt(5000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new LongPoint("f2", 42L));
             doc.Add(new SortedNumericDocValuesField("f2", 42L));
             w.AddDocument(doc);

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Geo.GeoUtils;
-using Org.Apache.Lucene.Index;
+using static Lucene.Geo.GeoUtils;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public interface Component2D
 {
     /// <summary>

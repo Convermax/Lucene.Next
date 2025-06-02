@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 internal sealed class ForwardBytesReader : FST.BytesReader
 {
     private readonly byte[] bytes;

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Cranky;
+namespace Lucene.Tests.Codecs.Cranky;
 internal class CrankySegmentInfoFormat : SegmentInfoFormat
 {
     internal readonly SegmentInfoFormat @delegate;
@@ -33,12 +33,12 @@ internal class CrankySegmentInfoFormat : SegmentInfoFormat
         this.random = random;
     }
 
-    public override Org.Apache.Lucene.Index.SegmentInfo Read(Org.Apache.Lucene.Store.Directory directory, string segmentName, byte[] segmentID, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Index.SegmentInfo Read(Lucene.Store.Directory directory, string segmentName, byte[] segmentID, Lucene.Store.IOContext context)
     {
         return @delegate.Read(directory, segmentName, segmentID, context);
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo info, Org.Apache.Lucene.Store.IOContext ioContext)
+    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo info, Lucene.Store.IOContext ioContext)
     {
         if (random.NextInt(100) == 0)
         {

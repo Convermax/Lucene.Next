@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene90.Tests;
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90.Tests;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Codecs.Uniformsplit.Sharedterms;
 public class TestSTBlockReader : LuceneTestCase
 {
     private static readonly string MOCK_BLOCK_OUTPUT_NAME = "TestSTBlockReader.tmp";
@@ -48,7 +48,7 @@ public class TestSTBlockReader : LuceneTestCase
         vocab.Add(BlockLineDef(6, "frienchies", "f3"));
         blockLines = GenerateBlockLines(vocab);
         directory = new ByteBuffersDirectory();
-        using (Org.Apache.Lucene.Store.IndexOutput blockOutput = directory.CreateOutput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT))
+        using (Lucene.Store.IndexOutput blockOutput = directory.CreateOutput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT))
         {
             blockOutput.WriteVInt(5);
         }
@@ -186,7 +186,7 @@ public class TestSTBlockReader : LuceneTestCase
     private class MockSTBlockReader : STBlockReader
     {
         internal IList<MockSTBlockLine> lines;
-        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Org.Apache.Lucene.Store.Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
+        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Lucene.Store.Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
         {
             this.lines = lines;
         }
@@ -207,7 +207,7 @@ public class TestSTBlockReader : LuceneTestCase
                 return null;
             }
 
-            public override void DecodeTerm(Org.Apache.Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
+            public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
             {
             }
 

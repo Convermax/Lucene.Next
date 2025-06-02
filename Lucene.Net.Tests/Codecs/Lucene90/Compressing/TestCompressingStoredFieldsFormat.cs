@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Compressing;
-using Org.Apache.Lucene.Tests.Index;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Compressing;
+using Lucene.Tests.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 {
     internal static readonly long SECOND = 1000L;
@@ -250,21 +250,21 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
     /// </summary>
     public virtual void TestChunkCleanup()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwConf.SetMergePolicy(NoMergePolicy.INSTANCE);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
         iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwConf);
-        Org.Apache.Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwConf);
+        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("text", "not very long at all"));
             iw.AddDocument(doc);
             // force flush
-            Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
+            Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
             AssertNotNull(ir2);
             ir.Dispose();
             ir = ir2;
@@ -283,11 +283,11 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add a single doc and merge again
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StoredField("text", "not very long at all"));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
+        Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
         AssertNotNull(ir2);
         ir.Dispose();
         ir = ir2;

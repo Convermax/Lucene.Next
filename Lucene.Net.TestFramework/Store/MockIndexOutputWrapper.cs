@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public class MockIndexOutputWrapper : FilterIndexOutput
 {
     private MockDirectoryWrapper dir;
@@ -31,7 +31,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
     /// <summary>
     /// Construct an empty output buffer.
     /// </summary>
-    public MockIndexOutputWrapper(MockDirectoryWrapper dir, Org.Apache.Lucene.Store.IndexOutput @out, string name) : base("MockIndexOutputWrapper(" + @out + ")", @out.GetName(), @out)
+    public MockIndexOutputWrapper(MockDirectoryWrapper dir, Lucene.Store.IndexOutput @out, string name) : base("MockIndexOutputWrapper(" + @out + ")", @out.GetName(), @out)
     {
         this.dir = dir;
         this.name = name;
@@ -46,7 +46,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         }
     }
 
-    private void CheckDiskFull(byte[] b, int offset, Org.Apache.Lucene.Store.DataInput @in, long len)
+    private void CheckDiskFull(byte[] b, int offset, Lucene.Store.DataInput @in, long len)
     {
         long freeSpace = dir.maxSize == 0 ? 0 : dir.maxSize - dir.SizeInBytes();
         long realUsage = 0;
@@ -178,7 +178,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         WriteBytes(b, 0, len);
     }
 
-    public override void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
+    public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
     {
         EnsureOpen();
         CheckCrashed();

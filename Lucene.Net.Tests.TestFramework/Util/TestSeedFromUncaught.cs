@@ -19,11 +19,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestSeedFromUncaught : WithNestedTests
 {
     public class ThrowInUncaught : AbstractNestedTest
     {
+        [Test]
         public virtual void TestFoo()
         {
             ThreadWrapper t = new AnonymousThreadWrapper();
@@ -47,6 +48,7 @@ public class TestSeedFromUncaught : WithNestedTests
     /// <summary>
     /// Verify super method calls on {@link LuceneTestCase#setUp()}.
     /// </summary>
+    [Test]
     public virtual void TestUncaughtDumpsSeed()
     {
         Result result = JUnitCore.RunClasses(typeof(ThrowInUncaught));

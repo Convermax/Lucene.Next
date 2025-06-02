@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal abstract class SpatialQuery : Query
 {
     /// <summary>
@@ -38,10 +38,10 @@ internal abstract class SpatialQuery : Query
     /// QueryRelation#INTERSECTS}, within: {@link QueryRelation#DISJOINT}, contains: {@link
     /// QueryRelation#CONTAINS}
     /// </summary>
-    internal readonly Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation;
+    internal readonly Lucene.Document.ShapeField.QueryRelation queryRelation;
     internal readonly Geometry[] geometries;
     internal readonly Component2D queryComponent2D;
-    protected SpatialQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params Geometry[] geometries)
+    protected SpatialQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params Geometry[] geometries)
     {
         if (field == null)
         {
@@ -73,7 +73,7 @@ internal abstract class SpatialQuery : Query
         /// <summary>
         /// relates a range of points (internal node) to the query
         /// </summary>
-        protected abstract Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue);
+        protected abstract Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue);
         /// <summary>
         /// Gets a intersects predicate. Called when constructing a {@link Scorer}
         /// </summary>
@@ -92,7 +92,7 @@ internal abstract class SpatialQuery : Query
             return ((bytes) => contains.Apply(bytes) == Component2D.WithinRelation.CANDIDATE);
         }
 
-        private Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> GetInnerFunction(ShapeField.QueryRelation queryRelation)
+        private Func<byte[], byte[], Lucene.Index.PointValues.Relation> GetInnerFunction(ShapeField.QueryRelation queryRelation)
         {
             if (queryRelation == QueryRelation.DISJOINT)
             {
@@ -150,7 +150,7 @@ internal abstract class SpatialQuery : Query
             return null;
         }
 
-        Org.Apache.Lucene.Index.PointValues.Relation rel = spatialVisitor.GetInnerFunction(queryRelation).Apply(values.GetMinPackedValue(), values.GetMaxPackedValue());
+        Lucene.Index.PointValues.Relation rel = spatialVisitor.GetInnerFunction(queryRelation).Apply(values.GetMinPackedValue(), values.GetMaxPackedValue());
         if (rel == Relation.CELL_OUTSIDE_QUERY || (rel == Relation.CELL_INSIDE_QUERY && queryRelation == QueryRelation.CONTAINS))
         {
             // no documents match the query
@@ -205,14 +205,14 @@ internal abstract class SpatialQuery : Query
             return GetScorer(reader, score, scoreMode);
         }
 
-        private readonly Org.Apache.Lucene.Index.PointValues values;
-        private readonly Org.Apache.Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor;
-        private readonly Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation;
+        private readonly Lucene.Index.PointValues values;
+        private readonly Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor;
+        private readonly Lucene.Document.ShapeField.QueryRelation queryRelation;
         private readonly string field;
         private readonly LeafReader reader;
         private readonly float score;
         private readonly ScoreMode scoreMode;
-        public AnonymousRelationScorerSupplier(Org.Apache.Lucene.Index.PointValues values, Org.Apache.Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, string field, LeafReader reader, float score, ScoreMode scoreMode) : base(values, spatialVisitor, queryRelation, field)
+        public AnonymousRelationScorerSupplier(Lucene.Index.PointValues values, Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, string field, LeafReader reader, float score, ScoreMode scoreMode) : base(values, spatialVisitor, queryRelation, field)
         {
             this.values = values;
             this.spatialVisitor = spatialVisitor;
@@ -244,13 +244,13 @@ internal abstract class SpatialQuery : Query
             return this.pclass.QueryIsCacheable(ctx);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly SpatialQuery pclass;
         private readonly SpatialVisitor spatialVisitor;
         private readonly ScoreMode scoreMode;
         private readonly float boost;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, SpatialQuery pclass, SpatialVisitor spatialVisitor, ScoreMode scoreMode, float boost) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SpatialQuery pclass, SpatialVisitor spatialVisitor, ScoreMode scoreMode, float boost) : base(query, boost)
         {
             this.query = query;
             this.boost = boost;
@@ -272,7 +272,7 @@ internal abstract class SpatialQuery : Query
     /// <summary>
     /// returns the query relation
     /// </summary>
-    public virtual Org.Apache.Lucene.Document.ShapeField.QueryRelation GetQueryRelation()
+    public virtual Lucene.Document.ShapeField.QueryRelation GetQueryRelation()
     {
         return queryRelation;
     }
@@ -303,7 +303,7 @@ internal abstract class SpatialQuery : Query
     /// transpose the relation; INSIDE becomes OUTSIDE, OUTSIDE becomes INSIDE, CROSSES remains
     /// unchanged
     /// </summary>
-    protected static Org.Apache.Lucene.Index.PointValues.Relation TransposeRelation(Org.Apache.Lucene.Index.PointValues.Relation r)
+    protected static Lucene.Index.PointValues.Relation TransposeRelation(Lucene.Index.PointValues.Relation r)
     {
         if (r == Relation.CELL_INSIDE_QUERY)
         {
@@ -324,10 +324,10 @@ internal abstract class SpatialQuery : Query
     {
         private readonly PointValues values;
         private readonly SpatialVisitor spatialVisitor;
-        private readonly Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation;
+        private readonly Lucene.Document.ShapeField.QueryRelation queryRelation;
         private readonly string field;
         private long cost = -1;
-        internal RelationScorerSupplier(PointValues values, SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, string field)
+        internal RelationScorerSupplier(PointValues values, SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, string field)
         {
             this.values = values;
             this.spatialVisitor = spatialVisitor;
@@ -470,13 +470,13 @@ internal abstract class SpatialQuery : Query
     /// <summary>
     /// create a visitor for calculating point count estimates for the provided relation
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetEstimateVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation)
+    private static Lucene.Index.PointValues.IntersectVisitor GetEstimateVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(innerFunction);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor(innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -488,13 +488,13 @@ internal abstract class SpatialQuery : Query
             throw new NotSupportedException();
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
 
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.innerFunction = innerFunction;
         }
@@ -504,14 +504,14 @@ internal abstract class SpatialQuery : Query
     /// create a visitor that adds documents that match the query using a sparse bitset. (Used by
     /// INTERSECT when the number of docs <  =  4 * number  of  points )    
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetSparseVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, DocIdSetBuilder result)
+    private static Lucene.Index.PointValues.IntersectVisitor GetSparseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, DocIdSetBuilder result)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(result, leafPredicate, innerFunction);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor1(result, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public void Grow(int count)
@@ -545,15 +545,15 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
 
         private readonly DocIdSetBuilder result;
         private readonly Predicate<byte[]> leafPredicate;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(DocIdSetBuilder result, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(DocIdSetBuilder result, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.leafPredicate = leafPredicate;
@@ -564,14 +564,14 @@ internal abstract class SpatialQuery : Query
     /// <summary>
     /// Scorer used for INTERSECTS when the number of points > 4 * number of docs
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetIntersectsDenseVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, long[] cost)
+    private static Lucene.Index.PointValues.IntersectVisitor GetIntersectsDenseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, long[] cost)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(result, cost, leafPredicate, innerFunction);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor2(result, cost, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -604,7 +604,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -612,8 +612,8 @@ internal abstract class SpatialQuery : Query
         private readonly FixedBitSet result;
         private readonly long[] cost;
         private readonly Predicate<byte[]> leafPredicate;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor2(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.cost = cost;
@@ -626,14 +626,14 @@ internal abstract class SpatialQuery : Query
     /// create a visitor that adds documents that match the query using a dense bitset; used with
     /// WITHIN & DISJOINT
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetDenseVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, FixedBitSet excluded, long[] cost)
+    private static Lucene.Index.PointValues.IntersectVisitor GetDenseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, FixedBitSet excluded, long[] cost)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3(result, cost, excluded, leafPredicate, innerFunction);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor3(result, cost, excluded, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -674,7 +674,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -683,8 +683,8 @@ internal abstract class SpatialQuery : Query
         private readonly long[] cost;
         private readonly FixedBitSet excluded;
         private readonly Predicate<byte[]> leafPredicate;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3(FixedBitSet result, long[] cost, FixedBitSet excluded, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor3(FixedBitSet result, long[] cost, FixedBitSet excluded, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.cost = cost;
@@ -698,14 +698,14 @@ internal abstract class SpatialQuery : Query
     /// create a visitor that adds documents that match the query using a dense bitset; used with
     /// CONTAINS
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetContainsDenseVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, FixedBitSet excluded, long[] cost)
+    private static Lucene.Index.PointValues.IntersectVisitor GetContainsDenseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, FixedBitSet excluded, long[] cost)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Func<byte[], Component2D.WithinRelation> leafFunction = spatialVisitor.Contains();
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -752,7 +752,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -761,8 +761,8 @@ internal abstract class SpatialQuery : Query
         private readonly Func<byte[], Component2D.WithinRelation> leafFunction;
         private readonly long[] cost;
         private readonly FixedBitSet result;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4(FixedBitSet excluded, Func<byte[], Component2D.WithinRelation> leafFunction, long[] cost, FixedBitSet result, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor4(FixedBitSet excluded, Func<byte[], Component2D.WithinRelation> leafFunction, long[] cost, FixedBitSet result, Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.excluded = excluded;
             this.leafFunction = leafFunction;
@@ -776,14 +776,14 @@ internal abstract class SpatialQuery : Query
     /// create a visitor that clears documents that do not match the polygon query using a dense
     /// bitset; used with WITHIN & DISJOINT
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetInverseDenseVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, long[] cost)
+    private static Lucene.Index.PointValues.IntersectVisitor GetInverseDenseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result, long[] cost)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(result, cost, leafPredicate, innerFunction);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor5(result, cost, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -816,7 +816,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return TransposeRelation(innerFunction.Apply(minPackedValue, maxPackedValue));
         }
@@ -824,8 +824,8 @@ internal abstract class SpatialQuery : Query
         private readonly FixedBitSet result;
         private readonly long[] cost;
         private readonly Predicate<byte[]> leafPredicate;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor5(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.cost = cost;
@@ -838,13 +838,13 @@ internal abstract class SpatialQuery : Query
     /// create a visitor that clears documents that do not match the polygon query using a dense
     /// bitset; used with WITHIN & DISJOINT. This visitor only takes into account inner nodes
     /// </summary>
-    private static Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetShallowInverseDenseVisitor(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result)
+    private static Lucene.Index.PointValues.IntersectVisitor GetShallowInverseDenseVisitor(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, FixedBitSet result)
     {
-        Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor6(result, innerFunction);
+        Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor6(result, innerFunction);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor6 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -864,14 +864,14 @@ internal abstract class SpatialQuery : Query
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return TransposeRelation(innerFunction.Apply(minPackedValue, maxPackedValue));
         }
 
         private readonly FixedBitSet result;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor6(FixedBitSet result, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor6(FixedBitSet result, Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.innerFunction = innerFunction;
@@ -882,13 +882,13 @@ internal abstract class SpatialQuery : Query
     /// Return true if the query matches at least one document. It creates a visitor that terminates as
     /// soon as one or more docs are matched.
     /// </summary>
-    private static bool HasAnyHits(SpatialVisitor spatialVisitor, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, PointValues values)
+    private static bool HasAnyHits(SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, PointValues values)
     {
         try
         {
-            Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
+            Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
             Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-            values.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7());
+            values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor7());
         }
         catch (CollectionTerminatedException e)
         {
@@ -898,7 +898,7 @@ internal abstract class SpatialQuery : Query
         return false;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -921,9 +921,9 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            Org.Apache.Lucene.Index.PointValues.Relation rel = innerFunction.Apply(minPackedValue, maxPackedValue);
+            Lucene.Index.PointValues.Relation rel = innerFunction.Apply(minPackedValue, maxPackedValue);
             if (rel == Relation.CELL_INSIDE_QUERY)
             {
                 throw new CollectionTerminatedException();

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Compress;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Compress;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Compressing;
+namespace Lucene.Codecs.Compressing;
 public abstract class CompressionMode
 {
     /// <summary>
@@ -119,7 +119,7 @@ public abstract class CompressionMode
     private static readonly Decompressor LZ4_DECOMPRESSOR = new AnonymousDecompressor();
     private sealed class AnonymousDecompressor : Decompressor
     {
-        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
                 Debug.Fail("offset+length<=originalLength");
@@ -132,7 +132,7 @@ public abstract class CompressionMode
             int decompressedLength = LZ4.Decompress(@in, offset + length, bytes.bytes, 0);
             if (decompressedLength > originalLength)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Corrupted: lengths mismatch: " + decompressedLength + " > " + originalLength, @in);
+                throw new Lucene.Index.CorruptIndexException("Corrupted: lengths mismatch: " + decompressedLength + " > " + originalLength, @in);
             }
 
             bytes.offset = offset;
@@ -153,7 +153,7 @@ public abstract class CompressionMode
             ht = new LZ4.FastCompressionHashTable();
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             int len = (int)(buffersInput.Length());
             byte[] bytes = new byte[len];
@@ -174,7 +174,7 @@ public abstract class CompressionMode
             ht = new LZ4.HighCompressionHashTable();
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             int len = (int)(buffersInput.Length());
             byte[] bytes = new byte[len];
@@ -195,7 +195,7 @@ public abstract class CompressionMode
             compressed = new byte[0];
         }
 
-        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
                 Debug.Fail("offset+length<=originalLength");
@@ -231,7 +231,7 @@ public abstract class CompressionMode
 
                 if (!decompressor.Finished())
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
+                    throw new Lucene.Index.CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
                 }
             }
             finally
@@ -241,7 +241,7 @@ public abstract class CompressionMode
 
             if (bytes.length != originalLength)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Lengths mismatch: " + bytes.length + " != " + originalLength, @in);
+                throw new Lucene.Index.CorruptIndexException("Lengths mismatch: " + bytes.length + " != " + originalLength, @in);
             }
 
             bytes.offset = offset;
@@ -265,7 +265,7 @@ public abstract class CompressionMode
             compressed = new byte[64];
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             int len = (int)(buffersInput.Length());
             byte[] bytes = new byte[len];

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal class ConjunctionScorer : Scorer
 {
     internal readonly DocIdSetIterator disi;

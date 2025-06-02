@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public abstract class AttributeFactory
 {
     /// <summary>
@@ -63,7 +63,7 @@ public abstract class AttributeFactory
         {
             protected MethodHandle ComputeValue(Type attClass)
             {
-                return FindAttributeImplCtor(FindImplClass(attClass.AsSubclass(typeof(Org.Apache.Lucene.Util.Attribute))));
+                return FindAttributeImplCtor(FindImplClass(attClass.AsSubclass(typeof(Lucene.Util.Attribute))));
             }
         }
 
@@ -191,10 +191,10 @@ public abstract class AttributeFactory
             }
         }
 
-        private readonly Org.Apache.Lucene.Util.AttributeFactory @delegate;
+        private readonly Lucene.Util.AttributeFactory @delegate;
         private readonly System.Type clazz;
         private readonly MethodHandle constr;
-        public AnonymousStaticImplementationAttributeFactory(Org.Apache.Lucene.Util.AttributeFactory @delegate, System.Type clazz, MethodHandle constr) : base(@delegate, clazz)
+        public AnonymousStaticImplementationAttributeFactory(Lucene.Util.AttributeFactory @delegate, System.Type clazz, MethodHandle constr) : base(@delegate, clazz)
         {
             this.@delegate = @delegate;
             this.clazz = clazz;

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util.Automaton;
+namespace Lucene.Tests.Util.Automaton;
 public class AutomatonTestUtil
 {
     /// <summary>
@@ -175,13 +175,13 @@ public class AutomatonTestUtil
     public class RandomAcceptedStrings
     {
         private readonly Dictionary<Transition, bool> leadsToAccept;
-        private readonly Org.Apache.Lucene.Util.Automaton.Automaton a;
+        private readonly Lucene.Util.Automaton.Automaton a;
         private readonly Transition[][] transitions;
         private record ArrivingTransition(int from, Transition t)
         {
         }
 
-        public RandomAcceptedStrings(Org.Apache.Lucene.Util.Automaton.Automaton a)
+        public RandomAcceptedStrings(Lucene.Util.Automaton.Automaton a)
         {
             this.a = a;
             if (a.GetNumStates() == 0)
@@ -307,13 +307,13 @@ public class AutomatonTestUtil
         }
     }
 
-    private static Org.Apache.Lucene.Util.Automaton.Automaton RandomSingleAutomaton(Random random)
+    private static Lucene.Util.Automaton.Automaton RandomSingleAutomaton(Random random)
     {
         while (true)
         {
             try
             {
-                Org.Apache.Lucene.Util.Automaton.Automaton a1 = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
+                Lucene.Util.Automaton.Automaton a1 = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
                 if (random.NextBoolean())
                 {
                     a1 = Operations.Complement(a1, DEFAULT_MAX_DETERMINIZED_STATES);
@@ -330,11 +330,11 @@ public class AutomatonTestUtil
     /// <summary>
     /// return a random NFA/DFA for testing
     /// </summary>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton RandomAutomaton(Random random)
+    public static Lucene.Util.Automaton.Automaton RandomAutomaton(Random random)
     {
         // get two random Automata from regexps
-        Org.Apache.Lucene.Util.Automaton.Automaton a1 = RandomSingleAutomaton(random);
-        Org.Apache.Lucene.Util.Automaton.Automaton a2 = RandomSingleAutomaton(random);
+        Lucene.Util.Automaton.Automaton a1 = RandomSingleAutomaton(random);
+        Lucene.Util.Automaton.Automaton a2 = RandomSingleAutomaton(random);
         // combine them in random ways
         switch (random.NextInt(4))
         {
@@ -385,7 +385,7 @@ public class AutomatonTestUtil
     /// <summary>
     /// Simple, original brics implementation of Brzozowski minimize()
     /// </summary>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton MinimizeSimple(Org.Apache.Lucene.Util.Automaton.Automaton a)
+    public static Lucene.Util.Automaton.Automaton MinimizeSimple(Lucene.Util.Automaton.Automaton a)
     {
         HashSet<int> initialSet = new HashSet<int>();
         a = DeterminizeSimple(Operations.Reverse(a, initialSet), initialSet);
@@ -397,7 +397,7 @@ public class AutomatonTestUtil
     /// <summary>
     /// Simple, original brics implementation of determinize()
     /// </summary>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton DeterminizeSimple(Org.Apache.Lucene.Util.Automaton.Automaton a)
+    public static Lucene.Util.Automaton.Automaton DeterminizeSimple(Lucene.Util.Automaton.Automaton a)
     {
         HashSet<int> initialset = new HashSet();
         initialset.Add(0);
@@ -408,7 +408,7 @@ public class AutomatonTestUtil
     /// Simple, original brics implementation of determinize() Determinizes the given automaton using
     /// the given set of initial states.
     /// </summary>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton DeterminizeSimple(Org.Apache.Lucene.Util.Automaton.Automaton a, HashSet<int> initialset)
+    public static Lucene.Util.Automaton.Automaton DeterminizeSimple(Lucene.Util.Automaton.Automaton a, HashSet<int> initialset)
     {
         if (a.GetNumStates() == 0)
         {
@@ -491,7 +491,7 @@ public class AutomatonTestUtil
     /// <p>This implementation is recursive: it uses one stack frame for each digit in the returned
     /// strings (ie, max is the max length returned string).
     /// </summary>
-    public static HashSet<IntsRef> GetFiniteStringsRecursive(Org.Apache.Lucene.Util.Automaton.Automaton a, int limit)
+    public static HashSet<IntsRef> GetFiniteStringsRecursive(Lucene.Util.Automaton.Automaton a, int limit)
     {
         HashSet<IntsRef> strings = new HashSet();
         if (!GetFiniteStrings(a, 0, new HashSet<int>(), strings, new IntsRefBuilder(), limit))
@@ -506,7 +506,7 @@ public class AutomatonTestUtil
     /// Returns the strings that can be produced from the given state, or false if more than <code>
     /// limit</code> strings are found. <code>limit</code>&lt;0 means "infinite".
     /// </summary>
-    private static bool GetFiniteStrings(Org.Apache.Lucene.Util.Automaton.Automaton a, int s, HashSet<int> pathstates, HashSet<IntsRef> strings, IntsRefBuilder path, int limit)
+    private static bool GetFiniteStrings(Lucene.Util.Automaton.Automaton a, int s, HashSet<int> pathstates, HashSet<IntsRef> strings, IntsRefBuilder path, int limit)
     {
         pathstates.Add(s);
         Transition t = new Transition();
@@ -548,14 +548,14 @@ public class AutomatonTestUtil
     /// Returns true if the language of this automaton is finite. The automaton must not have any dead
     /// states.
     /// </summary>
-    public static bool IsFinite(Org.Apache.Lucene.Util.Automaton.Automaton a)
+    public static bool IsFinite(Lucene.Util.Automaton.Automaton a)
     {
         if (a.GetNumStates() == 0)
         {
             return true;
         }
 
-        return IsFinite(new Transition(), a, 0, new Org.Apache.Lucene.Util.BitSet(a.GetNumStates()), new Org.Apache.Lucene.Util.BitSet(a.GetNumStates()), 0);
+        return IsFinite(new Transition(), a, 0, new Lucene.Util.BitSet(a.GetNumStates()), new Lucene.Util.BitSet(a.GetNumStates()), 0);
     }
 
     /// <summary>
@@ -564,7 +564,7 @@ public class AutomatonTestUtil
     /// </summary>
      // TODO: not great that this is recursive... in theory a
     // large automata could exceed java's stack so the maximum level of recursion is bounded to 1000
-    private static bool IsFinite(Transition scratch, Org.Apache.Lucene.Util.Automaton.Automaton a, int state, Org.Apache.Lucene.Util.BitSet path, Org.Apache.Lucene.Util.BitSet visited, int level)
+    private static bool IsFinite(Transition scratch, Lucene.Util.Automaton.Automaton a, int state, Lucene.Util.BitSet path, Lucene.Util.BitSet visited, int level)
     {
         if (level > MAX_RECURSION_LEVEL)
         {
@@ -590,9 +590,9 @@ public class AutomatonTestUtil
     /// <summary>
     /// Checks that an automaton has no detached states that are unreachable from the initial state.
     /// </summary>
-    public static void AssertNoDetachedStates(Org.Apache.Lucene.Util.Automaton.Automaton a)
+    public static void AssertNoDetachedStates(Lucene.Util.Automaton.Automaton a)
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a2 = Operations.RemoveDeadStates(a);
+        Lucene.Util.Automaton.Automaton a2 = Operations.RemoveDeadStates(a);
         if (!(a.GetNumStates() == a2.GetNumStates()))
             Debug.Fail("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
     }
@@ -600,7 +600,7 @@ public class AutomatonTestUtil
     /// <summary>
     /// Returns true if the automaton is deterministic.
     /// </summary>
-    public static bool IsDeterministicSlow(Org.Apache.Lucene.Util.Automaton.Automaton a)
+    public static bool IsDeterministicSlow(Lucene.Util.Automaton.Automaton a)
     {
         Transition t = new Transition();
         int numStates = a.GetNumStates();
@@ -631,7 +631,7 @@ public class AutomatonTestUtil
     /// Returns true if these two automata accept exactly the same language. This is a costly
     /// computation! Both automata must be determinized and have no dead states!
     /// </summary>
-    public static bool SameLanguage(Org.Apache.Lucene.Util.Automaton.Automaton a1, Org.Apache.Lucene.Util.Automaton.Automaton a2)
+    public static bool SameLanguage(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
     {
         if (a1 == a2)
         {
@@ -647,7 +647,7 @@ public class AutomatonTestUtil
     /// 
     /// <p>Complexity: quadratic in number of states.
     /// </summary>
-    public static bool SubsetOf(Org.Apache.Lucene.Util.Automaton.Automaton a1, Org.Apache.Lucene.Util.Automaton.Automaton a2)
+    public static bool SubsetOf(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
     {
         if (a1.IsDeterministic() == false)
         {

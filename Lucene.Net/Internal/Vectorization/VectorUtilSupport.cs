@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 public interface VectorUtilSupport
 {
     /// <summary>

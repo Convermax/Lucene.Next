@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class FieldMetadata
 {
     protected readonly FieldInfo fieldInfo;
@@ -209,7 +209,7 @@ public class FieldMetadata
         /// Stateless singleton.
         /// </summary>
         public static readonly Serializer INSTANCE = new Serializer();
-        public virtual void Write(Org.Apache.Lucene.Store.DataOutput output, FieldMetadata fieldMetadata)
+        public virtual void Write(Lucene.Store.DataOutput output, FieldMetadata fieldMetadata)
         {
             if (!(fieldMetadata.dictionaryStartFP >= 0))
                 Debug.Fail("fieldMetadata.dictionaryStartFP>=0");
@@ -248,20 +248,20 @@ public class FieldMetadata
             }
         }
 
-        public virtual FieldMetadata Read(Org.Apache.Lucene.Store.DataInput input, FieldInfos fieldInfos, int maxNumDocs)
+        public virtual FieldMetadata Read(Lucene.Store.DataInput input, FieldInfos fieldInfos, int maxNumDocs)
         {
             int fieldId = input.ReadVInt();
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldId);
             if (fieldInfo == null)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal field id= " + fieldId, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal field id= " + fieldId, input);
             }
 
             FieldMetadata fieldMetadata = new FieldMetadata(fieldInfo, 0, false);
             fieldMetadata.numTerms = input.ReadVLong();
             if (fieldMetadata.numTerms <= 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal number of terms= " + fieldMetadata.numTerms + " for field= " + fieldId, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal number of terms= " + fieldMetadata.numTerms + " for field= " + fieldId, input);
             }
 
             fieldMetadata.sumDocFreq = input.ReadVLong();
@@ -272,7 +272,7 @@ public class FieldMetadata
                 if (fieldMetadata.sumTotalTermFreq < fieldMetadata.sumDocFreq)
                 {
                     // #positions must be >= #postings.
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal sumTotalTermFreq= " + fieldMetadata.sumTotalTermFreq + " sumDocFreq= " + fieldMetadata.sumDocFreq + " for field= " + fieldId, input);
+                    throw new Lucene.Index.CorruptIndexException("Illegal sumTotalTermFreq= " + fieldMetadata.sumTotalTermFreq + " sumDocFreq= " + fieldMetadata.sumDocFreq + " for field= " + fieldId, input);
                 }
             }
 
@@ -280,13 +280,13 @@ public class FieldMetadata
             if (fieldMetadata.docCount < 0 || fieldMetadata.docCount > maxNumDocs)
             {
                 // #docs with field must be <= #docs.
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal number of docs= " + fieldMetadata.docCount + " maxNumDocs= " + maxNumDocs + " for field=" + fieldId, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal number of docs= " + fieldMetadata.docCount + " maxNumDocs= " + maxNumDocs + " for field=" + fieldId, input);
             }
 
             if (fieldMetadata.sumDocFreq < fieldMetadata.docCount)
             {
                 // #postings must be >= #docs with field.
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal sumDocFreq= " + fieldMetadata.sumDocFreq + " docCount= " + fieldMetadata.docCount + " for field= " + fieldId, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal sumDocFreq= " + fieldMetadata.sumDocFreq + " docCount= " + fieldMetadata.docCount + " for field= " + fieldId, input);
             }
 
             fieldMetadata.dictionaryStartFP = input.ReadVLong();
@@ -301,7 +301,7 @@ public class FieldMetadata
             }
             else if (lastTermLength < 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal last term length= " + lastTermLength + " for field= " + fieldId, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal last term length= " + lastTermLength + " for field= " + fieldId, input);
             }
 
             fieldMetadata.SetLastTerm(lastTerm);

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Internal.Vectorization;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public class TestForDeltaUtil : LuceneTestCase
 {
     public virtual void TestEncodeDecode()
@@ -39,11 +39,11 @@ public class TestForDeltaUtil : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.Directory d = new ByteBuffersDirectory();
+        Lucene.Store.Directory d = new ByteBuffersDirectory();
         long endPointer;
         {
             // encode
-            Org.Apache.Lucene.Store.IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
             ForDeltaUtil forDeltaUtil = new ForDeltaUtil();
             for (int i = 0; i < iterations; ++i)
             {

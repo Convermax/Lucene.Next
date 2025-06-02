@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolicy
 {
     private readonly string field;
@@ -32,7 +32,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     /// <param name = "field">the soft deletes field</param>
     /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
     /// <param name = "in">the wrapped MergePolicy</param>
-    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(toWrap.segments, this)))
+    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap.segments, this)))
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(retentionQuerySupplier, "retentionQuerySupplier must not be null");
@@ -40,7 +40,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         this.retentionQuerySupplier = retentionQuerySupplier;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
     {
         public override CodecReader WrapForMerge(CodecReader reader)
         {
@@ -57,7 +57,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
 
         private readonly object arg1;
         private readonly SoftDeletesRetentionMergePolicy pclass;
-        public AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(object arg1, SoftDeletesRetentionMergePolicy pclass) : base(arg1)
+        public AnonymousLuceneIndexMergePolicyOneMerge(object arg1, SoftDeletesRetentionMergePolicy pclass) : base(arg1)
         {
             this.pclass = pclass;
         }

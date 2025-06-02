@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,12 +24,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestReaderPool : LuceneTestCase
 {
     public virtual void TestDrop()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
@@ -50,7 +50,7 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestPoolReaders()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
@@ -89,7 +89,7 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestUpdate()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
@@ -179,7 +179,7 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestDeletes()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
@@ -236,7 +236,7 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestPassReaderToMergePolicyConcurrently()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
@@ -311,12 +311,12 @@ public class TestReaderPool : LuceneTestCase
         }
     }
 
-    private FieldInfos.FieldNumbers BuildIndex(Org.Apache.Lucene.Store.Directory directory)
+    private FieldInfos.FieldNumbers BuildIndex(Lucene.Store.Directory directory)
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig());
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(new StringField("id", "" + i, Field.Store.YES));
             document.Add(new NumericDocValuesField("number", i));
             writer.AddDocument(document);
@@ -333,7 +333,7 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestGetReaderByRam()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();

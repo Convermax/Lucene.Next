@@ -19,24 +19,24 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class Version
 {
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_10_0_0 = new Org.Apache.Lucene.Util.Version(10, 0, 0);
+    public static readonly Lucene.Util.Version LUCENE_10_0_0 = new Lucene.Util.Version(10, 0, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.1.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_10_1_0 = new Org.Apache.Lucene.Util.Version(10, 1, 0);
+    public static readonly Lucene.Util.Version LUCENE_10_1_0 = new Lucene.Util.Version(10, 1, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 11.0.0 release.
     /// 
     /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_11_0_0 = new Org.Apache.Lucene.Util.Version(11, 0, 0);
+    public static readonly Lucene.Util.Version LUCENE_11_0_0 = new Lucene.Util.Version(11, 0, 0);
     // To add a new version:
     //  * Only add above this comment
     //  * If the new version is the newest, change LATEST below and deprecate the previous LATEST
@@ -50,12 +50,12 @@ public sealed class Version
     /// <b>re-test your entire application</b> to ensure it behaves as expected, as some defaults may
     /// have changed and may break functionality in your application.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Util.Version LATEST = LUCENE_11_0_0;
+    public static readonly Lucene.Util.Version LATEST = LUCENE_11_0_0;
     /// <summary>
     /// Constant for backwards compatibility.
     /// </summary>
     /// <remarks>@deprecatedUse {@link #LATEST}</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_CURRENT = LATEST;
+    public static readonly Lucene.Util.Version LUCENE_CURRENT = LATEST;
     /// <summary>
     /// Constant for the minimal supported major version of an index. This version is defined by the
     /// version that initially created the index.
@@ -72,7 +72,7 @@ public sealed class Version
     /// forwards compatible: the parsed version does not have to exist as a constant.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Util.Version Parse(string version)
+    public static Lucene.Util.Version Parse(string version)
     {
         StrictStringTokenizer tokens = new StrictStringTokenizer(version, '.');
         if (tokens.HasMoreTokens() == false)
@@ -156,7 +156,7 @@ public sealed class Version
 
         try
         {
-            return new Org.Apache.Lucene.Util.Version(major, minor, bugfix, prerelease);
+            return new Lucene.Util.Version(major, minor, bugfix, prerelease);
         }
         catch (ArgumentException iae)
         {
@@ -173,7 +173,7 @@ public sealed class Version
     /// format {@code "x.y.z"}.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Util.Version ParseLeniently(string version)
+    public static Lucene.Util.Version ParseLeniently(string version)
     {
         string versionOrig = version;
         version = version.ToUpperCase(Locale.ROOT);
@@ -203,9 +203,9 @@ public sealed class Version
     /// Returns a new version based on raw numbers
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Util.Version FromBits(int major, int minor, int bugfix)
+    public static Lucene.Util.Version FromBits(int major, int minor, int bugfix)
     {
-        return new Org.Apache.Lucene.Util.Version(major, minor, bugfix);
+        return new Lucene.Util.Version(major, minor, bugfix);
     }
 
     /// <summary>
@@ -273,7 +273,7 @@ public sealed class Version
     /// <summary>
     /// Returns true if this version is the same or after the version from the argument.
     /// </summary>
-    public bool OnOrAfter(Org.Apache.Lucene.Util.Version other)
+    public bool OnOrAfter(Lucene.Util.Version other)
     {
         return encodedValue >= other.encodedValue;
     }
@@ -290,7 +290,7 @@ public sealed class Version
 
     public override bool Equals(object o)
     {
-        return o != null && o is Org.Apache.Lucene.Util.Version && ((Org.Apache.Lucene.Util.Version)(o)).encodedValue == encodedValue;
+        return o != null && o is Lucene.Util.Version && ((Lucene.Util.Version)(o)).encodedValue == encodedValue;
     }
 
     // Used only by assert:
@@ -321,16 +321,16 @@ public sealed class Version
     public static string GetPackageImplementationVersion()
     {
         // Initialize the lazy value.
-        lock (typeof(Org.Apache.Lucene.Util.Version))
+        lock (typeof(Lucene.Util.Version))
         {
             if (implementationVersion == null)
             {
                 string version;
-                Package p = typeof(Org.Apache.Lucene.Util.Version).GetPackage();
+                Package p = typeof(Lucene.Util.Version).GetPackage();
                 version = p.GetImplementationVersion();
                 if (version == null)
                 {
-                    var module = typeof(Org.Apache.Lucene.Util.Version).GetModule();
+                    var module = typeof(Lucene.Util.Version).GetModule();
                     if (module.IsNamed())
                     {
                         // Running as a module? Try parsing the manifest manually.

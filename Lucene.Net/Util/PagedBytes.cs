@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class PagedBytes : Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
@@ -344,7 +344,7 @@ public sealed class PagedBytes : Accountable
     /// Input that transparently iterates over pages
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public sealed class PagedBytesDataInput : Org.Apache.Lucene.Store.DataInput
+    public sealed class PagedBytesDataInput : Lucene.Store.DataInput
     {
         private int currentBlockIndex;
         private int currentBlockUpto;
@@ -439,7 +439,7 @@ public sealed class PagedBytes : Accountable
     /// Output that transparently spills to new pages as necessary
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public sealed class PagedBytesDataOutput : Org.Apache.Lucene.Store.DataOutput
+    public sealed class PagedBytesDataOutput : Lucene.Store.DataOutput
     {
         public override void WriteByte(byte b)
         {

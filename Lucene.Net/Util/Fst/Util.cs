@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Util.Fst.FST.Arc;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst.FST;
+using Lucene.Util.Fst.FST.Arc;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
+using Lucene.Util.Fst.FST;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public sealed class Util
 {
     private Util()
@@ -522,7 +522,7 @@ public sealed class Util
         // A list of states on the same level (for ranking).
         IntArrayList sameLevelStates = new IntArrayList();
         // A bitset of already seen states (target offset).
-        Org.Apache.Lucene.Util.BitSet seen = new Org.Apache.Lucene.Util.BitSet();
+        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
         seen.Set((int)(startArc.Target()));
         // Shape for states.
         string stateShape = "circle";

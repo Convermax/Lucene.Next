@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.BitUtil;
+using static Lucene.Util.BitUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 internal class HashContainers
 {
     internal static readonly int DEFAULT_EXPECTED_ELEMENTS = 4;

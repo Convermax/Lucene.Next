@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public abstract class HnswGraph
 {
     /// <summary>
@@ -72,7 +72,7 @@ public abstract class HnswGraph
     /// </summary>
     /// <param name = "level">level for which to get all nodes</param>
     /// <returns>an iterator over nodes where {@code nextInt} returns a next node on the level</returns>
-    public abstract Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level);
+    public abstract Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level);
     /// <summary>
     /// Empty graph value
     /// </summary>
@@ -103,7 +103,7 @@ public abstract class HnswGraph
             return 0;
         }
 
-        public override Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             return ArrayNodesIterator.EMPTY;
         }
@@ -139,7 +139,7 @@ public abstract class HnswGraph
         /// <param name = "dest">where to put the integers</param>
         /// <returns>The number of integers written to `dest`</returns>
         public abstract int Consume(int[] dest);
-        public static int[] GetSortedNodes(Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel)
+        public static int[] GetSortedNodes(Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel)
         {
             int[] sortedNodes = new int[nodesOnLevel.Count()];
             for (int n = 0; nodesOnLevel.HasNext(); n++)
@@ -155,9 +155,9 @@ public abstract class HnswGraph
     /// <summary>
     /// NodesIterator that accepts nodes as an integer array.
     /// </summary>
-    public class ArrayNodesIterator : Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator
+    public class ArrayNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
     {
-        internal static Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new ArrayNodesIterator(0);
+        internal static Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new ArrayNodesIterator(0);
         private readonly int[] nodes;
         private int cur = 0;
         /// <summary>
@@ -229,7 +229,7 @@ public abstract class HnswGraph
     /// <summary>
     /// Nodes iterator based on set representation of nodes.
     /// </summary>
-    public class CollectionNodesIterator : Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator
+    public class CollectionNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
     {
         internal IEnumerator<IntCursor> nodes;
         /// <summary>

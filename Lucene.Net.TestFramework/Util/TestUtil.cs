@@ -1,18 +1,18 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Blocktreeords;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Codecs.Lucene90;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Codecs.Blockterms;
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Blocktreeords;
+using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Lucene90;
+using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene99;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Codecs.Blockterms;
+using Lucene.Tests.Mockfile;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -34,7 +34,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public sealed class TestUtil
 {
     private TestUtil()
@@ -235,7 +235,7 @@ public sealed class TestUtil
         CheckIterator(coll.GetEnumerator());
     }
 
-    public static void SyncConcurrentMerges(Org.Apache.Lucene.Index.IndexWriter writer)
+    public static void SyncConcurrentMerges(Lucene.Index.IndexWriter writer)
     {
         SyncConcurrentMerges(writer.GetConfig().GetMergeScheduler());
     }
@@ -250,12 +250,12 @@ public sealed class TestUtil
     /// This runs the CheckIndex tool on the index in. If any issues are hit, a RuntimeException is
     /// thrown; else, true is returned.
     /// </summary>
-    public static CheckIndex.Status CheckIndex(Org.Apache.Lucene.Store.Directory dir)
+    public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir)
     {
         return CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
     }
 
-    public static CheckIndex.Status CheckIndex(Org.Apache.Lucene.Store.Directory dir, int level)
+    public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir, int level)
     {
         return CheckIndex(dir, level, false, true, null);
     }
@@ -264,7 +264,7 @@ public sealed class TestUtil
     /// If failFast is true, then throw the first exception when index corruption is hit, instead of
     /// moving on to other fields/segments to look for any other corruption.
     /// </summary>
-    public static CheckIndex.Status CheckIndex(Org.Apache.Lucene.Store.Directory dir, int level, bool failFast, bool concurrent, System.IO.MemoryStream output)
+    public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir, int level, bool failFast, bool concurrent, System.IO.MemoryStream output)
     {
         if (output == null)
         {
@@ -1858,7 +1858,7 @@ public sealed class TestUtil
         return new Lucene99HnswVectorsFormat();
     }
 
-    public static bool AnyFilesExceptWriteLock(Org.Apache.Lucene.Store.Directory dir)
+    public static bool AnyFilesExceptWriteLock(Lucene.Store.Directory dir)
     {
         string[] files = dir.ListAll();
         if (files.Length > 1 || (files.Length == 1 && !files[0].Equals("write.lock")))
@@ -1871,10 +1871,10 @@ public sealed class TestUtil
         }
     }
 
-    public static void AddIndexesSlowly(Org.Apache.Lucene.Index.IndexWriter writer, params Org.Apache.Lucene.Index.DirectoryReader[] readers)
+    public static void AddIndexesSlowly(Lucene.Index.IndexWriter writer, params Lucene.Index.DirectoryReader[] readers)
     {
         IList<CodecReader> leaves = new List();
-        foreach (Org.Apache.Lucene.Index.DirectoryReader reader in readers)
+        foreach (Lucene.Index.DirectoryReader reader in readers)
         {
             foreach (LeafReaderContext context in reader.Leaves())
             {
@@ -1888,7 +1888,7 @@ public sealed class TestUtil
     /// <summary>
     /// just tries to configure things to keep the open file count lowish
     /// </summary>
-    public static void ReduceOpenFiles(Org.Apache.Lucene.Index.IndexWriter w)
+    public static void ReduceOpenFiles(Lucene.Index.IndexWriter w)
     {
         // keep number of open files lowish
         MergePolicy mp = w.GetConfig().GetMergePolicy();
@@ -1968,13 +1968,13 @@ public sealed class TestUtil
     // NOTE: this is likely buggy, and cannot clone fields
     // with tokenStreamValues, etc.  Use at your own risk!!
     // TODO: is there a pre-existing way to do this!!!
-    public static Org.Apache.Lucene.Document.Document CloneDocument(Org.Apache.Lucene.Document.Document doc1)
+    public static Lucene.Document.Document CloneDocument(Lucene.Document.Document doc1)
     {
-        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc2 = new Lucene.Document.Document();
         foreach (IndexableField f in doc1.GetFields())
         {
-            Org.Apache.Lucene.Document.Field field1 = (Org.Apache.Lucene.Document.Field)(f);
-            Org.Apache.Lucene.Document.Field field2;
+            Lucene.Document.Field field1 = (Lucene.Document.Field)(f);
+            Lucene.Document.Field field2;
             DocValuesType dvType = field1.FieldType().DocValuesType();
             int dimCount = field1.FieldType().PointDimensionCount();
             if (f is KeywordField)
@@ -2015,7 +2015,7 @@ public sealed class TestUtil
             }
             else
             {
-                field2 = new Org.Apache.Lucene.Document.Field(field1.Name(), field1.StringValue(), field1.FieldType());
+                field2 = new Lucene.Document.Field(field1.Name(), field1.StringValue(), field1.FieldType());
             }
 
             doc2.Add(field2);
@@ -2035,7 +2035,7 @@ public sealed class TestUtil
             return null;
         }
 
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (!termsEnum.SeekExact(term))
         {
             return null;
@@ -2045,7 +2045,7 @@ public sealed class TestUtil
     }
 
     // Returns a PostingsEnum with random features available
-    public static PostingsEnum Docs(Random random, Org.Apache.Lucene.Index.TermsEnum termsEnum, PostingsEnum reuse, int flags)
+    public static PostingsEnum Docs(Random random, Lucene.Index.TermsEnum termsEnum, PostingsEnum reuse, int flags)
     {
         // TODO: simplify this method? it would be easier to randomly either use the flags passed, or do
         // the random selection,
@@ -2298,9 +2298,9 @@ public sealed class TestUtil
     /// <summary>
     /// Returns a copy of the source directory, with file contents stored in RAM.
     /// </summary>
-    public static Org.Apache.Lucene.Store.Directory RamCopyOf(Org.Apache.Lucene.Store.Directory dir)
+    public static Lucene.Store.Directory RamCopyOf(Lucene.Store.Directory dir)
     {
-        Org.Apache.Lucene.Store.Directory ram = new ByteBuffersDirectory();
+        Lucene.Store.Directory ram = new ByteBuffersDirectory();
         foreach (string file in dir.ListAll())
         {
             if (file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
@@ -2312,7 +2312,7 @@ public sealed class TestUtil
         return ram;
     }
 
-    public static bool HasWindowsFS(Org.Apache.Lucene.Store.Directory dir)
+    public static bool HasWindowsFS(Lucene.Store.Directory dir)
     {
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
@@ -2351,7 +2351,7 @@ public sealed class TestUtil
         return false;
     }
 
-    public static bool HasVirusChecker(Org.Apache.Lucene.Store.Directory dir)
+    public static bool HasVirusChecker(Lucene.Store.Directory dir)
     {
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
@@ -2384,9 +2384,9 @@ public sealed class TestUtil
     /// <summary>
     /// Returns true if VirusCheckingFS is in use and was in fact already enabled
     /// </summary>
-    public static bool DisableVirusChecker(Org.Apache.Lucene.Store.Directory @in)
+    public static bool DisableVirusChecker(Lucene.Store.Directory @in)
     {
-        Org.Apache.Lucene.Store.Directory dir = FilterDirectory.Unwrap(@in);
+        Lucene.Store.Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
             FileSystem fs = ((FSDirectory)(dir)).GetDirectory().GetFileSystem();
@@ -2408,9 +2408,9 @@ public sealed class TestUtil
         return false;
     }
 
-    public static void EnableVirusChecker(Org.Apache.Lucene.Store.Directory @in)
+    public static void EnableVirusChecker(Lucene.Store.Directory @in)
     {
-        Org.Apache.Lucene.Store.Directory dir = FilterDirectory.Unwrap(@in);
+        Lucene.Store.Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
             FileSystem fs = ((FSDirectory)(dir)).GetDirectory().GetFileSystem();

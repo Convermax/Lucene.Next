@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 {
     internal static readonly BytesRef FIELD_NUMBER = new BytesRef("field-number ");
@@ -33,7 +33,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     internal static readonly BytesRef VECTOR_DATA_LENGTH = new BytesRef("vector-data-length ");
     internal static readonly BytesRef VECTOR_DIMENSION = new BytesRef("vector-dimension ");
     internal static readonly BytesRef SIZE = new BytesRef("size ");
-    private readonly Org.Apache.Lucene.Store.IndexOutput meta, vectorData;
+    private readonly Lucene.Store.IndexOutput meta, vectorData;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal SimpleTextKnnVectorsWriter(SegmentWriteState state)
     {
@@ -133,48 +133,48 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         IOUtils.Dispose(vectorData, meta);
     }
 
-    private void WriteField(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef fieldName, int value)
+    private void WriteField(Lucene.Store.IndexOutput @out, BytesRef fieldName, int value)
     {
         Write(@out, fieldName);
         WriteInt(@out, value);
         Newline(@out);
     }
 
-    private void WriteField(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef fieldName, long value)
+    private void WriteField(Lucene.Store.IndexOutput @out, BytesRef fieldName, long value)
     {
         Write(@out, fieldName);
         WriteLong(@out, value);
         Newline(@out);
     }
 
-    private void WriteField(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef fieldName, string value)
+    private void WriteField(Lucene.Store.IndexOutput @out, BytesRef fieldName, string value)
     {
         Write(@out, fieldName);
         Write(@out, value);
         Newline(@out);
     }
 
-    private void Write(Org.Apache.Lucene.Store.IndexOutput @out, string s)
+    private void Write(Lucene.Store.IndexOutput @out, string s)
     {
         SimpleTextUtil.Write(@out, s, scratch);
     }
 
-    private void WriteInt(Org.Apache.Lucene.Store.IndexOutput @out, int x)
+    private void WriteInt(Lucene.Store.IndexOutput @out, int x)
     {
         SimpleTextUtil.Write(@out, Convert.ToString(x), scratch);
     }
 
-    private void WriteLong(Org.Apache.Lucene.Store.IndexOutput @out, long x)
+    private void WriteLong(Lucene.Store.IndexOutput @out, long x)
     {
         SimpleTextUtil.Write(@out, Convert.ToString(x), scratch);
     }
 
-    private void Write(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef b)
+    private void Write(Lucene.Store.IndexOutput @out, BytesRef b)
     {
         SimpleTextUtil.Write(@out, b);
     }
 
-    private void Newline(Org.Apache.Lucene.Store.IndexOutput @out)
+    private void Newline(Lucene.Store.IndexOutput @out)
     {
         SimpleTextUtil.WriteNewline(@out);
     }

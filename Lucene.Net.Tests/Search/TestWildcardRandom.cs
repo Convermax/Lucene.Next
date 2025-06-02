@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,19 +25,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestWildcardRandom : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
         NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.ROOT));
         for (int i = 0; i < 1000; i++)

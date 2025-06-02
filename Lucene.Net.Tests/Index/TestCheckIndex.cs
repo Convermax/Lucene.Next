@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,10 +27,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestCheckIndex : BaseTestCheckIndex
 {
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     public override void SetUp()
     {
         base.SetUp();
@@ -43,41 +43,46 @@ public class TestCheckIndex : BaseTestCheckIndex
         base.TearDown();
     }
 
+    [Test]
     public virtual void TestDeletedDocs()
     {
         TestDeletedDocs(directory);
     }
 
+    [Test]
     public virtual void TestChecksumsOnly()
     {
         TestChecksumsOnly(directory);
     }
 
+    [Test]
     public virtual void TestChecksumsOnlyVerbose()
     {
         TestChecksumsOnlyVerbose(directory);
     }
 
+    [Test]
     public virtual void TestObtainsLock()
     {
         TestObtainsLock(directory);
     }
 
+    [Test]
     public virtual void TestCheckIndexAllValid()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             int liveDocCount = 1 + Random().NextInt(10);
-            Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
             config.SetIndexSort(new Sort(new SortField("sort_field", SortField.Type.INT, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
             config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), config.GetMergePolicy()));
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, config))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     // stored field
                     doc.Add(new StringField("id", Convert.ToString(Random().NextInt()), Field.Store.YES));
                     doc.Add(new StoredField("field", "value" + TestUtil.RandomSimpleString(Random())));
@@ -99,11 +104,11 @@ public class TestCheckIndex : BaseTestCheckIndex
                     ft.SetStoreTermVectors(true);
                     ft.SetStoreTermVectorPositions(true);
                     ft.SetStoreTermVectorPayloads(true);
-                    doc.Add(new Org.Apache.Lucene.Document.Field("termvector", new CannedTokenStream(token1, token2), ft));
+                    doc.Add(new Lucene.Document.Field("termvector", new CannedTokenStream(token1, token2), ft));
                     w.AddDocument(doc);
                 }
 
-                Org.Apache.Lucene.Document.Document tombstone = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document tombstone = new Lucene.Document.Document();
                 tombstone.Add(new NumericDocValuesField("soft_delete", 1));
                 w.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
                 w.ForceMerge(1);
@@ -232,11 +237,11 @@ public class TestCheckIndex : BaseTestCheckIndex
             // disable this normally useful test infra feature since this test intentionally leaves broken
             // indices:
             dir.SetCheckIndexOnClose(false);
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
-            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 // create first segment, and commit point referencing only segment 0
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", "a", Field.Store.NO));
                 iw.AddDocument(doc);
                 iw.Commit();

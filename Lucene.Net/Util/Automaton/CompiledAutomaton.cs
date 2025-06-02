@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class CompiledAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
@@ -69,7 +69,7 @@ public class CompiledAutomaton : Accountable
     /// numbering is consistent with {@link #runAutomaton}. Only valid for {@link
     /// AUTOMATON_TYPE#NORMAL}.
     /// </summary>
-    public readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
+    public readonly Lucene.Util.Automaton.Automaton automaton;
     /// <summary>
     /// Matcher directly run on a NFA, it will determinize the state on need and caches it, note that
     /// this field and {@link #runAutomaton} will not be non-null at the same time
@@ -95,14 +95,14 @@ public class CompiledAutomaton : Accountable
     /// <summary>
     /// Create this, passing simplify=true, so that we try to simplify the automaton.
     /// </summary>
-    public CompiledAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton) : this(automaton, false, true)
+    public CompiledAutomaton(Lucene.Util.Automaton.Automaton automaton) : this(automaton, false, true)
     {
     }
 
     /// <summary>
     /// Returns sink state, if present, else -1.
     /// </summary>
-    private static int FindSinkState(Org.Apache.Lucene.Util.Automaton.Automaton automaton)
+    private static int FindSinkState(Lucene.Util.Automaton.Automaton automaton)
     {
         int numStates = automaton.GetNumStates();
         Transition t = new Transition();
@@ -139,7 +139,7 @@ public class CompiledAutomaton : Accountable
     /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
-    public CompiledAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
+    public CompiledAutomaton(Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
     {
     }
 
@@ -148,11 +148,11 @@ public class CompiledAutomaton : Accountable
     /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
-    public CompiledAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify, bool isBinary)
+    public CompiledAutomaton(Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify, bool isBinary)
     {
         if (automaton.GetNumStates() == 0)
         {
-            automaton = new Org.Apache.Lucene.Util.Automaton.Automaton();
+            automaton = new Lucene.Util.Automaton.Automaton();
             automaton.CreateState();
         }
 
@@ -225,7 +225,7 @@ public class CompiledAutomaton : Accountable
         type = AUTOMATON_TYPE.NORMAL;
         term = null;
         this.finite = finite;
-        Org.Apache.Lucene.Util.Automaton.Automaton binary;
+        Lucene.Util.Automaton.Automaton binary;
         if (isBinary)
         {
             // Caller already built binary automaton themselves, e.g. PrefixQuery
@@ -361,7 +361,7 @@ public class CompiledAutomaton : Accountable
     /// Return a {@link TermsEnum} intersecting the provided {@link Terms} with the terms accepted by
     /// this automaton.
     /// </summary>
-    public virtual Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms)
+    public virtual Lucene.Index.TermsEnum GetTermsEnum(Terms terms)
     {
         switch (type)
         {

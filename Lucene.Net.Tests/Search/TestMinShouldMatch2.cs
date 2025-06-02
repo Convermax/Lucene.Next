@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,11 +28,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMinShouldMatch2 : LuceneTestCase
 {
-    internal static Org.Apache.Lucene.Store.Directory dir;
-    internal static Org.Apache.Lucene.Index.DirectoryReader r;
+    internal static Lucene.Store.Directory dir;
+    internal static Lucene.Index.DirectoryReader r;
     internal static LeafReader reader;
     internal static IndexSearcher searcher;
     internal static readonly string[] alwaysTerms = new[]
@@ -80,6 +80,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         DOC_VALUES
     }
 
+    [BeforeClass]
     public static void BeforeClass()
     {
         dir = NewDirectory();
@@ -87,7 +88,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         int numDocs = AtLeast(300);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             AddSome(doc, alwaysTerms);
             if (Random().NextInt(100) < 90)
             {
@@ -115,6 +116,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         searcher.SetSimilarity(new ClassicSimilarity());
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();
@@ -125,7 +127,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         dir = null;
     }
 
-    private static void AddSome(Org.Apache.Lucene.Document.Document doc, string[] values)
+    private static void AddSome(Lucene.Document.Document doc, string[] values)
     {
         IList<string> list = DummyArrays.AsList(values);
         Collections.Shuffle(list, Random());
@@ -338,6 +340,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
     /// <summary>
     /// test advance with varying numbers of terms with varying minShouldMatch
     /// </summary>
+    [Nightly]
     public virtual void TestAdvanceVaryingNumberOfTerms()
     {
         IList<string> termsList = new List();
@@ -401,7 +404,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     if (!(success))
                         Debug.Fail("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
-                    Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer w = weight.similarity.Scorer(1F, searcher.CollectionStatistics("field"), searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
+                    Lucene.Search.Similarities.Similarity.SimScorer w = weight.similarity.Scorer(1F, searcher.CollectionStatistics("field"), searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
                     sims[(int)(ord)] = new LeafSimScorer(w, reader, "field", true);
                 }
             }

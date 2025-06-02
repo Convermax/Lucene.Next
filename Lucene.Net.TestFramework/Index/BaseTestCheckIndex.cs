@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,15 +24,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class BaseTestCheckIndex : LuceneTestCase
 {
-    public virtual void TestDeletedDocs(Org.Apache.Lucene.Store.Directory dir)
+    public virtual void TestDeletedDocs(Lucene.Store.Directory dir)
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int i = 0; i < 19; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -86,18 +86,18 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.Dispose();
     }
 
-    public virtual void TestChecksumsOnly(Org.Apache.Lucene.Store.Directory dir)
+    public virtual void TestChecksumsOnly(Lucene.Store.Directory dir)
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < 100; i++)
         {
             iw.AddDocument(lf.NextDoc());
         }
 
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         iw.Dispose();
         lf.Dispose();
@@ -112,18 +112,18 @@ public class BaseTestCheckIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    public virtual void TestChecksumsOnlyVerbose(Org.Apache.Lucene.Store.Directory dir)
+    public virtual void TestChecksumsOnlyVerbose(Lucene.Store.Directory dir)
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < 100; i++)
         {
             iw.AddDocument(lf.NextDoc());
         }
 
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         iw.Dispose();
         lf.Dispose();
@@ -138,10 +138,10 @@ public class BaseTestCheckIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    public virtual void TestObtainsLock(Org.Apache.Lucene.Store.Directory dir)
+    public virtual void TestObtainsLock(Lucene.Store.Directory dir)
     {
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         // keep IW open... should not be able to obtain write lock
         ExpectThrows(typeof(LockObtainFailedException), (() => new CheckIndex(dir)));

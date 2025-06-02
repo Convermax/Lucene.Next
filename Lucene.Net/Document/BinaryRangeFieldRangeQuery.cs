@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.ArrayUtil;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
+using static Lucene.Util.ArrayUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,13 +23,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal abstract class BinaryRangeFieldRangeQuery : Query
 {
     private readonly string field;
     private byte[] queryPackedValue;
     private readonly int numBytesPerDimension;
-    private readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+    private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
     private readonly int numDims;
     private readonly RangeFieldQuery.QueryType queryType;
     internal BinaryRangeFieldRangeQuery(string field, byte[] queryPackedValue, int numBytesPerDimension, int numDims, RangeFieldQuery.QueryType queryType)
@@ -109,10 +109,10 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return this.pclass.queryPackedValue.length;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly BinaryRangeDocValues values;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, BinaryRangeDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, BinaryRangeDocValues values) : base(values)
         {
             this.values = values;
             this.pclass = pclass;
@@ -141,11 +141,11 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly BinaryRangeFieldRangeQuery pclass;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, BinaryRangeFieldRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, BinaryRangeFieldRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

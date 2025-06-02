@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using Lucene.Geo;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class LatLonPointDistanceQuery : Query
 {
     internal readonly string field;
@@ -133,10 +133,10 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         private readonly PointValues values;
         private readonly LeafReader reader;
-        private readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor;
+        private readonly Lucene.Index.PointValues.IntersectVisitor visitor;
         private readonly // matching docids
         DocIdSetBuilder result;
-        public AnonymousScorerSupplier(PointValues values, LeafReader reader, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, // matching docids
+        public AnonymousScorerSupplier(PointValues values, LeafReader reader, Lucene.Index.PointValues.IntersectVisitor visitor, // matching docids
         DocIdSetBuilder result)
         {
             this.values = values;
@@ -146,7 +146,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public void Grow(int count)
@@ -180,19 +180,19 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relate(minPackedValue, maxPackedValue);
         }
 
         private readonly DocIdSetBuilder result;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result)
         {
             this.result = result;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -222,9 +222,9 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            Org.Apache.Lucene.Index.PointValues.Relation relation = Relate(minPackedValue, maxPackedValue);
+            Lucene.Index.PointValues.Relation relation = Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
                 case CELL_INSIDE_QUERY:
@@ -242,7 +242,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         private readonly FixedBitSet result;
         private readonly long[] cost;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(FixedBitSet result, long[] cost)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(FixedBitSet result, long[] cost)
         {
             this.result = result;
             this.cost = cost;
@@ -277,7 +277,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             LatLonPoint.CheckCompatible(fieldInfo);
             // matching docids
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
-            Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
+            Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
             return new AnonymousScorerSupplier(values, reader, visitor, result);
         }
 
@@ -308,7 +308,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         // 3. see if the subtree is fully contained. if the subtree is enormous along the x axis,
         // wrapping half way around the world, etc: then this can't work, just go to step 4.
         // 4. recurse naively (subtrees crossing over circle edge)
-        private Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
+        private Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
             int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
             int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);
@@ -336,20 +336,20 @@ internal sealed class LatLonPointDistanceQuery : Query
         /// <summary>
         /// Create a visitor that collects documents matching the range.
         /// </summary>
-        private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
+        private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(result);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor(result);
         }
 
         /// <summary>
         /// Create a visitor that clears documents that do NOT match the range.
         /// </summary>
-        private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
+        private Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(result, cost);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(result, cost);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly LatLonPointDistanceQuery pclass;
         private readonly int maxLat;
@@ -363,7 +363,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         private readonly // compute exact sort key: avoid any asin() computations
         double sortKey;
         private readonly double axisLat;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, LatLonPointDistanceQuery pclass, int maxLat, // create bounding box(es) for the distance range
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonPointDistanceQuery pclass, int maxLat, // create bounding box(es) for the distance range
         // these are pre-encoded with LatLonPoint's encoding
         int minLat, int maxLon, int minLon, // second set of longitude ranges to check (for cross-dateline case)
         int minLon2, // compute exact sort key: avoid any asin() computations

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,13 +25,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 public class TestDocIdsWriter : LuceneTestCase
 {
     public virtual void TestRandom()
     {
         int numIters = AtLeast(100);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -50,7 +50,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestSorted()
     {
         int numIters = AtLeast(100);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -70,7 +70,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestCluster()
     {
         int numIters = AtLeast(100);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -90,7 +90,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestBitSet()
     {
         int numIters = AtLeast(100);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -111,7 +111,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestContinuousIds()
     {
         int numIters = AtLeast(100);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -128,11 +128,11 @@ public class TestDocIdsWriter : LuceneTestCase
         }
     }
 
-    private void Test(Org.Apache.Lucene.Store.Directory dir, int[] ints)
+    private void Test(Lucene.Store.Directory dir, int[] ints)
     {
         long len;
         DocIdsWriter docIdsWriter = new DocIdsWriter(ints.Length);
-        using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
+        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
         {
             docIdsWriter.WriteDocIds(ints, 0, ints.Length, @out);
             len = @out.GetFilePointer();
@@ -154,7 +154,7 @@ public class TestDocIdsWriter : LuceneTestCase
         using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
         {
             int[] read = new int[ints.Length];
-            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousLuceneIndexPointValuesIntersectVisitor());
             AssertArrayEquals(ints, read);
             AssertEquals(len, @in.GetFilePointer());
         }
@@ -162,7 +162,7 @@ public class TestDocIdsWriter : LuceneTestCase
         dir.DeleteFile("tmp");
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int i = 0;
         public void Visit(int docID)
@@ -175,7 +175,7 @@ public class TestDocIdsWriter : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             throw new NotSupportedException();
         }
@@ -190,8 +190,8 @@ public class TestDocIdsWriter : LuceneTestCase
         int itrs = AtLeast(100);
         for (int i = 0; i < itrs; i++)
         {
-            using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null)))
+            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null)))
             {
                 for (int d = 0; d < 20000; d++)
                 {

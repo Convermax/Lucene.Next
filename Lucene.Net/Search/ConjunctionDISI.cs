@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class ConjunctionDISI : DocIdSetIterator
 {
     /// <summary>
@@ -254,7 +254,7 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
     {
         private readonly DocIdSetIterator lead;
         private readonly BitSetIterator[] bitSetIterators;
-        private readonly Org.Apache.Lucene.Util.BitSet[] bitSets;
+        private readonly Lucene.Util.BitSet[] bitSets;
         private readonly int minLength;
         internal BitSetConjunctionDISI(DocIdSetIterator lead, Collection<BitSetIterator> bitSetIterators)
         {
@@ -264,11 +264,11 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
             this.bitSetIterators = bitSetIterators.ToArray(new BitSetIterator[0]);
             // Put the least costly iterators first so that we exit as soon as possible
             ArrayUtil.TimSort(this.bitSetIterators, ((a, b) => Long.Compare(a.Cost(), b.Cost())));
-            this.bitSets = new Org.Apache.Lucene.Util.BitSet[this.bitSetIterators.Length];
+            this.bitSets = new Lucene.Util.BitSet[this.bitSetIterators.Length];
             int minLen = int.MaxValue;
             for (int i = 0; i < this.bitSetIterators.Length; ++i)
             {
-                Org.Apache.Lucene.Util.BitSet bitSet = this.bitSetIterators[i].GetBitSet();
+                Lucene.Util.BitSet bitSet = this.bitSetIterators[i].GetBitSet();
                 this.bitSets[i] = bitSet;
                 minLen = Math.Min(minLen, bitSet.length());
             }
@@ -310,7 +310,7 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
                         return NO_MORE_DOCS;
                     }
 
-                    foreach (Org.Apache.Lucene.Util.BitSet bitSet in bitSets)
+                    foreach (Lucene.Util.BitSet bitSet in bitSets)
                     {
                         if (bitSet[doc] == false)
                         {

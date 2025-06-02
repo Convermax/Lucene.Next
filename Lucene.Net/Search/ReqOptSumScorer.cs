@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using static Lucene.Search.DocIdSetIterator;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal class ReqOptSumScorer : Scorer
 {
     private readonly Scorer reqScorer;
@@ -282,10 +282,10 @@ internal class ReqOptSumScorer : Scorer
             return matchCost;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approximation;
+        private readonly Lucene.Search.DocIdSetIterator approximation;
         private readonly ReqOptSumScorer pclass;
         private readonly TwoPhaseIterator reqTwoPhase;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approximation, ReqOptSumScorer pclass, TwoPhaseIterator reqTwoPhase) : base(approximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, ReqOptSumScorer pclass, TwoPhaseIterator reqTwoPhase) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;

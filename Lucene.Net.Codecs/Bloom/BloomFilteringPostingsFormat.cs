@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Codecs.Bloom.FuzzySet;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Codecs;
+using static Lucene.Codecs.Bloom.FuzzySet;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Bloom;
+namespace Lucene.Codecs.Bloom;
 public sealed class BloomFilteringPostingsFormat : PostingsFormat
 {
     public static readonly string BLOOM_CODEC_NAME = "BloomFilter";
@@ -94,7 +94,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         public BloomFilteredFieldsProducer(SegmentReadState state)
         {
             string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BLOOM_EXTENSION);
-            Org.Apache.Lucene.Store.ChecksumIndexInput bloomIn = null;
+            Lucene.Store.ChecksumIndexInput bloomIn = null;
             bool success = false;
             try
             {
@@ -171,12 +171,12 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 this.filter = filter;
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+            public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
             {
                 return delegateTerms.Intersect(compiled, startTerm);
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+            public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return new BloomFilteredTermsEnum(delegateTerms, filter);
             }
@@ -235,7 +235,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         internal sealed class BloomFilteredTermsEnum : BaseTermsEnum
         {
             private Terms delegateTerms;
-            private Org.Apache.Lucene.Index.TermsEnum delegateTermsEnum;
+            private Lucene.Index.TermsEnum delegateTermsEnum;
             private readonly FuzzySet filter;
             public BloomFilteredTermsEnum(Terms delegateTerms, FuzzySet filter)
             {
@@ -249,7 +249,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 this.delegateTermsEnum = null;
             }
 
-            private Org.Apache.Lucene.Index.TermsEnum Delegate()
+            private Lucene.Index.TermsEnum Delegate()
             {
                 if (delegateTermsEnum == null)
                 {
@@ -294,7 +294,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 return Delegate().SeekExact(text);
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
             {
                 return Delegate().SeekCeil(text);
             }
@@ -384,7 +384,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 }
 
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 FuzzySet bloomFilter = null;
                 PostingsEnum postingsEnum = null;
                 while (true)
@@ -441,7 +441,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             }
 
             string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BLOOM_EXTENSION);
-            using (Org.Apache.Lucene.Store.IndexOutput bloomOutput = state.directory.CreateOutput(bloomFileName, state.context))
+            using (Lucene.Store.IndexOutput bloomOutput = state.directory.CreateOutput(bloomFileName, state.context))
             {
                 CodecUtil.WriteIndexHeader(bloomOutput, BLOOM_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
                 // remember the name of the postings format we will delegate to
@@ -463,7 +463,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             bloomFilters.Clear();
         }
 
-        private void SaveAppropriatelySizedBloomFilter(Org.Apache.Lucene.Store.IndexOutput bloomOutput, FuzzySet bloomFilter, FieldInfo fieldInfo)
+        private void SaveAppropriatelySizedBloomFilter(Lucene.Store.IndexOutput bloomOutput, FuzzySet bloomFilter, FieldInfo fieldInfo)
         {
             FuzzySet rightSizedSet = this.pclass.bloomFilterFactory.Downsize(fieldInfo, bloomFilter);
             if (rightSizedSet == null)

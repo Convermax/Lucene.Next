@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestCustomSearcherSort : LuceneTestCase
 {
-    private Org.Apache.Lucene.Store.Directory index = null;
+    private Lucene.Store.Directory index = null;
     private IndexReader reader;
     private Query query = null;
     // reduced from 20000 to 2000 to speed up test...
@@ -47,7 +47,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         {
             // don't decrease; if to low the
             // problem doesn't show up
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if ((i % 5) != 0)
             {
                 // some documents must not have an entry in the first

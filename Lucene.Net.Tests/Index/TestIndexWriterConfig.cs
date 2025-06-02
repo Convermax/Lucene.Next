@@ -1,14 +1,14 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,16 +30,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexWriterConfig : LuceneTestCase
 {
     private sealed class MySimilarity : ClassicSimilarity
     {
     }
 
+    [Test]
     public virtual void TestDefaults()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         AssertEquals(typeof(MockAnalyzer), conf.GetAnalyzer().GetType());
         AssertNull(conf.GetIndexCommit());
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
@@ -84,21 +85,22 @@ public class TestIndexWriterConfig : LuceneTestCase
         getters.Add("getUseCompoundFile");
         getters.Add("isCheckPendingFlushOnUpdate");
         getters.Add("getSoftDeletesField");
-        foreach (Method m in typeof(Org.Apache.Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
+        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
         {
-            if (m.GetDeclaringClass() == typeof(Org.Apache.Lucene.Index.IndexWriterConfig) && m.GetName().StartsWith("get"))
+            if (m.GetDeclaringClass() == typeof(Lucene.Index.IndexWriterConfig) && m.GetName().StartsWith("get"))
             {
                 AssertTrue("method " + m.GetName() + " is not tested for defaults", getters.Contains(m.GetName()));
             }
         }
     }
 
+    [Test]
     public virtual void TestSettersChaining()
     {
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
         HashSet<string> liveSetters = new HashSet();
         HashSet<string> allSetters = new HashSet();
-        foreach (Method m in typeof(Org.Apache.Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
+        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
         {
             if (m.GetName().StartsWith("set") && !Modifier.IsStatic(m.GetModifiers()))
             {
@@ -113,7 +115,7 @@ public class TestIndexWriterConfig : LuceneTestCase
                 }
                 else
                 {
-                    AssertEquals("method " + m.GetName() + " does not return IndexWriterConfig", typeof(Org.Apache.Lucene.Index.IndexWriterConfig), m.GetReturnType());
+                    AssertEquals("method " + m.GetName() + " does not return IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetReturnType());
                 }
             }
         }
@@ -124,11 +126,12 @@ public class TestIndexWriterConfig : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestReuse()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         // test that IWC cannot be reused across two IWs
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
         new RandomIndexWriter(Random(), dir, conf).Dispose();
         // this should fail
         ExpectThrows(typeof(InvalidOperationException), (() =>
@@ -138,6 +141,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         dir.Dispose();
     }
 
+    [Test]
     public virtual void TestOverrideGetters()
     {
         // Test that IndexWriterConfig overrides all getters, so that javadocs
@@ -152,16 +156,17 @@ public class TestIndexWriterConfig : LuceneTestCase
             }
         }
 
-        foreach (Method m in typeof(Org.Apache.Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
+        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
         {
             if (m.GetName().StartsWith("get") && !Modifier.IsStatic(m.GetModifiers()))
             {
-                AssertEquals("method " + m.GetName() + " not overrided by IndexWriterConfig", typeof(Org.Apache.Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
+                AssertEquals("method " + m.GetName() + " not overrided by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
                 AssertTrue("method " + m.GetName() + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.GetName()));
             }
         }
     }
 
+    [Test]
     public virtual void TestConstants()
     {
         // Tests that the values of the constants does not change
@@ -173,10 +178,11 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(true, IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM);
     }
 
+    [Test]
     public virtual void TestToString()
     {
-        string str = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).ToString();
-        foreach (Org.Apache.Lucene.Document.Field f in typeof(Org.Apache.Lucene.Index.IndexWriterConfig).GetDeclaredFields())
+        string str = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).ToString();
+        foreach (Lucene.Document.Field f in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredFields())
         {
             int modifiers = f.GetModifiers();
             if (Modifier.IsStatic(modifiers) && Modifier.IsFinal(modifiers))
@@ -200,9 +206,10 @@ public class TestIndexWriterConfig : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestInvalidValues()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         // Test IndexDeletionPolicy
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
         conf.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(null));
@@ -265,16 +272,16 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestLiveChangeToCFS()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(NewLogMergePolicy(true));
         // Start false:
         iwc.SetUseCompoundFile(false);
         iwc.GetMergePolicy().SetNoCFSRatio(0.0D);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "foo", Store.NO));
         w.AddDocument(doc);
         w.Commit();

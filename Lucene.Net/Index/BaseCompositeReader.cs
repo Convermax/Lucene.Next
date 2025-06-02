@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class BaseCompositeReader<R> : CompositeReader
 {
     private readonly R[] subReaders;
@@ -70,11 +70,11 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
         if (maxDoc > IndexWriter.GetActualMaxDocs())
         {
-            if (this is Org.Apache.Lucene.Index.DirectoryReader)
+            if (this is Lucene.Index.DirectoryReader)
             {
                 // A single index has too many documents and it is corrupt (IndexWriter prevents this as of
                 // LUCENE-6299)
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, DummyArrays.ToString(subReaders));
+                throw new Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, DummyArrays.ToString(subReaders));
             }
             else
             {

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public abstract class TFIDFSimilarity : Similarity
 {
     /// <summary>
@@ -132,7 +132,7 @@ public abstract class TFIDFSimilarity : Similarity
         }
     }
 
-    public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(collectionStats, termStats[0]) : IdfExplain(collectionStats, termStats);
         float[] normTable = new float[256];
@@ -150,7 +150,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// Collection statistics for the TF-IDF model. The only statistic of interest to this model is
     /// idf.
     /// </summary>
-    internal class TFIDFScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    internal class TFIDFScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
         /// <summary>
         /// The idf and its explanation

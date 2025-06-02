@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public class AssertingScorer : Scorer
 {
     internal enum IteratorState
@@ -352,10 +352,10 @@ public class AssertingScorer : Scorer
             return "AssertingScorer@asTwoPhaseIterator(" + this.pclass.@in + ")";
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator assertingApproximation;
+        private readonly Lucene.Search.DocIdSetIterator assertingApproximation;
         private readonly AssertingScorer pclass;
         private readonly DocIdSetIterator inApproximation;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation) : base(assertingApproximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation) : base(assertingApproximation)
         {
             this.assertingApproximation = assertingApproximation;
             this.pclass = pclass;

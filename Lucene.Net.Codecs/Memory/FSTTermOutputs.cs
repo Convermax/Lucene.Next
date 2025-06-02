@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Memory;
+namespace Lucene.Codecs.Memory;
 internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 {
     private static readonly TermData NO_OUTPUT = new TermData();
@@ -191,7 +191,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         return ret;
     }
 
-    public override void Write(TermData data, Org.Apache.Lucene.Store.DataOutput @out)
+    public override void Write(TermData data, Lucene.Store.DataOutput @out)
     {
         if (!(hasPos || data.totalTermFreq == -1))
             Debug.Fail("hasPos||data.totalTermFreq==-1");
@@ -245,7 +245,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         }
     }
 
-    public override TermData Read(Org.Apache.Lucene.Store.DataInput @in)
+    public override TermData Read(Lucene.Store.DataInput @in)
     {
         byte[] bytes = null;
         int docFreq = 0;
@@ -288,7 +288,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         return new TermData(bytes, docFreq, totalTermFreq);
     }
 
-    public override void SkipOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public override void SkipOutput(Lucene.Store.DataInput @in)
     {
         int bits = @in.ReadByte() & 0xff;
         int bit0 = bits & 1;

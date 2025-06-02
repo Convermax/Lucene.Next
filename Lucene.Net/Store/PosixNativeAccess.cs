@@ -35,7 +35,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 
 internal sealed class PosixNativeAccess : NativeAccess
 {

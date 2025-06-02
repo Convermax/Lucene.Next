@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,11 +24,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 {
     private bool useNonNrtReaders = true;
+    [Before]
     public override void SetUp()
     {
         base.SetUp();
@@ -38,7 +39,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
     protected override void DoSearching(ExecutorService es, int maxIterations)
     {
         bool anyOpenDelFiles = false;
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
         int iterations = 0;
         while (++iterations < maxIterations && !failed.Get())
         {
@@ -49,7 +50,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                     System.@out.Println("TEST: now reopen r=" + r);
                 }
 
-                Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+                Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
                 if (r2 != null)
                 {
                     r.Dispose();
@@ -107,7 +108,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         AssertFalse("saw non-zero open-but-deleted count", anyOpenDelFiles);
     }
 
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(Org.Apache.Lucene.Store.Directory @in)
+    protected override Lucene.Store.Directory GetDirectory(Lucene.Store.Directory @in)
     {
         if (!(@in is MockDirectoryWrapper))
             Debug.Fail("@inisMockDirectoryWrapper");

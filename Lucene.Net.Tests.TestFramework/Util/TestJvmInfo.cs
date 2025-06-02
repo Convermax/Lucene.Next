@@ -19,9 +19,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestJvmInfo : RandomizedTest
 {
+    [Test]
     public virtual void TestEchoJvmInfo()
     {
         System.@out.Printf(Locale.ROOT, "This test runs with Java %s (%s, %s %s).%n", System.GetProperty("java.version"), System.GetProperty("java.vendor"), System.GetProperty("java.vm.name"), System.GetProperty("java.vm.version"));

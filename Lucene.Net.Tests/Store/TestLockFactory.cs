@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,14 +25,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestLockFactory : LuceneTestCase
 {
     public virtual void TestCustomLockFactory()
     {
         MockLockFactory lf = new MockLockFactory();
-        Org.Apache.Lucene.Store.Directory dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory(lf));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory(lf));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         // add 100 documents (so that commit lock is used)
         for (int i = 0; i < 100; i++)
         {
@@ -49,16 +49,16 @@ public class TestLockFactory : LuceneTestCase
     public virtual void TestDirectoryNoLocking()
     {
         MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory(NoLockFactory.INSTANCE));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         // required so the second open succeed
         writer.Commit();
         // Create a 2nd IndexWriter.  This is normally not allowed but it should run through since we're
         // not
         // using any locks:
-        Org.Apache.Lucene.Index.IndexWriter writer2 = null;
+        Lucene.Index.IndexWriter writer2 = null;
         try
         {
-            writer2 = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            writer2 = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         }
         catch (Exception e)
         {
@@ -75,18 +75,18 @@ public class TestLockFactory : LuceneTestCase
 
     internal class MockLockFactory : LockFactory
     {
-        public Dictionary<string, Org.Apache.Lucene.Store.Lock> locksCreated = Collections.SynchronizedMap(new Dictionary<string, Org.Apache.Lucene.Store.Lock>());
-        public override Org.Apache.Lucene.Store.Lock ObtainLock(Org.Apache.Lucene.Store.Directory dir, string lockName)
+        public Dictionary<string, Lucene.Store.Lock> locksCreated = Collections.SynchronizedMap(new Dictionary<string, Lucene.Store.Lock>());
+        public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
         {
             lock (this)
             {
-                Org.Apache.Lucene.Store.Lock @lock = new MockLock();
+                Lucene.Store.Lock @lock = new MockLock();
                 locksCreated.Put(lockName, @lock);
                 return @lock;
             }
         }
 
-        public class MockLock : Org.Apache.Lucene.Store.Lock
+        public class MockLock : Lucene.Store.Lock
         {
             public override void Dispose()
             {
@@ -98,9 +98,9 @@ public class TestLockFactory : LuceneTestCase
         }
     }
 
-    private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer)
+    private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }

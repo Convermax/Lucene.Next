@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Tokenattributes;
-public interface TermFrequencyAttribute : Org.Apache.Lucene.Util.Attribute
+namespace Lucene.Analysis.Tokenattributes;
+public interface TermFrequencyAttribute : Lucene.Util.Attribute
 {
     /// <summary>
     /// Set the custom term frequency of the current term within one document.

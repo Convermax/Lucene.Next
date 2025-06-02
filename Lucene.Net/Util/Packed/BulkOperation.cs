@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
 {
     private static readonly BulkOperation[] packedBulkOps = new BulkOperation[]

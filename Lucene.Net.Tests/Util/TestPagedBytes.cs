@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Store;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestPagedBytes : LuceneTestCase
 {
     // Writes random byte/s to "normal" file in dir, then
@@ -43,7 +43,7 @@ public class TestPagedBytes : LuceneTestCase
             int blockBits = TestUtil.NextInt(random, 1, 20);
             int blockSize = 1 << blockBits;
             PagedBytes p = new PagedBytes(blockBits);
-            Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
             int numBytes;
             if (TEST_NIGHTLY)
             {
@@ -73,7 +73,7 @@ public class TestPagedBytes : LuceneTestCase
 
             @out.Dispose();
             IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
-            Org.Apache.Lucene.Store.DataInput @in = input.Clone();
+            Lucene.Store.DataInput @in = input.Clone();
             p.Copy(input, input.Length());
             PagedBytes.Reader reader = p.Freeze(random.NextBoolean());
             byte[] verify = new byte[numBytes];
@@ -123,7 +123,7 @@ public class TestPagedBytes : LuceneTestCase
             int blockBits = TestUtil.NextInt(random, 1, 20);
             int blockSize = 1 << blockBits;
             PagedBytes p = new PagedBytes(blockBits);
-            Org.Apache.Lucene.Store.DataOutput @out = p.GetDataOutput();
+            Lucene.Store.DataOutput @out = p.GetDataOutput();
             int numBytes;
             if (TEST_NIGHTLY)
             {
@@ -152,7 +152,7 @@ public class TestPagedBytes : LuceneTestCase
             }
 
             PagedBytes.Reader reader = p.Freeze(random.NextBoolean());
-            Org.Apache.Lucene.Store.DataInput @in = p.GetDataInput();
+            Lucene.Store.DataInput @in = p.GetDataInput();
             byte[] verify = new byte[numBytes];
             int read = 0;
             while (read < numBytes)
@@ -183,7 +183,7 @@ public class TestPagedBytes : LuceneTestCase
             }
 
             // test skipping
-            Org.Apache.Lucene.Store.DataInput in2 = p.GetDataInput();
+            Lucene.Store.DataInput in2 = p.GetDataInput();
             int maxSkipTo = numBytes - 1;
             // skip chunks of bytes until exhausted
             for (int curr = 0; curr < maxSkipTo;)
@@ -198,6 +198,7 @@ public class TestPagedBytes : LuceneTestCase
         }
     }
 
+    [SkippableFact]
     public virtual void TestOverflow()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("testOverflow"));
@@ -216,7 +217,7 @@ public class TestPagedBytes : LuceneTestCase
 
         long numBytes = (1L << 31) + TestUtil.NextInt(Random(), 1, blockSize * 3);
         PagedBytes p = new PagedBytes(blockBits);
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         for (long i = 0; i < numBytes;)
         {
             AssertEquals(i, @out.GetFilePointer());

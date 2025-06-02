@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,19 +20,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public sealed class RawDirectoryWrapper : BaseDirectoryWrapper
 {
-    public RawDirectoryWrapper(Org.Apache.Lucene.Store.Directory @delegate) : base(@delegate)
+    public RawDirectoryWrapper(Lucene.Store.Directory @delegate) : base(@delegate)
     {
     }
 
-    public override void CopyFrom(Org.Apache.Lucene.Store.Directory from, string src, string dest, Org.Apache.Lucene.Store.IOContext context)
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
     {
         @in.CopyFrom(from, src, dest, context);
     }
 
-    public override Org.Apache.Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+    public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
     {
         return @in.OpenChecksumInput(name);
     }

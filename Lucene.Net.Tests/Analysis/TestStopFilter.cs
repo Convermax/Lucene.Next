@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestStopFilter : BaseTokenStreamTestCase
 {
     private static readonly int MAX_NUMBER_OF_TOKENS = 50;

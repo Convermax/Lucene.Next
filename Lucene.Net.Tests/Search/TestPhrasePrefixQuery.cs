@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,20 +25,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestPhrasePrefixQuery : LuceneTestCase
 {
     /// <summary>
     /// </summary>
     public virtual void TestPhrasePrefix()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
-        Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Document doc3 = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Document doc4 = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Document doc5 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Document.Document doc4 = new Lucene.Document.Document();
+        Lucene.Document.Document doc5 = new Lucene.Document.Document();
         doc1.Add(NewTextField("body", "blueberry pie", Field.Store.YES));
         doc2.Add(NewTextField("body", "blueberry strudel", Field.Store.YES));
         doc3.Add(NewTextField("body", "blueberry pizza", Field.Store.YES));
@@ -61,7 +61,7 @@ public class TestPhrasePrefixQuery : LuceneTestCase
         LinkedList<Term> termsWithPrefix = new LinkedList();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
-        Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
         te.SeekCeil(new BytesRef(prefix));
         do
         {

@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Document.RangeFieldQuery;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.RangeFieldQuery;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class InetAddressRange : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class InetAddressRange : Lucene.Document.Field
 {
     /// <summary>
     /// The number of bytes per dimension : sync w/ {@code InetAddressPoint}
@@ -156,7 +156,7 @@ public class InetAddressRange : Org.Apache.Lucene.Document.Field
     /// <summary>
     /// helper method for creating the desired relational query
     /// </summary>
-    private static Query NewRelationQuery(string field, IPAddress min, IPAddress max, Org.Apache.Lucene.Document.RangeFieldQuery.QueryType relation)
+    private static Query NewRelationQuery(string field, IPAddress min, IPAddress max, Lucene.Document.RangeFieldQuery.QueryType relation)
     {
         return new AnonymousRangeFieldQuery(field, Encode(min, max), 1, relation);
     }

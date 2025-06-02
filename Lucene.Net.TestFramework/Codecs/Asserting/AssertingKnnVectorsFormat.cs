@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Asserting;
+namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingKnnVectorsFormat : KnnVectorsFormat
 {
     private readonly KnnVectorsFormat @delegate = TestUtil.GetDefaultKnnVectorsFormat();
@@ -64,7 +64,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             return @delegate.AddField(fieldInfo);
         }
 
-        public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
         {
             @delegate.Flush(maxDoc, sortMap);
         }

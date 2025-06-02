@@ -1,15 +1,15 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Internal.Tests;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,11 +31,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private static readonly ConcurrentMergeSchedulerAccess CONCURRENT_MERGE_SCHEDULER_ACCESS = TestSecrets.GetConcurrentMergeSchedulerAccess();
-    protected override void AddRandomFields(Org.Apache.Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         int numValues = Random().NextInt(3);
         for (int i = 0; i < numValues; i++)
@@ -46,14 +46,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(20);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = GetDirectory(20);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             w.AddDocument(doc);
@@ -61,19 +61,19 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         w.ForceMerge(1);
         w.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader sub = GetOnlyLeafReader(r);
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
-        Org.Apache.Lucene.Util.BitSet seen = new Org.Apache.Lucene.Util.BitSet();
-        values.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+        values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor());
         AssertEquals(20, seen.Cardinality());
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -92,14 +92,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMerge()
     {
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(20);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = GetDirectory(20);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             w.AddDocument(doc);
@@ -111,19 +111,19 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         w.ForceMerge(1);
         w.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader sub = GetOnlyLeafReader(r);
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
-        Org.Apache.Lucene.Util.BitSet seen = new Org.Apache.Lucene.Util.BitSet();
-        values.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1());
+        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+        values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor1());
         AssertEquals(20, seen.Cardinality());
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -142,13 +142,13 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestAllPointDocsDeletedInSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(20);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Store.Directory dir = GetDirectory(20);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             doc.Add(new NumericDocValuesField("id", i));
@@ -156,7 +156,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
         }
 
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         w.DeleteDocuments(new Term("x", "x"));
         if (Random().NextBoolean())
         {
@@ -164,7 +164,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         w.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(1, r.NumDocs());
         Bits liveDocs = MultiBits.GetLiveDocs(r);
         foreach (LeafReaderContext ctx in r.Leaves())
@@ -189,8 +189,8 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             if (values != null)
             {
-                Org.Apache.Lucene.Util.BitSet seen = new Org.Apache.Lucene.Util.BitSet();
-                values.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2());
+                Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+                values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor2());
                 AssertEquals(0, seen.Cardinality());
             }
         }
@@ -198,9 +198,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -432,11 +432,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestBigIntNDims()
     {
         int numDocs = AtLeast(200);
-        using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(numDocs))
+        using (Lucene.Store.Directory dir = GetDirectory(numDocs))
         {
             int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
             int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // We rely on docIDs not changing:
             iwc.SetMergePolicy(NewLogMergePolicy());
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -462,12 +462,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 docs[docID] = values;
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new BinaryPoint("field", bytes));
                 w.AddDocument(doc);
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+            Lucene.Index.DirectoryReader r = w.GetReader();
             w.Dispose();
             int iters = AtLeast(100);
             for (int iter = 0; iter < iters; iter++)
@@ -497,7 +497,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                 }
 
-                Org.Apache.Lucene.Util.BitSet hits = new Org.Apache.Lucene.Util.BitSet();
+                Lucene.Util.BitSet hits = new Lucene.Util.BitSet();
                 foreach (LeafReaderContext ctx in r.Leaves())
                 {
                     PointValues dimValues = ctx.Reader().GetPointValues("field");
@@ -507,7 +507,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     int docBase = ctx.docBase;
-                    dimValues.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3());
+                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor3());
                 }
 
                 for (int docID = 0; docID < numDocs; docID++)
@@ -533,7 +533,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -557,7 +557,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             hits.Set(docBase + docID);
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             for (int dim = 0; dim < numDims; dim++)
@@ -597,6 +597,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         DoTestRandomBinary(200);
     }
 
+    [Nightly]
     public virtual void TestRandomBinaryBig()
     {
         AssumeFalse("too slow with SimpleText", Codec.GetDefault().GetName().Equals("SimpleText"));
@@ -638,7 +639,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     private void Verify(byte[][][] docValues, int[] docIDs, int numDataDims, int numIndexDims, int numBytesPerDim)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(docValues.Length))
+        using (Lucene.Store.Directory dir = GetDirectory(docValues.Length))
         {
             while (true)
             {
@@ -671,7 +672,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// test selective indexing
     /// </summary>
-    private void Verify(Org.Apache.Lucene.Store.Directory dir, byte[][][] docValues, int[] ids, int numDims, int numIndexDims, int numBytesPerDim, bool expectExceptions)
+    private void Verify(Lucene.Store.Directory dir, byte[][][] docValues, int[] ids, int numDims, int numIndexDims, int numBytesPerDim, bool expectExceptions)
     {
         int numValues = docValues.Length;
         if (VERBOSE)
@@ -681,10 +682,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         // RandomIndexWriter is too slow:
         bool useRealWriter = docValues.Length > 10000;
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc;
+        Lucene.Index.IndexWriterConfig iwc;
         if (useRealWriter)
         {
-            iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         }
         else
         {
@@ -701,7 +702,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Index.DirectoryReader r = null;
+        Lucene.Index.DirectoryReader r = null;
         // Compute actual min/max values:
         byte[][] expectedMinValues = new byte[numDims][];
         byte[][] expectedMaxValues = new byte[numDims][];
@@ -734,7 +735,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         // 20% of the time we add into a separate directory, then at some point use
         // addIndexes to bring the indexed point values to the main directory:
-        Org.Apache.Lucene.Store.Directory saveDir;
+        Lucene.Store.Directory saveDir;
         RandomIndexWriter saveW;
         int addIndexesAt;
         if (Random().NextInt(5) == 1)
@@ -744,7 +745,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             dir = GetDirectory(numValues);
             if (useRealWriter)
             {
-                iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+                iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             }
             else
             {
@@ -775,7 +776,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             FieldType fieldType = new FieldType();
             fieldType.SetDimensions(numDims, numIndexDims, numBytesPerDim);
             fieldType.Freeze();
-            Org.Apache.Lucene.Document.Document doc = null;
+            Lucene.Document.Document doc = null;
             int lastID = -1;
             for (int ord = 0; ord < numValues; ord++)
             {
@@ -803,7 +804,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         }
                     }
 
-                    doc = new Org.Apache.Lucene.Document.Document();
+                    doc = new Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("id", id));
                 }
 
@@ -816,11 +817,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     // randomly index some documents without this field
                     if (useRealWriter)
                     {
-                        w.w.AddDocument(new Org.Apache.Lucene.Document.Document());
+                        w.w.AddDocument(new Lucene.Document.Document());
                     }
                     else
                     {
-                        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+                        w.AddDocument(new Lucene.Document.Document());
                     }
 
                     if (VERBOSE)
@@ -832,7 +833,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 if (Random().NextInt(30) == 17)
                 {
                     // randomly index some documents with this field, but we will delete them:
-                    Org.Apache.Lucene.Document.Document xdoc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document xdoc = new Lucene.Document.Document();
                     val = FlattenBinaryPoint(docValues[ord], numDims, numBytesPerDim);
                     xdoc.Add(new BinaryPoint("field", val, fieldType));
                     xdoc.Add(new StringField("nukeme", "yes", Field.Store.NO));
@@ -987,7 +988,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                 }
 
-                Org.Apache.Lucene.Util.BitSet hits = new Org.Apache.Lucene.Util.BitSet();
+                Lucene.Util.BitSet hits = new Lucene.Util.BitSet();
                 foreach (LeafReaderContext ctx in r.Leaves())
                 {
                     PointValues dimValues = ctx.Reader().GetPointValues("field");
@@ -997,10 +998,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     int docBase = ctx.docBase;
-                    dimValues.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4());
+                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor4());
                 }
 
-                Org.Apache.Lucene.Util.BitSet expected = new Org.Apache.Lucene.Util.BitSet();
+                Lucene.Util.BitSet expected = new Lucene.Util.BitSet();
                 for (int ord = 0; ord < numValues; ord++)
                 {
                     bool matches = true;
@@ -1063,7 +1064,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -1095,7 +1096,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             hits.Set(docIDToID[docBase + docID]);
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             // System.out.println("compare");
@@ -1139,7 +1140,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
             0
         };
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(visitDocIDSize, visitDocValuesSize);
+        Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor5(visitDocIDSize, visitDocValuesSize);
         if (Random().NextBoolean())
         {
             tree.VisitDocIDs(visitor);
@@ -1165,7 +1166,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -1177,14 +1178,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             visitDocValuesSize[0]++;
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
 
         private readonly long[] visitDocIDSize;
         private readonly long[] visitDocValuesSize;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(long[] visitDocIDSize, long[] visitDocValuesSize)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor5(long[] visitDocIDSize, long[] visitDocValuesSize)
         {
             this.visitDocIDSize = visitDocIDSize;
             this.visitDocValuesSize = visitDocValuesSize;
@@ -1215,30 +1216,30 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestAddIndexes()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Store.Directory dir1 = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir1);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
         w.Dispose();
         // Different field number assigments:
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Store.Directory dir2 = NewDirectory();
         w = new RandomIndexWriter(Random(), dir2);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
         w.Dispose();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         w = new RandomIndexWriter(Random(), dir);
-        w.AddIndexes(new Org.Apache.Lucene.Store.Directory[] { dir1, dir2 });
+        w.AddIndexes(new Lucene.Store.Directory[] { dir1, dir2 });
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        Lucene.Index.DirectoryReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
         AssertEquals(2, s.Count(IntPoint.NewExactQuery("int1", 17)));
         AssertEquals(2, s.Count(IntPoint.NewExactQuery("int2", 42)));
@@ -1249,12 +1250,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         dir2.Dispose();
     }
 
-    private void SwitchIndex(RandomIndexWriter w, Org.Apache.Lucene.Store.Directory dir, RandomIndexWriter saveW)
+    private void SwitchIndex(RandomIndexWriter w, Lucene.Store.Directory dir, RandomIndexWriter saveW)
     {
         if (Random().NextBoolean())
         {
             // Add via readers:
-            using (Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader())
+            using (Lucene.Index.DirectoryReader r = w.GetReader())
             {
                 if (Random().NextBoolean())
                 {
@@ -1292,7 +1293,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             w.Dispose();
-            saveW.AddIndexes(new Org.Apache.Lucene.Store.Directory[] { dir });
+            saveW.AddIndexes(new Lucene.Store.Directory[] { dir });
         }
 
         w.Dispose();
@@ -1310,9 +1311,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         return x;
     }
 
-    private Org.Apache.Lucene.Store.Directory GetDirectory(int numPoints)
+    private Lucene.Store.Directory GetDirectory(int numPoints)
     {
-        Org.Apache.Lucene.Store.Directory dir;
+        Lucene.Store.Directory dir;
         if (numPoints > 100000)
         {
             dir = NewFSDirectory(CreateTempDir("TestBKDTree"));
@@ -1337,18 +1338,18 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     // LUCENE-7491
     public virtual void TestMergeMissing()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         iwc.SetMaxBufferedDocs(2);
         for (int i = 0; i < 2; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new IntPoint("int", i));
             w.AddDocument(doc);
         }
 
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("id", 0));
         w.AddDocument(doc);
         // now we write another segment where the id field does have points:
@@ -1358,7 +1359,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestDocCountEdgeCases()
     {
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor6();
+        Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor6();
         PointValues values = GetPointValues(long.MaxValue, 1, long.MaxValue);
         long docs = values.EstimateDocCount(visitor);
         AssertEquals(1, docs);
@@ -1376,7 +1377,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(1, docs);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor6 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -1386,7 +1387,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1401,14 +1402,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int docCount = TestUtil.NextInt(Random(), 1, maxDoc);
             long estimatedPointCount = TestUtil.NextLong(Random(), 0, size);
             PointValues values = GetPointValues(size, docCount, estimatedPointCount);
-            long docs = values.EstimateDocCount(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7());
+            long docs = values.EstimateDocCount(new AnonymousLuceneIndexPointValuesIntersectVisitor7());
             AssertTrue(docs <= estimatedPointCount);
             AssertTrue(docs <= maxDoc);
             AssertTrue(docs >= estimatedPointCount / (size / docCount));
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -1418,7 +1419,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1429,9 +1430,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         return new AnonymousPointValues(size, docCount);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+    private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
     {
-        public Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+        public Lucene.Index.PointValues.PointTree Clone()
         {
             throw new NotSupportedException();
         }
@@ -1466,12 +1467,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             return estimatedPointCount;
         }
 
-        public void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+        public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
             throw new NotSupportedException();
         }
 
-        public void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+        public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
             throw new NotSupportedException();
         }
@@ -1484,9 +1485,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousPointValues : PointValues
     {
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesPointTree();
+            return new AnonymousLuceneIndexPointValuesPointTree();
         }
 
         public override byte[] GetMinPackedValue()
@@ -1535,17 +1536,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMismatchedFields()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new LongPoint("f", 1L));
         doc.Add(new LongPoint("g", 42L, 43L));
         w1.AddDocument(doc);
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
         w2.AddDocument(doc);
         w2.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
         w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
         reader.Dispose();
@@ -1556,14 +1557,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(2, leafReader.MaxDoc());
         PointValues fPoints = leafReader.GetPointValues("f");
         AssertEquals(2, fPoints.Count);
-        fPoints.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor8());
+        fPoints.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor8());
         PointValues gPoints = leafReader.GetPointValues("g");
         AssertEquals(2, fPoints.Count);
-        gPoints.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor9());
+        gPoints.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor9());
         IOUtils.Dispose(reader, w2, dir1, dir2);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor8 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
         public void Visit(int docID, byte[] packedValue)
@@ -1577,13 +1578,13 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             throw new NotSupportedException();
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor9 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor9 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
         public void Visit(int docID, byte[] packedValue)
@@ -1597,7 +1598,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             throw new NotSupportedException();
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

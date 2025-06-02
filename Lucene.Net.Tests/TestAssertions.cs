@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene;
+namespace Lucene;
 public class TestAssertions : LuceneTestCase
 {
     internal class TestTokenStream1 : TokenStream

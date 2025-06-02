@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,12 +26,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMultiTermQueryRewrites : LuceneTestCase
 {
-    internal static Org.Apache.Lucene.Store.Directory dir, sdir1, sdir2;
+    internal static Lucene.Store.Directory dir, sdir1, sdir2;
     internal static IndexReader reader, multiReader, multiReaderDupls;
     internal static IndexSearcher searcher, multiSearcher, multiSearcherDupls;
+    [BeforeClass]
     public static void BeforeClass()
     {
         dir = NewDirectory();
@@ -42,7 +43,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         RandomIndexWriter swriter2 = new RandomIndexWriter(Random(), sdir2, new MockAnalyzer(Random()));
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("data", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
             ((i % 2 == 0) ? swriter1 : swriter2).AddDocument(doc);
@@ -62,6 +63,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         multiSearcherDupls = NewSearcher(multiReaderDupls);
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();
@@ -212,7 +214,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private sealed class AnonymousMultiTermQuery : MultiTermQuery
     {
-        protected override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new AnonymousFilteredTermsEnum(terms.GetEnumerator());
         }

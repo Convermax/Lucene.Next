@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public sealed class Lucene90CompoundFormat : CompoundFormat
 {
     /// <summary>
@@ -45,17 +45,17 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     {
     }
 
-    public override CompoundDirectory GetCompoundReader(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         return new Lucene90CompoundReader(dir, si, context);
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         string entriesFile = IndexFileNames.SegmentFileName(si.name, "", ENTRIES_EXTENSION);
-        using (Org.Apache.Lucene.Store.IndexOutput data = dir.CreateOutput(dataFile, context))
-        using (Org.Apache.Lucene.Store.IndexOutput entries = dir.CreateOutput(entriesFile, context))
+        using (Lucene.Store.IndexOutput data = dir.CreateOutput(dataFile, context))
+        using (Lucene.Store.IndexOutput entries = dir.CreateOutput(entriesFile, context))
         {
             CodecUtil.WriteIndexHeader(data, DATA_CODEC, VERSION_CURRENT, si.GetId(), "");
             CodecUtil.WriteIndexHeader(entries, ENTRY_CODEC, VERSION_CURRENT, si.GetId(), "");
@@ -81,7 +81,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
         }
     }
 
-    private void WriteCompoundFile(Org.Apache.Lucene.Store.IndexOutput entries, Org.Apache.Lucene.Store.IndexOutput data, Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si)
+    private void WriteCompoundFile(Lucene.Store.IndexOutput entries, Lucene.Store.IndexOutput data, Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
     {
         // write number of files
         int numFiles = si.Files().Count;
@@ -100,7 +100,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
             // align file start offset
             long startOffset = data.AlignFilePointer(sizeof(long) );
             // write bytes for file
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(file))
+            using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(file))
             {
                 // just copies the index header, verifying that its id matches what we expect
                 CodecUtil.VerifyAndCopyIndexHeader(@in, data, si.GetId());

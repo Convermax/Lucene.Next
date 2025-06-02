@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Comparators;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Comparators;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class SortField
 {
     /// <summary>
@@ -143,7 +143,7 @@ public class SortField
         {
         }
 
-        public override SortField ReadSortField(Org.Apache.Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(Lucene.Store.DataInput @in)
         {
             SortField sf = new SortField(@in.ReadString(), ReadType(@in), @in.ReadInt() == 1);
             if (@in.ReadInt() == 1)
@@ -189,13 +189,13 @@ public class SortField
             return sf;
         }
 
-        public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
         {
             sf.Serialize(@out);
         }
     }
 
-    protected static Type ReadType(Org.Apache.Lucene.Store.DataInput @in)
+    protected static Type ReadType(Lucene.Store.DataInput @in)
     {
         string type = @in.ReadString();
         try
@@ -208,7 +208,7 @@ public class SortField
         }
     }
 
-    private void Serialize(Org.Apache.Lucene.Store.DataOutput @out)
+    private void Serialize(Lucene.Store.DataOutput @out)
     {
         @out.WriteString(field);
         @out.WriteString(type.ToString());
@@ -585,7 +585,7 @@ public class SortField
     /// SortFieldProvider} to serialize and deserialize the sort in index segment headers
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual Org.Apache.Lucene.Index.IndexSorter GetIndexSorter()
+    public virtual Lucene.Index.IndexSorter GetIndexSorter()
     {
         switch (type)
         {

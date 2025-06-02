@@ -1,12 +1,12 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,30 +28,30 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 {
-    protected override Query NewRectQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
+    protected override Query NewRectQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
     {
         return LatLonShape.NewBoxQuery(field, queryRelation, minLat, maxLat, minLon, maxLon);
     }
 
-    protected override Query NewLineQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
+    protected override Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
         return LatLonShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray<Line[]>());
     }
 
-    protected override Query NewPolygonQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
+    protected override Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
         return LatLonShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray<Polygon[]>());
     }
 
-    protected override Query NewPointsQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
+    protected override Query NewPointsQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
     {
         return LatLonShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray<double[][]>());
     }
 
-    protected override Query NewDistanceQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
+    protected override Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
     {
         return LatLonShape.NewDistanceQuery(field, queryRelation, (Circle)(circle));
     }
@@ -59,7 +59,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestBoundingBoxQueriesEquivalence()
     {
         int numShapes = AtLeast(20);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < numShapes; i++)
         {
@@ -102,7 +102,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestBoxQueryEqualsAndHashcode()
     {
         Rectangle rectangle = GeoTestUtil.NextBox();
-        Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
         string fieldName = "foo";
         Query q1 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         Query q2 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
@@ -111,7 +111,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewRectQuery("bar", queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Org.Apache.Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
         Query q4 = NewRectQuery(fieldName, newQueryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         if (queryRelation == newQueryRelation)
         {
@@ -138,7 +138,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestLineQueryEqualsAndHashcode()
     {
         Line line = NextLine();
-        Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
         string fieldName = "foo";
         Query q1 = NewLineQuery(fieldName, queryRelation, line);
         Query q2 = NewLineQuery(fieldName, queryRelation, line);
@@ -147,7 +147,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewLineQuery("bar", queryRelation, line);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Org.Apache.Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
         Query q4 = NewLineQuery(fieldName, newQueryRelation, line);
         if (queryRelation == newQueryRelation)
         {
@@ -174,7 +174,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestPolygonQueryEqualsAndHashcode()
     {
         Polygon polygon = GeoTestUtil.NextPolygon();
-        Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
         string fieldName = "foo";
         Query q1 = NewPolygonQuery(fieldName, queryRelation, polygon);
         Query q2 = NewPolygonQuery(fieldName, queryRelation, polygon);
@@ -183,7 +183,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewPolygonQuery("bar", queryRelation, polygon);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Org.Apache.Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
         Query q4 = NewPolygonQuery(fieldName, newQueryRelation, polygon);
         if (queryRelation == newQueryRelation)
         {

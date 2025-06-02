@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
+namespace Lucene.Util;
+public class SparseFixedBitSet : Lucene.Util.BitSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
     private static readonly long SINGLE_ELEMENT_ARRAY_BYTES_USED = RamUsageEstimator.SizeOf(new long[1]);

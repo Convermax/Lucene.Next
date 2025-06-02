@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,8 +23,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public sealed class LongField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public sealed class LongField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
     private static readonly FieldType FIELD_TYPE_STORED;

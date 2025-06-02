@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs.Lucene90.Compressing;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Lucene90.Compressing;
+using Lucene.Index;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Mockfile;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestFileSwitchDirectory : BaseDirectoryTestCase
 {
     /// <summary>
@@ -46,7 +46,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         secondaryDir.SetCheckIndexOnClose(false);
         FileSwitchDirectory fsd = new FileSwitchDirectory(fileExtensions, primaryDir, secondaryDir, true);
         // for now we wire the default codec because we rely upon its specific impl
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(fsd, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(false)).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(fsd, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(false)).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
         TestIndexWriterReader.CreateIndexNoClose(true, "ram", writer);
         IndexReader reader = DirectoryReader.Open(writer);
         AssertEquals(100, reader.MaxDoc());
@@ -80,17 +80,17 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         fsd.Dispose();
     }
 
-    private Org.Apache.Lucene.Store.Directory NewFSSwitchDirectory(HashSet<string> primaryExtensions)
+    private Lucene.Store.Directory NewFSSwitchDirectory(HashSet<string> primaryExtensions)
     {
         System.IO.DirectoryInfo primDir = CreateTempDir("foo");
         System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
         return NewFSSwitchDirectory(primDir, secondDir, primaryExtensions);
     }
 
-    private Org.Apache.Lucene.Store.Directory NewFSSwitchDirectory(System.IO.DirectoryInfo aDir, System.IO.DirectoryInfo bDir, HashSet<string> primaryExtensions)
+    private Lucene.Store.Directory NewFSSwitchDirectory(System.IO.DirectoryInfo aDir, System.IO.DirectoryInfo bDir, HashSet<string> primaryExtensions)
     {
-        Org.Apache.Lucene.Store.Directory a = new NIOFSDirectory(aDir);
-        Org.Apache.Lucene.Store.Directory b = new NIOFSDirectory(bDir);
+        Lucene.Store.Directory a = new NIOFSDirectory(aDir);
+        Lucene.Store.Directory b = new NIOFSDirectory(bDir);
         return new FileSwitchDirectory(primaryExtensions, a, b, true);
     }
 
@@ -99,17 +99,17 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     {
         System.IO.DirectoryInfo primDir = CreateTempDir("foo");
         System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
-        Org.Apache.Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet());
+        Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet());
         ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 
     public virtual void TestRenameTmpFile()
     {
-        using (Org.Apache.Lucene.Store.Directory directory = GetDirectory(CreateTempDir()))
+        using (Lucene.Store.Directory directory = GetDirectory(CreateTempDir()))
         {
             string name;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.DEFAULT))
             {
                 @out.WriteInt(1);
                 name = @out.GetName();
@@ -122,10 +122,10 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             AssertEquals(0, DummyArrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
         }
 
-        using (Org.Apache.Lucene.Store.Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
+        using (Lucene.Store.Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
         {
             string brokenName;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.DEFAULT))
             {
                 @out.WriteInt(1);
                 brokenName = @out.GetName();
@@ -136,7 +136,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         }
     }
 
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         HashSet<string> extensions = new HashSet();
         if (Random().NextBoolean())

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
 {
     /// <summary>
@@ -118,8 +118,8 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
             bits = new AnonymousBits(liveDocs);
         }
 
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, 0, -1, -1, StringHelper.RandomId());
         format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.DEFAULT);
         sci = new SegmentCommitInfo(si, maxDoc - numLiveDocs, 0, 1, -1, -1, StringHelper.RandomId());

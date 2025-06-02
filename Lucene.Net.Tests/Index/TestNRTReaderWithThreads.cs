@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,19 +25,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestNRTReaderWithThreads : LuceneTestCase
 {
     internal AtomicInt32 seq = new AtomicInt32(1);
     public virtual void TestIndexing()
     {
-        Org.Apache.Lucene.Store.Directory mainDir = NewDirectory();
+        Lucene.Store.Directory mainDir = NewDirectory();
         if (mainDir is MockDirectoryWrapper)
         {
             ((MockDirectoryWrapper)(mainDir)).SetAssertNoDeleteOpenFile(true);
         }
 
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(false, 2))));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(false, 2))));
         // start pooling readers
         IndexReader reader = DirectoryReader.Open(writer);
         reader.Dispose();
@@ -70,13 +70,13 @@ public class TestNRTReaderWithThreads : LuceneTestCase
     public class RunThread : ThreadWrapper
     {
         internal int type;
-        internal Org.Apache.Lucene.Index.IndexWriter writer;
+        internal Lucene.Index.IndexWriter writer;
         internal int numIterations;
         internal volatile Exception failure;
         internal int delCount = 0;
         internal int addCount = 0;
         internal readonly Random r = new Random(Random().NextLong());
-        public RunThread(int type, Org.Apache.Lucene.Index.IndexWriter writer, int numIterations)
+        public RunThread(int type, Lucene.Index.IndexWriter writer, int numIterations)
         {
             this.type = type;
             this.writer = writer;
@@ -93,7 +93,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
                     if (type == 0)
                     {
                         int i = this.pclass.seq.AddAndGet(1);
-                        Org.Apache.Lucene.Document.Document doc = DocHelper.CreateDocument(i, "index1", 10);
+                        Lucene.Document.Document doc = DocHelper.CreateDocument(i, "index1", 10);
                         writer.AddDocument(doc);
                         addCount++;
                     }

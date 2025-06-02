@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+namespace Lucene.Codecs.Lucene90.Blocktree;
 public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
 {
     internal static readonly Outputs<BytesRef> FST_OUTPUTS = ByteSequenceOutputs.GetSingleton();
@@ -99,7 +99,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
             IntObjectHashMap<FieldReader> fieldMap = null;
             Exception priorE = null;
             long indexLength = -1, termsLength = -1;
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
+            using (Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
             {
                 try
                 {
@@ -108,7 +108,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                     int numFields = metaIn.ReadVInt();
                     if (numFields < 0)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, metaIn);
+                        throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, metaIn);
                     }
 
                     fieldMap = new IntObjectHashMap(numFields);
@@ -118,14 +118,14 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                         long numTerms = metaIn.ReadVLong();
                         if (numTerms <= 0)
                         {
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal numTerms for field number: " + field, metaIn);
+                            throw new Lucene.Index.CorruptIndexException("Illegal numTerms for field number: " + field, metaIn);
                         }
 
                         BytesRef rootCode = ReadBytesRef(metaIn);
                         FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                         if (fieldInfo == null)
                         {
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid field number: " + field, metaIn);
+                            throw new Lucene.Index.CorruptIndexException("invalid field number: " + field, metaIn);
                         }
 
                         long sumTotalTermFreq = metaIn.ReadVLong();
@@ -146,26 +146,26 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                         if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                         {
                             // #docs with field must be <= #docs
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), metaIn);
+                            throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), metaIn);
                         }
 
                         if (sumDocFreq < docCount)
                         {
                             // #postings must be >= #docs with field
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, metaIn);
+                            throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, metaIn);
                         }
 
                         if (sumTotalTermFreq < sumDocFreq)
                         {
                             // #positions must be >= #postings
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, metaIn);
+                            throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, metaIn);
                         }
 
                         long indexStartFP = metaIn.ReadVLong();
                         FieldReader previous = fieldMap.Put(fieldInfo.number, new FieldReader(this, fieldInfo, numTerms, rootCode, sumTotalTermFreq, sumDocFreq, docCount, indexStartFP, metaIn, indexIn, minTerm, maxTerm));
                         if (previous != null)
                         {
-                            throw new Org.Apache.Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
+                            throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
                         }
                     }
 
@@ -213,7 +213,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
         int numBytes = @in.ReadVInt();
         if (numBytes < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid bytes length: " + numBytes, @in);
+            throw new Lucene.Index.CorruptIndexException("invalid bytes length: " + numBytes, @in);
         }
 
         BytesRef bytes = new BytesRef(numBytes);

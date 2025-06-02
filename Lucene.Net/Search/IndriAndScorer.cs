@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class IndriAndScorer : IndriDisjunctionScorer
 {
     protected IndriAndScorer(IList<Scorer> subScorers, ScoreMode scoreMode, float boost) : base(subScorers, scoreMode, boost)

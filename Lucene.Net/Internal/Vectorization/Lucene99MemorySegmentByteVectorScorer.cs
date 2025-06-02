@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
 {
     internal readonly int vectorByteSize;

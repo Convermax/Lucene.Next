@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,17 +22,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SegmentMerger
 {
-    private readonly Org.Apache.Lucene.Store.Directory directory;
+    private readonly Lucene.Store.Directory directory;
     private readonly Codec codec;
-    private readonly Org.Apache.Lucene.Store.IOContext context;
+    private readonly Lucene.Store.IOContext context;
     internal readonly MergeState mergeState;
     private readonly FieldInfos.Builder fieldInfosBuilder;
     internal readonly ThreadWrapper mergeStateCreationThread;
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
-    internal SegmentMerger(IList<CodecReader> readers, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Org.Apache.Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Org.Apache.Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
+    internal SegmentMerger(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
     {
         if (context.Context() != IOContext.Context.MERGE)
         {
@@ -45,10 +45,10 @@ internal sealed class SegmentMerger
         this.codec = segmentInfo.GetCodec();
         this.context = context;
         this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
-        Org.Apache.Lucene.Util.Version minVersion = Version.LATEST;
+        Lucene.Util.Version minVersion = Version.LATEST;
         foreach (CodecReader reader in readers)
         {
-            Org.Apache.Lucene.Util.Version leafMinVersion = reader.GetMetaData().MinVersion();
+            Lucene.Util.Version leafMinVersion = reader.GetMetaData().MinVersion();
             if (leafMinVersion == null)
             {
                 minVersion = null;

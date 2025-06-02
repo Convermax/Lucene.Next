@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using static Lucene.Geo.GeoEncodingUtils;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,8 +23,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class LatLonDocValuesField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class LatLonDocValuesField : Lucene.Document.Field
 {
     /// <summary>
     /// Type for a LatLonDocValuesField

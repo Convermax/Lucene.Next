@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 {
     /// <summary>
@@ -30,7 +30,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     private static readonly int MISSING = -1;
     private static readonly int NOT_COMPUTED = -2;
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(NFARunAutomaton));
-    private readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
+    private readonly Lucene.Util.Automaton.Automaton automaton;
     private readonly int[] points;
     // could init lazily?
     private readonly Dictionary<DState, int> dStateToOrd = new Dictionary();
@@ -46,7 +46,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// </summary>
     /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} for
     ///     better efficiency</param>
-    public NFARunAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton) : this(automaton, Character.MAX_CODE_POINT + 1)
+    public NFARunAutomaton(Lucene.Util.Automaton.Automaton automaton) : this(automaton, Character.MAX_CODE_POINT + 1)
     {
     }
 
@@ -56,7 +56,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} *
     ///     for better efficiency</param>
     /// <param name = "alphabetSize">alphabet size</param>
-    public NFARunAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton, int alphabetSize)
+    public NFARunAutomaton(Lucene.Util.Automaton.Automaton automaton, int alphabetSize)
     {
         this.automaton = automaton;
         points = automaton.GetStartPoints();

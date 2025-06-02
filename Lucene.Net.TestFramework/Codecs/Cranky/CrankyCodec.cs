@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Codecs;
+using Lucene.Codecs;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Cranky;
+namespace Lucene.Tests.Codecs.Cranky;
 public class CrankyCodec : FilterCodec
 {
     internal readonly Random random;

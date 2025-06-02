@@ -1,13 +1,13 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using Org.Apache.Lucene.Util.Quantization;
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene95;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, QuantizedVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99ScalarQuantizedVectorsReader));
@@ -44,7 +44,7 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
         bool success = false;
         try
         {
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+            using (Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
@@ -74,14 +74,14 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
         }
     }
 
-    private void ReadFields(Org.Apache.Lucene.Store.ChecksumIndexInput meta, int versionMeta, FieldInfos infos)
+    private void ReadFields(Lucene.Store.ChecksumIndexInput meta, int versionMeta, FieldInfos infos)
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
             FieldInfo info = infos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
 
             FieldEntry fieldEntry = ReadField(meta, versionMeta, info);
@@ -146,7 +146,7 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
         return rawVectorsReader.GetByteVectorValues(field);
     }
 
-    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Org.Apache.Lucene.Store.IOContext context)
+    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
         IndexInput @in = state.directory.OpenInput(fileName, context);
@@ -156,7 +156,7 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
             int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99ScalarQuantizedVectorsFormat.VERSION_START, Lucene99ScalarQuantizedVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (versionMeta != versionVectorData)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
+                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
             }
 
             CodecUtil.RetrieveChecksum(@in);
@@ -261,14 +261,14 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
                     if (floatBits == -1)
                     {
                         // indicates a null confidence interval
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("Missing confidence interval for scalar quantizer", input);
+                        throw new Lucene.Index.CorruptIndexException("Missing confidence interval for scalar quantizer", input);
                     }
 
                     float confidenceInterval = Float.IntBitsToFloat(floatBits);
                     // indicates a dynamic interval, which shouldn't be provided in this version
                     if (confidenceInterval == Lucene99ScalarQuantizedVectorsFormat.DYNAMIC_CONFIDENCE_INTERVAL)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("Invalid confidence interval for scalar quantizer: " + confidenceInterval, input);
+                        throw new Lucene.Index.CorruptIndexException("Invalid confidence interval for scalar quantizer: " + confidenceInterval, input);
                     }
 
                     bits = (byte)(7);

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene;
+namespace Lucene;
 public class TestSearchForDuplicates : LuceneTestCase
 {
     internal static readonly string PRIORITY_FIELD = "priority";
@@ -61,12 +61,12 @@ public class TestSearchForDuplicates : LuceneTestCase
 
     private void DoTest(Random random, PrintWriter @out, bool useCompoundFiles, int MAX_DOCS)
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         MergePolicy mp = conf.GetMergePolicy();
         mp.SetNoCFSRatio(useCompoundFiles ? 1.0 : 0.0);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
         if (VERBOSE)
         {
             System.@out.Println("TEST: now build index MAX_DOCS=" + MAX_DOCS);
@@ -74,7 +74,7 @@ public class TestSearchForDuplicates : LuceneTestCase
 
         for (int j = 0; j < MAX_DOCS; j++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             d.Add(NewTextField(PRIORITY_FIELD, HIGH_PRIORITY, Field.Store.YES));
             d.Add(new StoredField(ID_FIELD, j));
             d.Add(new NumericDocValuesField(ID_FIELD, j));
@@ -118,7 +118,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Org.Apache.Lucene.Document.Document d = storedFields.Document(hits[i].doc);
+                Lucene.Document.Document d = storedFields.Document(hits[i].doc);
                 @out.Println(i + " " + d[ID_FIELD]);
             }
         }
@@ -132,7 +132,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Org.Apache.Lucene.Document.Document d = storedFields.Document(hits[i].doc);
+                Lucene.Document.Document d = storedFields.Document(hits[i].doc);
                 AssertEquals("check " + i, String.ValueOf(i), d[ID_FIELD]);
             }
         }

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
 {
     protected abstract T NewInstance();
@@ -31,11 +31,12 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         R Apply(T t, U u);
     }
 
+    [Test]
     public virtual void TestRandomizedWrites()
     {
         T dst = NewInstance();
         System.IO.MemoryStream baos = new System.IO.MemoryStream();
-        Org.Apache.Lucene.Store.DataOutput @ref = new OutputStreamDataOutput(baos);
+        Lucene.Store.DataOutput @ref = new OutputStreamDataOutput(baos);
         long seed = Random().NextLong();
         int max = 50000;
         AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
@@ -43,11 +44,11 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         AssertArrayEquals(baos.ToByteArray(), ToBytes(dst));
     }
 
-    protected static IList<IOConsumer<Org.Apache.Lucene.Store.DataInput>> AddRandomData(Org.Apache.Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
+    protected static IList<IOConsumer<Lucene.Store.DataInput>> AddRandomData(Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
     {
         try
         {
-            IList<IOConsumer<Org.Apache.Lucene.Store.DataInput>> reply = new List();
+            IList<IOConsumer<Lucene.Store.DataInput>> reply = new List();
             for (int i = 0; i < maxAddCalls; i++)
             {
                 reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS).Apply(dst, rnd));
@@ -61,7 +62,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         }
     }
 
-    private static IList<ThrowingBiFunction<Org.Apache.Lucene.Store.DataOutput, Random, IOConsumer<Org.Apache.Lucene.Store.DataInput>>> GENERATORS;
+    private static IList<ThrowingBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>> GENERATORS;
     static BaseDataOutputTestCase()
     {
         GENERATORS = new List();

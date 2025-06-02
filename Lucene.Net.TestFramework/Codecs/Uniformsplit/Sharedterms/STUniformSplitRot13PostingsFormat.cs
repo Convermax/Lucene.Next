@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Codecs.Uniformsplit;
+using Lucene.Codecs;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Codecs.Uniformsplit.Sharedterms;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Codecs.Uniformsplit;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Tests.Codecs.Uniformsplit.Sharedterms;
 public class STUniformSplitRot13PostingsFormat : UniformSplitRot13PostingsFormat
 {
     public STUniformSplitRot13PostingsFormat() : base("STUniformSplitRot13", false)
@@ -53,13 +53,13 @@ public class STUniformSplitRot13PostingsFormat : UniformSplitRot13PostingsFormat
             this.pclass.RecordFieldsMetadataEncodingCall();
         }
 
-        private readonly Org.Apache.Lucene.Codecs.PostingsWriterBase postingsWriter;
-        private readonly Org.Apache.Lucene.Index.SegmentWriteState segmentWriteState;
+        private readonly Lucene.Codecs.PostingsWriterBase postingsWriter;
+        private readonly Lucene.Index.SegmentWriteState segmentWriteState;
         private readonly int targetNumBlockLines;
         private readonly int deltaNumLines;
-        private readonly Org.Apache.Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder;
+        private readonly Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder;
         private readonly STUniformSplitRot13PostingsFormat pclass;
-        public AnonymousSTUniformSplitTermsWriter(Org.Apache.Lucene.Codecs.PostingsWriterBase postingsWriter, Org.Apache.Lucene.Index.SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, Org.Apache.Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder, STUniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
+        public AnonymousSTUniformSplitTermsWriter(Lucene.Codecs.PostingsWriterBase postingsWriter, Lucene.Index.SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder, STUniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
         {
             this.postingsWriter = postingsWriter;
             this.segmentWriteState = segmentWriteState;

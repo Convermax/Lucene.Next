@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestLongPostings : LuceneTestCase
 {
@@ -79,7 +79,7 @@ public class TestLongPostings : LuceneTestCase
     {
         // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
         if (VERBOSE)
         {
@@ -110,15 +110,15 @@ public class TestLongPostings : LuceneTestCase
         }
 
         IndexReader r;
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
         iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
         iwc.SetMaxBufferedDocs(-1);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         for (int idx = 0; idx < NUM_DOCS; idx++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             string s = isS1[idx] ? s1 : s2;
-            Org.Apache.Lucene.Document.Field f = NewTextField("field", s, Field.Store.NO);
+            Lucene.Document.Field f = NewTextField("field", s, Field.Store.NO);
             int count = TestUtil.NextInt(Random(), 1, 4);
             for (int ct = 0; ct < count; ct++)
             {
@@ -306,7 +306,7 @@ public class TestLongPostings : LuceneTestCase
     {
         // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
         if (VERBOSE)
         {
@@ -339,7 +339,7 @@ public class TestLongPostings : LuceneTestCase
         IndexReader r;
         if (true)
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
             iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
             iwc.SetMaxBufferedDocs(-1);
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
@@ -347,9 +347,9 @@ public class TestLongPostings : LuceneTestCase
             ft.SetIndexOptions(options);
             for (int idx = 0; idx < NUM_DOCS; idx++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 string s = isS1[idx] ? s1 : s2;
-                Org.Apache.Lucene.Document.Field f = NewField("field", s, ft);
+                Lucene.Document.Field f = NewField("field", s, ft);
                 int count = TestUtil.NextInt(Random(), 1, 4);
                 for (int ct = 0; ct < count; ct++)
                 {

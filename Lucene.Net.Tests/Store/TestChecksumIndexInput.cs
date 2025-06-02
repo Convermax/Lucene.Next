@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,15 +20,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestChecksumIndexInput : LuceneTestCase
 {
     public virtual void TestSkipBytes()
     {
         int numTestBytes = TestUtil.NextInt(Random(), 100, 1000);
         byte[] testBytes = new byte[numTestBytes];
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(Random()));
         os.WriteBytes(testBytes, numTestBytes);
         os.Dispose();
         IndexInput @is = dir.OpenInput("foo", NewIOContext(Random()));

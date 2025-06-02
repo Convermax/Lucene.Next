@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Index;
+using Lucene.Analysis;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public sealed class TextField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public sealed class TextField : Lucene.Document.Field
 {
     /// <summary>
     /// Indexed, tokenized, not stored.
@@ -63,7 +63,7 @@ public sealed class TextField : Org.Apache.Lucene.Document.Field
     /// <param name = "value">string value</param>
     /// <param name = "store">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public TextField(string name, string value, Org.Apache.Lucene.Document.Field.Store store) : base(name, value, store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public TextField(string name, string value, Lucene.Document.Field.Store store) : base(name, value, store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         if (store == Store.YES)
         {

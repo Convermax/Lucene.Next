@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class XYDocValuesField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class XYDocValuesField : Lucene.Document.Field
 {
     /// <summary>
     /// Type for a XYDocValuesField

@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Geo.GeoUtils;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoUtils;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public sealed class GeoEncodingUtils
 {
     /// <summary>
@@ -175,7 +175,7 @@ public sealed class GeoEncodingUtils
         Rectangle boundingBox = Rectangle.FromPointDistance(lat, lon, radiusMeters);
         double axisLat = Rectangle.AxisLat(lat, radiusMeters);
         double distanceSortKey = GeoUtils.DistanceQuerySortKey(radiusMeters);
-        Func<Rectangle, Org.Apache.Lucene.Index.PointValues.Relation> boxToRelation = ((box) => GeoUtils.Relate(box.minLat, box.maxLat, box.minLon, box.maxLon, lat, lon, distanceSortKey, axisLat));
+        Func<Rectangle, Lucene.Index.PointValues.Relation> boxToRelation = ((box) => GeoUtils.Relate(box.minLat, box.maxLat, box.minLon, box.maxLon, lat, lon, distanceSortKey, axisLat));
         Grid subBoxes = CreateSubBoxes(boundingBox.minLat, boundingBox.maxLat, boundingBox.minLon, boundingBox.maxLon, boxToRelation);
         return new DistancePredicate(subBoxes.latShift, subBoxes.lonShift, subBoxes.latBase, subBoxes.lonBase, subBoxes.maxLatDelta, subBoxes.maxLonDelta, subBoxes.relations, lat, lon, distanceSortKey);
     }
@@ -187,12 +187,12 @@ public sealed class GeoEncodingUtils
     /// <remarks>@lucene.internal</remarks>
     public static Component2DPredicate CreateComponentPredicate(Component2D tree)
     {
-        Func<Rectangle, Org.Apache.Lucene.Index.PointValues.Relation> boxToRelation = ((box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat));
+        Func<Rectangle, Lucene.Index.PointValues.Relation> boxToRelation = ((box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat));
         Grid subBoxes = CreateSubBoxes(tree.GetMinY(), tree.GetMaxY(), tree.GetMinX(), tree.GetMaxX(), boxToRelation);
         return new Component2DPredicate(subBoxes.latShift, subBoxes.lonShift, subBoxes.latBase, subBoxes.lonBase, subBoxes.maxLatDelta, subBoxes.maxLonDelta, subBoxes.relations, tree);
     }
 
-    private static Grid CreateSubBoxes(double shapeMinLat, double shapeMaxLat, double shapeMinLon, double shapeMaxLon, Func<Rectangle, Org.Apache.Lucene.Index.PointValues.Relation> boxToRelation)
+    private static Grid CreateSubBoxes(double shapeMinLat, double shapeMaxLat, double shapeMinLon, double shapeMaxLon, Func<Rectangle, Lucene.Index.PointValues.Relation> boxToRelation)
     {
         int minLat = EncodeLatitudeCeil(shapeMinLat);
         int maxLat = EncodeLatitude(shapeMaxLat);

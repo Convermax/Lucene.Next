@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Index.MergePolicy;
-using static Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.MergePolicy;
+using static Lucene.Index.MergePolicy.OneMergeProgress;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class MergeRateLimiter : RateLimiter
 {
     private static readonly int MIN_PAUSE_CHECK_MSEC = 25;
@@ -33,11 +33,11 @@ public class MergeRateLimiter : RateLimiter
     private volatile long minPauseCheckBytes;
     private AtomicInt64 lastNS = new AtomicInt64(0);
     private AtomicInt64 totalBytesWritten = new AtomicInt64();
-    private readonly Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
+    private readonly Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public MergeRateLimiter(Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress mergeProgress)
+    public MergeRateLimiter(Lucene.Index.MergePolicy.OneMergeProgress mergeProgress)
     {
         // Initially no IO limit; use setter here so minPauseCheckBytes is set:
         this.mergeProgress = mergeProgress;

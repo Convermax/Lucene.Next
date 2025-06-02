@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class BinaryDocValuesField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class BinaryDocValuesField : Lucene.Document.Field
 {
     /// <summary>
     /// Type for straight bytes DocValues.

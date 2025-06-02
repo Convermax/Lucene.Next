@@ -1,15 +1,15 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.OffHeapQuantizedByteVectorValues;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using Org.Apache.Lucene.Util.Quantization;
+using static Lucene.Codecs.Lucene99.OffHeapQuantizedByteVectorValues;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,7 +31,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
 {
     private static Codec GetCodec(int bits, bool compress)
@@ -80,7 +80,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
 
     private void VectorNonZeroScoringTest(int bits, bool compress)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             // keep vecs `0` so dot product is `0`
             byte[] vec1 = new byte[32];
@@ -96,7 +96,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
             }
 
             string fileName = GetTestName() + "-32";
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 // large negative offset to override any query score correction and
                 // ensure negative values that need to be snapped to `0`
@@ -226,10 +226,10 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
 
         )
         {
-            using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+            using (Lucene.Store.Directory dir = NewDirectory())
             {
                 IndexVectors(dir, storedVectors, similarityFunction, bits, compress);
-                using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     LeafReader leafReader = reader.Leaves()[0].Reader();
                     float[] vector = new float[vectorDimensions];
@@ -275,13 +275,13 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
         throw new ArgumentException("Unsupported reader");
     }
 
-    private static void IndexVectors(Org.Apache.Lucene.Store.Directory dir, float[][] vectors, VectorSimilarityFunction function, int bits, bool compress)
+    private static void IndexVectors(Lucene.Store.Directory dir, float[][] vectors, VectorSimilarityFunction function, int bits, bool compress)
     {
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(bits, compress))))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(bits, compress))))
         {
             for (int i = 0; i < vectors.Length; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 if (Random().NextBoolean())
                 {
                     // index a document without a vector
@@ -321,21 +321,21 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
     private void TestSingleVectorPerSegment(VectorSimilarityFunction sim)
     {
         var codec = GetCodec(7, false);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(codec)))
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(codec)))
             {
-                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new KnnFloatVectorField("field", new float[] { 0.8F, 0.6F }, sim));
                 doc2.Add(NewTextField("id", "A", Field.Store.YES));
                 writer.AddDocument(doc2);
                 writer.Commit();
-                Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc1 = new Lucene.Document.Document();
                 doc1.Add(new KnnFloatVectorField("field", new float[] { 0.6F, 0.8F }, sim));
                 doc1.Add(NewTextField("id", "B", Field.Store.YES));
                 writer.AddDocument(doc1);
                 writer.Commit();
-                Org.Apache.Lucene.Document.Document doc3 = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc3 = new Lucene.Document.Document();
                 doc3.Add(new KnnFloatVectorField("field", new float[] { -0.6F, -0.8F }, sim));
                 doc3.Add(NewTextField("id", "C", Field.Store.YES));
                 writer.AddDocument(doc3);
@@ -343,7 +343,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
                 writer.ForceMerge(1);
             }
 
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
                 StoredFields storedFields = reader.StoredFields();

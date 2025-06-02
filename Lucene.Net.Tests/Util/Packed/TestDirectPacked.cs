@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public class TestDirectPacked : LuceneTestCase
 {
     /// <summary>
@@ -30,9 +30,9 @@ public class TestDirectPacked : LuceneTestCase
     /// </summary>
     public virtual void TestSimple()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int bitsPerValue = DirectWriter.BitsRequired(2);
-        Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
         DirectWriter writer = DirectWriter.GetInstance(output, 5, bitsPerValue);
         writer.Add(1);
         writer.Add(0);
@@ -42,7 +42,7 @@ public class TestDirectPacked : LuceneTestCase
         writer.Finish();
         output.Dispose();
         IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
-        Org.Apache.Lucene.Util.LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
+        Lucene.Util.LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
         AssertEquals(1, reader[0]);
         AssertEquals(0, reader[1]);
         AssertEquals(2, reader[2]);
@@ -57,9 +57,9 @@ public class TestDirectPacked : LuceneTestCase
     /// </summary>
     public virtual void TestNotEnoughValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int bitsPerValue = DirectWriter.BitsRequired(2);
-        Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
         DirectWriter writer = DirectWriter.GetInstance(output, 5, bitsPerValue);
         writer.Add(1);
         writer.Add(0);
@@ -76,7 +76,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         for (int bpv = 1; bpv <= 64; bpv++)
         {
             DoTestBpv(dir, bpv, 0, false);
@@ -87,7 +87,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandomWithOffset()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int offset = TestUtil.NextInt(Random(), 1, 100);
         for (int bpv = 1; bpv <= 64; bpv++)
         {
@@ -99,7 +99,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandomMerge()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         for (int bpv = 1; bpv <= 64; bpv++)
         {
             DoTestBpv(dir, bpv, 0, true);
@@ -110,7 +110,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandomMergeWithOffset()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int offset = TestUtil.NextInt(Random(), 1, 100);
         for (int bpv = 1; bpv <= 64; bpv++)
         {
@@ -120,7 +120,7 @@ public class TestDirectPacked : LuceneTestCase
         dir.Dispose();
     }
 
-    private void DoTestBpv(Org.Apache.Lucene.Store.Directory directory, int bpv, long offset, bool merge)
+    private void DoTestBpv(Lucene.Store.Directory directory, int bpv, long offset, bool merge)
     {
         Random random = Random();
         int numIters = TEST_NIGHTLY ? 100 : 10;
@@ -129,7 +129,7 @@ public class TestDirectPacked : LuceneTestCase
             long[] original = RandomLongs(random, bpv);
             int bitsRequired = bpv == 64 ? 64 : DirectWriter.BitsRequired(1L << (bpv - 1));
             string name = "bpv" + bpv + "_" + i;
-            Org.Apache.Lucene.Store.IndexOutput output = directory.CreateOutput(name, IOContext.DEFAULT);
+            Lucene.Store.IndexOutput output = directory.CreateOutput(name, IOContext.DEFAULT);
             for (long j = 0; j < offset; ++j)
             {
                 output.WriteByte((byte)(random.NextInt()));
@@ -144,7 +144,7 @@ public class TestDirectPacked : LuceneTestCase
             writer.Finish();
             output.Dispose();
             IndexInput input = directory.OpenInput(name, IOContext.DEFAULT);
-            Org.Apache.Lucene.Util.LongValues reader;
+            Lucene.Util.LongValues reader;
             if (merge)
             {
                 reader = DirectReader.GetMergeInstance(input.RandomAccessSlice(0, input.Length()), bitsRequired, offset, original.Length);

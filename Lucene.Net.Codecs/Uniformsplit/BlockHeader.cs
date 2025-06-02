@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class BlockHeader : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockHeader));
@@ -135,7 +135,7 @@ public class BlockHeader : Accountable
     /// </summary>
     public class Serializer
     {
-        public virtual void Write(Org.Apache.Lucene.Store.DataOutput output, BlockHeader blockHeader)
+        public virtual void Write(Lucene.Store.DataOutput output, BlockHeader blockHeader)
         {
             if (!(blockHeader.linesCount > 0))
                 Debug.Fail("Block header is not initialized");
@@ -147,12 +147,12 @@ public class BlockHeader : Accountable
             output.WriteVInt(blockHeader.middleLineOffset);
         }
 
-        public virtual BlockHeader Read(Org.Apache.Lucene.Store.DataInput input, BlockHeader reuse)
+        public virtual BlockHeader Read(Lucene.Store.DataInput input, BlockHeader reuse)
         {
             int linesCount = input.ReadVInt();
             if (linesCount <= 0 || linesCount > UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal number of lines in block: " + linesCount, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal number of lines in block: " + linesCount, input);
             }
 
             long baseDocsFP = input.ReadVLong();
@@ -161,13 +161,13 @@ public class BlockHeader : Accountable
             int termStatesBaseOffset = input.ReadVInt();
             if (termStatesBaseOffset < 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal termStatesBaseOffset= " + termStatesBaseOffset, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal termStatesBaseOffset= " + termStatesBaseOffset, input);
             }
 
             int middleTermOffset = input.ReadVInt();
             if (middleTermOffset < 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal middleTermOffset= " + middleTermOffset, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal middleTermOffset= " + middleTermOffset, input);
             }
 
             BlockHeader blockHeader = reuse == null ? new BlockHeader() : reuse;

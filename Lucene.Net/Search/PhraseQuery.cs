@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search.Similarities;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Lucene912;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class PhraseQuery : Query
 {
     /// <summary>
@@ -50,7 +50,7 @@ public class PhraseQuery : Query
         /// Set the slop.
         /// </summary>
         /// <remarks>@seePhraseQuery#getSlop()</remarks>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder SetSlop(int slop)
+        public virtual Lucene.Search.BooleanQuery.Builder SetSlop(int slop)
         {
             this.slop = slop;
             return this;
@@ -60,7 +60,7 @@ public class PhraseQuery : Query
         /// Adds a term to the end of the query phrase. The relative position of the term is the one
         /// immediately after the last term added.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term term)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term)
         {
             return Add(term, positions.IsEmpty() ? 0 : 1 + positions[positions.Count() - 1]);
         }
@@ -72,7 +72,7 @@ public class PhraseQuery : Query
         /// If the position is equal, you most likely should be using {@link MultiPhraseQuery} instead
         /// which only requires one term at each position to match; this class requires all of them.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term term, int position)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term, int position)
         {
             Objects.RequireNonNull(term, "Cannot add a null term to PhraseQuery");
             if (position < 0)
@@ -457,7 +457,7 @@ public class PhraseQuery : Query
     /// implementations.
     /// </summary>
     /// <param name = "termsEnum">The term is the term at which this TermsEnum is positioned.</param>
-    public static float TermPositionsCost(Org.Apache.Lucene.Index.TermsEnum termsEnum)
+    public static float TermPositionsCost(Lucene.Index.TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();
         if (!(docFreq > 0))
@@ -515,7 +515,7 @@ public class PhraseQuery : Query
             }
         }
 
-        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
+        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
         {
             if (!(this.pclass.terms.length > 0))
                 Debug.Fail("terms.length>0");
@@ -533,7 +533,7 @@ public class PhraseQuery : Query
             }
 
             // Reuse single TermsEnum below:
-            Org.Apache.Lucene.Index.TermsEnum te = fieldTerms.GetEnumerator();
+            Lucene.Index.TermsEnum te = fieldTerms.GetEnumerator();
             float totalMatchCost = 0;
             for (int i = 0; i < this.pclass.terms.length; i++)
             {
@@ -577,13 +577,13 @@ public class PhraseQuery : Query
             }
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly string field;
-        private readonly Org.Apache.Lucene.Search.IndexSearcher searcher;
-        private readonly Org.Apache.Lucene.Search.ScoreMode scoreMode;
+        private readonly Lucene.Search.IndexSearcher searcher;
+        private readonly Lucene.Search.ScoreMode scoreMode;
         private readonly PhraseQuery pclass;
         private readonly float boost;
-        public AnonymousPhraseWeight(Org.Apache.Lucene.Search.Query query, string field, Org.Apache.Lucene.Search.IndexSearcher searcher, Org.Apache.Lucene.Search.ScoreMode scoreMode, PhraseQuery pclass, float boost) : base(query, field, searcher, scoreMode)
+        public AnonymousPhraseWeight(Lucene.Search.Query query, string field, Lucene.Search.IndexSearcher searcher, Lucene.Search.ScoreMode scoreMode, PhraseQuery pclass, float boost) : base(query, field, searcher, scoreMode)
         {
             this.field = field;
             this.searcher = searcher;

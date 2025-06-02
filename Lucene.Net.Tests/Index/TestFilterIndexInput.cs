@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFilterIndexInput : TestIndexInput
 {
     public override IndexInput GetIndexInput(long len)
@@ -33,8 +33,8 @@ public class TestFilterIndexInput : TestIndexInput
         for (int i = 0; i < 10; i++)
         {
             Random random = Random();
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-            Org.Apache.Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
             os.WriteBytes(READ_TEST_BYTES, READ_TEST_BYTES.Length);
             os.Dispose();
             IndexInput @is = new FilterIndexInput("wrapped foo", dir.OpenInput("foo", NewIOContext(random)));
@@ -52,6 +52,7 @@ public class TestFilterIndexInput : TestIndexInput
         }
     }
 
+    [Test]
     public virtual void TestOverrides()
     {
         foreach (Method m in typeof(FilterIndexInput).GetMethods())
@@ -81,8 +82,8 @@ public class TestFilterIndexInput : TestIndexInput
 
     public virtual void TestUnwrap()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
-        Org.Apache.Lucene.Store.IndexOutput ignored = dir.CreateOutput("test", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
+        Lucene.Store.IndexOutput ignored = dir.CreateOutput("test", IOContext.DEFAULT);
         IndexInput indexInput = dir.OpenInput("test", IOContext.DEFAULT);
         FilterIndexInput filterIndexInput = new FilterIndexInput("wrapper of test", indexInput);
         AssertEquals(indexInput, filterIndexInput.GetDelegate());

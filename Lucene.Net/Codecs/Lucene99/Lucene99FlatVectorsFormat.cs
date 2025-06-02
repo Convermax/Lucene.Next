@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene90;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene90;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsFormat : FlatVectorsFormat
 {
     internal static readonly string NAME = "Lucene99FlatVectorsFormat";

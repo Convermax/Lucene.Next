@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public abstract class BaseDirectory : Org.Apache.Lucene.Store.Directory
+namespace Lucene.Store;
+public abstract class BaseDirectory : Lucene.Store.Directory
 {
     protected volatile bool isOpen = true;
     /// <summary>
@@ -40,7 +40,7 @@ public abstract class BaseDirectory : Org.Apache.Lucene.Store.Directory
         this.lockFactory = lockFactory;
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+    public override Lucene.Store.Lock ObtainLock(string name)
     {
         return lockFactory.ObtainLock(this, name);
     }

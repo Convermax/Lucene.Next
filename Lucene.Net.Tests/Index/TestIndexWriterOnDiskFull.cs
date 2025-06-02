@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexWriterOnDiskFull : LuceneTestCase
 {
     /*
@@ -57,7 +57,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
                 dir.SetMaxSizeInBytes(diskFree);
-                Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
                 MergeScheduler ms = writer.GetConfig().GetMergeScheduler();
                 if (ms is ConcurrentMergeScheduler)
                 {
@@ -219,12 +219,12 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         int END_COUNT = START_COUNT + NUM_DIR * (TEST_NIGHTLY ? 25 : 5);
         // Build up a bunch of dirs that have indexes which we
         // will then merge together by calling addIndexes(*):
-        Org.Apache.Lucene.Store.Directory[] dirs = new Org.Apache.Lucene.Store.Directory[NUM_DIR];
+        Lucene.Store.Directory[] dirs = new Lucene.Store.Directory[NUM_DIR];
         long inputDiskUsage = 0;
         for (int i = 0; i < NUM_DIR; i++)
         {
             dirs[i] = NewDirectory();
-            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dirs[i], NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dirs[i], NewIndexWriterConfig(new MockAnalyzer(Random())));
             for (int j = 0; j < 25; j++)
             {
                 AddDocWithIndex(writer, 25 * i + j);
@@ -241,7 +241,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         // Now, build a starting index that has START_COUNT docs.  We
         // will then try to addIndexes into a copy of this:
         MockDirectoryWrapper startDir = NewMockDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(startDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(startDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int j = 0; j < START_COUNT; j++)
         {
             AddDocWithIndex(writer, j);
@@ -310,8 +310,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 // Make a new dir that will enforce disk usage:
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
-                Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false));
-                writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false));
+                writer = new Lucene.Index.IndexWriter(dir, iwc);
                 Exception err = null;
                 for (int x = 0; x < 2; x++)
                 {
@@ -397,7 +397,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         }
                         else if (1 == method)
                         {
-                            Org.Apache.Lucene.Index.DirectoryReader[] readers = new Org.Apache.Lucene.Index.DirectoryReader[dirs.Length];
+                            Lucene.Index.DirectoryReader[] readers = new Lucene.Index.DirectoryReader[dirs.Length];
                             for (int i = 0; i < dirs.Length; i++)
                             {
                                 readers[i] = DirectoryReader.Open(dirs[i]);
@@ -489,7 +489,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         dir.SetRandomIOExceptionRateOnOpen(0.0);
                         writer.Rollback();
-                        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false)));
+                        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false)));
                     }
 
                     if (VERBOSE)
@@ -598,7 +598,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         }
 
         startDir.Dispose();
-        foreach (Org.Apache.Lucene.Store.Directory dir in dirs)
+        foreach (Lucene.Store.Directory dir in dirs)
             dir.Dispose();
     }
 
@@ -635,8 +635,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         // MockAnalyzer(random)).setReaderPooling(true));
         LogDocMergePolicy mp = new LogDocMergePolicy();
         mp.SetMergeFactor(2);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(true).SetMergePolicy(new AnonymousFilterMergePolicy(mp)));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(true).SetMergePolicy(new AnonymousFilterMergePolicy(mp)));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("f", "doctor who", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
@@ -675,11 +675,11 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     public virtual void TestImmediateDiskFull()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false));
         // empty commit, to not create confusing situation with first commit
         writer.Commit();
         dir.SetMaxSizeInBytes(Math.Max(1, dir.SizeInBytes()));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
         ExpectThrows(typeof(System.IO.IOException), (() =>
@@ -693,9 +693,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
     // TODO: these are also in TestIndexWriter... add a simple doc-writing method
     // like this to LuceneTestCase?
-    private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer)
+    private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(new NumericDocValuesField("numericdv", 1));
         doc.Add(new IntPoint("point", 1));
@@ -703,9 +703,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         writer.AddDocument(doc);
     }
 
-    private void AddDocWithIndex(Org.Apache.Lucene.Index.IndexWriter writer, int index)
+    private void AddDocWithIndex(Lucene.Index.IndexWriter writer, int index)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa " + index, Field.Store.NO));
         doc.Add(NewTextField("id", "" + index, Field.Store.NO));
         doc.Add(new NumericDocValuesField("numericdv", 1));

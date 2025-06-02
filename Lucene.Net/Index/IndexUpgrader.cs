@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class IndexUpgrader
 {
     private static readonly string LOG_PREFIX = "IndexUpgrader";
@@ -99,7 +99,7 @@ public sealed class IndexUpgrader
         }
 
         System.IO.DirectoryInfo p = Paths[path];
-        Org.Apache.Lucene.Store.Directory dir = null;
+        Lucene.Store.Directory dir = null;
         if (dirImpl == null)
         {
             dir = FSDirectory.Open(p);
@@ -112,14 +112,14 @@ public sealed class IndexUpgrader
         return new IndexUpgrader(dir, @out, deletePriorCommits);
     }
 
-    private readonly Org.Apache.Lucene.Store.Directory dir;
-    private readonly Org.Apache.Lucene.Index.IndexWriterConfig iwc;
+    private readonly Lucene.Store.Directory dir;
+    private readonly Lucene.Index.IndexWriterConfig iwc;
     private readonly bool deletePriorCommits;
     /// <summary>
     /// Creates index upgrader on the given directory, using an {@link IndexWriter} using the given
     /// {@code matchVersion}. The tool refuses to upgrade indexes with multiple commit points.
     /// </summary>
-    public IndexUpgrader(Org.Apache.Lucene.Store.Directory dir) : this(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null), false)
+    public IndexUpgrader(Lucene.Store.Directory dir) : this(dir, new Lucene.Index.IndexWriterConfig(null), false)
     {
     }
 
@@ -129,7 +129,7 @@ public sealed class IndexUpgrader
     /// by removing all older ones. If {@code infoStream} is not {@code null}, all logging output will
     /// be sent to this stream.
     /// </summary>
-    public IndexUpgrader(Org.Apache.Lucene.Store.Directory dir, InfoStream infoStream, bool deletePriorCommits) : this(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null), deletePriorCommits)
+    public IndexUpgrader(Lucene.Store.Directory dir, InfoStream infoStream, bool deletePriorCommits) : this(dir, new Lucene.Index.IndexWriterConfig(null), deletePriorCommits)
     {
         if (null != infoStream)
         {
@@ -142,7 +142,7 @@ public sealed class IndexUpgrader
     /// config. You have the possibility to upgrade indexes with multiple commit points by removing all
     /// older ones.
     /// </summary>
-    public IndexUpgrader(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig iwc, bool deletePriorCommits)
+    public IndexUpgrader(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig iwc, bool deletePriorCommits)
     {
         this.dir = dir;
         this.iwc = iwc;
@@ -170,7 +170,7 @@ public sealed class IndexUpgrader
 
         iwc.SetMergePolicy(new UpgradeIndexMergePolicy(iwc.GetMergePolicy()));
         iwc.SetIndexDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
         {
             InfoStream infoStream = iwc.GetInfoStream();
             if (infoStream.IsEnabled(LOG_PREFIX))

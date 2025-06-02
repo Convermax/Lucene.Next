@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class MultiTerms : Terms
 {
     private readonly Terms[] subs;
@@ -120,7 +120,7 @@ public sealed class MultiTerms : Terms
         Terms terms = GetTerms(r, field);
         if (terms != null)
         {
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(term))
             {
                 return termsEnum.Postings(null, flags);
@@ -146,12 +146,12 @@ public sealed class MultiTerms : Terms
         return subSlices;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         IList<TermsEnumIndex> termsEnums = new List();
         for (int i = 0; i < subs.Length; i++)
         {
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm);
+            Lucene.Index.TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm);
             if (termsEnum != null)
             {
                 termsEnums.Add(new TermsEnumIndex(termsEnum, i));
@@ -198,12 +198,12 @@ public sealed class MultiTerms : Terms
         return maxTerm;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+    public override Lucene.Index.TermsEnum GetEnumerator()
     {
         IList<TermsEnumIndex> termsEnums = new List();
         for (int i = 0; i < subs.Length; i++)
         {
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = subs[i].GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = subs[i].GetEnumerator();
             if (termsEnum != null)
             {
                 termsEnums.Add(new TermsEnumIndex(termsEnum, i));

@@ -1,12 +1,12 @@
-using static Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Compress;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Codecs.Lucene90.Lucene90DocValuesFormat;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Compress;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,10 +28,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 {
-    internal Org.Apache.Lucene.Store.IndexOutput data, meta;
+    internal Lucene.Store.IndexOutput data, meta;
     internal readonly int maxDoc;
     private byte[] termsDictBuffer;
     private readonly int skipIndexIntervalSize;
@@ -855,7 +855,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         long ord = 0;
         long start = data.GetFilePointer();
         int maxLength = 0, maxBlockLength = 0;
-        Org.Apache.Lucene.Index.TermsEnum iterator = values.TermsEnum();
+        Lucene.Index.TermsEnum iterator = values.TermsEnum();
         LZ4.FastCompressionHashTable ht = new LZ4.FastCompressionHashTable();
         ByteArrayDataOutput bufferedOutput = new ByteArrayDataOutput(termsDictBuffer);
         int dictLength = 0;
@@ -960,7 +960,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         using (ByteBuffersIndexOutput addressOutput = new ByteBuffersIndexOutput(addressBuffer, "temp", "temp"))
         {
             writer = DirectMonotonicWriter.GetInstance(meta, addressOutput, numBlocks, DIRECT_MONOTONIC_BLOCK_SHIFT);
-            Org.Apache.Lucene.Index.TermsEnum iterator = values.TermsEnum();
+            Lucene.Index.TermsEnum iterator = values.TermsEnum();
             BytesRefBuilder previous = new BytesRefBuilder();
             long offset = 0;
             long ord = 0;

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestPendingSoftDeletes : TestPendingDeletes
 {
     protected override PendingSoftDeletes NewPendingDeletes(SegmentCommitInfo commitInfo)
@@ -34,19 +34,19 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     public virtual void TestHardDeleteSoftDeleted()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
         SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
@@ -68,19 +68,19 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     public virtual void TestDeleteSoft()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(10).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
         SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
@@ -122,18 +122,18 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     public virtual void TestApplyUpdates()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         for (int i = 0; i < si.MaxDoc(); i++)
         {
-            writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Document.Document());
         }
 
         writer.ForceMerge(1);
         writer.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(1, reader.Leaves().Count);
         SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
         PendingSoftDeletes deletes = NewPendingDeletes(commitInfo);
@@ -184,19 +184,19 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     public virtual void TestUpdateAppliedOnlyOnce()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
         SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
@@ -229,19 +229,19 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     public virtual void TestResetOnUpdate()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("_soft_deletes").SetMaxBufferedDocs(3).SetMergePolicy(NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
         SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();

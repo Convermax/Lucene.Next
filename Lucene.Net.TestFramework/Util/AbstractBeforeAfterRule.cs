@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 internal abstract class AbstractBeforeAfterRule : TestRule
 {
     public virtual Statement Apply(Statement s, Description d)

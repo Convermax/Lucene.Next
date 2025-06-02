@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestRuleLimitSysouts : TestRuleAdapter
 {
     private static readonly long KB = 1024;
@@ -166,14 +166,6 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate.Check(before, after);
         }
 
-        public override long Position
-        {
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
         public override long Length
         {
             get
@@ -182,22 +174,9 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
-
         public override void SetLength(long value)
         {
             throw new NotImplementedException();
-        }
-
-        public override bool CanSeek
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
         }
 
         public override bool CanWrite
@@ -208,9 +187,33 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
+        public override long Position
+        {
+            set
+            {
+                throw new NotImplementedException();
+            }
+        }
+
         public override long Seek(long offset, System.IO.SeekOrigin origin)
         {
             throw new NotImplementedException();
+        }
+
+        public override bool CanRead
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override bool CanSeek
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override long Position
@@ -221,12 +224,9 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override bool CanRead
+        public override int Read(byte[] buffer, int offset, int count)
         {
-            get
-            {
-                throw new NotImplementedException();
-            }
+            throw new NotImplementedException();
         }
     }
 

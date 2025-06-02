@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Codecs.Uniformsplit.Sharedterms;
 internal class STMergingTermsEnum : BaseTermsEnum
 {
     protected readonly string fieldName;
@@ -52,7 +52,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         throw new NotSupportedException();
     }

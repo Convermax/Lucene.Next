@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal abstract class TermsHash
 {
     internal readonly TermsHash nextTermsHash;
@@ -66,7 +66,7 @@ internal abstract class TermsHash
         bytePool.Reset(false, false);
     }
 
-    internal virtual void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal virtual void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
     {
         if (nextTermsHash != null)
         {

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
-using Org.Apache.Lucene.Store;
+using static Lucene.Util.Packed.PackedInts;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 internal abstract class AbstractBlockPackedWriter
 {
     internal static readonly int MIN_BLOCK_SIZE = 64;
@@ -29,7 +29,7 @@ internal abstract class AbstractBlockPackedWriter
     internal static readonly int MIN_VALUE_EQUALS_0 = 1 << 0;
     internal static readonly int BPV_SHIFT = 1;
     // same as DataOutput.writeVLong but accepts negative values
-    internal static void WriteVLong(Org.Apache.Lucene.Store.DataOutput @out, long i)
+    internal static void WriteVLong(Lucene.Store.DataOutput @out, long i)
     {
         int k = 0;
         while ((i & ~0x7FL) != 0L && k++ < 8)
@@ -41,7 +41,7 @@ internal abstract class AbstractBlockPackedWriter
         @out.WriteByte((byte)(i));
     }
 
-    protected Org.Apache.Lucene.Store.DataOutput @out;
+    protected Lucene.Store.DataOutput @out;
     protected readonly long[] values;
     protected byte[] blocks;
     protected int off;
@@ -51,7 +51,7 @@ internal abstract class AbstractBlockPackedWriter
     /// Sole constructor.
     /// </summary>
     /// <param name = "blockSize">the number of values of a single block, must be a multiple of <code>64</code></param>
-    protected AbstractBlockPackedWriter(Org.Apache.Lucene.Store.DataOutput @out, int blockSize)
+    protected AbstractBlockPackedWriter(Lucene.Store.DataOutput @out, int blockSize)
     {
         CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
         Reset(@out);
@@ -61,7 +61,7 @@ internal abstract class AbstractBlockPackedWriter
     /// <summary>
     /// Reset this writer to wrap <code>out</code>. The block size remains unchanged.
     /// </summary>
-    public virtual void Reset(Org.Apache.Lucene.Store.DataOutput @out)
+    public virtual void Reset(Lucene.Store.DataOutput @out)
     {
         if (!(@out != null))
             Debug.Fail("@out!=null");

@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Util.Fst.FSTCompiler;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Compress;
-using Org.Apache.Lucene.Util.Fst;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Util.Fst.FSTCompiler;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Compress;
+using Lucene.Util.Fst;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+namespace Lucene.Codecs.Lucene90.Blocktree;
 public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
 {
     /// <summary>
@@ -40,9 +40,9 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
     /// #Lucene90BlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
     /// </summary>
     public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
-    private readonly Org.Apache.Lucene.Store.IndexOutput metaOut;
-    private readonly Org.Apache.Lucene.Store.IndexOutput termsOut;
-    private readonly Org.Apache.Lucene.Store.IndexOutput indexOut;
+    private readonly Lucene.Store.IndexOutput metaOut;
+    private readonly Lucene.Store.IndexOutput termsOut;
+    private readonly Lucene.Store.IndexOutput indexOut;
     internal readonly int maxDoc;
     internal readonly int minItemsInBlock;
     internal readonly int maxItemsInBlock;
@@ -79,7 +79,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         string termsName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene90BlockTreeTermsReader.TERMS_EXTENSION);
         termsOut = state.directory.CreateOutput(termsName, state.context);
         bool success = false;
-        Org.Apache.Lucene.Store.IndexOutput metaOut = null, indexOut = null;
+        Lucene.Store.IndexOutput metaOut = null, indexOut = null;
         try
         {
             CodecUtil.WriteIndexHeader(termsOut, Lucene90BlockTreeTermsReader.TERMS_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -140,7 +140,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                 continue;
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field));
             while (true)
             {
@@ -199,7 +199,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
     /// 
     /// <p>Package private for testing
     /// </summary>
-    internal static void WriteMSBVLong(long l, Org.Apache.Lucene.Store.DataOutput scratchBytes)
+    internal static void WriteMSBVLong(long l, Lucene.Store.DataOutput scratchBytes)
     {
         if (!(l >= 0))
             Debug.Fail("l>=0");
@@ -360,10 +360,10 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
     private readonly IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
     private class StatsWriter
     {
-        private readonly Org.Apache.Lucene.Store.DataOutput @out;
+        private readonly Lucene.Store.DataOutput @out;
         private readonly bool hasFreqs;
         private int singletonCount;
-        internal StatsWriter(Org.Apache.Lucene.Store.DataOutput @out, bool hasFreqs)
+        internal StatsWriter(Lucene.Store.DataOutput @out, bool hasFreqs)
         {
             this.@out = @out;
             this.hasFreqs = hasFreqs;
@@ -795,7 +795,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         /// <summary>
         /// Writes one term's worth of postings.
         /// </summary>
-        public virtual void Write(BytesRef text, Org.Apache.Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
+        public virtual void Write(BytesRef text, Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
         {
             BlockTermState state = this.pclass.postingsWriter.WriteTerm(text, termsEnum, docsSeen, norms);
             if (state != null)
@@ -975,7 +975,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         }
     }
 
-    private static void WriteBytesRef(Org.Apache.Lucene.Store.DataOutput @out, BytesRef bytes)
+    private static void WriteBytesRef(Lucene.Store.DataOutput @out, BytesRef bytes)
     {
         @out.WriteVInt(bytes.length);
         @out.WriteBytes(bytes.bytes, bytes.offset, bytes.length);

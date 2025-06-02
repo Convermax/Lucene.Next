@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Document;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 {
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...

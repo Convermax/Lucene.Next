@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class BooleanSimilarity : Similarity
 {
     /// <summary>
@@ -30,12 +30,12 @@ public class BooleanSimilarity : Similarity
     {
     }
 
-    public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
         return new BooleanWeight(boost);
     }
 
-    private class BooleanWeight : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    private class BooleanWeight : Lucene.Search.Similarities.Similarity.SimScorer
     {
         internal readonly float boost;
         internal BooleanWeight(float boost)

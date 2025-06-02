@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,19 +24,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestPrefixInBooleanQuery : LuceneTestCase
 {
     private static readonly string FIELD = "name";
-    private static Org.Apache.Lucene.Store.Directory directory;
+    private static Lucene.Store.Directory directory;
     private static IndexReader reader;
     private static IndexSearcher searcher;
+    [BeforeClass]
     public static void BeforeClass()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
         doc.Add(field);
         for (int i = 0; i < 5137; ++i)
         {
@@ -58,6 +59,7 @@ public class TestPrefixInBooleanQuery : LuceneTestCase
         writer.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         searcher = null;

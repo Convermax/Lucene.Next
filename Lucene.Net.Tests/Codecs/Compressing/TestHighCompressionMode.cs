@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Compressing;
+namespace Lucene.Codecs.Compressing;
 public class TestHighCompressionMode : AbstractTestCompressionMode
 {
     public override void SetUp()

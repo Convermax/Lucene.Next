@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class ConstantScoreQuery : Query
 {
     private readonly Query query;
@@ -235,10 +235,10 @@ public sealed class ConstantScoreQuery : Query
             return innerWeight.Count(context);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly Weight innerWeight;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, Weight innerWeight) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, Weight innerWeight) : base(query, boost)
         {
             this.boost = boost;
             this.innerWeight = innerWeight;

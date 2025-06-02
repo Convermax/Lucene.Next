@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,17 +25,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestTimeLimitingBulkScorer : LuceneTestCase
 {
     public virtual void TestTimeLimitingBulkScorer()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int n = 10000;
         for (int i = 0; i < n; i++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             d.Add(NewTextField("default", "ones ", Field.Store.YES));
             writer.AddDocument(d);
         }
@@ -43,7 +43,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         writer.ForceMerge(1);
         writer.Commit();
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader directoryReader;
+        Lucene.Index.DirectoryReader directoryReader;
         IndexSearcher searcher;
         TopDocs top;
         ScoreDoc[] hits = null;

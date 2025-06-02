@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextDocValuesWriter : DocValuesConsumer
 {
     internal static readonly BytesRef END = new BytesRef("END");
@@ -43,7 +43,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     // used for sorted bytes
     internal static readonly BytesRef NUMVALUES = new BytesRef("  numvalues ");
     internal static readonly BytesRef ORDPATTERN = new BytesRef("  ordpattern ");
-    internal Org.Apache.Lucene.Store.IndexOutput data;
+    internal Lucene.Store.IndexOutput data;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly int numDocs;
     // for asserting
@@ -269,7 +269,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.WriteNewline(data);
         int valueCount = 0;
         int maxLength = -1;
-        Org.Apache.Lucene.Index.TermsEnum terms = valuesProducer.GetSorted(field).TermsEnum();
+        Lucene.Index.TermsEnum terms = valuesProducer.GetSorted(field).TermsEnum();
         for (BytesRef value = terms.Next(); value != null; value = terms.Next())
         {
             maxLength = Math.Max(maxLength, value.length);
@@ -485,7 +485,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.WriteNewline(data);
         long valueCount = 0;
         int maxLength = 0;
-        Org.Apache.Lucene.Index.TermsEnum terms = valuesProducer.GetSortedSet(field).TermsEnum();
+        Lucene.Index.TermsEnum terms = valuesProducer.GetSortedSet(field).TermsEnum();
         for (BytesRef value = terms.Next(); value != null; value = terms.Next())
         {
             maxLength = Math.Max(maxLength, value.length);

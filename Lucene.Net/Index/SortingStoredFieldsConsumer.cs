@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Codecs.Lucene90.Compressing;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Compressing;
+using Lucene.Codecs.Lucene90.Compressing;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 {
     internal static readonly CompressionMode NO_COMPRESSION = new AnonymousCompressionMode();
@@ -34,7 +34,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         {
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             @out.CopyBytes(buffersInput, buffersInput.Length());
         }
@@ -42,7 +42,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 
     private sealed class AnonymousDecompressor : Decompressor
     {
-        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, length);
             @in.SkipBytes(offset);
@@ -72,7 +72,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 
     private static readonly StoredFieldsFormat TEMP_STORED_FIELDS_FORMAT = new Lucene90CompressingStoredFieldsFormat("TempStoredFields", NO_COMPRESSION, 128 * 1024, 1, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
-    internal SortingStoredFieldsConsumer(Codec codec, Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo info) : base(codec, directory, info)
+    internal SortingStoredFieldsConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info) : base(codec, directory, info)
     {
     }
 
@@ -85,7 +85,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         }
     }
 
-    internal override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         base.Flush(state, sortMap);
         StoredFieldsReader reader = TEMP_STORED_FIELDS_FORMAT.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT);
@@ -138,7 +138,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
             this.writer = writer;
         }
 
-        public override void BinaryField(FieldInfo fieldInfo, Org.Apache.Lucene.Store.DataInput value, int length)
+        public override void BinaryField(FieldInfo fieldInfo, Lucene.Store.DataInput value, int length)
         {
             writer.WriteField(fieldInfo, value, length);
         }

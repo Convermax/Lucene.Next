@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 {
     public virtual void TestCostlyFilter()
@@ -73,9 +73,9 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 
     public virtual void TestBooleanQueries()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
@@ -150,10 +150,10 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
                 return true;
             }
 
-            private readonly Org.Apache.Lucene.Search.Query query;
+            private readonly Lucene.Search.Query query;
             private readonly float boost;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.scoreMode = scoreMode;

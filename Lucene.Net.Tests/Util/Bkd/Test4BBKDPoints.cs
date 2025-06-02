@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,14 +24,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 [TimeoutSuite(millis: int.MaxValue)]
 [Monster("takes at least 4 hours and consumes many GB of temp disk space")]
 public class Test4BBKDPoints : LuceneTestCase
 {
     public virtual void Test1D()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints1D"));
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints1D"));
         int numDocs = (int.MaxValue / 13) + 100;
         BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(1, 1, sizeof(long) , BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
         int counter = 0;
@@ -54,7 +54,7 @@ public class Test4BBKDPoints : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("1d.bkd", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("1d.bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long indexFP = @out.GetFilePointer();
         finalizer.Run();
@@ -72,7 +72,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
     public virtual void Test2D()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints2D"));
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints2D"));
         int numDocs = (int.MaxValue / 13) + 100;
         BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(2, 2, sizeof(long) , BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
         int counter = 0;
@@ -98,7 +98,7 @@ public class Test4BBKDPoints : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("2d.bkd", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("2d.bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long indexFP = @out.GetFilePointer();
         finalizer.Run();

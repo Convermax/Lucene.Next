@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Internal.Hppc;
+using Lucene.Internal.Tests;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SegmentReader : CodecReader
 {
     private readonly SegmentCommitInfo si;
@@ -53,7 +53,7 @@ public sealed class SegmentReader : CodecReader
     /// </summary>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    internal SegmentReader(SegmentCommitInfo si, int createdVersionMajor, Org.Apache.Lucene.Store.IOContext context)
+    internal SegmentReader(SegmentCommitInfo si, int createdVersionMajor, Lucene.Store.IOContext context)
     {
         this.si = si.Clone();
         this.originalSi = si;
@@ -170,7 +170,7 @@ public sealed class SegmentReader : CodecReader
         }
         else
         {
-            Org.Apache.Lucene.Store.Directory dir;
+            Lucene.Store.Directory dir;
             if (core.cfsReader != null)
             {
                 dir = core.cfsReader;
@@ -328,7 +328,7 @@ public sealed class SegmentReader : CodecReader
     /// <summary>
     /// Returns the directory this index resides in.
     /// </summary>
-    public Org.Apache.Lucene.Store.Directory Directory()
+    public Lucene.Store.Directory Directory()
     {
         // Don't ensureOpen here -- in certain cases, when a
         // cloned/reopened reader needs to commit, it may call
@@ -336,7 +336,7 @@ public sealed class SegmentReader : CodecReader
         return si.info.dir;
     }
 
-    private readonly HashSet<Org.Apache.Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
+    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
     protected override void NotifyReaderClosedListeners()
     {
         lock (readerClosedListeners)
@@ -349,12 +349,12 @@ public sealed class SegmentReader : CodecReader
     private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public Org.Apache.Lucene.Index.IndexReader.CacheKey GetKey()
+        public Lucene.Index.IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.readerClosedListeners.Add(listener);
@@ -379,12 +379,12 @@ public sealed class SegmentReader : CodecReader
     private readonly IndexReader.CacheHelper coreCacheHelper = new AnonymousCacheHelper1(this);
     private sealed class AnonymousCacheHelper1 : IndexReader.CacheHelper
     {
-        public Org.Apache.Lucene.Index.IndexReader.CacheKey GetKey()
+        public Lucene.Index.IndexReader.CacheKey GetKey()
         {
             return this.pclass.core.GetCacheHelper().GetKey();
         }
 
-        public void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.core.GetCacheHelper().AddClosedListener(listener);

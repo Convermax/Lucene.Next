@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,27 +20,31 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestInputStreamDataInput : LuceneTestCase
 {
     private static byte[] RANDOM_DATA;
     private InputStreamDataInput @in;
+    [BeforeClass]
     public static void BeforeClass()
     {
         RANDOM_DATA = new byte[AtLeast(100)];
         Random().NextBytes(RANDOM_DATA);
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         RANDOM_DATA = null;
     }
 
+    [Before]
     public virtual void Before()
     {
         @in = new NoReadInputStreamDataInput(new System.IO.MemoryStream(RANDOM_DATA));
     }
 
+    [After]
     public virtual void After()
     {
         @in.Dispose();

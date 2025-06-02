@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 // for javadoc
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public sealed class Document : IEnumerable<IndexableField>
 {
     private readonly IList<IndexableField> fields = new List();

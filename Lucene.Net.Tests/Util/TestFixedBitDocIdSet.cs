@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
 {
-    public override BitDocIdSet CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length)
+    public override BitDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
         for (int doc = bs.NextSetBit(0); doc != -1; doc = bs.NextSetBit(doc + 1))

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class LiveDocsFormat
 {
     /// <summary>
@@ -35,12 +35,12 @@ public abstract class LiveDocsFormat
     /// <summary>
     /// Read live docs bits.
     /// </summary>
-    public abstract Bits ReadLiveDocs(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, Org.Apache.Lucene.Store.IOContext context);
+    public abstract Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context);
     /// <summary>
     /// Persist live docs bits. Use {@link SegmentCommitInfo#getNextDelGen} to determine the generation
     /// of the deletes file you should write to.
     /// </summary>
-    public abstract void WriteLiveDocs(Bits bits, Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Org.Apache.Lucene.Store.IOContext context);
+    public abstract void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context);
     /// <summary>
     /// Records all files in use by this {@link SegmentCommitInfo} into the files argument.
     /// </summary>

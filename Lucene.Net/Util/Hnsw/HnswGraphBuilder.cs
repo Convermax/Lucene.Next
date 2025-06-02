@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.Hnsw.HnswUtil;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Search;
+using Lucene.Util;
+using static Lucene.Util.Hnsw.HnswUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class HnswGraphBuilder : HnswBuilder
 {
     /// <summary>

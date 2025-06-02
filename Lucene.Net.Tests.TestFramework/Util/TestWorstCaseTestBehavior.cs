@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,9 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestWorstCaseTestBehavior : LuceneTestCase
 {
+    [SkippableFact]
     public virtual void TestThreadLeak()
     {
         ThreadWrapper t = new AnonymousThreadWrapper();
@@ -48,6 +49,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         }
     }
 
+    [SkippableFact]
     public virtual void TestLaaaaaargeOutput()
     {
         string message = "I will not OOM on large output";
@@ -64,6 +66,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         System.@out.Println(".");
     }
 
+    [SkippableFact]
     public virtual void TestProgressiveOutput()
     {
         for (int i = 0; i < 20; i++)
@@ -76,6 +79,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         }
     }
 
+    [SkippableFact]
     public virtual void TestUncaughtException()
     {
         ThreadWrapper t = new AnonymousThreadWrapper1();
@@ -91,6 +95,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         }
     }
 
+    [SkippableFact]
     [Timeout(millis: 500)]
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestTimeout()
@@ -98,6 +103,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         Thread.Sleep(5000);
     }
 
+    [SkippableFact]
     [Timeout(millis: 1000)]
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestZombie()

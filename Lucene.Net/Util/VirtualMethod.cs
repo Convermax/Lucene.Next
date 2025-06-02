@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class VirtualMethod<C>
 {
     private static readonly HashSet<Method> singletonSet = Collections.SynchronizedSet(new HashSet<Method>());

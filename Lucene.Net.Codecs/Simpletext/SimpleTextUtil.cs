@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,19 +22,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextUtil
 {
     public static readonly byte NEWLINE = 10;
     public static readonly byte ESCAPE = 92;
     internal static readonly BytesRef CHECKSUM = new BytesRef("checksum ");
-    public static void Write(Org.Apache.Lucene.Store.DataOutput @out, string s, BytesRefBuilder scratch)
+    public static void Write(Lucene.Store.DataOutput @out, string s, BytesRefBuilder scratch)
     {
         scratch.CopyChars(s, 0, s.Length());
         Write(@out, scratch.Get());
     }
 
-    public static void Write(Org.Apache.Lucene.Store.DataOutput @out, BytesRef b)
+    public static void Write(Lucene.Store.DataOutput @out, BytesRef b)
     {
         for (int i = 0; i < b.length; i++)
         {
@@ -48,12 +48,12 @@ internal class SimpleTextUtil
         }
     }
 
-    public static void WriteNewline(Org.Apache.Lucene.Store.DataOutput @out)
+    public static void WriteNewline(Lucene.Store.DataOutput @out)
     {
         @out.WriteByte(NEWLINE);
     }
 
-    public static void ReadLine(Org.Apache.Lucene.Store.DataInput @in, BytesRefBuilder scratch)
+    public static void ReadLine(Lucene.Store.DataInput @in, BytesRefBuilder scratch)
     {
         int upto = 0;
         while (true)
@@ -80,7 +80,7 @@ internal class SimpleTextUtil
         scratch.SetLength(upto);
     }
 
-    public static void WriteChecksum(Org.Apache.Lucene.Store.IndexOutput @out, BytesRefBuilder scratch)
+    public static void WriteChecksum(Lucene.Store.IndexOutput @out, BytesRefBuilder scratch)
     {
         // Pad with zeros so different checksum values use the
         // same number of bytes
@@ -91,25 +91,25 @@ internal class SimpleTextUtil
         WriteNewline(@out);
     }
 
-    public static void CheckFooter(Org.Apache.Lucene.Store.ChecksumIndexInput input)
+    public static void CheckFooter(Lucene.Store.ChecksumIndexInput input)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
         string expectedChecksum = String.Format(Locale.ROOT, "%020d", input.GetChecksum());
         ReadLine(input, scratch);
         if (StringHelper.StartsWith(scratch.Get(), CHECKSUM) == false)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("SimpleText failure: expected checksum line but got " + scratch.Get().Utf8ToString(), input);
+            throw new Lucene.Index.CorruptIndexException("SimpleText failure: expected checksum line but got " + scratch.Get().Utf8ToString(), input);
         }
 
         string actualChecksum = new BytesRef(scratch.Bytes(), CHECKSUM.length, scratch.Length() - CHECKSUM.length).Utf8ToString();
         if (!expectedChecksum.Equals(actualChecksum))
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("SimpleText checksum failure: " + actualChecksum + " != " + expectedChecksum, input);
+            throw new Lucene.Index.CorruptIndexException("SimpleText checksum failure: " + actualChecksum + " != " + expectedChecksum, input);
         }
 
         if (input.Length() != input.GetFilePointer())
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Unexpected stuff at the end of file, please be careful with your text editor!", input);
+            throw new Lucene.Index.CorruptIndexException("Unexpected stuff at the end of file, please be careful with your text editor!", input);
         }
     }
 

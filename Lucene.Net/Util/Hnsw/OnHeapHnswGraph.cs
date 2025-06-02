@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 {
     private static readonly int INIT_SIZE = 128;
@@ -237,7 +237,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     /// 
     /// <p>NOTE: calling this method while the graph is still building is prohibited
     /// </summary>
-    public override Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+    public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
     {
         if (Size() != MaxNodeId() + 1)
         {

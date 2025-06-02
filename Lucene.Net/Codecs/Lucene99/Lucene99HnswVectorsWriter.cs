@@ -1,15 +1,15 @@
-using static Org.Apache.Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using static Org.Apache.Lucene.Util.Hnsw.HnswGraph;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using static Lucene.Util.Hnsw.HnswGraph;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,12 +31,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
-    private readonly Org.Apache.Lucene.Store.IndexOutput meta, vectorIndex;
+    private readonly Lucene.Store.IndexOutput meta, vectorIndex;
     private readonly int M;
     private readonly int beamWidth;
     private readonly FlatVectorsWriter flatVectorWriter;
@@ -79,7 +79,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         return newField;
     }
 
-    public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         flatVectorWriter.Flush(maxDoc, sortMap);
         foreach (FieldWriter<object> field in fields)
@@ -139,7 +139,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         WriteMeta(fieldData.fieldInfo, vectorIndexOffset, vectorIndexLength, fieldData.GetDocsWithFieldSet().Cardinality(), graph, graphLevelNodeOffsets);
     }
 
-    private void WriteSortingField(FieldWriter<object> fieldData, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteSortingField(FieldWriter<object> fieldData, Lucene.Index.Sorter.DocMap sortMap)
     {
         int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // new ord to old ord
         int[] oldOrdMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // old ord to new ord
@@ -171,7 +171,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         IList<int[]> nodesByLevel = new List(graph.NumLevels());
         nodesByLevel.Add(null);
         int maxOrd = graph.Count();
-        Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel0 = graph.GetNodesOnLevel(0);
+        Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel0 = graph.GetNodesOnLevel(0);
         levelNodeOffsets[0] = new int[nodesOnLevel0.Count()];
         while (nodesOnLevel0.HasNext())
         {
@@ -184,7 +184,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
         for (int level = 1; level < graph.NumLevels(); level++)
         {
-            Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
+            Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
             int[] newNodes = new int[nodesOnLevel.Count()];
             for (int n = 0; nodesOnLevel.HasNext(); n++)
             {
@@ -234,7 +234,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             throw new NotSupportedException("Not supported on a mock graph");
         }
 
-        public override Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             if (level == 0)
             {
@@ -406,7 +406,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             long valueCount = 0;
             for (int level = 0; level < graph.NumLevels(); level++)
             {
-                Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
+                Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
                 valueCount += nodesOnLevel.Count();
                 if (level > 0)
                 {

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Geo.GeoUtils;
-using static Org.Apache.Lucene.Util.SloppyMath;
+using static Lucene.Geo.GeoUtils;
+using static Lucene.Util.SloppyMath;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public class Rectangle : LatLonGeometry
 {
     /// <summary>

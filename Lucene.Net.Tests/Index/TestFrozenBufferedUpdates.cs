@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.FrozenBufferedUpdates;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Index.FrozenBufferedUpdates;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,15 +25,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFrozenBufferedUpdates : LuceneTestCase
 {
     public virtual void TestTermDocsIterator()
     {
         for (int j = 0; j < 5; j++)
         {
-            using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-            using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
                 bool duplicates = Random().NextBoolean();
                 bool nonMatches = Random().NextBoolean();
@@ -53,7 +53,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 IList<BytesRef> asList = new List(randomIds);
                 foreach (BytesRef @ref in randomIds)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new StringField("field", @ref, Field.Store.NO));
                     array.Append(@ref);
                     if (duplicates && Rarely())
@@ -77,7 +77,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
 
                 writer.ForceMerge(1);
                 writer.Commit();
-                using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     bool sorted = Random().NextBoolean();
                     BytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder()) : array.GetEnumerator();

@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
+using static Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,14 +20,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Tests;
+namespace Lucene.Codecs.Lucene90.Tests;
 public class MockTermStateFactory
 {
     /// <summary>
     /// Creates an empty {@link IntBlockTermState}.
     /// </summary>
-    public static Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Create()
+    public static Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Create()
     {
-        return new Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
     }
 }

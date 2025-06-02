@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blockterms;
+namespace Lucene.Codecs.Blockterms;
 public class BlockTermsWriter : FieldsConsumer
 {
     internal static readonly string CODEC_NAME = "BlockTermsWriter";
@@ -34,7 +34,7 @@ public class BlockTermsWriter : FieldsConsumer
     /// Extension of terms file
     /// </summary>
     internal static readonly string TERMS_EXTENSION = "tib";
-    protected Org.Apache.Lucene.Store.IndexOutput @out;
+    protected Lucene.Store.IndexOutput @out;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
     internal FieldInfo currentField;
@@ -88,7 +88,7 @@ public class BlockTermsWriter : FieldsConsumer
                 continue;
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = AddField(fieldInfos.FieldInfo(field));
             while (true)
             {
@@ -189,7 +189,7 @@ public class BlockTermsWriter : FieldsConsumer
         }
 
         private readonly BytesRefBuilder lastPrevTerm = new BytesRefBuilder();
-        internal virtual void Write(BytesRef text, Org.Apache.Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
+        internal virtual void Write(BytesRef text, Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
         {
             BlockTermState state = postingsWriter.WriteTerm(text, termsEnum, docsSeen, norms);
             if (state == null)

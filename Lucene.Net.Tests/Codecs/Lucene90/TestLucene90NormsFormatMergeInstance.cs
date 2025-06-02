@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class TestLucene90NormsFormatMergeInstance : TestLucene90NormsFormat
 {
     protected override bool ShouldTestMergeInstance()

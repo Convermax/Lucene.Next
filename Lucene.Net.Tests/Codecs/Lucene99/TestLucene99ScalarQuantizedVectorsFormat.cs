@@ -1,13 +1,13 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Quantization;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Util;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,12 +29,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     internal KnnVectorsFormat format;
     internal float confidenceInterval;
     internal int bits;
+    [Before]
     public override void SetUp()
     {
         bits = Random().NextBoolean() ? 4 : 7;
@@ -69,10 +70,10 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
 
     public virtual void TestSearch()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             // randomly reuse a vector, this ensures the underlying codec doesn't rely on the array
             // reference
             doc.Add(new KnnFloatVectorField("f", new float[] { 0, 1 }, VectorSimilarityFunction.DOT_PRODUCT));
@@ -133,12 +134,12 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
         }
 
         float[] randomlyReusedVector = new float[dim];
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < numVectors; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 // randomly reuse a vector, this ensures the underlying codec doesn't rely on the array
                 // reference
                 float[] v;

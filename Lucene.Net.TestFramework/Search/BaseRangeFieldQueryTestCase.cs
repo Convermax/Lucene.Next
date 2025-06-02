@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 {
-    protected abstract Org.Apache.Lucene.Document.Field NewRangeField(Range box);
+    protected abstract Lucene.Document.Field NewRangeField(Range box);
     protected abstract Query NewIntersectsQuery(Range box);
     protected abstract Query NewContainsQuery(Range box);
     protected abstract Query NewWithinQuery(Range box);
@@ -53,6 +53,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         DoTestRandom(1000, false);
     }
 
+    [Nightly]
     public virtual void TestRandomBig()
     {
         DoTestRandom(200000, false);
@@ -215,7 +216,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
     private void Verify(Range[][] ranges)
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging
@@ -225,7 +226,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(ranges.Length / 100);
         }
 
-        Org.Apache.Lucene.Store.Directory dir;
+        Lucene.Store.Directory dir;
         if (ranges.Length > 50000)
         {
             // Avoid slow codecs like SimpleText
@@ -238,10 +239,10 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         }
 
         HashSet<int> deleted = new HashSet();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int id = 0; id < ranges.Length; ++id)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (ranges[id][0].isMissing == false)
@@ -367,7 +368,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    protected virtual void AddRange(Org.Apache.Lucene.Document.Document doc, Range box)
+    protected virtual void AddRange(Lucene.Document.Document doc, Range box)
     {
         doc.Add(NewRangeField(box));
     }
@@ -432,7 +433,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         protected abstract bool IsDisjoint(Range other);
         protected abstract bool IsWithin(Range other);
         protected abstract bool Contains(Range other);
-        protected virtual Org.Apache.Lucene.Document.RangeFieldQuery.QueryType Relate(Range other)
+        protected virtual Lucene.Document.RangeFieldQuery.QueryType Relate(Range other)
         {
             if (IsDisjoint(other))
             {

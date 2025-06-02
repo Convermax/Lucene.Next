@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 internal sealed class DocIdsWriter
 {
     private static readonly byte CONTINUOUS_IDS = (byte)(-2);
@@ -55,7 +55,7 @@ internal sealed class DocIdsWriter
         scratch = new int[maxPointsInLeaf];
     }
 
-    internal void WriteDocIds(int[] docIds, int start, int count, Org.Apache.Lucene.Store.DataOutput @out)
+    internal void WriteDocIds(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
     {
         // docs can be sorted either when all docs in a block have the same value
         // or when a segment is sorted
@@ -165,7 +165,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static void WriteIdsAsBitSet(int[] docIds, int start, int count, Org.Apache.Lucene.Store.DataOutput @out)
+    private static void WriteIdsAsBitSet(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
     {
         int min = docIds[start];
         int max = docIds[start + count - 1];
@@ -328,7 +328,7 @@ internal sealed class DocIdsWriter
     /// Read {@code count} integers and feed the result directly to {@link
     /// IntersectVisitor#visit(int)}.
     /// </summary>
-    internal void ReadInts(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    internal void ReadInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         int bpv = @in.ReadByte();
         switch (bpv)
@@ -357,13 +357,13 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static void ReadBitSet(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    private static void ReadBitSet(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         DocIdSetIterator bitSetIterator = ReadBitSetIterator(@in, count);
         visitor.Visit(bitSetIterator);
     }
 
-    private static void ReadContinuousIds(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    private static void ReadContinuousIds(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         int start = @in.ReadVInt();
         int extra = start & 63;
@@ -374,7 +374,7 @@ internal sealed class DocIdsWriter
         visitor.Visit(new DocBaseBitSetIterator(bitSet, count, offset));
     }
 
-    private static void ReadLegacyDeltaVInts(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    private static void ReadLegacyDeltaVInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         int doc = 0;
         for (int i = 0; i < count; i++)
@@ -384,7 +384,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private void ReadDelta16(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadDelta16(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         ReadDelta16(@in, count, scratch);
         scratchIntsRef.ints = scratch;
@@ -392,7 +392,7 @@ internal sealed class DocIdsWriter
         visitor.Visit(scratchIntsRef);
     }
 
-    private static void ReadInts24(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    private static void ReadInts24(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         int i;
         for (i = 0; i < count - 7; i += 8)
@@ -416,7 +416,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private void ReadInts32(IndexInput @in, int count, Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadInts32(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         @in.ReadInts(scratch, 0, count);
         scratchIntsRef.ints = scratch;

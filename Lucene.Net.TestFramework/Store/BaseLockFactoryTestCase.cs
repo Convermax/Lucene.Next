@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,22 +27,22 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public abstract class BaseLockFactoryTestCase : LuceneTestCase
 {
     /// <summary>
     /// Subclass returns the Directory to be tested; if it's an FS-based directory it should point to
     /// the specified path, else it can ignore it.
     /// </summary>
-    protected abstract Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path);
+    protected abstract Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path);
     /// <summary>
     /// Test obtaining and releasing locks, checking validity
     /// </summary>
     public virtual void TestBasics()
     {
         System.IO.DirectoryInfo tempPath = CreateTempDir();
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(tempPath);
-        Org.Apache.Lucene.Store.Lock l = dir.ObtainLock("commit");
+        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        Lucene.Store.Lock l = dir.ObtainLock("commit");
         // shouldn't be able to get the lock twice
         ExpectThrows(typeof(LockObtainFailedException), (() =>
         {
@@ -61,8 +61,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     public virtual void TestDoubleClose()
     {
         System.IO.DirectoryInfo tempPath = CreateTempDir();
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(tempPath);
-        Org.Apache.Lucene.Store.Lock l = dir.ObtainLock("commit");
+        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
         // close again, should be no exception
         l.Dispose();
@@ -75,8 +75,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     public virtual void TestValidAfterAcquire()
     {
         System.IO.DirectoryInfo tempPath = CreateTempDir();
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(tempPath);
-        Org.Apache.Lucene.Store.Lock l = dir.ObtainLock("commit");
+        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        Lucene.Store.Lock l = dir.ObtainLock("commit");
         // no exception
         l.EnsureValid();
         l.Dispose();
@@ -89,8 +89,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     public virtual void TestInvalidAfterClose()
     {
         System.IO.DirectoryInfo tempPath = CreateTempDir();
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(tempPath);
-        Org.Apache.Lucene.Store.Lock l = dir.ObtainLock("commit");
+        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
         ExpectThrows(typeof(ObjectDisposedException), (() =>
         {
@@ -102,7 +102,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     public virtual void TestObtainConcurrently()
     {
         System.IO.DirectoryInfo tempPath = CreateTempDir();
-        Org.Apache.Lucene.Store.Directory directory = GetDirectory(tempPath);
+        Lucene.Store.Directory directory = GetDirectory(tempPath);
         AtomicBoolean running = new AtomicBoolean(true);
         AtomicInt32 atomicCounter = new AtomicInt32(0);
         ReentrantLock assertingLock = new ReentrantLock();
@@ -141,7 +141,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
             {
                 try
                 {
-                    using (Org.Apache.Lucene.Store.Lock @lock = directory.ObtainLock("foo.lock"))
+                    using (Lucene.Store.Lock @lock = directory.ObtainLock("foo.lock"))
                     {
                         AssertFalse(assertingLock.IsLocked());
                         if (assertingLock.TryLock())
@@ -171,11 +171,11 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
         private readonly CyclicBarrier barrier;
         private readonly AtomicBoolean running;
-        private readonly Org.Apache.Lucene.Store.Directory directory;
+        private readonly Lucene.Store.Directory directory;
         private readonly ReentrantLock assertingLock;
         private readonly AtomicInt32 atomicCounter;
         private readonly int runs;
-        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean running, Org.Apache.Lucene.Store.Directory directory, ReentrantLock assertingLock, AtomicInt32 atomicCounter, int runs)
+        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean running, Lucene.Store.Directory directory, ReentrantLock assertingLock, AtomicInt32 atomicCounter, int runs)
         {
             this.barrier = barrier;
             this.running = running;
@@ -193,9 +193,9 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     {
         System.IO.DirectoryInfo tempPath = CreateTempDir();
         AssumeFalse("cannot handle buggy Files.delete", TestUtil.HasWindowsFS(tempPath));
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(tempPath);
+        Lucene.Store.Directory dir = GetDirectory(tempPath);
         // First create a 1 doc index:
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
         AddDoc(w);
         w.Dispose();
         int numIterations = AtLeast(20);
@@ -210,19 +210,19 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer)
+    private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }
 
     private class WriterThread : ThreadWrapper
     {
-        private Org.Apache.Lucene.Store.Directory dir;
+        private Lucene.Store.Directory dir;
         private int numIteration;
         public bool hitException = false;
-        public WriterThread(int numIteration, Org.Apache.Lucene.Store.Directory dir)
+        public WriterThread(int numIteration, Lucene.Store.Directory dir)
         {
             this.numIteration = numIteration;
             this.dir = dir;
@@ -243,7 +243,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
         public virtual void Run()
         {
-            Org.Apache.Lucene.Index.IndexWriter writer = null;
+            Lucene.Index.IndexWriter writer = null;
             System.IO.MemoryStream baos = new System.IO.MemoryStream();
             for (int i = 0; i < this.numIteration; i++)
             {
@@ -252,7 +252,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                     System.@out.Println("TEST: WriterThread iter=" + i);
                 }
 
-                Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
                 // We only print the IW infoStream output on exc, below:
                 System.IO.Stream printStream;
                 try
@@ -270,7 +270,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 iwc.SetOpenMode(OpenMode.APPEND);
                 try
                 {
-                    writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+                    writer = new Lucene.Index.IndexWriter(dir, iwc);
                 }
                 catch (Exception t)
                 {
@@ -328,10 +328,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
     private class SearcherThread : ThreadWrapper
     {
-        private Org.Apache.Lucene.Store.Directory dir;
+        private Lucene.Store.Directory dir;
         private int numIteration;
         public bool hitException = false;
-        public SearcherThread(int numIteration, Org.Apache.Lucene.Store.Directory dir)
+        public SearcherThread(int numIteration, Lucene.Store.Directory dir)
         {
             this.numIteration = numIteration;
             this.dir = dir;

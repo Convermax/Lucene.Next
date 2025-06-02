@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using static Org.Apache.Lucene.Tests.Util.Automaton.AutomatonTestUtil;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Internal.Tests;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using static Lucene.Tests.Util.Automaton.AutomatonTestUtil;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class RandomPostingsTester
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
@@ -490,7 +490,7 @@ public class RandomPostingsTester
             this.allowPayloads = allowPayloads;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             SeedTermsEnum termsEnum = new SeedTermsEnum(terms, maxAllowed, allowPayloads);
             termsEnum.Reset();
@@ -557,7 +557,7 @@ public class RandomPostingsTester
             iterator = terms.EntrySet().GetEnumerator();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             SortedDictionary<BytesRef, SeedAndOrd> tailMap = terms.TailMap(text);
             if (tailMap.IsEmpty())
@@ -660,9 +660,9 @@ public class RandomPostingsTester
     private FieldInfos currentFieldInfos;
     // maxAllowed = the "highest" we can index, but we will still
     // randomly index at lower IndexOption
-    public virtual FieldsProducer BuildIndex(Codec codec, Org.Apache.Lucene.Store.Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
+    public virtual FieldsProducer BuildIndex(Codec codec, Lucene.Store.Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
     {
-        Org.Apache.Lucene.Index.SegmentInfo segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         int maxIndexOption = DummyArrays.AsList(IndexOptions.Values()).IndexOf(maxAllowed);
         if (LuceneTestCase.VERBOSE)
         {
@@ -684,7 +684,7 @@ public class RandomPostingsTester
         // Estimate that flushed segment size will be 25% of
         // what we use in RAM:
         long bytes = totalPostings * 8 + totalPayloadBytes;
-        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(maxDoc, bytes)));
+        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, new Lucene.Store.IOContext(new FlushInfo(maxDoc, bytes)));
         Fields seedFields = new SeedFields(fields, newFieldInfos, maxAllowed, allowPayloads);
         NormsProducer fakeNorms = new AnonymousNormsProducer(newFieldInfos);
         FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(writeState);
@@ -789,7 +789,7 @@ public class RandomPostingsTester
         }
     }
 
-    private void VerifyEnum(Random random, ThreadState threadState, string field, BytesRef term, Org.Apache.Lucene.Index.TermsEnum termsEnum, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, EnumSet<Option> options, bool alwaysTestMax)
+    private void VerifyEnum(Random random, ThreadState threadState, string field, BytesRef term, Lucene.Index.TermsEnum termsEnum, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, EnumSet<Option> options, bool alwaysTestMax)
     {
         if (LuceneTestCase.VERBOSE)
         {
@@ -1161,7 +1161,7 @@ public class RandomPostingsTester
 
             // First check impacts and block uptos
             int max = -1;
-            IList<Org.Apache.Lucene.Index.Impact> impactsCopy = null;
+            IList<Lucene.Index.Impact> impactsCopy = null;
             int flags = PostingsEnum.FREQS;
             if (doCheckPositions)
             {
@@ -1210,18 +1210,18 @@ public class RandomPostingsTester
                     impactsEnum.AdvanceShallow(doc);
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
-                    impactsCopy = impacts.GetImpacts(0).Stream().Map(((i) => new Org.Apache.Lucene.Index.Impact(i.freq, i.norm))).ToList();
+                    impactsCopy = impacts.GetImpacts(0).Stream().Map(((i) => new Lucene.Index.Impact(i.freq, i.norm))).ToList();
                 }
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm.ApplyAsLong(doc);
-                int idx = Collections.BinarySearch(impactsCopy, new Org.Apache.Lucene.Index.Impact(freq, norm), Comparator.Comparing(((i) => i.freq)));
+                int idx = Collections.BinarySearch(impactsCopy, new Lucene.Index.Impact(freq, norm), Comparator.Comparing(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Org.Apache.Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
 
             // Now check advancing
@@ -1252,12 +1252,12 @@ public class RandomPostingsTester
                     impactsEnum.AdvanceShallow(target);
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, target);
-                    impactsCopy = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+                    impactsCopy = Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
                         {
-                            impactsCopy = impacts.GetImpacts(level).Stream().Map(((i) => new Org.Apache.Lucene.Index.Impact(i.freq, i.norm))).ToList();
+                            impactsCopy = impacts.GetImpacts(level).Stream().Map(((i) => new Lucene.Index.Impact(i.freq, i.norm))).ToList();
                             break;
                         }
                     }
@@ -1302,12 +1302,12 @@ public class RandomPostingsTester
                     max = doc + delta;
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
-                    impactsCopy = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+                    impactsCopy = Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
                         {
-                            impactsCopy = impacts.GetImpacts(level).Stream().Map(((i) => new Org.Apache.Lucene.Index.Impact(i.freq, i.norm))).ToList();
+                            impactsCopy = impacts.GetImpacts(level).Stream().Map(((i) => new Lucene.Index.Impact(i.freq, i.norm))).ToList();
                             break;
                         }
                     }
@@ -1315,13 +1315,13 @@ public class RandomPostingsTester
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm.ApplyAsLong(doc);
-                int idx = Collections.BinarySearch(impactsCopy, new Org.Apache.Lucene.Index.Impact(freq, norm), Comparator.Comparing(((i) => i.freq)));
+                int idx = Collections.BinarySearch(impactsCopy, new Lucene.Index.Impact(freq, norm), Comparator.Comparing(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Org.Apache.Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
         }
     }
@@ -1404,7 +1404,7 @@ public class RandomPostingsTester
             bool useTermState = termStates.Count != 0 && random.NextInt(5) == 1;
             bool useTermOrd = supportsOrds && useTermState == false && random.NextInt(5) == 1;
             FieldAndTerm fieldAndTerm;
-            Org.Apache.Lucene.Index.TermsEnum termsEnum;
+            Lucene.Index.TermsEnum termsEnum;
             TermState termState = null;
             if (!useTermState)
             {
@@ -1527,7 +1527,7 @@ public class RandomPostingsTester
         {
             while (true)
             {
-                Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(random);
+                Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(random);
                 a = Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
                 CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
                 if (ca.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
@@ -1559,7 +1559,7 @@ public class RandomPostingsTester
                     }
                 }
 
-                Org.Apache.Lucene.Index.TermsEnum intersected = fieldsSource.Terms(field).Intersect(ca, startTerm);
+                Lucene.Index.TermsEnum intersected = fieldsSource.Terms(field).Intersect(ca, startTerm);
                 HashSet<BytesRef> intersectedTerms = new HashSet();
                 BytesRef term;
                 while ((term = intersected.Next()) != null)
@@ -1626,7 +1626,7 @@ public class RandomPostingsTester
     /// </summary>
     public virtual void TestFull(Codec codec, System.IO.DirectoryInfo path, IndexOptions options, bool withPayloads)
     {
-        Org.Apache.Lucene.Store.Directory dir = LuceneTestCase.NewFSDirectory(path);
+        Lucene.Store.Directory dir = LuceneTestCase.NewFSDirectory(path);
         // TODO test thread safety of buildIndex too
         FieldsProducer fieldsProducer = BuildIndex(codec, dir, options, withPayloads, true);
         TestFields(fieldsProducer);

@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public class OutputStreamDataOutput : Org.Apache.Lucene.Store.DataOutput, IDisposable
+namespace Lucene.Store;
+public class OutputStreamDataOutput : Lucene.Store.DataOutput, IDisposable
 {
     private readonly System.IO.Stream os;
     public OutputStreamDataOutput(System.IO.Stream os)

@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
+using Lucene.Codecs;
+using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
 // javadocs
-using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs.Lucene90.Blocktree;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,11 +27,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 {
     internal static readonly FSTOrdsOutputs FST_OUTPUTS = new FSTOrdsOutputs();
-    internal static readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = FST_OUTPUTS.GetNoOutput();
+    internal static readonly Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = FST_OUTPUTS.GetNoOutput();
     /// <summary>
     /// Suggested default value for the {@code minItemsInBlock} parameter to {@link
     /// #OrdsBlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
@@ -64,14 +64,14 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     /// </summary>
     internal static readonly string TERMS_INDEX_EXTENSION = "tipo";
     internal static readonly string TERMS_INDEX_CODEC_NAME = "OrdsBlockTreeIndex";
-    private readonly Org.Apache.Lucene.Store.IndexOutput @out;
-    private readonly Org.Apache.Lucene.Store.IndexOutput indexOut;
+    private readonly Lucene.Store.IndexOutput @out;
+    private readonly Lucene.Store.IndexOutput indexOut;
     internal readonly int maxDoc;
     internal readonly int minItemsInBlock;
     internal readonly int maxItemsInBlock;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    private record FieldMetaData(FieldInfo fieldInfo, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm)
+    private record FieldMetaData(FieldInfo fieldInfo, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm)
     {
         private FieldMetaData()
         {
@@ -96,7 +96,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
         @out = state.directory.CreateOutput(termsFileName, state.context);
         bool success = false;
-        Org.Apache.Lucene.Store.IndexOutput indexOut = null;
+        Lucene.Store.IndexOutput indexOut = null;
         try
         {
             fieldInfos = state.fieldInfos;
@@ -138,7 +138,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 continue;
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field));
             while (true)
             {
@@ -189,7 +189,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         }
     }
 
-    private record SubIndex(FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index, long termOrdStart)
+    private record SubIndex(FST<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index, long termOrdStart)
     {
     }
 
@@ -197,7 +197,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     {
         public readonly BytesRef prefix;
         public readonly long fp;
-        public FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
+        public FST<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
         public IList<SubIndex> subIndices;
         public readonly bool hasTerms;
         public readonly bool isFloor;
@@ -260,7 +260,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
             }
 
-            FSTCompiler<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
+            FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
             // if (DEBUG) {
             //  System.out.println("  compile index for prefix=" + prefix);
             // }
@@ -302,19 +302,19 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         // TODO: maybe we could add bulk-add method to
         // Builder?  Takes FST and unions it w/ current
         // FST.
-        private void Append(FSTCompiler<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler, FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndex, long termOrdOffset, IntsRefBuilder scratchIntsRef)
+        private void Append(FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler, FST<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndex, long termOrdOffset, IntsRefBuilder scratchIntsRef)
         {
-            BytesRefFSTEnum<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndexEnum = new BytesRefFSTEnum(subIndex);
-            BytesRefFSTEnum.InputOutput<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> indexEnt;
+            BytesRefFSTEnum<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndexEnum = new BytesRefFSTEnum(subIndex);
+            BytesRefFSTEnum.InputOutput<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> indexEnt;
             while ((indexEnt = subIndexEnum.Next()) != null)
             {
                 // if (DEBUG) {
                 //  System.out.println("      add sub=" + indexEnt.input + " " + indexEnt.input + " output="
                 // + indexEnt.output);
                 // }
-                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = indexEnt.output;
+                Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = indexEnt.output;
                 // long blockTermCount = output.endOrd - output.startOrd + 1;
-                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.Bytes(), termOrdOffset + output.StartOrd(), output.EndOrd() - termOrdOffset);
+                Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.Bytes(), termOrdOffset + output.StartOrd(), output.EndOrd() - termOrdOffset);
                 // System.out.println("  append sub=" + indexEnt.input + " output=" + indexEnt.output +
                 // " termOrdOffset=" + termOrdOffset + " blockTermCount=" + blockTermCount  + " newOutput="
                 // + newOutput  + " endOrd=" + (termOrdOffset+long.MaxValue-output.endOrd));
@@ -648,7 +648,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         /// <summary>
         /// Writes one term's worth of postings.
         /// </summary>
-        public virtual void Write(BytesRef text, Org.Apache.Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
+        public virtual void Write(BytesRef text, Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
         {
             BlockTermState state = this.pclass.postingsWriter.WriteTerm(text, termsEnum, docsSeen, norms);
             if (state != null)
@@ -812,7 +812,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         }
     }
 
-    private static void WriteBytesRef(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef bytes)
+    private static void WriteBytesRef(Lucene.Store.IndexOutput @out, BytesRef bytes)
     {
         @out.WriteVInt(bytes.length);
         @out.WriteBytes(bytes.bytes, bytes.offset, bytes.length);

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,13 +23,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SegmentDocValues
 {
     private readonly LongObjectHashMap<RefCount<DocValuesProducer>> genDVProducers = new LongObjectHashMap();
-    private RefCount<DocValuesProducer> NewDocValuesProducer(SegmentCommitInfo si, Org.Apache.Lucene.Store.Directory dir, long gen, FieldInfos infos)
+    private RefCount<DocValuesProducer> NewDocValuesProducer(SegmentCommitInfo si, Lucene.Store.Directory dir, long gen, FieldInfos infos)
     {
-        Org.Apache.Lucene.Store.Directory dvDir = dir;
+        Lucene.Store.Directory dvDir = dir;
         string segmentSuffix = "";
         if (gen != -1)
         {
@@ -55,10 +55,10 @@ internal sealed class SegmentDocValues
             }
         }
 
-        private readonly Org.Apache.Lucene.Codecs.DocValuesProducer @object;
+        private readonly Lucene.Codecs.DocValuesProducer @object;
         private readonly SegmentDocValues pclass;
         private readonly long gen;
-        public AnonymousRefCount(Org.Apache.Lucene.Codecs.DocValuesProducer @object, SegmentDocValues pclass, long gen) : base(@object)
+        public AnonymousRefCount(Lucene.Codecs.DocValuesProducer @object, SegmentDocValues pclass, long gen) : base(@object)
         {
             this.pclass = pclass;
             this.gen = gen;
@@ -68,7 +68,7 @@ internal sealed class SegmentDocValues
     /// <summary>
     /// Returns the {@link DocValuesProducer} for the given generation.
     /// </summary>
-    internal DocValuesProducer GetDocValuesProducer(long gen, SegmentCommitInfo si, Org.Apache.Lucene.Store.Directory dir, FieldInfos infos)
+    internal DocValuesProducer GetDocValuesProducer(long gen, SegmentCommitInfo si, Lucene.Store.Directory dir, FieldInfos infos)
     {
         lock (this)
         {

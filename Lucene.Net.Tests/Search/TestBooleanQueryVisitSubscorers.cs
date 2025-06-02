@@ -1,14 +1,14 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,14 +30,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 {
     internal Analyzer analyzer;
     internal IndexReader reader;
     internal IndexSearcher searcher;
     internal IndexSearcher scorerSearcher;
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Store.Directory dir;
     internal static readonly string F1 = "title";
     internal static readonly string F2 = "body";
     public override void SetUp()
@@ -45,7 +45,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         base.SetUp();
         analyzer = new MockAnalyzer(Random());
         dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         // we will use docids to validate
         config.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
@@ -119,9 +119,9 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         AssertEquals(3, tfs[2].IntValue());
     }
 
-    internal static Org.Apache.Lucene.Document.Document Doc(string v1, string v2)
+    internal static Lucene.Document.Document Doc(string v1, string v2)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new TextField(F1, v1, Store.YES));
         doc.Add(new TextField(F2, v2, Store.YES));
         return doc;
@@ -189,10 +189,10 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
                 base.Collect(doc);
             }
 
-            private readonly Org.Apache.Lucene.Search.LeafCollector @in;
+            private readonly Lucene.Search.LeafCollector @in;
             private readonly MyCollector pclass;
             private readonly int docBase;
-            public AnonymousFilterLeafCollector(Org.Apache.Lucene.Search.LeafCollector @in, MyCollector pclass, int docBase) : base(@in)
+            public AnonymousFilterLeafCollector(Lucene.Search.LeafCollector @in, MyCollector pclass, int docBase) : base(@in)
             {
                 this.pclass = pclass;
                 this.docBase = docBase;

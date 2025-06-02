@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class ApproximatePriorityQueue<T>
 {
     // Indexes between 0 and 63 are sparsely populated, and indexes that are

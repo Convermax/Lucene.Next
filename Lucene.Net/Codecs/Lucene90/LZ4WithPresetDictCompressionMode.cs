@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Compress;
+using Lucene.Codecs.Compressing;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Compress;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks
@@ -63,7 +63,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             buffer = new byte[0];
         }
 
-        private int ReadCompressedLengths(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int dictLength, int blockLength)
+        private int ReadCompressedLengths(Lucene.Store.DataInput @in, int originalLength, int dictLength, int blockLength)
         {
             // compressed length of the dictionary, unused
             @in.ReadVInt();
@@ -79,7 +79,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             return i;
         }
 
-        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
                 Debug.Fail("offset+length<=originalLength");
@@ -97,7 +97,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             // Read the dictionary
             if (LZ4.Decompress(@in, dictLength, buffer, 0) != dictLength)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal dict length", @in);
+                throw new Lucene.Index.CorruptIndexException("Illegal dict length", @in);
             }
 
             int offsetInBlock = dictLength;
@@ -164,7 +164,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             buffer = BytesRef.EMPTY_BYTES;
         }
 
-        private void DoCompress(byte[] bytes, int dictLen, int len, Org.Apache.Lucene.Store.DataOutput @out)
+        private void DoCompress(byte[] bytes, int dictLen, int len, Lucene.Store.DataOutput @out)
         {
             long prevCompressedSize = compressed.Count();
             LZ4.CompressWithDictionary(bytes, 0, dictLen, len, compressed, hashTable);
@@ -172,7 +172,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             @out.WriteVInt(Math.ToIntExact(compressed.Count() - prevCompressedSize));
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             int len = (int)((buffersInput.Length() - buffersInput.Position()));
             int dictLength = Math.Min(LZ4.MAX_DISTANCE, len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR));

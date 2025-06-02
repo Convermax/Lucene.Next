@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,17 +20,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public sealed class MergingDirectoryReaderWrapper : FilterDirectoryReader
 {
     /// <summary>
     /// Wrap the given directory.
     /// </summary>
-    public MergingDirectoryReaderWrapper(Org.Apache.Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+    public MergingDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
     {
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper : Org.Apache.Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
     {
         public override LeafReader Wrap(LeafReader reader)
         {
@@ -38,7 +38,7 @@ public sealed class MergingDirectoryReaderWrapper : FilterDirectoryReader
         }
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
     {
         return new MergingDirectoryReaderWrapper(@in);
     }

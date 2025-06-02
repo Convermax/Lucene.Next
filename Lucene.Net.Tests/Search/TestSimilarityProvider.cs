@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,23 +26,23 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSimilarityProvider : LuceneTestCase
 {
-    private Org.Apache.Lucene.Store.Directory directory;
-    private Org.Apache.Lucene.Index.DirectoryReader reader;
+    private Lucene.Store.Directory directory;
+    private Lucene.Index.DirectoryReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
         PerFieldSimilarityWrapper sim = new ExampleSimilarityProvider();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = NewTextField("foo", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = NewTextField("foo", "", Field.Store.NO);
         doc.Add(field);
-        Org.Apache.Lucene.Document.Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Lucene.Document.Field field2 = NewTextField("bar", "", Field.Store.NO);
         doc.Add(field2);
         field.SetStringValue("quick brown fox");
         field2.SetStringValue("quick brown fox");
@@ -108,12 +108,12 @@ public class TestSimilarityProvider : LuceneTestCase
             return 1;
         }
 
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
         {
-            return new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer();
+            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }
 
-        private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {
@@ -129,12 +129,12 @@ public class TestSimilarityProvider : LuceneTestCase
             return 10;
         }
 
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
         {
-            return new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer1();
+            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1();
         }
 
-        private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer1 : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Lucene.Search.Similarities.Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

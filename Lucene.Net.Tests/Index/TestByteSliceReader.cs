@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,12 +21,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestByteSliceReader : LuceneTestCase
 {
     private static byte[] RANDOM_DATA;
     private static ByteBlockPool BLOCK_POOL;
     private static int BLOCK_POOL_END;
+    [BeforeClass]
     public static void BeforeClass()
     {
         int len = AtLeast(100);
@@ -51,6 +52,7 @@ public class TestByteSliceReader : LuceneTestCase
         BLOCK_POOL_END = upto;
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         RANDOM_DATA = null;

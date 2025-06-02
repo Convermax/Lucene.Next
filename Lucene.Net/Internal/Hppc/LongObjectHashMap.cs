@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObjectCursor<VType>>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap));
@@ -556,7 +556,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             return Done();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -566,7 +566,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -661,12 +661,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -762,12 +762,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -1016,7 +1016,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         return Clone();
     }
 
-    System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Internal.Hppc.LongObjectHashMap.LongObjectCursor<VType>> System.Collections.Generic.IEnumerable<Org.Apache.Lucene.Internal.Hppc.LongObjectHashMap.LongObjectCursor<VType>>.GetEnumerator()
+    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.LongObjectHashMap.LongObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.LongObjectHashMap.LongObjectCursor<VType>>.GetEnumerator()
     {
         return GetEnumerator();
     }

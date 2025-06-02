@@ -19,14 +19,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestIntroSorter : BaseSortTestCase
 {
     public TestIntroSorter() : base(false)
     {
     }
 
-    public override Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr)
+    public override Lucene.Index.Sorter NewSorter(Entry[] arr)
     {
         return new ArrayIntroSorter(arr, Comparator.NaturalOrder());
     }

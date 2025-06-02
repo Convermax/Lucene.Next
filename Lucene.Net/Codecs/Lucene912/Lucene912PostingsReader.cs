@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Codecs.Lucene912.ForUtil;
-using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Lucene912.ForUtil;
+using static Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Internal.Vectorization;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public sealed class Lucene912PostingsReader : PostingsReaderBase
 {
     internal static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();
@@ -46,7 +46,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
     {
         string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene912PostingsFormat.META_EXTENSION);
         long expectedDocFileLength, expectedPosFileLength, expectedPayFileLength;
-        Org.Apache.Lucene.Store.ChecksumIndexInput metaIn = null;
+        Lucene.Store.ChecksumIndexInput metaIn = null;
         bool success = false;
         try
         {
@@ -178,7 +178,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
 
     public override BlockTermState NewTermState()
     {
-        return new Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
     }
 
     public override void Dispose()
@@ -186,9 +186,9 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         IOUtils.Dispose(docIn, posIn, payIn);
     }
 
-    public override void DecodeTerm(Org.Apache.Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
+    public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
     {
-        Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_termState);
+        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_termState);
         bool fieldHasPositions = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
         bool fieldHasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
         bool fieldHasPayloads = fieldInfo.HasPayloads();
@@ -259,7 +259,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 docsEnum = new BlockDocsEnum(fieldInfo);
             }
 
-            return docsEnum.Reset((Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState), flags);
+            return docsEnum.Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState), flags);
         }
         else
         {
@@ -277,7 +277,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 everythingEnum = new EverythingEnum(fieldInfo);
             }
 
-            return everythingEnum.Reset((Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState), flags);
+            return everythingEnum.Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState), flags);
         }
     }
 
@@ -287,14 +287,14 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         bool indexHasPositions = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
         if (state.docFreq >= BLOCK_SIZE && indexHasFreqs && (indexHasPositions == false || PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS) == false))
         {
-            return new BlockImpactsDocsEnum(fieldInfo, (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(state));
+            return new BlockImpactsDocsEnum(fieldInfo, (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(state));
         }
 
         bool indexHasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
         bool indexHasPayloads = fieldInfo.HasPayloads();
         if (state.docFreq >= BLOCK_SIZE && indexHasPositions && (indexHasOffsets == false || PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS) == false) && (indexHasPayloads == false || PostingsEnum.FeatureRequested(flags, PostingsEnum.PAYLOADS) == false))
         {
-            return new BlockImpactsPostingsEnum(fieldInfo, (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(state));
+            return new BlockImpactsPostingsEnum(fieldInfo, (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(state));
         }
 
         return new SlowImpactsEnum(Postings(fieldInfo, state, null, flags));
@@ -352,7 +352,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             return docIn == startDocIn && indexHasFreq == (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0) && indexHasPos == (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0) && indexHasOffsetsOrPayloads == (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0 || fieldInfo.HasPayloads());
         }
 
-        public PostingsEnum Reset(Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState, int flags)
+        public PostingsEnum Reset(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState, int flags)
         {
             docFreq = termState.docFreq;
             totalTermFreq = indexHasFreq ? termState.totalTermFreq : docFreq;
@@ -751,7 +751,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
             return docIn == startDocIn && indexHasOffsets == (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0) && indexHasPayloads == fieldInfo.HasPayloads();
         }
 
-        public PostingsEnum Reset(Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState, int flags)
+        public PostingsEnum Reset(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState, int flags)
         {
             docFreq = termState.docFreq;
             posTermStartFP = termState.posStartFP;
@@ -1347,7 +1347,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         private readonly BytesRef level1SerializedImpacts;
         private readonly ByteArrayDataInput level1SerializedImpactsIn = new ByteArrayDataInput();
         private readonly MutableImpactList level1Impacts;
-        public BlockImpactsDocsEnum(FieldInfo fieldInfo, Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
+        public BlockImpactsDocsEnum(FieldInfo fieldInfo, Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
         {
             this.startDocIn = this.docIn;
             indexHasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
@@ -1678,7 +1678,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 return NO_MORE_DOCS;
             }
 
-            public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+            public override IList<Lucene.Index.Impact> GetImpacts(int level)
             {
                 if (this.pclass.level0LastDocID != NO_MORE_DOCS)
                 {
@@ -1704,7 +1704,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     level--;
                 }
 
-                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+                return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
             }
 
             private readonly BlockImpactsDocsEnum pclass;
@@ -1786,7 +1786,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         private readonly MutableImpactList level1Impacts;
         // docid when there is a single pulsed posting, otherwise -1
         private int singletonDocID;
-        public BlockImpactsPostingsEnum(FieldInfo fieldInfo, Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
+        public BlockImpactsPostingsEnum(FieldInfo fieldInfo, Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
         {
             this.startDocIn = this.docIn;
             indexHasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
@@ -2084,7 +2084,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 return NO_MORE_DOCS;
             }
 
-            public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+            public override IList<Lucene.Index.Impact> GetImpacts(int level)
             {
                 if (this.pclass.level0LastDocID != NO_MORE_DOCS)
                 {
@@ -2110,7 +2110,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                     level--;
                 }
 
-                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+                return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
             }
 
             private readonly BlockImpactsPostingsEnum pclass;
@@ -2277,7 +2277,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
     /// <summary>
     /// </summary>
     /// <remarks>@seeLucene912PostingsWriter#writeVInt15(org.apache.lucene.store.DataOutput, int)</remarks>
-    internal static int ReadVInt15(Org.Apache.Lucene.Store.DataInput @in)
+    internal static int ReadVInt15(Lucene.Store.DataInput @in)
     {
         short s = @in.ReadShort();
         if (s >= 0)
@@ -2293,7 +2293,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
     /// <summary>
     /// </summary>
     /// <remarks>@seeLucene912PostingsWriter#writeVLong15(org.apache.lucene.store.DataOutput, long)</remarks>
-    internal static long ReadVLong15(Org.Apache.Lucene.Store.DataInput @in)
+    internal static long ReadVLong15(Lucene.Store.DataInput @in)
     {
         short s = @in.ReadShort();
         if (s >= 0)
@@ -2306,7 +2306,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         }
     }
 
-    private void PrefetchPostings(IndexInput docIn, Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state)
+    private void PrefetchPostings(IndexInput docIn, Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state)
     {
         // Singletons are inlined in the terms dict, nothing to prefetch
         if (!(state.docFreq > 1))
@@ -2322,20 +2322,20 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
         } // Note: we don't prefetch positions or offsets, which are less likely to be needed.
     }
 
-    internal class MutableImpactList : AbstractList<Org.Apache.Lucene.Index.Impact>, RandomAccess
+    internal class MutableImpactList : AbstractList<Lucene.Index.Impact>, RandomAccess
     {
         internal int length;
-        internal readonly Org.Apache.Lucene.Index.Impact[] impacts;
+        internal readonly Lucene.Index.Impact[] impacts;
         internal MutableImpactList(int capacity)
         {
-            impacts = new Org.Apache.Lucene.Index.Impact[capacity];
+            impacts = new Lucene.Index.Impact[capacity];
             for (int i = 0; i < capacity; ++i)
             {
-                impacts[i] = new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L);
+                impacts[i] = new Lucene.Index.Impact(int.MaxValue, 1L);
             }
         }
 
-        public virtual Org.Apache.Lucene.Index.Impact Get(int index)
+        public virtual Lucene.Index.Impact Get(int index)
         {
             return impacts[index];
         }
@@ -2373,7 +2373,7 @@ public sealed class Lucene912PostingsReader : PostingsReaderBase
                 norm++;
             }
 
-            Org.Apache.Lucene.Index.Impact impact = reuse.impacts[length];
+            Lucene.Index.Impact impact = reuse.impacts[length];
             impact.freq = freq;
             impact.norm = norm;
             length++;

@@ -1,16 +1,16 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Tests.Util.RamUsageTester;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.Hnsw.HnswGraph;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Tests.Util.RamUsageTester;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene99;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using static Lucene.Util.Hnsw.HnswGraph;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -32,7 +32,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 internal abstract class HnswGraphTestCase<T> : LuceneTestCase
 {
     internal VectorSimilarityFunction similarityFunction;
@@ -44,7 +44,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
     internal abstract KnnVectorValues VectorValues(float[][] values);
     internal abstract KnnVectorValues VectorValues(LeafReader reader, string fieldName);
     internal abstract KnnVectorValues VectorValues(int size, int dimension, KnnVectorValues pregeneratedVectorValues, int pregeneratedOffset);
-    internal abstract Org.Apache.Lucene.Document.Field KnnVectorField(string name, T vector, VectorSimilarityFunction similarityFunction);
+    internal abstract Lucene.Document.Field KnnVectorField(string name, T vector, VectorSimilarityFunction similarityFunction);
     internal abstract KnnVectorValues CircularVectorValues(int nDoc);
     internal abstract T GetTargetVector();
     protected virtual RandomVectorScorerSupplier BuildScorerSupplier(KnnVectorValues vectors)
@@ -92,10 +92,10 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         long seed = Random().NextLong();
         KnnVectorValues vectors = VectorValues(numVectors, dim);
         HnswGraphBuilder.randSeed = seed;
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec())).SetMergePolicy(NewMergePolicy(Random()));
-            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec())).SetMergePolicy(NewMergePolicy(Random()));
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < segmentSizes.Length; i++)
                 {
@@ -107,12 +107,12 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                             int d = Random().NextInt(10) + 1;
                             for (int j = 0; j < d; j++)
                             {
-                                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                                Lucene.Document.Document doc = new Lucene.Document.Document();
                                 iw.AddDocument(doc);
                             }
                         }
 
-                        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
                         switch (vectors.GetEncoding())
                         {
                             case BYTE:
@@ -207,13 +207,13 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         ExpectThrows(typeof(InvalidOperationException), (() => builder.AddGraphNode(0)));
         // Recreate the graph while indexing with the same random seed and write it out
         HnswGraphBuilder.randSeed = seed;
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             int nVec = 0, indexedDoc = 0;
             // Don't merge randomly, create a single segment because we rely on the docid ordering for
             // this test
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec1(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec()));
-            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec1(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec()));
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 KnnVectorValues.DocIndexIterator it2 = v2.GetEnumerator();
                 while (it2.NextDoc() != NO_MORE_DOCS)
@@ -221,11 +221,11 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                     while (indexedDoc < it2.DocID())
                     {
                         // increment docId in the index by adding empty documents
-                        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+                        iw.AddDocument(new Lucene.Document.Document());
                         indexedDoc++;
                     }
 
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(KnnVectorField("field", VectorValue(v2, it2.Index()), similarityFunction));
                     doc.Add(new StoredField("id", it2.DocID()));
                     iw.AddDocument(doc);
@@ -278,25 +278,25 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         VectorSimilarityFunction similarityFunction = RandomizedTest.RandomFrom(VectorSimilarityFunction.Values());
         long seed = Random().NextLong();
         HnswGraphBuilder.randSeed = seed;
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec2(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec()));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc2 = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec3(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec())).SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Store.Directory dir2 = NewDirectory())
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec2(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec()));
+        Lucene.Index.IndexWriterConfig iwc2 = new Lucene.Index.IndexWriterConfig().SetCodec(new AnonymousFilterCodec3(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec())).SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir2 = NewDirectory())
         {
             int indexedDoc = 0;
-            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
-            using (Org.Apache.Lucene.Index.IndexWriter iw2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, iwc2))
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+            using (Lucene.Index.IndexWriter iw2 = new Lucene.Index.IndexWriter(dir2, iwc2))
             {
                 for (int ord = 0; ord < vectors.Count(); ord++)
                 {
                     while (indexedDoc < vectors.OrdToDoc(ord))
                     {
                         // increment docId in the index by adding empty documents
-                        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+                        iw.AddDocument(new Lucene.Document.Document());
                         indexedDoc++;
                     }
 
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(KnnVectorField("vector", VectorValue(vectors, ord), similarityFunction));
                     doc.Add(new StoredField("id", vectors.OrdToDoc(ord)));
                     doc.Add(new NumericDocValuesField("sortkey", Random().NextLong()));
@@ -342,7 +342,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
 
                             if (j < searchSize)
                             {
-                                Org.Apache.Lucene.Document.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("id"));
+                                Lucene.Document.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("id"));
                                 ids1.Add(doc["id"]);
                                 docs1.Add(scoreDoc.doc);
                             }
@@ -352,7 +352,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                         StoredFields storedFields2 = reader2.StoredFields();
                         foreach (ScoreDoc scoreDoc in topDocs2.scoreDocs)
                         {
-                            Org.Apache.Lucene.Document.Document doc = storedFields2.Document(scoreDoc.doc, Set.Of("id"));
+                            Lucene.Document.Document doc = storedFields2.Document(scoreDoc.doc, Set.Of("id"));
                             ids2.Add(doc["id"]);
                             docs2.Add(scoreDoc.doc);
                         }
@@ -399,7 +399,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     internal virtual IList<int> SortedNodesOnLevel(HnswGraph h, int level)
     {
-        Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = h.GetNodesOnLevel(level);
+        Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = h.GetNodesOnLevel(level);
         IList<int> nodes = new List();
         while (nodesOnLevel.HasNext())
         {
@@ -428,7 +428,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         // assert equal nodes' neighbours on each level
         for (int level = 0; level < g.NumLevels(); level++)
         {
-            Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = g.GetNodesOnLevel(level);
+            Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = g.GetNodesOnLevel(level);
             while (nodesOnLevel.HasNext())
             {
                 int node = nodesOnLevel.NextInt();
@@ -509,7 +509,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Count);
         // Only mark a few vectors as accepted
-        Org.Apache.Lucene.Util.BitSet acceptOrds = new FixedBitSet(nDoc);
+        Lucene.Util.BitSet acceptOrds = new FixedBitSet(nDoc);
         for (int i = 0; i < nDoc; i += Random().NextInt(15, 20))
         {
             acceptOrds.Set(i);
@@ -594,7 +594,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         // assert that the neighbors from the old graph are successfully transferred to the new graph
         for (int level = 0; level < g.NumLevels(); level++)
         {
-            Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = initializer.GetNodesOnLevel(level);
+            Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = initializer.GetNodesOnLevel(level);
             while (nodesOnLevel.HasNext())
             {
                 int node = nodesOnLevel.NextInt();
@@ -605,7 +605,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
     }
 
-    private int[] NodesIteratorToArray(Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesIterator)
+    private int[] NodesIteratorToArray(Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesIterator)
     {
         int[] arr = new int[nodesIterator.Count()];
         int i = 0;
@@ -1341,7 +1341,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
             for (int level = 0; level < hnsw.NumLevels(); level++)
             {
                 sb.Append("# Level ").Append(level).Append("\n");
-                Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator it = hnsw.GetNodesOnLevel(level);
+                Lucene.Util.Hnsw.HnswGraph.NodesIterator it = hnsw.GetNodesOnLevel(level);
                 while (it.HasNext())
                 {
                     int node = it.NextInt();
@@ -1403,7 +1403,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
             return @delegate.EntryNode();
         }
 
-        public override Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             return @delegate.GetNodesOnLevel(level);
         }

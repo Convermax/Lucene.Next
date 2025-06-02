@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
-public record TotalHits(long value, Org.Apache.Lucene.Index.PointValues.Relation relation)
+namespace Lucene.Search;
+public record TotalHits(long value, Lucene.Index.PointValues.Relation relation)
 {
     /// <summary>
     /// How the {@link TotalHits#value} should be interpreted.

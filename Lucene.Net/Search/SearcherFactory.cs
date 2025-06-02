@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 // javadocs
-using Org.Apache.Lucene.Search.Similarities;
+using Lucene.Search.Similarities;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class SearcherFactory
 {
     /// <summary>

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 public class TestIntHashSet : LuceneTestCase
 {
     private static readonly int EMPTY_KEY = 0;
@@ -41,11 +41,13 @@ public class TestIntHashSet : LuceneTestCase
         return v;
     }
 
+    [Before]
     public virtual void Initialize()
     {
         set = new IntHashSet();
     }
 
+    [Test]
     public virtual void TestAddAllViaInterface()
     {
         set.AddAll(key1, key2);
@@ -55,6 +57,7 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(Set(iface.ToArray()), Is(EqualTo(Set(key1, key2))));
     }
 
+    [Test]
     public virtual void TestIndexMethods()
     {
         set.Add(keyE);
@@ -85,6 +88,7 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexOf(key2), Is(LessThan(0)));
     }
 
+    [Test]
     public virtual void TestCursorIndexIsValid()
     {
         set.Add(keyE);
@@ -97,6 +101,7 @@ public class TestIntHashSet : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestEmptyKey()
     {
         IntHashSet set = new IntHashSet();
@@ -136,6 +141,7 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexGet(index), Is(EqualTo(EMPTY_KEY)));
     }
 
+    [Test]
     public virtual void TestEnsureCapacity()
     {
         AtomicInt32 expands = new AtomicInt32();
@@ -174,11 +180,13 @@ public class TestIntHashSet : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestInitiallyEmpty()
     {
         AssertEquals(0, set.Count);
     }
 
+    [Test]
     public virtual void TestAdd()
     {
         AssertTrue(set.Add(key1));
@@ -186,6 +194,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertEquals(1, set.Count);
     }
 
+    [Test]
     public virtual void TestAdd2()
     {
         set.AddAll(key1, key1);
@@ -194,6 +203,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertEquals(2, set.Count);
     }
 
+    [Test]
     public virtual void TestAddVarArgs()
     {
         set.AddAll(AsArray(0, 1, 2, 1, 0));
@@ -201,6 +211,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertSortedListEquals(set.ToArray(), AsArray(0, 1, 2));
     }
 
+    [Test]
     public virtual void TestAddAll()
     {
         IntHashSet set2 = new IntHashSet();
@@ -212,6 +223,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertSortedListEquals(set.ToArray(), AsArray(0, 1, 2));
     }
 
+    [Test]
     public virtual void TestRemove()
     {
         set.AddAll(AsArray(0, 1, 2, 3, 4));
@@ -221,6 +233,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertSortedListEquals(set.ToArray(), AsArray(0, 1, 3, 4));
     }
 
+    [Test]
     public virtual void TestInitialCapacityAndGrowth()
     {
         for (int i = 0; i < 256; i++)
@@ -235,6 +248,7 @@ public class TestIntHashSet : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestBug_HPPC73_FullCapacityGet()
     {
         AtomicInt32 reallocations = new AtomicInt32();
@@ -288,6 +302,7 @@ public class TestIntHashSet : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestRemoveAllFromLookupContainer()
     {
         set.AddAll(AsArray(0, 1, 2, 3, 4));
@@ -298,6 +313,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertSortedListEquals(set.ToArray(), AsArray(0, 2, 4));
     }
 
+    [Test]
     public virtual void TestClear()
     {
         set.AddAll(AsArray(1, 2, 3));
@@ -305,6 +321,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertEquals(0, set.Count);
     }
 
+    [Test]
     public virtual void TestRelease()
     {
         set.AddAll(AsArray(1, 2, 3));
@@ -314,6 +331,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertEquals(3, set.Count);
     }
 
+    [Test]
     public virtual void TestIterable()
     {
         set.AddAll(AsArray(1, 2, 2, 3, 4));
@@ -334,6 +352,7 @@ public class TestIntHashSet : LuceneTestCase
     /// <summary>
     /// Runs random insertions/deletions/clearing and compares the results against {@link HashSet}.
     /// </summary>
+    [Test]
     public virtual void TestAgainstHashSet()
     {
         Random rnd = RandomizedTest.GetRandom();
@@ -395,6 +414,7 @@ public class TestIntHashSet : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestHashCodeEquals()
     {
         IntHashSet l0 = new IntHashSet();
@@ -407,6 +427,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertEquals(l1, l2);
     }
 
+    [Test]
     public virtual void TestClone()
     {
         this.set.AddAll(AsArray(1, 2, 3));
@@ -416,6 +437,7 @@ public class TestIntHashSet : LuceneTestCase
         AssertSortedListEquals(cloned.ToArray(), AsArray(2, 3));
     }
 
+    [Test]
     public virtual void TestEqualsSameClass()
     {
         IntHashSet l1 = IntHashSet.From(key1, key2, key3);
@@ -426,6 +448,7 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(l1, Is(Not(EqualTo(l3))));
     }
 
+    [Test]
     public virtual void TestEqualsSubClass()
     {
         IntHashSet l1 = IntHashSet.From(key1, key2, key3);

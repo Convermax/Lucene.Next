@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestBeforeAfterOverrides : WithNestedTests
 {
     public TestBeforeAfterOverrides() : base(true)
@@ -28,6 +28,7 @@ public class TestBeforeAfterOverrides : WithNestedTests
 
     public class Before1 : WithNestedTests.AbstractNestedTest
     {
+        [Before]
         public virtual void Before()
         {
         }
@@ -43,6 +44,7 @@ public class TestBeforeAfterOverrides : WithNestedTests
 
     public class Before3 : Before2
     {
+        [Before]
         public override void Before()
         {
         }
@@ -50,6 +52,7 @@ public class TestBeforeAfterOverrides : WithNestedTests
 
     public class After1 : WithNestedTests.AbstractNestedTest
     {
+        [After]
         public virtual void After()
         {
         }
@@ -65,11 +68,13 @@ public class TestBeforeAfterOverrides : WithNestedTests
 
     public class After3 : Before2
     {
+        [After]
         public virtual void After()
         {
         }
     }
 
+    [Test]
     public virtual void TestBefore()
     {
         Result result = JUnitCore.RunClasses(typeof(Before3));
@@ -77,6 +82,7 @@ public class TestBeforeAfterOverrides : WithNestedTests
         DummyAssert.AssertTrue(result.GetFailures()[0].GetTrace().Contains("There are overridden methods"));
     }
 
+    [Test]
     public virtual void TestAfter()
     {
         Result result = JUnitCore.RunClasses(typeof(Before3));

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,13 +24,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestCollectorManager : LuceneTestCase
 {
     public virtual void TestCollection()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.DirectoryReader reader = Reader(dir);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
         // Setup two collectors, one that will only collect even doc ids and one that
         // only collects odd. Create some random doc ids and keep track of the ones that we
@@ -60,12 +60,12 @@ public class TestCollectorManager : LuceneTestCase
         AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList()).NewCollector()));
     }
 
-    private static Org.Apache.Lucene.Index.DirectoryReader Reader(Org.Apache.Lucene.Store.Directory dir)
+    private static Lucene.Index.DirectoryReader Reader(Lucene.Store.Directory dir)
     {
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         return reader;
     }

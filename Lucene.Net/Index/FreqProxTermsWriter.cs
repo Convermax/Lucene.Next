@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class FreqProxTermsWriter : TermsHash
 {
     internal FreqProxTermsWriter(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Counter bytesUsed, TermsHash termVectors) : base(intBlockAllocator, byteBlockAllocator, bytesUsed, termVectors)
@@ -66,7 +66,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
     }
 
-    public override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    public override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
     {
         base.Flush(fieldsToFlush, state, sortMap, norms);
         // Gather all fields that saw any postings:
@@ -96,9 +96,9 @@ internal sealed class FreqProxTermsWriter : TermsHash
         ApplyDeletes(state, fields);
         if (sortMap != null)
         {
-            Org.Apache.Lucene.Index.Sorter.DocMap docMap = sortMap;
+            Lucene.Index.Sorter.DocMap docMap = sortMap;
             FieldInfos infos = state.fieldInfos;
-            fields = new AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterFields(fields, infos, docMap);
+            fields = new AnonymousLuceneIndexFilterLeafReaderFilterFields(fields, infos, docMap);
         }
 
         using (FieldsConsumer consumer = state.segmentInfo.GetCodec().PostingsFormat().FieldsConsumer(state))
@@ -107,7 +107,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterFields : FilterLeafReader.FilterFields
+    private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : FilterLeafReader.FilterFields
     {
         public override Terms Terms(string field)
         {
@@ -122,10 +122,10 @@ internal sealed class FreqProxTermsWriter : TermsHash
             }
         }
 
-        private readonly Org.Apache.Lucene.Index.Fields fields;
+        private readonly Lucene.Index.Fields fields;
         private readonly FieldInfos infos;
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
-        public AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterFields(Org.Apache.Lucene.Index.Fields fields, FieldInfos infos, Org.Apache.Lucene.Index.Sorter.DocMap docMap) : base(fields)
+        private readonly Lucene.Index.Sorter.DocMap docMap;
+        public AnonymousLuceneIndexFilterLeafReaderFilterFields(Lucene.Index.Fields fields, FieldInfos infos, Lucene.Index.Sorter.DocMap docMap) : base(fields)
         {
             this.fields = fields;
             this.infos = infos;
@@ -140,20 +140,20 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
     internal class SortingTerms : FilterLeafReader.FilterTerms
     {
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        private readonly Lucene.Index.Sorter.DocMap docMap;
         private readonly IndexOptions indexOptions;
-        internal SortingTerms(Terms @in, IndexOptions indexOptions, Org.Apache.Lucene.Index.Sorter.DocMap docMap) : base(@in)
+        internal SortingTerms(Terms @in, IndexOptions indexOptions, Lucene.Index.Sorter.DocMap docMap) : base(@in)
         {
             this.docMap = docMap;
             this.indexOptions = indexOptions;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new SortingTermsEnum(@in.GetEnumerator(), docMap, indexOptions);
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             return new SortingTermsEnum(@in.Intersect(compiled, startTerm), docMap, indexOptions);
         }
@@ -162,9 +162,9 @@ internal sealed class FreqProxTermsWriter : TermsHash
     private class SortingTermsEnum : FilterLeafReader.FilterTermsEnum
     {
         // pkg-protected to avoid synthetic accessor methods
-        internal readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        internal readonly Lucene.Index.Sorter.DocMap docMap;
         private readonly IndexOptions indexOptions;
-        internal SortingTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap, IndexOptions indexOptions) : base(@in)
+        internal SortingTermsEnum(Lucene.Index.TermsEnum @in, Lucene.Index.Sorter.DocMap docMap, IndexOptions indexOptions) : base(@in)
         {
             this.docMap = docMap;
             this.indexOptions = indexOptions;
@@ -233,7 +233,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             sorter = new LSBRadixSorter();
         }
 
-        internal virtual void Reset(Org.Apache.Lucene.Index.Sorter.DocMap docMap, PostingsEnum @in)
+        internal virtual void Reset(Lucene.Index.Sorter.DocMap docMap, PostingsEnum @in)
         {
             this.@in = @in;
             int i = 0;
@@ -398,7 +398,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         private readonly BytesRef payload = new BytesRef();
         private int currFreq;
         private readonly ByteBuffersDataOutput buffer = ByteBuffersDataOutput.NewResettableInstance();
-        internal virtual void Reset(Org.Apache.Lucene.Index.Sorter.DocMap docMap, PostingsEnum @in, bool storePositions, bool storeOffsets)
+        internal virtual void Reset(Lucene.Index.Sorter.DocMap docMap, PostingsEnum @in, bool storePositions, bool storeOffsets)
         {
             this.@in = @in;
             this.storePositions = storePositions;
@@ -436,7 +436,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             this.postingInput = buffer.ToDataInput();
         }
 
-        private void AddPositions(PostingsEnum @in, Org.Apache.Lucene.Store.DataOutput @out)
+        private void AddPositions(PostingsEnum @in, Lucene.Store.DataOutput @out)
         {
             int freq = @in.Freq();
             @out.WriteVInt(freq);

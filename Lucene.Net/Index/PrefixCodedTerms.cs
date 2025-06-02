@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class PrefixCodedTerms : Accountable
 {
     private readonly IList<ByteBuffer> content;
@@ -197,9 +197,9 @@ public class PrefixCodedTerms : Accountable
     /// <summary>
     /// Return an iterator over the terms stored in this {@link PrefixCodedTerms}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator GetEnumerator()
+    public virtual Lucene.Index.PrefixCodedTerms.TermIterator GetEnumerator()
     {
-        return new Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator(delGen, new ByteBuffersDataInput(content));
+        return new Lucene.Index.PrefixCodedTerms.TermIterator(delGen, new ByteBuffersDataInput(content));
     }
 
     /// <summary>

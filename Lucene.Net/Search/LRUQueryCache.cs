@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Util.RamUsageEstimator;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.RamUsageEstimator;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class LRUQueryCache : QueryCache, Accountable
 {
     private readonly int maxSize;
@@ -741,7 +741,7 @@ public class LRUQueryCache : QueryCache, Accountable
         }
 
         private readonly LRUQueryCache pclass;
-        public Org.Apache.Lucene.Search.LRUQueryCache.CacheAndCount this[Org.Apache.Lucene.Search.Query query]
+        public Lucene.Search.LRUQueryCache.CacheAndCount this[Lucene.Search.Query query]
         {
             get
             {

@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextSkipWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Simpletext.SimpleTextSkipWriter;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,13 +25,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextSkipReader : MultiLevelSkipListReader
 {
     private readonly CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     private Impacts impacts;
-    private IList<IList<Org.Apache.Lucene.Index.Impact>> perLevelImpacts;
+    private IList<IList<Lucene.Index.Impact>> perLevelImpacts;
     private long nextSkipDocFP = -1;
     private int numLevels = 1;
     private bool hasSkipList = false;
@@ -53,7 +53,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             return this.pclass.skipDoc[level];
         }
 
-        public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+        public override IList<Lucene.Index.Impact> GetImpacts(int level)
         {
             if (!(level < this.pclass.numLevels))
                 Debug.Fail("level<numLevels");
@@ -84,7 +84,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             // End of postings don't have skip data anymore, so we fill with dummy data
             // like SlowImpactsEnum.
             numLevels = 1;
-            perLevelImpacts.Add(0, Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L)));
+            perLevelImpacts.Add(0, Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L)));
         }
 
         return result;
@@ -94,7 +94,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
     {
         perLevelImpacts[level].Clear();
         int skipDoc = DocIdSetIterator.NO_MORE_DOCS;
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(skipStream);
+        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(skipStream);
         int freq = 1;
         while (true)
         {
@@ -136,7 +136,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             {
                 scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), NORM.length, scratch.Length() - NORM.length);
                 long norm = long.Parse(scratchUTF16.ToString());
-                Org.Apache.Lucene.Index.Impact impact = new Org.Apache.Lucene.Index.Impact(freq, norm);
+                Lucene.Index.Impact impact = new Lucene.Index.Impact(freq, norm);
                 perLevelImpacts[level].Add(impact);
             }
         }
@@ -175,8 +175,8 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         perLevelImpacts = new List(maxNumberOfSkipLevels);
         for (int level = 0; level < maxNumberOfSkipLevels; level++)
         {
-            IList<Org.Apache.Lucene.Index.Impact> impacts = new List();
-            impacts.Add(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+            IList<Lucene.Index.Impact> impacts = new List();
+            impacts.Add(new Lucene.Index.Impact(int.MaxValue, 1L));
             perLevelImpacts.Add(level, impacts);
         }
 

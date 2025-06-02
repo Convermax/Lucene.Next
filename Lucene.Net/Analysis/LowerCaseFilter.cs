@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.Tokenattributes;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class LowerCaseFilter : TokenFilter
 {
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));

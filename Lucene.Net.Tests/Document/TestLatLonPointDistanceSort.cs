@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonPointDistanceSort : LuceneTestCase
 {
     /// <summary>
@@ -35,16 +35,16 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceSort()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // add some docs
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new LatLonDocValuesField("location", 40.759011, -73.9844722));
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new LatLonDocValuesField("location", 40.718266, -74.007819));
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new LatLonDocValuesField("location", 40.7051157, -74.0088305));
         iw.AddDocument(doc);
         IndexReader reader = iw.GetReader();
@@ -67,15 +67,15 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
     /// </summary>
     public virtual void TestMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // missing
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new LatLonDocValuesField("location", 40.718266, -74.007819));
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new LatLonDocValuesField("location", 40.7051157, -74.0088305));
         iw.AddDocument(doc);
         IndexReader reader = iw.GetReader();
@@ -107,6 +107,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
     /// <summary>
     /// Runs with thousands of docs
     /// </summary>
+    [Nightly]
     public virtual void TestRandomHuge()
     {
         for (int iters = 0; iters < 10; iters++)
@@ -173,14 +174,14 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
 
     private void DoRandomTest(int numDocs, int numQueries)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         // else seeds may not to reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("id", i));
             doc.Add(new NumericDocValuesField("id", i));
             if (Random().NextInt(10) > 7)
@@ -211,7 +212,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             Result[] expected = new Result[reader.MaxDoc()];
             for (int doc = 0; doc < reader.MaxDoc(); doc++)
             {
-                Org.Apache.Lucene.Document.Document targetDoc = storedFields.Document(doc);
+                Lucene.Document.Document targetDoc = storedFields.Document(doc);
                 double distance;
                 if (targetDoc.GetField("lat") == null)
                 {

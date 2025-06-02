@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestTopDocsMerge : LuceneTestCase
 {
     private class ShardSearcher : IndexSearcher
@@ -142,7 +142,7 @@ public class TestTopDocsMerge : LuceneTestCase
     internal virtual void TestSort(bool useFrom)
     {
         IndexReader reader = null;
-        Org.Apache.Lucene.Store.Directory dir = null;
+        Lucene.Store.Directory dir = null;
         int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
         string[] tokens = new string[]
         {
@@ -175,7 +175,7 @@ public class TestTopDocsMerge : LuceneTestCase
 
             for (int docIDX = 0; docIDX < numDocs; docIDX++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new SortedDocValuesField("string", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
                 doc.Add(NewTextField("text", content[Random().NextInt(content.Length)], Field.Store.NO));
                 doc.Add(new FloatDocValuesField("float", Random().NextFloat()));

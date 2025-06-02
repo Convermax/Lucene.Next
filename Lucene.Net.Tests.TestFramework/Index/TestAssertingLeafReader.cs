@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,17 +24,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class TestAssertingLeafReader : LuceneTestCase
 {
     public virtual void TestAssertBits()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
         // Not deleted:
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         // Does get deleted:
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "0", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
@@ -44,7 +44,7 @@ public class TestAssertingLeafReader : LuceneTestCase
         AssertEquals(1, r.Leaves().Count);
         AssertEquals(2, r.MaxDoc());
         AssertEquals(1, r.NumDocs());
-        r = new AssertingDirectoryReader((Org.Apache.Lucene.Index.DirectoryReader)(r));
+        r = new AssertingDirectoryReader((Lucene.Index.DirectoryReader)(r));
         IndexReader r2 = r;
         ThreadWrapper thread = new AnonymousThreadWrapper(r2);
         thread.Start();

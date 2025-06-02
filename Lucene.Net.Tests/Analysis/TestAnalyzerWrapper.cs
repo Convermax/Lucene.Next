@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestAnalyzerWrapper : LuceneTestCase
 {
     public virtual void TestSourceDelegation()
@@ -66,9 +66,9 @@ public class TestAnalyzerWrapper : LuceneTestCase
             return new TokenStreamComponents(components.GetSource(), new LowerCaseFilter(components.GetTokenStream()));
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
         private readonly Analyzer analyzer;
-        public AnonymousAnalyzerWrapper(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer analyzer) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer analyzer) : base(reuseStrategy)
         {
             this.analyzer = analyzer;
         }

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,19 +21,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class DirectWriter
 {
     internal readonly int bitsPerValue;
     internal readonly long numValues;
-    internal readonly Org.Apache.Lucene.Store.DataOutput output;
+    internal readonly Lucene.Store.DataOutput output;
     internal long count;
     internal bool finished;
     // for now, just use the existing writer under the hood
     internal int off;
     internal readonly byte[] nextBlocks;
     internal readonly long[] nextValues;
-    internal DirectWriter(Org.Apache.Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
+    internal DirectWriter(Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
     {
         this.output = output;
         this.numValues = numValues;
@@ -203,7 +203,7 @@ public sealed class DirectWriter
     /// <summary>
     /// Returns an instance suitable for encoding {@code numValues} using {@code bitsPerValue}
     /// </summary>
-    public static DirectWriter GetInstance(Org.Apache.Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
+    public static DirectWriter GetInstance(Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
     {
         if (Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
         {

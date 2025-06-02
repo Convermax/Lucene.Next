@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestTransactions : LuceneTestCase
 {
     private static volatile bool doFail;
@@ -90,11 +90,11 @@ public class TestTransactions : LuceneTestCase
 
     private class IndexerThread : TimedThread
     {
-        internal Org.Apache.Lucene.Store.Directory dir1;
-        internal Org.Apache.Lucene.Store.Directory dir2;
+        internal Lucene.Store.Directory dir1;
+        internal Lucene.Store.Directory dir2;
         internal object @lock;
         internal int nextID;
-        public IndexerThread(object @lock, Org.Apache.Lucene.Store.Directory dir1, Org.Apache.Lucene.Store.Directory dir2, TimedThread[] threads) : base(threads)
+        public IndexerThread(object @lock, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, TimedThread[] threads) : base(threads)
         {
             this.@lock = @lock;
             this.dir1 = dir1;
@@ -103,11 +103,11 @@ public class TestTransactions : LuceneTestCase
 
         public override void DoWork()
         {
-            Org.Apache.Lucene.Index.IndexWriter writer1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(3).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(2)));
+            Lucene.Index.IndexWriter writer1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(3).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(2)));
             ((ConcurrentMergeScheduler)(writer1.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
             // Intentionally use different params so flush/merge
             // happen @ different times
-            Org.Apache.Lucene.Index.IndexWriter writer2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(3)));
+            Lucene.Index.IndexWriter writer2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(3)));
             ((ConcurrentMergeScheduler)(writer2.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
             Update(writer1);
             Update(writer2);
@@ -181,14 +181,14 @@ public class TestTransactions : LuceneTestCase
             writer2.Dispose();
         }
 
-        public virtual void Update(Org.Apache.Lucene.Index.IndexWriter writer)
+        public virtual void Update(Lucene.Index.IndexWriter writer)
         {
             // Add 10 docs:
             FieldType customType = new FieldType(StringField.TYPE_NOT_STORED);
             customType.SetStoreTermVectors(true);
             for (int j = 0; j < 10; j++)
             {
-                Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document d = new Lucene.Document.Document();
                 int n = Random().NextInt();
                 d.Add(NewField("id", Convert.ToString(nextID++), customType));
                 d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
@@ -207,10 +207,10 @@ public class TestTransactions : LuceneTestCase
 
     private class SearcherThread : TimedThread
     {
-        internal Org.Apache.Lucene.Store.Directory dir1;
-        internal Org.Apache.Lucene.Store.Directory dir2;
+        internal Lucene.Store.Directory dir1;
+        internal Lucene.Store.Directory dir2;
         internal object @lock;
-        public SearcherThread(object @lock, Org.Apache.Lucene.Store.Directory dir1, Org.Apache.Lucene.Store.Directory dir2, TimedThread[] threads) : base(threads)
+        public SearcherThread(object @lock, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, TimedThread[] threads) : base(threads)
         {
             this.@lock = @lock;
             this.dir1 = dir1;
@@ -250,12 +250,12 @@ public class TestTransactions : LuceneTestCase
         }
     }
 
-    public virtual void InitIndex(Org.Apache.Lucene.Store.Directory dir)
+    public virtual void InitIndex(Lucene.Store.Directory dir)
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int j = 0; j < 7; j++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             int n = Random().NextInt();
             d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
             writer.AddDocument(d);

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestPendingDeletes : LuceneTestCase
 {
     protected virtual PendingDeletes NewPendingDeletes(SegmentCommitInfo commitInfo)
@@ -33,8 +33,8 @@ public class TestPendingDeletes : LuceneTestCase
 
     public virtual void TestDeleteDoc()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         AssertNull(deletes.GetLiveDocs());
@@ -65,8 +65,8 @@ public class TestPendingDeletes : LuceneTestCase
 
     public virtual void TestWriteLiveDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 6, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 6, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         AssertFalse(deletes.WriteLiveDocs(dir));
@@ -128,8 +128,8 @@ public class TestPendingDeletes : LuceneTestCase
 
     public virtual void TestIsFullyDeleted()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 3, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 3, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         FieldInfos fieldInfos = FieldInfos.EMPTY;
         si.GetCodec().FieldInfosFormat().Write(dir, si, "", fieldInfos, IOContext.DEFAULT);

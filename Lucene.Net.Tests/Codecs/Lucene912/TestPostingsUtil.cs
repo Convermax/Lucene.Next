@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public class TestPostingsUtil : LuceneTestCase
 {
     // checks for bug described in https://github.com/apache/lucene/issues/13373
@@ -32,9 +32,9 @@ public class TestPostingsUtil : LuceneTestCase
         long[] freqBuffer = new long[size];
         int delta = 1 << 30;
         docDeltaBuffer[0] = delta;
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 // In old implementation, this would cause integer overflow exception.
                 PostingsUtil.WriteVIntBlock(@out, docDeltaBuffer, freqBuffer, size, true);

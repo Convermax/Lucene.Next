@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using static Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using static Lucene.Tests.Store.MockDirectoryWrapper;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterOnError : LuceneTestCase
 {
@@ -57,18 +57,18 @@ public class TestIndexWriterOnError : LuceneTestCase
                     dir = NewMockDirectory();
                     dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
                     dir.SetUseSlowOpenClosers(false);
-                    Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+                    Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
                     // just for now, try to keep this test reproducible
                     conf.SetMergeScheduler(new SerialMergeScheduler());
                     // test never makes it this far...
                     int numDocs = AtLeast(2000);
-                    Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                    Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
                     // ensure there is always a commit
                     iw.Commit();
                     dir.FailOn(failOn);
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
                         doc.Add(new NumericDocValuesField("dv", i));
                         doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
@@ -124,7 +124,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                         else
                         {
                             // block docs
-                            Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                            Lucene.Document.Document doc2 = new Lucene.Document.Document();
                             doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
                             doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
                             doc2.Add(new StoredField("stored1", "foo"));
@@ -158,7 +158,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                             {
                                 if (Random().NextBoolean())
                                 {
-                                    Org.Apache.Lucene.Index.DirectoryReader ir = null;
+                                    Lucene.Index.DirectoryReader ir = null;
                                     try
                                     {
                                         ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
@@ -249,7 +249,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         }
     }
 
-    private Exception GetTragedy(Exception disaster, Org.Apache.Lucene.Index.IndexWriter writer, System.IO.Stream log)
+    private Exception GetTragedy(Exception disaster, Lucene.Index.IndexWriter writer, System.IO.Stream log)
     {
         Exception e = disaster;
         if (e is ObjectDisposedException)
@@ -295,7 +295,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         {
             if (r.NextInt(3000) == 0)
             {
-                if (CallStackContains(typeof(Org.Apache.Lucene.Index.IndexWriter)))
+                if (CallStackContains(typeof(Lucene.Index.IndexWriter)))
                 {
                     throw new OutOfMemoryException("Fake OutOfMemoryError");
                 }
@@ -315,7 +315,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         {
             if (r.NextInt(3000) == 0)
             {
-                if (CallStackContains(typeof(Org.Apache.Lucene.Index.IndexWriter)))
+                if (CallStackContains(typeof(Lucene.Index.IndexWriter)))
                 {
                     throw new UnknownError("Fake UnknownError");
                 }
@@ -335,7 +335,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         {
             if (r.NextInt(3000) == 0)
             {
-                if (CallStackContains(typeof(Org.Apache.Lucene.Index.IndexWriter)))
+                if (CallStackContains(typeof(Lucene.Index.IndexWriter)))
                 {
                     throw new LinkageError("Fake LinkageError");
                 }
@@ -355,7 +355,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         {
             if (r.NextInt(3000) == 0)
             {
-                if (CallStackContains(typeof(Org.Apache.Lucene.Index.IndexWriter)))
+                if (CallStackContains(typeof(Lucene.Index.IndexWriter)))
                 {
                     throw new IOError(new Exception("Fake IOError"));
                 }
@@ -363,6 +363,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestCheckpoint()
     {
         Random r = new Random(Random().NextLong());

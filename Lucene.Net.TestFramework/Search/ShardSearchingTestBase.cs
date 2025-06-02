@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public abstract class ShardSearchingTestBase : LuceneTestCase
 {
     // TODO: maybe SLM should throw this instead of returning null...
@@ -187,8 +187,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     /// </summary>
     protected sealed class NodeState : IDisposable
     {
-        public readonly Org.Apache.Lucene.Store.Directory dir;
-        public readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        public readonly Lucene.Store.Directory dir;
+        public readonly Lucene.Index.IndexWriter writer;
         public readonly SearcherLifetimeManager searchers;
         public readonly SearcherManager mgr;
         public readonly int myNodeID;
@@ -489,14 +489,14 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             // TODO: set warmer
             MockAnalyzer analyzer = new MockAnalyzer(Random());
             analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(analyzer);
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(analyzer);
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             if (VERBOSE)
             {
                 iwc.SetInfoStream(new PrintStreamInfoStream(System.@out));
             }
 
-            writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+            writer = new Lucene.Index.IndexWriter(dir, iwc);
             mgr = new SearcherManager(writer, null);
             searchers = new SearcherLifetimeManager();
             // Init w/ 0s... caller above will do initial

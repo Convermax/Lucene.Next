@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesFormatTestCase
 {
     protected override Codec GetCodec()
@@ -43,14 +43,14 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestSkipperAllEqualValue()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
+        using (Lucene.Store.Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NumericDocValuesField.IndexedField("dv", 0L));
                 writer.AddDocument(doc);
             }
@@ -74,10 +74,10 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     // break on different value
     public virtual void TestSkipperFewValuesSorted()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
         bool reverse = Random().NextBoolean();
         config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, reverse)));
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Store.Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
             int intervals = Random().NextInt(2, 10);
@@ -87,7 +87,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 numDocs[i] = Random().NextInt(10) + 16;
                 for (int j = 0; j < numDocs[i]; j++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(NumericDocValuesField.IndexedField("dv", i));
                     writer.AddDocument(doc);
                 }
@@ -130,9 +130,9 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     // break on empty doc values
     public virtual void TestSkipperAllEqualValueWithGaps()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
         config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG, false)));
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Store.Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
             int gaps = Random().NextInt(2, 10);
@@ -143,14 +143,14 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 numDocs[i] = Random().NextInt(10) + 16;
                 for (int j = 0; j < numDocs[i]; j++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("sort", totaldocs++));
                     doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
                     writer.AddDocument(doc);
                 }
 
                 // add doc with empty "dv"
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new NumericDocValuesField("sort", totaldocs++));
                 writer.AddDocument(doc);
             }
@@ -179,9 +179,9 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     // break on multi-values
     public virtual void TestSkipperAllEqualValueWithMultiValues()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
         config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG, false)));
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Store.Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
             int gaps = Random().NextInt(2, 10);
@@ -193,7 +193,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 numDocs[i] += docs;
                 for (int j = 0; j < docs; j++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("sort", totaldocs++));
                     doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
                     writer.AddDocument(doc);
@@ -202,7 +202,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 if (i != gaps - 1)
                 {
                     // add doc with mutivalues
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("sort", totaldocs++));
                     doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
                     doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));

@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,14 +25,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 {
-    internal BaseShapeDocValuesQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params Geometry[] geometries) : base(field, ValidateRelation(queryRelation), geometries)
+    internal BaseShapeDocValuesQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params Geometry[] geometries) : base(field, ValidateRelation(queryRelation), geometries)
     {
     }
 
-    private static Org.Apache.Lucene.Document.ShapeField.QueryRelation ValidateRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation)
+    private static Lucene.Document.ShapeField.QueryRelation ValidateRelation(Lucene.Document.ShapeField.QueryRelation queryRelation)
     {
         if (queryRelation == QueryRelation.CONTAINS)
         {
@@ -74,10 +74,10 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
             return this.MatchCost();
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly BaseShapeDocValuesQuery pclass;
         private readonly BinaryDocValues values;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator values, BaseShapeDocValuesQuery pclass, BinaryDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, BaseShapeDocValuesQuery pclass, BinaryDocValues values) : base(values)
         {
             this.values = values;
             this.pclass = pclass;
@@ -136,7 +136,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 
     protected virtual bool MatchesComponent(ShapeDocValues dv, ShapeField.QueryRelation queryRelation, Component2D component)
     {
-        Org.Apache.Lucene.Index.PointValues.Relation r = dv.Relate(component);
+        Lucene.Index.PointValues.Relation r = dv.Relate(component);
         if (r != Relation.CELL_OUTSIDE_QUERY)
         {
             if (queryRelation == ShapeField.QueryRelation.WITHIN)

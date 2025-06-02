@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public sealed class PositiveIntOutputs : Outputs<long>
 {
     private static readonly long NO_OUTPUT = 0L;
@@ -97,14 +97,14 @@ public sealed class PositiveIntOutputs : Outputs<long>
         }
     }
 
-    public override void Write(long output, Org.Apache.Lucene.Store.DataOutput @out)
+    public override void Write(long output, Lucene.Store.DataOutput @out)
     {
         if (!(Valid(output)))
             Debug.Fail("Valid(output)");
         @out.WriteVLong(output);
     }
 
-    public override long Read(Org.Apache.Lucene.Store.DataInput @in)
+    public override long Read(Lucene.Store.DataInput @in)
     {
         long v = @in.ReadVLong();
         if (v == 0)

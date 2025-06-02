@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,13 +26,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDuelingCodecs : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Store.Directory leftDir;
+    internal Lucene.Store.Directory leftDir;
     internal IndexReader leftReader;
     internal Codec leftCodec;
-    internal Org.Apache.Lucene.Store.Directory rightDir;
+    internal Lucene.Store.Directory rightDir;
     internal IndexReader rightReader;
     internal Codec rightCodec;
     internal RandomIndexWriter leftWriter;
@@ -56,11 +56,11 @@ public class TestDuelingCodecs : LuceneTestCase
         rightAnalyzer.SetMaxTokenLength(maxTermLength);
         // but these can be different
         // TODO: this turns this into a really big test of Multi*, is that what we want?
-        Org.Apache.Lucene.Index.IndexWriterConfig leftConfig = NewIndexWriterConfig(leftAnalyzer);
+        Lucene.Index.IndexWriterConfig leftConfig = NewIndexWriterConfig(leftAnalyzer);
         leftConfig.SetCodec(leftCodec);
         // preserve docids
         leftConfig.SetMergePolicy(NewLogMergePolicy());
-        Org.Apache.Lucene.Index.IndexWriterConfig rightConfig = NewIndexWriterConfig(rightAnalyzer);
+        Lucene.Index.IndexWriterConfig rightConfig = NewIndexWriterConfig(rightAnalyzer);
         rightConfig.SetCodec(rightCodec);
         // preserve docids
         rightConfig.SetMergePolicy(NewLogMergePolicy());
@@ -88,7 +88,7 @@ public class TestDuelingCodecs : LuceneTestCase
         // because linefiledocs doesn't cover all the possibilities.
         for (int i = 0; i < numdocs; i++)
         {
-            Org.Apache.Lucene.Document.Document document = lineFileDocs.NextDoc();
+            Lucene.Document.Document document = lineFileDocs.NextDoc();
             // grab the title and add some SortedSet instances for fun
             string title = document["titleTokenized"];
             string[] split = title.Split("\\s+");

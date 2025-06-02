@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,12 +22,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Uniformsplit;
+namespace Lucene.Tests.Codecs.Uniformsplit;
 public class Rot13CypherTestUtil
 {
     private static readonly int ENCODING_OFFSET = 7;
     private static readonly int ENCODING_ROTATION = 13;
-    public static byte[] Encode(Org.Apache.Lucene.Store.DataInput bytesInput, int length)
+    public static byte[] Encode(Lucene.Store.DataInput bytesInput, int length)
     {
         byte[] encodedBytes = new byte[length + ENCODING_OFFSET];
         for (int i = 0; i < length; i++)
@@ -38,7 +38,7 @@ public class Rot13CypherTestUtil
         return encodedBytes;
     }
 
-    public static byte[] Decode(Org.Apache.Lucene.Store.DataInput bytesInput, long length)
+    public static byte[] Decode(Lucene.Store.DataInput bytesInput, long length)
     {
         length -= ENCODING_OFFSET;
         bytesInput.SkipBytes(ENCODING_OFFSET);
@@ -67,7 +67,7 @@ public class Rot13CypherTestUtil
             return encodedBytes.length;
         }
 
-        public void WriteTo(Org.Apache.Lucene.Store.DataOutput dataOutput)
+        public void WriteTo(Lucene.Store.DataOutput dataOutput)
         {
             dataOutput.WriteBytes(encodedBytes, 0, encodedBytes.length);
         }

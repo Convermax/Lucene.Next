@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class LimitedFiniteStringsIterator : FiniteStringsIterator
 {
     /// <summary>
@@ -36,7 +36,7 @@ public class LimitedFiniteStringsIterator : FiniteStringsIterator
     /// </summary>
     /// <param name = "a">Automaton to create finite string from.</param>
     /// <param name = "limit">Maximum number of finite strings to create, or -1 for infinite.</param>
-    public LimitedFiniteStringsIterator(Org.Apache.Lucene.Util.Automaton.Automaton a, int limit) : base(a)
+    public LimitedFiniteStringsIterator(Lucene.Util.Automaton.Automaton a, int limit) : base(a)
     {
         if (limit != -1 && limit <= 0)
         {

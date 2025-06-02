@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,19 +27,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestPrefixRandom : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
         int num = AtLeast(1000);
         for (int i = 0; i < num; i++)
@@ -71,7 +71,7 @@ public class TestPrefixRandom : LuceneTestCase
             prefix = term.Bytes();
         }
 
-        protected override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new SimplePrefixTermsEnum(terms.GetEnumerator(), prefix);
         }
@@ -79,7 +79,7 @@ public class TestPrefixRandom : LuceneTestCase
         private class SimplePrefixTermsEnum : FilteredTermsEnum
         {
             private readonly BytesRef prefix;
-            private SimplePrefixTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, BytesRef prefix) : base(tenum)
+            private SimplePrefixTermsEnum(Lucene.Index.TermsEnum tenum, BytesRef prefix) : base(tenum)
             {
                 this.prefix = prefix;
                 SetInitialSeekTerm(new BytesRef(""));

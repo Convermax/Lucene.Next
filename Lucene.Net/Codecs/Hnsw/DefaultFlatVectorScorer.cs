@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Index;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Hnsw;
+namespace Lucene.Codecs.Hnsw;
 public class DefaultFlatVectorScorer : FlatVectorsScorer
 {
     public static readonly DefaultFlatVectorScorer INSTANCE = new DefaultFlatVectorScorer();
@@ -101,10 +101,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 return this.pclass.similarityFunction.Compare(this.pclass.vectors1.VectorValue(ord), this.pclass.vectors2.VectorValue(node));
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues vectors;
+            private readonly Lucene.Index.KnnVectorValues vectors;
             private readonly ByteScoringSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Index.KnnVectorValues vectors, ByteScoringSupplier pclass, int ord) : base(vectors)
+            public AnonymousAbstractRandomVectorScorer(Lucene.Index.KnnVectorValues vectors, ByteScoringSupplier pclass, int ord) : base(vectors)
             {
                 this.vectors = vectors;
                 this.pclass = pclass;
@@ -152,10 +152,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 return this.pclass.similarityFunction.Compare(this.pclass.vectors1.VectorValue(ord), this.pclass.vectors2.VectorValue(node));
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues vectors;
+            private readonly Lucene.Index.KnnVectorValues vectors;
             private readonly FloatScoringSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Index.KnnVectorValues vectors, FloatScoringSupplier pclass, int ord) : base(vectors)
+            public AnonymousAbstractRandomVectorScorer1(Lucene.Index.KnnVectorValues vectors, FloatScoringSupplier pclass, int ord) : base(vectors)
             {
                 this.vectors = vectors;
                 this.pclass = pclass;

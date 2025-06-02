@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Bkd;
+using Lucene.Codecs;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextPointsWriter : PointsWriter
 {
     public static readonly BytesRef NUM_DATA_DIMS = new BytesRef("num data dims ");
@@ -48,7 +48,7 @@ internal class SimpleTextPointsWriter : PointsWriter
     public static readonly BytesRef POINT_COUNT = new BytesRef("point count ");
     public static readonly BytesRef DOC_COUNT = new BytesRef("doc count ");
     public static readonly BytesRef END = new BytesRef("END");
-    private Org.Apache.Lucene.Store.IndexOutput dataOut;
+    private Lucene.Store.IndexOutput dataOut;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly SegmentWriteState writeState;
     internal readonly Dictionary<string, long> indexFPs = new Dictionary();
@@ -66,7 +66,7 @@ internal class SimpleTextPointsWriter : PointsWriter
         // We use our own fork of the BKDWriter to customize how it writes the index and blocks to disk:
         using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, values.Count))
         {
-            values.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
             // We could have 0 points on merge since all docs with points may be deleted:
             if (writer.GetPointCount() > 0)
             {
@@ -75,7 +75,7 @@ internal class SimpleTextPointsWriter : PointsWriter
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -87,7 +87,7 @@ internal class SimpleTextPointsWriter : PointsWriter
             writer.Add(packedValue, docID);
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -108,7 +108,7 @@ internal class SimpleTextPointsWriter : PointsWriter
             dataOut = null;
             // Write index file
             string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
-            using (Org.Apache.Lucene.Store.IndexOutput indexOut = writeState.directory.CreateOutput(fileName, writeState.context))
+            using (Lucene.Store.IndexOutput indexOut = writeState.directory.CreateOutput(fileName, writeState.context))
             {
                 int count = indexFPs.Count;
                 Write(indexOut, FIELD_COUNT);
@@ -129,17 +129,17 @@ internal class SimpleTextPointsWriter : PointsWriter
         }
     }
 
-    private void Write(Org.Apache.Lucene.Store.IndexOutput @out, string s)
+    private void Write(Lucene.Store.IndexOutput @out, string s)
     {
         SimpleTextUtil.Write(@out, s, scratch);
     }
 
-    private void Write(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef b)
+    private void Write(Lucene.Store.IndexOutput @out, BytesRef b)
     {
         SimpleTextUtil.Write(@out, b);
     }
 
-    private void Newline(Org.Apache.Lucene.Store.IndexOutput @out)
+    private void Newline(Lucene.Store.IndexOutput @out)
     {
         SimpleTextUtil.WriteNewline(@out);
     }

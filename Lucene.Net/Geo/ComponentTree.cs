@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 internal sealed class ComponentTree : Component2D
 {
     /// <summary>
@@ -259,11 +259,11 @@ internal sealed class ComponentTree : Component2D
         return component.WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }
 
-    public Org.Apache.Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+    public Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
         if (minY <= this.maxY && minX <= this.maxX)
         {
-            Org.Apache.Lucene.Index.PointValues.Relation relation = component.Relate(minX, maxX, minY, maxY);
+            Lucene.Index.PointValues.Relation relation = component.Relate(minX, maxX, minY, maxY);
             if (relation != Relation.CELL_OUTSIDE_QUERY)
             {
                 return relation;
@@ -376,17 +376,17 @@ internal sealed class ComponentTree : Component2D
         return newNode;
     }
 
-    Org.Apache.Lucene.Geo.Component2D.WithinRelation Org.Apache.Lucene.Geo.Component2D.WithinPoint(double x, double y)
+    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Org.Apache.Lucene.Geo.Component2D.WithinRelation Org.Apache.Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Org.Apache.Lucene.Geo.Component2D.WithinRelation Org.Apache.Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

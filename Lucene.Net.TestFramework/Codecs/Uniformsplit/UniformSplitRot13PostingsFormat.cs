@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Uniformsplit;
+namespace Lucene.Tests.Codecs.Uniformsplit;
 public class UniformSplitRot13PostingsFormat : PostingsFormat
 {
     public static volatile bool encoderCalled;
@@ -91,13 +91,13 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
             this.pclass.RecordFieldsMetadataEncodingCall();
         }
 
-        private readonly Org.Apache.Lucene.Codecs.PostingsWriterBase postingsWriter;
-        private readonly Org.Apache.Lucene.Index.SegmentWriteState segmentWriteState;
+        private readonly Lucene.Codecs.PostingsWriterBase postingsWriter;
+        private readonly Lucene.Index.SegmentWriteState segmentWriteState;
         private readonly int targetNumBlockLines;
         private readonly int deltaNumLines;
-        private readonly Org.Apache.Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder;
+        private readonly Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder;
         private readonly UniformSplitRot13PostingsFormat pclass;
-        public AnonymousUniformSplitTermsWriter(Org.Apache.Lucene.Codecs.PostingsWriterBase postingsWriter, Org.Apache.Lucene.Index.SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, Org.Apache.Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder, UniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
+        public AnonymousUniformSplitTermsWriter(Lucene.Codecs.PostingsWriterBase postingsWriter, Lucene.Index.SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, Lucene.Codecs.Uniformsplit.BlockEncoder blockEncoder, UniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
         {
             this.postingsWriter = postingsWriter;
             this.segmentWriteState = segmentWriteState;
@@ -148,7 +148,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
             return encodedBytes.length;
         }
 
-        public void WriteTo(Org.Apache.Lucene.Store.DataOutput dataOutput)
+        public void WriteTo(Lucene.Store.DataOutput dataOutput)
         {
             encoderCalled = true;
             dataOutput.WriteBytes(encodedBytes, 0, encodedBytes.length);

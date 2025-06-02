@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal abstract class FieldTermIterator : BytesRefIterator
 {
     /// <summary>
@@ -34,5 +34,5 @@ internal abstract class FieldTermIterator : BytesRefIterator
      // TODO: this is really per-iterator not per term, but when we use MergedPrefixCodedTermsIterator
     // we need to know which iterator we are on
     internal abstract long DelGen();
-    public abstract Org.Apache.Lucene.Util.BytesRef Next();
+    public abstract Lucene.Util.BytesRef Next();
 }

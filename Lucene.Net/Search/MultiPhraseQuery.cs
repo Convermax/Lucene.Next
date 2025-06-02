@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search.Similarities;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class MultiPhraseQuery : Query
 {
     /// <summary>
@@ -71,7 +71,7 @@ public class MultiPhraseQuery : Query
         /// Sets the phrase slop for this query.
         /// </summary>
         /// <remarks>@seePhraseQuery#getSlop()</remarks>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder SetSlop(int s)
+        public virtual Lucene.Search.BooleanQuery.Builder SetSlop(int s)
         {
             if (s < 0)
             {
@@ -85,7 +85,7 @@ public class MultiPhraseQuery : Query
         /// <summary>
         /// Add a single term at the next position in the phrase.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term term)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term)
         {
             return Add(new Term[] { term });
         }
@@ -95,7 +95,7 @@ public class MultiPhraseQuery : Query
         /// disjunction). The array is not copied or mutated, the caller should consider it immutable
         /// subsequent to calling this method.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term[] terms)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term[] terms)
         {
             int position = 0;
             if (positions.Count() > 0)
@@ -107,7 +107,7 @@ public class MultiPhraseQuery : Query
         /// Allows to specify the relative position of terms within the phrase. The array is not copied
         /// or mutated, the caller should consider it immutable subsequent to calling this method.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term[] terms, int position)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term[] terms, int position)
         {
             Objects.RequireNonNull(terms, "Term array must not be null");
             if (termArrays.Count == 0)
@@ -253,7 +253,7 @@ public class MultiPhraseQuery : Query
             }
         }
 
-        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
+        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
         {
             if (!(this.pclass.termArrays.length != 0))
                 Debug.Fail("termArrays.length!=0");
@@ -272,7 +272,7 @@ public class MultiPhraseQuery : Query
             }
 
             // Reuse single TermsEnum below:
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = fieldTerms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = fieldTerms.GetEnumerator();
             float totalMatchCost = 0;
             for (int pos = 0; pos < postingsFreqs.Length; pos++)
             {
@@ -320,14 +320,14 @@ public class MultiPhraseQuery : Query
             }
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly string field;
-        private readonly Org.Apache.Lucene.Search.IndexSearcher searcher;
-        private readonly Org.Apache.Lucene.Search.ScoreMode scoreMode;
+        private readonly Lucene.Search.IndexSearcher searcher;
+        private readonly Lucene.Search.ScoreMode scoreMode;
         private readonly MultiPhraseQuery pclass;
         private readonly Dictionary<Term, TermStates> termStates;
         private readonly float boost;
-        public AnonymousPhraseWeight(Org.Apache.Lucene.Search.Query query, string field, Org.Apache.Lucene.Search.IndexSearcher searcher, Org.Apache.Lucene.Search.ScoreMode scoreMode, MultiPhraseQuery pclass, Dictionary<Term, TermStates> termStates, float boost) : base(query, field, searcher, scoreMode)
+        public AnonymousPhraseWeight(Lucene.Search.Query query, string field, Lucene.Search.IndexSearcher searcher, Lucene.Search.ScoreMode scoreMode, MultiPhraseQuery pclass, Dictionary<Term, TermStates> termStates, float boost) : base(query, field, searcher, scoreMode)
         {
             this.field = field;
             this.searcher = searcher;

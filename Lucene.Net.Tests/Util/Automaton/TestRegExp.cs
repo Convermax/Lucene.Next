@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestRegExp : LuceneTestCase
 {
     /// <summary>
@@ -31,7 +31,7 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestSmoke()
     {
         RegExp r = new RegExp("a(b+|c+)d");
-        Org.Apache.Lucene.Util.Automaton.Automaton a = r.ToAutomaton();
+        Lucene.Util.Automaton.Automaton a = r.ToAutomaton();
         AssertTrue(a.IsDeterministic());
         CharacterRunAutomaton run = new CharacterRunAutomaton(a);
         AssertTrue(run.Run("abbbbbd"));
@@ -42,14 +42,14 @@ public class TestRegExp : LuceneTestCase
     // LUCENE-6046
     public virtual void TestRepeatWithEmptyString()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new RegExp("[^y]*{1,2}").ToAutomaton();
+        Lucene.Util.Automaton.Automaton a = new RegExp("[^y]*{1,2}").ToAutomaton();
         // paranoia:
         AssertTrue(a.ToString().Length() > 0);
     }
 
     public virtual void TestRepeatWithEmptyLanguage()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new RegExp("#*").ToAutomaton();
+        Lucene.Util.Automaton.Automaton a = new RegExp("#*").ToAutomaton();
         // paranoia:
         AssertTrue(a.ToString().Length() > 0);
         a = new RegExp("#+").ToAutomaton();
@@ -243,14 +243,14 @@ public class TestRegExp : LuceneTestCase
         AssertTrue("Java regex " + regexPattern + " did not match doc value " + docValue, matcher.Matches());
         int matchFlags = caseSensitiveQuery ? 0 : RegExp.ASCII_CASE_INSENSITIVE;
         RegExp regex = new RegExp(regexPattern, RegExp.ALL, matchFlags);
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         ByteRunAutomaton bytesMatcher = new ByteRunAutomaton(automaton);
         BytesRef br = NewBytesRef(docValue);
         AssertTrue("[" + regexPattern + "]should match [" + docValue + "]" + substitutionPoint + "-" + substitutionLength + "/" + docValue.Length(), bytesMatcher.Run(br.bytes, br.offset, br.length));
         if (caseSensitiveQuery == false)
         {
             RegExp caseSensitiveRegex = new RegExp(regexPattern);
-            Org.Apache.Lucene.Util.Automaton.Automaton csAutomaton = caseSensitiveRegex.ToAutomaton();
+            Lucene.Util.Automaton.Automaton csAutomaton = caseSensitiveRegex.ToAutomaton();
             csAutomaton = Operations.Determinize(csAutomaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             ByteRunAutomaton csBytesMatcher = new ByteRunAutomaton(csAutomaton);
             AssertFalse("[" + regexPattern + "] with case sensitive setting should not match [" + docValue + "]", csBytesMatcher.Run(br.bytes, br.offset, br.length));
@@ -272,8 +272,8 @@ public class TestRegExp : LuceneTestCase
     [Obsolete("Obsolete")]
     public virtual void TestDeprecatedComplement()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton expected = Operations.Complement(Automata.MakeString("abcd"), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        Org.Apache.Lucene.Util.Automaton.Automaton actual = new RegExp("~(abcd)", RegExp.DEPRECATED_COMPLEMENT).ToAutomaton();
+        Lucene.Util.Automaton.Automaton expected = Operations.Complement(Automata.MakeString("abcd"), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Lucene.Util.Automaton.Automaton actual = new RegExp("~(abcd)", RegExp.DEPRECATED_COMPLEMENT).ToAutomaton();
         AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
     }
 }

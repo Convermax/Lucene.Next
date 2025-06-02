@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestByteBuffersDirectory : BaseDirectoryTestCase
 {
     private Func<ByteBuffersDirectory> implSupplier;
@@ -34,20 +34,21 @@ public class TestByteBuffersDirectory : BaseDirectoryTestCase
         this.implSupplier = implSupplier;
     }
 
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return implSupplier.Get();
     }
 
+    [Test]
     public virtual void TestBuildIndex()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(null))
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE)))
+        using (Lucene.Store.Directory dir = GetDirectory(null))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE)))
         {
             int docs = RandomizedTest.RandomIntBetween(0, 10);
             for (int i = docs; i > 0; i--)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewStringField("content", English.IntToEnglish(i).Trim(), Field.Store.YES));
                 writer.AddDocument(doc);
             }

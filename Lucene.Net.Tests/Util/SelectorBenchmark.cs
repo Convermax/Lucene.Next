@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.BaseSortTestCase;
+using static Lucene.Util.BaseSortTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class SelectorBenchmark
 {
     private static readonly int ARRAY_LENGTH = 20000;
@@ -75,14 +75,14 @@ public class SelectorBenchmark
         System.@out.Println("WARMUP");
         BenchmarkSelectors(Strategy.RANDOM, random, seed);
         System.@out.Println();
-        foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
+        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
         {
             System.@out.Println(strategy);
             BenchmarkSelectors(strategy, random, seed);
         }
     }
 
-    private static void BenchmarkSelectors(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, long seed)
+    private static void BenchmarkSelectors(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, long seed)
     {
         foreach (SelectorFactory selectorFactory in SelectorFactory.Values())
         {
@@ -93,7 +93,7 @@ public class SelectorBenchmark
         }
     }
 
-    private static void BenchmarkSelector(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, SelectorFactory selectorFactory, Random random)
+    private static void BenchmarkSelector(Lucene.Util.BaseSortTestCase.Strategy strategy, SelectorFactory selectorFactory, Random random)
     {
         for (int i = 0; i < RUNS; i++)
         {
@@ -118,7 +118,7 @@ public class SelectorBenchmark
         }
     }
 
-    private static Entry[] CreateArray(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
+    private static Entry[] CreateArray(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
     {
         Entry[] arr = new Entry[ARRAY_LENGTH];
         for (int i = 0; i < arr.Length; ++i)

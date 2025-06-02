@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Search;
+using Lucene.Tests.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Knn;
+namespace Lucene.Search.Knn;
 public class TestMultiLeafKnnCollector : LuceneTestCase
 {
     /// <summary>

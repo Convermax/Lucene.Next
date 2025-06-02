@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class DataOutput
 {
     private byte[] groupVIntBytes;
@@ -280,7 +280,7 @@ public abstract class DataOutput
     /// <summary>
     /// Copy numBytes bytes from input to ourself.
     /// </summary>
-    public virtual void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
+    public virtual void CopyBytes(Lucene.Store.DataInput input, long numBytes)
     {
         if (!(numBytes >= 0))
             Debug.Fail("numBytes=" + numBytes);

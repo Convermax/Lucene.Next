@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class ReadersAndUpdates
 {
     // Not final because we replace (clone) when we need to
@@ -52,7 +52,7 @@ internal sealed class ReadersAndUpdates
     // these updates (remapping their docIDs) to the newly merged segment
     private readonly Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = new Dictionary();
     // Only set if there are doc values updates against this segment, and the index is sorted:
-    internal Org.Apache.Lucene.Index.Sorter.DocMap sortMap;
+    internal Lucene.Index.Sorter.DocMap sortMap;
     internal readonly AtomicInt64 ramBytesUsed = new AtomicInt64();
     internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentCommitInfo info, PendingDeletes pendingDeletes)
     {
@@ -169,7 +169,7 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns a {@link SegmentReader}.
     /// </summary>
-    public SegmentReader GetReader(Org.Apache.Lucene.Store.IOContext context)
+    public SegmentReader GetReader(Lucene.Store.IOContext context)
     {
         lock (this)
         {
@@ -237,7 +237,7 @@ internal sealed class ReadersAndUpdates
     /// Returns a ref to a clone. NOTE: you should decRef() the reader when you're done (ie do not call
     /// close()).
     /// </summary>
-    public SegmentReader GetReadOnlyClone(Org.Apache.Lucene.Store.IOContext context)
+    public SegmentReader GetReadOnlyClone(Lucene.Store.IOContext context)
     {
         lock (this)
         {
@@ -335,7 +335,7 @@ internal sealed class ReadersAndUpdates
     // Commit live docs (writes new _X_N.del files) and field updates (writes new
     // _X_N updates files) to the directory; returns true if it wrote any file
     // and false if there were no new deletes or updates to write:
-    public bool WriteLiveDocs(Org.Apache.Lucene.Store.Directory dir)
+    public bool WriteLiveDocs(Lucene.Store.Directory dir)
     {
         lock (this)
         {
@@ -343,7 +343,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private void HandleDVUpdates(FieldInfos infos, Org.Apache.Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, HashSet<string>> fieldFiles, long maxDelGen, InfoStream infoStream)
+    private void HandleDVUpdates(FieldInfos infos, Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, HashSet<string>> fieldFiles, long maxDelGen, InfoStream infoStream)
     {
         lock (this)
         {
@@ -379,7 +379,7 @@ internal sealed class ReadersAndUpdates
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
                 string segmentSuffix = Convert.ToString(nextDocValuesGen, Character.MAX_RADIX);
-                Org.Apache.Lucene.Store.IOContext updatesContext = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), bytes));
+                Lucene.Store.IOContext updatesContext = new Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), bytes));
                 FieldInfo fieldInfo = infos.FieldInfo(field);
                 if (!(fieldInfo != null))
                     Debug.Fail("fieldInfo!=null");
@@ -617,7 +617,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private HashSet<string> WriteFieldInfosGen(FieldInfos fieldInfos, Org.Apache.Lucene.Store.Directory dir, FieldInfosFormat infosFormat)
+    private HashSet<string> WriteFieldInfosGen(FieldInfos fieldInfos, Lucene.Store.Directory dir, FieldInfosFormat infosFormat)
     {
         lock (this)
         {
@@ -627,7 +627,7 @@ internal sealed class ReadersAndUpdates
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
             long estInfosSize = 40 + 90L * fieldInfos.Count();
-            Org.Apache.Lucene.Store.IOContext infosContext = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), estInfosSize));
+            Lucene.Store.IOContext infosContext = new Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), estInfosSize));
             // separately also track which files were created for this gen
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
             infosFormat.Write(trackingDir, info.info, segmentSuffix, fieldInfos, infosContext);
@@ -636,7 +636,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    public bool WriteFieldUpdates(Org.Apache.Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, long maxDelGen, InfoStream infoStream)
+    public bool WriteFieldUpdates(Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, long maxDelGen, InfoStream infoStream)
     {
         lock (this)
         {
@@ -883,7 +883,7 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns a reader for merge, with the latest doc values updates and deletions.
     /// </summary>
-    internal MergePolicy.MergeReader GetReaderForMerge(Org.Apache.Lucene.Store.IOContext context, IOConsumer<MergePolicy.MergeReader> readerConsumer)
+    internal MergePolicy.MergeReader GetReaderForMerge(Lucene.Store.IOContext context, IOConsumer<MergePolicy.MergeReader> readerConsumer)
     {
         lock (this)
         {

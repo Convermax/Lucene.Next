@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class GroupVIntUtil
 {
     // the maximum length of a single group-varint is 4 integers + 1 byte flag.
@@ -40,7 +40,7 @@ public sealed class GroupVIntUtil
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "limit">the number of int values to read.</param>
     /// <remarks>@lucene.experimental</remarks>
-    public static void ReadGroupVInts(Org.Apache.Lucene.Store.DataInput @in, long[] dst, int limit)
+    public static void ReadGroupVInts(Lucene.Store.DataInput @in, long[] dst, int limit)
     {
         int i;
         for (i = 0; i <= limit - 4; i += 4)
@@ -61,7 +61,7 @@ public sealed class GroupVIntUtil
     /// <param name = "in">the input to use to read data.</param>
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "offset">the offset in the array to start storing ints.</param>
-    public static void ReadGroupVInt(Org.Apache.Lucene.Store.DataInput @in, long[] dst, int offset)
+    public static void ReadGroupVInt(Lucene.Store.DataInput @in, long[] dst, int offset)
     {
         int flag = @in.ReadByte() & 0xFF;
         int n1Minus1 = flag >> 6;
@@ -74,7 +74,7 @@ public sealed class GroupVIntUtil
         dst[offset + 3] = ReadLongInGroup(@in, n4Minus1);
     }
 
-    private static long ReadLongInGroup(Org.Apache.Lucene.Store.DataInput @in, int numBytesMinus1)
+    private static long ReadLongInGroup(Lucene.Store.DataInput @in, int numBytesMinus1)
     {
         switch (numBytesMinus1)
         {
@@ -112,7 +112,7 @@ public sealed class GroupVIntUtil
     /// <returns>the number of bytes read excluding the flag. this indicates the number of positions
     ///     should to be increased for caller, it is 0 or positive number and less than {@link
     ///     #MAX_LENGTH_PER_GROUP}</returns>
-    public static int ReadGroupVInt(Org.Apache.Lucene.Store.DataInput @in, long remaining, IntReader reader, long pos, long[] dst, int offset)
+    public static int ReadGroupVInt(Lucene.Store.DataInput @in, long remaining, IntReader reader, long pos, long[] dst, int offset)
     {
         if (remaining < MAX_LENGTH_PER_GROUP)
         {
@@ -159,7 +159,7 @@ public sealed class GroupVIntUtil
     /// The implementation for group-varint encoding, It uses a maximum of {@link
     /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
     /// </summary>
-    public static void WriteGroupVInts(Org.Apache.Lucene.Store.DataOutput @out, byte[] scratch, long[] values, int limit)
+    public static void WriteGroupVInts(Lucene.Store.DataOutput @out, byte[] scratch, long[] values, int limit)
     {
         int readPos = 0;
         // encode each group

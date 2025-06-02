@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSearchWithThreads : LuceneTestCase
 {
     public virtual void Test()
@@ -33,10 +33,10 @@ public class TestSearchWithThreads : LuceneTestCase
         int numThreads = TEST_NIGHTLY ? 5 : 2;
         int numSearches = TEST_NIGHTLY ? AtLeast(2000) : AtLeast(500);
         int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(200);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field body = NewTextField("body", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field body = NewTextField("body", "", Field.Store.NO);
         doc.Add(body);
         StringBuilder sb = new StringBuilder();
         for (int docCount = 0; docCount < numDocs; docCount++)

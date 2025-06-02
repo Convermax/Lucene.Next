@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 {
     private IList<BooleanClause> clauses;

@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 internal class AssertingWeight : FilterWeight
 {
     internal readonly Random random;

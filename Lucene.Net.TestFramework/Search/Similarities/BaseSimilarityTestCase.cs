@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,17 +29,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search.Similarities;
+namespace Lucene.Tests.Search.Similarities;
 public abstract class BaseSimilarityTestCase : LuceneTestCase
 {
     internal static LeafReader READER;
-    internal static Org.Apache.Lucene.Store.Directory DIR;
+    internal static Lucene.Store.Directory DIR;
+    [BeforeClass]
     public static void BeforeClass()
     {
         // with norms
         DIR = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), DIR);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType.SetOmitNorms(true);
         doc.Add(NewField("field", "value", fieldType));
@@ -48,6 +49,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         writer.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         IOUtils.Dispose(READER, DIR);
@@ -389,7 +391,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     private static void DoTestScoring(Similarity similarity, CollectionStatistics corpus, TermStatistics term, float boost, float freq, int norm)
     {
         bool success = false;
-        Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
+        Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
         try
         {
             float maxScore = scorer.Score(float.MaxValue, 1);
@@ -493,7 +495,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             if (term.DocFreq() > 1 && freq < term.TotalTermFreq())
             {
                 TermStatistics prevTerm = new TermStatistics(term.Term(), term.DocFreq() - 1, term.TotalTermFreq() - 1);
-                Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
+                Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
                 float prevTermScore = prevTermScorer.Score(freq, norm);
                 // check that score isn't infinite or negative
                 AssertTrue(Float.IsFinite(prevTermScore));

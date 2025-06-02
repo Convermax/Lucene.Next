@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Blockterms;
-using Org.Apache.Lucene.Codecs.Blocktreeords;
-using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Codecs.Memory;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Blockterms;
+using Lucene.Codecs.Blocktreeords;
+using Lucene.Codecs.Lucene90.Blocktree;
+using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Memory;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Mockrandom;
+namespace Lucene.Tests.Codecs.Mockrandom;
 public sealed class MockRandomPostingsFormat : PostingsFormat
 {
     private readonly Random seedRandom;
@@ -88,7 +88,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         }
 
         string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SEED_EXT);
-        using (Org.Apache.Lucene.Store.IndexOutput @out = state.directory.CreateOutput(seedFileName, state.context))
+        using (Lucene.Store.IndexOutput @out = state.directory.CreateOutput(seedFileName, state.context))
         {
             CodecUtil.WriteIndexHeader(@out, "MockRandomSeed", 0, state.segmentInfo.GetId(), state.segmentSuffix);
             @out.WriteLong(seed);
@@ -287,7 +287,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
         string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SEED_EXT);
-        Org.Apache.Lucene.Store.ChecksumIndexInput @in = state.directory.OpenChecksumInput(seedFileName);
+        Lucene.Store.ChecksumIndexInput @in = state.directory.OpenChecksumInput(seedFileName);
         CodecUtil.CheckIndexHeader(@in, "MockRandomSeed", 0, 0, state.segmentInfo.GetId(), state.segmentSuffix);
         long seed = @in.ReadLong();
         CodecUtil.CheckFooter(@in);

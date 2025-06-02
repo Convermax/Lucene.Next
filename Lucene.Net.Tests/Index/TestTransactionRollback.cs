@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,11 +24,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestTransactionRollback : LuceneTestCase
 {
     private static readonly string FIELD_RECORD_ID = "record_id";
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     // Rolls back index to a chosen ID
     private void RollBackLast(int id)
     {
@@ -54,7 +54,7 @@ public class TestTransactionRollback : LuceneTestCase
             throw new Exception("Couldn't find commit point " + id);
         }
 
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
         Dictionary<string, string> data = new Dictionary();
         data.Put("index", "Rolled back to 1-" + id);
         w.SetLiveCommitData(data.EntrySet());
@@ -68,13 +68,13 @@ public class TestTransactionRollback : LuceneTestCase
         {
             expectedLastRecordId -= 10;
             RollBackLast(expectedLastRecordId);
-            Org.Apache.Lucene.Util.BitSet expecteds = new Org.Apache.Lucene.Util.BitSet(100);
+            Lucene.Util.BitSet expecteds = new Lucene.Util.BitSet(100);
             expecteds.Set(1, (expectedLastRecordId + 1), true);
             CheckExpecteds(expecteds);
         }
     }
 
-    private void CheckExpecteds(Org.Apache.Lucene.Util.BitSet expecteds)
+    private void CheckExpecteds(Lucene.Util.BitSet expecteds)
     {
         IndexReader r = DirectoryReader.Open(dir);
         // Perhaps not the most efficient approach but meets our
@@ -105,10 +105,10 @@ public class TestTransactionRollback : LuceneTestCase
         dir = NewDirectory();
         // Build index, of records 1 to 100, committing after each batch of 10
         IndexDeletionPolicy sdp = new KeepAllDeletionPolicy();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(sdp));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(sdp));
         for (int currentRecordId = 1; currentRecordId <= 100; currentRecordId++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField(FIELD_RECORD_ID, "" + currentRecordId, Field.Store.YES));
             w.AddDocument(doc);
             if (currentRecordId % 10 == 0)
@@ -182,7 +182,7 @@ public class TestTransactionRollback : LuceneTestCase
         {
             // Unless you specify a prior commit point, rollback
             // should not work:
-            new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
+            new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
             IndexReader r = DirectoryReader.Open(dir);
             AssertEquals(100, r.NumDocs());
             r.Dispose();

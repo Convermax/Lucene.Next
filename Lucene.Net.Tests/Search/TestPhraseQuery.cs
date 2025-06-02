@@ -1,17 +1,17 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -33,7 +33,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestPhraseQuery : LuceneTestCase
 {
     /// <summary>
@@ -43,23 +43,24 @@ public class TestPhraseQuery : LuceneTestCase
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private PhraseQuery query;
-    private static Org.Apache.Lucene.Store.Directory directory;
+    private static Lucene.Store.Directory directory;
+    [BeforeClass]
     public static void BeforeClass()
     {
         directory = NewDirectory();
         Analyzer analyzer = new AnonymousAnalyzer();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, analyzer);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "one two three four five", Field.Store.YES));
         doc.Add(NewTextField("repeated", "this is a repeated field - first part", Field.Store.YES));
-        Org.Apache.Lucene.Document.Field repeatedField = NewTextField("repeated", "second part of a repeated field", Field.Store.YES);
+        Lucene.Document.Field repeatedField = NewTextField("repeated", "second part of a repeated field", Field.Store.YES);
         doc.Add(repeatedField);
         doc.Add(NewTextField("palindrome", "one two three two one", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.YES));
         writer.AddDocument(doc);
         reader = writer.GetReader();
@@ -85,6 +86,7 @@ public class TestPhraseQuery : LuceneTestCase
         base.SetUp();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         searcher = null;
@@ -179,10 +181,10 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestPhraseQueryWithStopAnalyzer()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         Analyzer stopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(stopAnalyzer));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "the stop words are here", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -199,12 +201,12 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestPhraseQueryInConjunctionScorer()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("source", "marketing info", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("contents", "foobar", Field.Store.YES));
         doc.Add(NewTextField("source", "marketing info", Field.Store.YES));
         writer.AddDocument(doc);
@@ -224,13 +226,13 @@ public class TestPhraseQuery : LuceneTestCase
         QueryUtils.Check(Random(), termQuery, searcher);
         reader.Dispose();
         writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("contents", "map entry woo", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("contents", "woo map entry", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("contents", "map foobarword entry woo", Field.Store.YES));
         writer.AddDocument(doc);
         reader = writer.GetReader();
@@ -259,15 +261,15 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestSlopScoring()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetSimilarity(new BM25Similarity()));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "foo firstname lastname foo", Field.Store.YES));
         writer.AddDocument(doc);
-        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc2 = new Lucene.Document.Document();
         doc2.Add(NewTextField("field", "foo firstname zzz lastname foo", Field.Store.YES));
         writer.AddDocument(doc2);
-        Org.Apache.Lucene.Document.Document doc3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc3 = new Lucene.Document.Document();
         doc3.Add(NewTextField("field", "foo firstname zzz yyy lastname foo", Field.Store.YES));
         writer.AddDocument(doc3);
         IndexReader reader = writer.GetReader();
@@ -475,7 +477,7 @@ public class TestPhraseQuery : LuceneTestCase
     /// </summary>
     public virtual void TestZeroPosIncr()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Token[] tokens = new Token[3];
         tokens[0] = new Token();
         tokens[0].Append("a");
@@ -487,7 +489,7 @@ public class TestPhraseQuery : LuceneTestCase
         tokens[2].Append("b");
         tokens[2].SetPositionIncrement(1);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
         IndexReader r = writer.GetReader();
@@ -516,12 +518,12 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestRandomPhrases()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
         IList<IList<string>> docs = new List();
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("f", "", Field.Store.NO);
+        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("f", "", Field.Store.NO);
         d.Add(f);
         Random r = Random();
         int NUM_DOCS = AtLeast(10);
@@ -657,13 +659,13 @@ public class TestPhraseQuery : LuceneTestCase
     };
     public virtual void TestTopPhrases()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         string[] docs = ArrayUtil.CopyArray(DOCS);
         Collections.Shuffle(Arrays.AsList(docs), Random());
         foreach (string value in DOCS)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new TextField("f", value, Store.NO));
             w.AddDocument(doc);
         }
@@ -694,31 +696,31 @@ public class TestPhraseQuery : LuceneTestCase
         DummyImpactsEnum impacts1 = new DummyImpactsEnum(1000);
         DummyImpactsEnum impacts2 = new DummyImpactsEnum(2000);
         ImpactsSource mergedImpacts = ExactPhraseMatcher.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 });
-        impacts1.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 12), new Org.Apache.Lucene.Index.Impact(8, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 });
+        impacts1.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 });
         // Merge with empty impacts
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[0][], new int[0]);
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 12), new Org.Apache.Lucene.Index.Impact(8, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Index.Impact[0][], new int[0]);
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Merge with dummy impacts
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1) } }, new int[] { 5000 });
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 12), new Org.Apache.Lucene.Index.Impact(8, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(int.MaxValue, 1) } }, new int[] { 5000 });
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Merge with dummy impacts that we don't special case
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(int.MaxValue, 2) } }, new int[] { 5000 });
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 12), new Org.Apache.Lucene.Index.Impact(8, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(int.MaxValue, 2) } }, new int[] { 5000 });
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // First level of impacts2 doesn't cover the first level of impacts1
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(2, 10), new Org.Apache.Lucene.Index.Impact(6, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 9), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(7, 13) } }, new int[] { 90, 1000 });
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 12), new Org.Apache.Lucene.Index.Impact(7, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(7, 13) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(6, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 90, 1000 });
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(7, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Second level of impacts2 doesn't cover the first level of impacts1
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(2, 10), new Org.Apache.Lucene.Index.Impact(6, 11) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 9), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(7, 13) } }, new int[] { 150, 900 });
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(2, 10), new Org.Apache.Lucene.Index.Impact(3, 11), new Org.Apache.Lucene.Index.Impact(5, 12), new Org.Apache.Lucene.Index.Impact(6, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(4, 10), new Org.Apache.Lucene.Index.Impact(9, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(1, 1), new Org.Apache.Lucene.Index.Impact(4, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14), new Org.Apache.Lucene.Index.Impact(13, 15) } }, new int[] { 113, 950 });
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(4, 12), new Org.Apache.Lucene.Index.Impact(8, 13) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, 11), new Org.Apache.Lucene.Index.Impact(8, 13), new Org.Apache.Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(6, 11) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 150, 900 });
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(3, 11), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(6, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(4, 10), new Lucene.Index.Impact(9, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(1, 1), new Lucene.Index.Impact(4, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14), new Lucene.Index.Impact(13, 15) } }, new int[] { 113, 950 });
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(4, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Make sure negative norms are treated as unsigned
-        impacts1.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, -10), new Org.Apache.Lucene.Index.Impact(8, -5) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(5, -15), new Org.Apache.Lucene.Index.Impact(8, -5), new Org.Apache.Lucene.Index.Impact(12, -3) } }, new int[] { 110, 945 });
-        impacts2.Reset(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(2, 10), new Org.Apache.Lucene.Index.Impact(12, -4) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 9), new Org.Apache.Lucene.Index.Impact(12, -4), new Org.Apache.Lucene.Index.Impact(20, -1) } }, new int[] { 150, 960 });
-        AssertEquals(new Org.Apache.Lucene.Index.Impact[][] { new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(2, 10), new Org.Apache.Lucene.Index.Impact(8, -4) }, new Org.Apache.Lucene.Index.Impact[] { new Org.Apache.Lucene.Index.Impact(3, 10), new Org.Apache.Lucene.Index.Impact(8, -4), new Org.Apache.Lucene.Index.Impact(12, -3) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts1.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, -10), new Lucene.Index.Impact(8, -5) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, -15), new Lucene.Index.Impact(8, -5), new Lucene.Index.Impact(12, -3) } }, new int[] { 110, 945 });
+        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(12, -4) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(12, -4), new Lucene.Index.Impact(20, -1) } }, new int[] { 150, 960 });
+        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(8, -4) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(8, -4), new Lucene.Index.Impact(12, -3) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
     }
 
-    private static void AssertEquals(Org.Apache.Lucene.Index.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
+    private static void AssertEquals(Lucene.Index.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
     {
         AssertEquals(impacts.Length, actual.NumLevels());
         for (int i = 0; i < impacts.Length; ++i)
@@ -731,14 +733,14 @@ public class TestPhraseQuery : LuceneTestCase
     private class DummyImpactsEnum : ImpactsEnum
     {
         private readonly long cost;
-        private Org.Apache.Lucene.Index.Impact[][] impacts;
+        private Lucene.Index.Impact[][] impacts;
         private int[] docIdUpTo;
         internal DummyImpactsEnum(long cost)
         {
             this.cost = cost;
         }
 
-        internal virtual void Reset(Org.Apache.Lucene.Index.Impact[][] impacts, int[] docIdUpTo)
+        internal virtual void Reset(Lucene.Index.Impact[][] impacts, int[] docIdUpTo)
         {
             this.impacts = impacts;
             this.docIdUpTo = docIdUpTo;
@@ -766,7 +768,7 @@ public class TestPhraseQuery : LuceneTestCase
                 return this.pclass.docIdUpTo[level];
             }
 
-            public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+            public override IList<Lucene.Index.Impact> GetImpacts(int level)
             {
                 return DummyArrays.AsList(this.pclass.impacts[level]);
             }
@@ -826,12 +828,12 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestRandomTopDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             int numTerms = Random().NextInt(1 << Random().NextInt(5));
             string text = IntStream.Range(0, numTerms).MapToObj(((index) => Random().NextBoolean() ? "a" : Random().NextBoolean() ? "b" : "c")).Collect(Collectors.Joining(" "));
             doc.Add(new TextField("foo", text, Store.NO));

@@ -1,15 +1,15 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Util.Hnsw.HnswGraphBuilder;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using static Org.Apache.Lucene.Util.Hnsw.HnswGraph;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Util.Hnsw.HnswGraphBuilder;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene99;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using static Lucene.Util.Hnsw.HnswGraph;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,7 +31,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestKnnGraph : LuceneTestCase
 {
     private static readonly string KNN_GRAPH_FIELD = "vector";
@@ -40,6 +40,7 @@ public class TestKnnGraph : LuceneTestCase
     private Codec float32Codec;
     private VectorEncoding vectorEncoding;
     private VectorSimilarityFunction similarityFunction;
+    [Before]
     public virtual void Setup()
     {
         randSeed = Random().NextLong();
@@ -93,6 +94,7 @@ public class TestKnnGraph : LuceneTestCase
         return VectorEncoding.Values()[Random().NextInt(VectorEncoding.Values().length)];
     }
 
+    [After]
     public virtual void Cleanup()
     {
         M = HnswGraphBuilder.DEFAULT_MAX_CONN;
@@ -103,8 +105,8 @@ public class TestKnnGraph : LuceneTestCase
     /// </summary>
     public virtual void TestBasic()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
         {
             int numDoc = AtLeast(10);
             int dimension = AtLeast(3);
@@ -125,8 +127,8 @@ public class TestKnnGraph : LuceneTestCase
 
     public virtual void TestSingleDocument()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
         {
             float[][] values = new float[][]
             {
@@ -162,8 +164,8 @@ public class TestKnnGraph : LuceneTestCase
     /// </summary>
     public virtual void TestMerge()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -208,12 +210,12 @@ public class TestKnnGraph : LuceneTestCase
             fieldTypes[field] = KnnFloatVectorField.CreateFieldType(dims[field], similarityFunction);
         }
 
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetCodec(codec)))
         {
             for (int docID = 0; docID < numDoc; docID++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 for (int field = 0; field < numVectorFields; field++)
                 {
                     float[] vector = values[field][docID];
@@ -276,13 +278,13 @@ public class TestKnnGraph : LuceneTestCase
     {
         // We can't use dot product here since the vectors are laid out on a grid, not a sphere.
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
         config.SetCodec(float32Codec);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, config))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config))
         {
             IndexData(iw);
-            using (Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw))
+            using (Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw))
             {
                 // results are ordered by score (descending) and docid (ascending);
                 // This is the insertion order:
@@ -304,7 +306,7 @@ public class TestKnnGraph : LuceneTestCase
         }
     }
 
-    private void IndexData(Org.Apache.Lucene.Index.IndexWriter iw)
+    private void IndexData(Lucene.Index.IndexWriter iw)
     {
         // Add a document for every cartesian point in an NxN square so we can
         // easily know which are the nearest neighbors to every point. Insert by iterating
@@ -344,10 +346,10 @@ public class TestKnnGraph : LuceneTestCase
     public virtual void TestMultiThreadedSearch()
     {
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
         config.SetCodec(float32Codec);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
         IndexData(iw);
         SearcherManager manager = new SearcherManager(iw, new SearcherFactory());
         ThreadWrapper[] threads = new ThreadWrapper[RandomIntBetween(2, 5)];
@@ -436,7 +438,7 @@ public class TestKnnGraph : LuceneTestCase
         }
     }
 
-    private void AssertConsistentGraph(Org.Apache.Lucene.Index.IndexWriter iw, float[][] values)
+    private void AssertConsistentGraph(Lucene.Index.IndexWriter iw, float[][] values)
     {
         AssertConsistentGraph(iw, values, KNN_GRAPH_FIELD);
     }
@@ -447,10 +449,10 @@ public class TestKnnGraph : LuceneTestCase
     // be fully connected. Is there any other invariant we can test? Well, we can check that max
     // fanout is respected. We can test *desirable* properties of the graph like small-world
     // (the graph diameter should be tightly bounded).
-    private void AssertConsistentGraph(Org.Apache.Lucene.Index.IndexWriter iw, float[][] values, string vectorField)
+    private void AssertConsistentGraph(Lucene.Index.IndexWriter iw, float[][] values, string vectorField)
     {
         int numDocsWithVectors = 0;
-        using (Org.Apache.Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw))
+        using (Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw))
         {
             foreach (LeafReaderContext ctx in dr.Leaves())
             {
@@ -528,7 +530,7 @@ public class TestKnnGraph : LuceneTestCase
                     int[][] graphOnLevel = new int[graphValues.Count()][];
                     int countOnLevel = 0;
                     bool foundOrphan = false;
-                    Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesItr = graphValues.GetNodesOnLevel(level);
+                    Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesItr = graphValues.GetNodesOnLevel(level);
                     while (nodesItr.HasNext())
                     {
                         int node = nodesItr.NextInt();
@@ -647,14 +649,14 @@ public class TestKnnGraph : LuceneTestCase
         }
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, int id, float[] vector)
+    private void Add(Lucene.Index.IndexWriter iw, int id, float[] vector)
     {
         Add(iw, id, vector, similarityFunction);
     }
 
-    private void Add(Org.Apache.Lucene.Index.IndexWriter iw, int id, float[] vector, VectorSimilarityFunction similarityFunction)
+    private void Add(Lucene.Index.IndexWriter iw, int id, float[] vector, VectorSimilarityFunction similarityFunction)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         if (vector != null)
         {
             FieldType fieldType = KnnFloatVectorField.CreateFieldType(vector.Length, similarityFunction);

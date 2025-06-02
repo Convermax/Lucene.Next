@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressFileSystems("ExtrasFS")]
 public class TestAllFilesDetectTruncation : LuceneTestCase
 {
@@ -45,8 +45,8 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
 
     private void DoTest(bool cfs)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
@@ -57,18 +57,18 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         }
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType textWithTermVectorsType = new FieldType(TextField.TYPE_STORED);
         textWithTermVectorsType.SetStoreTermVectors(true);
-        Org.Apache.Lucene.Document.Field text = new Org.Apache.Lucene.Document.Field("text", "", textWithTermVectorsType);
+        Lucene.Document.Field text = new Lucene.Document.Field("text", "", textWithTermVectorsType);
         doc.Add(text);
-        Org.Apache.Lucene.Document.Field termString = new StringField("string", "", Store.YES);
+        Lucene.Document.Field termString = new StringField("string", "", Store.YES);
         doc.Add(termString);
-        Org.Apache.Lucene.Document.Field dvString = new SortedDocValuesField("string", new BytesRef());
+        Lucene.Document.Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);
-        Org.Apache.Lucene.Document.Field pointNumber = new LongPoint("long", 0L);
+        Lucene.Document.Field pointNumber = new LongPoint("long", 0L);
         doc.Add(pointNumber);
-        Org.Apache.Lucene.Document.Field dvNumber = new NumericDocValuesField("long", 0L);
+        Lucene.Document.Field dvNumber = new NumericDocValuesField("long", 0L);
         doc.Add(dvNumber);
         KnnFloatVectorField vector = new KnnFloatVectorField("vector", new float[16]);
         doc.Add(vector);
@@ -96,7 +96,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         dir.Dispose();
     }
 
-    private void CheckTruncation(Org.Apache.Lucene.Store.Directory dir)
+    private void CheckTruncation(Lucene.Store.Directory dir)
     {
         foreach (string name in dir.ListAll())
         {
@@ -107,7 +107,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         }
     }
 
-    private void TruncateOneFile(Org.Apache.Lucene.Store.Directory dir, string victim)
+    private void TruncateOneFile(Lucene.Store.Directory dir, string victim)
     {
         using (BaseDirectoryWrapper dirCopy = NewDirectory())
         {
@@ -129,7 +129,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                 }
                 else
                 {
-                    using (Org.Apache.Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(name))
+                    using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(name))
                     {
                         try
                         {
@@ -138,12 +138,12 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                             // file has been truncated. We just skip the test is this rare case.
                             return;
                         }
-                        catch (Org.Apache.Lucene.Index.CorruptIndexException e)
+                        catch (Lucene.Index.CorruptIndexException e)
                         {
                         }
                     }
 
-                    using (Org.Apache.Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
+                    using (Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
                     using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                     {
                         @out.CopyBytes(@in, victimLength - lostBytes);

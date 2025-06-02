@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class ConcurrentApproximatePriorityQueue<T>
 {
     internal static readonly int MIN_CONCURRENCY = 1;
@@ -37,7 +37,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
     }
 
     internal readonly int concurrency;
-    internal readonly Org.Apache.Lucene.Store.Lock[] locks;
+    internal readonly Lucene.Store.Lock[] locks;
     internal readonly ApproximatePriorityQueue<T>[] queues;
     internal ConcurrentApproximatePriorityQueue() : this(GetConcurrency())
     {
@@ -51,7 +51,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         }
 
         this.concurrency = concurrency;
-        locks = new Org.Apache.Lucene.Store.Lock[concurrency];
+        locks = new Lucene.Store.Lock[concurrency];
         ApproximatePriorityQueue<T>[] queues = new ApproximatePriorityQueue[concurrency];
         this.queues = queues;
         for (int i = 0; i < concurrency; ++i)
@@ -70,7 +70,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         for (int i = 0; i < concurrency; ++i)
         {
             int index = (threadHash + i) % concurrency;
-            Org.Apache.Lucene.Store.Lock @lock = locks[index];
+            Lucene.Store.Lock @lock = locks[index];
             ApproximatePriorityQueue<T> queue = queues[index];
             if (@lock.TryLock())
             {
@@ -87,7 +87,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         }
 
         int index = threadHash % concurrency;
-        Org.Apache.Lucene.Store.Lock @lock = locks[index];
+        Lucene.Store.Lock @lock = locks[index];
         ApproximatePriorityQueue<T> queue = queues[index];
         @lock.Lock();
         try
@@ -106,7 +106,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         for (int i = 0; i < concurrency; ++i)
         {
             int index = (threadHash + i) % concurrency;
-            Org.Apache.Lucene.Store.Lock @lock = locks[index];
+            Lucene.Store.Lock @lock = locks[index];
             ApproximatePriorityQueue<T> queue = queues[index];
             if (@lock.TryLock())
             {
@@ -128,7 +128,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         for (int i = 0; i < concurrency; ++i)
         {
             int index = (threadHash + i) % concurrency;
-            Org.Apache.Lucene.Store.Lock @lock = locks[index];
+            Lucene.Store.Lock @lock = locks[index];
             ApproximatePriorityQueue<T> queue = queues[index];
             @lock.Lock();
             try
@@ -161,7 +161,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
 
         for (int i = 0; i < concurrency; ++i)
         {
-            Org.Apache.Lucene.Store.Lock @lock = locks[i];
+            Lucene.Store.Lock @lock = locks[i];
             ApproximatePriorityQueue<T> queue = queues[i];
             @lock.Lock();
             try
@@ -184,7 +184,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
     {
         for (int i = 0; i < concurrency; ++i)
         {
-            Org.Apache.Lucene.Store.Lock @lock = locks[i];
+            Lucene.Store.Lock @lock = locks[i];
             ApproximatePriorityQueue<T> queue = queues[i];
             @lock.Lock();
             try

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class RateLimitedIndexOutput : FilterIndexOutput
 {
     private readonly RateLimiter rateLimiter;
@@ -32,7 +32,7 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
     /// read.
     /// </summary>
     private long currentMinPauseCheckBytes;
-    public RateLimitedIndexOutput(RateLimiter rateLimiter, Org.Apache.Lucene.Store.IndexOutput @out) : base("RateLimitedIndexOutput(" + @out + ")", @out.GetName(), @out)
+    public RateLimitedIndexOutput(RateLimiter rateLimiter, Lucene.Store.IndexOutput @out) : base("RateLimitedIndexOutput(" + @out + ")", @out.GetName(), @out)
     {
         this.rateLimiter = rateLimiter;
         this.currentMinPauseCheckBytes = rateLimiter.GetMinPauseCheckBytes();

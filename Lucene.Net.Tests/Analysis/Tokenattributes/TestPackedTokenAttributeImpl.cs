@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Tokenattributes;
+namespace Lucene.Analysis.Tokenattributes;
 public class TestPackedTokenAttributeImpl : LuceneTestCase
 {
     public virtual void TestClone()
@@ -62,7 +62,7 @@ public class TestPackedTokenAttributeImpl : LuceneTestCase
         AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute(typeof(OffsetAttribute)) is PackedTokenAttributeImpl);
         AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute(typeof(PositionIncrementAttribute)) is PackedTokenAttributeImpl);
         AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute(typeof(TypeAttribute)) is PackedTokenAttributeImpl);
-        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", ts.AddAttribute(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute)) is FlagsAttributeImpl);
+        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", ts.AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is FlagsAttributeImpl);
     }
 
     public virtual void TestAttributeReflection()

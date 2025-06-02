@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextKnnVectorsWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Simpletext.SimpleTextKnnVectorsWriter;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextKnnVectorsReader : KnnVectorsReader
 {
     private static readonly BytesRef EMPTY = new BytesRef("");
@@ -41,7 +41,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         bool success = false;
         try
         {
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
+            using (Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
             {
                 int fieldNumber = ReadInt(@in, FIELD_NUMBER);
                 while (fieldNumber != -1)
@@ -210,7 +210,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = dataIn.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         // when there's no actual vector data written (e.g. tested in
         // TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs)
         // the first line in dataInput will be, checksum 00000000000000000000
@@ -228,7 +228,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 // Make sure we landed at precisely the right location:
                 if (input.GetFilePointer() != footerStartPos)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);

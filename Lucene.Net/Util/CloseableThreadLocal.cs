@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class CloseableThreadLocal<T> : IDisposable
 {
     private ThreadLocal<WeakReference<T>> t = new ThreadLocal();

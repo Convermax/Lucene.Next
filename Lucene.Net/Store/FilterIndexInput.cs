@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Internal.Tests;
+using Lucene.Internal.Tests;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class FilterIndexInput : IndexInput
 {
     internal static readonly CopyOnWriteArrayList<Type> TEST_FILTER_INPUTS = new CopyOnWriteArrayList();

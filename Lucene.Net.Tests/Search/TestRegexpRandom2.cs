@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,14 +29,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestRegexpRandom2 : LuceneTestCase
 {
     protected IndexSearcher searcher1;
     protected IndexSearcher searcher2;
     protected IndexSearcher searcher3;
     private IndexReader reader;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     protected string fieldName;
     public override void SetUp()
     {
@@ -44,10 +44,10 @@ public class TestRegexpRandom2 : LuceneTestCase
         dir = NewDirectory();
         fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = NewStringField(fieldName, "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = NewStringField(fieldName, "", Field.Store.NO);
         doc.Add(field);
-        Org.Apache.Lucene.Document.Field dvField = new SortedDocValuesField(fieldName, NewBytesRef());
+        Lucene.Document.Field dvField = new SortedDocValuesField(fieldName, NewBytesRef());
         doc.Add(dvField);
         IList<string> terms = new List();
         int num = AtLeast(200);
@@ -90,14 +90,14 @@ public class TestRegexpRandom2 : LuceneTestCase
     /// </summary>
     private class DumbRegexpQuery : MultiTermQuery
     {
-        private readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
+        private readonly Lucene.Util.Automaton.Automaton automaton;
         internal DumbRegexpQuery(Term term, int flags) : base(term.Field(), MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE)
         {
             RegExp re = new RegExp(term.Text(), flags);
             automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         }
 
-        protected override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new SimpleAutomatonTermsEnum(terms.GetEnumerator());
         }
@@ -106,7 +106,7 @@ public class TestRegexpRandom2 : LuceneTestCase
         {
             internal CharacterRunAutomaton runAutomaton = new CharacterRunAutomaton(this.pclass.automaton);
             internal CharsRefBuilder utf16 = new CharsRefBuilder();
-            private SimpleAutomatonTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum) : base(tenum)
+            private SimpleAutomatonTermsEnum(Lucene.Index.TermsEnum tenum) : base(tenum)
             {
                 SetInitialSeekTerm(NewBytesRef(""));
             }

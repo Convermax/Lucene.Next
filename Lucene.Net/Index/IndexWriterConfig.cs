@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Standard;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriter;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.SetOnce;
+using Lucene.Analysis;
+using Lucene.Analysis.Standard;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Index.IndexWriter;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Util;
+using Lucene.Util.SetOnce;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class IndexWriterConfig : LiveIndexWriterConfig
 {
     /// <summary>
@@ -95,12 +95,12 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     public static readonly long DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS = 500;
     // indicates whether this config instance is already attached to a writer.
     // not final so that it can be cloned properly.
-    private SetOnce<Org.Apache.Lucene.Index.IndexWriter> writer = new SetOnce();
+    private SetOnce<Lucene.Index.IndexWriter> writer = new SetOnce();
     /// <summary>
     /// Sets the {@link IndexWriter} this config is attached to.
     /// </summary>
     /// <exception cref = "AlreadySetException">if this config is already attached to a writer.</exception>
-    internal Org.Apache.Lucene.Index.IndexWriterConfig SetIndexWriter(Org.Apache.Lucene.Index.IndexWriter writer)
+    internal Lucene.Index.IndexWriterConfig SetIndexWriter(Lucene.Index.IndexWriter writer)
     {
         if (this.writer.Get() != null)
         {
@@ -136,7 +136,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetOpenMode(Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode openMode)
+    public Lucene.Index.IndexWriterConfig SetOpenMode(Lucene.Index.IndexWriterConfig.OpenMode openMode)
     {
         if (openMode == null)
         {
@@ -147,7 +147,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode GetOpenMode()
+    public override Lucene.Index.IndexWriterConfig.OpenMode GetOpenMode()
     {
         return openMode;
     }
@@ -166,7 +166,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// previous major release.
     /// </summary>
     /// <param name = "indexCreatedVersionMajor">the major version to use for compatibility</param>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
+    public Lucene.Index.IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
     {
         if (indexCreatedVersionMajor > Version.LATEST.major)
         {
@@ -196,7 +196,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetIndexDeletionPolicy(IndexDeletionPolicy delPolicy)
+    public Lucene.Index.IndexWriterConfig SetIndexDeletionPolicy(IndexDeletionPolicy delPolicy)
     {
         if (delPolicy == null)
         {
@@ -219,7 +219,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetIndexCommit(IndexCommit commit)
+    public Lucene.Index.IndexWriterConfig SetIndexCommit(IndexCommit commit)
     {
         this.commit = commit;
         return this;
@@ -237,7 +237,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetSimilarity(Similarity similarity)
+    public Lucene.Index.IndexWriterConfig SetSimilarity(Similarity similarity)
     {
         if (similarity == null)
         {
@@ -261,7 +261,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetMergeScheduler(MergeScheduler mergeScheduler)
+    public Lucene.Index.IndexWriterConfig SetMergeScheduler(MergeScheduler mergeScheduler)
     {
         if (mergeScheduler == null)
         {
@@ -282,7 +282,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetCodec(Codec codec)
+    public Lucene.Index.IndexWriterConfig SetCodec(Codec codec)
     {
         if (codec == null)
         {
@@ -312,7 +312,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// 
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetReaderPooling(bool readerPooling)
+    public Lucene.Index.IndexWriterConfig SetReaderPooling(bool readerPooling)
     {
         this.readerPooling = readerPooling;
         return this;
@@ -332,7 +332,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// @see#setMaxBufferedDocs(int)
     /// @see#setRAMBufferSizeMB(double)
     /// </remarks>
-    internal Org.Apache.Lucene.Index.IndexWriterConfig SetFlushPolicy(FlushPolicy flushPolicy)
+    internal Lucene.Index.IndexWriterConfig SetFlushPolicy(FlushPolicy flushPolicy)
     {
         if (flushPolicy == null)
         {
@@ -351,7 +351,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// integer based memory addressing. The given value must be less that 2GB (2048MB)
     /// </summary>
     /// <remarks>@see#DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB</remarks>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetRAMPerThreadHardLimitMB(int perThreadHardLimitMB)
+    public Lucene.Index.IndexWriterConfig SetRAMPerThreadHardLimitMB(int perThreadHardLimitMB)
     {
         if (perThreadHardLimitMB <= 0 || perThreadHardLimitMB >= 2048)
         {
@@ -387,7 +387,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return base.GetMaxBufferedDocs();
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
+    public override Lucene.Index.IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
     {
         return base.GetMergedSegmentWarmer();
     }
@@ -401,7 +401,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Information about merges, deletes and a message when maxFieldLength is reached will be printed
     /// to this. Must not be null, but {@link InfoStream#NO_OUTPUT} may be used to suppress output.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetInfoStream(InfoStream infoStream)
+    public Lucene.Index.IndexWriterConfig SetInfoStream(InfoStream infoStream)
     {
         if (infoStream == null)
         {
@@ -415,7 +415,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Convenience method that uses {@link PrintStreamInfoStream}. Must not be null.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetInfoStream(System.IO.Stream printStream)
+    public Lucene.Index.IndexWriterConfig SetInfoStream(System.IO.Stream printStream)
     {
         if (printStream == null)
         {
@@ -425,36 +425,36 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return SetInfoStream(new PrintStreamInfoStream(printStream));
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
+    public override Lucene.Index.IndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
     {
-        return (Org.Apache.Lucene.Index.IndexWriterConfig)(base.SetMergePolicy(mergePolicy));
+        return (Lucene.Index.IndexWriterConfig)(base.SetMergePolicy(mergePolicy));
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
+    public override Lucene.Index.IndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
     {
-        return (Org.Apache.Lucene.Index.IndexWriterConfig)(base.SetMaxBufferedDocs(maxBufferedDocs));
+        return (Lucene.Index.IndexWriterConfig)(base.SetMaxBufferedDocs(maxBufferedDocs));
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig SetMergedSegmentWarmer(Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
+    public override Lucene.Index.IndexWriterConfig SetMergedSegmentWarmer(Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
     {
-        return (Org.Apache.Lucene.Index.IndexWriterConfig)(base.SetMergedSegmentWarmer(mergeSegmentWarmer));
+        return (Lucene.Index.IndexWriterConfig)(base.SetMergedSegmentWarmer(mergeSegmentWarmer));
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
+    public override Lucene.Index.IndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
     {
-        return (Org.Apache.Lucene.Index.IndexWriterConfig)(base.SetRAMBufferSizeMB(ramBufferSizeMB));
+        return (Lucene.Index.IndexWriterConfig)(base.SetRAMBufferSizeMB(ramBufferSizeMB));
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
+    public override Lucene.Index.IndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
     {
-        return (Org.Apache.Lucene.Index.IndexWriterConfig)(base.SetUseCompoundFile(useCompoundFile));
+        return (Lucene.Index.IndexWriterConfig)(base.SetUseCompoundFile(useCompoundFile));
     }
 
     /// <summary>
     /// Sets if calls {@link IndexWriter#close()} should first commit before closing. Use <code>true
     /// </code> to match behavior of Lucene 4.x.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetCommitOnClose(bool commitOnClose)
+    public Lucene.Index.IndexWriterConfig SetCommitOnClose(bool commitOnClose)
     {
         this.commitOnClose = commitOnClose;
         return this;
@@ -477,7 +477,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// full-flush merges will always wait for the merge to finish without honoring the configured
     /// timeout.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetMaxFullFlushMergeWaitMillis(long maxFullFlushMergeWaitMillis)
+    public Lucene.Index.IndexWriterConfig SetMaxFullFlushMergeWaitMillis(long maxFullFlushMergeWaitMillis)
     {
         this.maxFullFlushMergeWaitMillis = maxFullFlushMergeWaitMillis;
         return this;
@@ -486,7 +486,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Set the {@link Sort} order to use for all (flushed and merged) segments.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetIndexSort(Sort sort)
+    public Lucene.Index.IndexWriterConfig SetIndexSort(Sort sort)
     {
         foreach (SortField sortField in sort.GetSort())
         {
@@ -507,7 +507,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </summary>
     /// <param name = "leafSorter">– a comparator for sorting leaf readers</param>
     /// <returns>IndexWriterConfig with leafSorter set.</returns>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetLeafSorter(IComparer<LeafReader> leafSorter)
+    public Lucene.Index.IndexWriterConfig SetLeafSorter(IComparer<LeafReader> leafSorter)
     {
         this.leafSorter = leafSorter;
         return this;
@@ -520,9 +520,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return sb.ToString();
     }
 
-    public override Org.Apache.Lucene.Index.IndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
+    public override Lucene.Index.IndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
     {
-        return (Org.Apache.Lucene.Index.IndexWriterConfig)(base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate));
+        return (Lucene.Index.IndexWriterConfig)(base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate));
     }
 
     /// <summary>
@@ -550,7 +550,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// as soft-deleted even if they have a value in the soft-deletes field.
     /// </summary>
     /// <remarks>@see#getSoftDeletesField()</remarks>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetSoftDeletesField(string softDeletesField)
+    public Lucene.Index.IndexWriterConfig SetSoftDeletesField(string softDeletesField)
     {
         this.softDeletesField = softDeletesField;
         return this;
@@ -559,7 +559,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Set event listener to record key events in IndexWriter
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetIndexWriterEventListener(IndexWriterEventListener eventListener)
+    public Lucene.Index.IndexWriterConfig SetIndexWriterEventListener(IndexWriterEventListener eventListener)
     {
         this.eventListener = eventListener;
         return this;
@@ -576,7 +576,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// sorting. In order to maintain the API guarantee that the document order of a block is not
     /// altered by the {@link IndexWriter} a marker for parent documents is required.
     /// </summary>
-    public Org.Apache.Lucene.Index.IndexWriterConfig SetParentField(string parentField)
+    public Lucene.Index.IndexWriterConfig SetParentField(string parentField)
     {
         this.parentField = parentField;
         return this;

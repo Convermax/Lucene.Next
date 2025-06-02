@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
 {
@@ -43,17 +43,17 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
         return polygons;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string name, object o)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         XYPolygon[] polygons = (XYPolygon[])(o);
-        IList<Org.Apache.Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List();
         foreach (XYPolygon polygon in polygons)
         {
-            Org.Apache.Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(name, polygon);
+            Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(name, polygon);
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray(new Org.Apache.Lucene.Document.Field[0]);
+        return allFields.ToArray(new Lucene.Document.Field[0]);
     }
 
     protected override Validator GetValidator()
@@ -69,7 +69,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
             POLYGONVALIDATOR = new TestXYPolygonShapeQueries.PolygonValidator(encoder);
         }
 
-        public override Validator SetRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             POLYGONVALIDATOR.queryRelation = relation;
@@ -124,6 +124,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(10000);

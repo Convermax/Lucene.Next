@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using static Lucene.Util.Packed.PackedInts;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public class TestPackedInts : LuceneTestCase
 {
     public virtual void TestByteCount()
@@ -78,8 +78,8 @@ public class TestPackedInts : LuceneTestCase
                 long maxValue = PackedInts.MaxValue(nbits);
                 int valueCount = TestUtil.NextInt(Random(), 1, 600);
                 int bufferSize = Random().NextBoolean() ? TestUtil.NextInt(Random(), 0, 48) : TestUtil.NextInt(Random(), 0, 4096);
-                Org.Apache.Lucene.Store.Directory d = NewDirectory();
-                Org.Apache.Lucene.Store.IndexOutput @out = d.CreateOutput("out.bin", NewIOContext(Random()));
+                Lucene.Store.Directory d = NewDirectory();
+                Lucene.Store.IndexOutput @out = d.CreateOutput("out.bin", NewIOContext(Random()));
                 int mem = Random().NextInt(2 * PackedInts.DEFAULT_BUFFER_SIZE);
                 PackedInts.Writer w = PackedInts.GetWriterNoHeader(@out, PackedInts.Format.PACKED, valueCount, nbits, mem);
                 long startFp = @out.GetFilePointer();
@@ -147,9 +147,9 @@ public class TestPackedInts : LuceneTestCase
 
     public virtual void TestEndPointer()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int valueCount = RandomNumbers.RandomIntBetween(Random(), 1, 1000);
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("tests.bin", NewIOContext(Random()));
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("tests.bin", NewIOContext(Random()));
         for (int i = 0; i < valueCount; ++i)
         {
             @out.WriteLong(0);
@@ -640,7 +640,7 @@ public class TestPackedInts : LuceneTestCase
 
         writer = new PagedGrowableWriter(size, pageSize, TestUtil.NextInt(random, 1, 64), random.NextFloat());
         AssertEquals(size, writer.Count);
-        Org.Apache.Lucene.Util.LongValues values = buf.Build();
+        Lucene.Util.LongValues values = buf.Build();
         for (int i = size - 1; i >= 0; --i)
         {
             writer[i] = values[i];
@@ -701,7 +701,7 @@ public class TestPackedInts : LuceneTestCase
 
         writer = new PagedMutable(size, pageSize, bitsPerValue, random.NextFloat());
         AssertEquals(size, writer.Count);
-        Org.Apache.Lucene.Util.LongValues values = buf.Build();
+        Lucene.Util.LongValues values = buf.Build();
         for (int i = size - 1; i >= 0; --i)
         {
             writer[i] = values[i];
@@ -744,6 +744,7 @@ public class TestPackedInts : LuceneTestCase
     }
 
     // memory hole
+    [SkippableFact]
     public virtual void TestPagedGrowableWriterOverflow()
     {
         long size = TestUtil.NextLong(Random(), 2 * (long)(int.MaxValue), 3 * (long)(int.MaxValue));
@@ -915,7 +916,7 @@ public class TestPackedInts : LuceneTestCase
 
     private sealed class IgnoreNullReaderSingletonAccumulator : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<Org.Apache.Lucene.Document.Field, object> fieldValues, Collection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, Dictionary<Lucene.Document.Field, object> fieldValues, Collection<object> queue)
         {
             if (o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
             {
@@ -1058,8 +1059,8 @@ public class TestPackedInts : LuceneTestCase
             skip[i] = Rarely();
         }
 
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
         PackedDataOutput pout = new PackedDataOutput(@out);
         long totalBits = 0;
         for (int i = 0; i < longs.Length; ++i)
@@ -1134,8 +1135,8 @@ public class TestPackedInts : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-            Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
             BlockPackedWriter writer = new BlockPackedWriter(@out, blockSize);
             for (int i = 0; i < valueCount; ++i)
             {
@@ -1153,7 +1154,7 @@ public class TestPackedInts : LuceneTestCase
             in1.ReadBytes(buf, 0, (int)(fp));
             in1.Seek(0L);
             ByteArrayDataInput in2 = new ByteArrayDataInput(buf);
-            Org.Apache.Lucene.Store.DataInput @in = random.NextBoolean() ? in1 : in2;
+            Lucene.Store.DataInput @in = random.NextBoolean() ? in1 : in2;
             BlockPackedReaderIterator it = new BlockPackedReaderIterator(@in, PackedInts.VERSION_CURRENT, blockSize, valueCount);
             for (int i = 0; i < valueCount;)
             {
@@ -1242,8 +1243,8 @@ public class TestPackedInts : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-            Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
             MonotonicBlockPackedWriter writer = new MonotonicBlockPackedWriter(@out, blockSize);
             for (int i = 0; i < valueCount; ++i)
             {
@@ -1269,12 +1270,13 @@ public class TestPackedInts : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestBlockReaderOverflow()
     {
         long valueCount = TestUtil.NextLong(Random(), 1L + int.MaxValue, (long)(int.MaxValue) * 2);
         int blockSize = 1 << TestUtil.NextInt(Random(), 20, 22);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
         BlockPackedWriter writer = new BlockPackedWriter(@out, blockSize);
         long value = Random().NextInt() & 0xFFFFFFFFL;
         long valueOffset = TestUtil.NextLong(Random(), 0, valueCount - 1);

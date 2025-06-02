@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Bkd;
+using Lucene.Codecs;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,13 +25,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class Lucene90PointsWriter : PointsWriter
 {
     /// <summary>
     /// Outputs used to write the BKD tree data files.
     /// </summary>
-    protected readonly Org.Apache.Lucene.Store.IndexOutput metaOut, indexOut, dataOut;
+    protected readonly Lucene.Store.IndexOutput metaOut, indexOut, dataOut;
     internal readonly SegmentWriteState writeState;
     internal readonly int maxPointsInLeafNode;
     internal readonly double maxMBSortInHeap;
@@ -95,7 +95,7 @@ public class Lucene90PointsWriter : PointsWriter
                 return;
             }
 
-            values.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
             // We could have 0 points on merge since all docs with dimensional fields may be deleted:
             IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
             if (finalizer != null)
@@ -106,7 +106,7 @@ public class Lucene90PointsWriter : PointsWriter
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -118,7 +118,7 @@ public class Lucene90PointsWriter : PointsWriter
             writer.Add(packedValue, docID);
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

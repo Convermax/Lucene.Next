@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public abstract class GraphTokenFilter : TokenFilter
 {
     private readonly Deque<Token> tokenPool = new ArrayDeque();

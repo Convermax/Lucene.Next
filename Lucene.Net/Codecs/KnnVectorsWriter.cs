@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class KnnVectorsWriter : Accountable, IDisposable
 {
     /// <summary>
@@ -40,7 +40,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Flush all buffered data on disk *
     /// </summary>
-    public abstract void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap);
+    public abstract void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap);
     /// <summary>
     /// Write field for merging
     /// </summary>
@@ -172,7 +172,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <param name = "old2NewOrd">int[] maps from old ord to new ord</param>
     /// <param name = "new2OldOrd">int[] maps from new ord to old ord</param>
     /// <param name = "newDocsWithField">set of new doc ids which has the value</param>
-    public static void MapOldOrdToNewOrd(DocsWithFieldSet oldDocIds, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, int[] old2NewOrd, int[] new2OldOrd, DocsWithFieldSet newDocsWithField)
+    public static void MapOldOrdToNewOrd(DocsWithFieldSet oldDocIds, Lucene.Index.Sorter.DocMap sortMap, int[] old2NewOrd, int[] new2OldOrd, DocsWithFieldSet newDocsWithField)
     {
         // TODO: a similar function exists in IncrementalHnswGraphMerger#getNewOrdMapping
         //       maybe we can do a further refactoring

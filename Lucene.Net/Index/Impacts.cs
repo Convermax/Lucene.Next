@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class Impacts
 {
     /// <summary>
@@ -47,5 +47,5 @@ public abstract class Impacts
     /// is no guarantee that these impacts actually appear in postings, only that they trigger scores
     /// that are greater than or equal to the impacts that actually appear in postings.
     /// </summary>
-    public abstract IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level);
+    public abstract IList<Lucene.Index.Impact> GetImpacts(int level);
 }

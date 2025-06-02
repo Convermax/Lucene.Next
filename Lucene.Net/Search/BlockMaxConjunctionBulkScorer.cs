@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Search.Weight;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.Weight;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 {
     private readonly Scorer[] scorers;

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.Packed.PackedInts;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
-public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValues, Accountable
+namespace Lucene.Util.Packed;
+public abstract class AbstractPagedMutable<T> : Lucene.Util.LongValues, Accountable
 {
     internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
     internal static readonly int MAX_BLOCK_SIZE = 1 << 30;

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Codecs.Lucene90.Compressing;
-using Org.Apache.Lucene.Tests.Codecs.Compressing.Dummy;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Codecs.Compressing;
+using Lucene.Codecs.Lucene90.Compressing;
+using Lucene.Tests.Codecs.Compressing.Dummy;
+using Lucene.Tests.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Compressing;
+namespace Lucene.Tests.Codecs.Compressing;
 public abstract class CompressingCodec : FilterCodec
 {
     /// <summary>

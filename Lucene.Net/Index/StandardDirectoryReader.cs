@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,17 +21,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryReader
+namespace Lucene.Index;
+public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
 {
-    internal readonly Org.Apache.Lucene.Index.IndexWriter writer;
+    internal readonly Lucene.Index.IndexWriter writer;
     internal readonly SegmentInfos segmentInfos;
     private readonly bool applyAllDeletes;
     private readonly bool writeAllDeletes;
     /// <summary>
     /// package private constructor, called only from static open() methods.
     /// </summary>
-    internal StandardDirectoryReader(Org.Apache.Lucene.Store.Directory directory, LeafReader[] readers, Org.Apache.Lucene.Index.IndexWriter writer, SegmentInfos sis, IComparer<LeafReader> leafSorter, bool applyAllDeletes, bool writeAllDeletes) : base(directory, readers, leafSorter)
+    internal StandardDirectoryReader(Lucene.Store.Directory directory, LeafReader[] readers, Lucene.Index.IndexWriter writer, SegmentInfos sis, IComparer<LeafReader> leafSorter, bool applyAllDeletes, bool writeAllDeletes) : base(directory, readers, leafSorter)
     {
         this.writer = writer;
         this.segmentInfos = sis;
@@ -39,7 +39,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         this.writeAllDeletes = writeAllDeletes;
     }
 
-    internal static Org.Apache.Lucene.Index.DirectoryReader Open(Org.Apache.Lucene.Store.Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter)
+    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter)
     {
         return Open(directory, Version.MIN_SUPPORTED_MAJOR, commit, leafSorter);
     }
@@ -47,14 +47,14 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     /// <summary>
     /// called from DirectoryReader.open(...) methods
     /// </summary>
-    internal static Org.Apache.Lucene.Index.DirectoryReader Open(Org.Apache.Lucene.Store.Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter)
+    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter)
     {
         return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion, leafSorter).Run(commit);
     }
 
-    private sealed class AnonymousFindSegmentsFile : SegmentInfos.FindSegmentsFile<Org.Apache.Lucene.Index.DirectoryReader>
+    private sealed class AnonymousFindSegmentsFile : SegmentInfos.FindSegmentsFile<Lucene.Index.DirectoryReader>
     {
-        protected override Org.Apache.Lucene.Index.DirectoryReader DoBody(string segmentFileName)
+        protected override Lucene.Index.DirectoryReader DoBody(string segmentFileName)
         {
             if (minSupportedMajorVersion > Version.LATEST.major || minSupportedMajorVersion < 0)
             {
@@ -73,7 +73,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
 
                 // This may throw CorruptIndexException if there are too many docs, so
                 // it must be inside try clause so we close readers in that case:
-                Org.Apache.Lucene.Index.DirectoryReader reader = new StandardDirectoryReader(directory, readers, null, sis, leafSorter, false, false);
+                Lucene.Index.DirectoryReader reader = new StandardDirectoryReader(directory, readers, null, sis, leafSorter, false, false);
                 success = true;
                 return reader;
             }
@@ -86,10 +86,10 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
             }
         }
 
-        private readonly Org.Apache.Lucene.Store.Directory directory;
+        private readonly Lucene.Store.Directory directory;
         private readonly int minSupportedMajorVersion;
         private readonly IComparer<LeafReader> leafSorter;
-        public AnonymousFindSegmentsFile(Org.Apache.Lucene.Store.Directory directory, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter) : base(directory)
+        public AnonymousFindSegmentsFile(Lucene.Store.Directory directory, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter) : base(directory)
         {
             this.directory = directory;
             this.minSupportedMajorVersion = minSupportedMajorVersion;
@@ -100,14 +100,14 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     /// <summary>
     /// Used by near real-time search
     /// </summary>
-    internal static StandardDirectoryReader Open(Org.Apache.Lucene.Index.IndexWriter writer, IOFunction<SegmentCommitInfo, SegmentReader> readerFunction, SegmentInfos infos, bool applyAllDeletes, bool writeAllDeletes)
+    internal static StandardDirectoryReader Open(Lucene.Index.IndexWriter writer, IOFunction<SegmentCommitInfo, SegmentReader> readerFunction, SegmentInfos infos, bool applyAllDeletes, bool writeAllDeletes)
     {
         // IndexWriter synchronizes externally before calling
         // us, which ensures infos will not change; so there's
         // no need to process segments in reverse order
         int numSegments = infos.Count();
         IList<SegmentReader> readers = new List(numSegments);
-        Org.Apache.Lucene.Store.Directory dir = writer.GetDirectory();
+        Lucene.Store.Directory dir = writer.GetDirectory();
         SegmentInfos segmentInfos = infos.Clone();
         int infosUpto = 0;
         try
@@ -159,7 +159,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     /// replication.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Index.DirectoryReader Open(Org.Apache.Lucene.Store.Directory directory, SegmentInfos infos, IList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter)
+    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, SegmentInfos infos, IList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter)
     {
         // we put the old SegmentReaders in a map, that allows us
         // to lookup a reader using its segment name
@@ -306,12 +306,12 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         return buffer.ToString();
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoOpenIfChanged()
+    protected override Lucene.Index.DirectoryReader DoOpenIfChanged()
     {
         return DoOpenIfChanged((IndexCommit)(null));
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
+    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
     {
         EnsureOpen();
         // If we were obtained by writer.getReader(), re-ask the
@@ -326,7 +326,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         }
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoOpenIfChanged(Org.Apache.Lucene.Index.IndexWriter writer, bool applyAllDeletes)
+    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
     {
         EnsureOpen();
         if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
@@ -339,7 +339,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         }
     }
 
-    private Org.Apache.Lucene.Index.DirectoryReader DoOpenFromWriter(IndexCommit commit)
+    private Lucene.Index.DirectoryReader DoOpenFromWriter(IndexCommit commit)
     {
         if (commit != null)
         {
@@ -351,7 +351,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
             return null;
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader(applyAllDeletes, writeAllDeletes);
+        Lucene.Index.DirectoryReader reader = writer.GetReader(applyAllDeletes, writeAllDeletes);
         // If in fact no changes took place, return null:
         if (reader.GetVersion() == segmentInfos.GetVersion())
         {
@@ -362,7 +362,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         return reader;
     }
 
-    private Org.Apache.Lucene.Index.DirectoryReader DoOpenNoWriter(IndexCommit commit)
+    private Lucene.Index.DirectoryReader DoOpenNoWriter(IndexCommit commit)
     {
         if (commit == null)
         {
@@ -387,29 +387,29 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         return DoOpenFromCommit(commit);
     }
 
-    private Org.Apache.Lucene.Index.DirectoryReader DoOpenFromCommit(IndexCommit commit)
+    private Lucene.Index.DirectoryReader DoOpenFromCommit(IndexCommit commit)
     {
         return new AnonymousFindSegmentsFile1(directory, this).Run(commit);
     }
 
-    private sealed class AnonymousFindSegmentsFile1 : SegmentInfos.FindSegmentsFile<Org.Apache.Lucene.Index.DirectoryReader>
+    private sealed class AnonymousFindSegmentsFile1 : SegmentInfos.FindSegmentsFile<Lucene.Index.DirectoryReader>
     {
-        protected override Org.Apache.Lucene.Index.DirectoryReader DoBody(string segmentFileName)
+        protected override Lucene.Index.DirectoryReader DoBody(string segmentFileName)
         {
             SegmentInfos infos = SegmentInfos.ReadCommit(directory, segmentFileName);
             return this.pclass.DoOpenIfChanged(infos);
         }
 
-        private readonly Org.Apache.Lucene.Store.Directory directory;
+        private readonly Lucene.Store.Directory directory;
         private readonly StandardDirectoryReader pclass;
-        public AnonymousFindSegmentsFile1(Org.Apache.Lucene.Store.Directory directory, StandardDirectoryReader pclass) : base(directory)
+        public AnonymousFindSegmentsFile1(Lucene.Store.Directory directory, StandardDirectoryReader pclass) : base(directory)
         {
             this.directory = directory;
             this.pclass = pclass;
         }
     }
 
-    internal Org.Apache.Lucene.Index.DirectoryReader DoOpenIfChanged(SegmentInfos infos)
+    internal Lucene.Index.DirectoryReader DoOpenIfChanged(SegmentInfos infos)
     {
         return StandardDirectoryReader.Open(directory, infos, GetSequentialSubReaders(), subReadersSorter);
     }
@@ -482,12 +482,12 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
     {
         private string segmentsFileName;
         internal Collection<string> files;
-        internal Org.Apache.Lucene.Store.Directory dir;
+        internal Lucene.Store.Directory dir;
         internal long generation;
         internal readonly Dictionary<string, string> userData;
         private readonly int segmentCount;
         private readonly StandardDirectoryReader reader;
-        internal ReaderCommit(StandardDirectoryReader reader, SegmentInfos infos, Org.Apache.Lucene.Store.Directory dir)
+        internal ReaderCommit(StandardDirectoryReader reader, SegmentInfos infos, Lucene.Store.Directory dir)
         {
             segmentsFileName = infos.GetSegmentsFileName();
             this.dir = dir;
@@ -519,7 +519,7 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
             return files;
         }
 
-        public override Org.Apache.Lucene.Store.Directory GetDirectory()
+        public override Lucene.Store.Directory GetDirectory()
         {
             return dir;
         }
@@ -550,17 +550,17 @@ public sealed class StandardDirectoryReader : Org.Apache.Lucene.Index.DirectoryR
         }
     }
 
-    private readonly HashSet<Org.Apache.Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
+    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
     private readonly CacheHelper cacheHelper = new AnonymousCacheHelper(this);
     private sealed class AnonymousCacheHelper : CacheHelper
     {
-        private readonly Org.Apache.Lucene.Index.IndexReader.CacheKey cacheKey = new Org.Apache.Lucene.Index.IndexReader.CacheKey();
-        public Org.Apache.Lucene.Index.IndexReader.CacheKey GetKey()
+        private readonly Lucene.Index.IndexReader.CacheKey cacheKey = new Lucene.Index.IndexReader.CacheKey();
+        public Lucene.Index.IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.readerClosedListeners.Add(listener);

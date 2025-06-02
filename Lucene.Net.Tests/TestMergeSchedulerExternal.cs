@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.MergePolicy;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene;
+namespace Lucene;
 public class TestMergeSchedulerExternal : LuceneTestCase
 {
     internal volatile bool mergeCalled;
@@ -93,6 +93,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         }
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         infoStream = null;
@@ -102,14 +103,14 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new FailOnlyOnMerge());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
         doc.Add(idField);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new MyMergeScheduler()).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new MyMergeScheduler()).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
         System.IO.MemoryStream baos = new System.IO.MemoryStream();
         infoStream = new PrintStreamInfoStream(new System.IO.Stream(baos, true, UTF_8));
         iwc.SetInfoStream(infoStream);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         LogMergePolicy logMP = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         logMP.SetMergeFactor(10);
         try
@@ -152,7 +153,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     {
         public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
         {
-            Org.Apache.Lucene.Index.MergePolicy.OneMerge merge;
+            Lucene.Index.MergePolicy.OneMerge merge;
             while ((merge = mergeSource.GetNextMerge()) != null)
             {
                 if (VERBOSE)
@@ -174,14 +175,14 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         // we don't really need to execute anything, just to make sure the custom MS
         // compiles. But ensure that it can be used as well, e.g., no other hidden
         // dependencies or something. Therefore, don't use any random API !
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(null);
         conf.SetMergeScheduler(new ReportingMergeScheduler());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        writer.AddDocument(new Lucene.Document.Document());
         // trigger flush
         writer.Commit();
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Document.Document());
         // trigger flush
         writer.Commit();
         writer.ForceMerge(1);

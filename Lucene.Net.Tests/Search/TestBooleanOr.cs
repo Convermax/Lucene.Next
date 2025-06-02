@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBooleanOr : LuceneTestCase
 {
     private static string FIELD_T = "T";
@@ -37,7 +37,7 @@ public class TestBooleanOr : LuceneTestCase
     private TermQuery c1 = new TermQuery(new Term(FIELD_C, "production"));
     private TermQuery c2 = new TermQuery(new Term(FIELD_C, "optimize"));
     private IndexSearcher searcher = null;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     private IndexReader reader;
     private long Search(Query q)
     {
@@ -125,7 +125,7 @@ public class TestBooleanOr : LuceneTestCase
         //
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         //
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d = new Lucene.Document.Document();
         d.Add(NewField(FIELD_T, "Optimize not deleting all files", TextField.TYPE_STORED));
         d.Add(NewField(FIELD_C, "Deleted When I run an optimize in our production environment.", TextField.TYPE_STORED));
         //
@@ -145,12 +145,12 @@ public class TestBooleanOr : LuceneTestCase
 
     public virtual void TestBooleanScorerMax()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int docCount = AtLeast(10000);
         for (int i = 0; i < docCount; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewField("field", "a", TextField.TYPE_NOT_STORED));
             riw.AddDocument(doc);
         }

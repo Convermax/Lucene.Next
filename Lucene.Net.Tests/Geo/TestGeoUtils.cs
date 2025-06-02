@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public class TestGeoUtils : LuceneTestCase
 {
     // We rely heavily on GeoUtils.circleToBBox so we test it here:

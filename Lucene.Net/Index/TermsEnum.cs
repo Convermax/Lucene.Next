@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class TermsEnum : BytesRefIterator
 {
     /// <summary>
@@ -83,7 +83,7 @@ public abstract class TermsEnum : BytesRefIterator
     /// term may be before or after the current term. If this returns SeekStatus.END, the enum is
     /// unpositioned.
     /// </summary>
-    public abstract Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text);
+    public abstract Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text);
     /// <summary>
     /// Seeks to the specified term by ordinal (position) as previously returned by {@link #ord}. The
     /// target ord may be before or after the current ord, and must be within bounds.
@@ -183,10 +183,10 @@ public abstract class TermsEnum : BytesRefIterator
     /// Attributes to it. This should not be a problem, as the enum is always empty and the existence
     /// of unused Attributes does not matter.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Index.TermsEnum EMPTY = new AnonymousBaseTermsEnum();
+    public static readonly Lucene.Index.TermsEnum EMPTY = new AnonymousBaseTermsEnum();
     private sealed class AnonymousBaseTermsEnum : BaseTermsEnum
     {
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
             return SeekStatus.END;
         }
@@ -240,11 +240,11 @@ public abstract class TermsEnum : BytesRefIterator
             throw new InvalidOperationException("this method should never be called");
         }
 
-        public override Org.Apache.Lucene.Util.BytesRef Next()
+        public override Lucene.Util.BytesRef Next()
         {
             throw new NotImplementedException();
         }
     }
 
-    public abstract Org.Apache.Lucene.Util.BytesRef Next();
+    public abstract Lucene.Util.BytesRef Next();
 }

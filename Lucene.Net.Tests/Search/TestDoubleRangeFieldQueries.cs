@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
 {
     private static readonly string FIELD_NAME = "doubleRangeField";
@@ -96,38 +96,38 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     public virtual void TestBasics()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -10.0, -10.0 }, new double[] { 9.1, 10.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { 10.0, -10.0 }, new double[] { 20.0, 10.0 }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -20.0, -20.0 }, new double[] { 30.0, 30.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -11.1, -11.2 }, new double[] { 1.23, 11.5 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { 12.33, 1.2 }, new double[] { 15.1, 29.9 }));
         writer.AddDocument(document);
         // disjoint
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -122.33, 1.2 }, new double[] { -115.1, 29.9 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { Double.NEGATIVE_INFINITY, 1.2 }, new double[] { -11.0, 29.9 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
-        document = new Org.Apache.Lucene.Document.Document();
+        document = new Lucene.Document.Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 }));
         writer.AddDocument(document);
         // search

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Util.ArrayUtil;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.ArrayUtil;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 internal sealed class BKDUtil
 {
     private BKDUtil()
@@ -32,7 +32,7 @@ internal sealed class BKDUtil
     /// Return a comparator that computes the common prefix length across the next {@code numBytes} of
     /// the provided arrays.
     /// </summary>
-    public static Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator GetPrefixLengthComparator(int numBytes)
+    public static Lucene.Util.ArrayUtil.ByteArrayComparator GetPrefixLengthComparator(int numBytes)
     {
         if (numBytes == sizeof(long) )
         {
@@ -99,7 +99,7 @@ internal sealed class BKDUtil
     /// <summary>
     /// Return a predicate that tells whether the next {@code numBytes} bytes are equal.
     /// </summary>
-    public static Org.Apache.Lucene.Util.Bkd.BKDUtil.ByteArrayPredicate GetEqualsPredicate(int numBytes)
+    public static Lucene.Util.Bkd.BKDUtil.ByteArrayPredicate GetEqualsPredicate(int numBytes)
     {
         if (numBytes == sizeof(long) )
         {

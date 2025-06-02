@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextFieldsWriter;
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextSkipWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using static Lucene.Codecs.Simpletext.SimpleTextFieldsWriter;
+using static Lucene.Codecs.Simpletext.SimpleTextSkipWriter;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextFieldsReader : FieldsProducer
 {
     private readonly TreeMap<string, long> fields;
@@ -56,7 +56,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
     private TreeMap<string, long> ReadFields(IndexInput @in)
     {
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         BytesRefBuilder scratch = new BytesRefBuilder();
         TreeMap<string, long> fields = new TreeMap();
         while (true)
@@ -110,7 +110,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             // System.out.println("seek to text=" + text.utf8ToString());
             BytesRefFSTEnum.InputOutput<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> result = fstEnum.SeekCeil(text);
@@ -773,7 +773,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return GetType().GetSimpleName() + "(terms=" + termCount + ",postings=" + sumDocFreq + ",positions=" + sumTotalTermFreq + ",docs=" + docCount + ")";
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             if (fst != null)
             {

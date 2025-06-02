@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Index;
+using Lucene.Analysis;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class FieldType : IndexableFieldType
 {
     private bool stored;

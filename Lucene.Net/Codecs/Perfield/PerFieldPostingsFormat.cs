@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.FilterLeafReader;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using static Lucene.Index.FilterLeafReader;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Perfield;
+namespace Lucene.Codecs.Perfield;
 public abstract class PerFieldPostingsFormat : PostingsFormat
 {
     /// <summary>
@@ -64,7 +64,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 fields = new HashSet();
             }
 
-            internal virtual Org.Apache.Lucene.Search.BooleanQuery.Builder AddField(string field)
+            internal virtual Lucene.Search.BooleanQuery.Builder AddField(string field)
             {
                 fields.Add(field);
                 return this;
@@ -120,7 +120,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     PostingsFormat format = ent.GetKey();
                     FieldsGroup group = ent.GetValue();
                     // Exposes only the fields from this group:
-                    Fields maskedFields = new AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterFields(fields, group);
+                    Fields maskedFields = new AnonymousLuceneIndexFilterLeafReaderFilterFields(fields, group);
                     FieldsConsumer consumer = format.FieldsConsumer(group.state);
                     toClose.Add(consumer);
                     consumer.Write(maskedFields, norms);
@@ -137,16 +137,16 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             }
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterFields : Org.Apache.Lucene.Index.FilterLeafReader.FilterFields
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : Lucene.Index.FilterLeafReader.FilterFields
         {
             public override IEnumerator<string> GetEnumerator()
             {
                 return group.fields.GetEnumerator();
             }
 
-            private readonly Org.Apache.Lucene.Index.Fields fields;
+            private readonly Lucene.Index.Fields fields;
             private readonly FieldsGroup group;
-            public AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterFields(Org.Apache.Lucene.Index.Fields fields, FieldsGroup group) : base(fields)
+            public AnonymousLuceneIndexFilterLeafReaderFilterFields(Lucene.Index.Fields fields, FieldsGroup group) : base(fields)
             {
                 this.fields = fields;
                 this.group = group;

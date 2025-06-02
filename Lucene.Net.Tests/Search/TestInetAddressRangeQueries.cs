@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Tests.Search;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Document;
+using Lucene.Tests.Search;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 [SuppressCodecs("Direct")]
 public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 {
@@ -79,6 +79,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         base.TestMultiValued();
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         base.TestRandomBig();

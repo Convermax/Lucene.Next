@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Perfield;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class IncrementalHnswGraphMerger : HnswGraphMerger
 {
     protected readonly FieldInfo fieldInfo;
@@ -117,7 +117,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         }
 
         HnswGraph initializerGraph = ((HnswGraphProvider)(initReader)).GetGraph(fieldInfo.name);
-        Org.Apache.Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
+        Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
         int[] oldToNewOrdinalMap = GetNewOrdMapping(mergedVectorValues, initializedNodes);
         return InitializedHnswGraphBuilder.FromGraph(scorerSupplier, M, beamWidth, HnswGraphBuilder.randSeed, initializerGraph, oldToNewOrdinalMap, initializedNodes, maxOrd);
     }
@@ -137,7 +137,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <param name = "initializedNodes">track what nodes have been initialized</param>
     /// <returns>the mapping from old ordinals to new ordinals</returns>
     /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
-    protected int[] GetNewOrdMapping(KnnVectorValues mergedVectorValues, Org.Apache.Lucene.Util.BitSet initializedNodes)
+    protected int[] GetNewOrdMapping(KnnVectorValues mergedVectorValues, Lucene.Util.BitSet initializedNodes)
     {
         KnnVectorValues.DocIndexIterator initializerIterator = null;
         switch (fieldInfo.GetVectorEncoding())
@@ -196,7 +196,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         return true;
     }
 
-    Org.Apache.Lucene.Util.Hnsw.HnswGraphMerger Org.Apache.Lucene.Util.Hnsw.HnswGraphMerger.AddReader(Org.Apache.Lucene.Codecs.KnnVectorsReader reader, Org.Apache.Lucene.Index.MergeState.DocMap docMap, Org.Apache.Lucene.Util.Bits liveDocs)
+    Lucene.Util.Hnsw.HnswGraphMerger Lucene.Util.Hnsw.HnswGraphMerger.AddReader(Lucene.Codecs.KnnVectorsReader reader, Lucene.Index.MergeState.DocMap docMap, Lucene.Util.Bits liveDocs)
     {
         return AddReader(reader, docMap, liveDocs);
     }

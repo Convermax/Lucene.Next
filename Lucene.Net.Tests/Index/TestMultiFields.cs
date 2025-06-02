@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMultiFields : LuceneTestCase
 {
     public virtual void TestRandom()
@@ -38,16 +38,16 @@ public class TestMultiFields : LuceneTestCase
                 System.@out.Println("TEST: iter=" + iter);
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-            Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.INSTANCE)));
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.INSTANCE)));
             Dictionary<BytesRef, IList<int>> docs = new Dictionary();
             HashSet<int> deleted = new HashSet();
             IList<BytesRef> terms = new List();
             int numDocs = TestUtil.NextInt(Random(), 1, 100 * RANDOM_MULTIPLIER);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
             doc.Add(f);
-            Org.Apache.Lucene.Document.Field id = NewStringField("id", "", Field.Store.NO);
+            Lucene.Document.Field id = NewStringField("id", "", Field.Store.NO);
             doc.Add(id);
             bool onlyUniqueTerms = Random().NextBoolean();
             if (VERBOSE)
@@ -169,9 +169,9 @@ public class TestMultiFields : LuceneTestCase
 
     public virtual void TestSeparateEnums()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d = new Lucene.Document.Document();
         d.Add(NewStringField("f", "j", Field.Store.NO));
         w.AddDocument(d);
         w.Commit();
@@ -188,9 +188,9 @@ public class TestMultiFields : LuceneTestCase
 
     public virtual void TestTermDocsEnum()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d = new Lucene.Document.Document();
         d.Add(NewStringField("f", "j", Field.Store.NO));
         w.AddDocument(d);
         w.Commit();

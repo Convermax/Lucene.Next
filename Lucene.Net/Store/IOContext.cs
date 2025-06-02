@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public record IOContext(Context context, MergeInfo mergeInfo, FlushInfo flushInfo, ReadAdvice readAdvice)
 {
     /// <summary>
@@ -49,14 +49,14 @@ public record IOContext(Context context, MergeInfo mergeInfo, FlushInfo flushInf
     /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
     /// org.apache.lucene.store.defaultReadAdvice}.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Store.IOContext DEFAULT = new Org.Apache.Lucene.Store.IOContext(Constants.DEFAULT_READADVICE);
+    public static readonly Lucene.Store.IOContext DEFAULT = new Lucene.Store.IOContext(Constants.DEFAULT_READADVICE);
     /// <summary>
     /// A default context for reads with {@link ReadAdvice#SEQUENTIAL}.
     /// 
     /// <p>This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Store.IOContext READONCE = new Org.Apache.Lucene.Store.IOContext(ReadAdvice.SEQUENTIAL);
+    public static readonly Lucene.Store.IOContext READONCE = new Lucene.Store.IOContext(ReadAdvice.SEQUENTIAL);
     public IOContext()
     {
         Objects.RequireNonNull(context, "context must not be null");
@@ -96,7 +96,7 @@ public record IOContext(Context context, MergeInfo mergeInfo, FlushInfo flushInf
     {
     }
 
-    private static readonly Org.Apache.Lucene.Store.IOContext[] READADVICE_TO_IOCONTEXT = DummyArrays.Stream(ReadAdvice.Values()).Map(Org.Apache.Lucene.Store.IOContext.New()).ToArray<IOContext[]>();
+    private static readonly Lucene.Store.IOContext[] READADVICE_TO_IOCONTEXT = DummyArrays.Stream(ReadAdvice.Values()).Map(Lucene.Store.IOContext.New()).ToArray<IOContext[]>();
     /// <summary>
     /// Return an updated {@link IOContext} that has the provided {@link ReadAdvice} if the {@link
     /// Context} is a {@link Context#DEFAULT} context, otherwise return this existing instance. This
@@ -104,7 +104,7 @@ public record IOContext(Context context, MergeInfo mergeInfo, FlushInfo flushInf
     /// choice, while allowing {@link IndexInput}s open for searching to use arbitrary {@link
     /// ReadAdvice}s.
     /// </summary>
-    public virtual Org.Apache.Lucene.Store.IOContext WithReadAdvice(ReadAdvice advice)
+    public virtual Lucene.Store.IOContext WithReadAdvice(ReadAdvice advice)
     {
         if (context == Context.DEFAULT)
         {

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
+using Lucene.Geo;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonLineShapeDVQueries : BaseLatLonShapeDocValueTestCase
 {
     protected override ShapeType GetShapeType()
@@ -29,10 +29,10 @@ public class TestLatLonLineShapeDVQueries : BaseLatLonShapeDocValueTestCase
         return ShapeType.LINE;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string field, object shape)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string field, object shape)
     {
         Line line = (Line)(shape);
-        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[1];
+        Lucene.Document.Field[] fields = new Lucene.Document.Field[1];
         fields[0] = LatLonShape.CreateDocValueField(FIELD_NAME, line);
         return fields;
     }

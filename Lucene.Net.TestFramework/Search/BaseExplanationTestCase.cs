@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,18 +28,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public abstract class BaseExplanationTestCase : LuceneTestCase
 {
     protected static IndexSearcher searcher;
     protected static IndexReader reader;
-    protected static Org.Apache.Lucene.Store.Directory directory;
+    protected static Lucene.Store.Directory directory;
     protected static Analyzer analyzer;
     public static readonly string KEY = "KEY";
     // boost on this field is the same as the iterator for the doc
     public static readonly string FIELD = "field";
     // same contents, but no field boost
     public static readonly string ALTFIELD = "alt";
+    [AfterClass]
     public static void AfterClassTestExplanations()
     {
         searcher = null;
@@ -51,6 +52,7 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         analyzer = null;
     }
 
+    [BeforeClass]
     public static void BeforeClassTestExplanations()
     {
         directory = NewDirectory();
@@ -67,12 +69,12 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         }
     }
 
-    public static Org.Apache.Lucene.Document.Document CreateDoc(int index)
+    public static Lucene.Document.Document CreateDoc(int index)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField(KEY, "" + index, Field.Store.NO));
         doc.Add(new SortedDocValuesField(KEY, new BytesRef("" + index)));
-        Org.Apache.Lucene.Document.Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
+        Lucene.Document.Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
         doc.Add(f);
         doc.Add(NewTextField(ALTFIELD, docFields[index], Field.Store.NO));
         return doc;

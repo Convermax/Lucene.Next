@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLongDistanceFeatureQuery : LuceneTestCase
 {
     public virtual void TestEqualsAndHashcode()
@@ -46,9 +46,9 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestBasics()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
@@ -61,7 +61,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         w.AddDocument(doc);
         field.SetLongValue(7);
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -81,9 +81,9 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestOverUnderFlow()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
@@ -96,7 +96,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         w.AddDocument(doc);
         field.SetLongValue(long.MinValue);
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, long.MaxValue - 1, 100);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -124,17 +124,17 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestMissingValue()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
         w.AddDocument(doc);
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         field.SetLongValue(7);
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(3, 1);
@@ -149,9 +149,9 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestMultiValued()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         foreach (long v in new long[]
         {
             3,
@@ -165,7 +165,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (long v in new long[]
         {
             -100,
@@ -179,7 +179,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (long v in new long[]
         {
             long.MinValue,
@@ -193,7 +193,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (long v in new long[]
         {
             -1
@@ -205,7 +205,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (long v in new long[]
         {
             long.MinValue,
@@ -218,7 +218,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -238,9 +238,9 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
         int numDocs = AtLeast(10000);

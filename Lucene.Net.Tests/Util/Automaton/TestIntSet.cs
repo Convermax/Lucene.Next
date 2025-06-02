@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,14 +20,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestIntSet : LuceneTestCase
 {
+    [Test]
     public virtual void TestFreezeEqualitySmallSet()
     {
         TestFreezeEquality(10);
     }
 
+    [Test]
     public virtual void TestFreezeEqualityLargeSet()
     {
         TestFreezeEquality(100);
@@ -50,6 +52,7 @@ public class TestIntSet : LuceneTestCase
         AssertEquals("Frozen sets were not equal", frozen0, frozen1);
     }
 
+    [Test]
     public virtual void TestMapCutover()
     {
         StateSet set = new StateSet(10);
@@ -69,6 +72,7 @@ public class TestIntSet : LuceneTestCase
         AssertTrue(set.Count() == 0);
     }
 
+    [Test]
     public virtual void TestModify()
     {
         StateSet set = new StateSet(2);
@@ -84,6 +88,7 @@ public class TestIntSet : LuceneTestCase
         AssertNotEquals(set, set2);
     }
 
+    [Test]
     public virtual void TestHashCode()
     {
         StateSet set = new StateSet(1000);

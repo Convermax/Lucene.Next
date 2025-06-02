@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Util.Automaton.Operations;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using static Lucene.Util.Automaton.Operations;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestFiniteStringsIterator : LuceneTestCase
 {
     public virtual void TestRandomFiniteStrings1()
@@ -36,7 +36,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         }
 
         HashSet<IntsRef> strings = new HashSet();
-        IList<Org.Apache.Lucene.Util.Automaton.Automaton> automata = new List();
+        IList<Lucene.Util.Automaton.Automaton> automata = new List();
         IntsRefBuilder scratch = new IntsRefBuilder();
         for (int i = 0; i < numStrings; i++)
         {
@@ -55,7 +55,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         // TODO: we could sometimes use
         // DaciukMihovAutomatonBuilder here
         // TODO: what other random things can we do here...
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(automata);
+        Lucene.Util.Automaton.Automaton a = Operations.Union(automata);
         if (Random().NextBoolean())
         {
             a = MinimizationOperations.Minimize(a, 1000000);
@@ -108,7 +108,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     /// </summary>
     public virtual void TestFiniteStringsBasic()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("dog"), Automata.MakeString("duck"));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("dog"), Automata.MakeString("duck"));
         a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
@@ -129,7 +129,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         string bigString1 = new string (chars);
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
         string bigString2 = new string (chars);
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString(bigString1), Automata.MakeString(bigString2));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString(bigString1), Automata.MakeString(bigString2));
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
@@ -144,7 +144,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton a = new RegExp("abc.*", RegExp.NONE).ToAutomaton();
+            Lucene.Util.Automaton.Automaton a = new RegExp("abc.*", RegExp.NONE).ToAutomaton();
             FiniteStringsIterator iterator = new FiniteStringsIterator(a);
             GetFiniteStrings(iterator);
         }));
@@ -152,7 +152,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestSingletonNoLimit()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
+        Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(1, actual.Count);
@@ -163,7 +163,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestShortAccept()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("x"), Automata.MakeString("xy"));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("x"), Automata.MakeString("xy"));
         a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
@@ -178,7 +178,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestSingleString()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new Org.Apache.Lucene.Util.Automaton.Automaton();
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int start = a.CreateState();
         int end = a.CreateState();
         a.SetAccept(end, true);
@@ -210,7 +210,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     /// </summary>
     /// <param name = "automaton">Automaton.</param>
     /// <param name = "actual">Strings generated by automaton.</param>
-    private void AssertFiniteStringsRecursive(Org.Apache.Lucene.Util.Automaton.Automaton automaton, IList<IntsRef> actual)
+    private void AssertFiniteStringsRecursive(Lucene.Util.Automaton.Automaton automaton, IList<IntsRef> actual)
     {
         HashSet<IntsRef> expected = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         // Check that no string is emitted twice.

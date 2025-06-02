@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestSleepingLockWrapper : BaseLockFactoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         long lockWaitTimeout = TestUtil.NextLong(Random(), 20, 100);
         long pollInterval = TestUtil.NextLong(Random(), 2, 10);

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TermQuery : Query
 {
     private readonly Term term;
@@ -75,12 +75,12 @@ public class TermQuery : Query
                 {
                     // Assigning a dummy scorer as this is not expected to be called since scores are not
                     // needed.
-                    this.simScorer = new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer();
+                    this.simScorer = new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
                 }
             }
         }
 
-        private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {
@@ -90,7 +90,7 @@ public class TermQuery : Query
 
         public override Matches Matches(LeafReaderContext context, int doc)
         {
-            Org.Apache.Lucene.Index.TermsEnum te = GetTermsEnum(context);
+            Lucene.Index.TermsEnum te = GetTermsEnum(context);
             if (te == null)
             {
                 return null;
@@ -128,9 +128,9 @@ public class TermQuery : Query
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
         {
-            private Org.Apache.Lucene.Index.TermsEnum termsEnum;
+            private Lucene.Index.TermsEnum termsEnum;
             private bool topLevelScoringClause = false;
-            private Org.Apache.Lucene.Index.TermsEnum GetTermsEnum()
+            private Lucene.Index.TermsEnum GetTermsEnum()
             {
                 if (termsEnum == null)
                 {
@@ -149,7 +149,7 @@ public class TermQuery : Query
 
             public override Scorer Get(long leadCost)
             {
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum();
+                Lucene.Index.TermsEnum termsEnum = GetTermsEnum();
                 if (termsEnum == null)
                 {
                     return new ConstantScoreScorer(0F, this.pclass.scoreMode, DocIdSetIterator.Empty());
@@ -170,7 +170,7 @@ public class TermQuery : Query
             {
                 try
                 {
-                    Org.Apache.Lucene.Index.TermsEnum te = GetTermsEnum();
+                    Lucene.Index.TermsEnum te = GetTermsEnum();
                     return te == null ? 0 : te.DocFreq();
                 }
                 catch (System.IO.IOException e)
@@ -204,7 +204,7 @@ public class TermQuery : Query
         /// Returns a {@link TermsEnum} positioned at this weights Term or null if the term does not
         /// exist in the given context
         /// </summary>
-        private Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(LeafReaderContext context)
+        private Lucene.Index.TermsEnum GetTermsEnum(LeafReaderContext context)
         {
             if (!(termStates != null))
                 Debug.Fail("termStates!=null");
@@ -220,7 +220,7 @@ public class TermQuery : Query
                 return null;
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.term.Field()).GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.term.Field()).GetEnumerator();
             termsEnum.SeekExact(this.pclass.term.Bytes(), state);
             return termsEnum;
         }
@@ -256,7 +256,7 @@ public class TermQuery : Query
         {
             if (context.Reader().HasDeletions() == false)
             {
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(context);
+                Lucene.Index.TermsEnum termsEnum = GetTermsEnum(context);
                 // termsEnum is not null if term state is available
                 if (termsEnum != null)
                 {

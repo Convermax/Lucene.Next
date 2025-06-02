@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,23 +25,23 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestFeatureSort : LuceneTestCase
 {
     public virtual void TestFeature()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 30.1F));
         doc.Add(NewStringField("value", "30.1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
         doc.Add(NewStringField("value", "1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -62,16 +62,16 @@ public class TestFeatureSort : LuceneTestCase
 
     public virtual void TestFeatureMissing()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
         doc.Add(NewStringField("value", "1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -92,17 +92,17 @@ public class TestFeatureSort : LuceneTestCase
 
     public virtual void TestFeatureMissingFieldInSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
         writer.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
         doc.Add(NewStringField("value", "1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -123,18 +123,18 @@ public class TestFeatureSort : LuceneTestCase
 
     public virtual void TestFeatureMissingFeatureNameInSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "different_name", 0.5F));
         writer.AddDocument(doc);
         writer.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
         doc.Add(NewStringField("value", "1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -155,24 +155,24 @@ public class TestFeatureSort : LuceneTestCase
 
     public virtual void TestFeatureMultipleMissing()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 1.3F));
         doc.Add(NewStringField("value", "1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -198,12 +198,12 @@ public class TestFeatureSort : LuceneTestCase
     // This duel gives compareBottom and compareTop some coverage
     public virtual void TestDuelFloat()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         for (int d = 0; d < numDocs; ++d)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
                 float f;

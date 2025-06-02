@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal abstract class DocValuesFieldUpdates : Accountable
 {
     protected static readonly int PAGE_SIZE = 1024;
@@ -589,8 +589,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
     internal abstract class SingleValueDocValuesFieldUpdates : DocValuesFieldUpdates
     {
-        private readonly Org.Apache.Lucene.Util.BitSet bitSet;
-        private Org.Apache.Lucene.Util.BitSet hasNoValue;
+        private readonly Lucene.Util.BitSet bitSet;
+        private Lucene.Util.BitSet hasNoValue;
         private bool hasAtLeastOneValue;
         protected SingleValueDocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type) : base(maxDoc, delGen, field, type)
         {

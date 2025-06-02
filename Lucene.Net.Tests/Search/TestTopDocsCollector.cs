@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestTopDocsCollector : LuceneTestCase
 {
     private sealed class MyTopDocsCollectorMananger : CollectorManager<MyTopDocsCollector, MyTopDocsCollector>
@@ -150,7 +150,7 @@ public class TestTopDocsCollector : LuceneTestCase
         0.28146625F
     };
     private static readonly float MAX_SCORE = 9.17561F;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     private IndexReader reader;
     private TopDocsCollector<ScoreDoc> DoSearch(int numResults)
     {
@@ -182,7 +182,7 @@ public class TestTopDocsCollector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 30; i++)
         {
-            writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Document.Document());
         }
 
         reader = writer.GetReader();
@@ -305,9 +305,9 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestSetMinCompetitiveScore()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc));
@@ -356,9 +356,9 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestSharedCountCollectorManager()
     {
         Query q = new MatchAllDocsQuery();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc));
@@ -375,9 +375,9 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestTotalHits()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -414,10 +414,10 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestRelationVsTopDocsCount()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new TextField("f", "foo bar", Store.NO));
             w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
@@ -444,9 +444,9 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestConcurrentMinScore()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -540,7 +540,7 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestRandomMinCompetitiveScore()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
@@ -548,7 +548,7 @@ public class TestTopDocsCollector : LuceneTestCase
             int numAs = 1 + Random().NextInt(5);
             int numBs = Random().NextFloat() < 0.5F ? 0 : 1 + Random().NextInt(5);
             int numCs = Random().NextFloat() < 0.1F ? 0 : 1 + Random().NextInt(5);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int j = 0; j < numAs; ++j)
             {
                 doc.Add(new StringField("f", "A", Field.Store.NO));
@@ -591,7 +591,7 @@ public class TestTopDocsCollector : LuceneTestCase
 
     public virtual void TestRealisticConcurrentMinimumScore()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         using (LineFileDocs docs = new LineFileDocs(Random()))
         {
@@ -606,7 +606,7 @@ public class TestTopDocsCollector : LuceneTestCase
         writer.Dispose();
         Terms terms = MultiTerms.GetTerms(reader, "body");
         int termCount = 0;
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         while (termsEnum.Next() != null)
         {
             termCount++;

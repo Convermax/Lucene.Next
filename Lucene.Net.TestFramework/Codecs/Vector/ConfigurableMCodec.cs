@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene99;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Vector;
+namespace Lucene.Tests.Codecs.Vector;
 public class ConfigurableMCodec : FilterCodec
 {
     private readonly KnnVectorsFormat knnVectorsFormat;

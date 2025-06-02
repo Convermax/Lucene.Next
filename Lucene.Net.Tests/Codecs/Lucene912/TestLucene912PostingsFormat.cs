@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsReader;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90.Blocktree;
+using static Lucene.Codecs.Lucene912.Lucene912PostingsReader;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public class TestLucene912PostingsFormat : BasePostingsFormatTestCase
 {
     protected override Codec GetCodec()
@@ -94,18 +94,18 @@ public class TestLucene912PostingsFormat : BasePostingsFormatTestCase
     /// </summary>
     public virtual void TestFinalBlock()
     {
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(d, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory d = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         for (int i = 0; i < 25; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", Character.ToString((char)((97 + i))), Field.Store.NO));
             doc.Add(NewStringField("field", "z" + Character.ToString((char)((97 + i))), Field.Store.NO));
             w.AddDocument(doc);
         }
 
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.Leaves().Count);
         FieldReader field = (FieldReader)(r.Leaves()[0].Reader().Terms("field"));
         // We should see exactly two blocks: one root block (prefix empty string) and one block for z*
@@ -121,32 +121,32 @@ public class TestLucene912PostingsFormat : BasePostingsFormatTestCase
     public virtual void TestImpactSerialization()
     {
         // omit norms and omit freqs
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 1L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(1, 1L)));
         // omit freqs
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 42L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(1, 42L)));
         // omit freqs with very large norms
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, -100L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(1, -100L)));
         // omit norms
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(30, 1L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(30, 1L)));
         // omit norms with large freq
-        DoTestImpactSerialization(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(500, 1L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(500, 1L)));
         // freqs and norms, basic
-        DoTestImpactSerialization(Arrays.AsList(new Org.Apache.Lucene.Index.Impact(1, 7L), new Org.Apache.Lucene.Index.Impact(3, 9L), new Org.Apache.Lucene.Index.Impact(7, 10L), new Org.Apache.Lucene.Index.Impact(15, 11L), new Org.Apache.Lucene.Index.Impact(20, 13L), new Org.Apache.Lucene.Index.Impact(28, 14L)));
+        DoTestImpactSerialization(Arrays.AsList(new Lucene.Index.Impact(1, 7L), new Lucene.Index.Impact(3, 9L), new Lucene.Index.Impact(7, 10L), new Lucene.Index.Impact(15, 11L), new Lucene.Index.Impact(20, 13L), new Lucene.Index.Impact(28, 14L)));
         // freqs and norms, high values
-        DoTestImpactSerialization(Arrays.AsList(new Org.Apache.Lucene.Index.Impact(2, 2L), new Org.Apache.Lucene.Index.Impact(10, 10L), new Org.Apache.Lucene.Index.Impact(12, 50L), new Org.Apache.Lucene.Index.Impact(50, -100L), new Org.Apache.Lucene.Index.Impact(1000, -80L), new Org.Apache.Lucene.Index.Impact(1005, -3L)));
+        DoTestImpactSerialization(Arrays.AsList(new Lucene.Index.Impact(2, 2L), new Lucene.Index.Impact(10, 10L), new Lucene.Index.Impact(12, 50L), new Lucene.Index.Impact(50, -100L), new Lucene.Index.Impact(1000, -80L), new Lucene.Index.Impact(1005, -3L)));
     }
 
-    private void DoTestImpactSerialization(IList<Org.Apache.Lucene.Index.Impact> impacts)
+    private void DoTestImpactSerialization(IList<Lucene.Index.Impact> impacts)
     {
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
-        foreach (Org.Apache.Lucene.Index.Impact impact in impacts)
+        foreach (Lucene.Index.Impact impact in impacts)
         {
             acc.Add(impact.freq, impact.norm);
         }
 
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
             {
                 Lucene912PostingsWriter.WriteImpacts(acc.GetCompetitiveFreqNormPairs(), @out);
             }
@@ -155,7 +155,7 @@ public class TestLucene912PostingsFormat : BasePostingsFormatTestCase
             {
                 byte[] b = new byte[Math.ToIntExact(@in.Length())];
                 @in.ReadBytes(b, 0, b.Length);
-                IList<Org.Apache.Lucene.Index.Impact> impacts2 = Lucene912PostingsReader.ReadImpacts(new ByteArrayDataInput(b), new MutableImpactList(impacts.Count + Random().NextInt(3)));
+                IList<Lucene.Index.Impact> impacts2 = Lucene912PostingsReader.ReadImpacts(new ByteArrayDataInput(b), new MutableImpactList(impacts.Count + Random().NextInt(3)));
                 AssertEquals(impacts, impacts2);
             }
         }

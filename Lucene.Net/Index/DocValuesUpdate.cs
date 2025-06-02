@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Util.RamUsageEstimator;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.RamUsageEstimator;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal abstract class DocValuesUpdate
 {
     /* Rough logic: OBJ_HEADER + 3*PTR + INT
@@ -72,7 +72,7 @@ internal abstract class DocValuesUpdate
     }
 
     protected abstract string ValueToString();
-    internal abstract void WriteTo(Org.Apache.Lucene.Store.DataOutput output);
+    internal abstract void WriteTo(Lucene.Store.DataOutput output);
     internal virtual bool HasValue()
     {
         return hasValue;
@@ -100,7 +100,7 @@ internal abstract class DocValuesUpdate
             this.value = value;
         }
 
-        internal Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate PrepareForApply(int docIDUpTo)
+        internal Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate PrepareForApply(int docIDUpTo)
         {
             if (docIDUpTo == this.docIDUpTo)
             {
@@ -108,7 +108,7 @@ internal abstract class DocValuesUpdate
                 return this;
             }
 
-            return new Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, field, value, docIDUpTo);
+            return new Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, field, value, docIDUpTo);
         }
 
         internal override long ValueSizeInBytes()
@@ -128,7 +128,7 @@ internal abstract class DocValuesUpdate
             return value;
         }
 
-        internal override void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+        internal override void WriteTo(Lucene.Store.DataOutput @out)
         {
             if (!(hasValue))
                 Debug.Fail("hasValue");
@@ -136,7 +136,7 @@ internal abstract class DocValuesUpdate
             @out.WriteBytes(value.bytes, value.offset, value.length);
         }
 
-        internal static BytesRef ReadFrom(Org.Apache.Lucene.Store.DataInput @in, BytesRef scratch)
+        internal static BytesRef ReadFrom(Lucene.Store.DataInput @in, BytesRef scratch)
         {
             scratch.length = @in.ReadVInt();
             if (scratch.bytes.Length < scratch.length)
@@ -168,14 +168,14 @@ internal abstract class DocValuesUpdate
             this.value = value;
         }
 
-        internal Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate PrepareForApply(int docIDUpTo)
+        internal Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate PrepareForApply(int docIDUpTo)
         {
             if (docIDUpTo == this.docIDUpTo)
             {
                 return this;
             }
 
-            return new Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value, docIDUpTo, hasValue);
+            return new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value, docIDUpTo, hasValue);
         }
 
         internal override long ValueSizeInBytes()
@@ -188,14 +188,14 @@ internal abstract class DocValuesUpdate
             return hasValue ? Convert.ToString(value) : "null";
         }
 
-        internal override void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+        internal override void WriteTo(Lucene.Store.DataOutput @out)
         {
             if (!(hasValue))
                 Debug.Fail("hasValue");
             @out.WriteZLong(value);
         }
 
-        internal static long ReadFrom(Org.Apache.Lucene.Store.DataInput @in)
+        internal static long ReadFrom(Lucene.Store.DataInput @in)
         {
             return @in.ReadZLong();
         }

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMultiTermConstantScore : TestBaseRangeFilter
 {
     /// <summary>
@@ -34,13 +34,14 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// </summary>
     public static readonly float SCORE_COMP_THRESH = 1E-6F;
     public static readonly HashSet<MultiTermQuery.RewriteMethod> CONSTANT_SCORE_REWRITES = Set.Of(MultiTermQuery.CONSTANT_SCORE_REWRITE, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
-    internal static Org.Apache.Lucene.Store.Directory small;
+    internal static Lucene.Store.Directory small;
     internal static IndexReader reader;
     public static void AssertEquals(string m, int e, int a)
     {
         DummyAssert.AssertEquals(m, e, a);
     }
 
+    [BeforeClass]
     public static void BeforeClass()
     {
         string[] data = new string[]
@@ -60,7 +61,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         customType.SetTokenized(false);
         for (int i = 0; i < data.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewField("id", String.ValueOf(i), customType)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewField("all", "all", customType));
@@ -77,6 +78,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         writer.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();
@@ -115,6 +117,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         return new WildcardQuery(wild, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, method);
     }
 
+    [Test]
     public virtual void TestBasics()
     {
         foreach (MultiTermQuery.RewriteMethod rw in CONSTANT_SCORE_REWRITES)
@@ -129,6 +132,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
+    [Test]
     public virtual void TestEqualScores()
     {
         IndexSearcher search = NewSearcher(reader);
@@ -159,6 +163,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
+    [Test]
     public virtual // return a CSQ!
  void TestEqualScoresWhenNoHits()
     {
@@ -203,6 +208,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
+    [Test]
     public virtual void TestBooleanOrderUnAffected()
     {
         IndexSearcher search = NewSearcher(reader);
@@ -225,6 +231,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
+    [Test]
     public virtual void TestRangeQueryId()
     {
         IndexReader reader = signedIndexReader;
@@ -286,6 +293,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
+    [Test]
     public virtual void TestRangeQueryRand()
     {
         IndexReader reader = signedIndexReader;

@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Util.ByteBlockPool;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.BytesRefHash;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Util.ByteBlockPool;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Util;
+using static Lucene.Util.BytesRefHash;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 {
     internal readonly BytesRefHash hash;
@@ -44,7 +44,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     {
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
-        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Org.Apache.Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
+        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
         pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
@@ -124,7 +124,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         return new BufferedSortedDocValues(hash, finalOrds, finalSortedValues, finalOrdMap, docsWithField.GetEnumerator());
     }
 
-    private static int[] SortDocValues(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, SortedDocValues oldValues)
+    private static int[] SortDocValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedDocValues oldValues)
     {
         int[] ords = new int[maxDoc];
         DummyArrays.Fill(ords, -1);
@@ -138,13 +138,13 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         return ords;
     }
 
-    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         Finish();
         dvConsumer.AddSortedField(fieldInfo, GetDocValuesProducer(fieldInfo, hash, finalOrds, finalSortedValues, finalOrdMap, docsWithField, sortMap));
     }
 
-    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, BytesRefHash hash, PackedLongValues ords, int[] sortedValues, int[] ordMap, DocsWithFieldSet docsWithField, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, BytesRefHash hash, PackedLongValues ords, int[] sortedValues, int[] ordMap, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
     {
         int[] sorted;
         if (sortMap != null)

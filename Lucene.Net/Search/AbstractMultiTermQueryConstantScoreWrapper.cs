@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, Accountable
 {
     // mtq that matches 16 terms or less will be executed as a regular disjunction
@@ -135,7 +135,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         /// invoked, {@code termsEnum} will be positioned on the next "uncollected" term. The terms that
         /// were already collected will be in {@code collectedTerms}.
         /// </summary>
-        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Org.Apache.Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms);
+        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms);
         private WeightOrDocIdSetIterator RewriteAsBooleanQuery(LeafReaderContext context, IList<TermAndState> collectedTerms)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
@@ -151,7 +151,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             return new WeightOrDocIdSetIterator(weight);
         }
 
-        private bool CollectTerms(int fieldDocCount, Org.Apache.Lucene.Index.TermsEnum termsEnum, IList<TermAndState> terms)
+        private bool CollectTerms(int fieldDocCount, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> terms)
         {
             int threshold = Math.Min(BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD, IndexSearcher.GetMaxClauseCount());
             for (int i = 0; i < threshold; i++)
@@ -212,7 +212,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             if (!(terms != null))
                 Debug.Fail("terms!=null");
             int fieldDocCount = terms.GetDocCount();
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
+            Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
             if (!(termsEnum != null))
                 Debug.Fail("termsEnum!=null");
             IList<TermAndState> collectedTerms = new List();

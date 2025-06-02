@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Index;
+using Lucene.Codecs.Hnsw;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public class Lucene99ScalarQuantizedVectorsFormat : FlatVectorsFormat
 {
     // The bits that are allowed for scalar quantization

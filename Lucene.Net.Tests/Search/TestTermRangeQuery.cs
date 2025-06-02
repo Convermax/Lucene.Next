@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,11 +27,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestTermRangeQuery : LuceneTestCase
 {
     private int docCount = 0;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     public override void SetUp()
     {
         base.SetUp();
@@ -231,7 +231,7 @@ public class TestTermRangeQuery : LuceneTestCase
 
     private void InitializeIndex(string[] values, Analyzer analyzer)
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
         for (int i = 0; i < values.Length; i++)
         {
             InsertDoc(writer, values[i]);
@@ -243,14 +243,14 @@ public class TestTermRangeQuery : LuceneTestCase
     // shouldnt create an analyzer for every doc?
     private void AddDoc(string content)
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetOpenMode(OpenMode.APPEND));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetOpenMode(OpenMode.APPEND));
         InsertDoc(writer, content);
         writer.Dispose();
     }
 
-    private void InsertDoc(Org.Apache.Lucene.Index.IndexWriter writer, string content)
+    private void InsertDoc(Lucene.Index.IndexWriter writer, string content)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "id" + docCount, Field.Store.YES));
         doc.Add(NewTextField("content", content, Field.Store.NO));
         writer.AddDocument(doc);

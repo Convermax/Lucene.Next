@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,12 +22,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMergePolicy : LuceneTestCase
 {
     public virtual void TestWaitForOneMerge()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification ms = CreateRandomMergeSpecification(dir, 1 + Random().NextInt(10));
             foreach (MergePolicy.OneMerge m in ms.merges)
@@ -64,7 +64,7 @@ public class TestMergePolicy : LuceneTestCase
 
     public virtual void TestTimeout()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification ms = CreateRandomMergeSpecification(dir, 3);
             foreach (MergePolicy.OneMerge m in ms.merges)
@@ -95,7 +95,7 @@ public class TestMergePolicy : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestTimeoutLargeNumberOfMerges()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification ms = CreateRandomMergeSpecification(dir, 10000);
             foreach (MergePolicy.OneMerge m in ms.merges)
@@ -146,7 +146,7 @@ public class TestMergePolicy : LuceneTestCase
 
     public virtual void TestFinishTwice()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification spec = CreateRandomMergeSpecification(dir, 1);
             MergePolicy.OneMerge oneMerge = spec.merges[0];
@@ -161,7 +161,7 @@ public class TestMergePolicy : LuceneTestCase
 
     public virtual void TestTotalMaxDoc()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification spec = CreateRandomMergeSpecification(dir, 1);
             int docs = 0;
@@ -175,12 +175,12 @@ public class TestMergePolicy : LuceneTestCase
         }
     }
 
-    private static MergePolicy.MergeSpecification CreateRandomMergeSpecification(Org.Apache.Lucene.Store.Directory dir, int numMerges)
+    private static MergePolicy.MergeSpecification CreateRandomMergeSpecification(Lucene.Store.Directory dir, int numMerges)
     {
         MergePolicy.MergeSpecification ms = new MergePolicy.MergeSpecification();
         for (int ii = 0; ii < numMerges; ++ii)
         {
-            Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(1000), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
+            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(1000), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
             IList<SegmentCommitInfo> segments = new LinkedList<SegmentCommitInfo>();
             segments.Add(new SegmentCommitInfo(si, 0, 0, 0, 0, 0, StringHelper.RandomId()));
             ms.Add(new MergePolicy.OneMerge(segments));

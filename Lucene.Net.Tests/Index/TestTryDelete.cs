@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,26 +26,26 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestTryDelete : LuceneTestCase
 {
-    private static Org.Apache.Lucene.Index.IndexWriter GetWriter(Org.Apache.Lucene.Store.Directory directory)
+    private static Lucene.Index.IndexWriter GetWriter(Lucene.Store.Directory directory)
     {
         MergePolicy policy = new LogByteSizeMergePolicy();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergePolicy(policy);
         conf.SetOpenMode(OpenMode.CREATE_OR_APPEND);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
         return writer;
     }
 
-    private static Org.Apache.Lucene.Store.Directory CreateIndex()
+    private static Lucene.Store.Directory CreateIndex()
     {
-        Org.Apache.Lucene.Store.Directory directory = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = GetWriter(directory);
+        Lucene.Store.Directory directory = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriter writer = GetWriter(directory);
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("foo", String.ValueOf(i), Store.YES));
             writer.AddDocument(doc);
         }
@@ -57,8 +57,8 @@ public class TestTryDelete : LuceneTestCase
 
     public virtual void TestTryDeleteDocument()
     {
-        Org.Apache.Lucene.Store.Directory directory = CreateIndex();
-        Org.Apache.Lucene.Index.IndexWriter writer = GetWriter(directory);
+        Lucene.Store.Directory directory = CreateIndex();
+        Lucene.Index.IndexWriter writer = GetWriter(directory);
         ReferenceManager<IndexSearcher> mgr = new SearcherManager(writer, new SearcherFactory());
         IndexSearcher searcher = mgr.Acquire();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
@@ -92,8 +92,8 @@ public class TestTryDelete : LuceneTestCase
 
     public virtual void TestTryDeleteDocumentCloseAndReopen()
     {
-        Org.Apache.Lucene.Store.Directory directory = CreateIndex();
-        Org.Apache.Lucene.Index.IndexWriter writer = GetWriter(directory);
+        Lucene.Store.Directory directory = CreateIndex();
+        Lucene.Index.IndexWriter writer = GetWriter(directory);
         ReferenceManager<IndexSearcher> mgr = new SearcherManager(writer, new SearcherFactory());
         IndexSearcher searcher = mgr.Acquire();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
@@ -114,8 +114,8 @@ public class TestTryDelete : LuceneTestCase
 
     public virtual void TestDeleteDocuments()
     {
-        Org.Apache.Lucene.Store.Directory directory = CreateIndex();
-        Org.Apache.Lucene.Index.IndexWriter writer = GetWriter(directory);
+        Lucene.Store.Directory directory = CreateIndex();
+        Lucene.Index.IndexWriter writer = GetWriter(directory);
         ReferenceManager<IndexSearcher> mgr = new SearcherManager(writer, new SearcherFactory());
         IndexSearcher searcher = mgr.Acquire();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);

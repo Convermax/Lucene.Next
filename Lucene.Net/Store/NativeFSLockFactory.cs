@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class NativeFSLockFactory : FSLockFactory
 {
     /// <summary>
@@ -32,7 +32,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
     {
     }
 
-    protected override Org.Apache.Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
+    protected override Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
         System.IO.DirectoryInfo lockDir = dir.GetDirectory();
         // Ensure that lockDir exists and is a directory.
@@ -115,7 +115,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
     }
 
-    internal sealed class NativeFSLock : Org.Apache.Lucene.Store.Lock
+    internal sealed class NativeFSLock : Lucene.Store.Lock
     {
         internal readonly FileLock @lock;
         internal readonly FileChannel channel;

@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,14 +26,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestDoubleValuesSource : LuceneTestCase
 {
     private static readonly double LEAST_DOUBLE_VALUE = 45.72;
-    private static Org.Apache.Lucene.Store.Directory dir;
+    private static Lucene.Store.Directory dir;
     private static IndexReader reader;
     private static IndexSearcher searcher;
+    [BeforeClass]
     public static void BeforeClass()
     {
         dir = NewDirectory();
@@ -50,7 +51,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));
@@ -67,6 +68,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         searcher = NewSearcher(reader);
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();

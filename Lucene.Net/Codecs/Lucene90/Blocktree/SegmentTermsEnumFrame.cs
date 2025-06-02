@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.TermsEnum;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs;
+using Lucene.Index;
+using static Lucene.Index.TermsEnum;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+namespace Lucene.Codecs.Lucene90.Blocktree;
 internal sealed class SegmentTermsEnumFrame
 {
     // Our index in stack[]:
@@ -178,7 +178,7 @@ internal sealed class SegmentTermsEnumFrame
         }
         catch (ArgumentException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException(e.GetMessage(), ste.@in, e);
+            throw new Lucene.Index.CorruptIndexException(e.GetMessage(), ste.@in, e);
         }
 
         compressionAlg.Read(ste.@in, suffixBytes, numSuffixBytes);
@@ -556,7 +556,7 @@ internal sealed class SegmentTermsEnumFrame
     }
 
     // NOTE: sets startBytePos/suffix as a side effect
-    public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTerm(BytesRef target, bool exactOnly)
+    public Lucene.Index.TermsEnum.SeekStatus ScanToTerm(BytesRef target, bool exactOnly)
     {
         if (isLeafBlock)
         {
@@ -581,7 +581,7 @@ internal sealed class SegmentTermsEnumFrame
     internal CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
     // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
-    public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
+    public Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
             Debug.Fail("nextEnt!=-1");
@@ -651,7 +651,7 @@ internal sealed class SegmentTermsEnumFrame
     // Target's prefix matches this block's prefix;
     // And all suffixes have the same length in this block,
     // we binary search the entries to check if the suffix matches.
-    public Org.Apache.Lucene.Index.TermsEnum.SeekStatus BinarySearchTermLeaf(BytesRef target, bool exactOnly)
+    public Lucene.Index.TermsEnum.SeekStatus BinarySearchTermLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
             Debug.Fail("nextEnt!=-1");
@@ -711,7 +711,7 @@ internal sealed class SegmentTermsEnumFrame
         // was fooz (and, eg, first term in the next block will
         // bee fop).
         // if (DEBUG) System.out.println("      block end");
-        Org.Apache.Lucene.Index.TermsEnum.SeekStatus seekStatus;
+        Lucene.Index.TermsEnum.SeekStatus seekStatus;
         if (end < entCount - 1)
         {
             seekStatus = SeekStatus.NOT_FOUND;
@@ -744,7 +744,7 @@ internal sealed class SegmentTermsEnumFrame
 
     // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
-    public Org.Apache.Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
+    public Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
         if (!(nextEnt != -1))
             Debug.Fail("nextEnt!=-1");

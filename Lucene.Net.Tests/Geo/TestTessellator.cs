@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Tests.Geo.GeoTestUtil;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Tests.Geo.GeoTestUtil;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public class TestTessellator : LuceneTestCase
 {
     /// <summary>
@@ -47,6 +47,7 @@ public class TestTessellator : LuceneTestCase
         AssertTrue(Tessellator.Tessellate(poly, Random().NextBoolean()).Count > 0);
     }
 
+    [Nightly]
     public virtual void TestSimpleTessellationAtNight()
     {
         Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 1000000, 1000000);
@@ -366,6 +367,7 @@ public class TestTessellator : LuceneTestCase
         CheckPolygon(wkt);
     }
 
+    [Nightly]
     public virtual void TestComplexPolygon40()
     {
         string wkt = GeoTestUtil.ReadShape("lucene-9251.wkt.gz");
@@ -385,6 +387,7 @@ public class TestTessellator : LuceneTestCase
         CheckPolygon(wkt);
     }
 
+    [Nightly]
     public virtual void TestComplexPolygon42()
     {
         string geoJson = GeoTestUtil.ReadShape("lucene-9417.geojson.gz");
@@ -482,6 +485,7 @@ public class TestTessellator : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestComplexPolygon48()
     {
         string geoJson = GeoTestUtil.ReadShape("lucene-10470-3.geojson.gz");

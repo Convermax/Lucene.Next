@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.MergePolicy;
+using Lucene.Internal.Tests;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class ConcurrentMergeScheduler : MergeScheduler
 {
     /// <summary>
@@ -307,7 +307,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    public override Executor GetIntraMergeExecutor(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    public override Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
     {
         if (!(intraMergeExecutor != null))
             Debug.Fail("scaledExecutor is not initialized");
@@ -320,7 +320,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         return intraMergeExecutor;
     }
 
-    public override Org.Apache.Lucene.Store.Directory WrapForMerge(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge, Org.Apache.Lucene.Store.Directory @in)
+    public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
     {
         ThreadWrapper mergeThread = Thread.CurrentThread();
         if (!typeof(MergeThread).IsInstance(mergeThread))
@@ -338,7 +338,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
         {
             EnsureOpen();
             // This Directory is only supposed to be used during merging,
@@ -349,13 +349,13 @@ public class ConcurrentMergeScheduler : MergeScheduler
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 
-        private readonly Org.Apache.Lucene.Store.Directory @in;
+        private readonly Lucene.Store.Directory @in;
         private readonly // Return a wrapped Directory which has rate-limited output.
         // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
         // and throttling is required, each thread will be throttled independently.
         // The implication of this, is that the total IO rate could be higher than the target rate.
         RateLimiter rateLimiter;
-        public AnonymousFilterDirectory(Org.Apache.Lucene.Store.Directory @in, // Return a wrapped Directory which has rate-limited output.
+        public AnonymousFilterDirectory(Lucene.Store.Directory @in, // Return a wrapped Directory which has rate-limited output.
         // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
         // and throttling is required, each thread will be throttled independently.
         // The implication of this, is that the total IO rate could be higher than the target rate.
@@ -422,7 +422,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             for (threadIdx = 0; threadIdx < activeMergeCount; threadIdx++)
             {
                 MergeThread mergeThread = activeMerges[threadIdx];
-                Org.Apache.Lucene.Index.MergePolicy.OneMerge merge = mergeThread.merge;
+                Lucene.Index.MergePolicy.OneMerge merge = mergeThread.merge;
                 // pause the thread if maxThreadCount is smaller than the number of merge threads.
                 bool doPause = threadIdx < bigMergeCount - maxThreadCount;
                 double newMBPerSec;
@@ -503,7 +503,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    private void InitDynamicDefaults(Org.Apache.Lucene.Store.Directory directory)
+    private void InitDynamicDefaults(Lucene.Store.Directory directory)
     {
         lock (this)
         {
@@ -625,7 +625,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    internal override void Initialize(InfoStream infoStream, Org.Apache.Lucene.Store.Directory directory)
+    internal override void Initialize(InfoStream infoStream, Lucene.Store.Directory directory)
     {
         base.Initialize(infoStream, directory);
         InitDynamicDefaults(directory);
@@ -661,7 +661,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     break;
                 }
 
-                Org.Apache.Lucene.Index.MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
+                Lucene.Index.MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
                 if (merge == null)
                 {
                     if (Verbose())
@@ -769,7 +769,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// Does the actual merge, by calling {@link
     /// org.apache.lucene.index.MergeScheduler.MergeSource#merge}
     /// </summary>
-    protected virtual void DoMerge(MergeSource mergeSource, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    protected virtual void DoMerge(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
     {
         mergeSource.Merge(merge);
     }
@@ -777,7 +777,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Create and return a new MergeThread
     /// </summary>
-    protected virtual MergeThread GetMergeThread(MergeSource mergeSource, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    protected virtual MergeThread GetMergeThread(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
     {
         lock (this)
         {
@@ -826,12 +826,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
     protected class MergeThread : ThreadWrapper, IComparable<MergeThread>
     {
         internal readonly MergeSource mergeSource;
-        internal readonly Org.Apache.Lucene.Index.MergePolicy.OneMerge merge;
+        internal readonly Lucene.Index.MergePolicy.OneMerge merge;
         internal readonly MergeRateLimiter rateLimiter;
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public MergeThread(MergeSource mergeSource, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+        public MergeThread(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
         {
             this.mergeSource = mergeSource;
             this.merge = merge;
@@ -922,7 +922,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         return GetType().GetSimpleName() + ": " + "maxThreadCount=" + maxThreadCount + ", " + "maxMergeCount=" + maxMergeCount + ", " + "ioThrottle=" + doAutoIOThrottle;
     }
 
-    private bool IsBacklog(long now, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    private bool IsBacklog(long now, Lucene.Index.MergePolicy.OneMerge merge)
     {
         double mergeMB = BytesToMB(merge.estimatedMergeBytes);
         foreach (MergeThread mergeThread in mergeThreads)
@@ -945,7 +945,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Tunes IO throttle when a new merge starts.
     /// </summary>
-    private void UpdateIOThrottle(Org.Apache.Lucene.Index.MergePolicy.OneMerge newMerge, MergeRateLimiter rateLimiter)
+    private void UpdateIOThrottle(Lucene.Index.MergePolicy.OneMerge newMerge, MergeRateLimiter rateLimiter)
     {
         lock (this)
         {

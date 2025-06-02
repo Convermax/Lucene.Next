@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,18 +23,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSumDocFreq : LuceneTestCase
 {
     public virtual void TestSumDocFreq()
     {
         int numDocs = AtLeast(500);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field id = NewStringField("id", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field field1 = NewTextField("foo", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field id = NewStringField("id", "", Field.Store.NO);
+        Lucene.Document.Field field1 = NewTextField("foo", "", Field.Store.NO);
+        Lucene.Document.Field field2 = NewTextField("bar", "", Field.Store.NO);
         doc.Add(id);
         doc.Add(field1);
         doc.Add(field2);
@@ -86,7 +86,7 @@ public class TestSumDocFreq : LuceneTestCase
             }
 
             long computedSumDocFreq = 0;
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             while (termsEnum.Next() != null)
             {
                 computedSumDocFreq += termsEnum.DocFreq();

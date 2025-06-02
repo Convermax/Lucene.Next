@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextTermVectorsWriter : TermVectorsWriter
 {
     internal static readonly BytesRef END = new BytesRef("END");
@@ -42,13 +42,13 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     internal static readonly BytesRef STARTOFFSET = new BytesRef("        startoffset ");
     internal static readonly BytesRef ENDOFFSET = new BytesRef("        endoffset ");
     internal static readonly string VECTORS_EXTENSION = "tvc";
-    private Org.Apache.Lucene.Store.IndexOutput @out;
+    private Lucene.Store.IndexOutput @out;
     private int numDocsWritten = 0;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     private bool offsets;
     private bool positions;
     private bool payloads;
-    public SimpleTextTermVectorsWriter(Org.Apache.Lucene.Store.Directory directory, string segment, Org.Apache.Lucene.Store.IOContext context)
+    public SimpleTextTermVectorsWriter(Lucene.Store.Directory directory, string segment, Lucene.Store.IOContext context)
     {
         bool success = false;
         try

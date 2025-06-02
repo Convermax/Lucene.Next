@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public sealed class NoOutputs : Outputs<object>
 {
     internal static readonly object NO_OUTPUT = new Anonymousobject();
@@ -85,11 +85,11 @@ public sealed class NoOutputs : Outputs<object>
         return NO_OUTPUT;
     }
 
-    public override void Write(object prefix, Org.Apache.Lucene.Store.DataOutput @out)
+    public override void Write(object prefix, Lucene.Store.DataOutput @out)
     {
     }
 
-    public override object Read(Org.Apache.Lucene.Store.DataInput @in)
+    public override object Read(Lucene.Store.DataInput @in)
     {
         // assert false;
         // return null;

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class SearcherLifetimeManager : IDisposable
 {
     internal static readonly double NANOS_PER_SEC = 1000000000.0;
@@ -34,7 +34,7 @@ public class SearcherLifetimeManager : IDisposable
         public SearcherTracker(IndexSearcher searcher)
         {
             this.searcher = searcher;
-            version = ((Org.Apache.Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
+            version = ((Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
             searcher.GetIndexReader().IncRef();
             // Use nanoTime not currentTimeMillis since it [in
             // theory] reduces risk from clock shift
@@ -85,7 +85,7 @@ public class SearcherLifetimeManager : IDisposable
         // TODO: we don't have to use IR.getVersion to track;
         // could be risky (if it's buggy); we could get better
         // bug isolation if we assign our own private ID:
-        long version = ((Org.Apache.Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
+        long version = ((Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
         SearcherTracker tracker = searchers[version];
         if (tracker == null)
         {

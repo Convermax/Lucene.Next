@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Util.Automaton.Operations;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using static Lucene.Util.Automaton.Operations;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,19 +26,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestRegexpQuery : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     private static readonly string FN = "field";
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField(FN, "the quick brown fox jumps over the lazy ??? dog 493432 49344 [foo] 12.3 \\", Field.Store.NO));
         writer.AddDocument(doc);
         reader = writer.GetReader();
@@ -147,8 +147,8 @@ public class TestRegexpQuery : LuceneTestCase
     private sealed class AnonymousAutomatonProvider : AutomatonProvider
     {
         // automaton that matches quick or brown
-        private Org.Apache.Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(Arrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
-        public Org.Apache.Lucene.Util.Automaton.Automaton GetAutomaton(string name)
+        private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(Arrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
+        public Lucene.Util.Automaton.Automaton GetAutomaton(string name)
         {
             if (name.Equals("quickBrown"))
                 return quickBrownAutomaton;

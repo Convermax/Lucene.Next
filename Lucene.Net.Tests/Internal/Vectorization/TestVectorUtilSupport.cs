@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 public class TestVectorUtilSupport : BaseVectorizationTestCase
 {
     private static readonly double DELTA = 1E-3;
@@ -54,6 +54,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         this.size = size;
     }
 
+    [ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
         return (() => IntStream.Of(VECTOR_SIZES).Boxed().Map(((i) => new object[] { i })).GetEnumerator());

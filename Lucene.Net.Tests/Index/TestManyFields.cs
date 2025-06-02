@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,18 +24,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestManyFields : LuceneTestCase
 {
     private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
     public virtual void TestManyFields()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));
         for (int j = 0; j < 100; j++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewField("a" + j, "aaa" + j, storedTextType));
             doc.Add(NewField("b" + j, "aaa" + j, storedTextType));
             doc.Add(NewField("c" + j, "aaa" + j, storedTextType));
@@ -65,8 +65,8 @@ public class TestManyFields : LuceneTestCase
 
     public virtual void TestDiverseDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5));
         int n = AtLeast(1);
         for (int i = 0; i < n; i++)
         {
@@ -74,7 +74,7 @@ public class TestManyFields : LuceneTestCase
             // Posting instances)
             for (int j = 0; j < 100; j++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 for (int k = 0; k < 100; k++)
                 {
                     doc.Add(NewField("field", Convert.ToString(Random().NextInt()), storedTextType));
@@ -87,7 +87,7 @@ public class TestManyFields : LuceneTestCase
             // occurs (heavy on byte blocks)
             for (int j = 0; j < 100; j++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewField("field", "aaa aaa aaa aaa aaa aaa aaa aaa aaa aaa", storedTextType));
                 writer.AddDocument(doc);
             }
@@ -102,7 +102,7 @@ public class TestManyFields : LuceneTestCase
                 for (int k = 0; k < 1000; k++)
                     b.Append(x);
                 string longTerm = b.ToString();
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewField("field", longTerm, storedTextType));
                 writer.AddDocument(doc);
             }
@@ -120,11 +120,11 @@ public class TestManyFields : LuceneTestCase
     // LUCENE-4398
     public virtual void TestRotatingFieldNames()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("TestIndexWriter.testChangingFields"));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("TestIndexWriter.testChangingFields"));
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetRAMBufferSizeMB(0.2);
         iwc.SetMaxBufferedDocs(-1);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int upto = 0;
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
@@ -135,10 +135,10 @@ public class TestManyFields : LuceneTestCase
             int docCount = 0;
             while (w.GetFlushCount() == startFlushCount)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 for (int i = 0; i < 10; i++)
                 {
-                    doc.Add(new Org.Apache.Lucene.Document.Field("field" + (upto++), "content", ft));
+                    doc.Add(new Lucene.Document.Field("field" + (upto++), "content", ft));
                 }
 
                 w.AddDocument(doc);

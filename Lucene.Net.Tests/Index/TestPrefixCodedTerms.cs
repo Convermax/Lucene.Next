@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.PrefixCodedTerms;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Index.PrefixCodedTerms;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,14 +21,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestPrefixCodedTerms : LuceneTestCase
 {
     public virtual void TestEmpty()
     {
         PrefixCodedTerms.Builder b = new PrefixCodedTerms.Builder();
         PrefixCodedTerms pb = b.Finish();
-        Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
+        Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
         AssertNull(iter.Next());
     }
 
@@ -38,7 +38,7 @@ public class TestPrefixCodedTerms : LuceneTestCase
         PrefixCodedTerms.Builder b = new PrefixCodedTerms.Builder();
         b.Add(term);
         PrefixCodedTerms pb = b.Finish();
-        Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
+        Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
         AssertNotNull(iter.Next());
         AssertEquals("foo", iter.Field());
         AssertEquals("bogus", iter.bytes.Utf8ToString());
@@ -62,7 +62,7 @@ public class TestPrefixCodedTerms : LuceneTestCase
         }
 
         PrefixCodedTerms pb = b.Finish();
-        Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
+        Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
         IEnumerator<Term> expected = terms.GetEnumerator();
         AssertEquals(terms.Count, pb.Count);
         // System.out.println("TEST: now iter");

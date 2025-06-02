@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Analysis;
+using Lucene.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Standard;
+namespace Lucene.Analysis.Standard;
 public sealed class StandardAnalyzer : StopwordAnalyzerBase
 {
     /// <summary>

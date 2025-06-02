@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,9 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestNoMergeScheduler : LuceneTestCase
 {
+    [Test]
     public virtual void TestNoMergeScheduler()
     {
         MergeScheduler ms = NoMergeScheduler.INSTANCE;
@@ -30,6 +31,7 @@ public class TestNoMergeScheduler : LuceneTestCase
         ms.Merge(null, RandomPicks.RandomFrom(Random(), MergeTrigger.Values()));
     }
 
+    [Test]
     public virtual void TestFinalSingleton()
     {
         AssertTrue(Modifier.IsFinal(typeof(NoMergeScheduler).GetModifiers()));
@@ -38,6 +40,7 @@ public class TestNoMergeScheduler : LuceneTestCase
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 
+    [Test]
     public virtual void TestMethodsOverridden()
     {
         // Ensures that all methods of MergeScheduler are overridden. That's

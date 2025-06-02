@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Tests.Analysis;
+using Lucene.Analysis;
+using Lucene.Tests.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Analysis.Standard;
+namespace Lucene.Tests.Analysis.Standard;
 public sealed class EmojiTokenizationTestUnicode_12_1
 {
     public static void Test(Analyzer analyzer)

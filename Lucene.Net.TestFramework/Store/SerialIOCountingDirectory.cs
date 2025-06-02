@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public class SerialIOCountingDirectory : FilterDirectory
 {
     // 4096 bytes per page
@@ -42,7 +42,7 @@ public class SerialIOCountingDirectory : FilterDirectory
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SerialIOCountingDirectory(Org.Apache.Lucene.Store.Directory @in) : base(@in)
+    public SerialIOCountingDirectory(Lucene.Store.Directory @in) : base(@in)
     {
     }
 
@@ -60,14 +60,14 @@ public class SerialIOCountingDirectory : FilterDirectory
         return counter.Sum();
     }
 
-    public override Org.Apache.Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+    public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
     {
         // sequential access, count 1 for the whole file
         counter.Increment();
         return base.OpenChecksumInput(name);
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         if (context.ReadAdvice() == ReadAdvice.RANDOM_PRELOAD)
         {

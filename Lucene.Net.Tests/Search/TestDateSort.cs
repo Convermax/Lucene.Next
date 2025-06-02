@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,12 +24,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestDateSort : LuceneTestCase
 {
     private static readonly string TEXT_FIELD = "text";
     private static readonly string DATE_TIME_FIELD = "dateTime";
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     private IndexReader reader;
     public override void SetUp()
     {
@@ -71,7 +71,7 @@ public class TestDateSort : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document document = storedFields.Document(hits[i].doc);
+            Lucene.Document.Document document = storedFields.Document(hits[i].doc);
             string text = document[TEXT_FIELD];
             actualOrder[i] = text;
         }
@@ -86,15 +86,15 @@ public class TestDateSort : LuceneTestCase
         AssertEquals(Arrays.AsList(expectedOrder), DummyArrays.AsList(actualOrder));
     }
 
-    private Org.Apache.Lucene.Document.Document CreateDocument(string text, long time)
+    private Lucene.Document.Document CreateDocument(string text, long time)
     {
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document = new Lucene.Document.Document();
         // Add the text field.
-        Org.Apache.Lucene.Document.Field textField = NewTextField(TEXT_FIELD, text, Field.Store.YES);
+        Lucene.Document.Field textField = NewTextField(TEXT_FIELD, text, Field.Store.YES);
         document.Add(textField);
         // Add the date/time field.
         string dateTimeString = DateTools.TimeToString(time, DateTools.Resolution.SECOND);
-        Org.Apache.Lucene.Document.Field dateTimeField = NewStringField(DATE_TIME_FIELD, dateTimeString, Field.Store.YES);
+        Lucene.Document.Field dateTimeField = NewStringField(DATE_TIME_FIELD, dateTimeString, Field.Store.YES);
         document.Add(dateTimeField);
         document.Add(new SortedDocValuesField(DATE_TIME_FIELD, NewBytesRef(dateTimeString)));
         return document;

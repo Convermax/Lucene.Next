@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 {
     private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Allocate(0).Order(ByteOrder.LITTLE_ENDIAN);
@@ -60,7 +60,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     {
     }
 
-    public BufferedIndexInput(string resourceDesc, Org.Apache.Lucene.Store.IOContext context) : this(resourceDesc, BufferSize(context))
+    public BufferedIndexInput(string resourceDesc, Lucene.Store.IOContext context) : this(resourceDesc, BufferSize(context))
     {
     }
 
@@ -427,7 +427,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// <summary>
     /// Returns default buffer sizes for the given {@link IOContext}
     /// </summary>
-    public static int BufferSize(Org.Apache.Lucene.Store.IOContext context)
+    public static int BufferSize(Lucene.Store.IOContext context)
     {
         switch (context.Context())
         {

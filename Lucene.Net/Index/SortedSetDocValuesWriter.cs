@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Util.ByteBlockPool;
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Index.SortedDocValuesWriter;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.BytesRefHash;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Util.ByteBlockPool;
+using Lucene.Codecs;
+using static Lucene.Index.SortedDocValuesWriter;
+using Lucene.Search;
+using Lucene.Util;
+using static Lucene.Util.BytesRefHash;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 {
     internal readonly BytesRefHash hash;
@@ -52,7 +52,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     {
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
-        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Org.Apache.Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
+        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
         pending = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
@@ -203,7 +203,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         }
     }
 
-    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         Finish();
         PackedLongValues ords = finalOrds;
@@ -434,7 +434,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         internal readonly PackedLongValues ords;
         internal readonly GrowableWriter docValueCounts;
         public static readonly int START_BITS_PER_VALUE = 2;
-        internal DocOrds(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, SortedSetDocValues oldValues, float acceptableOverheadRatio, int bitsPerValue)
+        internal DocOrds(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedSetDocValues oldValues, float acceptableOverheadRatio, int bitsPerValue)
         {
             offsets = new long[maxDoc];
             PackedLongValues.Builder builder = PackedLongValues.PackedBuilder(acceptableOverheadRatio);

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class AssertingDirectoryReader : FilterDirectoryReader
 {
-    internal class AssertingSubReaderWrapper : Org.Apache.Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    internal class AssertingSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
     {
         public override LeafReader Wrap(LeafReader reader)
         {
@@ -31,11 +31,11 @@ public class AssertingDirectoryReader : FilterDirectoryReader
         }
     }
 
-    public AssertingDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in) : base(@in, new AssertingSubReaderWrapper())
+    public AssertingDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AssertingSubReaderWrapper())
     {
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
     {
         return new AssertingDirectoryReader(@in);
     }

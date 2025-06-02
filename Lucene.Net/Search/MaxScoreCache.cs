@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,18 +22,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class MaxScoreCache
 {
     private readonly ImpactsSource impactsSource;
-    private readonly Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
     private readonly float globalMaxScore;
     private float[] maxScoreCache;
     private int[] maxScoreCacheUpTo;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public MaxScoreCache(ImpactsSource impactsSource, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer)
+    public MaxScoreCache(ImpactsSource impactsSource, Lucene.Search.Similarities.Similarity.SimScorer scorer)
     {
         this.impactsSource = impactsSource;
         this.scorer = scorer;
@@ -65,10 +65,10 @@ public sealed class MaxScoreCache
         }
     }
 
-    private float ComputeMaxScore(IList<Org.Apache.Lucene.Index.Impact> impacts)
+    private float ComputeMaxScore(IList<Lucene.Index.Impact> impacts)
     {
         float maxScore = 0;
-        foreach (Org.Apache.Lucene.Index.Impact impact in impacts)
+        foreach (Lucene.Index.Impact impact in impacts)
         {
             maxScore = Math.Max(scorer.Score(impact.freq, impact.norm), maxScore);
         }

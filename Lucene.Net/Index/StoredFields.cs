@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class StoredFields
 {
     /// <summary>
@@ -63,7 +63,7 @@ public abstract class StoredFields
      // TODO: we need a separate StoredField, so that the
     // Document returned here contains that class not
     // IndexableField
-    public Org.Apache.Lucene.Document.Document Document(int docID)
+    public Lucene.Document.Document Document(int docID)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor();
         Document(docID, visitor);
@@ -80,7 +80,7 @@ public abstract class StoredFields
     /// Like {@link #document(int)} but only loads the specified fields. Note that this is simply sugar
     /// for {@link DocumentStoredFieldVisitor#DocumentStoredFieldVisitor(Set)}.
     /// </summary>
-    public Org.Apache.Lucene.Document.Document Document(int docID, HashSet<string> fieldsToLoad)
+    public Lucene.Document.Document Document(int docID, HashSet<string> fieldsToLoad)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(fieldsToLoad);
         Document(docID, visitor);

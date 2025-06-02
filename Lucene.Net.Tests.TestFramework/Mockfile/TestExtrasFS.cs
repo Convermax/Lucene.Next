@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Mockfile;
+namespace Lucene.Tests.Mockfile;
 public class TestExtrasFS : MockFileSystemTestCase
 {
     protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)

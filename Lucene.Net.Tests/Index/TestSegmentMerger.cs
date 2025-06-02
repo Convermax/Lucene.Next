@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,19 +27,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSegmentMerger : LuceneTestCase
 {
     // The variables for the new merged segment
-    private Org.Apache.Lucene.Store.Directory mergedDir;
+    private Lucene.Store.Directory mergedDir;
     private string mergedSegment = "test";
     // First segment to be merged
-    private Org.Apache.Lucene.Store.Directory merge1Dir;
-    private Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+    private Lucene.Store.Directory merge1Dir;
+    private Lucene.Document.Document doc1 = new Lucene.Document.Document();
     private SegmentReader reader1 = null;
     // Second Segment to be merged
-    private Org.Apache.Lucene.Store.Directory merge2Dir;
-    private Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+    private Lucene.Store.Directory merge2Dir;
+    private Lucene.Document.Document doc2 = new Lucene.Document.Document();
     private SegmentReader reader2 = null;
     public override void SetUp()
     {
@@ -77,8 +77,8 @@ public class TestSegmentMerger : LuceneTestCase
     public virtual void TestMerge()
     {
         Codec codec = Codec.GetDefault();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(mergedDir, Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), new Org.Apache.Lucene.Store.IOContext(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService());
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(mergedDir, Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), new Lucene.Store.IOContext(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService());
         MergeState mergeState = merger.Merge();
         int docsMerged = mergeState.segmentInfo.MaxDoc();
         AssertTrue(docsMerged == 2);
@@ -86,11 +86,11 @@ public class TestSegmentMerger : LuceneTestCase
         SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(mergedReader != null);
         AssertTrue(mergedReader.NumDocs() == 2);
-        Org.Apache.Lucene.Document.Document newDoc1 = mergedReader.StoredFields().Document(0);
+        Lucene.Document.Document newDoc1 = mergedReader.StoredFields().Document(0);
         AssertTrue(newDoc1 != null);
         // There are 2 unstored fields on the document
         AssertTrue(DocHelper.NumFields(newDoc1) == DocHelper.NumFields(doc1) - DocHelper.unstored.Count);
-        Org.Apache.Lucene.Document.Document newDoc2 = mergedReader.StoredFields().Document(1);
+        Lucene.Document.Document newDoc2 = mergedReader.StoredFields().Document(1);
         AssertTrue(newDoc2 != null);
         AssertTrue(DocHelper.NumFields(newDoc2) == DocHelper.NumFields(doc2) - DocHelper.unstored.Count);
         PostingsEnum termDocs = TestUtil.Docs(Random(), mergedReader, DocHelper.TEXT_FIELD_2_KEY, new BytesRef("field"), null, 0);
@@ -110,7 +110,7 @@ public class TestSegmentMerger : LuceneTestCase
         Terms vector = mergedReader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
         AssertNotNull(vector);
         AssertEquals(3, vector.Count);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
         int i = 0;
         while (termsEnum.Next() != null)
         {

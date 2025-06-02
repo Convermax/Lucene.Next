@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Comparators;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search.Comparators;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class SortedNumericSortField : SortField
 {
     private readonly SortedNumericSelector.Type selector;
@@ -87,7 +87,7 @@ public class SortedNumericSortField : SortField
         {
         }
 
-        public override SortField ReadSortField(Org.Apache.Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(Lucene.Store.DataInput @in)
         {
             SortedNumericSortField sf = new SortedNumericSortField(@in.ReadString(), ReadType(@in), @in.ReadInt() == 1, ReadSelectorType(@in));
             if (@in.ReadInt() == 1)
@@ -121,7 +121,7 @@ public class SortedNumericSortField : SortField
             return sf;
         }
 
-        public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
         {
             if (!(sf is SortedNumericSortField))
                 Debug.Fail("sfisSortedNumericSortField");
@@ -129,7 +129,7 @@ public class SortedNumericSortField : SortField
         }
     }
 
-    private static SortedNumericSelector.Type ReadSelectorType(Org.Apache.Lucene.Store.DataInput @in)
+    private static SortedNumericSelector.Type ReadSelectorType(Lucene.Store.DataInput @in)
     {
         int selectorType = @in.ReadInt();
         if (selectorType >= SortedNumericSelector.Type.Values().length)
@@ -140,7 +140,7 @@ public class SortedNumericSortField : SortField
         return SortedNumericSelector.Type.Values()[selectorType];
     }
 
-    private void Serialize(Org.Apache.Lucene.Store.DataOutput @out)
+    private void Serialize(Lucene.Store.DataOutput @out)
     {
         @out.WriteString(GetField());
         @out.WriteString(type.ToString());
@@ -386,7 +386,7 @@ public class SortedNumericSortField : SortField
         return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(reader, GetField()), selector, type);
     }
 
-    public override Org.Apache.Lucene.Index.IndexSorter GetIndexSorter()
+    public override Lucene.Index.IndexSorter GetIndexSorter()
     {
         switch (type)
         {

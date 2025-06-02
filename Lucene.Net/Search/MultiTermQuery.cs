@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanQuery;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Search.BooleanQuery;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,11 +22,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class MultiTermQuery : Query
 {
     protected readonly string field;
-    protected readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
+    protected readonly Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
     /// <summary>
     /// Abstract class that defines how the query is rewritten.
     /// </summary>
@@ -37,7 +37,7 @@ public abstract class MultiTermQuery : Query
         /// Returns the {@link MultiTermQuery}s {@link TermsEnum}
         /// </summary>
         /// <remarks>@seeMultiTermQuery#getTermsEnum(Terms, AttributeSource)</remarks>
-        protected virtual Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(MultiTermQuery query, Terms terms, AttributeSource atts)
+        protected virtual Lucene.Index.TermsEnum GetTermsEnum(MultiTermQuery query, Terms terms, AttributeSource atts)
         {
             return query.GetTermsEnum(terms, atts); // allow RewriteMethod subclasses to pull a TermsEnum from the MTQ
         }
@@ -56,8 +56,8 @@ public abstract class MultiTermQuery : Query
     /// cost terms, {@link #CONSTANT_SCORE_REWRITE} may be more performant. While for some use-cases
     /// with all high cost terms, {@link #CONSTANT_SCORE_BOOLEAN_REWRITE} may be better.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BLENDED_REWRITE = new AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod : Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BLENDED_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
+    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : Lucene.Search.MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -74,8 +74,8 @@ public abstract class MultiTermQuery : Query
     /// or matched documents is non-trivial. Also, it will never hit an errant {@link
     /// IndexSearcher.TooManyClauses} exception.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_REWRITE = new AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod1();
-    private sealed class AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod1 : Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod1();
+    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod1 : Lucene.Search.MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -94,7 +94,7 @@ public abstract class MultiTermQuery : Query
     /// alone (e.g., {@link #CONSTANT_SCORE_BLENDED_REWRITE}, {@link #SCORING_BOOLEAN_REWRITE}, etc.
     /// depending on scoring needs).
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod DOC_VALUES_REWRITE = new DocValuesRewriteMethod();
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod DOC_VALUES_REWRITE = new DocValuesRewriteMethod();
     /// <summary>
     /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
     /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
@@ -104,7 +104,7 @@ public abstract class MultiTermQuery : Query
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod SCORING_BOOLEAN_REWRITE = ScoringRewrite.SCORING_BOOLEAN_REWRITE;
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod SCORING_BOOLEAN_REWRITE = ScoringRewrite.SCORING_BOOLEAN_REWRITE;
     /// <summary>
     /// Like {@link #SCORING_BOOLEAN_REWRITE} except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
@@ -112,7 +112,7 @@ public abstract class MultiTermQuery : Query
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = ScoringRewrite.CONSTANT_SCORE_BOOLEAN_REWRITE;
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = ScoringRewrite.CONSTANT_SCORE_BOOLEAN_REWRITE;
     /// <summary>
     /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
     /// in a BooleanQuery, and keeps the scores as computed by the query.
@@ -142,7 +142,7 @@ public abstract class MultiTermQuery : Query
             return new BooleanQuery.Builder();
         }
 
-        protected override Query Build(Org.Apache.Lucene.Search.BooleanQuery.Builder builder)
+        protected override Query Build(Lucene.Search.BooleanQuery.Builder builder)
         {
             return builder.Build();
         }
@@ -242,7 +242,7 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// Constructs a query matching terms that cannot be represented with a single Term.
     /// </summary>
-    public MultiTermQuery(string field, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
+    public MultiTermQuery(string field, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
     {
         this.field = Objects.RequireNonNull(field, "field must not be null");
         this.rewriteMethod = Objects.RequireNonNull(rewriteMethod, "rewriteMethod must not be null");
@@ -264,13 +264,13 @@ public abstract class MultiTermQuery : Query
     /// AttributeSource} is passed by the {@link RewriteMethod} to share information between segments,
     /// for example {@link TopTermsRewrite} uses it to share maximum competitive boosts
     /// </summary>
-    protected abstract Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts);
+    protected abstract Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts);
     /// <summary>
     /// Constructs an enumeration that expands the pattern term. This method should only be called if
     /// the field exists (ie, implementations can assume the field does exist). This method never
     /// returns null. The returned TermsEnum is positioned to the first matching term.
     /// </summary>
-    public Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms)
+    public Lucene.Index.TermsEnum GetTermsEnum(Terms terms)
     {
         return GetTermsEnum(terms, new AttributeSource());
     }
@@ -296,7 +296,7 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>the rewrite method used to build the final query</returns>
-    public virtual Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod GetRewriteMethod()
+    public virtual Lucene.Search.MultiTermQuery.RewriteMethod GetRewriteMethod()
     {
         return rewriteMethod;
     }

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Perfield;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class PostingsFormat : NamedSPILoader.NamedSPI
 {
     /// <summary>

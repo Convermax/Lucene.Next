@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TokenStreamToAutomaton
 {
     private bool preservePositionIncrements;
@@ -104,7 +104,7 @@ public class TokenStreamToAutomaton
     /// TokenStream}, and creates the corresponding automaton where arcs are bytes (or Unicode code
     /// points if unicodeArcs = true) from each term.
     /// </summary>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(TokenStream @in)
+    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(TokenStream @in)
     {
         Automaton.Builder builder = new Automaton.Builder();
         builder.CreateState();

@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTestCase
 {
@@ -35,7 +35,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     private SearcherManager nrtNoDeletes;
     // Is guaranteed to reflect deletes:
     private SearcherManager nrtDeletes;
-    private Org.Apache.Lucene.Index.IndexWriter genWriter;
+    private Lucene.Index.IndexWriter genWriter;
     private ControlledRealTimeReopenThread<IndexSearcher> nrtDeletesThread;
     private ControlledRealTimeReopenThread<IndexSearcher> nrtNoDeletesThread;
     private readonly ThreadLocal<long> lastGens = new ThreadLocal();
@@ -56,7 +56,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         return nrtDeletes.Acquire();
     }
 
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(Org.Apache.Lucene.Store.Directory @in)
+    protected override Lucene.Store.Directory GetDirectory(Lucene.Store.Directory @in)
     {
         // Randomly swap in NRTCachingDir
         if (Random().NextBoolean())
@@ -344,14 +344,14 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
      */
     public virtual void TestThreadStarvationNoDeleteNRTReader()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         CountDownLatch latch = new CountDownLatch(1);
         CountDownLatch signal = new CountDownLatch(1);
         LatchedIndexWriter writer = new LatchedIndexWriter(d, conf, latch, signal);
         SearcherManager manager = new SearcherManager(writer, false, false, null);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("test", "test", Field.Store.YES));
         writer.AddDocument(doc);
         manager.MaybeRefresh();
@@ -461,12 +461,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         }
     }
 
-    public class LatchedIndexWriter : Org.Apache.Lucene.Index.IndexWriter
+    public class LatchedIndexWriter : Lucene.Index.IndexWriter
     {
         private CountDownLatch latch;
         internal bool waitAfterUpdate = false;
         private CountDownLatch signal;
-        public LatchedIndexWriter(Org.Apache.Lucene.Store.Directory d, Org.Apache.Lucene.Index.IndexWriterConfig conf, CountDownLatch latch, CountDownLatch signal) : base(d, conf)
+        public LatchedIndexWriter(Lucene.Store.Directory d, Lucene.Index.IndexWriterConfig conf, CountDownLatch latch, CountDownLatch signal) : base(d, conf)
         {
             this.latch = latch;
             this.signal = signal;
@@ -494,7 +494,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     public virtual void TestEvilSearcherFactory()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         w.Commit();
         IndexReader other = DirectoryReader.Open(dir);
@@ -524,12 +524,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     public virtual void TestListenerCalled()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         AtomicBoolean afterRefreshCalled = new AtomicBoolean(false);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
         sm.AddListener(new AnonymousRefreshListener());
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         AssertFalse(afterRefreshCalled.Get());
         sm.MaybeRefreshBlocking();
@@ -573,12 +573,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
         string content = builder.ToString();
         SnapshotDeletionPolicy sdp = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
-        Org.Apache.Lucene.Store.Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir("nrt")), 5, 128);
-        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir("nrt")), 5, 128);
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         config.SetCommitOnClose(true);
         config.SetIndexDeletionPolicy(sdp);
         config.SetOpenMode(IndexWriterConfig.OpenMode.CREATE_OR_APPEND);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, config);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
         ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread(iw, sm, maxStaleSecs, 0);
         controlledRealTimeReopenThread.SetDaemon(true);
@@ -593,7 +593,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 commitThreads.Add(commitThread);
             }
 
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             d.Add(new TextField("count", i + "", Field.Store.NO));
             d.Add(new TextField("content", content, Field.Store.YES));
             long start = System.NanoTime();
@@ -642,14 +642,14 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     public virtual void TestDeleteAll()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         SearcherManager mgr = new SearcherManager(w, new SearcherFactory());
         nrtDeletesThread = new ControlledRealTimeReopenThread(w, mgr, 0.1, 0.01);
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         long gen2 = w.DeleteAll();
         nrtDeletesThread.WaitForGeneration(gen2);
         IOUtils.Dispose(nrtDeletesThread, nrtDeletes, w, dir);

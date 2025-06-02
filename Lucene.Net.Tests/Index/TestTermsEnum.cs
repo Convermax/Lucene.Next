@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestTermsEnum : LuceneTestCase
 {
@@ -36,7 +36,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Random random = new Random(Random().NextLong());
         LineFileDocs docs = new LineFileDocs(random);
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, analyzer);
@@ -49,7 +49,7 @@ public class TestTermsEnum : LuceneTestCase
         IndexReader r = w.GetReader();
         w.Dispose();
         IList<BytesRef> terms = new List();
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "body").GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "body").GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
         {
@@ -192,7 +192,7 @@ public class TestTermsEnum : LuceneTestCase
 
     private void AddDoc(RandomIndexWriter w, Collection<string> terms, Dictionary<BytesRef, int> termToID, int id)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", id));
         if (VERBOSE)
         {
@@ -224,7 +224,7 @@ public class TestTermsEnum : LuceneTestCase
     // Tests Terms.intersect
     public virtual void TestIntersectRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(300);
         HashSet<string> terms = new HashSet();
@@ -288,7 +288,7 @@ public class TestTermsEnum : LuceneTestCase
             HashSet<string> acceptTerms = new HashSet();
             TreeSet<BytesRef> sortedAcceptTerms = new TreeSet();
             double keepPct = Random().NextDouble();
-            Org.Apache.Lucene.Util.Automaton.Automaton a;
+            Lucene.Util.Automaton.Automaton a;
             if (iter == 0)
             {
                 if (VERBOSE)
@@ -369,7 +369,7 @@ public class TestTermsEnum : LuceneTestCase
                     }
                 }
 
-                Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "f").Intersect(c, startTerm);
+                Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "f").Intersect(c, startTerm);
                 int loc;
                 if (startTerm == null)
                 {
@@ -425,18 +425,18 @@ public class TestTermsEnum : LuceneTestCase
         dir.Dispose();
     }
 
-    private Org.Apache.Lucene.Store.Directory d;
+    private Lucene.Store.Directory d;
     private IndexReader r;
     private readonly string FIELD = "field";
     private IndexReader MakeIndex(params string[] terms)
     {
         d = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
         foreach (string term in terms)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field f = NewStringField(FIELD, term, Field.Store.NO);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field f = NewStringField(FIELD, term, Field.Store.NO);
             doc.Add(f);
             w.AddDocument(doc);
         }
@@ -544,7 +544,7 @@ public class TestTermsEnum : LuceneTestCase
         AssertEquals(1, DocFreq(r, "aa9"));
         AssertEquals(1, DocFreq(r, "xx"));
         AssertEquals(1, DocFreq(r, "aa4"));
-        Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
         while (te.Next() != null)
         {
         }
@@ -562,9 +562,9 @@ public class TestTermsEnum : LuceneTestCase
     {
         d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "one two three", Field.Store.NO));
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field2", "one two three", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
@@ -643,13 +643,13 @@ public class TestTermsEnum : LuceneTestCase
     }
 
     // sugar
-    private bool SeekExact(Org.Apache.Lucene.Index.TermsEnum te, string term)
+    private bool SeekExact(Lucene.Index.TermsEnum te, string term)
     {
         return te.SeekExact(NewBytesRef(term));
     }
 
     // sugar
-    private string Next(Org.Apache.Lucene.Index.TermsEnum te)
+    private string Next(Lucene.Index.TermsEnum te)
     {
         BytesRef br = te.Next();
         if (br == null)
@@ -698,7 +698,7 @@ public class TestTermsEnum : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
         int END_LOC = -validTerms.Length - 1;
         IList<TermAndState> termStates = new List();
         for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
@@ -840,27 +840,27 @@ public class TestTermsEnum : LuceneTestCase
 
     public virtual void TestIntersectBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "aaa", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "bbb", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "ccc", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        Lucene.Index.DirectoryReader r = w.GetReader();
         w.Dispose();
         LeafReader sub = GetOnlyLeafReader(r);
         Terms terms = sub.Terms("field");
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = new RegExp(".*", RegExp.NONE).ToAutomaton();
+        Lucene.Util.Automaton.Automaton automaton = new RegExp(".*", RegExp.NONE).ToAutomaton();
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
-        Org.Apache.Lucene.Index.TermsEnum te = terms.Intersect(ca, null);
+        Lucene.Index.TermsEnum te = terms.Intersect(ca, null);
         AssertEquals("aaa", te.Next().Utf8ToString());
         AssertEquals(0, te.Postings(null, PostingsEnum.NONE).NextDoc());
         AssertEquals("bbb", te.Next().Utf8ToString());
@@ -886,31 +886,31 @@ public class TestTermsEnum : LuceneTestCase
 
     public virtual void TestIntersectStartTerm()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "abd", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "acd", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "bcd", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        Lucene.Index.DirectoryReader r = w.GetReader();
         w.Dispose();
         LeafReader sub = GetOnlyLeafReader(r);
         Terms terms = sub.Terms("field");
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = new RegExp(".*d", RegExp.NONE).ToAutomaton();
+        Lucene.Util.Automaton.Automaton automaton = new RegExp(".*d", RegExp.NONE).ToAutomaton();
         automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
-        Org.Apache.Lucene.Index.TermsEnum te;
+        Lucene.Index.TermsEnum te;
         // should seek to startTerm
         te = terms.Intersect(ca, NewBytesRef("aad"));
         AssertEquals("abd", te.Next().Utf8ToString());
@@ -936,15 +936,15 @@ public class TestTermsEnum : LuceneTestCase
 
     public virtual void TestIntersectEmptyString()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "", Field.Store.NO));
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         // add empty string to both documents, so that singletonDocID == -1.
         // For a FST-based term dict, we'll expect to see the first arc is
         // flaged with HAS_FINAL_OUTPUT
@@ -952,14 +952,14 @@ public class TestTermsEnum : LuceneTestCase
         doc.Add(NewStringField("field", "", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        Lucene.Index.DirectoryReader r = w.GetReader();
         w.Dispose();
         LeafReader sub = GetOnlyLeafReader(r);
         Terms terms = sub.Terms("field");
         // accept ALL
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = new RegExp(".*", RegExp.NONE).ToAutomaton();
+        Lucene.Util.Automaton.Automaton automaton = new RegExp(".*", RegExp.NONE).ToAutomaton();
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
-        Org.Apache.Lucene.Index.TermsEnum te = terms.Intersect(ca, null);
+        Lucene.Index.TermsEnum te = terms.Intersect(ca, null);
         PostingsEnum de;
         AssertEquals("", te.Next().Utf8ToString());
         de = te.Postings(null, PostingsEnum.NONE);
@@ -984,7 +984,7 @@ public class TestTermsEnum : LuceneTestCase
     // LUCENE-5667
     public virtual void TestCommonPrefixTerms()
     {
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
         HashSet<string> terms = new HashSet<string>();
         // String prefix = TestUtil.randomSimpleString(random(), 1, 20);
@@ -1003,7 +1003,7 @@ public class TestTermsEnum : LuceneTestCase
 
         foreach (string term in terms)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("id", term, Field.Store.YES));
             w.AddDocument(doc);
         }
@@ -1014,7 +1014,7 @@ public class TestTermsEnum : LuceneTestCase
             System.@out.Println("\nTEST: reader=" + r);
         }
 
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
         PostingsEnum postingsEnum = null;
         PerThreadPKLookup pkLookup = new PerThreadPKLookup(r, "id");
         StoredFields storedFields = r.StoredFields();
@@ -1050,7 +1050,7 @@ public class TestTermsEnum : LuceneTestCase
                 int docID = postingsEnum.NextDoc();
                 AssertTrue(docID != PostingsEnum.NO_MORE_DOCS);
                 AssertEquals(docID, pkLookup.Lookup(termBytesRef));
-                Org.Apache.Lucene.Document.Document doc = storedFields.Document(docID);
+                Lucene.Document.Document doc = storedFields.Document(docID);
                 AssertEquals(term, doc["id"]);
                 if (Random().NextInt(7) == 1)
                 {
@@ -1082,9 +1082,10 @@ public class TestTermsEnum : LuceneTestCase
     }
 
     // Stresses out many-terms-in-root-block case:
+    [Nightly]
     public virtual void TestVaryingTermsPerSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         HashSet<BytesRef> terms = new HashSet<BytesRef>();
         int MAX_TERMS = AtLeast(1000);
         while (terms.Count < MAX_TERMS)
@@ -1103,15 +1104,15 @@ public class TestTermsEnum : LuceneTestCase
 
             sb.Append(' ');
             sb.Append(termsList[termCount].Utf8ToString());
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField("field", sb.ToString(), Field.Store.NO));
             w.AddDocument(doc);
             IndexReader r = w.GetReader();
             AssertEquals(1, r.Leaves().Count);
-            Org.Apache.Lucene.Index.TermsEnum te = r.Leaves()[0].Reader().Terms("field").GetEnumerator();
+            Lucene.Index.TermsEnum te = r.Leaves()[0].Reader().Terms("field").GetEnumerator();
             for (int i = 0; i <= termCount; i++)
             {
                 AssertTrue("term '" + termsList[i].Utf8ToString() + "' should exist but doesn't", te.SeekExact(termsList[i]));
@@ -1132,9 +1133,9 @@ public class TestTermsEnum : LuceneTestCase
     // LUCENE-7576
     public virtual void TestIntersectRegexp()
     {
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "foobar", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();

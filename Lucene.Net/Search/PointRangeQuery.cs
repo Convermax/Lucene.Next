@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.ArrayUtil;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
+using static Lucene.Util.ArrayUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class PointRangeQuery : Query
 {
     internal readonly string field;
@@ -107,7 +107,7 @@ public abstract class PointRangeQuery : Query
         return new AnonymousConstantScoreWeight(this, boost, this);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public void Grow(int count)
@@ -149,19 +149,19 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relate(minPackedValue, maxPackedValue);
         }
 
         private readonly DocIdSetBuilder result;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result)
         {
             this.result = result;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -201,9 +201,9 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            Org.Apache.Lucene.Index.PointValues.Relation relation = Relate(minPackedValue, maxPackedValue);
+            Lucene.Index.PointValues.Relation relation = Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
                 case CELL_INSIDE_QUERY:
@@ -221,7 +221,7 @@ public abstract class PointRangeQuery : Query
 
         private readonly FixedBitSet result;
         private readonly long[] cost;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(FixedBitSet result, long[] cost)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(FixedBitSet result, long[] cost)
         {
             this.result = result;
             this.cost = cost;
@@ -250,7 +250,7 @@ public abstract class PointRangeQuery : Query
     private sealed class AnonymousScorerSupplier1 : ScorerSupplier
     {
         internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
-        internal readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
+        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
@@ -299,7 +299,7 @@ public abstract class PointRangeQuery : Query
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -315,15 +315,15 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return nodeComparator.Apply(minPackedValue, maxPackedValue);
         }
 
         private readonly Predicate<byte[]> leafComparator;
         private readonly long[] matchingNodeCount;
-        private readonly Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> nodeComparator;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(Predicate<byte[]> leafComparator, long[] matchingNodeCount, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> nodeComparator)
+        private readonly Func<byte[], byte[], Lucene.Index.PointValues.Relation> nodeComparator;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor2(Predicate<byte[]> leafComparator, long[] matchingNodeCount, Func<byte[], byte[], Lucene.Index.PointValues.Relation> nodeComparator)
         {
             this.leafComparator = leafComparator;
             this.matchingNodeCount = matchingNodeCount;
@@ -333,7 +333,7 @@ public abstract class PointRangeQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        private readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
+        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
         private bool Matches(byte[] packedValue)
         {
             int offset = 0;
@@ -355,7 +355,7 @@ public abstract class PointRangeQuery : Query
             return true;
         }
 
-        private Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
+        private Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
             bool crosses = false;
             int offset = 0;
@@ -379,17 +379,17 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
+        private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(result);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor(result);
         }
 
         /// <summary>
         /// Create a visitor that clears documents that do NOT match the range.
         /// </summary>
-        private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
+        private Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(result, cost);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(result, cost);
         }
 
         private bool CheckValidPointValues(PointValues values)
@@ -517,21 +517,21 @@ public abstract class PointRangeQuery : Query
         /// <param name = "leafComparator">comparator to be used for checking whether the leaf node is inside
         ///     the range</param>
         /// <returns>count of points that match the range</returns>
-        private long PointCount(PointValues.PointTree pointTree, Func<byte[], byte[], Org.Apache.Lucene.Index.PointValues.Relation> nodeComparator, Predicate<byte[]> leafComparator)
+        private long PointCount(PointValues.PointTree pointTree, Func<byte[], byte[], Lucene.Index.PointValues.Relation> nodeComparator, Predicate<byte[]> leafComparator)
         {
             long[] matchingNodeCount = new[]
             {
                 0
             };
             // create a custom IntersectVisitor that records the number of leafNodes that matched
-            Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(leafComparator, matchingNodeCount, nodeComparator);
+            Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor2(leafComparator, matchingNodeCount, nodeComparator);
             PointCount(visitor, pointTree, matchingNodeCount);
             return matchingNodeCount[0];
         }
 
-        private void PointCount(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long[] matchingNodeCount)
+        private void PointCount(Lucene.Index.PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long[] matchingNodeCount)
         {
-            Org.Apache.Lucene.Index.PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+            Lucene.Index.PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
             switch (r)
             {
                 case CELL_OUTSIDE_QUERY:
@@ -574,10 +574,10 @@ public abstract class PointRangeQuery : Query
             return true;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly PointRangeQuery pclass;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, PointRangeQuery pclass) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, PointRangeQuery pclass) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

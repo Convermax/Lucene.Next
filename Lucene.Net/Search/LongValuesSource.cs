@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Comparators;
+using Lucene.Index;
+using Lucene.Search.Comparators;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class LongValuesSource : SegmentCacheable
 {
     /// <summary>
@@ -30,7 +30,7 @@ public abstract class LongValuesSource : SegmentCacheable
     /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
     /// callers may safely pass {@code null} for the {@code scores} parameter.
     /// </summary>
-    public abstract Org.Apache.Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores);
+    public abstract Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores);
     /// <summary>
     /// Return true if document scores are needed to calculate values
     /// </summary>
@@ -72,7 +72,7 @@ public abstract class LongValuesSource : SegmentCacheable
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            Org.Apache.Lucene.Util.LongValues v = inner.GetValues(ctx, scores);
+            Lucene.Util.LongValues v = inner.GetValues(ctx, scores);
             return new AnonymousDoubleValues(v);
         }
 
@@ -88,8 +88,8 @@ public abstract class LongValuesSource : SegmentCacheable
                 return v.AdvanceExact(doc);
             }
 
-            private readonly Org.Apache.Lucene.Util.LongValues v;
-            public AnonymousDoubleValues(Org.Apache.Lucene.Util.LongValues v)
+            private readonly Lucene.Util.LongValues v;
+            public AnonymousDoubleValues(Lucene.Util.LongValues v)
             {
                 this.v = v;
             }
@@ -167,12 +167,12 @@ public abstract class LongValuesSource : SegmentCacheable
             this.value = value;
         }
 
-        public override Org.Apache.Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            return new AnonymousOrgApacheLuceneUtilLongValues(this);
+            return new AnonymousLuceneUtilLongValues(this);
         }
 
-        private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
         {
             public long LongValue()
             {
@@ -190,7 +190,7 @@ public abstract class LongValuesSource : SegmentCacheable
             }
 
             private readonly ConstantLongValuesSource pclass;
-            public AnonymousOrgApacheLuceneUtilLongValues(ConstantLongValuesSource pclass)
+            public AnonymousLuceneUtilLongValues(ConstantLongValuesSource pclass)
             {
                 this.pclass = pclass;
             }
@@ -268,7 +268,7 @@ public abstract class LongValuesSource : SegmentCacheable
             return Objects.Hash(field);
         }
 
-        public override Org.Apache.Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             NumericDocValues values = DocValues.GetNumeric(ctx.Reader(), field);
             return ToLongValues(values);
@@ -345,7 +345,7 @@ public abstract class LongValuesSource : SegmentCacheable
 
     private class LongValuesHolder
     {
-        internal Org.Apache.Lucene.Util.LongValues values;
+        internal Lucene.Util.LongValues values;
     }
 
     private class LongValuesComparatorSource : FieldComparatorSource
@@ -383,10 +383,10 @@ public abstract class LongValuesSource : SegmentCacheable
                 base.SetScorer(scorer);
             }
 
-            private readonly Org.Apache.Lucene.Index.LeafReaderContext context;
+            private readonly Lucene.Index.LeafReaderContext context;
             private readonly AnonymousLongComparator pclass;
             private readonly LongValuesHolder holder;
-            public AnonymousLongLeafComparator(Org.Apache.Lucene.Index.LeafReaderContext context, AnonymousLongComparator pclass, LongValuesHolder holder) : base(context)
+            public AnonymousLongLeafComparator(Lucene.Index.LeafReaderContext context, AnonymousLongComparator pclass, LongValuesHolder holder) : base(context)
             {
                 this.context = context;
                 this.pclass = pclass;
@@ -404,12 +404,12 @@ public abstract class LongValuesSource : SegmentCacheable
         }
     }
 
-    private static Org.Apache.Lucene.Util.LongValues ToLongValues(NumericDocValues @in)
+    private static Lucene.Util.LongValues ToLongValues(NumericDocValues @in)
     {
-        return new AnonymousOrgApacheLuceneUtilLongValues1(@in);
+        return new AnonymousLuceneUtilLongValues1(@in);
     }
 
-    private sealed class AnonymousOrgApacheLuceneUtilLongValues1 : Org.Apache.Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Util.LongValues
     {
         public long LongValue()
         {
@@ -427,7 +427,7 @@ public abstract class LongValuesSource : SegmentCacheable
         }
 
         private readonly NumericDocValues @in;
-        public AnonymousOrgApacheLuceneUtilLongValues1(NumericDocValues @in)
+        public AnonymousLuceneUtilLongValues1(NumericDocValues @in)
         {
             this.@in = @in;
         }
@@ -477,5 +477,5 @@ public abstract class LongValuesSource : SegmentCacheable
         }
     }
 
-    public abstract bool IsCacheable(Org.Apache.Lucene.Index.LeafReaderContext ctx);
+    public abstract bool IsCacheable(Lucene.Index.LeafReaderContext ctx);
 }

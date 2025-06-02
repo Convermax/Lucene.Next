@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 {
     internal override AbstractKnnVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)
@@ -49,12 +49,12 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         return v;
     }
 
-    internal override Org.Apache.Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnByteVectorField(name, FloatToBytes(vector), similarityFunction);
     }
 
-    internal override Org.Apache.Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
+    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.EUCLIDEAN);
     }
@@ -74,7 +74,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestToString()
     {
-        using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0, 1 }, 10);
@@ -93,7 +93,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestVectorEncodingMismatch()
     {
-        using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             Query filter = null;

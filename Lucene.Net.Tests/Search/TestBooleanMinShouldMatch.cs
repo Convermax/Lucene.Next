@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,12 +25,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBooleanMinShouldMatch : LuceneTestCase
 {
-    private static Org.Apache.Lucene.Store.Directory index;
+    private static Lucene.Store.Directory index;
     private static IndexReader r;
     private static IndexSearcher s;
+    [BeforeClass]
     public static void BeforeClass()
     {
         string[] data = new string[]
@@ -48,7 +49,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), index);
         for (int i = 0; i < data.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("id", String.ValueOf(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewStringField("all", "all", Field.Store.YES));
@@ -66,6 +67,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         w.Dispose(); // System.out.println("Set up " + getName());
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         s = null;
@@ -507,7 +509,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document d = storedFields.Document(h[i].doc);
+            Lucene.Document.Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
             System.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"] + " - " + d["data"]);
         }

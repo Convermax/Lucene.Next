@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 internal sealed class BulkOperationPacked10 : BulkOperationPacked
 {
     public BulkOperationPacked10() : base(10)

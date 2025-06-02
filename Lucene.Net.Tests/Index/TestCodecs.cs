@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestCodecs : LuceneTestCase
 {
     private static string[] fieldNames = new string[]
@@ -45,6 +45,7 @@ public class TestCodecs : LuceneTestCase
     // must be > 16 to test skipping
     private static readonly int DOC_FREQ_RAND = 500;
     private static readonly int TERM_DOC_FREQ_RAND = 20;
+    [BeforeClass]
     public static void BeforeClass()
     {
         NUM_TEST_ITER = AtLeast(20);
@@ -205,9 +206,9 @@ public class TestCodecs : LuceneTestCase
             field
         };
         FieldInfos fieldInfos = builder.Finish();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         this.Write(si, fieldInfos, dir, fields);
         FieldsProducer reader = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
         IEnumerator<string> fieldsEnum = reader.GetEnumerator();
@@ -215,7 +216,7 @@ public class TestCodecs : LuceneTestCase
         AssertNotNull(fieldName);
         Terms terms2 = reader.Terms(fieldName);
         AssertNotNull(terms2);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms2.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms2.GetEnumerator();
         PostingsEnum postingsEnum = null;
         for (int i = 0; i < NUM_TERMS; i++)
         {
@@ -255,7 +256,7 @@ public class TestCodecs : LuceneTestCase
             fields[i] = new FieldData(fieldNames[i], builder, this.MakeRandomTerms(omitTF, storePayloads), omitTF, storePayloads);
         }
 
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         FieldInfos fieldInfos = builder.Finish();
         if (VERBOSE)
         {
@@ -263,7 +264,7 @@ public class TestCodecs : LuceneTestCase
         }
 
         Codec codec = Codec.GetDefault();
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         this.Write(si, fieldInfos, dir, fields);
         if (VERBOSE)
         {
@@ -296,7 +297,7 @@ public class TestCodecs : LuceneTestCase
         internal readonly Fields termsDict;
         internal readonly FieldData[] fields;
         internal volatile bool failed;
-        internal Verify(Org.Apache.Lucene.Index.SegmentInfo si, FieldData[] fields, Fields termsDict)
+        internal Verify(Lucene.Index.SegmentInfo si, FieldData[] fields, Fields termsDict)
         {
             this.fields = fields;
             this.termsDict = termsDict;
@@ -359,7 +360,7 @@ public class TestCodecs : LuceneTestCase
             for (int iter = 0; iter < NUM_TEST_ITER; iter++)
             {
                 FieldData field = fields[Random().NextInt(fields.Length)];
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = termsDict.Terms(field.fieldInfo.name).GetEnumerator();
+                Lucene.Index.TermsEnum termsEnum = termsDict.Terms(field.fieldInfo.name).GetEnumerator();
                 int upto = 0;
                 // Test straight enum of the terms:
                 while (true)
@@ -653,7 +654,7 @@ public class TestCodecs : LuceneTestCase
             this.fieldData = fieldData;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new DataTermsEnum(fieldData);
         }
@@ -724,7 +725,7 @@ public class TestCodecs : LuceneTestCase
             return fieldData.terms[upto].text;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             // Stupid linear impl:
             for (int i = 0; i < fieldData.terms.Length; i++)
@@ -847,7 +848,7 @@ public class TestCodecs : LuceneTestCase
         }
     }
 
-    private void Write(Org.Apache.Lucene.Index.SegmentInfo si, FieldInfos fieldInfos, Org.Apache.Lucene.Store.Directory dir, FieldData[] fields)
+    private void Write(Lucene.Index.SegmentInfo si, FieldInfos fieldInfos, Lucene.Store.Directory dir, FieldData[] fields)
     {
         Codec codec = si.GetCodec();
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
@@ -935,21 +936,21 @@ public class TestCodecs : LuceneTestCase
     {
         // tests that when fields are indexed with DOCS_ONLY, the Codec
         // returns 1 in docsEnum.freq()
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Random random = Random();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
         // we don't need many documents to assert this, but don't use one document either
         int numDocs = AtLeast(random, 50);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("f", "doc", Store.NO));
             writer.AddDocument(doc);
         }
 
         writer.Dispose();
         Term term = new Term("f", new BytesRef("doc"));
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             PostingsEnum de = ctx.Reader().Postings(term);

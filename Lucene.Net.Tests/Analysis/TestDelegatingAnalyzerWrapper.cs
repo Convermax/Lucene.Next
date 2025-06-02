@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestDelegatingAnalyzerWrapper : LuceneTestCase
 {
     public virtual void TestDelegatesNormalization()
@@ -42,9 +42,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -57,9 +57,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer2;
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer2;
-        public AnonymousDelegatingAnalyzerWrapper1(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper1(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
         {
             this.analyzer2 = analyzer2;
         }
@@ -79,9 +79,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper2(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper2(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -115,9 +115,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper3(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper3(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }

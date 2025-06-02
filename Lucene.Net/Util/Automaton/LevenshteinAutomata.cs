@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class LevenshteinAutomata
 {
     /// <summary>
@@ -39,7 +39,7 @@ public class LevenshteinAutomata
     internal readonly int[] rangeLower;
     internal readonly int[] rangeUpper;
     internal int numRanges = 0;
-    internal Org.Apache.Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription[] descriptions;
+    internal Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription[] descriptions;
     /// <summary>
     /// Create a new LevenshteinAutomata for some input String. Optionally count transpositions as a
     /// primitive edit.
@@ -97,7 +97,7 @@ public class LevenshteinAutomata
             numRanges++;
         }
 
-        descriptions = new Org.Apache.Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription[]
+        descriptions = new Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription[]
         {
             null,
             withTranspositions ? new Lev1TParametricDescription(word.Length) : new Lev1ParametricDescription(word.Length),
@@ -128,7 +128,7 @@ public class LevenshteinAutomata
     ///   <li>They are not minimal (some transitions could be combined).
     /// </ul>
     /// </summary>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(int n)
+    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(int n)
     {
         return ToAutomaton(n, "");
     }
@@ -145,7 +145,7 @@ public class LevenshteinAutomata
     ///   <li>They are not minimal (some transitions could be combined).
     /// </ul>
     /// </summary>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(int n, string prefix)
+    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(int n, string prefix)
     {
         if (!(prefix != null))
             Debug.Fail("prefix!=null");
@@ -157,12 +157,12 @@ public class LevenshteinAutomata
         if (n >= descriptions.Length)
             return null;
         int range = 2 * n + 1;
-        Org.Apache.Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription description = descriptions[n];
+        Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription description = descriptions[n];
         // the number of states is based on the length of the word and n
         int numStates = description.Count();
         int numTransitions = numStates * Math.Min(1 + 2 * n, alphabet.Length);
         int prefixStates = prefix != null ? prefix.CodePointCount(0, prefix.Length()) : 0;
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new Org.Apache.Lucene.Util.Automaton.Automaton(numStates + prefixStates, numTransitions);
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton(numStates + prefixStates, numTransitions);
         int lastState;
         if (prefix != null)
         {
@@ -226,7 +226,7 @@ public class LevenshteinAutomata
         }
 
         a.FinishState();
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = Operations.RemoveDeadStates(a);
+        Lucene.Util.Automaton.Automaton automaton = Operations.RemoveDeadStates(a);
         if (!(automaton.IsDeterministic()))
             Debug.Fail("automaton.IsDeterministic()");
         return automaton;

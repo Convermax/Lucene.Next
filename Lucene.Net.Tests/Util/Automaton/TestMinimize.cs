@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestMinimize : LuceneTestCase
 {
     /// <summary>
@@ -32,9 +32,9 @@ public class TestMinimize : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
-            Org.Apache.Lucene.Util.Automaton.Automaton la = Operations.Determinize(Operations.RemoveDeadStates(a), int.MaxValue);
-            Org.Apache.Lucene.Util.Automaton.Automaton lb = MinimizationOperations.Minimize(a, int.MaxValue);
+            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Lucene.Util.Automaton.Automaton la = Operations.Determinize(Operations.RemoveDeadStates(a), int.MaxValue);
+            Lucene.Util.Automaton.Automaton lb = MinimizationOperations.Minimize(a, int.MaxValue);
             AssertTrue(AutomatonTestUtil.SameLanguage(la, lb));
         }
     }
@@ -48,9 +48,9 @@ public class TestMinimize : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             a = AutomatonTestUtil.MinimizeSimple(a);
-            Org.Apache.Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, int.MaxValue);
+            Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, int.MaxValue);
             AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
             AssertEquals(a.GetNumStates(), b.GetNumStates());
             int numStates = a.GetNumStates();
@@ -73,10 +73,11 @@ public class TestMinimize : LuceneTestCase
     /// <summary>
     /// n^2 space usage in Hopcroft minimization?
     /// </summary>
+    [Nightly]
     public virtual void TestMinimizeHuge()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.NONE).ToAutomaton();
-        Org.Apache.Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, 1000000);
+        Lucene.Util.Automaton.Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.NONE).ToAutomaton();
+        Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, 1000000);
         AssertTrue(b.IsDeterministic());
     }
 }

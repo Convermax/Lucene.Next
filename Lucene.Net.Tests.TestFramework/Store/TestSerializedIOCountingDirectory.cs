@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return new SerialIOCountingDirectory(FSDirectory.Open(path));
     }
@@ -32,7 +32,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
     {
         using (SerialIOCountingDirectory dir = new SerialIOCountingDirectory(NewDirectory()))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 for (int i = 0; i < 10; ++i)
                 {
@@ -72,7 +72,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
     {
         using (SerialIOCountingDirectory dir = new SerialIOCountingDirectory(NewDirectory()))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 for (int i = 0; i < 10; ++i)
                 {

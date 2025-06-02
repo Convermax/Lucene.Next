@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Codecs;
+using Lucene.Codecs;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public abstract class IndexInput : Org.Apache.Lucene.Store.DataInput, IDisposable
+namespace Lucene.Store;
+public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
 {
     private readonly string resourceDescription;
     /// <summary>

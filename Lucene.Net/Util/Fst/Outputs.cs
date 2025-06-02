@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public abstract class Outputs<T>
 {
     // TODO: maybe change this API to allow for re-use of the
@@ -43,12 +43,12 @@ public abstract class Outputs<T>
     /// <summary>
     /// Encode an output value into a {@link DataOutput}.
     /// </summary>
-    public abstract void Write(T output, Org.Apache.Lucene.Store.DataOutput @out);
+    public abstract void Write(T output, Lucene.Store.DataOutput @out);
     /// <summary>
     /// Encode an final node output value into a {@link DataOutput}. By default this just calls {@link
     /// #write(Object, DataOutput)}.
     /// </summary>
-    public virtual void WriteFinalOutput(T output, Org.Apache.Lucene.Store.DataOutput @out)
+    public virtual void WriteFinalOutput(T output, Lucene.Store.DataOutput @out)
     {
         Write(output, @out);
     }
@@ -56,11 +56,11 @@ public abstract class Outputs<T>
     /// <summary>
     /// Decode an output value previously written with {@link #write(Object, DataOutput)}.
     /// </summary>
-    public abstract T Read(Org.Apache.Lucene.Store.DataInput @in);
+    public abstract T Read(Lucene.Store.DataInput @in);
     /// <summary>
     /// Skip the output; defaults to just calling {@link #read} and discarding the result.
     /// </summary>
-    public virtual void SkipOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public virtual void SkipOutput(Lucene.Store.DataInput @in)
     {
         Read(@in);
     }
@@ -69,7 +69,7 @@ public abstract class Outputs<T>
     /// Decode an output value previously written with {@link #writeFinalOutput(Object, DataOutput)}.
     /// By default this just calls {@link #read(DataInput)}.
     /// </summary>
-    public virtual T ReadFinalOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public virtual T ReadFinalOutput(Lucene.Store.DataInput @in)
     {
         return Read(@in);
     }
@@ -78,7 +78,7 @@ public abstract class Outputs<T>
     /// Skip the output previously written with {@link #writeFinalOutput}; defaults to just calling
     /// {@link #readFinalOutput} and discarding the result.
     /// </summary>
-    public virtual void SkipFinalOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public virtual void SkipFinalOutput(Lucene.Store.DataInput @in)
     {
         SkipOutput(@in);
     }

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Hnsw;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
 {
     private readonly TaskExecutor taskExecutor;
@@ -45,7 +45,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
         }
 
         HnswGraph initializerGraph = ((HnswGraphProvider)(initReader)).GetGraph(fieldInfo.name);
-        Org.Apache.Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
+        Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
         int[] oldToNewOrdinalMap = GetNewOrdMapping(mergedVectorValues, initializedNodes);
         return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, M, beamWidth, InitializedHnswGraphBuilder.InitGraph(M, initializerGraph, oldToNewOrdinalMap, maxOrd), initializedNodes);
     }

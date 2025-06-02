@@ -19,10 +19,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TooComplexToDeterminizeException : Exception
 {
-    private readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
+    private readonly Lucene.Util.Automaton.Automaton automaton;
     private readonly RegExp regExp;
     private readonly int determinizeWorkLimit;
     /// <summary>
@@ -38,7 +38,7 @@ public class TooComplexToDeterminizeException : Exception
     /// <summary>
     /// Use this constructor when the automaton failed to determinize.
     /// </summary>
-    public TooComplexToDeterminizeException(Org.Apache.Lucene.Util.Automaton.Automaton automaton, int determinizeWorkLimit) : base("Determinizing automaton with " + automaton.GetNumStates() + " states and " + automaton.GetNumTransitions() + " transitions would require more than " + determinizeWorkLimit + " effort.")
+    public TooComplexToDeterminizeException(Lucene.Util.Automaton.Automaton automaton, int determinizeWorkLimit) : base("Determinizing automaton with " + automaton.GetNumStates() + " states and " + automaton.GetNumTransitions() + " transitions would require more than " + determinizeWorkLimit + " effort.")
     {
         this.automaton = automaton;
         this.regExp = null;
@@ -48,7 +48,7 @@ public class TooComplexToDeterminizeException : Exception
     /// <summary>
     /// Returns the automaton that caused this exception, if any.
     /// </summary>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton GetAutomaton()
+    public virtual Lucene.Util.Automaton.Automaton GetAutomaton()
     {
         return automaton;
     }

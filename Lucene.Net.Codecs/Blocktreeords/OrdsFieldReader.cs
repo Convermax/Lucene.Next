@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Util.Fst.FST;
-using static Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Util.Fst.FST;
+using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 internal sealed class OrdsFieldReader : Terms
 {
     internal readonly long numTerms;
@@ -36,12 +36,12 @@ internal sealed class OrdsFieldReader : Terms
     internal readonly int docCount;
     internal readonly long indexStartFP;
     internal readonly long rootBlockFP;
-    internal readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode;
+    internal readonly Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode;
     internal readonly BytesRef minTerm;
     internal readonly BytesRef maxTerm;
     internal readonly OrdsBlockTreeTermsReader parent;
-    internal readonly FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
-    internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
+    internal readonly FST<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
+    internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
     {
         if (!(numTerms > 0))
             Debug.Fail("numTerms>0");
@@ -124,7 +124,7 @@ internal sealed class OrdsFieldReader : Terms
         return fieldInfo.HasPayloads();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+    public override Lucene.Index.TermsEnum GetEnumerator()
     {
         return new OrdsSegmentTermsEnum(this);
     }
@@ -149,7 +149,7 @@ internal sealed class OrdsFieldReader : Terms
         return docCount;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
         {

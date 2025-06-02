@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,14 +27,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestNFARunAutomaton : LuceneTestCase
 {
     private static readonly string FIELD = "field";
     public virtual void TestRamUsageEstimation()
     {
         RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
-        Org.Apache.Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
+        Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
         NFARunAutomaton runAutomaton = new NFARunAutomaton(nfa);
         long estimation = runAutomaton.RamBytesUsed();
         long actual = RamUsageTester.RamUsed(runAutomaton);
@@ -46,14 +46,14 @@ public class TestNFARunAutomaton : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
-            Org.Apache.Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
+            Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
             if (nfa.IsDeterministic())
             {
                 i--;
                 continue;
             }
 
-            Org.Apache.Lucene.Util.Automaton.Automaton dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Lucene.Util.Automaton.Automaton dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             NFARunAutomaton candidate = new NFARunAutomaton(nfa);
             AutomatonTestUtil.RandomAcceptedStrings randomStringGen;
             try
@@ -87,7 +87,7 @@ public class TestNFARunAutomaton : LuceneTestCase
 
     public virtual void TestRandomAccessTransition()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
+        Lucene.Util.Automaton.Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
         while (nfa.IsDeterministic())
         {
             nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
@@ -130,7 +130,7 @@ public class TestNFARunAutomaton : LuceneTestCase
     {
         int docNum = 50;
         int automatonNum = 50;
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         HashSet<string> vocab = new HashSet();
         HashSet<string> perDocVocab = new HashSet();
@@ -149,7 +149,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 vocab.Add(randomString);
             }
 
-            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(NewTextField(FIELD, perDocVocab.Stream().Reduce("", ((s1, s2) => s1 + " " + s2)), Field.Store.NO));
             writer.AddDocument(document);
         }
@@ -187,7 +187,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Util.Automaton.Automaton a = null;
+            Lucene.Util.Automaton.Automaton a = null;
             foreach (string term in perQueryVocab)
             {
                 if (a == null)
@@ -226,7 +226,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         }
     }
 
-    private void TestRandomString(RegExp regExp, Org.Apache.Lucene.Util.Automaton.Automaton dfa, NFARunAutomaton candidate, int repeat)
+    private void TestRandomString(RegExp regExp, Lucene.Util.Automaton.Automaton dfa, NFARunAutomaton candidate, int repeat)
     {
         for (int n = 0; n < repeat; n++)
         {

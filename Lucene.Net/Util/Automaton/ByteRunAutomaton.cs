@@ -19,14 +19,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class ByteRunAutomaton : RunAutomaton, ByteRunnable
 {
     /// <summary>
     /// Converts incoming automaton to byte-based (UTF32ToUTF8) first
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public ByteRunAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton a) : this(a, false)
+    public ByteRunAutomaton(Lucene.Util.Automaton.Automaton a) : this(a, false)
     {
     }
 
@@ -34,11 +34,11 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// expert: if isBinary is true, the input is already byte-based
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public ByteRunAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton a, bool isBinary) : base(isBinary ? a : Convert(a), 256)
+    public ByteRunAutomaton(Lucene.Util.Automaton.Automaton a, bool isBinary) : base(isBinary ? a : Convert(a), 256)
     {
     }
 
-    internal static Org.Apache.Lucene.Util.Automaton.Automaton Convert(Org.Apache.Lucene.Util.Automaton.Automaton a)
+    internal static Lucene.Util.Automaton.Automaton Convert(Lucene.Util.Automaton.Automaton a)
     {
         if (!a.IsDeterministic())
         {

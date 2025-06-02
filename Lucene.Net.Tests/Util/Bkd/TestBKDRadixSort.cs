@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 public class TestBKDRadixSort : LuceneTestCase
 {
     public virtual void TestRandom()
@@ -118,7 +118,7 @@ public class TestBKDRadixSort : LuceneTestCase
 
     private void VerifySort(BKDConfig config, HeapPointWriter points, int start, int end)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, 1000, dir, "test");
         // we check for each dimension
         for (int splitDim = 0; splitDim < config.NumDims(); splitDim++)

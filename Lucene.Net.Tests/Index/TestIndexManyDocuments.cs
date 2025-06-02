@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,16 +23,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexManyDocuments : LuceneTestCase
 {
     public virtual void Test()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 2000));
         int numDocs = AtLeast(10000);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         AtomicInt32 count = new AtomicInt32();
         ThreadWrapper[] threads = new ThreadWrapper[2];
         for (int i = 0; i < threads.Length; i++)
@@ -59,7 +59,7 @@ public class TestIndexManyDocuments : LuceneTestCase
         {
             while (count.GetAndIncrement() < numDocs)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewTextField("field", "text", Field.Store.NO));
                 try
                 {
@@ -74,8 +74,8 @@ public class TestIndexManyDocuments : LuceneTestCase
 
         private readonly AtomicInt32 count;
         private readonly int numDocs;
-        private readonly Org.Apache.Lucene.Index.IndexWriter w;
-        public AnonymousThreadWrapper(AtomicInt32 count, int numDocs, Org.Apache.Lucene.Index.IndexWriter w)
+        private readonly Lucene.Index.IndexWriter w;
+        public AnonymousThreadWrapper(AtomicInt32 count, int numDocs, Lucene.Index.IndexWriter w)
         {
             this.count = count;
             this.numDocs = numDocs;

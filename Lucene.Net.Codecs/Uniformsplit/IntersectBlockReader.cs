@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class IntersectBlockReader : BlockReader
 {
     /// <summary>
@@ -211,7 +211,7 @@ public class IntersectBlockReader : BlockReader
         }
         else
         {
-            Org.Apache.Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(seekTerm);
+            Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(seekTerm);
             seekTerm = null;
             if (seekStatus == SeekStatus.END)
             {
@@ -401,7 +401,7 @@ public class IntersectBlockReader : BlockReader
         throw new NotSupportedException();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         throw new NotSupportedException();
     }

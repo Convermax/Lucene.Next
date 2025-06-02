@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public record MergeInfo(int totalMaxDoc, long estimatedMergeBytes, bool isExternal, int mergeMaxNumSegments)
 {
 }

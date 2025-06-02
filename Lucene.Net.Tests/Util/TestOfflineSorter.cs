@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Util.OfflineSorter;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Util.OfflineSorter;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestOfflineSorter : LuceneTestCase
 {
     private System.IO.DirectoryInfo tempDir;
@@ -47,7 +47,7 @@ public class TestOfflineSorter : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             CheckSort(dir, new OfflineSorter(dir, "foo"), new byte[][] { });
         }
@@ -55,7 +55,7 @@ public class TestOfflineSorter : LuceneTestCase
 
     public virtual void TestSingleLine()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             CheckSort(dir, new OfflineSorter(dir, "foo"), new byte[][] { "Single line only.".GetBytes(StandardCharsets.UTF_8) });
         }
@@ -77,10 +77,10 @@ public class TestOfflineSorter : LuceneTestCase
     public virtual void TestIntermediateMerges()
     {
         // Sort 20 mb worth of data with 1mb buffer, binary merging.
-        using (Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
+        using (Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            Org.Apache.Lucene.Util.OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 20));
+            Lucene.Util.OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 20));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -93,10 +93,10 @@ public class TestOfflineSorter : LuceneTestCase
     public virtual void TestSmallRandom()
     {
         // Sort 20 mb worth of data with 1mb buffer.
-        using (Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
+        using (Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            Org.Apache.Lucene.Util.OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 20));
+            Lucene.Util.OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 20));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -106,10 +106,11 @@ public class TestOfflineSorter : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestLargerRandom()
     {
         // Sort 100MB worth of data with 15mb buffer.
-        using (Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
+        using (Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
             CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(16), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 100));
@@ -185,11 +186,11 @@ public class TestOfflineSorter : LuceneTestCase
     /// <summary>
     /// Check sorting data on an instance of {@link OfflineSorter}.
     /// </summary>
-    private Org.Apache.Lucene.Util.OfflineSorter.SortInfo CheckSort(Org.Apache.Lucene.Store.Directory dir, OfflineSorter sorter, byte[][] data)
+    private Lucene.Util.OfflineSorter.SortInfo CheckSort(Lucene.Store.Directory dir, OfflineSorter sorter, byte[][] data)
     {
-        Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
         WriteAll(unsorted, data);
-        Org.Apache.Lucene.Store.IndexOutput golden = dir.CreateTempOutput("golden", "tmp", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput golden = dir.CreateTempOutput("golden", "tmp", IOContext.DEFAULT);
         DummyArrays.Sort(data, unsignedByteOrderComparator);
         WriteAll(golden, data);
         string sorted = sorter.Sort(unsorted.GetName());
@@ -202,7 +203,7 @@ public class TestOfflineSorter : LuceneTestCase
     /// <summary>
     /// Make sure two files are byte-byte identical.
     /// </summary>
-    private void AssertFilesIdentical(Org.Apache.Lucene.Store.Directory dir, string golden, string sorted)
+    private void AssertFilesIdentical(Lucene.Store.Directory dir, string golden, string sorted)
     {
         long numBytes = dir.FileLength(golden);
         AssertEquals(numBytes, dir.FileLength(sorted));
@@ -229,7 +230,7 @@ public class TestOfflineSorter : LuceneTestCase
     /// <summary>
     /// NOTE: closes the provided {@link IndexOutput}
     /// </summary>
-    private void WriteAll(Org.Apache.Lucene.Store.IndexOutput @out, byte[][] data)
+    private void WriteAll(Lucene.Store.IndexOutput @out, byte[][] data)
     {
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
@@ -271,7 +272,7 @@ public class TestOfflineSorter : LuceneTestCase
         ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 4, 10)];
         AtomicBoolean failed = new AtomicBoolean();
         int iters = AtLeast(200);
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             for (int i = 0; i < threads.Length; i++)
             {
@@ -326,12 +327,12 @@ public class TestOfflineSorter : LuceneTestCase
     /// </summary>
     public virtual void TestBitFlippedOnInput1()
     {
-        using (Org.Apache.Lucene.Store.Directory dir0 = NewMockDirectory())
+        using (Lucene.Store.Directory dir0 = NewMockDirectory())
         {
-            Org.Apache.Lucene.Store.Directory dir = new AnonymousFilterDirectory(dir0);
-            Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+            Lucene.Store.Directory dir = new AnonymousFilterDirectory(dir0);
+            Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
             WriteAll(unsorted, GenerateFixed(10 * 1024));
-            Org.Apache.Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Org.Apache.Lucene.Index.CorruptIndexException), (() =>
+            Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 new OfflineSorter(dir, "foo").Sort(unsorted.GetName());
             }));
@@ -341,9 +342,9 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
-            Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
+            Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             if (prefix.Equals("unsorted"))
             {
                 return new CorruptingIndexOutput(dir0, 22, @out);
@@ -361,15 +362,15 @@ public class TestOfflineSorter : LuceneTestCase
     /// </summary>
     public virtual void TestBitFlippedOnInput2()
     {
-        using (Org.Apache.Lucene.Store.Directory dir0 = NewMockDirectory())
+        using (Lucene.Store.Directory dir0 = NewMockDirectory())
         {
-            Org.Apache.Lucene.Store.Directory dir = new AnonymousFilterDirectory1(dir0);
-            Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+            Lucene.Store.Directory dir = new AnonymousFilterDirectory1(dir0);
+            Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
             WriteAll(unsorted, GenerateFixed(5 * 1024));
             // This corruption made OfflineSorter fail with its own exception, but we verify and throw a
             // CorruptIndexException
             // instead when checksums don't match.
-            Org.Apache.Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Org.Apache.Lucene.Index.CorruptIndexException), (() =>
+            Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 new OfflineSorter(dir, "foo").Sort(unsorted.GetName());
             }));
@@ -382,7 +383,7 @@ public class TestOfflineSorter : LuceneTestCase
         protected override void CorruptFile()
         {
             string newTempName;
-            using (Org.Apache.Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
             using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.DEFAULT))
             {
                 newTempName = tmpOut.GetName();
@@ -402,9 +403,9 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory1 : FilterDirectory
     {
-        public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
-            Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
+            Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             if (prefix.Equals("unsorted"))
             {
                 return new AnonymousCorruptingIndexOutput(dir0, 22, @out);
@@ -422,12 +423,12 @@ public class TestOfflineSorter : LuceneTestCase
     /// </summary>
     public virtual void TestBitFlippedOnPartition1()
     {
-        using (Org.Apache.Lucene.Store.Directory dir0 = NewMockDirectory())
+        using (Lucene.Store.Directory dir0 = NewMockDirectory())
         {
-            Org.Apache.Lucene.Store.Directory dir = new AnonymousFilterDirectory2(dir0);
-            Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+            Lucene.Store.Directory dir = new AnonymousFilterDirectory2(dir0);
+            Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
             WriteAll(unsorted, GenerateFixed((int)((OfflineSorter.MB * 3))));
-            Org.Apache.Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Org.Apache.Lucene.Index.CorruptIndexException), (() =>
+            Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
             }));
@@ -438,9 +439,9 @@ public class TestOfflineSorter : LuceneTestCase
     private sealed class AnonymousFilterDirectory2 : FilterDirectory
     {
         internal bool corrupted;
-        public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
-            Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
+            Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             if (corrupted == false && suffix.Equals("sort"))
             {
                 corrupted = true;
@@ -459,12 +460,12 @@ public class TestOfflineSorter : LuceneTestCase
     /// </summary>
     public virtual void TestBitFlippedOnPartition2()
     {
-        using (Org.Apache.Lucene.Store.Directory dir0 = NewMockDirectory())
+        using (Lucene.Store.Directory dir0 = NewMockDirectory())
         {
-            Org.Apache.Lucene.Store.Directory dir = new AnonymousFilterDirectory3(dir0);
-            Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+            Lucene.Store.Directory dir = new AnonymousFilterDirectory3(dir0);
+            Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
             WriteAll(unsorted, GenerateFixed((int)((OfflineSorter.MB * 3))));
-            Org.Apache.Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Org.Apache.Lucene.Index.CorruptIndexException), (() =>
+            Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
             }));
@@ -477,7 +478,7 @@ public class TestOfflineSorter : LuceneTestCase
         protected override void CorruptFile()
         {
             string newTempName;
-            using (Org.Apache.Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
             using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.DEFAULT))
             {
                 newTempName = tmpOut.GetName();
@@ -498,9 +499,9 @@ public class TestOfflineSorter : LuceneTestCase
     private sealed class AnonymousFilterDirectory3 : FilterDirectory
     {
         internal bool corrupted;
-        public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
-            Org.Apache.Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
+            Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             if (corrupted == false && suffix.Equals("sort"))
             {
                 corrupted = true;
@@ -513,12 +514,13 @@ public class TestOfflineSorter : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestFixedLengthHeap()
     {
         // Make sure the RAM accounting is correct, i.e. if we are sorting fixed width
         // ints (4 bytes) then the heap used is really only 4 bytes per value:
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
             byte[] bytes = new byte[sizeof(int)];
@@ -547,8 +549,8 @@ public class TestOfflineSorter : LuceneTestCase
     public virtual void TestFixedLengthLiesLiesLies()
     {
         // Make sure OfflineSorter catches me if I lie about the fixed value length:
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
             byte[] bytes = new byte[sizeof(int)];
@@ -570,8 +572,8 @@ public class TestOfflineSorter : LuceneTestCase
     // null:
     public virtual void TestOverNexting()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput @out = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
         using (ByteSequencesWriter w = new OfflineSorter.ByteSequencesWriter(@out))
         {
             byte[] bytes = new byte[sizeof(int)];
@@ -584,7 +586,7 @@ public class TestOfflineSorter : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneUtilOfflineSorterByteSequencesReader : Org.Apache.Lucene.Util.OfflineSorter.ByteSequencesReader
+    private sealed class AnonymousLuceneUtilOfflineSorterByteSequencesReader : Lucene.Util.OfflineSorter.ByteSequencesReader
     {
         private bool alreadyEnded;
         public override BytesRef Next()
@@ -605,10 +607,10 @@ public class TestOfflineSorter : LuceneTestCase
             other.Dispose();
         }
 
-        private readonly Org.Apache.Lucene.Store.ChecksumIndexInput @in;
+        private readonly Lucene.Store.ChecksumIndexInput @in;
         private readonly string name;
-        private readonly Org.Apache.Lucene.Util.OfflineSorter.ByteSequencesReader other;
-        public AnonymousOrgApacheLuceneUtilOfflineSorterByteSequencesReader(Org.Apache.Lucene.Store.ChecksumIndexInput @in, string name, Org.Apache.Lucene.Util.OfflineSorter.ByteSequencesReader other) : base(@in, name)
+        private readonly Lucene.Util.OfflineSorter.ByteSequencesReader other;
+        public AnonymousLuceneUtilOfflineSorterByteSequencesReader(Lucene.Store.ChecksumIndexInput @in, string name, Lucene.Util.OfflineSorter.ByteSequencesReader other) : base(@in, name)
         {
             this.@in = @in;
             this.name = name;
@@ -618,10 +620,10 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousOfflineSorter : OfflineSorter
     {
-        protected override Org.Apache.Lucene.Util.OfflineSorter.ByteSequencesReader GetReader(Org.Apache.Lucene.Store.ChecksumIndexInput @in, string name)
+        protected override Lucene.Util.OfflineSorter.ByteSequencesReader GetReader(Lucene.Store.ChecksumIndexInput @in, string name)
         {
-            Org.Apache.Lucene.Util.OfflineSorter.ByteSequencesReader other = base.GetReader(@in, name);
-            return new AnonymousOrgApacheLuceneUtilOfflineSorterByteSequencesReader(@in, name, other);
+            Lucene.Util.OfflineSorter.ByteSequencesReader other = base.GetReader(@in, name);
+            return new AnonymousLuceneUtilOfflineSorterByteSequencesReader(@in, name, other);
         }
     }
 

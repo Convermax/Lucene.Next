@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SingleTermsEnum : FilteredTermsEnum
 {
     private readonly BytesRef singleRef;
@@ -30,7 +30,7 @@ public sealed class SingleTermsEnum : FilteredTermsEnum
     /// 
     /// <p>After calling the constructor the enumeration is already pointing to the term, if it exists.
     /// </summary>
-    public SingleTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, BytesRef termText) : base(tenum)
+    public SingleTermsEnum(Lucene.Index.TermsEnum tenum, BytesRef termText) : base(tenum)
     {
         singleRef = termText;
         SetInitialSeekTerm(termText);

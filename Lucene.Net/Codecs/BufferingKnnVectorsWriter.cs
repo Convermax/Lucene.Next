@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.SortingCodecReader;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Index.SortingCodecReader;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 {
     private readonly IList<FieldWriter<object>> fields = new List();
@@ -70,7 +70,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         }
     }
 
-    public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         foreach (FieldWriter<object> fieldData in fields)
         {
@@ -97,7 +97,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
         private readonly BufferedFloatVectorValues @delegate;
         private readonly Func<SortingValuesIterator> iteratorSupplier;
-        internal SortingFloatVectorValues(BufferedFloatVectorValues @delegate, DocsWithFieldSet docsWithField, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        internal SortingFloatVectorValues(BufferedFloatVectorValues @delegate, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate.Copy();
             iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap);
@@ -136,7 +136,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
         private readonly BufferedByteVectorValues @delegate;
         private readonly Func<SortingValuesIterator> iteratorSupplier;
-        internal SortingByteVectorValues(BufferedByteVectorValues @delegate, DocsWithFieldSet docsWithField, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        internal SortingByteVectorValues(BufferedByteVectorValues @delegate, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate;
             iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap);

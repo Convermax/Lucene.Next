@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class AutomatonTermsEnum : FilteredTermsEnum
 {
     // a tableized array-based form of the DFA
@@ -52,7 +52,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// </summary>
     /// <param name = "compiled">CompiledAutomaton</param>
     /// <remarks>@lucene.experimental</remarks>
-    public AutomatonTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
+    public AutomatonTermsEnum(Lucene.Index.TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
         {

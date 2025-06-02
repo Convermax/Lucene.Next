@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class DisjunctionScoreBlockBoundaryPropagator
 {
     private static readonly IComparer<Scorer> MAX_SCORE_COMPARATOR = Comparator.Comparing(((Scorer s) =>

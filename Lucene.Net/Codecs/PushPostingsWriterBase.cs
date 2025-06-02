@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class PushPostingsWriterBase : PostingsWriterBase
 {
     // Reused in writeTerm
@@ -116,7 +116,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         }
     }
 
-    public override BlockTermState WriteTerm(BytesRef term, Org.Apache.Lucene.Index.TermsEnum termsEnum, FixedBitSet docsSeen, NormsProducer norms)
+    public override BlockTermState WriteTerm(BytesRef term, Lucene.Index.TermsEnum termsEnum, FixedBitSet docsSeen, NormsProducer norms)
     {
         NumericDocValues normValues;
         if (fieldInfo.HasNorms() == false)

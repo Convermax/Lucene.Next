@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Compressing;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 {
     // Shoot for 10 sub blocks
@@ -63,7 +63,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             compressed = new byte[0];
         }
 
-        private void DoDecompress(Org.Apache.Lucene.Store.DataInput @in, Inflater decompressor, BytesRef bytes)
+        private void DoDecompress(Lucene.Store.DataInput @in, Inflater decompressor, BytesRef bytes)
         {
             int compressedLength = @in.ReadVInt();
             if (compressedLength == 0)
@@ -91,11 +91,11 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
             if (decompressor.Finished() == false)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
+                throw new Lucene.Index.CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
             }
         }
 
-        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
                 Debug.Fail("offset+length<=originalLength");
@@ -116,7 +116,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 DoDecompress(@in, decompressor, bytes);
                 if (dictLength != bytes.length)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("Unexpected dict length", @in);
+                    throw new Lucene.Index.CorruptIndexException("Unexpected dict length", @in);
                 }
 
                 int offsetInBlock = dictLength;
@@ -170,7 +170,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             buffer = BytesRef.EMPTY_BYTES;
         }
 
-        private void DoCompress(byte[] bytes, int off, int len, Org.Apache.Lucene.Store.DataOutput @out)
+        private void DoCompress(byte[] bytes, int off, int len, Lucene.Store.DataOutput @out)
         {
             if (len == 0)
             {
@@ -206,7 +206,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             @out.WriteBytes(compressed, totalCount);
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             int len = (int)((buffersInput.Length() - buffersInput.Position()));
             int dictLength = len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR);

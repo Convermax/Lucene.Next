@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,10 +26,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestElevationComparator : LuceneTestCase
 {
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
     private readonly Dictionary<BytesRef, int> priority = new Dictionary();
@@ -37,7 +37,7 @@ public class TestElevationComparator : LuceneTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(1000)).SetSimilarity(new ClassicSimilarity()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(1000)).SetSimilarity(new ClassicSimilarity()));
         writer.AddDocument(Adoc(new string[] { "id", "a", "title", "ipod", "str_s", "a" }));
         writer.AddDocument(Adoc(new string[] { "id", "b", "title", "ipod ipod", "str_s", "b" }));
         writer.AddDocument(Adoc(new string[] { "id", "c", "title", "ipod ipod ipod", "str_s", "c" }));
@@ -117,9 +117,9 @@ public class TestElevationComparator : LuceneTestCase
         return new BoostQuery(q, 0F);
     }
 
-    private Org.Apache.Lucene.Document.Document Adoc(string[] vals)
+    private Lucene.Document.Document Adoc(string[] vals)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         for (int i = 0; i < vals.Length - 2; i += 2)
         {
             doc.Add(NewTextField(vals[i], vals[i + 1], Field.Store.YES));

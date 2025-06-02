@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Store;
+using Lucene.Internal.Vectorization;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public sealed class ForUtil
 {
     public static readonly int BLOCK_SIZE = 128;
@@ -122,7 +122,7 @@ public sealed class ForUtil
     /// <summary>
     /// Encode 128 integers from {@code longs} into {@code out}.
     /// </summary>
-    internal void Encode(long[] longs, int bitsPerValue, Org.Apache.Lucene.Store.DataOutput @out)
+    internal void Encode(long[] longs, int bitsPerValue, Lucene.Store.DataOutput @out)
     {
         int nextPrimitive;
         if (bitsPerValue <= 8)
@@ -144,7 +144,7 @@ public sealed class ForUtil
         Encode(longs, bitsPerValue, nextPrimitive, @out, tmp);
     }
 
-    internal static void Encode(long[] longs, int bitsPerValue, int primitiveSize, Org.Apache.Lucene.Store.DataOutput @out, long[] tmp)
+    internal static void Encode(long[] longs, int bitsPerValue, int primitiveSize, Lucene.Store.DataOutput @out, long[] tmp)
     {
         int numLongs = BLOCK_SIZE * primitiveSize / (sizeof(long) * 8);
         int numLongsPerShift = bitsPerValue * 2;

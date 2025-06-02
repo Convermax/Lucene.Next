@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSortedSetSortField : LuceneTestCase
 {
     public virtual void TestEmptyIndex()
@@ -57,13 +57,13 @@ public class TestSortedSetSortField : LuceneTestCase
 
     public virtual void TestForward()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
@@ -83,14 +83,14 @@ public class TestSortedSetSortField : LuceneTestCase
 
     public virtual void TestReverse()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -109,18 +109,18 @@ public class TestSortedSetSortField : LuceneTestCase
 
     public virtual void TestMissingFirst()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -142,18 +142,18 @@ public class TestSortedSetSortField : LuceneTestCase
 
     public virtual void TestMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -175,13 +175,13 @@ public class TestSortedSetSortField : LuceneTestCase
 
     public virtual void TestSingleton()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);

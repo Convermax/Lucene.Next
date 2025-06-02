@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,21 +27,22 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestVectorSimilarityValuesSource : LuceneTestCase
 {
-    private static Org.Apache.Lucene.Store.Directory dir;
+    private static Lucene.Store.Directory dir;
     private static Analyzer analyzer;
     private static IndexReader reader;
     private static IndexSearcher searcher;
+    [BeforeClass]
     public static void BeforeClass()
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document = new Lucene.Document.Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new SortedDocValuesField("id", new BytesRef("1")));
         document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
@@ -54,7 +55,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         document.Add(new KnnByteVectorField("knnByteField3", new byte[] { -121, -64, -1 }, VectorSimilarityFunction.COSINE));
         document.Add(new KnnByteVectorField("knnByteField4", new byte[] { -127, 127, 127 }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
         iw.AddDocument(document);
-        Org.Apache.Lucene.Document.Document document2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document2 = new Lucene.Document.Document();
         document2.Add(new StringField("id", "2", Field.Store.NO));
         document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
         document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
@@ -66,7 +67,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         document2.Add(new KnnByteVectorField("knnByteField3", new byte[] { 9, 2, 3 }, VectorSimilarityFunction.COSINE));
         document2.Add(new KnnByteVectorField("knnByteField4", new byte[] { 14, 29, 31 }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
         iw.AddDocument(document2);
-        Org.Apache.Lucene.Document.Document document3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document3 = new Lucene.Document.Document();
         document3.Add(new StringField("id", "3", Field.Store.NO));
         document3.Add(new SortedDocValuesField("id", new BytesRef("3")));
         document3.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
@@ -85,6 +86,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         iw.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         searcher = null;

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,11 +21,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 [RunWith(typeof(RandomizedRunner))]
 public class TestCodecLoadingDeadlock : DummyAssert
 {
     private static readonly int MAX_TIME_SECONDS = 30;
+    [Test]
     [SuppressForbidden(reason: "Uses Path.toFile because ProcessBuilder requires it.")]
     public virtual void TestDeadlock()
     {

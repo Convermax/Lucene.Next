@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,14 +20,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Tests;
+namespace Lucene.Internal.Tests;
 public interface IndexWriterAccess
 {
-    string SegString(Org.Apache.Lucene.Index.IndexWriter iw);
-    int GetSegmentCount(Org.Apache.Lucene.Index.IndexWriter iw);
-    bool IsClosed(Org.Apache.Lucene.Index.IndexWriter iw);
-    Org.Apache.Lucene.Index.DirectoryReader GetReader(Org.Apache.Lucene.Index.IndexWriter iw, bool applyDeletions, bool writeAllDeletes);
-    int GetDocWriterThreadPoolSize(Org.Apache.Lucene.Index.IndexWriter iw);
-    bool IsDeleterClosed(Org.Apache.Lucene.Index.IndexWriter iw);
-    SegmentCommitInfo NewestSegment(Org.Apache.Lucene.Index.IndexWriter iw);
+    string SegString(Lucene.Index.IndexWriter iw);
+    int GetSegmentCount(Lucene.Index.IndexWriter iw);
+    bool IsClosed(Lucene.Index.IndexWriter iw);
+    Lucene.Index.DirectoryReader GetReader(Lucene.Index.IndexWriter iw, bool applyDeletions, bool writeAllDeletes);
+    int GetDocWriterThreadPoolSize(Lucene.Index.IndexWriter iw);
+    bool IsDeleterClosed(Lucene.Index.IndexWriter iw);
+    SegmentCommitInfo NewestSegment(Lucene.Index.IndexWriter iw);
 }

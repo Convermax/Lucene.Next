@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class FuzzyQuery : MultiTermQuery
 {
     public static readonly int defaultMaxEdits = LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE;
@@ -32,7 +32,7 @@ public class FuzzyQuery : MultiTermQuery
     /// <summary>
     /// Creates a default top-terms blended frequency scoring rewrite with the given max expansions
     /// </summary>
-    public static Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod DefaultRewriteMethod(int maxExpansions)
+    public static Lucene.Search.MultiTermQuery.RewriteMethod DefaultRewriteMethod(int maxExpansions)
     {
         return new MultiTermQuery.TopTermsBlendedFreqScoringRewrite(maxExpansions);
     }
@@ -56,7 +56,7 @@ public class FuzzyQuery : MultiTermQuery
     /// <param name = "transpositions">true if transpositions should be treated as a primitive edit operation.
     ///     If this is false, comparisons will implement the classic Levenshtein algorithm.</param>
     /// <param name = "rewriteMethod">the rewrite method to use to build the final query</param>
-    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
+    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
     {
         if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE)
         {
@@ -171,7 +171,7 @@ public class FuzzyQuery : MultiTermQuery
         }
     }
 
-    protected override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         if (maxEdits == 0)
         {

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.Similarities.Similarity;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Search.Similarities.Similarity;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class ExactPhraseMatcher : PhraseMatcher
 {
     private class PostingsAndPosition
@@ -43,7 +43,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// <summary>
     /// Expert: Creates ExactPhraseMatcher instance
     /// </summary>
-    public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost) : base(matchCost)
+    public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost) : base(matchCost)
     {
         DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map(((p) => p.postings)).ToList());
         ImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map(((p) => p.impacts)).ToArray<ImpactsEnum[]>());
@@ -253,12 +253,12 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             return -1;
         }
 
-        public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+        public override IList<Lucene.Index.Impact> GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
             PriorityQueue<SubIterator> pq = new AnonymousPriorityQueue(impacts.length);
             bool hasImpacts = false;
-            IList<Org.Apache.Lucene.Index.Impact> onlyImpactList = null;
+            IList<Lucene.Index.Impact> onlyImpactList = null;
             IList<SubIterator> subIterators = new List(impacts.length);
             for (int i = 0; i < impacts.length; ++i)
             {
@@ -269,8 +269,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                     continue;
                 }
 
-                IList<Org.Apache.Lucene.Index.Impact> impactList = impacts[i].GetImpacts(impactsLevel);
-                Org.Apache.Lucene.Index.Impact firstImpact = impactList[0];
+                IList<Lucene.Index.Impact> impactList = impacts[i].GetImpacts(impactsLevel);
+                Lucene.Index.Impact firstImpact = impactList[0];
                 if (firstImpact.freq == int.MaxValue && firstImpact.norm == 1L)
                 {
                     // Dummy impacts, ignore it too.
@@ -293,7 +293,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
             if (hasImpacts == false)
             {
-                return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+                return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
             }
             else if (onlyImpactList != null)
             {
@@ -310,7 +310,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             // the competitive impact consists of the lowest freq among all entries of
             // the PQ (the top) and the highest norm (tracked separately).
             pq.AddAll(subIterators);
-            IList<Org.Apache.Lucene.Index.Impact> mergedImpacts = new List();
+            IList<Lucene.Index.Impact> mergedImpacts = new List();
             SubIterator top = pq.Top();
             int currentFreq = top.current.freq;
             long currentNorm = 0;
@@ -331,7 +331,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                     }
                     else
                     {
-                        mergedImpacts.Add(new Org.Apache.Lucene.Index.Impact(currentFreq, currentNorm));
+                        mergedImpacts.Add(new Lucene.Index.Impact(currentFreq, currentNorm));
                     }
 
                     do
@@ -363,9 +363,9 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     {
         internal class SubIterator
         {
-            internal readonly IEnumerator<Org.Apache.Lucene.Index.Impact> iterator;
-            internal Org.Apache.Lucene.Index.Impact current;
-            internal SubIterator(IList<Org.Apache.Lucene.Index.Impact> impacts)
+            internal readonly IEnumerator<Lucene.Index.Impact> iterator;
+            internal Lucene.Index.Impact current;
+            internal SubIterator(IList<Lucene.Index.Impact> impacts)
             {
                 this.iterator = impacts.GetEnumerator();
                 this.current = iterator.Next();

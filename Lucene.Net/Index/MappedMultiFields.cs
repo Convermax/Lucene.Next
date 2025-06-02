@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Index.FilterLeafReader;
+using static Lucene.Index.FilterLeafReader;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-public class MappedMultiFields : Org.Apache.Lucene.Index.FilterLeafReader.FilterFields
+namespace Lucene.Index;
+public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
 {
     internal readonly MergeState mergeState;
     /// <summary>
@@ -46,7 +46,7 @@ public class MappedMultiFields : Org.Apache.Lucene.Index.FilterLeafReader.Filter
         }
     }
 
-    private class MappedMultiTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
+    private class MappedMultiTerms : Lucene.Index.FilterLeafReader.FilterTerms
     {
         internal readonly MergeState mergeState;
         internal readonly string field;
@@ -56,9 +56,9 @@ public class MappedMultiFields : Org.Apache.Lucene.Index.FilterLeafReader.Filter
             this.mergeState = mergeState;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
-            Org.Apache.Lucene.Index.TermsEnum iterator = @in.GetEnumerator();
+            Lucene.Index.TermsEnum iterator = @in.GetEnumerator();
             if (iterator == TermsEnum.EMPTY)
             {
                 // LUCENE-6826
@@ -91,7 +91,7 @@ public class MappedMultiFields : Org.Apache.Lucene.Index.FilterLeafReader.Filter
         }
     }
 
-    private class MappedMultiTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
+    private class MappedMultiTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
         internal readonly MergeState mergeState;
         internal readonly string field;

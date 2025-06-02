@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class FSTDictionary : IndexDictionary
 {
     protected readonly FST<long> fst;
@@ -31,7 +31,7 @@ public class FSTDictionary : IndexDictionary
         this.fst = fst;
     }
 
-    public virtual void Write(Org.Apache.Lucene.Store.DataOutput output, BlockEncoder blockEncoder)
+    public virtual void Write(Lucene.Store.DataOutput output, BlockEncoder blockEncoder)
     {
         if (blockEncoder == null)
         {
@@ -51,9 +51,9 @@ public class FSTDictionary : IndexDictionary
     /// Reads a {@link FSTDictionary} from the provided input.
     /// </summary>
     /// <param name = "blockDecoder">The {@link BlockDecoder} to use for specific decoding; or null if none.</param>
-    protected static FSTDictionary Read(Org.Apache.Lucene.Store.DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
+    protected static FSTDictionary Read(Lucene.Store.DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
     {
-        Org.Apache.Lucene.Store.DataInput fstDataInput;
+        Lucene.Store.DataInput fstDataInput;
         if (blockDecoder == null)
         {
             fstDataInput = input;
@@ -172,13 +172,13 @@ public class FSTDictionary : IndexDictionary
             return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
         }
 
-        Org.Apache.Lucene.Codecs.Uniformsplit.IndexDictionary Org.Apache.Lucene.Codecs.Uniformsplit.IndexDictionary.Builder.Build()
+        Lucene.Codecs.Uniformsplit.IndexDictionary Lucene.Codecs.Uniformsplit.IndexDictionary.Builder.Build()
         {
             return Build();
         }
     }
 
-    Org.Apache.Lucene.Codecs.Uniformsplit.IndexDictionary.Browser Org.Apache.Lucene.Codecs.Uniformsplit.IndexDictionary.Browser()
+    Lucene.Codecs.Uniformsplit.IndexDictionary.Browser Lucene.Codecs.Uniformsplit.IndexDictionary.Browser()
     {
         return Browser();
     }

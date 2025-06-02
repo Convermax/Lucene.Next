@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Index.NumericDocValuesWriter;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using static Lucene.Index.NumericDocValuesWriter;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocValues>
 {
     // stream of all values
@@ -140,7 +140,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     {
         internal readonly long[] offsets;
         internal readonly PackedLongValues values;
-        internal LongValues(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, SortedNumericDocValues oldValues, float acceptableOverheadRatio)
+        internal LongValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedNumericDocValues oldValues, float acceptableOverheadRatio)
         {
             offsets = new long[maxDoc];
             PackedLongValues.Builder valuesBuiler = PackedLongValues.PackedBuilder(acceptableOverheadRatio);
@@ -176,7 +176,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         }
     }
 
-    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         PackedLongValues values;
         PackedLongValues valueCounts;
@@ -199,10 +199,10 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             return;
         }
 
-        Org.Apache.Lucene.Util.LongValues sorted;
+        Lucene.Util.LongValues sorted;
         if (sortMap != null)
         {
-            sorted = new Org.Apache.Lucene.Util.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
+            sorted = new Lucene.Util.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
         }
         else
         {
@@ -307,11 +307,11 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     internal class SortingSortedNumericDocValues : SortedNumericDocValues
     {
         private readonly SortedNumericDocValues @in;
-        private readonly Org.Apache.Lucene.Util.LongValues values;
+        private readonly Lucene.Util.LongValues values;
         private int docID = -1;
         private long upto;
         private int numValues = -1;
-        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, Org.Apache.Lucene.Util.LongValues values)
+        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, Lucene.Util.LongValues values)
         {
             this.@in = @in;
             this.values = values;

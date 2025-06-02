@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class BlockMaxConjunctionScorer : Scorer
 {
     internal readonly Scorer[] scorers;
@@ -91,10 +91,10 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return matchCost;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approx;
+        private readonly Lucene.Search.DocIdSetIterator approx;
         private readonly BlockMaxConjunctionScorer pclass;
         private readonly float matchCost;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approx, BlockMaxConjunctionScorer pclass, float matchCost) : base(approx)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approx, BlockMaxConjunctionScorer pclass, float matchCost) : base(approx)
         {
             this.approx = approx;
             this.pclass = pclass;

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestMultiMMap : BaseChunkedDirectoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path, int maxChunkSize)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path, int maxChunkSize)
     {
         return new MMapDirectory(path, maxChunkSize);
     }
@@ -32,10 +32,10 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
     public virtual void TestSeekingExceptions()
     {
         int sliceSize = 128;
-        using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(CreateTempDir(), sliceSize))
+        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir(), sliceSize))
         {
             int size = 128 + 63;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
             {
                 for (int i = 0; i < size; ++i)
                 {
@@ -64,8 +64,8 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
 
     public virtual void TestCloneSafety()
     {
-        Org.Apache.Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testCloneSafety"));
-        Org.Apache.Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
+        Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testCloneSafety"));
+        Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
         io.WriteVInt(5);
         io.Dispose();
         IndexInput one = mmapDir.OpenInput("bytes", IOContext.DEFAULT);
@@ -94,8 +94,8 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
 
     public virtual void TestCloneSliceSafety()
     {
-        Org.Apache.Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testCloneSliceSafety"));
-        Org.Apache.Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
+        Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testCloneSliceSafety"));
+        Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
         io.WriteInt(1);
         io.WriteInt(2);
         io.Dispose();
@@ -138,8 +138,8 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         for (int i = 2; i < 12; i++)
         {
             int chunkSize = 1 << i;
-            Org.Apache.Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testImplementations"), chunkSize);
-            Org.Apache.Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
+            Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testImplementations"), chunkSize);
+            Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
             // add some buffer of 3 for slice tests
             int size = Random().NextInt(chunkSize * 2) + 3;
             byte[] bytes = new byte[size];

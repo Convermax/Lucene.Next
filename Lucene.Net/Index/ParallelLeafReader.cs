@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class ParallelLeafReader : LeafReader
 {
     private readonly FieldInfos fieldInfos;
@@ -146,11 +146,11 @@ public class ParallelLeafReader : LeafReader
             createdVersionMajor = Version.LATEST.major;
         }
 
-        Org.Apache.Lucene.Util.Version minVersion = Version.LATEST;
+        Lucene.Util.Version minVersion = Version.LATEST;
         bool hasBlocks = false;
         foreach (LeafReader reader in this.parallelReaders)
         {
-            Org.Apache.Lucene.Util.Version leafVersion = reader.GetMetaData().MinVersion();
+            Lucene.Util.Version leafVersion = reader.GetMetaData().MinVersion();
             hasBlocks |= reader.GetMetaData().HasBlocks();
             if (leafVersion == null)
             {

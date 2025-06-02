@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class ThrottledIndexOutput : FilterIndexOutput
 {
     public static readonly int DEFAULT_MIN_WRITTEN_BYTES = 1024;
@@ -33,16 +33,16 @@ public class ThrottledIndexOutput : FilterIndexOutput
     private long minBytesWritten;
     private long timeElapsed;
     private readonly byte[] bytes = new byte[1];
-    public virtual ThrottledIndexOutput NewFromDelegate(Org.Apache.Lucene.Store.IndexOutput @out)
+    public virtual ThrottledIndexOutput NewFromDelegate(Lucene.Store.IndexOutput @out)
     {
         return new ThrottledIndexOutput(bytesPerSecond, flushDelayMillis, closeDelayMillis, seekDelayMillis, minBytesWritten, @out);
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long delayInMillis, Org.Apache.Lucene.Store.IndexOutput @out) : this(bytesPerSecond, delayInMillis, delayInMillis, delayInMillis, DEFAULT_MIN_WRITTEN_BYTES, @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long delayInMillis, Lucene.Store.IndexOutput @out) : this(bytesPerSecond, delayInMillis, delayInMillis, delayInMillis, DEFAULT_MIN_WRITTEN_BYTES, @out)
     {
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long delays, int minBytesWritten, Org.Apache.Lucene.Store.IndexOutput @out) : this(bytesPerSecond, delays, delays, delays, minBytesWritten, @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long delays, int minBytesWritten, Lucene.Store.IndexOutput @out) : this(bytesPerSecond, delays, delays, delays, minBytesWritten, @out)
     {
     }
 
@@ -51,7 +51,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
         return mbits * 125000000;
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, Org.Apache.Lucene.Store.IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, Lucene.Store.IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
     {
         if (!(bytesPerSecond > 0))
             Debug.Fail("bytesPerSecond>0");

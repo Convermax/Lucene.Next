@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Document.RangeFieldQuery;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.RangeFieldQuery;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class IntRange : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class IntRange : Lucene.Document.Field
 {
     /// <summary>
     /// stores integer values so number of bytes is 4
@@ -255,7 +255,7 @@ public class IntRange : Org.Apache.Lucene.Document.Field
     /// <summary>
     /// helper method for creating the desired relational query
     /// </summary>
-    private static Query NewRelationQuery(string field, int[] min, int[] max, Org.Apache.Lucene.Document.RangeFieldQuery.QueryType relation)
+    private static Query NewRelationQuery(string field, int[] min, int[] max, Lucene.Document.RangeFieldQuery.QueryType relation)
     {
         CheckArgs(min, max);
         return new AnonymousRangeFieldQuery(field, Encode(min, max), min.Length, relation);

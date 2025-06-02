@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class SegmentInfoFormat
 {
     /// <summary>
@@ -39,11 +39,11 @@ public abstract class SegmentInfoFormat
     /// <param name = "segmentID">expected identifier for the segment</param>
     /// <returns>infos instance to be populated with data</returns>
     /// <exception cref = "IOException">If an I/O error occurs</exception>
-    public abstract Org.Apache.Lucene.Index.SegmentInfo Read(Org.Apache.Lucene.Store.Directory directory, string segmentName, byte[] segmentID, Org.Apache.Lucene.Store.IOContext context);
+    public abstract Lucene.Index.SegmentInfo Read(Lucene.Store.Directory directory, string segmentName, byte[] segmentID, Lucene.Store.IOContext context);
     /// <summary>
     /// Write {@link SegmentInfo} data. The codec must add its SegmentInfo filename(s) to {@code info}
     /// before doing i/o.
     /// </summary>
     /// <exception cref = "IOException">If an I/O error occurs</exception>
-    public abstract void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo info, Org.Apache.Lucene.Store.IOContext ioContext);
+    public abstract void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo info, Lucene.Store.IOContext ioContext);
 }

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Tokenattributes;
-public interface OffsetAttribute : Org.Apache.Lucene.Util.Attribute
+namespace Lucene.Analysis.Tokenattributes;
+public interface OffsetAttribute : Lucene.Util.Attribute
 {
     /// <summary>
     /// Returns this Token's starting offset, the position of the first character corresponding to this

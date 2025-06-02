@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
 {
     private ByteBuffersDataInput @in;

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,19 +22,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSizeBoundedForceMerge : LuceneTestCase
 {
-    private void AddDocs(Org.Apache.Lucene.Index.IndexWriter writer, int numDocs)
+    private void AddDocs(Lucene.Index.IndexWriter writer, int numDocs)
     {
         AddDocs(writer, numDocs, false);
     }
 
-    private void AddDocs(Org.Apache.Lucene.Index.IndexWriter writer, int numDocs, bool withID)
+    private void AddDocs(Lucene.Index.IndexWriter writer, int numDocs, bool withID)
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (withID)
             {
                 doc.Add(new StringField("id", "" + i, Field.Store.NO));
@@ -46,9 +46,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Commit();
     }
 
-    private static Org.Apache.Lucene.Index.IndexWriterConfig NewWriterConfig()
+    private static Lucene.Index.IndexWriterConfig NewWriterConfig()
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
         // Force using the default codec and not e.g. SimpleText which has a non-deterministic byte size
         // of its segment info due to escape characters.
         conf.SetCodec(TestUtil.GetDefaultCodec());
@@ -64,10 +64,10 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
     public virtual void TestByteSizeLimit()
     {
         // tests that the max merge size constraint is applied during forceMerge.
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
         // Prepare an index w/ several small segments and a large one.
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numSegments = 15;
         for (int i = 0; i < numSegments; i++)
         {
@@ -92,7 +92,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogByteSizeMergePolicy lmp = new LogByteSizeMergePolicy();
         lmp.SetMaxMergeMBForForcedMerge(min / (1 << 20));
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         // Should only be 3 segments in the index, because one of them exceeds the size limit
@@ -103,10 +103,10 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
     public virtual void TestNumDocsLimit()
     {
         // tests that the max merge docs constraint is applied during forceMerge.
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
         // Prepare an index w/ several small segments and a large one.
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
         AddDocs(writer, 5);
@@ -119,7 +119,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         // Should only be 3 segments in the index, because one of them exceeds the size limit
@@ -129,9 +129,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestLastSegmentTooLarge()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
@@ -141,7 +141,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -150,9 +150,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestFirstSegmentTooLarge()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 5);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
@@ -162,7 +162,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -171,9 +171,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestAllSegmentsSmall()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
@@ -183,7 +183,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -192,9 +192,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestAllSegmentsLarge()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
@@ -203,7 +203,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(2);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -212,9 +212,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestOneLargeOneSmall()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 5);
         AddDocs(writer, 3);
@@ -224,7 +224,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -233,9 +233,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestMergeFactor()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
         AddDocs(writer, 3);
@@ -249,7 +249,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         lmp.SetMaxMergeDocs(3);
         lmp.SetMergeFactor(2);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         // Should only be 4 segments in the index, because of the merge factor and
@@ -260,9 +260,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestSingleMergeableSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3);
         AddDocs(writer, 5);
         AddDocs(writer, 3);
@@ -273,7 +273,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         // Verify that the last segment does not have deletions.
@@ -284,16 +284,16 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestSingleNonMergeableSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 3, true);
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(3);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         // Verify that the last segment does not have deletions.
@@ -303,9 +303,9 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
 
     public virtual void TestSingleMergeableTooLargeSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewWriterConfig();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         AddDocs(writer, 5, true);
         writer.DeleteDocuments(new Term("id", "4"));
         writer.Dispose();
@@ -313,7 +313,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMaxMergeDocs(2);
         conf.SetMergePolicy(lmp);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         // Verify that the last segment does not have deletions.

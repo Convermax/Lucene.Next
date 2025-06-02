@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public sealed class ByteArrayDataInput : Org.Apache.Lucene.Store.DataInput
+namespace Lucene.Store;
+public sealed class ByteArrayDataInput : Lucene.Store.DataInput
 {
     private byte[] bytes;
     private int pos;

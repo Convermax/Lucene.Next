@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffersDataOutput>
 {
     protected override ByteBuffersDataOutput NewInstance()
@@ -34,6 +34,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         return instance.ToArrayCopy();
     }
 
+    [Test]
     public void TestReuse()
     {
         AtomicInt32 allocations = new AtomicInt32(0);
@@ -56,6 +57,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         AssertArrayEquals(data, o.ToArrayCopy());
     }
 
+    [Test]
     public void TestConstructorWithExpectedSize()
     {
         {
@@ -115,6 +117,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }));
     }
 
+    [Test]
     public void TestSanity()
     {
         ByteBuffersDataOutput o = NewInstance();
@@ -130,6 +133,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         AssertArrayEquals(new byte[] { 1, 2, 3, 4 }, o.ToArrayCopy());
     }
 
+    [Test]
     public void TestWriteByteBuffer()
     {
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
@@ -145,6 +149,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
+    [Test]
     public void TestLargeArrayAdd()
     {
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
@@ -167,6 +172,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
+    [Test]
     public void TestCopyBytesOnHeap()
     {
         byte[] bytes = new byte[1024 * 8 + 10];
@@ -179,6 +185,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
+    [Test]
     public void TestCopyBytesOnDirectByteBuffer()
     {
         byte[] bytes = new byte[1024 * 8 + 10];
@@ -191,6 +198,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
+    [Test]
     public void TestToBufferListReturnsReadOnlyBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -201,6 +209,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
     }
 
+    [Test]
     public void TestToWriteableBufferListReturnsOriginalBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -220,6 +229,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
     }
 
+    [Test]
     public void TestRamBytesUsed()
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();

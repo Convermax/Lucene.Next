@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
-public abstract class AttributeImpl : ICloneable, Org.Apache.Lucene.Util.Attribute
+namespace Lucene.Util;
+public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
 {
     /// <summary>
     /// Clears the values in this AttributeImpl and resets it to its default value. If this

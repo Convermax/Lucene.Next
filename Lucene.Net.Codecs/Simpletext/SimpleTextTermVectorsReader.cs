@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs.Simpletext;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Simpletext;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextTermVectorsReader : TermVectorsReader
 {
     private long[] offsets;
@@ -32,7 +32,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     private IndexInput @in;
     private BytesRefBuilder scratch = new BytesRefBuilder();
     private CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
-    public SimpleTextTermVectorsReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public SimpleTextTermVectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         bool success = false;
         try
@@ -69,7 +69,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     // so we can seek to the data later.
     private void ReadIndex(int maxDoc)
     {
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         offsets = new long[maxDoc];
         int upto = 0;
         while (!scratch.Get().Equals(END))
@@ -286,7 +286,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             terms = new TreeMap();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             // TODO: reuse
             return new SimpleTVTermsEnum(terms);
@@ -301,7 +301,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         {
             // TODO: make it constant-time
             long ttf = 0;
-            Org.Apache.Lucene.Index.TermsEnum iterator = GetEnumerator();
+            Lucene.Index.TermsEnum iterator = GetEnumerator();
             for (BytesRef b = iterator.Next(); b != null; b = iterator.Next())
             {
                 ttf += iterator.TotalTermFreq();
@@ -361,7 +361,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             this.iterator = terms.EntrySet().GetEnumerator();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             iterator = terms.TailMap(text).EntrySet().GetEnumerator();
             if (!iterator.HasNext())

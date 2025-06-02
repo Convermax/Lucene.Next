@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextPointsReader : PointsReader
 {
     private readonly IndexInput dataIn;
@@ -37,7 +37,7 @@ internal class SimpleTextPointsReader : PointsReader
         // Read index:
         Dictionary<string, long> fieldToFileOffset = new Dictionary();
         string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
+        using (Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
         {
             ReadLine(@in);
             int count = ParseInt(FIELD_COUNT);
@@ -206,7 +206,7 @@ internal class SimpleTextPointsReader : PointsReader
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
@@ -215,7 +215,7 @@ internal class SimpleTextPointsReader : PointsReader
                 // Make sure we landed at precisely the right location:
                 if (input.GetFilePointer() != footerStartPos)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);

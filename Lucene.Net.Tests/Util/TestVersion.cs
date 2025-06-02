@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,16 +20,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestVersion : LuceneTestCase
 {
     public virtual void TestOnOrAfter()
     {
-        foreach (Org.Apache.Lucene.Document.Field field in typeof(Org.Apache.Lucene.Util.Version).GetDeclaredFields())
+        foreach (Lucene.Document.Field field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Org.Apache.Lucene.Util.Version))
+            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Lucene.Util.Version))
             {
-                Org.Apache.Lucene.Util.Version v = (Org.Apache.Lucene.Util.Version)(field[typeof(Org.Apache.Lucene.Util.Version)]);
+                Lucene.Util.Version v = (Lucene.Util.Version)(field[typeof(Lucene.Util.Version)]);
                 AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.LATEST.OnOrAfter(v));
             }
         }
@@ -90,12 +90,12 @@ public class TestVersion : LuceneTestCase
     public virtual void TestParseLenientlyOnAllConstants()
     {
         bool atLeastOne = false;
-        foreach (Org.Apache.Lucene.Document.Field field in typeof(Org.Apache.Lucene.Util.Version).GetDeclaredFields())
+        foreach (Lucene.Document.Field field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Org.Apache.Lucene.Util.Version))
+            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Lucene.Util.Version))
             {
                 atLeastOne = true;
-                Org.Apache.Lucene.Util.Version v = (Org.Apache.Lucene.Util.Version)(field[typeof(Org.Apache.Lucene.Util.Version)]);
+                Lucene.Util.Version v = (Lucene.Util.Version)(field[typeof(Lucene.Util.Version)]);
                 AssertEquals(v, Version.ParseLeniently(v.ToString()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName().ToLowerCase(Locale.ROOT)));
@@ -189,12 +189,12 @@ public class TestVersion : LuceneTestCase
     {
         // all but the latest version should be deprecated
         bool atLeastOne = false;
-        foreach (Org.Apache.Lucene.Document.Field field in typeof(Org.Apache.Lucene.Util.Version).GetDeclaredFields())
+        foreach (Lucene.Document.Field field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Org.Apache.Lucene.Util.Version))
+            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Lucene.Util.Version))
             {
                 atLeastOne = true;
-                Org.Apache.Lucene.Util.Version v = (Org.Apache.Lucene.Util.Version)(field[typeof(Org.Apache.Lucene.Util.Version)]);
+                Lucene.Util.Version v = (Lucene.Util.Version)(field[typeof(Lucene.Util.Version)]);
                 bool dep = field.IsAnnotationPresent(typeof(Deprecated));
                 if (v.Equals(Version.LATEST) && field.GetName().Equals("LUCENE_CURRENT") == false)
                 {
@@ -212,12 +212,12 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestNonFloatingPointCompliantVersionNumbers()
     {
-        Org.Apache.Lucene.Util.Version version800 = Version.Parse("8.0.0");
+        Lucene.Util.Version version800 = Version.Parse("8.0.0");
         AssertTrue(Version.Parse("8.10.0").OnOrAfter(version800));
         AssertTrue(Version.Parse("8.10.0").OnOrAfter(Version.Parse("8.9.255")));
         AssertTrue(Version.Parse("8.128.0").OnOrAfter(version800));
         AssertTrue(Version.Parse("8.255.0").OnOrAfter(version800));
-        Org.Apache.Lucene.Util.Version version400 = Version.Parse("4.0.0");
+        Lucene.Util.Version version400 = Version.Parse("4.0.0");
         AssertTrue(version800.OnOrAfter(version400));
         AssertTrue(Version.Parse("8.128.0").OnOrAfter(version400));
         AssertFalse(version400.OnOrAfter(version800));
@@ -235,8 +235,8 @@ public class TestVersion : LuceneTestCase
     {
         Random random = Random();
         string version = "" + (4 + random.NextInt(1)) + "." + random.NextInt(10) + "." + random.NextInt(10);
-        Org.Apache.Lucene.Util.Version v1 = Version.ParseLeniently(version);
-        Org.Apache.Lucene.Util.Version v2 = Version.ParseLeniently(version);
+        Lucene.Util.Version v1 = Version.ParseLeniently(version);
+        Lucene.Util.Version v2 = Version.ParseLeniently(version);
         AssertEquals(v1.GetHashCode(), v2.GetHashCode());
         AssertEquals(v1, v2);
         int iters = 10 + random.NextInt(20);

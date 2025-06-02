@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,18 +20,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public abstract class BitSet : Bits, Accountable
 {
     /// <summary>
     /// Build a {@link BitSet} from the content of the provided {@link DocIdSetIterator}. NOTE: this
     /// will fully consume the {@link DocIdSetIterator}.
     /// </summary>
-    public static Org.Apache.Lucene.Util.BitSet Of(DocIdSetIterator it, int maxDoc)
+    public static Lucene.Util.BitSet Of(DocIdSetIterator it, int maxDoc)
     {
         long cost = it.Cost();
         int threshold = maxDoc >>> 7;
-        Org.Apache.Lucene.Util.BitSet set;
+        Lucene.Util.BitSet set;
         if (cost < threshold)
         {
             set = new SparseFixedBitSet(maxDoc);

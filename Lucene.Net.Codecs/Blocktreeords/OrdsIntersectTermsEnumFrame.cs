@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs;
+using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 internal sealed class OrdsIntersectTermsEnumFrame
 {
     internal readonly int ord;
@@ -64,13 +64,13 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal int curTransitionMax;
     internal int transitionIndex;
     internal int transitionCount;
-    internal FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+    internal FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
     internal readonly BlockTermState termState;
     // metadata
     public byte[] bytes;
     internal ByteArrayDataInput bytesReader;
     // Cumulative output so far
-    internal Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output outputPrefix;
+    internal Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output outputPrefix;
     internal int startBytePos;
     internal int suffix;
     private readonly OrdsIntersectTermsEnum ite;
@@ -124,7 +124,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         }
     }
 
-    internal void Load(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
+    internal void Load(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
         if (output != null && output.Bytes() != null && transitionCount != 0)
         {

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextFieldInfosFormat : FieldInfosFormat
 {
     /// <summary>
@@ -53,10 +53,10 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
     internal static readonly BytesRef VECTOR_SIMILARITY = new BytesRef("  vector similarity ");
     internal static readonly BytesRef SOFT_DELETES = new BytesRef("  soft-deletes ");
     internal static readonly BytesRef PARENT = new BytesRef("  parent ");
-    public override FieldInfos Read(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Org.Apache.Lucene.Store.IOContext iocontext)
+    public override FieldInfos Read(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Lucene.Store.IOContext iocontext)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FIELD_INFOS_EXTENSION);
-        Org.Apache.Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName);
+        Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName);
         BytesRefBuilder scratch = new BytesRefBuilder();
         bool success = false;
         try
@@ -204,10 +204,10 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
         return new string (scratch.Bytes(), offset, scratch.Length() - offset, StandardCharsets.UTF_8);
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Org.Apache.Lucene.Store.IOContext context)
+    public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FIELD_INFOS_EXTENSION);
-        Org.Apache.Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context);
+        Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context);
         BytesRefBuilder scratch = new BytesRefBuilder();
         bool success = false;
         try

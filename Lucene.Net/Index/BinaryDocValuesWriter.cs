@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
 {
     /// <summary>
@@ -35,7 +35,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
     // 4 kB block sizes for PagedBytes storage:
     private static readonly int BLOCK_BITS = 12;
     private readonly PagedBytes bytes;
-    private readonly Org.Apache.Lucene.Store.DataOutput bytesOut;
+    private readonly Lucene.Store.DataOutput bytesOut;
     private readonly Counter iwBytesUsed;
     private readonly PackedLongValues.Builder lengths;
     private DocsWithFieldSet docsWithField;
@@ -107,7 +107,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         return new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetEnumerator());
     }
 
-    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         bytes.Freeze(false);
         if (finalLengths == null)
@@ -154,8 +154,8 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         internal readonly BytesRefBuilder value;
         internal readonly PackedLongValues.Iterator lengthsIterator;
         internal readonly DocIdSetIterator docsWithField;
-        internal readonly Org.Apache.Lucene.Store.DataInput bytesIterator;
-        internal BufferedBinaryDocValues(PackedLongValues lengths, int maxLength, Org.Apache.Lucene.Store.DataInput bytesIterator, DocIdSetIterator docsWithFields)
+        internal readonly Lucene.Store.DataInput bytesIterator;
+        internal BufferedBinaryDocValues(PackedLongValues lengths, int maxLength, Lucene.Store.DataInput bytesIterator, DocIdSetIterator docsWithFields)
         {
             this.value = new BytesRefBuilder();
             this.value.Grow(maxLength);
@@ -258,7 +258,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
     {
         internal readonly int[] offsets;
         internal readonly BytesRefArray values;
-        internal BinaryDVs(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, BinaryDocValues oldValues)
+        internal BinaryDVs(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, BinaryDocValues oldValues)
         {
             offsets = new int[maxDoc];
             values = new BytesRefArray(Counter.NewCounter());

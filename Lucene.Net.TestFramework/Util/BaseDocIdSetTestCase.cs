@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Tests.Util.BaseBitSetTestCase;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util.BaseBitSetTestCase;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,19 +22,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 {
     /// <summary>
     /// Create a copy of the given {@link BitSet} which has <code>length</code> bits.
     /// </summary>
-    public abstract T CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length);
+    public abstract T CopyOf(Lucene.Util.BitSet bs, int length);
     /// <summary>
     /// Test length=0.
     /// </summary>
     public virtual void TestNoBit()
     {
-        Org.Apache.Lucene.Util.BitSet bs = new Org.Apache.Lucene.Util.BitSet(1);
+        Lucene.Util.BitSet bs = new Lucene.Util.BitSet(1);
         T copy = CopyOf(bs, 1);
         AssertEquals(1, bs, copy);
     }
@@ -44,7 +44,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// </summary>
     public virtual void Test1Bit()
     {
-        Org.Apache.Lucene.Util.BitSet bs = new Org.Apache.Lucene.Util.BitSet(1);
+        Lucene.Util.BitSet bs = new Lucene.Util.BitSet(1);
         if (Random().NextBoolean())
         {
             bs.Set(0);
@@ -59,7 +59,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// </summary>
     public virtual void Test2Bits()
     {
-        Org.Apache.Lucene.Util.BitSet bs = new Org.Apache.Lucene.Util.BitSet(2);
+        Lucene.Util.BitSet bs = new Lucene.Util.BitSet(2);
         if (Random().NextBoolean())
         {
             bs.Set(0);
@@ -93,13 +93,13 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Org.Apache.Lucene.Util.BitSet set = RandomSet(numBits, percentSet);
+            Lucene.Util.BitSet set = RandomSet(numBits, percentSet);
             T copy = CopyOf(set, numBits);
             AssertEquals(numBits, set, copy);
         }
 
         // test one doc
-        Org.Apache.Lucene.Util.BitSet set = new Org.Apache.Lucene.Util.BitSet(numBits);
+        Lucene.Util.BitSet set = new Lucene.Util.BitSet(numBits);
         // 0 first
         set.Set(0);
         T copy = CopyOf(set, numBits);
@@ -121,7 +121,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             }
 
             iterations++;
-            set = new Org.Apache.Lucene.Util.BitSet(numBits);
+            set = new Lucene.Util.BitSet(numBits);
             for (int d = random.NextInt(10); d < numBits; d += inc)
             {
                 set.Set(d);
@@ -144,7 +144,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             int pow = random.NextInt(20);
             int maxDoc = TestUtil.NextInt(random, 1, 1 << pow);
             int numDocs = TestUtil.NextInt(random, 0, Math.Min(maxDoc, 1 << TestUtil.NextInt(random, 0, pow)));
-            Org.Apache.Lucene.Util.BitSet set = RandomSet(maxDoc, numDocs);
+            Lucene.Util.BitSet set = RandomSet(maxDoc, numDocs);
             DocIdSet copy = CopyOf(set, maxDoc);
             long actualBytes = RamBytesUsed(copy, maxDoc);
             long expectedBytes = copy.RamBytesUsed();
@@ -156,7 +156,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     /// Assert that the content of the {@link DocIdSet} is the same as the content of the {@link
     /// BitSet}.
     /// </summary>
-    public virtual void AssertEquals(int numBits, Org.Apache.Lucene.Util.BitSet ds1, T ds2)
+    public virtual void AssertEquals(int numBits, Lucene.Util.BitSet ds1, T ds2)
     {
         Random random = Random();
         // nextDoc
@@ -248,7 +248,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     private long RamBytesUsed(DocIdSet set, int length)
     {
         Dummy dummy = new Dummy();
-        dummy.o1 = CopyOf(new Org.Apache.Lucene.Util.BitSet(length), length);
+        dummy.o1 = CopyOf(new Lucene.Util.BitSet(length), length);
         dummy.o2 = set;
         long bytes1 = RamUsageTester.RamUsed(dummy);
         dummy.o2 = null;

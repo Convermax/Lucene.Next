@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,19 +29,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestNumericDocValuesUpdates : LuceneTestCase
 {
-    private Org.Apache.Lucene.Document.Document Doc(int id)
+    private Lucene.Document.Document Doc(int id)
     {
         // make sure we don't set the doc's value to 0, to not confuse with a document that's missing
         // values
         return Doc(id, id + 1);
     }
 
-    private Org.Apache.Lucene.Document.Document Doc(int id, long val)
+    private Lucene.Document.Document Doc(int id, long val)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc-" + id, Store.NO));
         doc.Add(new NumericDocValuesField("val", val));
         return doc;
@@ -49,17 +49,17 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestMultipleUpdatesSameDoc()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // small number of docs, so use a tiny maxBufferedDocs
         conf.SetMaxBufferedDocs(3);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.UpdateDocument(new Term("id", "doc-1"), Doc(1, 1000000000L));
         writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 1000001111L);
         writer.UpdateDocument(new Term("id", "doc-2"), Doc(2, 2000000000L));
         writer.UpdateDocument(new Term("id", "doc-2"), Doc(2, 2222222222L));
         writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 1111111111L);
-        Org.Apache.Lucene.Index.DirectoryReader reader;
+        Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
             writer.Commit();
@@ -88,9 +88,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // in terms of some ops happen more often then others
         int ADD_CUTOFF = TestUtil.NextInt(Random(), 1, 98);
         int UPD_CUTOFF = TestUtil.NextInt(Random(), ADD_CUTOFF + 1, 99);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numOperations = AtLeast(1000);
         Dictionary<int, long> expected = new Dictionary(numOperations / 3);
         // start with at least one doc before any chance of updates
@@ -128,7 +128,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         writer.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
         // TODO: make more efficient if max numOperations is going to be increased much
         foreach (KeyValuePair<int, long> expect in expected.EntrySet())
@@ -144,8 +144,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdatesAreFlushed()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetRAMBufferSizeMB(0.00000001));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetRAMBufferSizeMB(0.00000001));
         // val=1
         writer.AddDocument(Doc(0));
         // val=2
@@ -169,12 +169,12 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestSimple()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // make sure random config doesn't flush on us
         conf.SetMaxBufferedDocs(10);
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // val=1
         writer.AddDocument(Doc(0));
         // val=2
@@ -187,7 +187,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         // doc=0, exp=2
         writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 2L);
-        Org.Apache.Lucene.Index.DirectoryReader reader;
+        Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
             // not NRT
@@ -214,13 +214,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateFewSegments()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // generate few segments
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numDocs = 10;
         long[] expectedValues = new long[numDocs];
         for (int i = 0; i < numDocs; i++)
@@ -241,7 +241,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader;
+        Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
             // not NRT
@@ -275,13 +275,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestReopen()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.AddDocument(Doc(0));
         writer.AddDocument(Doc(1));
         bool isNRT = Random().NextBoolean();
-        Org.Apache.Lucene.Index.DirectoryReader reader1;
+        Lucene.Index.DirectoryReader reader1;
         if (isNRT)
         {
             reader1 = DirectoryReader.Open(writer);
@@ -311,7 +311,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             System.@out.Println("TEST: openIfChanged");
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader1);
+        Lucene.Index.DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader1);
         AssertNotNull(reader2);
         AssertTrue(reader1 != reader2);
         NumericDocValues dvs1 = reader1.Leaves()[0].Reader().GetNumericDocValues("val");
@@ -328,13 +328,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         // create an index with a segment with only deletes, a segment with both
         // deletes and updates and a segment with only updates
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
         // prevent merges for this test
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 6; i++)
         {
             writer.AddDocument(Doc(i));
@@ -350,7 +350,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // update docs 3 and 5
         writer.UpdateNumericDocValue(new Term("id", "doc-3"), "val", 17L);
         writer.UpdateNumericDocValue(new Term("id", "doc-5"), "val", 17L);
-        Org.Apache.Lucene.Index.DirectoryReader reader;
+        Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
             // not NRT
@@ -402,12 +402,12 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdatesWithDeletes()
     {
         // update and delete different documents in the same commit session
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergePolicy(NoMergePolicy.INSTANCE); // otherwise a singleton merge could get rid of the delete
         // control segment flushing
         conf.SetMaxBufferedDocs(10);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.AddDocument(Doc(0));
         writer.AddDocument(Doc(1));
         if (Random().NextBoolean())
@@ -417,7 +417,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         writer.DeleteDocuments(new Term("id", "doc-0"));
         writer.UpdateNumericDocValue(new Term("id", "doc-1"), "val", 17L);
-        Org.Apache.Lucene.Index.DirectoryReader reader;
+        Lucene.Index.DirectoryReader reader;
         if (Random().NextBoolean())
         {
             // not NRT
@@ -442,14 +442,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestMultipleDocValuesTypes()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges
         conf.SetMaxBufferedDocs(10);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 4; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("dvUpdateKey", "dv", Store.NO));
             doc.Add(new NumericDocValuesField("ndv", i));
             doc.Add(new BinaryDocValuesField("bdv", NewBytesRef(Convert.ToString(i))));
@@ -463,7 +463,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // update all docs' ndv field
         writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         LeafReader r = reader.Leaves()[0].Reader();
         NumericDocValues ndv = r.GetNumericDocValues("ndv");
         BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
@@ -502,14 +502,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestMultipleNumericDocValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges
         conf.SetMaxBufferedDocs(10);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 2; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("dvUpdateKey", "dv", Store.NO));
             doc.Add(new NumericDocValuesField("ndv1", i));
             doc.Add(new NumericDocValuesField("ndv2", i));
@@ -520,7 +520,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // update all docs' ndv1 field
         writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv1", 17L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         LeafReader r = reader.Leaves()[0].Reader();
         NumericDocValues ndv1 = r.GetNumericDocValues("ndv1");
         NumericDocValues ndv2 = r.GetNumericDocValues("ndv2");
@@ -538,12 +538,12 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestDocumentWithNoValue()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 2; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("dvUpdateKey", "dv", Store.NO));
             if (i == 0)
             {
@@ -573,7 +573,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             System.@out.Println("TEST: done close");
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         if (VERBOSE)
         {
             System.@out.Println("TEST: got reader=reader");
@@ -595,10 +595,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         // we don't support adding new fields or updating existing non-numeric-dv
         // fields through numeric updates
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("key", "doc", Store.NO));
         doc.Add(new StringField("foo", "bar", Store.NO));
         // flushed document
@@ -623,11 +623,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // test relies on separate instances of the "same thing"
         if (!(TestUtil.GetDefaultDocValuesFormat() != TestUtil.GetDefaultDocValuesFormat()))
             Debug.Fail("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("key", "doc", Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
         doc.Add(new SortedDocValuesField("sorted", NewBytesRef("value")));
@@ -638,7 +638,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
         SortedDocValues sdv = MultiDocValues.GetSortedValues(reader, "sorted");
         for (int i = 0; i < reader.MaxDoc(); i++)
@@ -664,10 +664,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateSameDocMultipleTimes()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("key", "doc", Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
         // flushed document
@@ -679,7 +679,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
         writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 3L); // update existing field 2nd time in this commit
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
         for (int i = 0; i < reader.MaxDoc(); i++)
         {
@@ -693,10 +693,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestSegmentMerges()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Random random = Random();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int docid = 0;
         int numRounds = AtLeast(10);
         if (VERBOSE)
@@ -711,7 +711,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 System.@out.Println("\nTEST: round=" + rnd);
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("key", "doc", Store.NO));
             doc.Add(new NumericDocValuesField("ndv", -1));
             int numDocs = AtLeast(30);
@@ -771,7 +771,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
                 writer.Dispose();
                 conf = NewIndexWriterConfig(new MockAnalyzer(random));
-                writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                writer = new Lucene.Index.IndexWriter(dir, conf);
             }
 
             // add another document with the current value, to be sure forceMerge has
@@ -780,7 +780,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // forceMerge is called, the index will be with one segment and deletes
             // and some MPs might now merge it, thereby invalidating test's
             // assumption that the reader has no deletes).
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", Convert.ToString(docid), Store.YES));
             doc.Add(new StringField("key", "doc", Store.NO));
             doc.Add(new NumericDocValuesField("ndv", value));
@@ -797,7 +797,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
 
             writer.ForceMerge(1, true);
-            Org.Apache.Lucene.Index.DirectoryReader reader;
+            Lucene.Index.DirectoryReader reader;
             if (random.NextBoolean())
             {
                 if (VERBOSE)
@@ -836,7 +836,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             StoredFields storedFields = r.StoredFields();
             for (int i = 0; i < r.MaxDoc(); i++)
             {
-                Org.Apache.Lucene.Document.Document rdoc = storedFields.Document(i);
+                Lucene.Document.Document rdoc = storedFields.Document(i);
                 AssertEquals(i, ndv.NextDoc());
                 AssertEquals("docid=" + i + " has wrong ndv value; doc=" + rdoc, value, ndv.LongValue());
             }
@@ -851,10 +851,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateDocumentByMultipleTerms()
     {
         // make sure the order of updates is respected, even when multiple terms affect same document
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("k1", "v1", Store.NO));
         doc.Add(new StringField("k2", "v2", Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
@@ -866,7 +866,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("k1", "v1"), "ndv", 17L);
         writer.UpdateNumericDocValue(new Term("k2", "v2"), "ndv", 3L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues ndv = MultiDocValues.GetNumericValues(reader, "ndv");
         for (int i = 0; i < reader.MaxDoc(); i++)
         {
@@ -907,8 +907,8 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestSortedIndex()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int valueRange = TestUtil.NextInt(Random(), 1, 1000);
@@ -917,7 +917,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int deleteChance = TestUtil.NextInt(Random(), 2, 100);
         int deletedCount = 0;
         IList<OneSortDoc> docs = new List();
-        Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+        Lucene.Index.DirectoryReader r = w.GetReader();
         int numIters = AtLeast(1000);
         for (int iter = 0; iter < numIters; iter++)
         {
@@ -926,7 +926,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 int id = docs.Count;
                 // add new doc
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
                 doc.Add(new NumericDocValuesField("number", value));
                 int sortValue = Random().NextInt(sortValueRange);
@@ -975,7 +975,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     System.@out.Println("TEST: now get reader; old reader=" + r);
                 }
 
-                Org.Apache.Lucene.Index.DirectoryReader r2 = w.GetReader();
+                Lucene.Index.DirectoryReader r2 = w.GetReader();
                 r.Dispose();
                 r = r2;
                 if (VERBOSE)
@@ -994,7 +994,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     long lastSortValue = long.MinValue;
                     for (int i = 0; i < leafReader.MaxDoc(); i++)
                     {
-                        Org.Apache.Lucene.Document.Document doc = storedFields.Document(i);
+                        Lucene.Document.Document doc = storedFields.Document(i);
                         OneSortDoc sortDoc = docs[int.Parse(doc["id"])];
                         AssertEquals(i, values.NextDoc());
                         AssertEquals(i, sortValues.NextDoc());
@@ -1023,21 +1023,21 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestManyReopensAndFields()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Random random = Random();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         LogMergePolicy lmp = NewLogMergePolicy();
         // merge often
         lmp.SetMergeFactor(3);
         conf.SetMergePolicy(lmp);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
         if (VERBOSE)
         {
             System.@out.Println("TEST: isNRT=" + isNRT);
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader;
+        Lucene.Index.DirectoryReader reader;
         if (isNRT)
         {
             reader = DirectoryReader.Open(writer);
@@ -1068,7 +1068,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
             for (int j = 0; j < numDocs; j++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", "doc-" + docID, Store.YES));
                 // update key
                 doc.Add(new StringField("key", "all", Store.NO));
@@ -1117,7 +1117,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 writer.Commit();
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
+            Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
             AssertNotNull(newReader);
             reader.Dispose();
             reader = newReader;
@@ -1157,28 +1157,28 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateSegmentWithNoDocValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with NDV
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc0", Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 3));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         // document without 'ndv' field
         doc.Add(new StringField("id", "doc4", Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no NDV
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc1", Store.NO));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         // document that isn't updated
         doc.Add(new StringField("id", "doc2", Store.NO));
         writer.AddDocument(doc);
@@ -1190,7 +1190,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // be able to handle the other document correctly (e.g. no NPE)
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             LeafReader r = context.Reader();
@@ -1207,29 +1207,29 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateSegmentWithNoDocValues2()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with NDV
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc0", Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 3));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         // document without 'ndv' field
         doc.Add(new StringField("id", "doc4", Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no NDV, but another dv field "foo"
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc1", Store.NO));
         doc.Add(new NumericDocValuesField("foo", 3));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         // document that isn't updated
         doc.Add(new StringField("id", "doc2", Store.NO));
         writer.AddDocument(doc);
@@ -1241,7 +1241,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // be able to handle the other document correctly (e.g. no NPE)
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             LeafReader r = context.Reader();
@@ -1254,7 +1254,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         reader.Dispose();
         TestUtil.CheckIndex(dir);
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
         reader = DirectoryReader.Open(dir);
@@ -1281,15 +1281,15 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateSegmentWithPostingButNoDocValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges, otherwise by the time updates are applied
         // (writer.close()), the segments might have merged and that update becomes
         // legit.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with ndv and ndv2 fields
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc0", Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
         doc.Add(new StringField("ndv2", "10", Store.NO));
@@ -1297,7 +1297,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no ndv and ndv2 fields
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc1", Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1310,7 +1310,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [ndv2] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             LeafReader r = context.Reader();
@@ -1330,10 +1330,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         // this used to fail because FieldInfos.Builder neglected to update
         // globalFieldMaps.docValuesTypes map
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("f", "mock-value", Store.NO));
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
@@ -1342,7 +1342,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [f] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         NumericDocValues ndv = r.Leaves()[0].Reader().GetNumericDocValues("f");
         AssertEquals(0, ndv.NextDoc());
         AssertEquals(5, ndv.LongValue());
@@ -1352,15 +1352,15 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestStressMultiThreading()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // create index
         int numFields = TestUtil.NextInt(Random(), 1, 4);
         int numDocs = TEST_NIGHTLY ? AtLeast(2000) : AtLeast(200);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "doc" + i, Store.NO));
             double group = Random().NextDouble();
             string g;
@@ -1398,7 +1398,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             t.Start();
         done.Await();
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             LeafReader r = context.Reader();
@@ -1427,7 +1427,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         public void Run()
         {
-            Org.Apache.Lucene.Index.DirectoryReader reader = null;
+            Lucene.Index.DirectoryReader reader = null;
             bool success = false;
             try
             {
@@ -1472,7 +1472,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                         }
                         else
                         {
-                            Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(reader, writer);
+                            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(reader, writer);
                             if (r2 != null)
                             {
                                 reader.Dispose();
@@ -1514,11 +1514,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         private readonly AtomicInt32 numUpdates;
         private readonly // create index
         int numFields;
-        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        private readonly Lucene.Index.IndexWriter writer;
         private readonly int numDocs;
         private readonly CountDownLatch done;
         public AnonymousThreadWrapper(object arg1, AtomicInt32 numUpdates, // create index
-        int numFields, Org.Apache.Lucene.Index.IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
+        int numFields, Lucene.Index.IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
         {
             this.numUpdates = numUpdates;
             this.numFields = numFields;
@@ -1531,14 +1531,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdateDifferentDocsInDifferentGens()
     {
         // update same document multiple times across generations
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(4);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "doc" + i, Store.NO));
             long value = Random().NextInt();
             doc.Add(new NumericDocValuesField("f", value));
@@ -1553,7 +1553,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             Term t = new Term("id", "doc" + doc);
             long value = Random().NextLong();
             writer.UpdateDocValues(t, new NumericDocValuesField("f", value), new NumericDocValuesField("cf", value * 2));
-            Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
             foreach (LeafReaderContext context in reader.Leaves())
             {
                 LeafReader r = context.Reader();
@@ -1576,13 +1576,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestChangeCodec()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // disable merges to simplify test assertions.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         conf.SetCodec(new AnonymousAssertingCodec1());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "d0", Store.NO));
         doc.Add(new NumericDocValuesField("f1", 5L));
         doc.Add(new NumericDocValuesField("f2", 13L));
@@ -1593,15 +1593,15 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // disable merges to simplify test assertions.
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         conf.SetCodec(new AnonymousAssertingCodec2());
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        doc = new Org.Apache.Lucene.Document.Document();
+        writer = new Lucene.Index.IndexWriter(dir, conf);
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "d1", Store.NO));
         doc.Add(new NumericDocValuesField("f1", 17L));
         doc.Add(new NumericDocValuesField("f2", 2L));
         writer.AddDocument(doc);
         writer.UpdateNumericDocValue(new Term("id", "d0"), "f1", 12L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues f1 = MultiDocValues.GetNumericValues(reader, "f1");
         NumericDocValues f2 = MultiDocValues.GetNumericValues(reader, "f2");
         AssertEquals(0, f1.NextDoc());
@@ -1634,9 +1634,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestAddIndexes()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir1, conf);
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf);
         int numDocs = AtLeast(50);
         int numTerms = TestUtil.NextInt(Random(), 1, numDocs / 5);
         HashSet<string> randomTerms = new HashSet();
@@ -1648,7 +1648,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // create first index
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Store.NO));
             doc.Add(new NumericDocValuesField("ndv", 4L));
             doc.Add(new NumericDocValuesField("control", 8L));
@@ -1665,22 +1665,22 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Term term = new Term("id", RandomPicks.RandomFrom(Random(), randomTerms));
         writer.UpdateDocValues(term, new NumericDocValuesField("ndv", value), new NumericDocValuesField("control", value * 2));
         writer.Dispose();
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Store.Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir2, conf);
+        writer = new Lucene.Index.IndexWriter(dir2, conf);
         if (Random().NextBoolean())
         {
             writer.AddIndexes(dir1);
         }
         else
         {
-            Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir1);
+            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir1);
             TestUtil.AddIndexesSlowly(writer, reader);
             reader.Dispose();
         }
 
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir2);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir2);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             LeafReader r = context.Reader();
@@ -1700,15 +1700,15 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestAddNewFieldAfterAddIndexes()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
         int numDocs = AtLeast(50);
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir1, conf))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf))
         {
             // create first index
             for (int i = 0; i < numDocs; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
                 doc.Add(new NumericDocValuesField("a1", 0L));
                 doc.Add(new NumericDocValuesField("a2", 1L));
@@ -1716,14 +1716,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Store.Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir2, conf))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir2, conf))
         {
             // create second index
             for (int i = 0; i < numDocs; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
                 doc.Add(new NumericDocValuesField("i1", 0L));
                 doc.Add(new NumericDocValuesField("i2", 1L));
@@ -1732,13 +1732,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.Directory mainDir = NewDirectory();
+        Lucene.Store.Directory mainDir = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(mainDir, conf))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
             IList<FieldInfos> originalFieldInfos = new List();
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 foreach (LeafReaderContext leaf in reader.Leaves())
                 {
@@ -1755,7 +1755,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 writer.UpdateDocValues(term, new NumericDocValuesField("ndv", value));
             }
 
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 for (int i = 0; i < reader.Leaves().Count; i++)
                 {
@@ -1779,15 +1779,15 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdatesAfterAddIndexes()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
         int numDocs = AtLeast(50);
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir1, conf))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf))
         {
             // create first index
             for (int i = 0; i < numDocs; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
                 doc.Add(new NumericDocValuesField("ndv", 4L));
                 doc.Add(new NumericDocValuesField("control", 8L));
@@ -1796,14 +1796,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Store.Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir2, conf))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir2, conf))
         {
             // create second index
             for (int i = numDocs; i < numDocs * 2; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
                 doc.Add(new NumericDocValuesField("ndv", 2L));
                 doc.Add(new NumericDocValuesField("control", 4L));
@@ -1813,13 +1813,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Store.Directory mainDir = NewDirectory();
+        Lucene.Store.Directory mainDir = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(mainDir, conf))
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
             IList<FieldInfos> originalFieldInfos = new List();
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 foreach (LeafReaderContext leaf in reader.Leaves())
                 {
@@ -1832,7 +1832,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             long value = Random().NextInt();
             Term term = new Term("id", NewBytesRef(Convert.ToString(Random().NextInt(numDocs) * 2)));
             writer.UpdateDocValues(term, new NumericDocValuesField("ndv", value), new NumericDocValuesField("control", value * 2));
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 for (int i = 0; i < reader.Leaves().Count; i++)
                 {
@@ -1876,10 +1876,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestDeleteUnusedUpdatesFiles()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "d0", Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         doc.Add(new NumericDocValuesField("f2", 1L));
@@ -1910,13 +1910,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     public virtual void TestTonsOfUpdates()
     {
         // LUCENE-5248: make sure that when there are many updates, we don't use too much RAM
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Random random = Random();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         // don't flush by doc
         conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // test data: lots of documents (few 10Ks) and lots of update terms (few hundreds)
         int numDocs = TEST_NIGHTLY ? AtLeast(20000) : AtLeast(200);
         int numNumericFields = AtLeast(5);
@@ -1931,7 +1931,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // build a large index with many NDV fields and update terms
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
@@ -1963,7 +1963,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             for (int i = 0; i < numNumericFields; i++)
@@ -1986,10 +1986,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdatesOrder()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("upd", "t1", Store.NO));
         doc.Add(new StringField("upd", "t2", Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
@@ -2011,7 +2011,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
 
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         NumericDocValues dvs = reader.Leaves()[0].Reader().GetNumericDocValues("f1");
         AssertEquals(0, dvs.NextDoc());
         AssertEquals(4, dvs.LongValue());
@@ -2024,10 +2024,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateAllDeletedSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc", Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
@@ -2038,7 +2038,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         writer.UpdateNumericDocValue(new Term("id", "doc"), "f1", 2L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
         NumericDocValues dvs = reader.Leaves()[0].Reader().GetNumericDocValues("f1");
         AssertEquals(0, dvs.NextDoc());
@@ -2049,10 +2049,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateTwoNonexistingTerms()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "doc", Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
@@ -2060,7 +2060,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("c", "foo"), "f1", 2L);
         writer.UpdateNumericDocValue(new Term("c", "bar"), "f1", 2L);
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
         NumericDocValues dvs = reader.Leaves()[0].Reader().GetNumericDocValues("f1");
         AssertEquals(0, dvs.NextDoc());
@@ -2073,14 +2073,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         // LUCENE-5591: make sure we pass an IOContext with an approximate
         // segmentSize in FlushInfo
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // we want a single large enough segment so that a doc-values update writes a large file
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 100; i++)
         {
             writer.AddDocument(Doc(i));
@@ -2095,10 +2095,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // manually flush
         conf.SetMaxBufferedDocs(int.MaxValue);
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(cachingDir, conf);
+        writer = new Lucene.Index.IndexWriter(cachingDir, conf);
         writer.UpdateNumericDocValue(new Term("id", "doc-0"), "val", 100L);
         // flush
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(0, cachingDir.ListCachedFiles().Length);
         IOUtils.Dispose(reader, writer, cachingDir);
     }

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Internal.Hppc;
+using Lucene.Internal.Hppc;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public sealed class UTF32ToUTF8
 {
     // Unicode boundaries for UTF8 bytes 1,2,3,4
@@ -353,7 +353,7 @@ public sealed class UTF32ToUTF8
     /// be deterministic. Note that the returned automaton will not in general be deterministic, so you
     /// must determinize it if that's needed.
     /// </summary>
-    public Org.Apache.Lucene.Util.Automaton.Automaton Convert(Org.Apache.Lucene.Util.Automaton.Automaton utf32)
+    public Lucene.Util.Automaton.Automaton Convert(Lucene.Util.Automaton.Automaton utf32)
     {
         if (utf32.GetNumStates() == 0)
         {

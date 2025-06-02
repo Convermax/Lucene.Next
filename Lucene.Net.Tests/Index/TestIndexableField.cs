@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexableField : LuceneTestCase
 {
     private class MyField : IndexableField
@@ -221,7 +221,7 @@ public class TestIndexableField : LuceneTestCase
     // Document nor Field class
     public virtual void TestArbitraryFields()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int NUM_DOCS = AtLeast(27);
         if (VERBOSE)
@@ -263,7 +263,7 @@ public class TestIndexableField : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
             AssertEquals(1, hits.totalHits.Value());
             int docID = hits.scoreDocs[0].doc;
-            Org.Apache.Lucene.Document.Document doc = storedFields.Document(docID);
+            Lucene.Document.Document doc = storedFields.Document(docID);
             int endCounter = counter + fieldsPerDoc[id];
             while (counter < endCounter)
             {
@@ -313,7 +313,7 @@ public class TestIndexableField : LuceneTestCase
                     {
                         Terms tfv = termVectors[docID].Terms(name);
                         AssertNotNull(tfv);
-                        Org.Apache.Lucene.Index.TermsEnum termsEnum = tfv.GetEnumerator();
+                        Lucene.Index.TermsEnum termsEnum = tfv.GetEnumerator();
                         AssertEquals(NewBytesRef("" + counter), termsEnum.Next());
                         AssertEquals(1, termsEnum.TotalTermFreq());
                         PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
@@ -384,7 +384,7 @@ public class TestIndexableField : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        Org.Apache.Lucene.Index.IndexableField System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Index.IndexableField>.Current
+        Lucene.Index.IndexableField System.Collections.Generic.IEnumerator<Lucene.Index.IndexableField>.Current
         {
             get
             {
@@ -483,7 +483,7 @@ public class TestIndexableField : LuceneTestCase
     // LUCENE-5611
     public virtual void TestNotIndexedTermVectors()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.SingletonList(new CustomField()))));
         w.Dispose();

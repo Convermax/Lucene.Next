@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,11 +26,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSegmentTermDocs : LuceneTestCase
 {
-    private Org.Apache.Lucene.Document.Document testDoc = new Org.Apache.Lucene.Document.Document();
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Document.Document testDoc = new Lucene.Document.Document();
+    private Lucene.Store.Directory dir;
     private SegmentCommitInfo info;
     public override void SetUp()
     {
@@ -56,7 +56,7 @@ public class TestSegmentTermDocs : LuceneTestCase
         // After adding the document, we should be able to read it back in
         SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(reader != null);
-        Org.Apache.Lucene.Index.TermsEnum terms = reader.Terms(DocHelper.TEXT_FIELD_2_KEY).GetEnumerator();
+        Lucene.Index.TermsEnum terms = reader.Terms(DocHelper.TEXT_FIELD_2_KEY).GetEnumerator();
         terms.SeekCeil(new BytesRef("field"));
         PostingsEnum termDocs = TestUtil.Docs(Random(), terms, null, PostingsEnum.FREQS);
         if (termDocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
@@ -93,8 +93,8 @@ public class TestSegmentTermDocs : LuceneTestCase
 
     public virtual void TestSkipTo()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         Term ta = new Term("content", "aaa");
         for (int i = 0; i < 10; i++)
             AddDoc(writer, "aaa aaa aaa aaa");
@@ -199,9 +199,9 @@ public class TestSegmentTermDocs : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer, string value)
+    private void AddDoc(Lucene.Index.IndexWriter writer, string value)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", value, Field.Store.NO));
         writer.AddDocument(doc);
     }

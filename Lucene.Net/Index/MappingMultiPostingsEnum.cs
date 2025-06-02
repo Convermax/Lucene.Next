@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class MappingMultiPostingsEnum : PostingsEnum
 {
     internal MultiPostingsEnum multiDocsAndPositionsEnum;
@@ -121,11 +121,11 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         int pos = current.postings.NextPosition();
         if (pos < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.mappedDocID, current.postings.ToString());
+            throw new Lucene.Index.CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.mappedDocID, current.postings.ToString());
         }
         else if (pos > IndexWriter.MAX_POSITION)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
+            throw new Lucene.Index.CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
         }
 
         return pos;

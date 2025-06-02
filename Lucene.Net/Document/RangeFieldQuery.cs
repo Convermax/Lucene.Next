@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.ArrayUtil;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Util;
+using static Lucene.Util.ArrayUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public abstract class RangeFieldQuery : Query
 {
     /// <summary>
@@ -35,7 +35,7 @@ public abstract class RangeFieldQuery : Query
     /// query relation intersects: {@code CELL_CROSSES_QUERY}, contains: {@code CELL_CONTAINS_QUERY},
     /// within: {@code CELL_WITHIN_QUERY}
     /// </summary>
-    internal readonly Org.Apache.Lucene.Document.RangeFieldQuery.QueryType queryType;
+    internal readonly Lucene.Document.RangeFieldQuery.QueryType queryType;
     /// <summary>
     /// number of dimensions - max 4
     /// </summary>
@@ -51,7 +51,7 @@ public abstract class RangeFieldQuery : Query
     /// <summary>
     /// ByteArrayComparator selected by bytesPerDim
     /// </summary>
-    internal readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+    internal readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
     /// <summary>
     /// Used by {@code RangeFieldQuery} to check how each internal or leaf node relates to the query.
     /// </summary>
@@ -228,7 +228,7 @@ public abstract class RangeFieldQuery : Query
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "ranges">encoded range values; this is done by the {@code RangeField} implementation</param>
     /// <param name = "queryType">the query relation</param>
-    protected RangeFieldQuery(string field, byte[] ranges, int numDims, Org.Apache.Lucene.Document.RangeFieldQuery.QueryType queryType)
+    protected RangeFieldQuery(string field, byte[] ranges, int numDims, Lucene.Document.RangeFieldQuery.QueryType queryType)
     {
         CheckArgs(field, ranges, numDims);
         if (queryType == null)
@@ -289,7 +289,7 @@ public abstract class RangeFieldQuery : Query
         return new AnonymousConstantScoreWeight(this, boost, this);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public void Grow(int count)
@@ -323,14 +323,14 @@ public abstract class RangeFieldQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return this.pclass.queryType.Compare(this.pclass.ranges, minPackedValue, maxPackedValue, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator);
         }
 
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly DocIdSetBuilder result;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
         {
             this.pclass = pclass;
             this.result = result;
@@ -359,7 +359,7 @@ public abstract class RangeFieldQuery : Query
     private sealed class AnonymousScorerSupplier1 : ScorerSupplier
     {
         internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
-        internal readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
+        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
@@ -394,9 +394,9 @@ public abstract class RangeFieldQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
+        private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(this, result);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -438,10 +438,10 @@ public abstract class RangeFieldQuery : Query
             return true;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly RangeFieldQuery pclass;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, RangeFieldQuery pclass) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, RangeFieldQuery pclass) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

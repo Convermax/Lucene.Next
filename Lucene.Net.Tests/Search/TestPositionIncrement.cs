@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,16 +27,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestPositionIncrement : LuceneTestCase
 {
     internal static readonly bool VERBOSE = false;
     public virtual void TestSetPosition()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
-        Org.Apache.Lucene.Store.Directory store = NewDirectory();
+        Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, analyzer);
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d = new Lucene.Document.Document();
         d.Add(NewTextField("field", "bogus", Field.Store.YES));
         writer.AddDocument(d);
         IndexReader reader = writer.GetReader();

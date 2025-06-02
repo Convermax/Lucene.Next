@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,14 +20,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestTimSorter : BaseSortTestCase
 {
     public TestTimSorter() : base(true)
     {
     }
 
-    public override Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr)
+    public override Lucene.Index.Sorter NewSorter(Entry[] arr)
     {
         return new ArrayTimSorter(arr, Comparator.NaturalOrder(), TestUtil.NextInt(Random(), 0, arr.Length));
     }

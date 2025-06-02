@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,11 +24,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Asserting;
+namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingLiveDocsFormat : LiveDocsFormat
 {
     private readonly LiveDocsFormat @in = TestUtil.GetDefaultCodec().LiveDocsFormat();
-    public override Bits ReadLiveDocs(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, Org.Apache.Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
         Bits raw = @in.ReadLiveDocs(dir, info, context);
         if (!(raw != null))
@@ -37,7 +37,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         return new AssertingBits(raw);
     }
 
-    public override void WriteLiveDocs(Bits bits, Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Org.Apache.Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
     {
         Check(bits, info.info.MaxDoc(), info.GetDelCount() + newDelCount);
         @in.WriteLiveDocs(bits, dir, info, newDelCount, context);

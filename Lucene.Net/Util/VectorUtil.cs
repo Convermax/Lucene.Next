@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Internal.Vectorization;
+using Lucene.Internal.Vectorization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class VectorUtil
 {
     private static readonly float EPSILON = 1E-4F;

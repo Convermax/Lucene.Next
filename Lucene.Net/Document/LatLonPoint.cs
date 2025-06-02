@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search;
+using static Lucene.Search.BooleanClause;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,8 +26,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class LatLonPoint : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class LatLonPoint : Lucene.Document.Field
 {
     /// <summary>
     /// LatLonPoint is encoded as integer values so number of bytes is 4

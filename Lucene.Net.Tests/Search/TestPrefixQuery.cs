@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,12 +25,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestPrefixQuery : LuceneTestCase
 {
     public virtual void TestPrefixQuery()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         string[] categories = new string[]
         {
             "/Computers",
@@ -40,7 +40,7 @@ public class TestPrefixQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         for (int i = 0; i < categories.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("category", categories[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -63,9 +63,9 @@ public class TestPrefixQuery : LuceneTestCase
 
     public virtual void TestMatchAll()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("field", "field", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -79,7 +79,7 @@ public class TestPrefixQuery : LuceneTestCase
 
     public virtual void TestRandomBinaryPrefix()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(1000);
         HashSet<BytesRef> terms = new HashSet();
@@ -94,7 +94,7 @@ public class TestPrefixQuery : LuceneTestCase
         Collections.Shuffle(termsList, Random());
         foreach (BytesRef term in termsList)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", term, Field.Store.NO));
             w.AddDocument(doc);
         }

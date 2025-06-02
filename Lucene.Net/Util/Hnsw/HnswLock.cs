@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 internal sealed class HnswLock
 {
     private static readonly int NUM_LOCKS = 512;
@@ -38,7 +38,7 @@ internal sealed class HnswLock
     internal LockedRow Read(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
-        Org.Apache.Lucene.Store.Lock @lock = locks[lockid].ReadLock();
+        Lucene.Store.Lock @lock = locks[lockid].ReadLock();
         @lock.Lock();
         return new LockedRow(graph.GetNeighbors(level, node), @lock);
     }
@@ -46,12 +46,12 @@ internal sealed class HnswLock
     internal LockedRow Write(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
-        Org.Apache.Lucene.Store.Lock @lock = locks[lockid].WriteLock();
+        Lucene.Store.Lock @lock = locks[lockid].WriteLock();
         @lock.Lock();
         return new LockedRow(graph.GetNeighbors(level, node), @lock);
     }
 
-    record LockedRow(NeighborArray row, Org.Apache.Lucene.Store.Lock @lock) : IDisposable
+    record LockedRow(NeighborArray row, Lucene.Store.Lock @lock) : IDisposable
     {
         public virtual void Dispose()
         {

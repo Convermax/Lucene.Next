@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestAtomicUpdate : LuceneTestCase
 {
     private abstract class TimedThread : ThreadWrapper
@@ -58,8 +58,8 @@ public class TestAtomicUpdate : LuceneTestCase
 
     private class IndexerThread : TimedThread
     {
-        internal Org.Apache.Lucene.Index.IndexWriter writer;
-        public IndexerThread(Org.Apache.Lucene.Index.IndexWriter writer, int numIterations) : base(numIterations)
+        internal Lucene.Index.IndexWriter writer;
+        public IndexerThread(Lucene.Index.IndexWriter writer, int numIterations) : base(numIterations)
         {
             this.writer = writer;
         }
@@ -69,7 +69,7 @@ public class TestAtomicUpdate : LuceneTestCase
             // Update all 100 docs...
             for (int i = 0; i < 100; i++)
             {
-                Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
                 d.Add(NewTextField("contents", English.IntToEnglish(i + 10 * currentIteration), Field.Store.NO));
                 d.Add(new IntPoint("doc", i));
@@ -81,8 +81,8 @@ public class TestAtomicUpdate : LuceneTestCase
 
     private class SearcherThread : TimedThread
     {
-        private Org.Apache.Lucene.Store.Directory directory;
-        public SearcherThread(Org.Apache.Lucene.Store.Directory directory, int numIterations) : base(numIterations)
+        private Lucene.Store.Directory directory;
+        public SearcherThread(Lucene.Store.Directory directory, int numIterations) : base(numIterations)
         {
             this.directory = directory;
         }
@@ -99,19 +99,19 @@ public class TestAtomicUpdate : LuceneTestCase
      * Run N indexer and N searchers against single index as
      * stress test.
      */
-    public virtual void RunTest(Org.Apache.Lucene.Store.Directory directory)
+    public virtual void RunTest(Lucene.Store.Directory directory)
     {
         int indexThreads = TEST_NIGHTLY ? 2 : 1;
         int searchThreads = TEST_NIGHTLY ? 2 : 1;
         int indexIterations = TEST_NIGHTLY ? 10 : 1;
         int searchIterations = TEST_NIGHTLY ? 10 : 1;
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
         ((TieredMergePolicy)(conf.GetMergePolicy())).SetMaxMergeAtOnce(3);
-        Org.Apache.Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
+        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
         // Establish a base index of 100 docs:
         for (int i = 0; i < 100; i++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField("contents", English.IntToEnglish(i), Field.Store.NO));
             if ((i - 1) % 7 == 0)
@@ -160,7 +160,7 @@ public class TestAtomicUpdate : LuceneTestCase
     /* */
     public virtual void TestAtomicUpdates()
     {
-        Org.Apache.Lucene.Store.Directory directory;
+        Lucene.Store.Directory directory;
         // run against a random directory.
         directory = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
         RunTest(directory);

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestGroupFiltering : LuceneTestCase
 {
     [TestGroup(enabled: false)]
@@ -43,14 +43,18 @@ public class TestGroupFiltering : LuceneTestCase
         }
     }
 
+    [Foo]
     public virtual void TestFoo()
     {
     }
 
+    [Foo]
+    [Bar]
     public virtual void TestFooBar()
     {
     }
 
+    [Bar]
     public virtual void TestBar()
     {
     }

@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.BaseSortTestCase;
+using static Lucene.Util.BaseSortTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class SorterBenchmark
 {
     private static readonly int ARRAY_LENGTH = 20000;
@@ -65,14 +65,14 @@ public class SorterBenchmark
         System.@out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
         System.@out.Println();
-        foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
+        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
         {
             System.@out.Println(strategy);
             BenchmarkSorters(strategy, random, seed);
         }
     }
 
-    private static void BenchmarkSorters(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, long seed)
+    private static void BenchmarkSorters(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, long seed)
     {
         foreach (SorterFactory sorterFactory in SorterFactory.Values())
         {
@@ -83,13 +83,13 @@ public class SorterBenchmark
         }
     }
 
-    private static void BenchmarkSorter(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, SorterFactory sorterFactory, Random random)
+    private static void BenchmarkSorter(Lucene.Util.BaseSortTestCase.Strategy strategy, SorterFactory sorterFactory, Random random)
     {
         for (int i = 0; i < RUNS; i++)
         {
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = original.Clone();
-            Org.Apache.Lucene.Index.Sorter sorter = sorterFactory.builder.Build(clone, strategy);
+            Lucene.Index.Sorter sorter = sorterFactory.builder.Build(clone, strategy);
             long startTimeNs = System.NanoTime();
             for (int j = 0; j < LOOPS; j++)
             {
@@ -101,7 +101,7 @@ public class SorterBenchmark
         }
     }
 
-    private static Entry[] CreateArray(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
+    private static Entry[] CreateArray(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
     {
         Entry[] arr = new Entry[ARRAY_LENGTH];
         for (int i = 0; i < arr.Length; ++i)

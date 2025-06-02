@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 [SkippableFact("Will take long time to run (~4.5 hours)")]
 [SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
 [TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
@@ -35,13 +35,13 @@ public class Test2BFSTOffHeap : LuceneTestCase
         int[] ints = new int[7];
         IntsRef input = new IntsRef(ints, 0, ints.Length);
         long seed = Random().NextLong();
-        Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
+        Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
         // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
         {
             System.@out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
             Outputs<object> outputs = NoOutputs.GetSingleton();
             object NO_OUTPUT = outputs.GetNoOutput();
-            Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             FSTCompiler<object> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             int count = 0;
             Random r = new Random(seed);
@@ -138,7 +138,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // size = 3GB
         {
             System.@out.Println("\nTEST: 3 GB size; outputs=bytes");
-            Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
             FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             byte[] outputBytes = new byte[20];
@@ -227,7 +227,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // Build FST w/ PositiveIntOutputs and stop when FST
         // size = 3GB
         {
-            Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             System.@out.Println("\nTEST: 3 GB size; outputs=long");
             Outputs<long> outputs = PositiveIntOutputs.GetSingleton();
             FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();

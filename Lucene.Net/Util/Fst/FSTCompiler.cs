@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Util.Fst.FST;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Util.Fst.FST;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public class FSTCompiler<T>
 {
     internal static readonly float DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR = 1F;
@@ -80,7 +80,7 @@ public class FSTCompiler<T>
     internal readonly int version;
     internal long directAddressingExpansionCredit;
     // the DataOutput to stream the FST bytes to
-    internal readonly Org.Apache.Lucene.Store.DataOutput dataOutput;
+    internal readonly Lucene.Store.DataOutput dataOutput;
     // buffer to store bytes for the one node we are currently writing
     internal readonly GrowableByteArrayDataOutput scratchBytes = new GrowableByteArrayDataOutput();
     private long numBytesWritten;
@@ -90,12 +90,12 @@ public class FSTCompiler<T>
     /// </summary>
     /// <param name = "blockBits">how many bits wide to make each block of the DataOutput</param>
     /// <returns>the DataOutput</returns>
-    public static Org.Apache.Lucene.Store.DataOutput GetOnHeapReaderWriter(int blockBits)
+    public static Lucene.Store.DataOutput GetOnHeapReaderWriter(int blockBits)
     {
         return new ReadWriteDataOutput(blockBits);
     }
 
-    private FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, Org.Apache.Lucene.Store.DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
+    private FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, Lucene.Store.DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
     {
         this.allowFixedLengthArcs = allowFixedLengthArcs;
         this.directAddressingMaxOversizingFactor = directAddressingMaxOversizingFactor;
@@ -144,7 +144,7 @@ public class FSTCompiler<T>
             throw new NotSupportedException("FST was not constructed with getOnHeapReaderWriter()");
         }
 
-        public void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+        public void WriteTo(Lucene.Store.DataOutput @out)
         {
             throw new NotSupportedException("FST was not constructed with getOnHeapReaderWriter()");
         }
@@ -179,7 +179,7 @@ public class FSTCompiler<T>
         private readonly Outputs<T> outputs;
         private double suffixRAMLimitMB = 32.0;
         private bool allowFixedLengthArcs = true;
-        private Org.Apache.Lucene.Store.DataOutput dataOutput;
+        private Lucene.Store.DataOutput dataOutput;
         private float directAddressingMaxOversizingFactor = DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;
         private int version = FST.VERSION_CURRENT;
         /// <summary>
@@ -212,7 +212,7 @@ public class FSTCompiler<T>
         /// 
         /// <p>Default = {@code 32.0} MB.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder<T> SuffixRAMLimitMB(double mb)
+        public virtual Lucene.Search.BooleanQuery.Builder<T> SuffixRAMLimitMB(double mb)
         {
             if (mb < 0)
             {
@@ -230,7 +230,7 @@ public class FSTCompiler<T>
         /// 
         /// <p>Default = {@code true}.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder<T> AllowFixedLengthArcs(bool allowFixedLengthArcs)
+        public virtual Lucene.Search.BooleanQuery.Builder<T> AllowFixedLengthArcs(bool allowFixedLengthArcs)
         {
             this.allowFixedLengthArcs = allowFixedLengthArcs;
             return this;
@@ -246,7 +246,7 @@ public class FSTCompiler<T>
         /// <param name = "dataOutput">the DataOutput</param>
         /// <returns>this builder</returns>
         /// <remarks>@seeFSTCompiler#getOnHeapReaderWriter(int)</remarks>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder<T> DataOutput(Org.Apache.Lucene.Store.DataOutput dataOutput)
+        public virtual Lucene.Search.BooleanQuery.Builder<T> DataOutput(Lucene.Store.DataOutput dataOutput)
         {
             this.dataOutput = Objects.RequireNonNull(dataOutput, "DataOutput cannot be null");
             return this;
@@ -265,7 +265,7 @@ public class FSTCompiler<T>
         /// 
         /// <p>Default = 1.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder<T> DirectAddressingMaxOversizingFactor(float factor)
+        public virtual Lucene.Search.BooleanQuery.Builder<T> DirectAddressingMaxOversizingFactor(float factor)
         {
             this.directAddressingMaxOversizingFactor = factor;
             return this;
@@ -274,7 +274,7 @@ public class FSTCompiler<T>
         /// <summary>
         /// Expert: Set the codec version. *
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder<T> SetVersion(int version)
+        public virtual Lucene.Search.BooleanQuery.Builder<T> SetVersion(int version)
         {
             if (version < FST.VERSION_90 || version > FST.VERSION_CURRENT)
             {
@@ -518,7 +518,7 @@ public class FSTCompiler<T>
         paddingBytePending = false;
     }
 
-    private void WriteLabel(Org.Apache.Lucene.Store.DataOutput @out, int v)
+    private void WriteLabel(Lucene.Store.DataOutput @out, int v)
     {
         if (!(v >= 0))
             Debug.Fail("v=" + v);

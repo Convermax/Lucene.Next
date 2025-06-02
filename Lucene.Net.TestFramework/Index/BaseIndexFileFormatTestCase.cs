@@ -1,14 +1,14 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Simpletext;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Codecs;
+using Lucene.Codecs.Simpletext;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Internal.Tests;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,7 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
@@ -39,7 +39,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     static BaseIndexFileFormatTestCase()
     {
         // Directory objects, don't take into account, e.g. the NIO buffers
-        EXCLUDED_CLASSES.Add(typeof(Org.Apache.Lucene.Store.Directory));
+        EXCLUDED_CLASSES.Add(typeof(Lucene.Store.Directory));
         EXCLUDED_CLASSES.Add(typeof(IndexInput));
         // used for thread management, not by the index
         EXCLUDED_CLASSES.Add(typeof(CloseableThreadLocal));
@@ -50,7 +50,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // usually small but can bump memory usage for
         // memory-efficient things like stored fields
         EXCLUDED_CLASSES.Add(typeof(FieldInfos));
-        EXCLUDED_CLASSES.Add(typeof(Org.Apache.Lucene.Index.SegmentInfo));
+        EXCLUDED_CLASSES.Add(typeof(Lucene.Index.SegmentInfo));
         EXCLUDED_CLASSES.Add(typeof(SegmentCommitInfo));
         EXCLUDED_CLASSES.Add(typeof(FieldInfo));
         // constant overhead is typically due to strings
@@ -136,7 +136,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// Set the created version of the given {@link Directory} and return it.
     /// </summary>
     protected D ApplyCreatedVersionMajor<D>(D d)
-        where D : Org.Apache.Lucene.Store.Directory
+        where D : Lucene.Store.Directory
     {
         if (SegmentInfos.GetLastCommitGeneration(d) != -1)
         {
@@ -170,8 +170,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// <summary>
     /// Add random fields to the provided document.
     /// </summary>
-    protected abstract void AddRandomFields(Org.Apache.Lucene.Document.Document doc);
-    private Dictionary<string, long> BytesUsedByExtension(Org.Apache.Lucene.Store.Directory d)
+    protected abstract void AddRandomFields(Lucene.Document.Document doc);
+    private Dictionary<string, long> BytesUsedByExtension(Lucene.Store.Directory d)
     {
         Dictionary<string, long> bytesUsedByExtension = new Dictionary();
         foreach (string file in d.ListAll())
@@ -204,17 +204,17 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     public virtual void TestMergeStability()
     {
         AssumeTrue("merge is not stable", MergeIsStable());
-        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         // do not use newMergePolicy that might return a MockMergePolicy that ignores the no-CFS ratio
         // do not use RIW which will change things up!
         MergePolicy mp = NewTieredMergePolicy();
         mp.SetNoCFSRatio(0);
-        Org.Apache.Lucene.Index.IndexWriterConfig cfg = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, cfg);
+        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
         int numDocs = AtLeast(500);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             AddRandomFields(d);
             w.AddDocument(d);
         }
@@ -222,12 +222,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         w.ForceMerge(1);
         w.Commit();
         w.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
-        Org.Apache.Lucene.Store.Directory dir2 = ApplyCreatedVersionMajor(NewDirectory());
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Store.Directory dir2 = ApplyCreatedVersionMajor(NewDirectory());
         mp = NewTieredMergePolicy();
         mp.SetNoCFSRatio(0);
-        cfg = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
-        w = new Org.Apache.Lucene.Index.IndexWriter(dir2, cfg);
+        cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
+        w = new Lucene.Index.IndexWriter(dir2, cfg);
         TestUtil.AddIndexesSlowly(w, reader);
         w.Commit();
         w.Dispose();
@@ -248,12 +248,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     public virtual void TestMultiClose()
     {
         // first make a one doc index
-        Org.Apache.Lucene.Store.Directory oneDocIndex = ApplyCreatedVersionMajor(NewDirectory());
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(oneDocIndex, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document oneDoc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory oneDocIndex = ApplyCreatedVersionMajor(NewDirectory());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(oneDocIndex, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document oneDoc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
-        Org.Apache.Lucene.Document.Field customField = new Org.Apache.Lucene.Document.Field("field", "contents", customType);
+        Lucene.Document.Field customField = new Lucene.Document.Field("field", "contents", customType);
         oneDoc.Add(customField);
         oneDoc.Add(new NumericDocValuesField("field", 5));
         iw.AddDocument(oneDoc);
@@ -262,13 +262,13 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // now feed to codec apis manually
         // we use FSDir, things like ramdir are not guaranteed to cause fails if you write to them after
         // close(), etc
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
         Codec codec = GetCodec();
-        Org.Apache.Lucene.Index.SegmentInfo segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
         FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
         FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
-        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(1, 20)));
+        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, new Lucene.Store.IOContext(new FlushInfo(1, 20)));
         SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.DEFAULT);
         // PostingsFormat
         NormsProducer fakeNorms = new AnonymousNormsProducer(oneDocReader);
@@ -573,12 +573,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
         System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF_8);
         Analyzer analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
         conf.SetMergeScheduler(new SerialMergeScheduler());
         conf.SetCodec(GetCodec());
         int numDocs = AtLeast(500);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
         try
         {
             bool allowAlreadyClosed = false;
@@ -586,7 +586,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             {
                 // turn on exceptions for openInput/createOutput
                 dir.SetRandomIOExceptionRateOnOpen(0.02);
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
                 AddRandomFields(doc);
                 // single doc
@@ -607,7 +607,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     // just for now, try to keep this test reproducible
                     conf.SetMergeScheduler(new SerialMergeScheduler());
                     conf.SetCodec(GetCodec());
-                    iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                    iw = new Lucene.Index.IndexWriter(dir, conf);
                 }
                 catch (System.IO.IOException e)
                 {
@@ -622,7 +622,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     {
                         if (Random().NextBoolean())
                         {
-                            Org.Apache.Lucene.Index.DirectoryReader ir = null;
+                            Lucene.Index.DirectoryReader ir = null;
                             try
                             {
                                 ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
@@ -657,7 +657,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(GetCodec());
-                        iw = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+                        iw = new Lucene.Index.IndexWriter(dir, conf);
                     }
                     catch (System.IO.IOException e)
                     {
@@ -730,7 +730,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         return false;
     }
 
-    protected Org.Apache.Lucene.Index.DirectoryReader MaybeWrapWithMergingReader(Org.Apache.Lucene.Index.DirectoryReader r)
+    protected Lucene.Index.DirectoryReader MaybeWrapWithMergingReader(Lucene.Index.DirectoryReader r)
     {
         if (ShouldTestMergeInstance())
         {
@@ -749,7 +749,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        internal FileTrackingDirectoryWrapper(Org.Apache.Lucene.Store.Directory @in) : base(@in)
+        internal FileTrackingDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
         {
         }
 
@@ -761,7 +761,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return Set.CopyOf(files);
         }
 
-        public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
         {
             files.Add(name);
             return base.CreateOutput(name, context);
@@ -826,7 +826,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public ReadBytesDirectoryWrapper(Org.Apache.Lucene.Store.Directory @in) : base(@in)
+        public ReadBytesDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
         {
         }
 
@@ -839,7 +839,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return Map.CopyOf(readBytes);
         }
 
-        public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);
             FixedBitSet set = readBytes.ComputeIfAbsent(name, ((n) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
@@ -851,19 +851,19 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return new ReadBytesIndexInputWrapper(@in, set.Set());
         }
 
-        public override Org.Apache.Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+        public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
         {
-            Org.Apache.Lucene.Store.ChecksumIndexInput @in = base.OpenChecksumInput(name);
+            Lucene.Store.ChecksumIndexInput @in = base.OpenChecksumInput(name);
             FixedBitSet set = readBytes.ComputeIfAbsent(name, ((n) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();
             }
 
-            return new AnonymousOrgApacheLuceneStoreChecksumIndexInput(@in.ToString(), this, set);
+            return new AnonymousLuceneStoreChecksumIndexInput(@in.ToString(), this, set);
         }
 
-        private sealed class AnonymousOrgApacheLuceneStoreChecksumIndexInput : Org.Apache.Lucene.Store.ChecksumIndexInput
+        private sealed class AnonymousLuceneStoreChecksumIndexInput : Lucene.Store.ChecksumIndexInput
         {
             public override void ReadBytes(byte[] b, int offset, int len)
             {
@@ -906,19 +906,19 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             private readonly string resourceDescription;
             private readonly ReadBytesDirectoryWrapper pclass;
             private readonly FixedBitSet set;
-            public AnonymousOrgApacheLuceneStoreChecksumIndexInput(string resourceDescription, ReadBytesDirectoryWrapper pclass, FixedBitSet set) : base(resourceDescription)
+            public AnonymousLuceneStoreChecksumIndexInput(string resourceDescription, ReadBytesDirectoryWrapper pclass, FixedBitSet set) : base(resourceDescription)
             {
                 this.pclass = pclass;
                 this.set = set;
             }
         }
 
-        public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
         {
             throw new NotSupportedException();
         }
 
-        public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
             throw new NotSupportedException();
         }
@@ -936,12 +936,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         AssumeFalse("SimpleText doesn't store checksums of its files", GetCodec() is SimpleTextCodec);
         FileTrackingDirectoryWrapper dir = new FileTrackingDirectoryWrapper(NewDirectory());
         ApplyCreatedVersionMajor(dir);
-        Org.Apache.Lucene.Index.IndexWriterConfig cfg = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, cfg);
+        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             AddRandomFields(d);
             w.AddDocument(d);
         }

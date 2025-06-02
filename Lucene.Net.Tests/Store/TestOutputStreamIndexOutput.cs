@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestOutputStreamIndexOutput : LuceneTestCase
 {
     public virtual void TestDataTypes()
@@ -34,7 +34,7 @@ public class TestOutputStreamIndexOutput : LuceneTestCase
     private void DoTestDataTypes(int offset)
     {
         System.IO.MemoryStream bos = new System.IO.MemoryStream();
-        Org.Apache.Lucene.Store.IndexOutput @out = new OutputStreamIndexOutput("test" + offset, "test", bos, 12);
+        Lucene.Store.IndexOutput @out = new OutputStreamIndexOutput("test" + offset, "test", bos, 12);
         for (int i = 0; i < offset; i++)
         {
             @out.WriteByte((byte)(i));

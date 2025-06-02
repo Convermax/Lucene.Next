@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,13 +25,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMixedCodecs : LuceneTestCase
 {
     public virtual void Test()
     {
         int NUM_DOCS = AtLeast(1000);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = null;
         int docsLeftInThisSegment = 0;
         int docUpto = 0;
@@ -44,7 +44,7 @@ public class TestMixedCodecs : LuceneTestCase
 
             if (docsLeftInThisSegment == 0)
             {
-                Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
                 if (Random().NextBoolean())
                 {
                     // Make sure we aggressively mix in SimpleText
@@ -62,7 +62,7 @@ public class TestMixedCodecs : LuceneTestCase
                 docsLeftInThisSegment = TestUtil.NextInt(Random(), 10, 100);
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("id", String.ValueOf(docUpto), Field.Store.YES));
             w.AddDocument(doc);
             docUpto++;

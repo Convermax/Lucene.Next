@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
 {
     /// <summary>
@@ -38,7 +38,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     ///     all vectors expected to be added to the graph in the future</param>
     /// <returns>a new HnswGraphBuilder that is initialized with the provided HnswGraph</returns>
     /// <exception cref = "IOException">when reading the graph fails</exception>
-    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Org.Apache.Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors)
+    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors)
     {
         return new InitializedHnswGraphBuilder(scorerSupplier, M, beamWidth, seed, InitGraph(M, initializerGraph, newOrdMap, totalNumberOfVectors), initializedNodes);
     }
@@ -69,8 +69,8 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
         return hnsw;
     }
 
-    private readonly Org.Apache.Lucene.Util.BitSet initializedNodes;
-    public InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, Org.Apache.Lucene.Util.BitSet initializedNodes) : base(scorerSupplier, M, beamWidth, seed, initializedGraph)
+    private readonly Lucene.Util.BitSet initializedNodes;
+    public InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, Lucene.Util.BitSet initializedNodes) : base(scorerSupplier, M, beamWidth, seed, initializedGraph)
     {
         this.initializedNodes = initializedNodes;
     }

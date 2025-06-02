@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class ChecksumIndexInput : IndexInput
 {
     private static readonly int SKIP_BUFFER_SIZE = 1024;

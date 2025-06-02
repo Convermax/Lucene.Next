@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestParallelReaderEmptyIndex : LuceneTestCase
 {
     /// <summary>
@@ -33,13 +33,13 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndex()
     {
-        Org.Apache.Lucene.Store.Directory rd1 = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory rd1 = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
         iw.Dispose();
         // create a copy:
-        Org.Apache.Lucene.Store.Directory rd2 = NewDirectory(rd1);
-        Org.Apache.Lucene.Store.Directory rdOut = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iwOut = new Org.Apache.Lucene.Index.IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory rd2 = NewDirectory(rd1);
+        Lucene.Store.Directory rdOut = NewDirectory();
+        Lucene.Index.IndexWriter iwOut = new Lucene.Index.IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // add a readerless parallel reader
         iwOut.AddIndexes(SlowCodecReaderWrapper.Wrap(new ParallelLeafReader()));
         iwOut.ForceMerge(1);
@@ -66,16 +66,16 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndexWithVectors()
     {
-        Org.Apache.Lucene.Store.Directory rd1 = NewDirectory();
+        Lucene.Store.Directory rd1 = NewDirectory();
         {
             if (VERBOSE)
             {
                 System.@out.Println("\nTEST: make 1st writer");
             }
 
-            Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field idField = NewTextField("id", "", Field.Store.NO);
+            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field idField = NewTextField("id", "", Field.Store.NO);
             doc.Add(idField);
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetStoreTermVectors(true);
@@ -86,36 +86,36 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             idField.SetStringValue("2");
             iw.AddDocument(doc);
             iw.Dispose();
-            Org.Apache.Lucene.Index.IndexWriterConfig dontMergeConfig = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+            Lucene.Index.IndexWriterConfig dontMergeConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
             if (VERBOSE)
             {
                 System.@out.Println("\nTEST: make 2nd writer");
             }
 
-            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(rd1, dontMergeConfig);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(rd1, dontMergeConfig);
             writer.DeleteDocuments(new Term("id", "1"));
             writer.Dispose();
             IndexReader ir = DirectoryReader.Open(rd1);
             AssertEquals(2, ir.MaxDoc());
             AssertEquals(1, ir.NumDocs());
             ir.Dispose();
-            iw = new Org.Apache.Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
             iw.ForceMerge(1);
             iw.Dispose();
         }
 
-        Org.Apache.Lucene.Store.Directory rd2 = NewDirectory();
+        Lucene.Store.Directory rd2 = NewDirectory();
         {
-            Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             iw.AddDocument(doc);
             iw.Dispose();
         }
 
-        Org.Apache.Lucene.Store.Directory rdOut = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iwOut = new Org.Apache.Lucene.Index.IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(rd1);
-        Org.Apache.Lucene.Index.DirectoryReader reader2 = DirectoryReader.Open(rd2);
+        Lucene.Store.Directory rdOut = NewDirectory();
+        Lucene.Index.IndexWriter iwOut = new Lucene.Index.IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(rd1);
+        Lucene.Index.DirectoryReader reader2 = DirectoryReader.Open(rd2);
         ParallelLeafReader pr = new ParallelLeafReader(false, GetOnlyLeafReader(reader1), GetOnlyLeafReader(reader2));
         // When unpatched, Lucene crashes here with an ArrayIndexOutOfBoundsException (caused by
         // TermVectorsWriter)

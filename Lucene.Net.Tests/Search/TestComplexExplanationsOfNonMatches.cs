@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Search;
+using Lucene.Tests.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestComplexExplanationsOfNonMatches : TestComplexExplanations
 {
     /// <summary>

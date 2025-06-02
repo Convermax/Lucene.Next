@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,11 +25,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSegmentReader : LuceneTestCase
 {
-    private Org.Apache.Lucene.Store.Directory dir;
-    private Org.Apache.Lucene.Document.Document testDoc = new Org.Apache.Lucene.Document.Document();
+    private Lucene.Store.Directory dir;
+    private Lucene.Document.Document testDoc = new Lucene.Document.Document();
     private SegmentReader reader = null;
     // TODO: Setup the reader w/ multiple documents
     public override void SetUp()
@@ -60,7 +60,7 @@ public class TestSegmentReader : LuceneTestCase
     {
         AssertTrue(reader.NumDocs() == 1);
         AssertTrue(reader.MaxDoc() >= 1);
-        Org.Apache.Lucene.Document.Document result = reader.StoredFields().Document(0);
+        Lucene.Document.Document result = reader.StoredFields().Document(0);
         AssertTrue(result != null);
         // There are 2 unstored fields on the document that are not preserved across writing
         AssertTrue(DocHelper.NumFields(result) == DocHelper.NumFields(testDoc) - DocHelper.unstored.Count);
@@ -127,7 +127,7 @@ public class TestSegmentReader : LuceneTestCase
         {
             Terms terms = MultiTerms.GetTerms(reader, field);
             AssertNotNull(terms);
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             while (termsEnum.Next() != null)
             {
                 BytesRef term = termsEnum.Term();
@@ -179,7 +179,7 @@ public class TestSegmentReader : LuceneTestCase
         Terms result = reader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
         AssertNotNull(result);
         AssertEquals(3, result.Count);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = result.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = result.GetEnumerator();
         while (termsEnum.Next() != null)
         {
             string term = termsEnum.Term().Utf8ToString();

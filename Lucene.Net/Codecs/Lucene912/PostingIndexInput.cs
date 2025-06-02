@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Store;
+using Lucene.Internal.Vectorization;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public sealed class PostingIndexInput
 {
     private static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();

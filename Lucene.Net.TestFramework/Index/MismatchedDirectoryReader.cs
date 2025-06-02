@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class MismatchedDirectoryReader : FilterDirectoryReader
 {
-    internal class MismatchedSubReaderWrapper : Org.Apache.Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    internal class MismatchedSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
     {
         internal readonly Random random;
         internal MismatchedSubReaderWrapper(Random random)
@@ -37,11 +37,11 @@ public class MismatchedDirectoryReader : FilterDirectoryReader
         }
     }
 
-    public MismatchedDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in, Random random) : base(@in, new MismatchedSubReaderWrapper(random))
+    public MismatchedDirectoryReader(Lucene.Index.DirectoryReader @in, Random random) : base(@in, new MismatchedSubReaderWrapper(random))
     {
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
     {
         return new AssertingDirectoryReader(@in);
     }

@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Index.DocValuesUpdate;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.DocValuesUpdate;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 {
     // the current end (latest delete operation) in the delete queue:
@@ -34,7 +34,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// segment flushes, we bundle up this set of deletes and insert into the buffered updates stream
     /// before the newly flushed segment(s).
     /// </summary>
-    private readonly Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice globalSlice;
+    private readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice globalSlice;
     private readonly BufferedUpdates globalBufferedUpdates;
     // only acquired to update the global deletes, pkg-private for access by tests:
     internal readonly ReentrantLock globalBufferLock = new ReentrantLock();
@@ -70,7 +70,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
          */
         // sentinel
         tail = new Node(null);
-        globalSlice = new Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
+        globalSlice = new Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
     }
 
     internal long AddDelete(params Query[] queries)
@@ -112,7 +112,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// <summary>
     /// invariant for document update
     /// </summary>
-    internal long Add(Node<object> deleteNode, Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal long Add(Node<object> deleteNode, Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         long seqNo = Add(deleteNode);
         /*
@@ -187,7 +187,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    internal FrozenBufferedUpdates FreezeGlobalBuffer(Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice callerSlice)
+    internal FrozenBufferedUpdates FreezeGlobalBuffer(Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice callerSlice)
     {
         globalBufferLock.Lock();
         try
@@ -270,15 +270,15 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    internal Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice NewSlice()
+    internal Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice NewSlice()
     {
-        return new Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
+        return new Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
     }
 
     /// <summary>
     /// Negative result means there were new deletes since we last applied
     /// </summary>
-    internal long UpdateSlice(Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal long UpdateSlice(Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         lock (this)
         {
@@ -298,7 +298,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// <summary>
     /// Just like updateSlice, but does not assign a sequence number
     /// </summary>
-    internal bool UpdateSliceNoSeqNo(Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal bool UpdateSliceNoSeqNo(Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         if (slice.sliceTail != tail)
         {
@@ -547,10 +547,10 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                 switch (update.type)
                 {
                     case NUMERIC:
-                        bufferedUpdates.AddNumericUpdate((Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
+                        bufferedUpdates.AddNumericUpdate((Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
                         break;
                     case BINARY:
-                        bufferedUpdates.AddBinaryUpdate((Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
+                        bufferedUpdates.AddBinaryUpdate((Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
                         break;
                     case NONE:
                     case SORTED:

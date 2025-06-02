@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Index.IndexReader;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using static Lucene.Index.IndexReader;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SegmentCoreReaders
 {
     // Counts how many other readers share the core objects
@@ -47,10 +47,10 @@ internal sealed class SegmentCoreReaders
     /// </summary>
     internal readonly FieldInfos coreFieldInfos;
     private readonly HashSet<IndexReader.ClosedListener> coreClosedListeners = Collections.SynchronizedSet(new LinkedHashSet<IndexReader.ClosedListener>());
-    internal SegmentCoreReaders(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo si, Org.Apache.Lucene.Store.IOContext context)
+    internal SegmentCoreReaders(Lucene.Store.Directory dir, SegmentCommitInfo si, Lucene.Store.IOContext context)
     {
         Codec codec = si.info.GetCodec();
-        Org.Apache.Lucene.Store.Directory cfsDir; // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory.
+        Lucene.Store.Directory cfsDir; // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory.
         bool success = false;
         try
         {
@@ -124,15 +124,15 @@ internal sealed class SegmentCoreReaders
         }
         catch (System.IO.EndOfStreamException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
+            throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
         }
         catch (FileNotFoundException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
+            throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
         }
         catch (System.IO.FileNotFoundException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Problem reading index.", e.GetFile(), e);
+            throw new Lucene.Index.CorruptIndexException("Problem reading index.", e.GetFile(), e);
         }
         finally
         {
@@ -177,12 +177,12 @@ internal sealed class SegmentCoreReaders
     private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public Org.Apache.Lucene.Index.IndexReader.CacheKey GetKey()
+        public Lucene.Index.IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
         {
             this.pclass.coreClosedListeners.Add(listener);
         }

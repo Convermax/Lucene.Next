@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs.Lucene912;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,15 +22,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 public class TestPostingDecodingUtil : LuceneTestCase
 {
     public virtual void TestDuelSplitLongs()
     {
         int iterations = AtLeast(100);
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir()))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir()))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("tests.bin", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("tests.bin", IOContext.DEFAULT))
             {
                 @out.WriteInt(Random().NextInt());
                 for (int i = 0; i < ForUtil.BLOCK_SIZE; ++i)

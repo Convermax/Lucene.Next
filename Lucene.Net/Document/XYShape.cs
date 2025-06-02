@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Geo.XYEncodingUtils;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
+using static Lucene.Geo.XYEncodingUtils;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
 // javadoc
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class XYShape
 {
     // no instance:
@@ -37,7 +37,7 @@ public class XYShape
     /// <summary>
     /// create indexable fields for cartesian polygon geometry
     /// </summary>
-    public static Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string fieldName, XYPolygon polygon)
+    public static Lucene.Document.Field[] CreateIndexableFields(string fieldName, XYPolygon polygon)
     {
         return CreateIndexableFields(fieldName, polygon, false);
     }
@@ -54,7 +54,7 @@ public class XYShape
     /// create indexable fields for cartesian polygon geometry. If {@code checkSelfIntersections} is
     /// set to true, the validity of the provided polygon is checked with a small performance penalty.
     /// </summary>
-    public static Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string fieldName, XYPolygon polygon, bool checkSelfIntersections)
+    public static Lucene.Document.Field[] CreateIndexableFields(string fieldName, XYPolygon polygon, bool checkSelfIntersections)
     {
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, checkSelfIntersections);
         Triangle[] fields = new Triangle[tessellation.Count];
@@ -87,10 +87,10 @@ public class XYShape
     /// <summary>
     /// create indexable fields for cartesian line geometry
     /// </summary>
-    public static Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string fieldName, XYLine line)
+    public static Lucene.Document.Field[] CreateIndexableFields(string fieldName, XYLine line)
     {
         int numPoints = line.NumPoints();
-        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[numPoints - 1];
+        Lucene.Document.Field[] fields = new Lucene.Document.Field[numPoints - 1];
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
@@ -122,9 +122,9 @@ public class XYShape
     /// <summary>
     /// create indexable fields for cartesian point geometry
     /// </summary>
-    public static Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string fieldName, float x, float y)
+    public static Lucene.Document.Field[] CreateIndexableFields(string fieldName, float x, float y)
     {
-        return new Org.Apache.Lucene.Document.Field[]
+        return new Lucene.Document.Field[]
         {
             new Triangle(fieldName, Encode(x), Encode(y), Encode(x), Encode(y), Encode(x), Encode(y))
         };
@@ -162,7 +162,7 @@ public class XYShape
     /// <summary>
     /// create a query to find all cartesian shapes that intersect a defined bounding box *
     /// </summary>
-    public static Query NewBoxQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
+    public static Query NewBoxQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
     {
         XYRectangle rectangle = new XYRectangle(minX, maxX, minY, maxY);
         return NewGeometryQuery(field, queryRelation, rectangle);
@@ -171,7 +171,7 @@ public class XYShape
     /// <summary>
     /// create a docvalue query to find all cartesian shapes that intersect a defined bounding box *
     /// </summary>
-    public static Query NewSlowDocValuesBoxQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
+    public static Query NewSlowDocValuesBoxQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
     {
         return new XYShapeDocValuesQuery(field, queryRelation, new XYRectangle(minX, maxX, minY, maxY));
     }
@@ -180,7 +180,7 @@ public class XYShape
     /// create a query to find all cartesian shapes that intersect a provided linestring (or array of
     /// linestrings) *
     /// </summary>
-    public static Query NewLineQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params XYLine[] lines)
+    public static Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params XYLine[] lines)
     {
         return NewGeometryQuery(field, queryRelation, lines);
     }
@@ -189,7 +189,7 @@ public class XYShape
     /// create a query to find all cartesian shapes that intersect a provided polygon (or array of
     /// polygons) *
     /// </summary>
-    public static Query NewPolygonQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params XYPolygon[] polygons)
+    public static Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params XYPolygon[] polygons)
     {
         return NewGeometryQuery(field, queryRelation, polygons);
     }
@@ -198,7 +198,7 @@ public class XYShape
     /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
     /// provided point
     /// </summary>
-    public static Query NewPointQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params float[] points)
+    public static Query NewPointQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params float[] points)
     {
         XYPoint[] pointArray = new XYPoint[points.Length];
         for (int i = 0; i < points.Length; i++)
@@ -213,7 +213,7 @@ public class XYShape
     /// create a query to find all cartesian shapes that intersect a provided circle (or arrays of
     /// circles) *
     /// </summary>
-    public static Query NewDistanceQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params XYCircle[] circle)
+    public static Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params XYCircle[] circle)
     {
         return NewGeometryQuery(field, queryRelation, circle);
     }
@@ -222,7 +222,7 @@ public class XYShape
     /// create a query to find all indexed geo shapes that intersect a provided geometry collection
     /// note: Components do not support dateline crossing
     /// </summary>
-    public static Query NewGeometryQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params XYGeometry[] xyGeometries)
+    public static Query NewGeometryQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params XYGeometry[] xyGeometries)
     {
         if (queryRelation == QueryRelation.CONTAINS && xyGeometries.Length > 1)
         {

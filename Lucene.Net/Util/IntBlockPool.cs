@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class IntBlockPool
 {
     public static readonly int INT_BLOCK_SHIFT = 13;
@@ -46,7 +46,7 @@ public class IntBlockPool
     /// <summary>
     /// A simple {@link Allocator} that never recycles.
     /// </summary>
-    public sealed class DirectAllocator : Org.Apache.Lucene.Util.IntBlockPool.Allocator
+    public sealed class DirectAllocator : Lucene.Util.IntBlockPool.Allocator
     {
         /// <summary>
         /// Creates a new {@link DirectAllocator} with a default block size
@@ -81,7 +81,7 @@ public class IntBlockPool
     /// Current head offset
     /// </summary>
     public int intOffset = -INT_BLOCK_SIZE;
-    private readonly Org.Apache.Lucene.Util.IntBlockPool.Allocator allocator;
+    private readonly Lucene.Util.IntBlockPool.Allocator allocator;
     /// <summary>
     /// Creates a new {@link IntBlockPool} with a default {@link Allocator}.
     /// </summary>
@@ -94,7 +94,7 @@ public class IntBlockPool
     /// Creates a new {@link IntBlockPool} with the given {@link Allocator}.
     /// </summary>
     /// <remarks>@seeIntBlockPool#nextBuffer()</remarks>
-    public IntBlockPool(Org.Apache.Lucene.Util.IntBlockPool.Allocator allocator)
+    public IntBlockPool(Lucene.Util.IntBlockPool.Allocator allocator)
     {
         this.allocator = allocator;
     }

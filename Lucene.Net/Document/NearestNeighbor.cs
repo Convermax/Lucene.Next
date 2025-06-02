@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using Lucene.Geo;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal class NearestNeighbor
 {
     /// <summary>
@@ -34,7 +34,7 @@ internal class NearestNeighbor
     ///     computed as a sort key through {@link SloppyMath#haversinSortKey}. Note that this is an
     ///     approximation to the closest distance, and there could be a point in the cell that is
     ///     closer.</param>
-    record Cell(Org.Apache.Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey) : IComparable<Cell>
+    record Cell(Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey) : IComparable<Cell>
     {
         Cell()
         {
@@ -57,7 +57,7 @@ internal class NearestNeighbor
         }
     }
 
-    private class NearestVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private class NearestVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public int curDocBase;
         public Bits curLiveDocs;
@@ -163,7 +163,7 @@ internal class NearestNeighbor
             }
         }
 
-        public virtual Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             double cellMinLat = DecodeLatitude(minPackedValue, 0);
             double cellMinLon = DecodeLongitude(minPackedValue, sizeof(int));
@@ -223,7 +223,7 @@ internal class NearestNeighbor
             PointValues reader = readers[i];
             byte[] minPackedValue = reader.GetMinPackedValue();
             byte[] maxPackedValue = reader.GetMaxPackedValue();
-            Org.Apache.Lucene.Index.PointValues.PointTree indexTree = reader.GetPointTree();
+            Lucene.Index.PointValues.PointTree indexTree = reader.GetPointTree();
             cellQueue.Offer(new Cell(indexTree, i, reader.GetMinPackedValue(), reader.GetMaxPackedValue(), ApproxBestDistance(minPackedValue, maxPackedValue, pointLat, pointLon)));
         }
 
@@ -249,7 +249,7 @@ internal class NearestNeighbor
                 // System.out.println("    non-leaf");
                 // Non-leaf block: split into two cells and put them back into the queue:
                 // we must clone the index so that we can recurse left and right "concurrently":
-                Org.Apache.Lucene.Index.PointValues.PointTree newIndex = cell.index.Clone();
+                Lucene.Index.PointValues.PointTree newIndex = cell.index.Clone();
                 cellQueue.Offer(new Cell(newIndex, cell.readerIndex, newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), ApproxBestDistance(newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), pointLat, pointLon)));
                 // TODO: we are assuming a binary tree
                 if (cell.index.MoveToSibling())

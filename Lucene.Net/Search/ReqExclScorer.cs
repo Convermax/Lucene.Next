@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal class ReqExclScorer : Scorer
 {
     private readonly Scorer reqScorer;
@@ -182,10 +182,10 @@ internal class ReqExclScorer : Scorer
             return matchCost;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator reqApproximation;
+        private readonly Lucene.Search.DocIdSetIterator reqApproximation;
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
         {
             this.reqApproximation = reqApproximation;
             this.pclass = pclass;
@@ -218,10 +218,10 @@ internal class ReqExclScorer : Scorer
             return matchCost;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator reqApproximation;
+        private readonly Lucene.Search.DocIdSetIterator reqApproximation;
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
-        public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
+        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
         {
             this.reqApproximation = reqApproximation;
             this.pclass = pclass;

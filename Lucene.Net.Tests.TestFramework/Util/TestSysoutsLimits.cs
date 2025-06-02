@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestSysoutsLimits : WithNestedTests
 {
     public TestSysoutsLimits() : base(false)
@@ -28,6 +28,7 @@ public class TestSysoutsLimits : WithNestedTests
 
     public class ParentNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
     {
+        [BeforeClass]
         public static void OnlyWhenNested()
         {
             AssumeTrue("Only runs when nested", TestRuleIgnoreTestSuites.IsRunningNested());
@@ -43,6 +44,7 @@ public class TestSysoutsLimits : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestOverSoftLimit()
     {
         JUnitCore core = new JUnitCore();
@@ -60,6 +62,7 @@ public class TestSysoutsLimits : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestUnderLimit()
     {
         JUnitCore core = new JUnitCore();
@@ -84,6 +87,7 @@ public class TestSysoutsLimits : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void OverHardLimit()
     {
         JUnitCore core = new JUnitCore();

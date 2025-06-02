@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Internal.Tests;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,21 +22,21 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public sealed class OwnCacheKeyMultiReader : MultiReader
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
-    private readonly HashSet<Org.Apache.Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
+    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
     private readonly CacheHelper cacheHelper = new AnonymousCacheHelper(this);
     private sealed class AnonymousCacheHelper : CacheHelper
     {
-        private readonly Org.Apache.Lucene.Index.IndexReader.CacheKey cacheKey = INDEX_PACKAGE_ACCESS.NewCacheKey();
-        public Org.Apache.Lucene.Index.IndexReader.CacheKey GetKey()
+        private readonly Lucene.Index.IndexReader.CacheKey cacheKey = INDEX_PACKAGE_ACCESS.NewCacheKey();
+        public Lucene.Index.IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Org.Apache.Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.readerClosedListeners.Add(listener);

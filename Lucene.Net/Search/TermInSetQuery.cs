@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PrefixCodedTerms;
-using Org.Apache.Lucene;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using static Lucene.Index.PrefixCodedTerms;
+using Lucene;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TermInSetQuery : MultiTermQuery, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
@@ -38,7 +38,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <summary>
     /// Creates a new {@link TermInSetQuery} from the given collection of terms.
     /// </summary>
-    public TermInSetQuery(Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, string field, Collection<BytesRef> terms) : base(field, rewriteMethod)
+    public TermInSetQuery(Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, string field, Collection<BytesRef> terms) : base(field, rewriteMethod)
     {
         this.field = field;
         this.termData = PackTerms(field, terms);
@@ -119,7 +119,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <remarks>@lucene.experimental</remarks>
     public virtual BytesRefIterator GetBytesRefIterator()
     {
-        Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
+        Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
         return (() => iterator.Next());
     }
 
@@ -147,7 +147,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
         try
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeBinaryStringUnion(termData.GetEnumerator());
+            Lucene.Util.Automaton.Automaton a = Automata.MakeBinaryStringUnion(termData.GetEnumerator());
             return new ByteRunAutomaton(a, true);
         }
         catch (System.IO.IOException e)
@@ -180,7 +180,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         StringBuilder builder = new StringBuilder();
         builder.Append(field);
         builder.Append(":(");
-        Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iterator = termData.GetEnumerator();
+        Lucene.Index.PrefixCodedTerms.TermIterator iterator = termData.GetEnumerator();
         bool first = true;
         for (BytesRef term = iterator.Next(); term != null; term = iterator.Next())
         {
@@ -207,7 +207,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         return Collections.EmptyList();
     }
 
-    protected virtual override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected virtual override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return new SetEnum(terms.GetEnumerator());
     }
@@ -218,9 +218,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// </summary>
     private class SetEnum : FilteredTermsEnum
     {
-        private readonly Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iterator;
+        private readonly Lucene.Index.PrefixCodedTerms.TermIterator iterator;
         private BytesRef seekTerm;
-        internal SetEnum(Org.Apache.Lucene.Index.TermsEnum termsEnum) : base(termsEnum)
+        internal SetEnum(Lucene.Index.TermsEnum termsEnum) : base(termsEnum)
         {
             iterator = this.pclass.termData.GetEnumerator();
             seekTerm = iterator.Next();
@@ -266,7 +266,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             return seekTerm;
         }
 
-        public override Org.Apache.Lucene.Index.FilteredTermsEnum.AcceptStatus Accept(Org.Apache.Lucene.Util.BytesRef term)
+        public override Lucene.Index.FilteredTermsEnum.AcceptStatus Accept(Lucene.Util.BytesRef term)
         {
             throw new NotImplementedException();
         }

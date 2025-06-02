@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Search.Similarities;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Search.Similarities;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,10 +26,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class TestRawTFSimilarity : BaseSimilarityTestCase
 {
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     private IndexReader indexReader;
     private IndexSearcher indexSearcher;
     protected override Similarity GetSimilarity(Random random)
@@ -41,11 +41,11 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        using (Org.Apache.Lucene.Index.IndexWriter indexWriter = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
+        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document document1 = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Document document2 = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Document document3 = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document document1 = new Lucene.Document.Document();
+            Lucene.Document.Document document2 = new Lucene.Document.Document();
+            Lucene.Document.Document document3 = new Lucene.Document.Document();
             document1.Add(LuceneTestCase.NewTextField("test", "one", Field.Store.YES));
             document2.Add(LuceneTestCase.NewTextField("test", "two two", Field.Store.YES));
             document3.Add(LuceneTestCase.NewTextField("test", "three three three", Field.Store.YES));

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Util;
+using Lucene.Geo;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public sealed class ShapeField
 {
     /// <summary>
@@ -49,7 +49,7 @@ public sealed class ShapeField
     /// org.apache.lucene.geo.Tessellator} these triangles are encoded and inserted as separate indexed
     /// POINT fields
     /// </summary>
-    public class Triangle : Org.Apache.Lucene.Document.Field
+    public class Triangle : Lucene.Document.Field
     {
         /// <summary>
         /// constructor for points and lines
@@ -482,7 +482,7 @@ public sealed class ShapeField
         /// <summary>
         /// triangle type
         /// </summary>
-        public Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE type;
+        public Lucene.Document.ShapeField.DecodedTriangle.TYPE type;
         /// <summary>
         /// default xtor
         /// </summary>

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,13 +24,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
 {
     private readonly Codec codec = new SimpleTextCodec();
-    protected override Org.Apache.Lucene.Util.Version[] GetVersions()
+    protected override Lucene.Util.Version[] GetVersions()
     {
-        return new Org.Apache.Lucene.Util.Version[]
+        return new Lucene.Util.Version[]
         {
             Version.LATEST
         };
@@ -43,14 +43,14 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
 
     public virtual void TestFileIsUTF8()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         string segFileName = IndexFileNames.SegmentFileName("_123", "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))
+        using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))
         {
             long length = input.Length();
             if (length > 5000)

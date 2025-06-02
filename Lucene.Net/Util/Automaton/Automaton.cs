@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class Automaton : Accountable, TransitionAccessor
 {
     /// <summary>
@@ -44,7 +44,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// state has not added any transitions yet, followed by number of transitions.
     /// </summary>
     private int[] states;
-    private readonly Org.Apache.Lucene.Util.BitSet isAccept;
+    private readonly Lucene.Util.BitSet isAccept;
     /// <summary>
     /// Holds toState, min, max for each transition.
     /// </summary>
@@ -69,7 +69,7 @@ public class Automaton : Accountable, TransitionAccessor
     public Automaton(int numStates, int numTransitions)
     {
         states = new int[numStates * 2];
-        isAccept = new Org.Apache.Lucene.Util.BitSet(numStates);
+        isAccept = new Lucene.Util.BitSet(numStates);
         transitions = new int[numTransitions * 3];
     }
 
@@ -120,7 +120,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Returns accept states. If the bit is set then that state is an accept state.
     /// </summary>
-    internal virtual Org.Apache.Lucene.Util.BitSet GetAcceptStates()
+    internal virtual Lucene.Util.BitSet GetAcceptStates()
     {
         return isAccept;
     }
@@ -202,7 +202,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// Copies over all states/transitions from other. The states numbers are sequentially assigned
     /// (appended).
     /// </summary>
-    public virtual void Copy(Org.Apache.Lucene.Util.Automaton.Automaton other)
+    public virtual void Copy(Lucene.Util.Automaton.Automaton other)
     {
         // Bulk copy and then fixup the state pointers:
         int stateOffset = GetNumStates();
@@ -218,7 +218,7 @@ public class Automaton : Accountable, TransitionAccessor
 
         nextState += other.nextState;
         int otherNumStates = other.GetNumStates();
-        Org.Apache.Lucene.Util.BitSet otherAcceptStates = other.GetAcceptStates();
+        Lucene.Util.BitSet otherAcceptStates = other.GetAcceptStates();
         int state = 0;
         while (state < otherNumStates && (state = otherAcceptStates.NextSetBit(state)) != -1)
         {
@@ -407,7 +407,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Sorts transitions by dest, ascending, then min label ascending, then max label ascending
     /// </summary>
-    private readonly Org.Apache.Lucene.Index.Sorter destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
+    private readonly Lucene.Index.Sorter destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
     private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
     {
         private void SwapOne(int i, int j)
@@ -479,7 +479,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Sorts transitions by min label, ascending, then max label ascending, then dest ascending
     /// </summary>
-    private readonly Org.Apache.Lucene.Index.Sorter minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
+    private readonly Lucene.Index.Sorter minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
     private sealed class AnonymousInPlaceMergeSorter1 : InPlaceMergeSorter
     {
         private void SwapOne(int i, int j)
@@ -860,7 +860,7 @@ public class Automaton : Accountable, TransitionAccessor
     public class Builder
     {
         private int nextState = 0;
-        private readonly Org.Apache.Lucene.Util.BitSet isAccept;
+        private readonly Lucene.Util.BitSet isAccept;
         private int[] transitions;
         private int nextTransition = 0;
         /// <summary>
@@ -878,7 +878,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <param name = "numTransitions">Number of transitions.</param>
         public Builder(int numStates, int numTransitions)
         {
-            isAccept = new Org.Apache.Lucene.Util.BitSet(numStates);
+            isAccept = new Lucene.Util.BitSet(numStates);
             transitions = new int[numTransitions * 4];
         }
 
@@ -930,7 +930,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// Sorts transitions first then min label ascending, then max label ascending, then dest
         /// ascending
         /// </summary>
-        private readonly Org.Apache.Lucene.Index.Sorter sorter = new AnonymousInPlaceMergeSorter2(this);
+        private readonly Lucene.Index.Sorter sorter = new AnonymousInPlaceMergeSorter2(this);
         private sealed class AnonymousInPlaceMergeSorter2 : InPlaceMergeSorter
         {
             private void SwapOne(int i, int j)
@@ -1015,12 +1015,12 @@ public class Automaton : Accountable, TransitionAccessor
         /// <summary>
         /// Compiles all added states and transitions into a new {@code Automaton} and returns it.
         /// </summary>
-        public virtual Org.Apache.Lucene.Util.Automaton.Automaton Finish()
+        public virtual Lucene.Util.Automaton.Automaton Finish()
         {
             // Create automaton with the correct size.
             int numStates = nextState;
             int numTransitions = nextTransition / 4;
-            Org.Apache.Lucene.Util.Automaton.Automaton a = new Org.Apache.Lucene.Util.Automaton.Automaton(numStates, numTransitions);
+            Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton(numStates, numTransitions);
             // Create all states.
             for (int state = 0; state < numStates; state++)
             {
@@ -1075,7 +1075,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <summary>
         /// Copies over all states/transitions from other.
         /// </summary>
-        public virtual void Copy(Org.Apache.Lucene.Util.Automaton.Automaton other)
+        public virtual void Copy(Lucene.Util.Automaton.Automaton other)
         {
             int offset = GetNumStates();
             int otherNumStates = other.GetNumStates();
@@ -1097,7 +1097,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <summary>
         /// Copies over all states from other.
         /// </summary>
-        public virtual void CopyStates(Org.Apache.Lucene.Util.Automaton.Automaton other)
+        public virtual void CopyStates(Lucene.Util.Automaton.Automaton other)
         {
             int otherNumStates = other.GetNumStates();
             for (int s = 0; s < otherNumStates; s++)

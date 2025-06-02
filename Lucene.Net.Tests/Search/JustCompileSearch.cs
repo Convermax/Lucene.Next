@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class JustCompileSearch
 {
     private static readonly string UNSUPPORTED_MSG = "unsupported: used for back-compat testing only !";
@@ -181,7 +181,7 @@ internal sealed class JustCompileSearch
 
     internal sealed class JustCompileSimilarity : Similarity
     {
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
         {
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }

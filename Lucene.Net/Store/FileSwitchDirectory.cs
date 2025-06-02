@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,15 +20,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
+namespace Lucene.Store;
+public class FileSwitchDirectory : Lucene.Store.Directory
 {
-    private readonly Org.Apache.Lucene.Store.Directory secondaryDir;
-    private readonly Org.Apache.Lucene.Store.Directory primaryDir;
+    private readonly Lucene.Store.Directory secondaryDir;
+    private readonly Lucene.Store.Directory primaryDir;
     private readonly HashSet<string> primaryExtensions;
     private bool doClose;
     private static readonly Regex EXT_PATTERN = Pattern.Compile("\\.([a-zA-Z]+)");
-    public FileSwitchDirectory(HashSet<string> primaryExtensions, Org.Apache.Lucene.Store.Directory primaryDir, Org.Apache.Lucene.Store.Directory secondaryDir, bool doClose)
+    public FileSwitchDirectory(HashSet<string> primaryExtensions, Lucene.Store.Directory primaryDir, Lucene.Store.Directory secondaryDir, bool doClose)
     {
         if (primaryExtensions.Contains("tmp"))
         {
@@ -44,7 +44,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
     /// <summary>
     /// Return the primary directory
     /// </summary>
-    public virtual Org.Apache.Lucene.Store.Directory GetPrimaryDir()
+    public virtual Lucene.Store.Directory GetPrimaryDir()
     {
         return primaryDir;
     }
@@ -52,12 +52,12 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
     /// <summary>
     /// Return the secondary directory
     /// </summary>
-    public virtual Org.Apache.Lucene.Store.Directory GetSecondaryDir()
+    public virtual Lucene.Store.Directory GetSecondaryDir()
     {
         return secondaryDir;
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+    public override Lucene.Store.Lock ObtainLock(string name)
     {
         return GetDirectory(name).ObtainLock(name);
     }
@@ -165,7 +165,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
         return ext;
     }
 
-    private Org.Apache.Lucene.Store.Directory GetDirectory(string name)
+    private Lucene.Store.Directory GetDirectory(string name)
     {
         string ext = GetExtension(name);
         if (primaryExtensions.Contains(ext))
@@ -195,12 +195,12 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
         return GetDirectory(name).FileLength(name);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         return GetDirectory(name).CreateOutput(name, context);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         // this is best effort - it's ok to create a tmp file with any prefix and suffix. Yet if this
         // file is then
@@ -233,7 +233,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
 
     public override void Rename(string source, string dest)
     {
-        Org.Apache.Lucene.Store.Directory sourceDir = GetDirectory(source);
+        Lucene.Store.Directory sourceDir = GetDirectory(source);
         // won't happen with standard lucene index files since pending and commit will
         // always have the same extension ("")
         if (sourceDir != GetDirectory(dest))
@@ -250,7 +250,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
         secondaryDir.SyncMetaData();
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         return GetDirectory(name).OpenInput(name, context);
     }

@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Util.Packed.AbstractBlockPackedWriter;
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.Packed.AbstractBlockPackedWriter;
+using static Lucene.Util.Packed.PackedInts;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,8 +23,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
-public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Accountable
+namespace Lucene.Util.Packed;
+public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
 {
     internal static long Expected(long origin, float average, int index)
     {
@@ -41,7 +41,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
     internal readonly long valueCount;
     internal readonly long[] minValues;
     internal readonly float[] averages;
-    internal readonly Org.Apache.Lucene.Util.LongValues[] subReaders;
+    internal readonly Lucene.Util.LongValues[] subReaders;
     internal readonly long sumBPV;
     internal readonly long totalByteCount;
     /// <summary>
@@ -60,7 +60,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
         int numBlocks = NumBlocks(valueCount, blockSize);
         minValues = new long[numBlocks];
         averages = new float[numBlocks];
-        subReaders = new Org.Apache.Lucene.Util.LongValues[numBlocks];
+        subReaders = new Lucene.Util.LongValues[numBlocks];
         long sumBPV = 0, totalByteCount = 0;
         for (int i = 0; i < numBlocks; ++i)
         {
@@ -86,7 +86,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
                 @in.ReadBytes(blocks, 0, byteCount);
                 long maskRight = ((1L << bitsPerValue) - 1);
                 int bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
-                subReaders[i] = new AnonymousOrgApacheLuceneUtilLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
+                subReaders[i] = new AnonymousLuceneUtilLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
             }
         }
 
@@ -94,7 +94,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
         this.totalByteCount = totalByteCount;
     }
 
-    private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
     {
         public override long Get(long index)
         {
@@ -125,7 +125,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Acc
         private readonly int bpvMinusBlockSize;
         private readonly byte[] blocks;
         private readonly long maskRight;
-        public AnonymousOrgApacheLuceneUtilLongValues(int bitsPerValue, int bpvMinusBlockSize, byte[] blocks, long maskRight)
+        public AnonymousLuceneUtilLongValues(int bitsPerValue, int bpvMinusBlockSize, byte[] blocks, long maskRight)
         {
             this.bitsPerValue = bitsPerValue;
             this.bpvMinusBlockSize = bpvMinusBlockSize;

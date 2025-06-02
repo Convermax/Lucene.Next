@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestStressNRT : LuceneTestCase
 {
-    internal volatile Org.Apache.Lucene.Index.DirectoryReader reader;
+    internal volatile Lucene.Index.DirectoryReader reader;
     internal readonly ConcurrentDictionary<int, long> model = new ConcurrentDictionary();
     internal Dictionary<int, long> committedModel = new Dictionary();
     internal long snapshotCount;
@@ -89,7 +89,7 @@ public class TestStressNRT : LuceneTestCase
 
         AtomicInt32 numCommitting = new AtomicInt32();
         IList<ThreadWrapper> threads = new List();
-        Org.Apache.Lucene.Store.Directory dir = NewMaybeVirusCheckingDirectory();
+        Lucene.Store.Directory dir = NewMaybeVirusCheckingDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), useSoftDeletes);
         writer.SetDoRandomForceMergeAssert(false);
         writer.Commit();
@@ -150,7 +150,7 @@ public class TestStressNRT : LuceneTestCase
                         {
                             Dictionary<int, long> newCommittedModel;
                             long version;
-                            Org.Apache.Lucene.Index.DirectoryReader oldReader;
+                            Lucene.Index.DirectoryReader oldReader;
                             lock (this)
                             {
                                 // take a snapshot
@@ -161,7 +161,7 @@ public class TestStressNRT : LuceneTestCase
                                 oldReader.IncRef(); // reopening
                             }
 
-                            Org.Apache.Lucene.Index.DirectoryReader newReader;
+                            Lucene.Index.DirectoryReader newReader;
                             if (rand.NextInt(100) < softCommitPercent)
                             {
                                 // assertU(h.commit("softCommit","true"));
@@ -292,7 +292,7 @@ public class TestStressNRT : LuceneTestCase
                                 // add tombstone first
                                 if (tombstones)
                                 {
-                                    Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                                    Lucene.Document.Document d = new Lucene.Document.Document();
                                     d.Add(NewStringField("id", "-" + Convert.ToString(id), Field.Store.YES));
                                     d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                     writer.UpdateDocument(new Term("id", "-" + Convert.ToString(id)), d);
@@ -312,7 +312,7 @@ public class TestStressNRT : LuceneTestCase
                                 // add tombstone first
                                 if (tombstones)
                                 {
-                                    Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                                    Lucene.Document.Document d = new Lucene.Document.Document();
                                     d.Add(NewStringField("id", "-" + Convert.ToString(id), Field.Store.YES));
                                     d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                     writer.UpdateDocument(new Term("id", "-" + Convert.ToString(id)), d);
@@ -329,7 +329,7 @@ public class TestStressNRT : LuceneTestCase
                             else
                             {
                                 // assertU(adoc("id",Integer.toString(id), field, Long.toString(nextVal)));
-                                Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                                Lucene.Document.Document d = new Lucene.Document.Document();
                                 d.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
                                 d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                 if (VERBOSE)
@@ -413,7 +413,7 @@ public class TestStressNRT : LuceneTestCase
                     // bias toward a recently changed doc
                     int id = rand.NextInt(100) < 25 ? this.pclass.lastId : rand.NextInt(ndocs);
                     long val;
-                    Org.Apache.Lucene.Index.DirectoryReader r;
+                    Lucene.Index.DirectoryReader r;
                     lock (this)
                     {
                         val = this.pclass.committedModel[id];
@@ -473,14 +473,14 @@ public class TestStressNRT : LuceneTestCase
                             System.@out.Println("FAIL: hits id:" + id + " val=" + val);
                             foreach (ScoreDoc sd in results.scoreDocs)
                             {
-                                Org.Apache.Lucene.Document.Document doc = r.StoredFields().Document(sd.doc);
+                                Lucene.Document.Document doc = r.StoredFields().Document(sd.doc);
                                 System.@out.Println("  docID=" + sd.doc + " id:" + doc["id"] + " foundVal=" + doc[this.pclass.field]);
                             }
 
                             Fail("id=" + id + " reader=" + r + " totalHits=" + results.totalHits.Value());
                         }
 
-                        Org.Apache.Lucene.Document.Document doc = searcher.StoredFields().Document(results.scoreDocs[0].doc);
+                        Lucene.Document.Document doc = searcher.StoredFields().Document(results.scoreDocs[0].doc);
                         long foundVal = long.Parse(doc[this.pclass.field]);
                         if (foundVal < Math.Abs(val))
                         {

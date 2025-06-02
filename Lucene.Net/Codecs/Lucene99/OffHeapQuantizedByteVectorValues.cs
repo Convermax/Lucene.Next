@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene90;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using Org.Apache.Lucene.Util.Packed;
-using Org.Apache.Lucene.Util.Quantization;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene90;
+using Lucene.Codecs.Lucene95;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using Lucene.Util.Packed;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValues
 {
     protected readonly int dimension;

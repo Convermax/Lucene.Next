@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using static Org.Apache.Lucene.Tests.Geo.GeoTestUtil;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using static Lucene.Tests.Geo.GeoTestUtil;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Search;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
 {
     protected abstract override ShapeType GetShapeType();
@@ -109,7 +109,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
     /// <summary>
     /// factory method to create a new polygon query
     /// </summary>
-    protected virtual Query NewPolygonQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params Polygon[] polygons)
+    protected virtual Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params Polygon[] polygons)
     {
         return LatLonShape.NewPolygonQuery(field, queryRelation, polygons);
     }

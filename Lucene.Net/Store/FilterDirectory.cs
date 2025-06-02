@@ -19,14 +19,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public abstract class FilterDirectory : Org.Apache.Lucene.Store.Directory
+namespace Lucene.Store;
+public abstract class FilterDirectory : Lucene.Store.Directory
 {
     /// <summary>
     /// Get the wrapped instance by <code>dir</code> as long as this reader is an instance of {@link
     /// FilterDirectory}.
     /// </summary>
-    public static Org.Apache.Lucene.Store.Directory Unwrap(Org.Apache.Lucene.Store.Directory dir)
+    public static Lucene.Store.Directory Unwrap(Lucene.Store.Directory dir)
     {
         while (dir is FilterDirectory)
         {
@@ -36,11 +36,11 @@ public abstract class FilterDirectory : Org.Apache.Lucene.Store.Directory
         return dir;
     }
 
-    protected readonly Org.Apache.Lucene.Store.Directory @in;
+    protected readonly Lucene.Store.Directory @in;
     /// <summary>
     /// Sole constructor, typically called from sub-classes.
     /// </summary>
-    protected FilterDirectory(Org.Apache.Lucene.Store.Directory @in)
+    protected FilterDirectory(Lucene.Store.Directory @in)
     {
         this.@in = @in;
     }
@@ -48,7 +48,7 @@ public abstract class FilterDirectory : Org.Apache.Lucene.Store.Directory
     /// <summary>
     /// Return the wrapped {@link Directory}.
     /// </summary>
-    public Org.Apache.Lucene.Store.Directory GetDelegate()
+    public Lucene.Store.Directory GetDelegate()
     {
         return @in;
     }
@@ -68,12 +68,12 @@ public abstract class FilterDirectory : Org.Apache.Lucene.Store.Directory
         return @in.FileLength(name);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         return @in.CreateOutput(name, context);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         return @in.CreateTempOutput(prefix, suffix, context);
     }
@@ -93,12 +93,12 @@ public abstract class FilterDirectory : Org.Apache.Lucene.Store.Directory
         @in.SyncMetaData();
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         return @in.OpenInput(name, context);
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+    public override Lucene.Store.Lock ObtainLock(string name)
     {
         return @in.ObtainLock(name);
     }

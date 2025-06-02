@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Internal.Tests;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class AssertingLeafReader : FilterLeafReader
 {
     private static void AssertThread(string @object, ThreadWrapper creationThread)
@@ -140,7 +140,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// <summary>
     /// Wraps a Fields but with additional asserts
     /// </summary>
-    public class AssertingFields : Org.Apache.Lucene.Index.FilterLeafReader.FilterFields
+    public class AssertingFields : Lucene.Index.FilterLeafReader.FilterFields
     {
         private readonly ThreadWrapper creationThread = Thread.CurrentThread();
         public AssertingFields(Fields @in) : base(@in)
@@ -167,17 +167,17 @@ public class AssertingLeafReader : FilterLeafReader
     /// <summary>
     /// Wraps a Terms but with additional asserts
     /// </summary>
-    public class AssertingTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
+    public class AssertingTerms : Lucene.Index.FilterLeafReader.FilterTerms
     {
         private readonly ThreadWrapper creationThread = Thread.CurrentThread();
         public AssertingTerms(Terms @in) : base(@in)
         {
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton, BytesRef bytes)
+        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton, BytesRef bytes)
         {
             AssertThread("Terms", creationThread);
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = @in.Intersect(automaton, bytes);
+            Lucene.Index.TermsEnum termsEnum = @in.Intersect(automaton, bytes);
             if (!(termsEnum != null))
                 Debug.Fail("termsEnum!=null");
             if (!(bytes == null || bytes.IsValid()))
@@ -236,10 +236,10 @@ public class AssertingLeafReader : FilterLeafReader
             return sumTtf;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             AssertThread("Terms", creationThread);
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = base.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = base.GetEnumerator();
             if (!(termsEnum != null))
                 Debug.Fail("termsEnum!=null");
             return new AssertingTermsEnum(termsEnum, HasFreqs());
@@ -251,8 +251,8 @@ public class AssertingLeafReader : FilterLeafReader
         }
     }
 
-    internal static readonly VirtualMethod<Org.Apache.Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod(typeof(Org.Apache.Lucene.Index.TermsEnum), "seekExact", typeof(BytesRef));
-    internal class AssertingTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
+    internal static readonly VirtualMethod<Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod(typeof(Lucene.Index.TermsEnum), "seekExact", typeof(BytesRef));
+    internal class AssertingTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
         private readonly ThreadWrapper creationThread = Thread.CurrentThread();
         private enum State
@@ -266,7 +266,7 @@ public class AssertingLeafReader : FilterLeafReader
         private State state = State.INITIAL;
         private readonly bool delegateOverridesSeekExact;
         private readonly bool hasFreqs;
-        public AssertingTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in, bool hasFreqs) : base(@in)
+        public AssertingTermsEnum(Lucene.Index.TermsEnum @in, bool hasFreqs) : base(@in)
         {
             delegateOverridesSeekExact = SEEK_EXACT.IsOverriddenAsOf(@in.GetType());
             this.hasFreqs = hasFreqs;
@@ -394,14 +394,14 @@ public class AssertingLeafReader : FilterLeafReader
             state = State.POSITIONED;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
             AssertThread("Terms enums", creationThread);
             if (!(state != State.TWO_PHASE_SEEKING))
                 Debug.Fail("Unfinished two-phase seeking");
             if (!(term.IsValid()))
                 Debug.Fail("term.IsValid()");
-            Org.Apache.Lucene.Index.TermsEnum.SeekStatus result = base.SeekCeil(term);
+            Lucene.Index.TermsEnum.SeekStatus result = base.SeekCeil(term);
             if (result == SeekStatus.END)
             {
                 state = State.UNPOSITIONED;
@@ -768,7 +768,7 @@ public class AssertingLeafReader : FilterLeafReader
             return @in.GetDocIdUpTo(level);
         }
 
-        public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+        public override IList<Lucene.Index.Impact> GetImpacts(int level)
         {
             if (!(validFor == Math.Max(impactsEnum.DocID(), impactsEnum.lastShallowTarget)))
                 Debug.Fail("Cannot reuse impacts after advancing the iterator");
@@ -1525,7 +1525,7 @@ public class AssertingLeafReader : FilterLeafReader
                 Debug.Fail("@in.GetDocCount()<=maxDoc");
         }
 
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             AssertThread("Points", creationThread);
             return new AssertingPointTree(@in, @in.GetPointTree());
@@ -1622,12 +1622,12 @@ public class AssertingLeafReader : FilterLeafReader
             return size;
         }
 
-        public virtual void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+        public virtual void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
             @in.VisitDocIDs(new AssertingIntersectVisitor(pointValues.GetNumDimensions(), pointValues.GetNumIndexDimensions(), pointValues.GetBytesPerDimension(), visitor));
         }
 
-        public virtual void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+        public virtual void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
             @in.VisitDocValues(new AssertingIntersectVisitor(pointValues.GetNumDimensions(), pointValues.GetNumIndexDimensions(), pointValues.GetBytesPerDimension(), visitor));
         }
@@ -1642,19 +1642,19 @@ public class AssertingLeafReader : FilterLeafReader
     /// Validates in the 1D case that all points are visited in order, and point values are in bounds
     /// of the last cell checked
     /// </summary>
-    internal class AssertingIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    internal class AssertingIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
-        internal readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor @in;
+        internal readonly Lucene.Index.PointValues.IntersectVisitor @in;
         internal readonly int numDataDims;
         internal readonly int numIndexDims;
         internal readonly int bytesPerDim;
         internal readonly byte[] lastDocValue;
         internal readonly byte[] lastMinPackedValue;
         internal readonly byte[] lastMaxPackedValue;
-        private Org.Apache.Lucene.Index.PointValues.Relation lastCompareResult;
+        private Lucene.Index.PointValues.Relation lastCompareResult;
         private int lastDocID = -1;
         private int docBudget;
-        internal AssertingIntersectVisitor(int numDataDims, int numIndexDims, int bytesPerDim, Org.Apache.Lucene.Index.PointValues.IntersectVisitor @in)
+        internal AssertingIntersectVisitor(int numDataDims, int numIndexDims, int bytesPerDim, Lucene.Index.PointValues.IntersectVisitor @in)
         {
             this.@in = @in;
             this.numDataDims = numDataDims;
@@ -1740,7 +1740,7 @@ public class AssertingLeafReader : FilterLeafReader
             docBudget = count;
         }
 
-        public virtual Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             for (int dim = 0; dim < numIndexDims; dim++)
             {

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,14 +23,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFieldInfos : LuceneTestCase
 {
     public virtual void TestFieldInfos()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         for (int i = 0; i < 15; i++)
         {
             d1.Add(new StringField("f" + i, "v" + i, Field.Store.YES));
@@ -38,13 +38,13 @@ public class TestFieldInfos : LuceneTestCase
 
         writer.AddDocument(d1);
         writer.Commit();
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(new StringField("f0", "v0", Field.Store.YES));
         d2.Add(new StringField("f15", "v15", Field.Store.YES));
         d2.Add(new StringField("f16", "v16", Field.Store.YES));
         writer.AddDocument(d2);
         writer.Commit();
-        Org.Apache.Lucene.Document.Document d3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d3 = new Lucene.Document.Document();
         writer.AddDocument(d3);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -91,23 +91,23 @@ public class TestFieldInfos : LuceneTestCase
 
     public virtual void TestFieldAttributes()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
         FieldType type1 = new FieldType();
         type1.SetStored(true);
         type1.PutAttribute("testKey1", "testValue1");
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
-        d1.Add(new Org.Apache.Lucene.Document.Field("f1", "v1", type1));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        d1.Add(new Lucene.Document.Field("f1", "v1", type1));
         FieldType type2 = new FieldType(type1);
         // changing the value after copying shouldn't impact the original type1
         type2.PutAttribute("testKey1", "testValue2");
         writer.AddDocument(d1);
         writer.Commit();
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         type1.PutAttribute("testKey1", "testValueX");
         type1.PutAttribute("testKey2", "testValue2");
-        d2.Add(new Org.Apache.Lucene.Document.Field("f1", "v2", type1));
-        d2.Add(new Org.Apache.Lucene.Document.Field("f2", "v2", type2));
+        d2.Add(new Lucene.Document.Field("f1", "v2", type1));
+        d2.Add(new Lucene.Document.Field("f2", "v2", type2));
         writer.AddDocument(d2);
         writer.Commit();
         writer.ForceMerge(1);
@@ -142,26 +142,26 @@ public class TestFieldInfos : LuceneTestCase
 
     public virtual void TestFieldAttributesSingleSegment()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         FieldType type1 = new FieldType();
         type1.SetStored(true);
         type1.PutAttribute("att1", "attdoc1");
-        d1.Add(new Org.Apache.Lucene.Document.Field("f1", "v1", type1));
+        d1.Add(new Lucene.Document.Field("f1", "v1", type1));
         // add field with the same name and an extra attribute
         type1.PutAttribute("att2", "attdoc1");
-        d1.Add(new Org.Apache.Lucene.Document.Field("f1", "v1", type1));
+        d1.Add(new Lucene.Document.Field("f1", "v1", type1));
         writer.AddDocument(d1);
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         type1.PutAttribute("att1", "attdoc2");
         type1.PutAttribute("att2", "attdoc2");
         type1.PutAttribute("att3", "attdoc2");
         FieldType type2 = new FieldType();
         type2.SetStored(true);
         type2.PutAttribute("att4", "attdoc2");
-        d2.Add(new Org.Apache.Lucene.Document.Field("f1", "v2", type1));
-        d2.Add(new Org.Apache.Lucene.Document.Field("f2", "v2", type2));
+        d2.Add(new Lucene.Document.Field("f1", "v2", type1));
+        d2.Add(new Lucene.Document.Field("f2", "v2", type2));
         writer.AddDocument(d2);
         writer.Commit();
         IndexReader reader = DirectoryReader.Open(writer);
@@ -182,8 +182,8 @@ public class TestFieldInfos : LuceneTestCase
 
     public virtual void TestMergedFieldInfos_empty()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         IndexReader reader = DirectoryReader.Open(writer);
         FieldInfos actual = FieldInfos.GetMergedFieldInfos(reader);
         AssertSame(FieldInfos.EMPTY, actual);
@@ -194,13 +194,13 @@ public class TestFieldInfos : LuceneTestCase
 
     public virtual void TestMergedFieldInfos_singleLeaf()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(new StringField("f1", "v1", Field.Store.YES));
         writer.AddDocument(d1);
         writer.Commit();
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(new StringField("f2", "v2", Field.Store.YES));
         writer.AddDocument(d2);
         writer.Commit();

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Util.BitUtil;
-using Org.Apache.Lucene.Store;
+using static Lucene.Util.BitUtil;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,14 +21,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class BlockPackedWriter : AbstractBlockPackedWriter
 {
     /// <summary>
     /// Sole constructor.
     /// </summary>
     /// <param name = "blockSize">the number of values of a single block, must be a power of 2</param>
-    public BlockPackedWriter(Org.Apache.Lucene.Store.DataOutput @out, int blockSize) : base(@out, blockSize)
+    public BlockPackedWriter(Lucene.Store.DataOutput @out, int blockSize) : base(@out, blockSize)
     {
     }
 

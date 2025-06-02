@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90.Blocktree;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public sealed class Lucene912PostingsFormat : PostingsFormat
 {
     /// <summary>
@@ -173,9 +173,9 @@ public sealed class Lucene912PostingsFormat : PostingsFormat
             singletonDocID = -1;
         }
 
-        public override Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Clone()
+        public override Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Clone()
         {
-            Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState other = new Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+            Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState other = new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
             other.CopyFrom(this);
             return other;
         }
@@ -183,7 +183,7 @@ public sealed class Lucene912PostingsFormat : PostingsFormat
         public override void CopyFrom(TermState _other)
         {
             base.CopyFrom(_other);
-            Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState other = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_other);
+            Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState other = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_other);
             docStartFP = other.docStartFP;
             posStartFP = other.posStartFP;
             payStartFP = other.payStartFP;

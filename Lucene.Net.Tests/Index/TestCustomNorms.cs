@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,17 +26,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestCustomNorms : LuceneTestCase
 {
     internal static readonly string FLOAT_TEST_FIELD = "normsTestFloat";
     internal static readonly string EXCEPTION_TEST_FIELD = "normsTestExcp";
     public virtual void TestFloatNorms()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 2, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
         config.SetSimilarity(provider);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
@@ -44,10 +44,10 @@ public class TestCustomNorms : LuceneTestCase
         int num = AtLeast(100);
         for (int i = 0; i < num; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Document.Document doc = docs.NextDoc();
             int boost = TestUtil.NextInt(Random(), 1, 10);
             string value = IntStream.Range(0, boost).MapToObj(((k) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
-            Org.Apache.Lucene.Document.Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
+            Lucene.Document.Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);
             doc.RemoveField(FLOAT_TEST_FIELD);
@@ -59,13 +59,13 @@ public class TestCustomNorms : LuceneTestCase
 
         writer.Commit();
         writer.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
         NumericDocValues norms = MultiDocValues.GetNormValues(open, FLOAT_TEST_FIELD);
         AssertNotNull(norms);
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
-            Org.Apache.Lucene.Document.Document document = storedFields.Document(i);
+            Lucene.Document.Document document = storedFields.Document(i);
             int expected = int.Parse(document[FLOAT_TEST_FIELD].Split(" ")[0]);
             AssertEquals(i, norms.NextDoc());
             AssertEquals(expected, norms.LongValue());
@@ -99,7 +99,7 @@ public class TestCustomNorms : LuceneTestCase
             return state.GetLength();
         }
 
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
         {
             throw new NotSupportedException();
         }

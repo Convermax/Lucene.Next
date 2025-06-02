@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class PerThreadPKLookup
 {
-    protected readonly Org.Apache.Lucene.Index.TermsEnum[] termsEnums;
+    protected readonly Lucene.Index.TermsEnum[] termsEnums;
     protected readonly PostingsEnum[] postingsEnums;
     protected readonly Bits[] liveDocs;
     protected readonly int[] docBases;
@@ -35,7 +35,7 @@ public class PerThreadPKLookup
         IList<LeafReaderContext> leaves = new List(r.Leaves());
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
         leaves.Sort(((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
-        termsEnums = new Org.Apache.Lucene.Index.TermsEnum[leaves.Count];
+        termsEnums = new Lucene.Index.TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new Bits[leaves.Count];
         docBases = new int[leaves.Count];

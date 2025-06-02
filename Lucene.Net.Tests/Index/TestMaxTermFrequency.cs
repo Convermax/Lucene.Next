@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,10 +26,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMaxTermFrequency : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     /* expected maxTermFrequency values for our documents */
     internal List<int> expected = new List();
@@ -37,11 +37,11 @@ public class TestMaxTermFrequency : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMergePolicy(NewLogMergePolicy());
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMergePolicy(NewLogMergePolicy());
         config.SetSimilarity(new TestSimilarity());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field foo = NewTextField("foo", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field foo = NewTextField("foo", "", Field.Store.NO);
         doc.Add(foo);
         for (int i = 0; i < 100; i++)
         {
@@ -103,12 +103,12 @@ public class TestMaxTermFrequency : LuceneTestCase
             return state.GetMaxTermFrequency();
         }
 
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
         {
-            return new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer();
+            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }
 
-        private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
 {
     protected override ShapeType GetShapeType()
@@ -29,7 +29,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
         return ShapeType.POLYGON;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string field, object polygon)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string field, object polygon)
     {
         return LatLonShape.CreateIndexableFields(field, (Polygon)(polygon));
     }
@@ -62,6 +62,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(25000);

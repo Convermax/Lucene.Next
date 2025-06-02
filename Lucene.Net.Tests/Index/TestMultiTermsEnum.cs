@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,21 +25,21 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMultiTermsEnum : LuceneTestCase
 {
     // LUCENE-6826
     public virtual void TestNoTermsInField()
     {
-        Org.Apache.Lucene.Store.Directory directory = new ByteBuffersDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = new ByteBuffersDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document document = new Lucene.Document.Document();
         document.Add(new StringField("deleted", "0", Field.Store.YES));
         writer.AddDocument(document);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        Org.Apache.Lucene.Store.Directory directory2 = new ByteBuffersDirectory();
-        writer = new Org.Apache.Lucene.Index.IndexWriter(directory2, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory directory2 = new ByteBuffersDirectory();
+        writer = new Lucene.Index.IndexWriter(directory2, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         IList<LeafReaderContext> leaves = reader.Leaves();
         CodecReader[] codecReaders = new CodecReader[leaves.Count];
         for (int i = 0; i < leaves.Count; i++)
@@ -102,7 +102,7 @@ public class TestMultiTermsEnum : LuceneTestCase
                     this.value = value;
                 }
 
-                public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+                public override Lucene.Index.TermsEnum GetEnumerator()
                 {
                     return new AnonymousFilteredTermsEnum(@delegate.GetEnumerator(), this);
                 }
@@ -140,9 +140,9 @@ public class TestMultiTermsEnum : LuceneTestCase
                         return null;
                     }
 
-                    private readonly Org.Apache.Lucene.Index.TermsEnum tenum;
+                    private readonly Lucene.Index.TermsEnum tenum;
                     private readonly ValueFilteredTerms pclass;
-                    public AnonymousFilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, ValueFilteredTerms pclass) : base(tenum)
+                    public AnonymousFilteredTermsEnum(Lucene.Index.TermsEnum tenum, ValueFilteredTerms pclass) : base(tenum)
                     {
                         this.pclass = pclass;
                     }

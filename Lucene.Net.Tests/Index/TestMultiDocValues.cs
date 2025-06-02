@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,16 +26,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestMultiDocValues : LuceneTestCase
 {
     public virtual void TestNumerics()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = new NumericDocValuesField("numbers", 0);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = new NumericDocValuesField("numbers", 0);
         doc.Add(field);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
@@ -49,9 +49,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         NumericDocValues multi = MultiDocValues.GetNumericValues(ir, "numbers");
@@ -72,11 +72,11 @@ public class TestMultiDocValues : LuceneTestCase
 
     public virtual void TestBinary()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = new BinaryDocValuesField("bytes", new BytesRef());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = new BinaryDocValuesField("bytes", new BytesRef());
         doc.Add(field);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
@@ -91,9 +91,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         BinaryDocValues multi = MultiDocValues.GetBinaryValues(ir, "bytes");
@@ -116,11 +116,11 @@ public class TestMultiDocValues : LuceneTestCase
 
     public virtual void TestSorted()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = new SortedDocValuesField("bytes", new BytesRef());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = new SortedDocValuesField("bytes", new BytesRef());
         doc.Add(field);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
@@ -130,7 +130,7 @@ public class TestMultiDocValues : LuceneTestCase
             field.SetBytesValue(@ref);
             if (Random().NextInt(7) == 0)
             {
-                iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+                iw.AddDocument(new Lucene.Document.Document());
             }
 
             iw.AddDocument(doc);
@@ -140,9 +140,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         SortedDocValues multi = MultiDocValues.GetSortedValues(ir, "bytes");
@@ -174,11 +174,11 @@ public class TestMultiDocValues : LuceneTestCase
     // tries to make more dups than testSorted
     public virtual void TestSortedWithLotsOfDups()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = new SortedDocValuesField("bytes", new BytesRef());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = new SortedDocValuesField("bytes", new BytesRef());
         doc.Add(field);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
@@ -193,9 +193,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         SortedDocValues multi = MultiDocValues.GetSortedValues(ir, "bytes");
@@ -222,14 +222,14 @@ public class TestMultiDocValues : LuceneTestCase
 
     public virtual void TestSortedSet()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {
@@ -243,9 +243,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         SortedSetDocValues multi = MultiDocValues.GetSortedSetValues(ir, "bytes");
@@ -293,14 +293,14 @@ public class TestMultiDocValues : LuceneTestCase
     // tries to make more dups than testSortedSet
     public virtual void TestSortedSetWithDups()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {
@@ -314,9 +314,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         SortedSetDocValues multi = MultiDocValues.GetSortedSetValues(ir, "bytes");
@@ -363,14 +363,14 @@ public class TestMultiDocValues : LuceneTestCase
 
     public virtual void TestSortedNumeric()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {
@@ -384,9 +384,9 @@ public class TestMultiDocValues : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = iw.GetReader();
+        Lucene.Index.DirectoryReader ir = iw.GetReader();
         iw.ForceMerge(1);
-        Org.Apache.Lucene.Index.DirectoryReader ir2 = iw.GetReader();
+        Lucene.Index.DirectoryReader ir2 = iw.GetReader();
         LeafReader merged = GetOnlyLeafReader(ir2);
         iw.Dispose();
         SortedNumericDocValues multi = MultiDocValues.GetSortedNumericValues(ir, "nums");

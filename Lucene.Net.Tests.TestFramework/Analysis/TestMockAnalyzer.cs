@@ -1,12 +1,12 @@
-using static Org.Apache.Lucene.Util.Automaton.Operations;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using static Lucene.Util.Automaton.Operations;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Analysis;
+namespace Lucene.Tests.Analysis;
 public class TestMockAnalyzer : BaseTokenStreamTestCase
 {
     /// <summary>
@@ -198,7 +198,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         int iters = TEST_NIGHTLY ? AtLeast(30) : AtLeast(1);
         for (int i = 0; i < iters; i++)
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             CharacterRunAutomaton dfa = new CharacterRunAutomaton(automaton);
             bool lowercase = Random().NextBoolean();
             int limit = TestUtil.NextInt(Random(), 0, 500);
@@ -269,9 +269,9 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
             return @delegate;
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
         private readonly Analyzer @delegate;
-        public AnonymousAnalyzerWrapper(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer @delegate) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer @delegate) : base(reuseStrategy)
         {
             this.@delegate = @delegate;
         }
@@ -285,20 +285,20 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         Analyzer @delegate = new MockAnalyzer(Random());
         Analyzer a = new AnonymousDelegatingAnalyzerWrapper(@delegate.GetReuseStrategy(), @delegate, positionGap, offsetGap);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), NewDirectory(), a);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType();
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.SetTokenized(true);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorOffsets(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("f", "a", ft));
-        doc.Add(new Org.Apache.Lucene.Document.Field("f", "a", ft));
+        doc.Add(new Lucene.Document.Field("f", "a", ft));
+        doc.Add(new Lucene.Document.Field("f", "a", ft));
         writer.AddDocument(doc);
         LeafReader reader = GetOnlyLeafReader(writer.GetReader());
         Fields fields = reader.TermVectors()[0];
         Terms terms = fields.Terms("f");
-        Org.Apache.Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        Lucene.Index.TermsEnum te = terms.GetEnumerator();
         AssertEquals(new BytesRef("a"), te.Next());
         PostingsEnum dpe = te.Postings(null, PostingsEnum.ALL);
         AssertEquals(0, dpe.NextDoc());
@@ -331,12 +331,12 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
             return offsetGap;
         }
 
-        private readonly Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer @delegate;
         private readonly // LUCENE-5324: check that it is possible to change the wrapper's gaps
         int positionGap;
         private readonly int offsetGap;
-        public AnonymousDelegatingAnalyzerWrapper(Org.Apache.Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer @delegate, // LUCENE-5324: check that it is possible to change the wrapper's gaps
+        public AnonymousDelegatingAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer @delegate, // LUCENE-5324: check that it is possible to change the wrapper's gaps
         int positionGap, int offsetGap) : base(fallbackStrategy)
         {
             this.@delegate = @delegate;

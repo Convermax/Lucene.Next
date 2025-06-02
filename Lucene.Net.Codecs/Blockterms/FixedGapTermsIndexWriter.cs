@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,10 +24,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blockterms;
+namespace Lucene.Codecs.Blockterms;
 public class FixedGapTermsIndexWriter : TermsIndexWriterBase
 {
-    protected Org.Apache.Lucene.Store.IndexOutput @out;
+    protected Lucene.Store.IndexOutput @out;
     /// <summary>
     /// Extension of terms index file
     /// </summary>

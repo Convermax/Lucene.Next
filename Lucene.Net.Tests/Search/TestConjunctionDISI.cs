@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestConjunctionDISI : LuceneTestCase
 {
     private static TwoPhaseIterator Approximation(DocIdSetIterator iterator, FixedBitSet confirmed)
@@ -53,9 +53,9 @@ public class TestConjunctionDISI : LuceneTestCase
             return 5;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approximation;
+        private readonly Lucene.Search.DocIdSetIterator approximation;
         private readonly FixedBitSet confirmed;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approximation, FixedBitSet confirmed) : base(approximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, FixedBitSet confirmed) : base(approximation)
         {
             this.approximation = approximation;
             this.confirmed = confirmed;

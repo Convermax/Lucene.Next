@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class FilterLeafReader : LeafReader
 {
     /// <summary>
@@ -104,7 +104,7 @@ public abstract class FilterLeafReader : LeafReader
             this.@in = @in;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return @in.GetEnumerator();
         }
@@ -158,17 +158,17 @@ public abstract class FilterLeafReader : LeafReader
     /// <summary>
     /// Base class for filtering {@link TermsEnum} implementations.
     /// </summary>
-    public abstract class FilterTermsEnum : Org.Apache.Lucene.Index.TermsEnum
+    public abstract class FilterTermsEnum : Lucene.Index.TermsEnum
     {
         /// <summary>
         /// The underlying TermsEnum instance.
         /// </summary>
-        protected readonly Org.Apache.Lucene.Index.TermsEnum @in;
+        protected readonly Lucene.Index.TermsEnum @in;
         /// <summary>
         /// Creates a new FilterTermsEnum
         /// </summary>
         /// <param name = "in">the underlying TermsEnum instance.</param>
-        protected FilterTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in)
+        protected FilterTermsEnum(Lucene.Index.TermsEnum @in)
         {
             if (@in == null)
             {
@@ -183,7 +183,7 @@ public abstract class FilterLeafReader : LeafReader
             return @in.Attributes();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             return @in.SeekCeil(text);
         }

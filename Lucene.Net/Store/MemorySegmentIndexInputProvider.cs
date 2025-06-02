@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexInputProvider<ConcurrentDictionary<string, RefCountedSharedArena>>
 {
     private readonly Optional<NativeAccess> nativeAccess;
@@ -31,7 +31,7 @@ internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexI
         this.sharedArenaMaxPermits = CheckMaxPermits(maxPermits);
     }
 
-    public IndexInput OpenInput(System.IO.DirectoryInfo path, Org.Apache.Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, ConcurrentDictionary<string, RefCountedSharedArena> arenas)
+    public IndexInput OpenInput(System.IO.DirectoryInfo path, Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, ConcurrentDictionary<string, RefCountedSharedArena> arenas)
     {
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
         // Work around for JDK-8259028: we need to unwrap our test-only file system layers

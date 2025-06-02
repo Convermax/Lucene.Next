@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using static Org.Apache.Lucene.Search.Similarities.SimilarityBase;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using static Lucene.Search.Similarities.SimilarityBase;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class TestSimilarityBase : LuceneTestCase
 {
     private static string FIELD_BODY = "body";
@@ -91,7 +91,7 @@ public class TestSimilarityBase : LuceneTestCase
         new IndependenceChiSquared()
     };
     private IndexSearcher searcher;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     private IndexReader reader;
     /// <summary>
     /// The list of similarities to test.
@@ -104,7 +104,7 @@ public class TestSimilarityBase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < docs.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             FieldType ft = new FieldType(TextField.TYPE_STORED);
             ft.SetIndexOptions(IndexOptions.NONE);
             d.Add(NewField(FIELD_ID, Convert.ToString(i), ft));

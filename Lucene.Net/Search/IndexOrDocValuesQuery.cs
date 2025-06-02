@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
+using Lucene.Document;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class IndexOrDocValuesQuery : Query
 {
     private readonly Query indexQuery, dvQuery;
@@ -194,10 +194,10 @@ public sealed class IndexOrDocValuesQuery : Query
             return indexWeight.IsCacheable(ctx);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly Weight dvWeight;
         private readonly Weight indexWeight;
-        public AnonymousWeight(Org.Apache.Lucene.Search.Query query, Weight dvWeight, Weight indexWeight) : base(query)
+        public AnonymousWeight(Lucene.Search.Query query, Weight dvWeight, Weight indexWeight) : base(query)
         {
             this.dvWeight = dvWeight;
             this.indexWeight = indexWeight;

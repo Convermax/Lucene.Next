@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Tests.Index;
+using static Lucene.Index.MergePolicy;
+using Lucene.Tests.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestNoMergePolicy : BaseMergePolicyTestCase
 {
     public override MergePolicy MergePolicy()
@@ -29,6 +29,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         return NoMergePolicy.INSTANCE;
     }
 
+    [Test]
     public virtual void TestNoMergePolicy()
     {
         MergePolicy mp = MergePolicy();
@@ -37,6 +38,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         AssertNull(mp.FindForcedDeletesMerges(null, null));
     }
 
+    [Test]
     public virtual void TestFinalSingleton()
     {
         AssertTrue(Modifier.IsFinal(typeof(NoMergePolicy).GetModifiers()));
@@ -45,6 +47,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 
+    [Test]
     public virtual void TestMethodsOverridden()
     {
         // Ensures that all methods of MergePolicy are overridden. That's important
@@ -77,7 +80,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         }
     }
 
-    protected override void AssertMerge(MergePolicy policy, Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merge)
+    protected override void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merge)
     {
         // should never happen
         Fail();

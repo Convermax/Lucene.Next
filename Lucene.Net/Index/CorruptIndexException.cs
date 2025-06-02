@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class CorruptIndexException : System.IO.IOException
 {
     private readonly string message;
@@ -28,28 +28,28 @@ public class CorruptIndexException : System.IO.IOException
     /// <summary>
     /// Create exception with a message only
     /// </summary>
-    public CorruptIndexException(string message, Org.Apache.Lucene.Store.DataInput input) : this(message, input, null)
+    public CorruptIndexException(string message, Lucene.Store.DataInput input) : this(message, input, null)
     {
     }
 
     /// <summary>
     /// Create exception with a message only
     /// </summary>
-    public CorruptIndexException(string message, Org.Apache.Lucene.Store.DataOutput output) : this(message, output, null)
+    public CorruptIndexException(string message, Lucene.Store.DataOutput output) : this(message, output, null)
     {
     }
 
     /// <summary>
     /// Create exception with message and root cause.
     /// </summary>
-    public CorruptIndexException(string message, Org.Apache.Lucene.Store.DataInput input, Exception cause) : this(message, Objects.ToString(input), cause)
+    public CorruptIndexException(string message, Lucene.Store.DataInput input, Exception cause) : this(message, Objects.ToString(input), cause)
     {
     }
 
     /// <summary>
     /// Create exception with message and root cause.
     /// </summary>
-    public CorruptIndexException(string message, Org.Apache.Lucene.Store.DataOutput output, Exception cause) : this(message, Objects.ToString(output), cause)
+    public CorruptIndexException(string message, Lucene.Store.DataOutput output, Exception cause) : this(message, Objects.ToString(output), cause)
     {
     }
 

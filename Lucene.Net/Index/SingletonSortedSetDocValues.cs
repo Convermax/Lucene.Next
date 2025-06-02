@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
 {
     private readonly SortedDocValues @in;
@@ -115,7 +115,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
         return @in.LookupTerm(key);
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+    public override Lucene.Index.TermsEnum TermsEnum()
     {
         return @in.TermsEnum();
     }

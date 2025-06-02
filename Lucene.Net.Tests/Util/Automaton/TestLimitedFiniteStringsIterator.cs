@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Util.Automaton.TestFiniteStringsIterator;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using static Lucene.Util.Automaton.TestFiniteStringsIterator;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestLimitedFiniteStringsIterator : LuceneTestCase
 {
     public virtual void TestRandomFiniteStrings()
@@ -34,7 +34,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
         int iters = AtLeast(100);
         for (int i = 0; i < iters; i++)
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             try
             {
                 // Must pass a limit because the random automaton
@@ -52,7 +52,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestInvalidLimitNegative()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+        Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             new LimitedFiniteStringsIterator(a, -7);
@@ -62,7 +62,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestInvalidLimitNull()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+        Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             new LimitedFiniteStringsIterator(a, 0);
@@ -71,7 +71,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestSingleton()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
+        Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
         IList<IntsRef> actual = GetFiniteStrings(new LimitedFiniteStringsIterator(a, 1));
         AssertEquals(1, actual.Count);
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -81,7 +81,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestLimit()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("foo"), Automata.MakeString("bar"));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("foo"), Automata.MakeString("bar"));
         // Test without limit
         FiniteStringsIterator withoutLimit = new LimitedFiniteStringsIterator(a, -1);
         AssertEquals(2, GetFiniteStrings(withoutLimit).Count);
@@ -92,7 +92,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestSize()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("foo"), Automata.MakeString("bar"));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString("foo"), Automata.MakeString("bar"));
         LimitedFiniteStringsIterator iterator = new LimitedFiniteStringsIterator(a, -1);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);

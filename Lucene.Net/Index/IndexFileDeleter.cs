@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class IndexFileDeleter : IDisposable
 {
     /* Holds all commits (segments_N) currently in the index.
@@ -37,8 +37,8 @@ internal sealed class IndexFileDeleter : IDisposable
     private IList<CommitPoint> commitsToDelete = new List();
     private readonly InfoStream infoStream;
     // for commit point metadata
-    private readonly Org.Apache.Lucene.Store.Directory directoryOrig;
-    private readonly Org.Apache.Lucene.Store.Directory directory;
+    private readonly Lucene.Store.Directory directoryOrig;
+    private readonly Lucene.Store.Directory directory;
     private readonly IndexDeletionPolicy policy;
     internal readonly bool startingCommitDeleted;
     private SegmentInfos lastSegmentInfos;
@@ -47,7 +47,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// </summary>
     public static bool VERBOSE_REF_COUNTS = false;
     private readonly FileDeleter fileDeleter;
-    private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+    private readonly Lucene.Index.IndexWriter writer;
     // called only from assert
     private bool Locked()
     {
@@ -60,7 +60,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// by any of the commits.
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public IndexFileDeleter(string[] files, Org.Apache.Lucene.Store.Directory directoryOrig, Org.Apache.Lucene.Store.Directory directory, IndexDeletionPolicy policy, SegmentInfos segmentInfos, InfoStream infoStream, Org.Apache.Lucene.Index.IndexWriter writer, bool initialIndexExists, bool isReaderInit)
+    public IndexFileDeleter(string[] files, Lucene.Store.Directory directoryOrig, Lucene.Store.Directory directory, IndexDeletionPolicy policy, SegmentInfos segmentInfos, InfoStream infoStream, Lucene.Index.IndexWriter writer, bool initialIndexExists, bool isReaderInit)
     {
         Objects.RequireNonNull(writer);
         this.infoStream = infoStream;
@@ -132,7 +132,7 @@ internal sealed class IndexFileDeleter : IDisposable
             }
             catch (System.IO.IOException e)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("unable to read current segments_N file", currentSegmentsFile, e);
+                throw new Lucene.Index.CorruptIndexException("unable to read current segments_N file", currentSegmentsFile, e);
             }
 
             if (infoStream.IsEnabled("IFD"))
@@ -632,12 +632,12 @@ internal sealed class IndexFileDeleter : IDisposable
         internal Collection<string> files;
         internal string segmentsFileName;
         internal bool deleted;
-        internal Org.Apache.Lucene.Store.Directory directoryOrig;
+        internal Lucene.Store.Directory directoryOrig;
         internal Collection<CommitPoint> commitsToDelete;
         internal long generation;
         internal readonly Dictionary<string, string> userData;
         private readonly int segmentCount;
-        public CommitPoint(Collection<CommitPoint> commitsToDelete, Org.Apache.Lucene.Store.Directory directoryOrig, SegmentInfos segmentInfos)
+        public CommitPoint(Collection<CommitPoint> commitsToDelete, Lucene.Store.Directory directoryOrig, SegmentInfos segmentInfos)
         {
             this.directoryOrig = directoryOrig;
             this.commitsToDelete = commitsToDelete;
@@ -668,7 +668,7 @@ internal sealed class IndexFileDeleter : IDisposable
             return files;
         }
 
-        public override Org.Apache.Lucene.Store.Directory GetDirectory()
+        public override Lucene.Store.Directory GetDirectory()
         {
             return directoryOrig;
         }

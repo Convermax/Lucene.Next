@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class SynonymQuery : Query
 {
     private readonly TermAndBoost[] terms;
@@ -46,7 +46,7 @@ public sealed class SynonymQuery : Query
         /// <summary>
         /// Adds the provided {@code term} as a synonym.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder AddTerm(Term term)
+        public virtual Lucene.Search.BooleanQuery.Builder AddTerm(Term term)
         {
             return AddTerm(term, 1F);
         }
@@ -55,7 +55,7 @@ public sealed class SynonymQuery : Query
         /// Adds the provided {@code term} as a synonym, document frequencies of this term will be
         /// boosted by {@code boost}.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder AddTerm(Term term, float boost)
+        public virtual Lucene.Search.BooleanQuery.Builder AddTerm(Term term, float boost)
         {
             if (field.Equals(term.Field()) == false)
             {
@@ -69,7 +69,7 @@ public sealed class SynonymQuery : Query
         /// Adds the provided {@code term} as a synonym, document frequencies of this term will be
         /// boosted by {@code boost}.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder AddTerm(BytesRef term, float boost)
+        public virtual Lucene.Search.BooleanQuery.Builder AddTerm(BytesRef term, float boost)
         {
             if (Float.IsNaN(boost) || Float.Compare(boost, 0F) <= 0 || Float.Compare(boost, 1F) > 0)
             {
@@ -324,7 +324,7 @@ public sealed class SynonymQuery : Query
                     TermState state = supplier == null ? null : supplier.Get();
                     if (state != null)
                     {
-                        Org.Apache.Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
+                        Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
                         termsEnum.SeekExact(this.pclass.pclass.terms[i].term, state);
                         if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                         {
@@ -505,10 +505,10 @@ public sealed class SynonymQuery : Query
             return -1;
         }
 
-        public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+        public override IList<Lucene.Index.Impact> GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
-            IList<IList<Org.Apache.Lucene.Index.Impact>> toMerge = new List();
+            IList<IList<Lucene.Index.Impact>> toMerge = new List();
             for (int i = 0; i < impactsEnums.length; ++i)
             {
                 if (impactsEnums[i].DocID() <= docIdUpTo)
@@ -518,14 +518,14 @@ public sealed class SynonymQuery : Query
                     {
                         // One instance doesn't have impacts that cover up to docIdUpTo
                         // Return impacts that trigger the maximum score
-                        return Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+                        return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
                     }
 
-                    IList<Org.Apache.Lucene.Index.Impact> impactList;
+                    IList<Lucene.Index.Impact> impactList;
                     if (boosts[i] != 1F)
                     {
                         float boost = boosts[i];
-                        impactList = impacts[i].GetImpacts(impactsLevel).Stream().Map(((impact) => new Org.Apache.Lucene.Index.Impact((int)(Math.Ceil(impact.freq * boost)), impact.norm))).ToList();
+                        impactList = impacts[i].GetImpacts(impactsLevel).Stream().Map(((impact) => new Lucene.Index.Impact((int)(Math.Ceil(impact.freq * boost)), impact.norm))).ToList();
                     }
                     else
                     {
@@ -545,12 +545,12 @@ public sealed class SynonymQuery : Query
             }
 
             PriorityQueue<SubIterator> pq = new AnonymousPriorityQueue(impacts.length);
-            foreach (IList<Org.Apache.Lucene.Index.Impact> impacts in toMerge)
+            foreach (IList<Lucene.Index.Impact> impacts in toMerge)
             {
                 pq.Add(new SubIterator(impacts.GetEnumerator()));
             }
 
-            IList<Org.Apache.Lucene.Index.Impact> mergedImpacts = new List();
+            IList<Lucene.Index.Impact> mergedImpacts = new List();
             long sumTf = 0;
             SubIterator top = pq.Top();
             do
@@ -566,16 +566,16 @@ public sealed class SynonymQuery : Query
                 int freqUpperBound = (int)(Math.Min(int.MaxValue, sumTf));
                 if (mergedImpacts.IsEmpty())
                 {
-                    mergedImpacts.Add(new Org.Apache.Lucene.Index.Impact(freqUpperBound, norm));
+                    mergedImpacts.Add(new Lucene.Index.Impact(freqUpperBound, norm));
                 }
                 else
                 {
-                    Org.Apache.Lucene.Index.Impact prevImpact = mergedImpacts[mergedImpacts.Count - 1];
+                    Lucene.Index.Impact prevImpact = mergedImpacts[mergedImpacts.Count - 1];
                     if (!(Long.CompareUnsigned(prevImpact.norm, norm) < 0))
                         Debug.Fail("Long.CompareUnsigned(prevImpact.norm,norm)<0");
                     if (freqUpperBound > prevImpact.freq)
                     {
-                        mergedImpacts.Add(new Org.Apache.Lucene.Index.Impact(freqUpperBound, norm));
+                        mergedImpacts.Add(new Lucene.Index.Impact(freqUpperBound, norm));
                     } // otherwise the previous impact is already more competitive
                 }
             }
@@ -596,10 +596,10 @@ public sealed class SynonymQuery : Query
     {
         internal class SubIterator
         {
-            internal readonly IEnumerator<Org.Apache.Lucene.Index.Impact> iterator;
+            internal readonly IEnumerator<Lucene.Index.Impact> iterator;
             internal int previousFreq;
-            internal Org.Apache.Lucene.Index.Impact current;
-            internal SubIterator(IEnumerator<Org.Apache.Lucene.Index.Impact> iterator)
+            internal Lucene.Index.Impact current;
+            internal SubIterator(IEnumerator<Lucene.Index.Impact> iterator)
             {
                 this.iterator = iterator;
                 this.current = iterator.Next();

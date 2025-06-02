@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,12 +25,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDocCount : LuceneTestCase
 {
     public virtual void TestSimple()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
@@ -49,9 +49,9 @@ public class TestDocCount : LuceneTestCase
         dir.Dispose();
     }
 
-    private Org.Apache.Lucene.Document.Document Doc()
+    private Lucene.Document.Document Doc()
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         int numFields = TestUtil.NextInt(Random(), 1, 10);
         for (int i = 0; i < numFields; i++)
         {
@@ -74,7 +74,7 @@ public class TestDocCount : LuceneTestCase
 
             int docCount = terms.GetDocCount();
             FixedBitSet visited = new FixedBitSet(ir.MaxDoc());
-            Org.Apache.Lucene.Index.TermsEnum te = terms.GetEnumerator();
+            Lucene.Index.TermsEnum te = terms.GetEnumerator();
             while (te.Next() != null)
             {
                 PostingsEnum de = TestUtil.Docs(Random(), te, null, PostingsEnum.NONE);

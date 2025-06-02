@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.FreqProxTermsWriterPerField;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.FreqProxTermsWriterPerField;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class FreqProxFields : Fields
 {
     internal readonly Dictionary<string, FreqProxTermsWriterPerField> fields = new LinkedHashMap();
@@ -58,7 +58,7 @@ internal class FreqProxFields : Fields
             this.terms = terms;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             FreqProxTermsEnum termsEnum = new FreqProxTermsEnum(terms);
             termsEnum.Reset();
@@ -117,7 +117,7 @@ internal class FreqProxFields : Fields
         internal readonly FreqProxTermsWriterPerField terms;
         internal readonly BytesRefBlockPool termsPool;
         internal readonly int[] sortedTermIDs;
-        internal readonly Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray;
+        internal readonly Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray;
         internal readonly BytesRef scratch = new BytesRef();
         internal readonly int numTerms;
         internal int ord;
@@ -129,7 +129,7 @@ internal class FreqProxFields : Fields
             sortedTermIDs = terms.GetSortedTermIDs();
             if (!(sortedTermIDs != null))
                 Debug.Fail("sortedTermIDs!=null");
-            postingsArray = (Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(terms.postingsArray);
+            postingsArray = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(terms.postingsArray);
         }
 
         public virtual void Reset()
@@ -137,7 +137,7 @@ internal class FreqProxFields : Fields
             ord = -1;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             // TODO: we could instead keep the BytesRefHash
             // intact so this is a hash lookup
@@ -326,14 +326,14 @@ internal class FreqProxFields : Fields
     private class FreqProxDocsEnum : PostingsEnum
     {
         internal readonly FreqProxTermsWriterPerField terms;
-        internal readonly Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray;
+        internal readonly Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray;
         internal readonly ByteSliceReader reader = new ByteSliceReader();
         internal readonly bool readTermFreq;
         internal int docID = -1;
         internal int freq;
         internal bool ended;
         internal int termID;
-        public FreqProxDocsEnum(FreqProxTermsWriterPerField terms, Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray)
+        public FreqProxDocsEnum(FreqProxTermsWriterPerField terms, Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray)
         {
             this.terms = terms;
             this.postingsArray = postingsArray;
@@ -451,7 +451,7 @@ internal class FreqProxFields : Fields
     private class FreqProxPostingsEnum : PostingsEnum
     {
         internal readonly FreqProxTermsWriterPerField terms;
-        internal readonly Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray;
+        internal readonly Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray;
         internal readonly ByteSliceReader reader = new ByteSliceReader();
         internal readonly ByteSliceReader posReader = new ByteSliceReader();
         internal readonly bool readOffsets;
@@ -465,7 +465,7 @@ internal class FreqProxFields : Fields
         internal bool ended;
         internal bool hasPayload;
         internal BytesRefBuilder payload = new BytesRefBuilder();
-        public FreqProxPostingsEnum(FreqProxTermsWriterPerField terms, Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray)
+        public FreqProxPostingsEnum(FreqProxTermsWriterPerField terms, Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postingsArray)
         {
             this.terms = terms;
             this.postingsArray = postingsArray;

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestMaxFailuresRule : WithNestedTests
 {
     public TestMaxFailuresRule() : base(true)
@@ -49,6 +49,7 @@ public class TestMaxFailuresRule : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestMaxFailures()
     {
         LuceneTestCase.ReplaceMaxFailureRule(new TestRuleIgnoreAfterMaxFailures(2));
@@ -101,6 +102,7 @@ public class TestMaxFailuresRule : WithNestedTests
         public static CountDownLatch die;
         public static ThreadWrapper zombie;
         public static int testNum;
+        [BeforeClass]
         public static void Setup()
         {
             if (!(zombie == null))
@@ -138,6 +140,7 @@ public class TestMaxFailuresRule : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestZombieThreadFailures()
     {
         LuceneTestCase.ReplaceMaxFailureRule(new TestRuleIgnoreAfterMaxFailures(1));

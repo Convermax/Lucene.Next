@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene94;
+namespace Lucene.Codecs.Lucene94;
 public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 {
     /// <summary>
@@ -32,10 +32,10 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
     }
 
-    public override FieldInfos Read(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Org.Apache.Lucene.Store.IOContext context)
+    public override FieldInfos Read(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
+        using (Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
             FieldInfo[] infos = null;
@@ -53,7 +53,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     int fieldNumber = input.ReadVInt();
                     if (fieldNumber < 0)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid field number for field: " + name + ", fieldNumber=" + fieldNumber, input);
+                        throw new Lucene.Index.CorruptIndexException("invalid field number for field: " + name + ", fieldNumber=" + fieldNumber, input);
                     }
 
                     byte bits = input.ReadByte();
@@ -64,17 +64,17 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     bool isParentField = format >= FORMAT_PARENT_FIELD ? (bits & PARENT_FIELD_FIELD) != 0 : false;
                     if ((bits & 0xC0) != 0)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("unused bits are set \"" + Integer.ToBinaryString(bits) + "\"", input);
+                        throw new Lucene.Index.CorruptIndexException("unused bits are set \"" + Integer.ToBinaryString(bits) + "\"", input);
                     }
 
                     if (format < FORMAT_PARENT_FIELD && (bits & 0xF0) != 0)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("parent field bit is set but shouldn't \"" + Integer.ToBinaryString(bits) + "\"", input);
+                        throw new Lucene.Index.CorruptIndexException("parent field bit is set but shouldn't \"" + Integer.ToBinaryString(bits) + "\"", input);
                     }
 
                     if (format < FORMAT_DOCVALUE_SKIPPER && (bits & DOCVALUES_SKIPPER) != 0)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Integer.ToBinaryString(bits) + "\"", input);
+                        throw new Lucene.Index.CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Integer.ToBinaryString(bits) + "\"", input);
                     }
 
                     IndexOptions indexOptions = GetIndexOptions(input, input.ReadByte());
@@ -122,7 +122,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     }
                     catch (InvalidOperationException e)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid fieldinfo for field: " + name + ", fieldNumber=" + fieldNumber, input, e);
+                        throw new Lucene.Index.CorruptIndexException("invalid fieldinfo for field: " + name + ", fieldNumber=" + fieldNumber, input, e);
                     }
                 }
             }
@@ -203,7 +203,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             case 5:
                 return DocValuesType.SORTED_NUMERIC;
             default:
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docvalues byte: " + b, input);
+                throw new Lucene.Index.CorruptIndexException("invalid docvalues byte: " + b, input);
                 break;
         }
     }
@@ -217,7 +217,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             case 1:
                 return DocValuesSkipIndexType.RANGE;
             default:
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
+                throw new Lucene.Index.CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
                 break;
         }
     }
@@ -226,7 +226,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         if (b < 0 || b >= VectorEncoding.Values().length)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid vector encoding: " + b, input);
+            throw new Lucene.Index.CorruptIndexException("invalid vector encoding: " + b, input);
         }
 
         return VectorEncoding.Values()[b];
@@ -240,7 +240,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         }
         catch (ArgumentException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid distance function: " + b, input, e);
+            throw new Lucene.Index.CorruptIndexException("invalid distance function: " + b, input, e);
         }
     }
 
@@ -318,15 +318,15 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS;
             default:
                 // BUG
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid IndexOptions byte: " + b, input);
+                throw new Lucene.Index.CorruptIndexException("invalid IndexOptions byte: " + b, input);
                 break;
         }
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Org.Apache.Lucene.Store.IOContext context)
+    public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, EXTENSION);
-        using (Org.Apache.Lucene.Store.IndexOutput output = directory.CreateOutput(fileName, context))
+        using (Lucene.Store.IndexOutput output = directory.CreateOutput(fileName, context))
         {
             CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CODEC_NAME, Lucene94FieldInfosFormat.FORMAT_CURRENT, segmentInfo.GetId(), segmentSuffix);
             output.WriteVInt(infos.Count);

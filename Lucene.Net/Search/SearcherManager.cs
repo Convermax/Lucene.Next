@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 {
     private readonly SearcherFactory searcherFactory;
@@ -32,7 +32,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Org.Apache.Lucene.Index.IndexWriter writer, SearcherFactory searcherFactory) : this(writer, true, false, searcherFactory)
+    public SearcherManager(Lucene.Index.IndexWriter writer, SearcherFactory searcherFactory) : this(writer, true, false, searcherFactory)
     {
     }
 
@@ -52,7 +52,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Org.Apache.Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory)
+    public SearcherManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory)
     {
         if (searcherFactory == null)
         {
@@ -70,7 +70,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Org.Apache.Lucene.Store.Directory dir, SearcherFactory searcherFactory)
+    public SearcherManager(Lucene.Store.Directory dir, SearcherFactory searcherFactory)
     {
         if (searcherFactory == null)
         {
@@ -89,7 +89,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Org.Apache.Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory)
+    public SearcherManager(Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory)
     {
         if (searcherFactory == null)
         {
@@ -108,9 +108,9 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     protected override IndexSearcher RefreshIfNeeded(IndexSearcher referenceToRefresh)
     {
         IndexReader r = referenceToRefresh.GetIndexReader();
-        if (!(r is Org.Apache.Lucene.Index.DirectoryReader))
+        if (!(r is Lucene.Index.DirectoryReader))
             Debug.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
-        IndexReader newReader = DirectoryReader.OpenIfChanged((Org.Apache.Lucene.Index.DirectoryReader)(r));
+        IndexReader newReader = DirectoryReader.OpenIfChanged((Lucene.Index.DirectoryReader)(r));
         if (newReader == null)
         {
             return null;
@@ -142,9 +142,9 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         try
         {
             IndexReader r = searcher.GetIndexReader();
-            if (!(r is Org.Apache.Lucene.Index.DirectoryReader))
+            if (!(r is Lucene.Index.DirectoryReader))
                 Debug.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
-            return ((Org.Apache.Lucene.Index.DirectoryReader)(r)).IsCurrent();
+            return ((Lucene.Index.DirectoryReader)(r)).IsCurrent();
         }
         finally
         {

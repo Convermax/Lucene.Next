@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,21 +23,21 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextLiveDocsFormat : LiveDocsFormat
 {
     internal static readonly string LIVEDOCS_EXTENSION = "liv";
     internal static readonly BytesRef SIZE = new BytesRef("size ");
     internal static readonly BytesRef DOC = new BytesRef("  doc ");
     internal static readonly BytesRef END = new BytesRef("END");
-    public override Bits ReadLiveDocs(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, Org.Apache.Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
     {
         if (!(info.HasDeletions()))
             Debug.Fail("info.HasDeletions()");
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetDelGen());
-        Org.Apache.Lucene.Store.ChecksumIndexInput @in = null;
+        Lucene.Store.ChecksumIndexInput @in = null;
         bool success = false;
         try
         {
@@ -46,7 +46,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
             if (!(StringHelper.StartsWith(scratch.Get(), SIZE)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SIZE)");
             int size = ParseIntAt(scratch.Get(), SIZE.length, scratchUTF16);
-            Org.Apache.Lucene.Util.BitSet bits = new Org.Apache.Lucene.Util.BitSet(size);
+            Lucene.Util.BitSet bits = new Lucene.Util.BitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
             while (!scratch.Get().Equals(END))
             {
@@ -80,12 +80,12 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         return ArrayUtil.ParseInt(scratch.Chars(), 0, scratch.Length());
     }
 
-    public override void WriteLiveDocs(Bits bits, Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Org.Apache.Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
     {
         int size = bits.Length();
         BytesRefBuilder scratch = new BytesRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetNextDelGen());
-        Org.Apache.Lucene.Store.IndexOutput @out = null;
+        Lucene.Store.IndexOutput @out = null;
         bool success = false;
         try
         {
@@ -130,7 +130,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     }
 
     // read-only
-    record SimpleTextBits(Org.Apache.Lucene.Util.BitSet bits, int size) : Bits
+    record SimpleTextBits(Lucene.Util.BitSet bits, int size) : Bits
     {
         public virtual bool Get(int index)
         {

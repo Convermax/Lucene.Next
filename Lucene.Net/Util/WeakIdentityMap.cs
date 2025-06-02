@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class WeakIdentityMap<K, V>
 {
     private readonly ReferenceQueue<object> queue = new ReferenceQueue();

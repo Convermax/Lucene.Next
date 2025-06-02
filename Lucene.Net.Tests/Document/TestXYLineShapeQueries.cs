@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Tests.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Tests.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestXYLineShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()
@@ -67,7 +67,7 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
         return NextLine();
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string field, object line)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string field, object line)
     {
         return XYShape.CreateIndexableFields(field, (XYLine)(line));
     }

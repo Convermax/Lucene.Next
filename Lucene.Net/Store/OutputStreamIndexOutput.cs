@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public class OutputStreamIndexOutput : Org.Apache.Lucene.Store.IndexOutput
+namespace Lucene.Store;
+public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
 {
     private readonly CRC32 crc = new CRC32();
     private readonly XBufferedOutputStream os;

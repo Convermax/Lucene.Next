@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle;
-using static Org.Apache.Lucene.Document.SpatialQuery;
-using Org.Apache.Lucene.Geo;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Document.ShapeField.DecodedTriangle;
+using static Lucene.Document.SpatialQuery;
+using Lucene.Geo;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal abstract class ShapeDocValues
 {
     /// <summary>
@@ -156,7 +156,7 @@ internal abstract class ShapeDocValues
     /// Retrieves the highest dimensional type (POINT, LINE, TRIANGLE) for computing the geometry(s)
     /// centroid
     /// </summary>
-    public virtual Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimension()
+    public virtual Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimension()
     {
         return shapeComparator.GetHighestDimension();
     }
@@ -186,7 +186,7 @@ internal abstract class ShapeDocValues
     //  return new ShapeDocValuesQuery(field, relation, geometries);
     }
 
-    public virtual Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D component)
+    public virtual Lucene.Index.PointValues.Relation Relate(Component2D component)
     {
         return shapeComparator.Relate(component);
     }
@@ -250,7 +250,7 @@ internal abstract class ShapeDocValues
         double numYLin = 0;
         double numXPly = 0;
         double numYPly = 0;
-        Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType = TYPE.POINT;
+        Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType = TYPE.POINT;
         foreach (ShapeField.DecodedTriangle t in tessellation)
         {
             TreeNode node = new TreeNode(t);
@@ -455,7 +455,7 @@ internal abstract class ShapeDocValues
         // this will always be positive unless the component is a
         // point or triangle
         // the highest dimensional type
-        private Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType;
+        private Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType;
         /// <summary>
         /// the bounding box for the tree
         /// </summary>
@@ -672,7 +672,7 @@ internal abstract class ShapeDocValues
     /// <summary>
     /// Reads values from a ShapeDocValues Field
     /// </summary>
-    private sealed class Reader : Org.Apache.Lucene.Store.DataInput
+    private sealed class Reader : Lucene.Store.DataInput
     {
         /// <summary>
         /// data input array to read the docvalue data
@@ -741,7 +741,7 @@ internal abstract class ShapeDocValues
             /// reads the component type (POINT, LINE, TRIANGLE) such that triangle gives the highest
             /// variable compression
             /// </summary>
-            private static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE ReadType(int bits)
+            private static Lucene.Document.ShapeField.DecodedTriangle.TYPE ReadType(int bits)
             {
                 if ((bits & 0x04) == 0x04)
                 {
@@ -813,7 +813,7 @@ internal abstract class ShapeDocValues
         private readonly SpatialQuery.EncodedRectangle boundingBox;
         private readonly int centroidX;
         private readonly int centroidY;
-        private readonly Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestDimension;
+        private readonly Lucene.Document.ShapeField.DecodedTriangle.TYPE highestDimension;
         internal ShapeComparator(BytesRef binaryValue)
         {
             this.dvReader = new System.IO.TextReader(binaryValue);
@@ -854,7 +854,7 @@ internal abstract class ShapeDocValues
             return this.boundingBox.maxY;
         }
 
-        public Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimension()
+        public Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimension()
         {
             return this.highestDimension;
         }
@@ -884,7 +884,7 @@ internal abstract class ShapeDocValues
         /// Computes a query component relation with the doc value shape; main entry point to the root of
         /// the binary tree
         /// </summary>
-        public Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D query)
+        public Lucene.Index.PointValues.Relation Relate(Component2D query)
         {
             try
             {
@@ -898,7 +898,7 @@ internal abstract class ShapeDocValues
                 int tMaxX = bbox.maxX;
                 int tMaxY = bbox.maxY;
                 // relate the query to the shape bounding box
-                Org.Apache.Lucene.Index.PointValues.Relation r;
+                Lucene.Index.PointValues.Relation r;
                 if ((r = query.Relate(encoder.DecodeX(bbox.minX), encoder.DecodeX(bbox.maxX), encoder.DecodeY(bbox.minY), encoder.DecodeY(bbox.maxY))) != Relation.CELL_CROSSES_QUERY)
                 {
                     return r;
@@ -951,7 +951,7 @@ internal abstract class ShapeDocValues
         /// recursive traversal method recurses through tree nodes to compute relation with the query
         /// component
         /// </summary>
-        private Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D queryComponent2D, bool splitX, int pMaxX, int pMaxY, int nodeSize)
+        private Lucene.Index.PointValues.Relation Relate(Component2D queryComponent2D, bool splitX, int pMaxX, int pMaxY, int nodeSize)
         {
             // mark the data position because we need to subtract the maxX, maxY, and header from node
             // bytesize
@@ -1017,9 +1017,9 @@ internal abstract class ShapeDocValues
         /// <summary>
         /// relates the component based on type (POINT, LINE, TRIANGLE)
         /// </summary>
-        private Org.Apache.Lucene.Index.PointValues.Relation RelateComponent(Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE type, SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double x, Component2D queryComponent2D)
+        private Lucene.Index.PointValues.Relation RelateComponent(Lucene.Document.ShapeField.DecodedTriangle.TYPE type, SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double x, Component2D queryComponent2D)
         {
-            Org.Apache.Lucene.Index.PointValues.Relation r = Relation.CELL_OUTSIDE_QUERY;
+            Lucene.Index.PointValues.Relation r = Relation.CELL_OUTSIDE_QUERY;
             if (type == TYPE.POINT)
             {
                 r = RelatePoint(bbox, pMaxY, x, queryComponent2D);
@@ -1041,7 +1041,7 @@ internal abstract class ShapeDocValues
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        private Org.Apache.Lucene.Index.PointValues.Relation RelatePoint(SpatialQuery.EncodedRectangle bbox, int pMaxY, double ax, Component2D query)
+        private Lucene.Index.PointValues.Relation RelatePoint(SpatialQuery.EncodedRectangle bbox, int pMaxY, double ax, Component2D query)
         {
             int y = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
             if (query.Contains(ax, encoder.DecodeY(y)))
@@ -1052,7 +1052,7 @@ internal abstract class ShapeDocValues
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        private Org.Apache.Lucene.Index.PointValues.Relation RelateLine(Org.Apache.Lucene.Document.SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D query)
+        private Lucene.Index.PointValues.Relation RelateLine(Lucene.Document.SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D query)
         {
             int ay = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
             double bx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
@@ -1065,7 +1065,7 @@ internal abstract class ShapeDocValues
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        private Org.Apache.Lucene.Index.PointValues.Relation RelateTriangle(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D queryComponent2D)
+        private Lucene.Index.PointValues.Relation RelateTriangle(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D queryComponent2D)
         {
             int ay = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
             double bx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));

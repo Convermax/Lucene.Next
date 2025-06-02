@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Util.VectorUtil;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.VectorUtil;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Quantization;
+namespace Lucene.Util.Quantization;
 public interface ScalarQuantizedVectorSimilarity
 {
     /// <summary>

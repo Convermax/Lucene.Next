@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class FakeCharFilterFactory : CharFilterFactory
 {
     public static readonly string NAME = "fake";

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class BufferedUpdatesStream : Accountable
 {
     private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet();
@@ -115,7 +115,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     /// threads, to finish. Returns true if there were any new deletes or updates. This is called for
     /// refresh, commit.
     /// </summary>
-    internal void WaitApplyAll(Org.Apache.Lucene.Index.IndexWriter writer)
+    internal void WaitApplyAll(Lucene.Index.IndexWriter writer)
     {
         if (!(Thread.HoldsLock(writer) == false))
             Debug.Fail("Thread.HoldsLock(writer)==false");
@@ -176,7 +176,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     /// Waits only for those in-flight packets that apply to these merge segments. This is called when
     /// a merge needs to finish and must ensure all deletes to the merging segments are resolved.
     /// </summary>
-    internal void WaitApplyForMerge(IList<SegmentCommitInfo> mergeInfos, Org.Apache.Lucene.Index.IndexWriter writer)
+    internal void WaitApplyForMerge(IList<SegmentCommitInfo> mergeInfos, Lucene.Index.IndexWriter writer)
     {
         long maxDelGen = long.MinValue;
         foreach (SegmentCommitInfo info in mergeInfos)
@@ -206,7 +206,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         WaitApply(waitFor, writer);
     }
 
-    private void WaitApply(HashSet<FrozenBufferedUpdates> waitFor, Org.Apache.Lucene.Index.IndexWriter writer)
+    private void WaitApply(HashSet<FrozenBufferedUpdates> waitFor, Lucene.Index.IndexWriter writer)
     {
         long startNS = System.NanoTime();
         int packetCount = waitFor.Count;
@@ -272,7 +272,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         internal readonly SegmentReader reader;
         internal readonly int startDelCount;
         private readonly IOConsumer<ReadersAndUpdates> onClose;
-        internal Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        internal Lucene.Index.TermsEnum termsEnum;
         internal PostingsEnum postingsEnum;
         internal BytesRef term;
         internal SegmentState(ReadersAndUpdates rld, IOConsumer<ReadersAndUpdates> onClose, SegmentCommitInfo info)

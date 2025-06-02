@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSortRandom : LuceneTestCase
 {
     public virtual void TestRandomStringSort()
@@ -37,7 +37,7 @@ public class TestSortRandom : LuceneTestCase
     {
         Random random = new Random(Random().NextLong());
         int NUM_DOCS = AtLeast(100);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(random, dir);
         bool allowDups = random.NextBoolean();
         HashSet<string> seen = new HashSet();
@@ -52,7 +52,7 @@ public class TestSortRandom : LuceneTestCase
         // TODO: deletions
         while (numDocs < NUM_DOCS)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             // 10% of the time, the document is missing the value:
             BytesRef br;
             if (Random().NextInt(10) != 7)
@@ -297,11 +297,11 @@ public class TestSortRandom : LuceneTestCase
                 return false;
             }
 
-            private readonly Org.Apache.Lucene.Search.Query query;
+            private readonly Lucene.Search.Query query;
             private readonly float boost;
             private readonly RandomQuery pclass;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, RandomQuery pclass, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, RandomQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;

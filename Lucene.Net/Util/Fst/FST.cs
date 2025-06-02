@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Util.Fst.FST.Arc;
-using Org.Apache.Lucene.Util.Fst.FSTCompiler;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Util.Fst.FST.Arc;
+using Lucene.Util.Fst.FSTCompiler;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public sealed class FST<T> : Accountable
 {
     internal readonly FSTMetadata<T> metadata;
@@ -409,7 +409,7 @@ public sealed class FST<T> : Accountable
     /// Load a previously saved FST with a DataInput for metdata using an {@link OnHeapFSTStore} with
     /// maxBlockBits set to {@link #DEFAULT_MAX_BLOCK_BITS}
     /// </summary>
-    public FST(FSTMetadata<T> metadata, Org.Apache.Lucene.Store.DataInput @in) : this(metadata, new OnHeapFSTStore(DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
+    public FST(FSTMetadata<T> metadata, Lucene.Store.DataInput @in) : this(metadata, new OnHeapFSTStore(DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
     {
     }
 
@@ -450,7 +450,7 @@ public sealed class FST<T> : Accountable
     /// <returns>the FST metadata</returns>
     /// <param name = "<T>">the output type</param>
     /// <exception cref = "IOException">if exception occurred during parsing</exception>
-    public static FSTMetadata<T> ReadMetadata<T>(Org.Apache.Lucene.Store.DataInput metaIn, Outputs<T> outputs)
+    public static FSTMetadata<T> ReadMetadata<T>(Lucene.Store.DataInput metaIn, Outputs<T> outputs)
     {
         // NOTE: only reads formats VERSION_START up to VERSION_CURRENT; we don't have
         // back-compat promise for FSTs (they are experimental), but we are sometimes able to offer it
@@ -488,7 +488,7 @@ public sealed class FST<T> : Accountable
             0 => INPUT_TYPE.BYTE1,
             1 => INPUT_TYPE.BYTE2,
             2 => INPUT_TYPE.BYTE4,
-            _ => new Org.Apache.Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
+            _ => new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
         long startNode = metaIn.ReadVLong();
         long numBytes = metaIn.ReadVLong();
         return new FSTMetadata(inputType, outputs, emptyOutput, startNode, version, numBytes);
@@ -524,7 +524,7 @@ public sealed class FST<T> : Accountable
     /// </summary>
     /// <param name = "metaOut">the DataOutput to write the metadata to</param>
     /// <param name = "out">the DataOutput to write the FST bytes to</param>
-    public void Save(Org.Apache.Lucene.Store.DataOutput metaOut, Org.Apache.Lucene.Store.DataOutput @out)
+    public void Save(Lucene.Store.DataOutput metaOut, Lucene.Store.DataOutput @out)
     {
         metadata.Save(metaOut);
         fstReader.WriteTo(@out);
@@ -537,7 +537,7 @@ public sealed class FST<T> : Accountable
     {
         using (System.IO.Stream os = new System.IO.BufferedStream(Files.NewOutputStream(path)))
         {
-            Org.Apache.Lucene.Store.DataOutput @out = new OutputStreamDataOutput(os);
+            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(os);
             Save(@out, @out);
         }
     }
@@ -549,7 +549,7 @@ public sealed class FST<T> : Accountable
     {
         using (System.IO.Stream @is = Files.NewInputStream(path))
         {
-            Org.Apache.Lucene.Store.DataInput @in = new InputStreamDataInput(new System.IO.BufferedStream(@is));
+            Lucene.Store.DataInput @in = new InputStreamDataInput(new System.IO.BufferedStream(@is));
             return new FST(ReadMetadata(@in, outputs), @in);
         }
     }
@@ -557,7 +557,7 @@ public sealed class FST<T> : Accountable
     /// <summary>
     /// Reads one BYTE1/2/4 label from the provided {@link DataInput}.
     /// </summary>
-    public int ReadLabel(Org.Apache.Lucene.Store.DataInput @in)
+    public int ReadLabel(Lucene.Store.DataInput @in)
     {
         int v;
         if (metadata.inputType == INPUT_TYPE.BYTE1)
@@ -1342,7 +1342,7 @@ public sealed class FST<T> : Accountable
     /// <summary>
     /// Reads bytes stored in an FST.
     /// </summary>
-    public abstract class BytesReader : Org.Apache.Lucene.Store.DataInput
+    public abstract class BytesReader : Lucene.Store.DataInput
     {
         /// <summary>
         /// Get current read position.
@@ -1402,7 +1402,7 @@ public sealed class FST<T> : Accountable
         /// Save the metadata to a DataOutput
         /// </summary>
         /// <param name = "metaOut">the DataOutput to write the metadata to</param>
-        public void Save(Org.Apache.Lucene.Store.DataOutput metaOut)
+        public void Save(Lucene.Store.DataOutput metaOut)
         {
             CodecUtil.WriteHeader(metaOut, FILE_FORMAT_NAME, VERSION_CURRENT);
             // TODO: really we should encode this as an arc, arriving

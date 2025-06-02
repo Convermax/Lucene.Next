@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,11 +22,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Bkd;
+namespace Lucene.Util.Bkd;
 public sealed class OfflinePointWriter : PointWriter
 {
-    internal readonly Org.Apache.Lucene.Store.Directory tempDir;
-    public readonly Org.Apache.Lucene.Store.IndexOutput @out;
+    internal readonly Lucene.Store.Directory tempDir;
+    public readonly Lucene.Store.IndexOutput @out;
     public readonly string name;
     internal readonly BKDConfig config;
     internal long count;
@@ -35,7 +35,7 @@ public sealed class OfflinePointWriter : PointWriter
     /// <summary>
     /// Create a new writer with an unknown number of incoming points
     /// </summary>
-    public OfflinePointWriter(BKDConfig config, Org.Apache.Lucene.Store.Directory tempDir, string tempFileNamePrefix, string desc, long expectedCount)
+    public OfflinePointWriter(BKDConfig config, Lucene.Store.Directory tempDir, string tempFileNamePrefix, string desc, long expectedCount)
     {
         this.@out = tempDir.CreateTempOutput(tempFileNamePrefix, "bkd_" + desc, IOContext.DEFAULT);
         this.name = @out.GetName();

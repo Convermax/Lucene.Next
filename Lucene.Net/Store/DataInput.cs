@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public abstract class DataInput : ICloneable
 {
     /// <summary>
@@ -227,11 +227,11 @@ public abstract class DataInput : ICloneable
     /// <p>Expert: Subclasses must ensure that clones may be positioned at different points in the
     /// input from each other and from the stream they were cloned from.
     /// </summary>
-    public virtual Org.Apache.Lucene.Store.DataInput Clone()
+    public virtual Lucene.Store.DataInput Clone()
     {
         try
         {
-            return (Org.Apache.Lucene.Store.DataInput)(base.Clone());
+            return (Lucene.Store.DataInput)(base.Clone());
         }
         catch (CloneNotSupportedException e)
         {

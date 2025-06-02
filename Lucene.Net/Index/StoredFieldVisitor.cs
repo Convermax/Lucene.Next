@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
+using Lucene.Document;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class StoredFieldVisitor
 {
     /// <summary>
@@ -37,7 +37,7 @@ public abstract class StoredFieldVisitor
     /// reads all byes in a newly created byte array and calls {@link #binaryField(FieldInfo, byte[])}.
     /// </summary>
     /// <param name = "value">newly allocated byte array with the binary contents.</param>
-    public virtual void BinaryField(FieldInfo fieldInfo, Org.Apache.Lucene.Store.DataInput value, int length)
+    public virtual void BinaryField(FieldInfo fieldInfo, Lucene.Store.DataInput value, int length)
     {
         byte[] data = new byte[length];
         value.ReadBytes(data, 0, length);

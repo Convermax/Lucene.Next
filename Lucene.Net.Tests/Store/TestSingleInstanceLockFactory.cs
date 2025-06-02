@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,10 +23,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return NewDirectory(Random(), new SingleInstanceLockFactory());
     }
@@ -36,11 +36,11 @@ public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
     {
         ByteBuffersDirectory dir = new ByteBuffersDirectory();
         AssertTrue(dir.lockFactory is SingleInstanceLockFactory);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         // Create a 2nd IndexWriter.  This should fail.
         ExpectThrows(typeof(System.IO.IOException), (() =>
         {
-            new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         }));
         writer.Dispose();
     }

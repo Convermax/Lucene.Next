@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
 {
     /// <summary>
@@ -40,12 +40,13 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     /// this as both field name &amp; field value
     /// </summary>
     public static string EXTRA = null;
-    private static readonly Org.Apache.Lucene.Document.Document EMPTY_DOC = new Org.Apache.Lucene.Document.Document();
+    private static readonly Lucene.Document.Document EMPTY_DOC = new Lucene.Document.Document();
     /// <summary>
     /// Replaces the index created by our superclass with a new one that includes a lot of docs filler
     /// docs. {@link #qtest} will account for these extra filler docs.
     /// </summary>
     /// <remarks>@see#qtest</remarks>
+    [BeforeClass]
     public static void ReplaceIndex()
     {
         EXTRA = Random().NextBoolean() ? null : "extra";
@@ -75,14 +76,14 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
         }
     }
 
-    private static Org.Apache.Lucene.Document.Document MakeFillerDoc()
+    private static Lucene.Document.Document MakeFillerDoc()
     {
         if (null == EXTRA)
         {
             return EMPTY_DOC;
         }
 
-        Org.Apache.Lucene.Document.Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
+        Lucene.Document.Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
         doc.Add(NewStringField(EXTRA, EXTRA, Field.Store.NO));
         return doc;
     }

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene100;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFormatTestCase
 {
     protected override Codec GetCodec()
@@ -38,13 +38,13 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
     /// </summary>
     public virtual void TestMixedCompressions()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetCodec(new Lucene100Codec(RandomPicks.RandomFrom(Random(), Lucene100Codec.Mode.Values())));
-            Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("field1", "value1"));
             doc.Add(new StoredField("field2", "value2"));
             iw.AddDocument(doc);
@@ -57,12 +57,12 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
             iw.Dispose();
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
         AssertEquals(10, ir.NumDocs());
         StoredFields storedFields = ir.StoredFields();
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = storedFields.Document(i);
+            Lucene.Document.Document doc = storedFields.Document(i);
             AssertEquals("value1", doc["field1"]);
             AssertEquals("value2", doc["field2"]);
         }

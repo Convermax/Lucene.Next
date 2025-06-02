@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,15 +25,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexingSequenceNumbers : LuceneTestCase
 {
     public virtual void TestBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Org.Apache.Lucene.Document.Document());
-        long b = w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        long a = w.AddDocument(new Lucene.Document.Document());
+        long b = w.AddDocument(new Lucene.Document.Document());
         AssertTrue(b > a);
         w.Dispose();
         dir.Dispose();
@@ -41,11 +41,11 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     public virtual void TestAfterRefresh()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        long a = w.AddDocument(new Lucene.Document.Document());
         DirectoryReader.Open(w).Dispose();
-        long b = w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        long b = w.AddDocument(new Lucene.Document.Document());
         AssertTrue(b > a);
         w.Dispose();
         dir.Dispose();
@@ -53,22 +53,23 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     public virtual void TestAfterCommit()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        long a = w.AddDocument(new Lucene.Document.Document());
         w.Commit();
-        long b = w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        long b = w.AddDocument(new Lucene.Document.Document());
         AssertTrue(b > a);
         w.Dispose();
         dir.Dispose();
     }
 
+    [Nightly]
     public virtual void TestStressUpdateSameID()
     {
         int iters = AtLeast(100);
         for (int iter = 0; iter < iters; iter++)
         {
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 2, 5)];
             CountDownLatch startingGun = new CountDownLatch(1);
@@ -102,11 +103,11 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
             // make sure all sequence numbers were different
             AssertEquals(threads.Length, allSeqNos.Count);
-            Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
+            Lucene.Index.DirectoryReader r = w.GetReader();
             IndexSearcher s = NewSearcher(r);
             TopDocs hits = s.Search(new TermQuery(id), 1);
             AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.Value());
-            Org.Apache.Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
+            Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
             AssertEquals(maxThread, doc.GetField("thread").NumericValue().IntValue());
             r.Dispose();
             w.Dispose();
@@ -120,7 +121,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         {
             try
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StoredField("thread", threadID));
                 doc.Add(new StringField("id", "id", Field.Store.NO));
                 startingGun.Await();
@@ -166,15 +167,16 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         internal long seqNo;
     }
 
+    [Nightly]
     public virtual void TestStressConcurrentCommit()
     {
         int opCount = AtLeast(10000);
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
         // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 10);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
@@ -242,7 +244,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(indexCommits[i]);
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(indexCommits[i]);
             IndexSearcher s = new IndexSearcher(r);
             for (int id = 0; id < idCount; id++)
             {
@@ -252,7 +254,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 if (expectedThreadIDs[id] != -1)
                 {
                     AssertEquals(1, hits.totalHits.Value());
-                    Org.Apache.Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
+                    Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
                     int actualThreadID = doc.GetField("thread").NumericValue().IntValue();
                     if (expectedThreadIDs[id] != actualThreadID)
                     {
@@ -337,12 +339,12 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                         else
                         {
-                            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                            Lucene.Document.Document doc = new Lucene.Document.Document();
                             doc.Add(new StoredField("thread", threadID));
                             doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
                             if (Random().NextBoolean())
                             {
-                                IList<Org.Apache.Lucene.Document.Document> docs = new List();
+                                IList<Lucene.Document.Document> docs = new List();
                                 docs.Add(doc);
                                 op.seqNo = w.UpdateDocuments(idTerm, docs);
                             }
@@ -371,14 +373,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         private readonly int threadID;
         private readonly object commitLock;
         private readonly // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w;
+        Lucene.Index.IndexWriter w;
         private readonly IList<Operation> commits;
         private readonly int idCount;
         private readonly IList<Operation> ops;
         public AnonymousThreadWrapper1(// System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun, int opCount, int threadID, object commitLock, // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
+        Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
         {
             this.startingGun = startingGun;
             this.opCount = opCount;
@@ -391,15 +393,16 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestStressConcurrentDocValuesUpdatesCommit()
     {
         int opCount = AtLeast(10000);
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
         // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 10);
         if (VERBOSE)
         {
@@ -422,7 +425,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             Operation op = new Operation();
             op.threadID = threadID;
             op.id = id;
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("thread", threadID));
             doc.Add(new NumericDocValuesField("thread", threadID));
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
@@ -494,7 +497,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(indexCommits[i]);
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(indexCommits[i]);
             IndexSearcher s = new IndexSearcher(r);
             for (int id = 0; id < idCount; id++)
             {
@@ -580,14 +583,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         private readonly int threadID;
         private readonly object commitLock;
         private readonly // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w;
+        Lucene.Index.IndexWriter w;
         private readonly IList<Operation> commits;
         private readonly int idCount;
         private readonly IList<Operation> ops;
         public AnonymousThreadWrapper2(// System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun, int opCount, int threadID, object commitLock, // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
+        Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
         {
             this.startingGun = startingGun;
             this.opCount = opCount;
@@ -600,15 +603,16 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestStressConcurrentAddAndDeleteAndCommit()
     {
         int opCount = AtLeast(10000);
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
         // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
@@ -684,7 +688,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 }
             }
 
-            Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(indexCommits[i]);
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(indexCommits[i]);
             IndexSearcher s = new IndexSearcher(r);
             for (int id = 0; id < idCount; id++)
             {
@@ -779,12 +783,12 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                         else
                         {
-                            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                            Lucene.Document.Document doc = new Lucene.Document.Document();
                             doc.Add(new StoredField("threadop", threadID + "-" + ops.Count));
                             doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
                             if (Random().NextBoolean())
                             {
-                                IList<Org.Apache.Lucene.Document.Document> docs = new List();
+                                IList<Lucene.Document.Document> docs = new List();
                                 docs.Add(doc);
                                 op.seqNo = w.AddDocuments(docs);
                             }
@@ -813,14 +817,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         private readonly int threadID;
         private readonly object commitLock;
         private readonly // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w;
+        Lucene.Index.IndexWriter w;
         private readonly IList<Operation> commits;
         private readonly int idCount;
         private readonly IList<Operation> ops;
         public AnonymousThreadWrapper3(// System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun, int opCount, int threadID, object commitLock, // Cannot use RIW since it randomly commits:
-        Org.Apache.Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
+        Lucene.Index.IndexWriter w, IList<Operation> commits, int idCount, IList<Operation> ops)
         {
             this.startingGun = startingGun;
             this.opCount = opCount;
@@ -835,9 +839,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
     public virtual void TestDeleteAll()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        long a = w.AddDocument(new Lucene.Document.Document());
         long b = w.DeleteAll();
         AssertTrue(a < b);
         long c = w.Commit();

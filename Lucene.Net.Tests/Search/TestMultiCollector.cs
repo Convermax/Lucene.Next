@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMultiCollector : LuceneTestCase
 {
     private class TerminateAfterCollector : FilterCollector
@@ -61,9 +61,9 @@ public class TestMultiCollector : LuceneTestCase
                 this.pclass.count++;
             }
 
-            private readonly Org.Apache.Lucene.Search.LeafCollector @in;
+            private readonly Lucene.Search.LeafCollector @in;
             private readonly TerminateAfterCollector pclass;
-            public AnonymousFilterLeafCollector(Org.Apache.Lucene.Search.LeafCollector @in, TerminateAfterCollector pclass) : base(@in)
+            public AnonymousFilterLeafCollector(Lucene.Search.LeafCollector @in, TerminateAfterCollector pclass) : base(@in)
             {
                 this.@in = @in;
                 this.pclass = pclass;
@@ -92,9 +92,9 @@ public class TestMultiCollector : LuceneTestCase
                 this.pclass.setScorerCalled.Set(true);
             }
 
-            private readonly Org.Apache.Lucene.Search.LeafCollector @in;
+            private readonly Lucene.Search.LeafCollector @in;
             private readonly SetScorerCollector pclass;
-            public AnonymousFilterLeafCollector1(Org.Apache.Lucene.Search.LeafCollector @in, SetScorerCollector pclass) : base(@in)
+            public AnonymousFilterLeafCollector1(Lucene.Search.LeafCollector @in, SetScorerCollector pclass) : base(@in)
             {
                 this.pclass = pclass;
             }
@@ -106,10 +106,10 @@ public class TestMultiCollector : LuceneTestCase
         int iters = AtLeast(3);
         for (int iter = 0; iter < iters; ++iter)
         {
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             int numDocs = TestUtil.NextInt(Random(), 100, 1000);
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int i = 0; i < numDocs; ++i)
             {
                 w.AddDocument(doc);
@@ -192,9 +192,9 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestDisablesSetMinScore()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Lucene.Document.Document());
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         Scorable scorer = new AnonymousScorable();
@@ -244,9 +244,9 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestDisablesSetMinScoreWithEarlyTermination()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Lucene.Document.Document());
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         Scorable scorer = new AnonymousScorable1();
@@ -332,6 +332,7 @@ public class TestMultiCollector : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestNullCollectors()
     {
         // Tests that the collector rejects all null collectors.
@@ -349,6 +350,7 @@ public class TestMultiCollector : LuceneTestCase
         c.GetLeafCollector(null).SetScorer(new Score());
     }
 
+    [Test]
     public virtual void TestSingleCollector()
     {
         // Tests that if a single Collector is input, it is returned (and not MultiCollector).
@@ -357,6 +359,7 @@ public class TestMultiCollector : LuceneTestCase
         AssertSame(dc, MultiCollector.Wrap(dc, null));
     }
 
+    [Test]
     public virtual void TestCollector()
     {
         // Tests that the collector delegates calls to input collectors properly.
@@ -417,11 +420,11 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestCacheScoresIfNecessary()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
         ExpectThrows(typeof(InvalidOperationException), (() =>
@@ -446,10 +449,10 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestScorerWrappingForTopScores()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        iw.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
         Collector c1 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
@@ -508,10 +511,10 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestCollectionTermination()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        iw.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
         DummyCollector c1 = new TerminatingDummyCollector(1, ScoreMode.COMPLETE);
@@ -552,10 +555,10 @@ public class TestMultiCollector : LuceneTestCase
 
     private void DoTestSetScorerOnCollectionTermination(bool allowSkipNonCompetitive)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        iw.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
         DummyCollector c1 = new TerminatingDummyCollector(1, allowSkipNonCompetitive ? ScoreMode.TOP_SCORES : ScoreMode.COMPLETE);

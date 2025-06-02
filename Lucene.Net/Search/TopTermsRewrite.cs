@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
 {
     private readonly int size;
@@ -73,10 +73,10 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
     {
         private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt = attributes.AddAttribute(typeof(MaxNonCompetitiveBoostAttribute));
         private readonly Dictionary<BytesRef, ScoreTerm> visitedTerms = new Dictionary();
-        private Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        private Lucene.Index.TermsEnum termsEnum;
         private BoostAttribute boostAtt;
         private ScoreTerm st;
-        public override void SetNextEnum(Org.Apache.Lucene.Index.TermsEnum termsEnum)
+        public override void SetNextEnum(Lucene.Index.TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
             if (!(CompareToLastTerm(null)))

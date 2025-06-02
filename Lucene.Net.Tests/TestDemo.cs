@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Standard;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Standard;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene;
+namespace Lucene;
 public class TestDemo : LuceneTestCase
 {
     public virtual void TestDemo()
@@ -35,12 +35,12 @@ public class TestDemo : LuceneTestCase
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         System.IO.DirectoryInfo indexPath = Files.CreateTempDirectory("tempIndex");
-        using (Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(indexPath))
+        using (Lucene.Store.Directory dir = FSDirectory.Open(indexPath))
         {
             Analyzer analyzer = new StandardAnalyzer();
-            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(analyzer)))
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer)))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewTextField("fieldname", text, Field.Store.YES));
                 iw.AddDocument(doc);
             }
@@ -57,7 +57,7 @@ public class TestDemo : LuceneTestCase
                 StoredFields storedFields = searcher.StoredFields();
                 for (int i = 0; i < hits.scoreDocs.Length; i++)
                 {
-                    Org.Apache.Lucene.Document.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+                    Lucene.Document.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
                     AssertEquals(text, hitDoc["fieldname"]);
                 }
 

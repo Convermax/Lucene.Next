@@ -1,15 +1,15 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,7 +31,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBooleanQuery : LuceneTestCase
 {
     public virtual void TestEquality()
@@ -72,7 +72,7 @@ public class TestBooleanQuery : LuceneTestCase
                     query = new BoostQuery(query, Random().NextFloat());
                 }
 
-                Org.Apache.Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
                 clauses.Add(new BooleanClause(query, occur));
             }
 
@@ -153,9 +153,9 @@ public class TestBooleanQuery : LuceneTestCase
     // LUCENE-1630
     public virtual void TestNullOrSubScorer()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a b c d", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -185,16 +185,16 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestDeMorgan()
     {
-        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
+        Lucene.Store.Directory dir1 = NewDirectory();
         RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1);
-        Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc1 = new Lucene.Document.Document();
         doc1.Add(NewTextField("field", "foo bar", Field.Store.NO));
         iw1.AddDocument(doc1);
         IndexReader reader1 = iw1.GetReader();
         iw1.Dispose();
-        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Lucene.Store.Directory dir2 = NewDirectory();
         RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2);
-        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc2 = new Lucene.Document.Document();
         doc2.Add(NewTextField("field", "foo baz", Field.Store.NO));
         iw2.AddDocument(doc2);
         IndexReader reader2 = iw2.GetReader();
@@ -223,7 +223,7 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestBS2DisjunctionNextVsAdvance()
     {
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
         int numDocs = AtLeast(300);
         for (int docUpto = 0; docUpto < numDocs; docUpto++)
@@ -254,7 +254,7 @@ public class TestBooleanQuery : LuceneTestCase
                 contents += " f";
             }
 
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new TextField("field", contents, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -356,9 +356,9 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestMinShouldMatchLeniency()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a b c d", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -381,10 +381,10 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestFILTERClauseBehavesLikeMUST()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         f.SetStringValue("b d");
@@ -392,7 +392,7 @@ public class TestBooleanQuery : LuceneTestCase
         f.SetStringValue("d");
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         foreach (IList<string> requiredTerms in DummyArrays.AsList(Arrays.AsList("a", "d"), DummyArrays.AsList("a", "b", "d"), DummyArrays.AsList("d"), DummyArrays.AsList("e"), DummyArrays.AsList()))
         {
@@ -477,10 +477,10 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestFilterClauseDoesNotImpactScore()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         f.SetStringValue("b d");
@@ -488,7 +488,7 @@ public class TestBooleanQuery : LuceneTestCase
         f.SetStringValue("a d");
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery.Builder qBuilder = new BooleanQuery.Builder();
         qBuilder.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
@@ -533,14 +533,14 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestConjunctionPropagatesApproximations()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         // not LuceneTestCase.newSearcher to not have the asserting wrappers
         // and do instanceof checks
         IndexSearcher searcher = new IndexSearcher(reader);
@@ -561,14 +561,14 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestDisjunctionPropagatesApproximations()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         // to still have approximations
         searcher.SetQueryCache(null);
@@ -587,14 +587,14 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestBoostedScorerPropagatesApproximations()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         // not LuceneTestCase.newSearcher to not have the asserting wrappers
         // and do instanceof checks
         IndexSearcher searcher = new IndexSearcher(reader);
@@ -615,14 +615,14 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestExclusionPropagatesApproximations()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         // to still have approximations
         searcher.SetQueryCache(null);
@@ -641,14 +641,14 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestReqOptPropagatesApproximations()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         // to still have approximations
         searcher.SetQueryCache(null);
@@ -668,14 +668,14 @@ public class TestBooleanQuery : LuceneTestCase
     // LUCENE-9620 Add Weight#count(LeafReaderContext)
     public virtual void TestQueryMatchesCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int randomNumDocs = TestUtil.NextInt(Random(), 10, 100);
         int numMatchingDocs = 0;
         for (int i = 0; i < randomNumDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field f;
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field f;
             if (Random().NextBoolean())
             {
                 f = NewTextField("field", "a b c " + Random().NextInt(), Field.Store.NO);
@@ -691,7 +691,7 @@ public class TestBooleanQuery : LuceneTestCase
         }
 
         w.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         q.Add(new PhraseQuery("field", "a", "b"), Occur.SHOULD);
@@ -703,9 +703,9 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestConjunctionMatchesCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Store.NO);
@@ -743,9 +743,9 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestDisjunctionMatchesCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         LongPoint longPoint3dim = new LongPoint("long3dim", 3L, 4L, 5L);
         doc.Add(longPoint);
@@ -838,13 +838,13 @@ public class TestBooleanQuery : LuceneTestCase
             docContent.Add(new string[] { "small", "also small" });
         }
 
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in docContent)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -977,13 +977,13 @@ public class TestBooleanQuery : LuceneTestCase
                 1
             }
         };
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in docContent)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -1022,15 +1022,15 @@ public class TestBooleanQuery : LuceneTestCase
             allDocsCount += numDocs;
         }
 
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 for (int i = 0; i < numFieldValue; i++)
                 {
                     for (int j = 0; j < numDocsPerFieldValue[i]; j++)
                     {
-                        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new StringField("field", String.ValueOf(i), Field.Store.NO));
                         w.AddDocument(doc);
                     }
@@ -1062,9 +1062,9 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestProhibitedMatchesCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Store.NO);
@@ -1104,9 +1104,9 @@ public class TestBooleanQuery : LuceneTestCase
 
     public virtual void TestRandomBooleanQueryMatchesCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Store.NO);
@@ -1148,7 +1148,7 @@ public class TestBooleanQuery : LuceneTestCase
                         break;
                 }
 
-                Org.Apache.Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
                 if (occur == Occur.SHOULD)
                 {
                     numShouldClauses++;
@@ -1194,7 +1194,7 @@ public class TestBooleanQuery : LuceneTestCase
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
         internal Term expected;
-        public override QueryVisitor GetSubVisitor(Org.Apache.Lucene.Search.BooleanClause.Occur occur, Query parent)
+        public override QueryVisitor GetSubVisitor(Lucene.Search.BooleanClause.Occur occur, Query parent)
         {
             switch (occur)
             {

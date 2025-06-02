@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Util.Hnsw.HnswGraphBuilder;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Util.Hnsw.HnswGraphBuilder;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class HnswConcurrentMergeBuilder : HnswBuilder
 {
     private static readonly int DEFAULT_BATCH_SIZE = 2048; // number of vectors the worker handles sequentially at one batch
@@ -32,7 +32,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     private readonly HnswLock hnswLock;
     private InfoStream infoStream = InfoStream.GetDefault();
     private bool frozen;
-    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, OnHeapHnswGraph hnsw, Org.Apache.Lucene.Util.BitSet initializedNodes)
+    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes)
     {
         this.taskExecutor = taskExecutor;
         AtomicInt32 workProgress = new AtomicInt32(0);
@@ -125,9 +125,9 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         /// be added to the graph.
         /// </summary>
         private readonly AtomicInt32 workProgress;
-        private readonly Org.Apache.Lucene.Util.BitSet initializedNodes;
+        private readonly Lucene.Util.BitSet initializedNodes;
         private int batchSize = DEFAULT_BATCH_SIZE;
-        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Org.Apache.Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, M, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
+        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, M, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
         {
             this.workProgress = workProgress;
             this.initializedNodes = initializedNodes;
@@ -188,7 +188,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         private int[] nodeBuffer;
         private int upto;
         private int size;
-        private MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, Org.Apache.Lucene.Util.BitSet visited) : base(candidates, visited)
+        private MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, Lucene.Util.BitSet visited) : base(candidates, visited)
         {
             this.hnswLock = hnswLock;
         }

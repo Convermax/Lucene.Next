@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Mockfile;
+namespace Lucene.Tests.Mockfile;
 public abstract class FilterOutputStream2 : System.IO.Stream
 {
     /// <summary>

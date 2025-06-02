@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestIntArrayDocIdSet : BaseDocIdSetTestCase<IntArrayDocIdSet>
 {
-    public override IntArrayDocIdSet CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length)
+    public override IntArrayDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
     {
         int[] docs = new int[0];
         int l = 0;

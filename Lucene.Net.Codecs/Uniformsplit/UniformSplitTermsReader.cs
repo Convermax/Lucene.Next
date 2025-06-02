@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Codecs.Uniformsplit.UniformSplitPostingsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Uniformsplit.UniformSplitPostingsFormat;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class UniformSplitTermsReader : FieldsProducer
 {
     protected readonly PostingsReaderBase postingsReader;
@@ -111,26 +111,26 @@ public class UniformSplitTermsReader : FieldsProducer
         int numFields = indexInput.ReadVInt();
         if (numFields < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal number of fields= " + numFields, indexInput);
+            throw new Lucene.Index.CorruptIndexException("Illegal number of fields= " + numFields, indexInput);
         }
 
         return (blockDecoder != null && version >= VERSION_ENCODABLE_FIELDS_METADATA) ? ReadEncodedFieldsMetadata(numFields, indexInput, blockDecoder, fieldInfos, fieldMetadataReader, maxNumDocs) : ReadUnencodedFieldsMetadata(numFields, indexInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
-    protected virtual Collection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, Org.Apache.Lucene.Store.DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual Collection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         long encodedLength = metadataInput.ReadVLong();
         if (encodedLength < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal encoded length: " + encodedLength, metadataInput);
+            throw new Lucene.Index.CorruptIndexException("Illegal encoded length: " + encodedLength, metadataInput);
         }
 
         BytesRef decodedBytes = blockDecoder.Decode(metadataInput, encodedLength);
-        Org.Apache.Lucene.Store.DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
+        Lucene.Store.DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
         return ReadUnencodedFieldsMetadata(numFields, decodedMetadataInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
-    protected virtual Collection<FieldMetadata> ReadUnencodedFieldsMetadata(int numFields, Org.Apache.Lucene.Store.DataInput metadataInput, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual Collection<FieldMetadata> ReadUnencodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         Collection<FieldMetadata> fieldMetadataCollection = new List(numFields);
         for (int i = 0; i < numFields; i++)

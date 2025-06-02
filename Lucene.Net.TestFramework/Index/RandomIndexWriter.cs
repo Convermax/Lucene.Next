@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Internal.Tests;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,11 +28,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class RandomIndexWriter : IDisposable
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
-    public readonly Org.Apache.Lucene.Index.IndexWriter w;
+    public readonly Lucene.Index.IndexWriter w;
     private readonly Random r;
     internal int docCount;
     internal int flushAt;
@@ -45,7 +45,7 @@ public class RandomIndexWriter : IDisposable
     /// <summary>
     /// Returns an indexwriter that randomly mixes up thread scheduling (by yielding at test points)
     /// </summary>
-    public static Org.Apache.Lucene.Index.IndexWriter MockIndexWriter(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf, Random r)
+    public static Lucene.Index.IndexWriter MockIndexWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf, Random r)
     {
         // Randomly calls Thread.yield so we mixup thread scheduling
         Random random = new Random(r.NextLong());
@@ -64,10 +64,10 @@ public class RandomIndexWriter : IDisposable
     /// <summary>
     /// Returns an indexwriter that enables the specified test point
     /// </summary>
-    public static Org.Apache.Lucene.Index.IndexWriter MockIndexWriter(Random r, Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf, TestPoint testPoint)
+    public static Lucene.Index.IndexWriter MockIndexWriter(Random r, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf, TestPoint testPoint)
     {
         conf.SetInfoStream(new TestPointInfoStream(conf.GetInfoStream(), testPoint));
-        Org.Apache.Lucene.Index.DirectoryReader reader = null;
+        Lucene.Index.DirectoryReader reader = null;
         if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.GetOpenMode() != IndexWriterConfig.OpenMode.CREATE)
         {
             if (LuceneTestCase.VERBOSE)
@@ -79,11 +79,11 @@ public class RandomIndexWriter : IDisposable
             conf.SetIndexCommit(reader.GetIndexCommit());
         }
 
-        Org.Apache.Lucene.Index.IndexWriter iw;
+        Lucene.Index.IndexWriter iw;
         bool success = false;
         try
         {
-            iw = new AnonymousOrgApacheLuceneIndexIndexWriter(dir, conf);
+            iw = new AnonymousLuceneIndexIndexWriter(dir, conf);
             success = true;
         }
         finally
@@ -104,7 +104,7 @@ public class RandomIndexWriter : IDisposable
         return iw;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexIndexWriter : Org.Apache.Lucene.Index.IndexWriter
+    private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
         protected override bool IsEnableTestPoints()
         {
@@ -115,32 +115,32 @@ public class RandomIndexWriter : IDisposable
     /// <summary>
     /// create a RandomIndexWriter with a random config: Uses MockAnalyzer
     /// </summary>
-    public RandomIndexWriter(Random r, Org.Apache.Lucene.Store.Directory dir) : this(r, dir, LuceneTestCase.NewIndexWriterConfig(r, new MockAnalyzer(r)), true, r.NextBoolean())
+    public RandomIndexWriter(Random r, Lucene.Store.Directory dir) : this(r, dir, LuceneTestCase.NewIndexWriterConfig(r, new MockAnalyzer(r)), true, r.NextBoolean())
     {
     }
 
     /// <summary>
     /// create a RandomIndexWriter with a random config
     /// </summary>
-    public RandomIndexWriter(Random r, Org.Apache.Lucene.Store.Directory dir, Analyzer a) : this(r, dir, LuceneTestCase.NewIndexWriterConfig(r, a))
+    public RandomIndexWriter(Random r, Lucene.Store.Directory dir, Analyzer a) : this(r, dir, LuceneTestCase.NewIndexWriterConfig(r, a))
     {
     }
 
     /// <summary>
     /// create a RandomIndexWriter with the provided config
     /// </summary>
-    public RandomIndexWriter(Random r, Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig c) : this(r, dir, c, false, r.NextBoolean())
+    public RandomIndexWriter(Random r, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig c) : this(r, dir, c, false, r.NextBoolean())
     {
     }
 
     /// <summary>
     /// create a RandomIndexWriter with the provided config
     /// </summary>
-    public RandomIndexWriter(Random r, Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig c, bool useSoftDeletes) : this(r, dir, c, false, useSoftDeletes)
+    public RandomIndexWriter(Random r, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig c, bool useSoftDeletes) : this(r, dir, c, false, useSoftDeletes)
     {
     }
 
-    private RandomIndexWriter(Random r, Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig c, bool closeAnalyzer, bool useSoftDeletes)
+    private RandomIndexWriter(Random r, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig c, bool closeAnalyzer, bool useSoftDeletes)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
         this.r = new Random(r.NextLong());
@@ -401,7 +401,7 @@ public class RandomIndexWriter : IDisposable
         return seqNo;
     }
 
-    public virtual long AddIndexes(params Org.Apache.Lucene.Store.Directory[] dirs)
+    public virtual long AddIndexes(params Lucene.Store.Directory[] dirs)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         return w.AddIndexes(dirs);
@@ -425,7 +425,7 @@ public class RandomIndexWriter : IDisposable
         return w.UpdateBinaryDocValue(term, field, value);
     }
 
-    public virtual long UpdateDocValues(Term term, params Org.Apache.Lucene.Document.Field[] updates)
+    public virtual long UpdateDocValues(Term term, params Lucene.Document.Field[] updates)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         return w.UpdateDocValues(term, updates);
@@ -524,7 +524,7 @@ public class RandomIndexWriter : IDisposable
         return w.DeleteAll();
     }
 
-    public virtual Org.Apache.Lucene.Index.DirectoryReader GetReader()
+    public virtual Lucene.Index.DirectoryReader GetReader()
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         return GetReader(true, false);
@@ -597,7 +597,7 @@ public class RandomIndexWriter : IDisposable
         }
     }
 
-    public virtual Org.Apache.Lucene.Index.DirectoryReader GetReader(bool applyDeletions, bool writeAllDeletes)
+    public virtual Lucene.Index.DirectoryReader GetReader(bool applyDeletions, bool writeAllDeletes)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         getReaderCalled = true;
@@ -631,7 +631,7 @@ public class RandomIndexWriter : IDisposable
             w.Commit();
             if (r.NextBoolean())
             {
-                Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w.GetDirectory());
+                Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w.GetDirectory());
                 if (config.GetSoftDeletesField() != null)
                 {
                     return new SoftDeletesDirectoryReaderWrapper(reader, config.GetSoftDeletesField());

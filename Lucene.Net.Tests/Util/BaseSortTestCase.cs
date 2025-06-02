@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public abstract class BaseSortTestCase : LuceneTestCase
 {
     public record Entry(int value, int ord) : IComparable<Entry>
@@ -37,7 +37,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
         this.stable = stable;
     }
 
-    public abstract Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr);
+    public abstract Lucene.Index.Sorter NewSorter(Entry[] arr);
     public virtual void AssertSorted(Entry[] original, Entry[] sorted)
     {
         AssertEquals(original.Length, sorted.Length);
@@ -58,7 +58,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
         int o = Random().NextInt(1000);
         Entry[] toSort = new Entry[o + arr.Length + Random().NextInt(3)];
         Array.Copy(arr, 0, toSort, o, arr.Length);
-        Org.Apache.Lucene.Index.Sorter sorter = NewSorter(toSort);
+        Lucene.Index.Sorter sorter = NewSorter(toSort);
         sorter.Sort(o, o + arr.Length);
         AssertSorted(arr, ArrayUtil.CopyOfSubArray(toSort, o, o + arr.Length));
     }
@@ -143,7 +143,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
     // --------------------
     }
 
-    public virtual void Test(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, int length)
+    public virtual void Test(Lucene.Util.BaseSortTestCase.Strategy strategy, int length)
     {
         Random random = Random();
         Entry[] arr = new Entry[length];
@@ -155,7 +155,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
         Test(arr);
     }
 
-    public virtual void Test(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy)
+    public virtual void Test(Lucene.Util.BaseSortTestCase.Strategy strategy)
     {
         Test(strategy, Random().NextInt(20000));
     }

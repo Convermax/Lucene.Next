@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,9 +23,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestNoDeletionPolicy : LuceneTestCase
 {
+    [Test]
     public virtual void TestNoDeletionPolicy()
     {
         IndexDeletionPolicy idp = NoDeletionPolicy.INSTANCE;
@@ -33,6 +34,7 @@ public class TestNoDeletionPolicy : LuceneTestCase
         idp.OnCommit(null);
     }
 
+    [Test]
     public virtual void TestFinalSingleton()
     {
         AssertTrue(Modifier.IsFinal(typeof(NoDeletionPolicy).GetModifiers()));
@@ -41,6 +43,7 @@ public class TestNoDeletionPolicy : LuceneTestCase
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 
+    [Test]
     public virtual void TestMethodsOverridden()
     {
         // Ensures that all methods of IndexDeletionPolicy are
@@ -63,13 +66,14 @@ public class TestNoDeletionPolicy : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestAllCommitsRemain()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
         for (int i = 0; i < 10; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField("c", "a" + i, Field.Store.YES));
             writer.AddDocument(doc);
             writer.Commit();

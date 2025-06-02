@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Perfield;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Asserting;
+namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingCodec : FilterCodec
 {
     internal static void AssertThread(string @object, ThreadWrapper creationThread)

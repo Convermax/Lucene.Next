@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class IndexCommit : IComparable<IndexCommit>
 {
     /// <summary>
@@ -34,7 +34,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// <summary>
     /// Returns the {@link Directory} for the index.
     /// </summary>
-    public abstract Org.Apache.Lucene.Store.Directory GetDirectory();
+    public abstract Lucene.Store.Directory GetDirectory();
     /// <summary>
     /// Delete this commit point. This only applies when using the commit point in the context of
     /// IndexWriter's IndexDeletionPolicy.

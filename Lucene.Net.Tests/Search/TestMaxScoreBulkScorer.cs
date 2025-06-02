@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMaxScoreBulkScorer : LuceneTestCase
 {
     private class CapMaxScoreWindowAt2048Scorer : FilterScorer
@@ -46,13 +46,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private void WriteDocuments(Org.Apache.Lucene.Store.Directory dir)
+    private void WriteDocuments(Lucene.Store.Directory dir)
     {
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
         {
             foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 foreach (string value in values)
                 {
                     doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -61,7 +61,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 w.AddDocument(doc);
                 for (int i = 1; i < MaxScoreBulkScorer.INNER_WINDOW_SIZE; ++i)
                 {
-                    w.AddDocument(new Org.Apache.Lucene.Document.Document());
+                    w.AddDocument(new Lucene.Document.Document());
                 }
             }
 
@@ -71,7 +71,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithTwoDisjunctionClauses()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -132,7 +132,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithTwoDisjunctionClausesAndSkipping()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -188,7 +188,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithThreeDisjunctionClauses()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -252,7 +252,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithThreeDisjunctionClausesAndSkipping()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -360,15 +360,15 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestDeletes()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc1 = new Lucene.Document.Document();
         doc1.Add(new StringField("field", "foo", Store.NO));
         doc1.Add(new StringField("field", "bar", Store.NO));
         doc1.Add(new StringField("field", "quux", Store.NO));
-        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Document doc3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Document.Document doc3 = new Lucene.Document.Document();
         foreach (IndexableField field in doc1)
         {
             doc2.Add(field);

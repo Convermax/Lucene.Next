@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestOneMergeWrappingMergePolicy : LuceneTestCase
 {
     private class PredeterminedMergePolicy : MergePolicy
@@ -62,9 +62,10 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestSegmentsAreWrapped()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             // first create random merge specs
             MergePolicy.MergeSpecification msM = CreateRandomMergeSpecification(dir);
@@ -101,7 +102,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
         }
     }
 
-    private static MergePolicy.MergeSpecification CreateRandomMergeSpecification(Org.Apache.Lucene.Store.Directory dir)
+    private static MergePolicy.MergeSpecification CreateRandomMergeSpecification(Lucene.Store.Directory dir)
     {
         MergePolicy.MergeSpecification ms;
         if (0 < Random().NextInt(10))
@@ -111,7 +112,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             // append up to 10 (random non-sensical) one merge objects
             for (int ii = 0; ii < Random().NextInt(10); ++ii)
             {
-                Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
+                Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
                 IList<SegmentCommitInfo> segments = new LinkedList<SegmentCommitInfo>();
                 segments.Add(new SegmentCommitInfo(si, 0, 0, 0, 0, 0, StringHelper.RandomId()));
                 ms.Add(new MergePolicy.OneMerge(segments));

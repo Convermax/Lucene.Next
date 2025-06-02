@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Tokenattributes;
-public interface KeywordAttribute : Org.Apache.Lucene.Util.Attribute
+namespace Lucene.Analysis.Tokenattributes;
+public interface KeywordAttribute : Lucene.Util.Attribute
 {
     /// <summary>
     /// Returns <code>true</code> if the current token is a keyword, otherwise <code>false</code>

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class BM25Similarity : Similarity
 {
     private readonly float k1;
@@ -170,7 +170,7 @@ public class BM25Similarity : Similarity
         return Explanation.Match((float)(idf), "idf, sum of:", details);
     }
 
-    public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(collectionStats, termStats[0]) : IdfExplain(collectionStats, termStats);
         float avgdl = AvgFieldLength(collectionStats);
@@ -186,7 +186,7 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// Collection statistics for the BM25 model.
     /// </summary>
-    private class BM25Scorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    private class BM25Scorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
         /// <summary>
         /// query boost

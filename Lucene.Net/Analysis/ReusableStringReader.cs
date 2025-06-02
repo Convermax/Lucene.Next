@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 internal sealed class ReusableStringReader : System.IO.TextReader
 {
     private int pos = 0, size = 0;

@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs.Lucene912;
+using Lucene.Internal.Vectorization;
+using Lucene.Store;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public sealed class ForDeltaUtil
 {
     private static readonly int ONE_BLOCK_SIZE_FOURTH = BLOCK_SIZE / 4;
@@ -245,7 +245,7 @@ public sealed class ForDeltaUtil
     /// Encode deltas of a strictly monotonically increasing sequence of integers. The provided {@code
     /// longs} are expected to be deltas between consecutive values.
     /// </summary>
-    internal void EncodeDeltas(long[] longs, Org.Apache.Lucene.Store.DataOutput @out)
+    internal void EncodeDeltas(long[] longs, Lucene.Store.DataOutput @out)
     {
         if (longs[0] == 1 && PForUtil.AllEqual(longs))
         {

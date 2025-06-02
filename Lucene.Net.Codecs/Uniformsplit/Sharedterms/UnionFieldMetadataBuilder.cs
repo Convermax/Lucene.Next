@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Codecs.Uniformsplit;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Uniformsplit;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+namespace Lucene.Codecs.Uniformsplit.Sharedterms;
 public class UnionFieldMetadataBuilder
 {
     private long dictionaryStartFP;

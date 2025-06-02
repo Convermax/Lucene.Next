@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,15 +22,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestForceMergeForever : LuceneTestCase
 {
     // Just counts how many merges are done
-    private class MyIndexWriter : Org.Apache.Lucene.Index.IndexWriter
+    private class MyIndexWriter : Lucene.Index.IndexWriter
     {
         internal AtomicInt32 mergeCount = new AtomicInt32();
         private bool first;
-        public MyIndexWriter(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf) : base(dir, conf)
+        public MyIndexWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf) : base(dir, conf)
         {
         }
 
@@ -53,10 +53,10 @@ public class TestForceMergeForever : LuceneTestCase
 
     public virtual void Test()
     {
-        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Lucene.Store.Directory d = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         // SMS can cause this test to run indefinitely long:
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         MyIndexWriter w = new MyIndexWriter(d, iwc);

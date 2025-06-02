@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Index;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class DocValuesConsumer : IDisposable
 {
     /// <summary>
@@ -527,12 +527,12 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     private class MergedTermsEnum : BaseTermsEnum
     {
-        private readonly Org.Apache.Lucene.Index.TermsEnum[] subs;
+        private readonly Lucene.Index.TermsEnum[] subs;
         private readonly OrdinalMap ordinalMap;
         private readonly long valueCount;
         private long ord = -1;
         private BytesRef term;
-        internal MergedTermsEnum(OrdinalMap ordinalMap, Org.Apache.Lucene.Index.TermsEnum[] subs)
+        internal MergedTermsEnum(OrdinalMap ordinalMap, Lucene.Index.TermsEnum[] subs)
         {
             this.ordinalMap = ordinalMap;
             this.subs = subs;
@@ -557,7 +557,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
 
             int subNum = ordinalMap.GetFirstSegmentNumber(ord);
-            Org.Apache.Lucene.Index.TermsEnum sub = subs[subNum];
+            Lucene.Index.TermsEnum sub = subs[subNum];
             long subOrd = ordinalMap.GetFirstSegmentOrd(ord);
             do
             {
@@ -574,7 +574,7 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             throw new NotSupportedException();
         }
@@ -616,8 +616,8 @@ public abstract class DocValuesConsumer : IDisposable
     private class SortedDocValuesSub : DocIDMerger.Sub
     {
         internal readonly SortedDocValues values;
-        internal readonly Org.Apache.Lucene.Util.LongValues map;
-        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, Org.Apache.Lucene.Util.LongValues map) : base(docMap)
+        internal readonly Lucene.Util.LongValues map;
+        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, Lucene.Util.LongValues map) : base(docMap)
         {
             this.values = values;
             this.map = map;
@@ -664,7 +664,7 @@ public abstract class DocValuesConsumer : IDisposable
         int numReaders = toMerge.Count;
         SortedDocValues[] dvs = toMerge.ToArray(new SortedDocValues[numReaders]);
         // step 1: iterate thru each sub and mark terms still in use
-        Org.Apache.Lucene.Index.TermsEnum[] liveTerms = new Org.Apache.Lucene.Index.TermsEnum[dvs.Length];
+        Lucene.Index.TermsEnum[] liveTerms = new Lucene.Index.TermsEnum[dvs.Length];
         long[] weights = new long[liveTerms.Length];
         for (int sub = 0; sub < numReaders; sub++)
         {
@@ -809,9 +809,9 @@ public abstract class DocValuesConsumer : IDisposable
             return subs[segmentNumber].values.LookupOrd(segmentOrd);
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+        public override Lucene.Index.TermsEnum TermsEnum()
         {
-            Org.Apache.Lucene.Index.TermsEnum[] termsEnurmSubs = new Org.Apache.Lucene.Index.TermsEnum[subs.Count];
+            Lucene.Index.TermsEnum[] termsEnurmSubs = new Lucene.Index.TermsEnum[subs.Count];
             for (int sub = 0; sub < termsEnurmSubs.Length; ++sub)
             {
                 termsEnurmSubs[sub] = subs[sub].values.TermsEnum();
@@ -839,8 +839,8 @@ public abstract class DocValuesConsumer : IDisposable
     private class SortedSetDocValuesSub : DocIDMerger.Sub
     {
         internal readonly SortedSetDocValues values;
-        internal readonly Org.Apache.Lucene.Util.LongValues map;
-        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, Org.Apache.Lucene.Util.LongValues map) : base(docMap)
+        internal readonly Lucene.Util.LongValues map;
+        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, Lucene.Util.LongValues map) : base(docMap)
         {
             this.values = values;
             this.map = map;
@@ -890,7 +890,7 @@ public abstract class DocValuesConsumer : IDisposable
         }
 
         // step 1: iterate thru each sub and mark terms still in use
-        Org.Apache.Lucene.Index.TermsEnum[] liveTerms = new Org.Apache.Lucene.Index.TermsEnum[toMerge.Count];
+        Lucene.Index.TermsEnum[] liveTerms = new Lucene.Index.TermsEnum[toMerge.Count];
         long[] weights = new long[liveTerms.Length];
         for (int sub = 0; sub < liveTerms.Length; sub++)
         {
@@ -989,9 +989,9 @@ public abstract class DocValuesConsumer : IDisposable
             return map.GetValueCount();
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+        public override Lucene.Index.TermsEnum TermsEnum()
         {
-            Org.Apache.Lucene.Index.TermsEnum[] subs = new Org.Apache.Lucene.Index.TermsEnum[toMerge.Count];
+            Lucene.Index.TermsEnum[] subs = new Lucene.Index.TermsEnum[toMerge.Count];
             for (int sub = 0; sub < subs.Length; ++sub)
             {
                 subs[sub] = toMerge[sub].TermsEnum();
@@ -1076,7 +1076,7 @@ public abstract class DocValuesConsumer : IDisposable
     internal class BitsFilteredTermsEnum : FilteredTermsEnum
     {
         internal readonly LongBitSet liveTerms;
-        internal BitsFilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
+        internal BitsFilteredTermsEnum(Lucene.Index.TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
         {
             if (!(liveTerms != null))
                 Debug.Fail("liveTerms!=null");

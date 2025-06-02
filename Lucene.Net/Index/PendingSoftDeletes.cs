@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class PendingSoftDeletes : PendingDeletes
 {
     private readonly string field;
@@ -105,7 +105,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
             Debug.Fail(GetDelCount() + " > " + info.info.MaxDoc());
     }
 
-    internal override bool WriteLiveDocs(Org.Apache.Lucene.Store.Directory dir)
+    internal override bool WriteLiveDocs(Lucene.Store.Directory dir)
     {
         // we need to set this here to make sure our stats in SCI are up-to-date otherwise we might hit
         // an assertion
@@ -246,8 +246,8 @@ internal sealed class PendingSoftDeletes : PendingDeletes
 
     private FieldInfos ReadFieldInfos()
     {
-        Org.Apache.Lucene.Index.SegmentInfo segInfo = info.info;
-        Org.Apache.Lucene.Store.Directory dir = segInfo.dir;
+        Lucene.Index.SegmentInfo segInfo = info.info;
+        Lucene.Store.Directory dir = segInfo.dir;
         if (info.HasFieldUpdates() == false)
         {
             // updates always outside of CFS

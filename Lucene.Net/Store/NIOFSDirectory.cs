@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class NIOFSDirectory : FSDirectory
 {
     /// <summary>
@@ -44,7 +44,7 @@ public class NIOFSDirectory : FSDirectory
     {
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         EnsureCanRead(name);
@@ -91,7 +91,7 @@ public class NIOFSDirectory : FSDirectory
         /// end offset (start+length)
         /// </summary>
         protected readonly long end;
-        public NIOFSIndexInput(string resourceDesc, FileChannel fc, Org.Apache.Lucene.Store.IOContext context) : base(resourceDesc, context)
+        public NIOFSIndexInput(string resourceDesc, FileChannel fc, Lucene.Store.IOContext context) : base(resourceDesc, context)
         {
             this.channel = fc;
             this.off = 0L;

@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Geo.XYEncodingUtils;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.XYEncodingUtils;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,13 +24,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class XYShapeQuery : SpatialQuery
 {
     /// <summary>
     /// Creates a query that matches all indexed shapes to the provided polygons
     /// </summary>
-    internal XYShapeQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params XYGeometry[] geometries) : base(field, queryRelation, geometries)
+    internal XYShapeQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params XYGeometry[] geometries) : base(field, queryRelation, geometries)
     {
     }
 
@@ -46,7 +46,7 @@ internal sealed class XYShapeQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
+        protected override Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             double minY = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, 0));
             double minX = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.BYTES));

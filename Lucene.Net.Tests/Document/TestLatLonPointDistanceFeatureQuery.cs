@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 {
     public virtual void TestEqualsAndHashcode()
@@ -49,9 +49,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestBasics()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
         LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0.0, 0.0);
@@ -73,7 +73,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         point.SetLocationValue(-1, -1);
         docValue.SetLocationValue(-1, -1);
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, pivotDistance);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, null, 1);
@@ -97,9 +97,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestCrossesDateLine()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
         LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0.0, 0.0);
@@ -121,7 +121,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         point.SetLocationValue(0, 140);
         docValue.SetLocationValue(1, 140);
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 0, 179, pivotDistance);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -146,9 +146,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestMissingValue()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0, 0);
         doc.Add(point);
         LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0, 0);
@@ -156,11 +156,11 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         point.SetLocationValue(3, 3);
         docValue.SetLocationValue(3, 3);
         w.AddDocument(doc);
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
+        w.AddDocument(new Lucene.Document.Document());
         point.SetLocationValue(7, 7);
         docValue.SetLocationValue(7, 7);
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(3, 1);
@@ -177,9 +177,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestMultiValued()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
             new[]
@@ -206,7 +206,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
             new[]
@@ -238,7 +238,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
             new[]
@@ -270,7 +270,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
             new[]
@@ -287,7 +287,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
             new[]
@@ -309,7 +309,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 0, 0, 200);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -333,9 +333,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0., 0.);
         doc.Add(point);
         LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0., 0.);
@@ -370,9 +370,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestCompareSorting()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0., 0.);
         doc.Add(point);
         LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0., 0.);
@@ -387,7 +387,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
             w.AddDocument(doc);
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         double lat = Random().NextDouble() * 180 - 90;
         double lon = Random().NextDouble() * 360 - 180;

@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingTermVectorsWriter;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Codecs.Lucene90.Compressing.Lucene90CompressingTermVectorsWriter;
+using Lucene.Codecs;
+using Lucene.Codecs.Compressing;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 {
     private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
@@ -81,14 +81,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public Lucene90CompressingTermVectorsReader(Org.Apache.Lucene.Store.Directory d, Org.Apache.Lucene.Index.SegmentInfo si, string segmentSuffix, FieldInfos fn, Org.Apache.Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode)
+    public Lucene90CompressingTermVectorsReader(Lucene.Store.Directory d, Lucene.Index.SegmentInfo si, string segmentSuffix, FieldInfos fn, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode)
     {
         this.compressionMode = compressionMode;
         string segment = si.name;
         bool success = false;
         fieldInfos = fn;
         numDocs = si.MaxDoc();
-        Org.Apache.Lucene.Store.ChecksumIndexInput metaIn = null;
+        Lucene.Store.ChecksumIndexInput metaIn = null;
         try
         {
             // Open the data file
@@ -115,17 +115,17 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             numDirtyDocs = metaIn.ReadVLong();
             if (numChunks < numDirtyChunks)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Cannot have more dirty chunks than chunks: numChunks=" + numChunks + ", numDirtyChunks=" + numDirtyChunks, metaIn);
+                throw new Lucene.Index.CorruptIndexException("Cannot have more dirty chunks than chunks: numChunks=" + numChunks + ", numDirtyChunks=" + numDirtyChunks, metaIn);
             }
 
             if ((numDirtyChunks == 0) != (numDirtyDocs == 0))
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Cannot have dirty chunks without dirty docs or vice-versa: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
+                throw new Lucene.Index.CorruptIndexException("Cannot have dirty chunks without dirty docs or vice-versa: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
             }
 
             if (numDirtyDocs < numDirtyChunks)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Cannot have more dirty chunks than documents within dirty chunks: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
+                throw new Lucene.Index.CorruptIndexException("Cannot have more dirty chunks than documents within dirty chunks: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
             }
 
             decompressor = compressionMode.NewDecompressor();
@@ -323,7 +323,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int chunkDocs = vectorsStream.ReadVInt() >>> 1;
         if (doc < docBase || doc >= docBase + chunkDocs || docBase + chunkDocs > numDocs)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("docBase=" + docBase + ",chunkDocs=" + chunkDocs + ",doc=" + doc, vectorsStream);
+            throw new Lucene.Index.CorruptIndexException("docBase=" + docBase + ",chunkDocs=" + chunkDocs + ",doc=" + doc, vectorsStream);
         }
 
         this.blockState = new BlockState(startPointer, docBase, chunkDocs);
@@ -389,14 +389,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
         // read field numbers and flags
         int[] fieldNumOffs = new int[numFields];
-        Org.Apache.Lucene.Util.LongValues flags;
+        Lucene.Util.LongValues flags;
         {
             int bitsPerOff = DirectWriter.BitsRequired(fieldNums.Length - 1);
-            Org.Apache.Lucene.Util.LongValues allFieldNumOffs = DirectReader.GetInstance(Slice(vectorsStream), bitsPerOff);
+            Lucene.Util.LongValues allFieldNumOffs = DirectReader.GetInstance(Slice(vectorsStream), bitsPerOff);
             switch (vectorsStream.ReadVInt())
             {
                 case 0:
-                    Org.Apache.Lucene.Util.LongValues fieldFlags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
+                    Lucene.Util.LongValues fieldFlags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
                     ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
                     DirectWriter writer = DirectWriter.GetInstance(@out, totalFields, FLAGS_BITS);
                     for (int i = 0; i < totalFields; ++i)
@@ -425,7 +425,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         // number of terms per field for all fields
-        Org.Apache.Lucene.Util.LongValues numTerms;
+        Lucene.Util.LongValues numTerms;
         int totalTerms;
         {
             int bitsRequired = vectorsStream.ReadVInt();
@@ -761,7 +761,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     }
 
     // field -> term index -> position index
-    private int[][] PositionIndex(int skip, int numFields, Org.Apache.Lucene.Util.LongValues numTerms, int[] termFreqs)
+    private int[][] PositionIndex(int skip, int numFields, Lucene.Util.LongValues numTerms, int[] termFreqs)
     {
         int[][] positionIndex = new int[numFields][];
         int termIndex = 0;
@@ -787,7 +787,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return positionIndex;
     }
 
-    private int[][] ReadPositions(int skip, int numFields, Org.Apache.Lucene.Util.LongValues flags, Org.Apache.Lucene.Util.LongValues numTerms, int[] termFreqs, int flag, int totalPositions, int[][] positionIndex)
+    private int[][] ReadPositions(int skip, int numFields, Lucene.Util.LongValues flags, Lucene.Util.LongValues numTerms, int[] termFreqs, int flag, int totalPositions, int[][] positionIndex)
     {
         int[][] positions = new int[numFields][];
         reader.Reset(vectorsStream, totalPositions);
@@ -1010,7 +1010,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             this.totalTermFreq = ttf;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             TVTermsEnum termsEnum = new TVTermsEnum();
             termsEnum.Reset(numTerms, flags, prefixLengths, suffixLengths, termFreqs, positionIndex, positions, startOffsets, lengths, payloadIndex, payloadBytes, new ByteArrayDataInput(termBytes.bytes, termBytes.offset, termBytes.length));
@@ -1119,7 +1119,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return term;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             if (ord < numTerms && ord >= 0)
             {
@@ -1382,7 +1382,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return GetType().GetSimpleName() + "(mode=" + compressionMode + ",chunksize=" + chunkSize + ")";
     }
 
-    public Org.Apache.Lucene.Index.Fields this[int doc]
+    public Lucene.Index.Fields this[int doc]
     {
         get
         {

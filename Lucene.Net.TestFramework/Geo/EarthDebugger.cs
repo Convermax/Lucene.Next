@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Util;
+using Lucene.Geo;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Geo;
+namespace Lucene.Tests.Geo;
 public class EarthDebugger
 {
     internal readonly StringBuilder b = new StringBuilder();

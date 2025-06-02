@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class ByteBuffersDirectory : BaseDirectory
 {
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = ((fileName, output) =>
@@ -105,7 +105,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         return file != null;
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         FileEntry e = new FileEntry(name);
@@ -117,7 +117,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         return e.CreateOutput(outputToInput);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         while (true)
@@ -163,7 +163,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         EnsureOpen();
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
         FileEntry e = files[name];
@@ -215,7 +215,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             return local.Clone();
         }
 
-        internal Org.Apache.Lucene.Store.IndexOutput CreateOutput(Func<string, ByteBuffersDataOutput, IndexInput> outputToInput)
+        internal Lucene.Store.IndexOutput CreateOutput(Func<string, ByteBuffersDataOutput, IndexInput> outputToInput)
         {
             if (content != null)
             {

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonDocValuesMultiPointPointQueries : BaseLatLonDocValueTestCase
 {
     protected override ShapeType GetShapeType()
@@ -41,10 +41,10 @@ public class TestLatLonDocValuesMultiPointPointQueries : BaseLatLonDocValueTestC
         return points;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string name, object o)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         Point[] points = (Point[])(o);
-        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[points.Length];
+        Lucene.Document.Field[] fields = new Lucene.Document.Field[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
             fields[i] = new LatLonDocValuesField(FIELD_NAME, points[i].GetLat(), points[i].GetLon());
@@ -66,7 +66,7 @@ public class TestLatLonDocValuesMultiPointPointQueries : BaseLatLonDocValueTestC
             POINTVALIDATOR = new TestLatLonPointShapeQueries.PointValidator(encoder);
         }
 
-        public override Validator SetRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             POINTVALIDATOR.queryRelation = relation;
@@ -101,6 +101,7 @@ public class TestLatLonDocValuesMultiPointPointQueries : BaseLatLonDocValueTestC
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(10000);

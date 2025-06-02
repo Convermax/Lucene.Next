@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 internal sealed class FixedLengthBytesRefArray : SortableBytesRefArray
 {
     private readonly int valueLength;
@@ -133,10 +133,10 @@ internal sealed class FixedLengthBytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> comp;
+        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp;
         private readonly FixedLengthBytesRefArray pclass;
         private readonly int[] orderedEntries;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> comp, FixedLengthBytesRefArray pclass, int[] orderedEntries) : base(comp)
+        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, FixedLengthBytesRefArray pclass, int[] orderedEntries) : base(comp)
         {
             this.comp = comp;
             this.pclass = pclass;

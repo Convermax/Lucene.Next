@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs.Compressing;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Codecs.Compressing;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs.Compressing;
+using Lucene.Store;
+using Lucene.Tests.Codecs.Compressing;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Compressing.Dummy;
+namespace Lucene.Tests.Codecs.Compressing.Dummy;
 public class DummyCompressingCodec : CompressingCodec
 {
     public static readonly CompressionMode DUMMY = new AnonymousCompressionMode();
@@ -48,7 +48,7 @@ public class DummyCompressingCodec : CompressingCodec
     private static readonly Decompressor DUMMY_DECOMPRESSOR = new AnonymousDecompressor();
     private sealed class AnonymousDecompressor : Decompressor
     {
-        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (!(offset + length <= originalLength))
                 Debug.Fail("offset+length<=originalLength");
@@ -71,7 +71,7 @@ public class DummyCompressingCodec : CompressingCodec
     private static readonly Compressor DUMMY_COMPRESSOR = new AnonymousCompressor();
     private sealed class AnonymousCompressor : Compressor
     {
-        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
         {
             @out.CopyBytes(buffersInput, buffersInput.Length());
         }

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,11 +20,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestRecyclingByteBlockAllocator : LuceneTestCase
 {
     /// <summary>
     /// </summary>
+    [Before]
     public override void SetUp()
     {
         base.SetUp();
@@ -35,6 +36,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
         return new RecyclingByteBlockAllocator(Random().NextInt(97), Counter.NewCounter());
     }
 
+    [Test]
     public virtual void TestAllocate()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
@@ -56,6 +58,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestAllocateAndRecycle()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
@@ -96,6 +99,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestAllocateAndFree()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();

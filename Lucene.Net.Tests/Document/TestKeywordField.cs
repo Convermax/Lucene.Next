@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,17 +23,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestKeywordField : LuceneTestCase
 {
     public virtual void TestSetBytesValue()
     {
-        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        Lucene.Document.Field[] fields = new Lucene.Document.Field[]
         {
             new KeywordField("name", NewBytesRef("value"), Field.Store.NO),
             new KeywordField("name", NewBytesRef("value"), Field.Store.YES)
         };
-        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        foreach (Lucene.Document.Field field in fields)
         {
             AssertEquals(NewBytesRef("value"), field.BinaryValue());
             AssertNull(field.StringValue());
@@ -62,12 +62,12 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestSetStringValue()
     {
-        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        Lucene.Document.Field[] fields = new Lucene.Document.Field[]
         {
             new KeywordField("name", "value", Field.Store.NO),
             new KeywordField("name", "value", Field.Store.YES)
         };
-        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        foreach (Lucene.Document.Field field in fields)
         {
             AssertEquals("value", field.StringValue());
             AssertEquals(NewBytesRef("value"), field.BinaryValue());
@@ -96,13 +96,13 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestIndexBytesValue()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         w.AddDocument(Collections.Singleton(new KeywordField("field", NewBytesRef("value"), Field.Store.YES)));
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
-        Org.Apache.Lucene.Index.TermsEnum terms = leaf.Terms("field").GetEnumerator();
+        Lucene.Index.TermsEnum terms = leaf.Terms("field").GetEnumerator();
         AssertEquals(new BytesRef("value"), terms.Next());
         AssertNull(terms.Next());
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
@@ -110,7 +110,7 @@ public class TestKeywordField : LuceneTestCase
         AssertEquals(1, values.DocValueCount());
         AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
-        Org.Apache.Lucene.Document.Document storedDoc = leaf.StoredFields().Document(0);
+        Lucene.Document.Document storedDoc = leaf.StoredFields().Document(0);
         AssertEquals(new BytesRef("value"), storedDoc.GetBinaryValue("field"));
         reader.Dispose();
         dir.Dispose();
@@ -118,13 +118,13 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestIndexStringValue()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         w.AddDocument(Collections.Singleton(new KeywordField("field", "value", Field.Store.YES)));
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
-        Org.Apache.Lucene.Index.TermsEnum terms = leaf.Terms("field").GetEnumerator();
+        Lucene.Index.TermsEnum terms = leaf.Terms("field").GetEnumerator();
         AssertEquals(new BytesRef("value"), terms.Next());
         AssertNull(terms.Next());
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
@@ -132,7 +132,7 @@ public class TestKeywordField : LuceneTestCase
         AssertEquals(1, values.DocValueCount());
         AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
-        Org.Apache.Lucene.Document.Document storedDoc = leaf.StoredFields().Document(0);
+        Lucene.Document.Document storedDoc = leaf.StoredFields().Document(0);
         AssertEquals("value", storedDoc["field"]);
         reader.Dispose();
         dir.Dispose();

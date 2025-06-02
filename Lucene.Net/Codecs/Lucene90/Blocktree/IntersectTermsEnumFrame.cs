@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+namespace Lucene.Codecs.Lucene90.Blocktree;
 internal sealed class IntersectTermsEnumFrame
 {
     internal readonly int ord;
@@ -194,7 +194,7 @@ internal sealed class IntersectTermsEnumFrame
         }
         catch (ArgumentException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException(e.GetMessage(), ite.@in, e);
+            throw new Lucene.Index.CorruptIndexException(e.GetMessage(), ite.@in, e);
         }
 
         compressionAlg.Read(ite.@in, suffixBytes, numSuffixBytes);

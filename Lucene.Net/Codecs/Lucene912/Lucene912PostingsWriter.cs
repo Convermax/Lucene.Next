@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,15 +24,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public class Lucene912PostingsWriter : PushPostingsWriterBase
 {
-    internal static readonly Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState EMPTY_STATE = new Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
-    internal Org.Apache.Lucene.Store.IndexOutput metaOut;
-    internal Org.Apache.Lucene.Store.IndexOutput docOut;
-    internal Org.Apache.Lucene.Store.IndexOutput posOut;
-    internal Org.Apache.Lucene.Store.IndexOutput payOut;
-    internal Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState lastState;
+    internal static readonly Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState EMPTY_STATE = new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+    internal Lucene.Store.IndexOutput metaOut;
+    internal Lucene.Store.IndexOutput docOut;
+    internal Lucene.Store.IndexOutput posOut;
+    internal Lucene.Store.IndexOutput payOut;
+    internal Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState lastState;
     // Holds starting file pointers for current term:
     private long docStartFP;
     private long posStartFP;
@@ -92,8 +92,8 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene912PostingsFormat.META_EXTENSION);
         string docFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene912PostingsFormat.DOC_EXTENSION);
         metaOut = state.directory.CreateOutput(metaFileName, state.context);
-        Org.Apache.Lucene.Store.IndexOutput posOut = null;
-        Org.Apache.Lucene.Store.IndexOutput payOut = null;
+        Lucene.Store.IndexOutput posOut = null;
+        Lucene.Store.IndexOutput payOut = null;
         bool success = false;
         try
         {
@@ -163,12 +163,12 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         freqBuffer = new long[BLOCK_SIZE];
     }
 
-    public override Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState NewTermState()
+    public override Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState NewTermState()
     {
-        return new Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
     }
 
-    public override void Init(Org.Apache.Lucene.Store.IndexOutput termsOut, SegmentWriteState state)
+    public override void Init(Lucene.Store.IndexOutput termsOut, SegmentWriteState state)
     {
         CodecUtil.WriteIndexHeader(termsOut, TERMS_CODEC, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
         termsOut.WriteVInt(BLOCK_SIZE);
@@ -216,7 +216,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         int docDelta = docID - lastDocID;
         if (docID < 0 || docDelta <= 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("docs out of order (" + docID + " <= " + lastDocID + " )", docOut);
+            throw new Lucene.Index.CorruptIndexException("docs out of order (" + docID + " <= " + lastDocID + " )", docOut);
         }
 
         docDeltaBuffer[docBufferUpto] = docDelta;
@@ -261,12 +261,12 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     {
         if (position > IndexWriter.MAX_POSITION)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("position=" + position + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + ")", docOut);
+            throw new Lucene.Index.CorruptIndexException("position=" + position + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + ")", docOut);
         }
 
         if (position < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("position=" + position + " is < 0", docOut);
+            throw new Lucene.Index.CorruptIndexException("position=" + position + " is < 0", docOut);
         }
 
         posDeltaBuffer[posBufferUpto] = position - lastPosition;
@@ -336,7 +336,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     /// especially slow when the number of bytes is variable, so this special layout helps in the case
     /// when the number likely requires 15 bits or less
     /// </summary>
-    internal static void WriteVInt15(Org.Apache.Lucene.Store.DataOutput @out, int v)
+    internal static void WriteVInt15(Lucene.Store.DataOutput @out, int v)
     {
         if (!(v >= 0))
             Debug.Fail("v>=0");
@@ -346,7 +346,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     /// <summary>
     /// </summary>
     /// <remarks>@see#writeVInt15(DataOutput, int)</remarks>
-    internal static void WriteVLong15(Org.Apache.Lucene.Store.DataOutput @out, long v)
+    internal static void WriteVLong15(Lucene.Store.DataOutput @out, long v)
     {
         if (!(v >= 0))
             Debug.Fail("v>=0");
@@ -375,7 +375,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         {
             if (writeFreqs)
             {
-                IList<Org.Apache.Lucene.Index.Impact> impacts = level0FreqNormAccumulator.GetCompetitiveFreqNormPairs();
+                IList<Lucene.Index.Impact> impacts = level0FreqNormAccumulator.GetCompetitiveFreqNormPairs();
                 if (impacts.Count > maxNumImpactsAtLevel0)
                 {
                     maxNumImpactsAtLevel0 = impacts.Count;
@@ -455,7 +455,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         long level1End;
         if (writeFreqs)
         {
-            IList<Org.Apache.Lucene.Index.Impact> impacts = level1CompetitiveFreqNormAccumulator.GetCompetitiveFreqNormPairs();
+            IList<Lucene.Index.Impact> impacts = level1CompetitiveFreqNormAccumulator.GetCompetitiveFreqNormPairs();
             if (impacts.Count > maxNumImpactsAtLevel1)
             {
                 maxNumImpactsAtLevel1 = impacts.Count;
@@ -507,10 +507,10 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
             Debug.Fail(docOut.GetFilePointer() + " " + level1End);
     }
 
-    internal static void WriteImpacts(Collection<Org.Apache.Lucene.Index.Impact> impacts, Org.Apache.Lucene.Store.DataOutput @out)
+    internal static void WriteImpacts(Collection<Lucene.Index.Impact> impacts, Lucene.Store.DataOutput @out)
     {
-        Org.Apache.Lucene.Index.Impact previous = new Org.Apache.Lucene.Index.Impact(0, 0);
-        foreach (Org.Apache.Lucene.Index.Impact impact in impacts)
+        Lucene.Index.Impact previous = new Lucene.Index.Impact(0, 0);
+        foreach (Lucene.Index.Impact impact in impacts)
         {
             if (!(impact.freq > previous.freq))
                 Debug.Fail("impact.freq>previous.freq");
@@ -538,7 +538,7 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
     /// </summary>
     public override void FinishTerm(BlockTermState _state)
     {
-        Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
+        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
         if (!(state.docFreq > 0))
             Debug.Fail("state.docFreq>0");
         // TODO: wasteful we are counting this (counting # docs
@@ -659,9 +659,9 @@ public class Lucene912PostingsWriter : PushPostingsWriterBase
         docCount = 0;
     }
 
-    public override void EncodeTerm(Org.Apache.Lucene.Store.DataOutput @out, FieldInfo fieldInfo, BlockTermState _state, bool absolute)
+    public override void EncodeTerm(Lucene.Store.DataOutput @out, FieldInfo fieldInfo, BlockTermState _state, bool absolute)
     {
-        Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
+        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
         if (absolute)
         {
             lastState = EMPTY_STATE;

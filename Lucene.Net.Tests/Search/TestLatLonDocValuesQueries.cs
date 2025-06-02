@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Tests.Geo;
+using Lucene.Document;
+using Lucene.Geo;
+using Lucene.Tests.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,10 +22,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestLatLonDocValuesQueries : BaseGeoPointTestCase
 {
-    protected override void AddPointToDoc(string field, Org.Apache.Lucene.Document.Document doc, double lat, double lon)
+    protected override void AddPointToDoc(string field, Lucene.Document.Document doc, double lat, double lon)
     {
         doc.Add(new LatLonDocValuesField(field, lat, lon));
     }

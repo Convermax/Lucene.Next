@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class SimpleCollector : Collector, LeafCollector
 {
     public LeafCollector GetLeafCollector(LeafReaderContext context)
@@ -41,5 +41,5 @@ public abstract class SimpleCollector : Collector, LeafCollector
     }
 
     public abstract void Collect(int doc);
-    public abstract Org.Apache.Lucene.Search.ScoreMode ScoreMode();
+    public abstract Lucene.Search.ScoreMode ScoreMode();
 }

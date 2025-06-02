@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,29 +23,32 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
 {
+    [Before]
     public override void SetUp()
     {
         base.SetUp();
     }
 
+    [After]
     public override void TearDown()
     {
         base.TearDown();
     }
 
-    private SnapshotDeletionPolicy GetDeletionPolicy(Org.Apache.Lucene.Store.Directory dir)
+    private SnapshotDeletionPolicy GetDeletionPolicy(Lucene.Store.Directory dir)
     {
         return new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE);
     }
 
+    [Test]
     public virtual void TestExistingSnapshots()
     {
         int numSnapshots = 3;
         MockDirectoryWrapper dir = NewMockDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
         PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         AssertNull(psdp.GetLastSaveFile());
         PrepareIndexAndSnapshots(psdp, writer, numSnapshots);
@@ -67,12 +70,12 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.ClearCrash();
         // Re-initialize and verify snapshots were persisted
         psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.APPEND);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), psdp));
+        writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), psdp));
         psdp = (PersistentSnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         AssertEquals(numSnapshots, psdp.GetSnapshots().Count);
         AssertEquals(numSnapshots, psdp.GetSnapshotCount());
         AssertSnapshotExists(dir, psdp, numSnapshots, false);
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
         snapshots.Add(psdp.Snapshot());
         AssertEquals(numSnapshots + 1, psdp.GetSnapshots().Count);
@@ -82,16 +85,18 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Dispose();
     }
 
+    [Test]
     public virtual void TestNoSnapshotInfos()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE);
         dir.Dispose();
     }
 
+    [Test]
     public virtual void TestMissingSnapshots()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         ExpectThrows(typeof(InvalidOperationException), (() =>
         {
             new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.APPEND);
@@ -103,8 +108,8 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new AnonymousFailure());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE_OR_APPEND)));
-        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE_OR_APPEND)));
+        writer.AddDocument(new Lucene.Document.Document());
         writer.Commit();
         PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         try
@@ -139,10 +144,11 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         }
     }
 
+    [Test]
     public virtual void TestSnapshotRelease()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
         PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         PrepareIndexAndSnapshots(psdp, writer, 1);
         writer.Dispose();
@@ -152,10 +158,11 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Dispose();
     }
 
+    [Test]
     public virtual void TestSnapshotReleaseByGeneration()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
         PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         PrepareIndexAndSnapshots(psdp, writer, 1);
         writer.Dispose();

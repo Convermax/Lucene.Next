@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Bloom;
+namespace Lucene.Codecs.Bloom;
 public class MurmurHash64 : HashFunction
 {
     private static readonly long M64 = 0xc6a4a7935bd1e995L;

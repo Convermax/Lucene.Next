@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestJUnitRuleOrder : WithNestedTests
 {
     internal static List<string> stack;
@@ -29,11 +29,13 @@ public class TestJUnitRuleOrder : WithNestedTests
 
     public class Nested : WithNestedTests.AbstractNestedTest
     {
+        [Before]
         public virtual void Before()
         {
             stack.Add("@Before");
         }
 
+        [After]
         public virtual void After()
         {
             stack.Add("@After");
@@ -64,21 +66,25 @@ public class TestJUnitRuleOrder : WithNestedTests
             }
         }
 
+        [Test]
         public virtual void Test()
         {
         }
 
+        [BeforeClass]
         public static void BeforeClassCleanup()
         {
             stack = new List();
         }
 
+        [AfterClass]
         public static void AfterClassCheck()
         {
             stack.Add("@AfterClass");
         }
     }
 
+    [Test]
     public virtual void TestRuleOrder()
     {
         JUnitCore.RunClasses(typeof(Nested));

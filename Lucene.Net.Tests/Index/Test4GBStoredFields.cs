@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Compressing;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Compressing;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Compressing")]
 [TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
 [Monster("consumes a lot of disk space")]
@@ -37,7 +37,7 @@ public class Test4GBStoredFields : LuceneTestCase
     {
         MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("4GBStoredFields")));
         dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         iwc.SetRAMBufferSizeMB(256.0);
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
@@ -52,7 +52,7 @@ public class Test4GBStoredFields : LuceneTestCase
             iwc.SetCodec(CompressingCodec.ReasonableInstance(Random()));
         }
 
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -60,7 +60,7 @@ public class Test4GBStoredFields : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType();
         ft.SetStored(true);
         ft.Freeze();
@@ -72,7 +72,7 @@ public class Test4GBStoredFields : LuceneTestCase
             value[i] = (byte)(Random().NextInt(256));
         }
 
-        Org.Apache.Lucene.Document.Field f = new Org.Apache.Lucene.Document.Field("fld", value, ft);
+        Lucene.Document.Field f = new Lucene.Document.Field("fld", value, ft);
         doc.Add(f);
         int numDocs = (int)(((1L << 32) / valueLength + 100));
         for (int i = 0; i < numDocs; ++i)
@@ -109,8 +109,8 @@ public class Test4GBStoredFields : LuceneTestCase
             }
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader rd = DirectoryReader.Open(dir);
-        Org.Apache.Lucene.Document.Document sd = rd.StoredFields().Document(numDocs - 1);
+        Lucene.Index.DirectoryReader rd = DirectoryReader.Open(dir);
+        Lucene.Document.Document sd = rd.StoredFields().Document(numDocs - 1);
         AssertNotNull(sd);
         AssertEquals(1, sd.GetFields().Count);
         BytesRef valueRef = sd.GetBinaryValue("fld");

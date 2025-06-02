@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class SortedDocValues : DocValuesIterator
 {
     /// <summary>
@@ -89,7 +89,7 @@ public abstract class SortedDocValues : DocValuesIterator
     /// Returns a {@link TermsEnum} over the values. The enum supports {@link TermsEnum#ord()} and
     /// {@link TermsEnum#seekExact(long)}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+    public virtual Lucene.Index.TermsEnum TermsEnum()
     {
         return new SortedDocValuesTermsEnum(this);
     }
@@ -98,9 +98,9 @@ public abstract class SortedDocValues : DocValuesIterator
     /// Returns a {@link TermsEnum} over the values, filtered by a {@link CompiledAutomaton} The enum
     /// supports {@link TermsEnum#ord()}.
     /// </summary>
-    public virtual Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton)
+    public virtual Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton)
     {
-        Org.Apache.Lucene.Index.TermsEnum @in = TermsEnum();
+        Lucene.Index.TermsEnum @in = TermsEnum();
         switch (automaton.type)
         {
             case NONE:

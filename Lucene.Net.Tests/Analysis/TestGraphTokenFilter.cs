@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Tests.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Tests.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class TestGraphTokenFilter : BaseTokenStreamTestCase
 {
     internal class TestFilter : GraphTokenFilter

@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Geo.GeoEncodingUtils;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Util;
+using static Lucene.Geo.GeoEncodingUtils;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using static Lucene.Index.PointValues;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,17 +24,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class LatLonPointQuery : SpatialQuery
 {
     /// <summary>
     /// Creates a query that matches all indexed shapes to the provided array of {@link LatLonGeometry}
     /// </summary>
-    internal LatLonPointQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometry(queryRelation, geometries))
+    internal LatLonPointQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometry(queryRelation, geometries))
     {
     }
 
-    private static LatLonGeometry[] ValidateGeometry(Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
+    private static LatLonGeometry[] ValidateGeometry(Lucene.Document.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
     {
         if (geometries != null)
         {
@@ -84,7 +84,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
+        protected override Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
             int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
             int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);

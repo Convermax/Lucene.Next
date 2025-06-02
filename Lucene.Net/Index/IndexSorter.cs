@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public interface IndexSorter
 {
     /// <summary>
@@ -82,7 +82,7 @@ public interface IndexSorter
         /// Returns the NumericDocValues instance for this LeafReader
         /// </summary>
         NumericDocValues Get(LeafReader reader);
-        Org.Apache.Lucene.Index.NumericDocValues this[Org.Apache.Lucene.Index.LeafReader reader]
+        Lucene.Index.NumericDocValues this[Lucene.Index.LeafReader reader]
         {
             get
             {
@@ -100,7 +100,7 @@ public interface IndexSorter
         /// Returns the SortedDocValues instance for this LeafReader
         /// </summary>
         SortedDocValues Get(LeafReader reader);
-        Org.Apache.Lucene.Index.SortedDocValues this[Org.Apache.Lucene.Index.LeafReader reader]
+        Lucene.Index.SortedDocValues this[Lucene.Index.LeafReader reader]
         {
             get
             {
@@ -112,7 +112,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on integer values from a NumericDocValues instance
     /// </summary>
-    internal sealed class IntSorter : Org.Apache.Lucene.Index.IndexSorter
+    internal sealed class IntSorter : Lucene.Index.IndexSorter
     {
         private readonly int missingValue;
         private readonly int reverseMul;
@@ -193,7 +193,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on long values from a NumericDocValues instance
     /// </summary>
-    internal sealed class LongSorter : Org.Apache.Lucene.Index.IndexSorter
+    internal sealed class LongSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
         private readonly long missingValue;
@@ -274,7 +274,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on float values from a NumericDocValues instance
     /// </summary>
-    internal sealed class FloatSorter : Org.Apache.Lucene.Index.IndexSorter
+    internal sealed class FloatSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
         private readonly float missingValue;
@@ -340,7 +340,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on double values from a NumericDocValues instance
     /// </summary>
-    internal sealed class DoubleSorter : Org.Apache.Lucene.Index.IndexSorter
+    internal sealed class DoubleSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
         private readonly double missingValue;
@@ -406,7 +406,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on terms from a SortedDocValues instance
     /// </summary>
-    internal sealed class StringSorter : Org.Apache.Lucene.Index.IndexSorter
+    internal sealed class StringSorter : Lucene.Index.IndexSorter
     {
         private readonly string providerName;
         private readonly object missingValue;
@@ -447,7 +447,7 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 SortedDocValues readerValues = values[readerIndex];
-                Org.Apache.Lucene.Util.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
+                Lucene.Util.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
                 providers[readerIndex] = ((docID) =>
                 {
                     if (readerValues.AdvanceExact(docID))

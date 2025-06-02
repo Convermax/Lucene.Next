@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using static Org.Apache.Lucene.Search.Similarities.Normalization;
+using Lucene.Search;
+using static Lucene.Search.Similarities.Normalization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class IBSimilarity : SimilarityBase
 {
     /// <summary>

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestSparseFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
 {
-    public override BitDocIdSet CopyOf(Org.Apache.Lucene.Util.BitSet bs, int length)
+    public override BitDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
     {
         SparseFixedBitSet set = new SparseFixedBitSet(length);
         // SparseFixedBitSet can be sensitive to the order of insertion so
@@ -53,7 +53,7 @@ public class TestSparseFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
         return new BitDocIdSet(set, set.ApproximateCardinality());
     }
 
-    public override void AssertEquals(int numBits, Org.Apache.Lucene.Util.BitSet ds1, BitDocIdSet ds2)
+    public override void AssertEquals(int numBits, Lucene.Util.BitSet ds1, BitDocIdSet ds2)
     {
         for (int i = 0; i < numBits; ++i)
         {

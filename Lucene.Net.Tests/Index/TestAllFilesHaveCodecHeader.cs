@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,13 +24,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestAllFilesHaveCodecHeader : LuceneTestCase
 {
     public virtual void Test()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         // Use LineFileDocs so we (hopefully) get most Lucene features
@@ -60,7 +60,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
         dir.Dispose();
     }
 
-    private void CheckHeaders(Org.Apache.Lucene.Store.Directory dir, Dictionary<string, string> namesToExtensions)
+    private void CheckHeaders(Lucene.Store.Directory dir, Dictionary<string, string> namesToExtensions)
     {
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         CheckHeader(dir, sis.GetSegmentsFileName(), namesToExtensions, sis.GetId());
@@ -74,7 +74,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
 
             if (si.info.GetUseCompoundFile())
             {
-                using (Org.Apache.Lucene.Store.Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info, NewIOContext(Random())))
+                using (Lucene.Store.Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info, NewIOContext(Random())))
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {
@@ -85,7 +85,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
         }
     }
 
-    private void CheckHeader(Org.Apache.Lucene.Store.Directory dir, string file, Dictionary<string, string> namesToExtensions, byte[] id)
+    private void CheckHeader(Lucene.Store.Directory dir, string file, Dictionary<string, string> namesToExtensions, byte[] id)
     {
         using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
         {

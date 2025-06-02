@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public interface BlockEncoder
 {
     /// <summary>
@@ -30,7 +30,7 @@ public interface BlockEncoder
     /// <param name = "length">The number of bytes to read from the input.</param>
     /// <returns>The encoded block bytes.</returns>
     /// <exception cref = "IOException">If an encoding error occurs.</exception>
-    WritableBytes Encode(Org.Apache.Lucene.Store.DataInput blockBytes, long length);
+    WritableBytes Encode(Lucene.Store.DataInput blockBytes, long length);
     /// <summary>
     /// Writable byte buffer.
     /// </summary>
@@ -43,6 +43,6 @@ public interface BlockEncoder
         /// <summary>
         /// Writes the bytes to the provided {@link DataOutput}.
         /// </summary>
-        void WriteTo(Org.Apache.Lucene.Store.DataOutput dataOutput);
+        void WriteTo(Lucene.Store.DataOutput dataOutput);
     }
 }

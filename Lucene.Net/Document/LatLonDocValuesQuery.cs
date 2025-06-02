@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal class LatLonDocValuesQuery : Query
 {
     private readonly string field;
@@ -157,13 +157,13 @@ internal class LatLonDocValuesQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly LatLonDocValuesQuery pclass;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
         private readonly float boost;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, LatLonDocValuesQuery pclass, GeoEncodingUtils.Component2DPredicate component2DPredicate, float boost, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesQuery pclass, GeoEncodingUtils.Component2DPredicate component2DPredicate, float boost, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
@@ -202,10 +202,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
         {
             this.values = values;
             this.values = values;
@@ -242,10 +242,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
+        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
         {
             this.values = values;
             this.values = values;
@@ -282,10 +282,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousTwoPhaseIterator2(Org.Apache.Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
+        public AnonymousTwoPhaseIterator2(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
         {
             this.values = values;
             this.values = values;
@@ -337,10 +337,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly IList<Component2D> component2Ds;
-        public AnonymousTwoPhaseIterator3(Org.Apache.Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, IList<Component2D> component2Ds) : base(values)
+        public AnonymousTwoPhaseIterator3(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, IList<Component2D> component2Ds) : base(values)
         {
             this.values = values;
             this.values = values;

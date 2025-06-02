@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,18 +23,18 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class StoredFieldsConsumer
 {
     internal readonly Codec codec;
-    internal readonly Org.Apache.Lucene.Store.Directory directory;
-    internal readonly Org.Apache.Lucene.Index.SegmentInfo info;
+    internal readonly Lucene.Store.Directory directory;
+    internal readonly Lucene.Index.SegmentInfo info;
     internal StoredFieldsWriter writer;
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
     internal Accountable accountable = Accountable.NULL_ACCOUNTABLE;
     private int lastDoc;
-    internal StoredFieldsConsumer(Codec codec, Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo info)
+    internal StoredFieldsConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info)
     {
         this.codec = codec;
         this.directory = directory;
@@ -110,7 +110,7 @@ internal class StoredFieldsConsumer
         }
     }
 
-    internal virtual void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    internal virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         try
         {

@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Codecs.Lucene90.Blocktree.Lucene90BlockTreeTermsReader;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
+using static Lucene.Codecs.Lucene90.Blocktree.Lucene90BlockTreeTermsReader;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+namespace Lucene.Codecs.Lucene90.Blocktree;
 public sealed class FieldReader : Terms
 {
     internal readonly long numTerms;
@@ -83,7 +83,7 @@ public sealed class FieldReader : Terms
         }
     }
 
-    internal long ReadVLongOutput(Org.Apache.Lucene.Store.DataInput @in)
+    internal long ReadVLongOutput(Lucene.Store.DataInput @in)
     {
         if (parent.version >= VERSION_MSB_VLONG_OUTPUT)
         {
@@ -101,7 +101,7 @@ public sealed class FieldReader : Terms
     /// 
     /// <p>Package private for testing.
     /// </summary>
-    internal static long ReadMSBVLong(Org.Apache.Lucene.Store.DataInput @in)
+    internal static long ReadMSBVLong(Lucene.Store.DataInput @in)
     {
         long l = 0L;
         while (true)
@@ -171,7 +171,7 @@ public sealed class FieldReader : Terms
         return fieldInfo.HasPayloads();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+    public override Lucene.Index.TermsEnum GetEnumerator()
     {
         return new SegmentTermsEnum(this);
     }
@@ -196,7 +196,7 @@ public sealed class FieldReader : Terms
         return docCount;
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         // if (DEBUG) System.out.println("  FieldReader.intersect startTerm=" +
         // ToStringUtils.bytesRefToString(startTerm));

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSortedNumericSortField : LuceneTestCase
 {
     public virtual void TestEmptyIndex()
@@ -59,13 +59,13 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestForward()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 5, Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 3, Store.NO));
         doc.Add(new IntField("value", 7, Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
@@ -85,14 +85,14 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestReverse()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 3, Store.NO));
         doc.Add(new IntField("value", 7, Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 5, Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -111,18 +111,18 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestMissingFirst()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 5, Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 3, Store.NO));
         doc.Add(new IntField("value", 7, Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -144,18 +144,18 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 5, Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 3, Store.NO));
         doc.Add(new IntField("value", 7, Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -177,13 +177,13 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestSingleton()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 5, Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new IntField("value", 3, Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -202,13 +202,13 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestFloat()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new FloatField("value", -3F, Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new FloatField("value", -5F, Store.NO));
         doc.Add(new FloatField("value", 7F, Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
@@ -228,13 +228,13 @@ public class TestSortedNumericSortField : LuceneTestCase
 
     public virtual void TestDouble()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new DoubleField("value", -3D, Field.Store.YES));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new DoubleField("value", -5D, Field.Store.YES));
         doc.Add(new DoubleField("value", 7D, Field.Store.YES));
         doc.Add(NewStringField("id", "1", Field.Store.YES));

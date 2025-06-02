@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 internal sealed class PackedWriter : PackedInts.Writer
 {
     internal bool finished;
@@ -31,7 +31,7 @@ internal sealed class PackedWriter : PackedInts.Writer
     internal readonly int iterations;
     internal int off;
     internal int written;
-    internal PackedWriter(PackedInts.Format format, Org.Apache.Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue, int mem) : base(@out, valueCount, bitsPerValue)
+    internal PackedWriter(PackedInts.Format format, Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue, int mem) : base(@out, valueCount, bitsPerValue)
     {
         this.format = format;
         encoder = BulkOperation.Of(format, bitsPerValue);

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public sealed class IntSequenceOutputs : Outputs<IntsRef>
 {
     private static readonly IntsRef NO_OUTPUT = new IntsRef();
@@ -122,7 +122,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override void Write(IntsRef prefix, Org.Apache.Lucene.Store.DataOutput @out)
+    public override void Write(IntsRef prefix, Lucene.Store.DataOutput @out)
     {
         if (!(prefix != null))
             Debug.Fail("prefix!=null");
@@ -133,7 +133,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override IntsRef Read(Org.Apache.Lucene.Store.DataInput @in)
+    public override IntsRef Read(Lucene.Store.DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len == 0)
@@ -153,7 +153,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override void SkipOutput(Org.Apache.Lucene.Store.DataInput @in)
+    public override void SkipOutput(Lucene.Store.DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len == 0)

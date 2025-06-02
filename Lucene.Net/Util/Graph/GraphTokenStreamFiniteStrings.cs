@@ -1,10 +1,10 @@
-using static Org.Apache.Lucene.Util.Automaton.Operations;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using static Lucene.Util.Automaton.Operations;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Graph;
+namespace Lucene.Util.Graph;
 public sealed class GraphTokenStreamFiniteStrings
 {
     /// <summary>
@@ -34,7 +34,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     private static readonly int MAX_RECURSION_LEVEL = 1000;
     private AttributeSource[] tokens = new AttributeSource[4];
-    private readonly Org.Apache.Lucene.Util.Automaton.Automaton det;
+    private readonly Lucene.Util.Automaton.Automaton det;
     private readonly Transition transition = new Transition();
     private class FiniteStringsTokenStream : TokenStream
     {
@@ -69,7 +69,7 @@ public sealed class GraphTokenStreamFiniteStrings
 
     public GraphTokenStreamFiniteStrings(TokenStream @in)
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton aut = Build(@in);
+        Lucene.Util.Automaton.Automaton aut = Build(@in);
         this.det = Operations.RemoveDeadStates(Operations.Determinize(aut, DEFAULT_DETERMINIZE_WORK_LIMIT));
     }
 
@@ -202,7 +202,7 @@ public sealed class GraphTokenStreamFiniteStrings
         }
 
         int numStates = det.GetNumStates();
-        Org.Apache.Lucene.Util.BitSet visited = new Org.Apache.Lucene.Util.BitSet(numStates);
+        Lucene.Util.BitSet visited = new Lucene.Util.BitSet(numStates);
         int[] depth = new int[det.GetNumStates()];
         int[] low = new int[det.GetNumStates()];
         int[] parent = new int[det.GetNumStates()];
@@ -215,7 +215,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// <summary>
     /// Build an automaton from the provided {@link TokenStream}.
     /// </summary>
-    private Org.Apache.Lucene.Util.Automaton.Automaton Build(TokenStream @in)
+    private Lucene.Util.Automaton.Automaton Build(TokenStream @in)
     {
         Automaton.Builder builder = new Automaton.Builder();
         PositionIncrementAttribute posIncAtt = @in.AddAttribute(typeof(PositionIncrementAttribute));
@@ -287,7 +287,7 @@ public sealed class GraphTokenStreamFiniteStrings
         return builder.Finish();
     }
 
-    private static void ArticulationPointsRecurse(Org.Apache.Lucene.Util.Automaton.Automaton a, int state, int d, int[] depth, int[] low, int[] parent, Org.Apache.Lucene.Util.BitSet visited, IntArrayList points)
+    private static void ArticulationPointsRecurse(Lucene.Util.Automaton.Automaton a, int state, int d, int[] depth, int[] low, int[] parent, Lucene.Util.BitSet visited, IntArrayList points)
     {
         visited.Set(state);
         depth[state] = d;

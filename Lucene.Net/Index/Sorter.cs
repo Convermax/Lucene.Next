@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class Sorter
 {
     internal readonly Sort sort;
@@ -139,7 +139,7 @@ public sealed class Sorter
     /// <summary>
     /// Computes the old-to-new permutation over the given comparator.
     /// </summary>
-    private static Org.Apache.Lucene.Index.Sorter.DocMap Sort(int maxDoc, IndexSorter.DocComparator comparator)
+    private static Lucene.Index.Sorter.DocMap Sort(int maxDoc, IndexSorter.DocComparator comparator)
     {
         // check if the index is sorted
         bool sorted = true;
@@ -195,7 +195,7 @@ public sealed class Sorter
         return new AnonymousDocMap(oldToNew, newToOld, maxDoc);
     }
 
-    private sealed class AnonymousDocMap : Org.Apache.Lucene.Index.Sorter.DocMap
+    private sealed class AnonymousDocMap : Lucene.Index.Sorter.DocMap
     {
         public override int OldToNew(int docID)
         {
@@ -243,18 +243,18 @@ public sealed class Sorter
         FieldInfos fieldInfos = reader.GetFieldInfos();
         if (metaData.HasBlocks() && fieldInfos.GetParentField() != null)
         {
-            Org.Apache.Lucene.Util.BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
+            Lucene.Util.BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
             comparatorWrapper = ((@in) => ((docID1, docID2) => @in.Compare(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
         if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor(), "Sorter");
+            throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor(), "Sorter");
         }
 
         for (int i = 0; i < fields.Length; i++)
         {
-            Org.Apache.Lucene.Index.IndexSorter sorter = fields[i].GetIndexSorter();
+            Lucene.Index.IndexSorter sorter = fields[i].GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("Cannot use sortfield + " + fields[i] + " to sort indexes");

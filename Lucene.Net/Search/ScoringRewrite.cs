@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.MultiTermQuery;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.BytesRefHash;
+using Lucene.Index;
+using static Lucene.Search.MultiTermQuery;
+using Lucene.Util;
+using static Lucene.Util.BytesRefHash;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 {
     /// <summary>
@@ -69,8 +69,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod : Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
+    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : Lucene.Search.MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -114,9 +114,9 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     {
         internal readonly TermFreqBoostByteStart array = new TermFreqBoostByteStart(16);
         internal readonly BytesRefHash terms = new BytesRefHash(new ByteBlockPool(new ByteBlockPool.DirectAllocator()), 16, array);
-        internal Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        internal Lucene.Index.TermsEnum termsEnum;
         private BoostAttribute boostAtt;
-        public override void SetNextEnum(Org.Apache.Lucene.Index.TermsEnum termsEnum)
+        public override void SetNextEnum(Lucene.Index.TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
             this.boostAtt = termsEnum.Attributes().AddAttribute(typeof(BoostAttribute));
@@ -151,7 +151,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// <summary>
     /// Special implementation of BytesStartArray that keeps parallel arrays for boost and docFreq
     /// </summary>
-    internal sealed class TermFreqBoostByteStart : Org.Apache.Lucene.Util.BytesRefHash.DirectBytesStartArray
+    internal sealed class TermFreqBoostByteStart : Lucene.Util.BytesRefHash.DirectBytesStartArray
     {
         internal float[] boost;
         internal TermStates[] termState;

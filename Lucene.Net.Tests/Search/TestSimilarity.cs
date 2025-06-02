@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSimilarity : LuceneTestCase
 {
     public class SimpleSimilarity : ClassicSimilarity
@@ -54,11 +54,11 @@ public class TestSimilarity : LuceneTestCase
 
     public virtual void TestSimilarity()
     {
-        Org.Apache.Lucene.Store.Directory store = NewDirectory();
+        Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("field", "a c", Field.Store.YES));
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(NewTextField("field", "a c b", Field.Store.YES));
         writer.AddDocument(d1);
         writer.AddDocument(d2);

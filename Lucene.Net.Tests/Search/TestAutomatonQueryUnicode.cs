@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,22 +25,22 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestAutomatonQueryUnicode : LuceneTestCase
 {
     private IndexReader reader;
     private IndexSearcher searcher;
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     private static readonly string FN = "field";
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field titleField = NewTextField("title", "some title", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field field = NewTextField(FN, "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field titleField = NewTextField("title", "some title", Field.Store.NO);
+        Lucene.Document.Field field = NewTextField(FN, "", Field.Store.NO);
+        Lucene.Document.Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
         doc.Add(titleField);
         doc.Add(field);
         doc.Add(footerField);
@@ -92,7 +92,7 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
         return searcher.Search(query, 5).totalHits.Value();
     }
 
-    private void AssertAutomatonHits(int expected, Org.Apache.Lucene.Util.Automaton.Automaton automaton)
+    private void AssertAutomatonHits(int expected, Lucene.Util.Automaton.Automaton automaton)
     {
         AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.SCORING_BOOLEAN_REWRITE)));
         AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_REWRITE)));
@@ -108,7 +108,7 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
     /// </summary>
     public virtual void TestSortOrder()
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton a = new RegExp("((𩬅)|ﮔ).*").ToAutomaton();
+        Lucene.Util.Automaton.Automaton a = new RegExp("((𩬅)|ﮔ).*").ToAutomaton();
         AssertAutomatonHits(2, a);
     }
 }

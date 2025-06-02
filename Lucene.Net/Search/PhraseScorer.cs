@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal class PhraseScorer : Scorer
 {
     internal readonly DocIdSetIterator approximation;
@@ -71,9 +71,9 @@ internal class PhraseScorer : Scorer
             return this.pclass.matchCost;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approximation;
+        private readonly Lucene.Search.DocIdSetIterator approximation;
         private readonly PhraseScorer pclass;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approximation, PhraseScorer pclass) : base(approximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, PhraseScorer pclass) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;

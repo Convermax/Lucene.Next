@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 // javadocs
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,8 +23,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class StoredField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class StoredField : Lucene.Document.Field
 {
     /// <summary>
     /// Type for a stored-only field.

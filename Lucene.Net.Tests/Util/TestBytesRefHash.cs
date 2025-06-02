@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Util.BytesRefHash;
+using Lucene.Tests.Util;
+using static Lucene.Util.BytesRefHash;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,11 +21,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestBytesRefHash : LuceneTestCase
 {
     internal BytesRefHash hash;
     internal ByteBlockPool pool;
+    [Before]
     public override void SetUp()
     {
         base.SetUp();
@@ -139,7 +140,7 @@ public class TestBytesRefHash : LuceneTestCase
         {
             int numEntries = 0;
             int size = 797;
-            Org.Apache.Lucene.Util.BitSet bits = new Org.Apache.Lucene.Util.BitSet(size);
+            Lucene.Util.BitSet bits = new Lucene.Util.BitSet(size);
             for (int i = 0; i < size; i++)
             {
                 string str;

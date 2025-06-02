@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestInfoStream : LuceneTestCase
 {
     /// <summary>
@@ -31,11 +31,11 @@ public class TestInfoStream : LuceneTestCase
     /// </summary>
     public virtual void TestTestPointsOff()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         iwc.SetInfoStream(new AnonymousInfoStream());
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Dispose();
         dir.Dispose();
     }
@@ -63,12 +63,12 @@ public class TestInfoStream : LuceneTestCase
     /// </summary>
     public virtual void TestTestPointsOn()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         AtomicBoolean seenTestPoint = new AtomicBoolean();
         iwc.SetInfoStream(new AnonymousInfoStream1());
-        Org.Apache.Lucene.Index.IndexWriter iw = new AnonymousOrgApacheLuceneIndexIndexWriter(dir, iwc);
-        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Lucene.Index.IndexWriter iw = new AnonymousLuceneIndexIndexWriter(dir, iwc);
+        iw.AddDocument(new Lucene.Document.Document());
         iw.Dispose();
         dir.Dispose();
         AssertTrue(seenTestPoint.Get());
@@ -94,7 +94,7 @@ public class TestInfoStream : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexIndexWriter : Org.Apache.Lucene.Index.IndexWriter
+    private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
         protected override bool IsEnableTestPoints()
         {

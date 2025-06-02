@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestScorerPerf : LuceneTestCase
 {
     // set to false when doing performance testing
@@ -126,11 +126,11 @@ public class TestScorerPerf : LuceneTestCase
                 return false;
             }
 
-            private readonly Org.Apache.Lucene.Search.Query query;
+            private readonly Lucene.Search.Query query;
             private readonly float boost;
             private readonly BitSetQuery pclass;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, BitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, BitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;
@@ -237,12 +237,12 @@ public class TestScorerPerf : LuceneTestCase
     public virtual void TestConjunctions()
     {
         // test many small sets... the bugs will be found on boundary conditions
-        using (Org.Apache.Lucene.Store.Directory d = NewDirectory())
+        using (Lucene.Store.Directory d = NewDirectory())
         {
-            Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            iw.AddDocument(new Lucene.Document.Document());
             iw.Dispose();
-            using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(d))
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(d))
             {
                 IndexSearcher s = NewSearcher(r);
                 s.SetQueryCache(null);

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class TermStates
 {
     private static readonly TermState EMPTY_TERMSTATE = new AnonymousTermState();
@@ -75,7 +75,7 @@ public sealed class TermStates
         Register(state, ord, docFreq, totalTermFreq);
     }
 
-    private record PendingTermLookup(Org.Apache.Lucene.Index.TermsEnum termsEnum, IOBooleanSupplier supplier)
+    private record PendingTermLookup(Lucene.Index.TermsEnum termsEnum, IOBooleanSupplier supplier)
     {
     }
 
@@ -101,7 +101,7 @@ public sealed class TermStates
             foreach (LeafReaderContext ctx in context.Leaves())
             {
                 Terms terms = Terms.GetTerms(ctx.Reader(), term.Field());
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 // Schedule the I/O in the terms dictionary in the background.
                 IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
                 if (termExistsSupplier != null)
@@ -116,7 +116,7 @@ public sealed class TermStates
                 PendingTermLookup pendingTermLookup = pendingTermLookups[ord];
                 if (pendingTermLookup != null && pendingTermLookup.supplier.Get())
                 {
-                    Org.Apache.Lucene.Index.TermsEnum termsEnum = pendingTermLookup.TermsEnum();
+                    Lucene.Index.TermsEnum termsEnum = pendingTermLookup.TermsEnum();
                     perReaderTermState.Register(termsEnum.TermState(), ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
                 }
             }
@@ -212,7 +212,7 @@ public sealed class TermStates
                 return null;
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
             if (termExistsSupplier == null)
             {
@@ -301,7 +301,7 @@ public sealed class TermStates
         return sb.ToString();
     }
 
-    public Org.Apache.Lucene.Util.IOSupplier<Org.Apache.Lucene.Index.TermState> this[Org.Apache.Lucene.Index.LeafReaderContext ctx]
+    public Lucene.Util.IOSupplier<Lucene.Index.TermState> this[Lucene.Index.LeafReaderContext ctx]
     {
         get
         {

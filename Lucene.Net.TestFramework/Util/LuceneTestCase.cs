@@ -1,25 +1,25 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Search.IndexSearcher;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Bitvectors;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.TermsEnum;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Store;
-using static Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Search.IndexSearcher;
+using Lucene.Analysis;
+using Lucene.Codecs;
+using Lucene.Codecs.Bitvectors;
+using Lucene.Codecs.Hnsw;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Index.TermsEnum;
+using Lucene.Internal.Tests;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Mockfile;
+using Lucene.Tests.Search;
+using Lucene.Tests.Store;
+using static Lucene.Tests.Store.MockDirectoryWrapper;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -41,7 +41,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 [RunWith(typeof(RandomizedRunner))]
 [TestMethodProviders(typeof(LuceneJUnit3MethodProvider), typeof(JUnit4MethodProvider))]
 [Listeners(typeof(RunListenerPrintReproduceInfo), typeof(FailureMarker))]
@@ -263,7 +263,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// Throttling, see {@link MockDirectoryWrapper#setThrottling(Throttling)}.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Throttling TEST_THROTTLING = TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
+    public static readonly Lucene.Tests.Store.MockDirectoryWrapper.Throttling TEST_THROTTLING = TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
     /// <summary>
     /// A random multiplier which you should use when writing random tests: multiply it by the number
     /// of iterations to scale your tests (for nightly builds).
@@ -457,6 +457,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// For subclasses to override. Overrides must call {@code super.setUp()}.
     /// </summary>
+    [Before]
     public virtual void SetUp()
     {
         parentChainCallRule.setupCalled = true;
@@ -465,6 +466,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// For subclasses to override. Overrides must call {@code super.tearDown()}.
     /// </summary>
+    [After]
     public virtual void TearDown()
     {
         parentChainCallRule.teardownCalled = true;
@@ -672,6 +674,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// Return <code>args</code> as a {@link Set} instance. The order of elements is not preserved in
     /// iterators.
     /// </summary>
+    [SafeVarargs]
     public static HashSet<T> AsSet<T>(params T[] args)
     {
         return new HashSet(Arrays.AsList(args));
@@ -715,9 +718,9 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// create a new index writer config with a snapshot deletion policy
     /// </summary>
-    public static Org.Apache.Lucene.Index.IndexWriterConfig NewSnapshotIndexWriterConfig(Analyzer analyzer)
+    public static Lucene.Index.IndexWriterConfig NewSnapshotIndexWriterConfig(Analyzer analyzer)
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig c = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig c = NewIndexWriterConfig(analyzer);
         c.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(NoDeletionPolicy.INSTANCE));
         return c;
     }
@@ -725,7 +728,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// create a new index writer config with random defaults
     /// </summary>
-    public static Org.Apache.Lucene.Index.IndexWriterConfig NewIndexWriterConfig()
+    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig()
     {
         return NewIndexWriterConfig(new MockAnalyzer(Random()));
     }
@@ -733,7 +736,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// create a new index writer config with random defaults
     /// </summary>
-    public static Org.Apache.Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Analyzer a)
+    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Analyzer a)
     {
         return NewIndexWriterConfig(Random(), a);
     }
@@ -741,9 +744,9 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// create a new index writer config with random defaults using the specified random
     /// </summary>
-    public static Org.Apache.Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a)
+    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a)
     {
-        Org.Apache.Lucene.Index.IndexWriterConfig c = new Org.Apache.Lucene.Index.IndexWriterConfig(a);
+        Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(a);
         c.SetSimilarity(classEnvRule.similarity);
         if (VERBOSE)
         {
@@ -1294,7 +1297,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// Returns a new Directory instance, with contents copied from the provided directory. See {@link
     /// #newDirectory()} for more information.
     /// </summary>
-    public static BaseDirectoryWrapper NewDirectory(Org.Apache.Lucene.Store.Directory d)
+    public static BaseDirectoryWrapper NewDirectory(Lucene.Store.Directory d)
     {
         return NewDirectory(Random(), d);
     }
@@ -1350,7 +1353,7 @@ public abstract class LuceneTestCase : DummyAssert
                 clazz = CommandLineUtil.LoadFSDirectoryClass(fsdirClass);
             }
 
-            Org.Apache.Lucene.Store.Directory fsdir = NewFSDirectoryImpl(clazz, f, lf);
+            Lucene.Store.Directory fsdir = NewFSDirectoryImpl(clazz, f, lf);
             return WrapDirectory(Random(), fsdir, bare, true);
         }
         catch (Exception e)
@@ -1361,7 +1364,7 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
-    private static Org.Apache.Lucene.Store.Directory NewFileSwitchDirectory(Random random, Org.Apache.Lucene.Store.Directory dir1, Org.Apache.Lucene.Store.Directory dir2)
+    private static Lucene.Store.Directory NewFileSwitchDirectory(Random random, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2)
     {
         IList<string> fileExtensions = DummyArrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
         Collections.Shuffle(fileExtensions, random);
@@ -1373,9 +1376,9 @@ public abstract class LuceneTestCase : DummyAssert
     /// Returns a new Directory instance, using the specified random with contents copied from the
     /// provided directory. See {@link #newDirectory()} for more information.
     /// </summary>
-    public static BaseDirectoryWrapper NewDirectory(Random r, Org.Apache.Lucene.Store.Directory d)
+    public static BaseDirectoryWrapper NewDirectory(Random r, Lucene.Store.Directory d)
     {
-        Org.Apache.Lucene.Store.Directory impl = NewDirectoryImpl(r, TEST_DIRECTORY);
+        Lucene.Store.Directory impl = NewDirectoryImpl(r, TEST_DIRECTORY);
         foreach (string file in d.ListAll())
         {
             if (file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
@@ -1387,7 +1390,7 @@ public abstract class LuceneTestCase : DummyAssert
         return WrapDirectory(r, impl, Rarely(r), false);
     }
 
-    private static BaseDirectoryWrapper WrapDirectory(Random random, Org.Apache.Lucene.Store.Directory directory, bool bare, bool filesystem)
+    private static BaseDirectoryWrapper WrapDirectory(Random random, Lucene.Store.Directory directory, bool bare, bool filesystem)
     {
         // IOContext randomization might make NRTCachingDirectory make bad decisions, so avoid
         // using it if the user requested a filesystem directory.
@@ -1411,37 +1414,37 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
-    public static Org.Apache.Lucene.Document.Field NewStringField(string name, string value, Org.Apache.Lucene.Document.Field.Store stored)
+    public static Lucene.Document.Field NewStringField(string name, string value, Lucene.Document.Field.Store stored)
     {
         return NewField(Random(), name, value, stored == Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Org.Apache.Lucene.Document.Field NewStringField(string name, BytesRef value, Org.Apache.Lucene.Document.Field.Store stored)
+    public static Lucene.Document.Field NewStringField(string name, BytesRef value, Lucene.Document.Field.Store stored)
     {
         return NewField(Random(), name, value, stored == Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Org.Apache.Lucene.Document.Field NewTextField(string name, string value, Org.Apache.Lucene.Document.Field.Store stored)
+    public static Lucene.Document.Field NewTextField(string name, string value, Lucene.Document.Field.Store stored)
     {
         return NewField(Random(), name, value, stored == Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Org.Apache.Lucene.Document.Field NewStringField(Random random, string name, string value, Org.Apache.Lucene.Document.Field.Store stored)
+    public static Lucene.Document.Field NewStringField(Random random, string name, string value, Lucene.Document.Field.Store stored)
     {
         return NewField(random, name, value, stored == Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Org.Apache.Lucene.Document.Field NewStringField(Random random, string name, BytesRef value, Org.Apache.Lucene.Document.Field.Store stored)
+    public static Lucene.Document.Field NewStringField(Random random, string name, BytesRef value, Lucene.Document.Field.Store stored)
     {
         return NewField(random, name, value, stored == Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Org.Apache.Lucene.Document.Field NewTextField(Random random, string name, string value, Org.Apache.Lucene.Document.Field.Store stored)
+    public static Lucene.Document.Field NewTextField(Random random, string name, string value, Lucene.Document.Field.Store stored)
     {
         return NewField(random, name, value, stored == Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Org.Apache.Lucene.Document.Field NewField(string name, string value, FieldType type)
+    public static Lucene.Document.Field NewField(string name, string value, FieldType type)
     {
         return NewField(Random(), name, value, type);
     }
@@ -1451,7 +1454,7 @@ public abstract class LuceneTestCase : DummyAssert
     // write-once schema sort of helper class then we can
     // remove the sync here.  We can also fold the random
     // "enable norms" (now commented out, below) into that:
-    public static Org.Apache.Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
+    public static Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
     {
         lock (typeof(LuceneTestCase))
         {
@@ -1508,15 +1511,15 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
-    private static Org.Apache.Lucene.Document.Field CreateField(string name, object value, FieldType fieldType)
+    private static Lucene.Document.Field CreateField(string name, object value, FieldType fieldType)
     {
         if (value is string)
         {
-            return new Org.Apache.Lucene.Document.Field(name, (string)(value), fieldType);
+            return new Lucene.Document.Field(name, (string)(value), fieldType);
         }
         else if (value is BytesRef)
         {
-            return new Org.Apache.Lucene.Document.Field(name, (BytesRef)(value), fieldType);
+            return new Lucene.Document.Field(name, (BytesRef)(value), fieldType);
         }
         else
         {
@@ -1552,7 +1555,7 @@ public abstract class LuceneTestCase : DummyAssert
         return new Locale.Builder().SetLanguageTag(languageTag).Build();
     }
 
-    private static Org.Apache.Lucene.Store.Directory NewFSDirectoryImpl(Type clazz, System.IO.DirectoryInfo path, LockFactory lf)
+    private static Lucene.Store.Directory NewFSDirectoryImpl(Type clazz, System.IO.DirectoryInfo path, LockFactory lf)
     {
         FSDirectory d = null;
         try
@@ -1567,12 +1570,12 @@ public abstract class LuceneTestCase : DummyAssert
         return d;
     }
 
-    internal static Org.Apache.Lucene.Store.Directory NewDirectoryImpl(Random random, string clazzName)
+    internal static Lucene.Store.Directory NewDirectoryImpl(Random random, string clazzName)
     {
         return NewDirectoryImpl(random, clazzName, FSLockFactory.GetDefault());
     }
 
-    internal static Org.Apache.Lucene.Store.Directory NewDirectoryImpl(Random random, string clazzName, LockFactory lf)
+    internal static Lucene.Store.Directory NewDirectoryImpl(Random random, string clazzName, LockFactory lf)
     {
         if (clazzName.Equals("random"))
         {
@@ -1606,7 +1609,7 @@ public abstract class LuceneTestCase : DummyAssert
             // FSDir subclass:
             try
             {
-                Constructor<Org.Apache.Lucene.Store.Directory> pathCtor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
+                Constructor<Lucene.Store.Directory> pathCtor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
                 System.IO.DirectoryInfo dir = CreateTempDir("index");
                 return pathCtor.NewInstance(dir, lf);
             }
@@ -1691,9 +1694,9 @@ public abstract class LuceneTestCase : DummyAssert
                     {
                         r = new AssertingLeafReader((LeafReader)(r));
                     }
-                    else if (r is Org.Apache.Lucene.Index.DirectoryReader)
+                    else if (r is Lucene.Index.DirectoryReader)
                     {
-                        r = new AssertingDirectoryReader((Org.Apache.Lucene.Index.DirectoryReader)(r));
+                        r = new AssertingDirectoryReader((Lucene.Index.DirectoryReader)(r));
                     }
 
                     break;
@@ -1707,9 +1710,9 @@ public abstract class LuceneTestCase : DummyAssert
                     {
                         r = new MismatchedLeafReader((LeafReader)(r), random);
                     }
-                    else if (r is Org.Apache.Lucene.Index.DirectoryReader)
+                    else if (r is Lucene.Index.DirectoryReader)
                     {
-                        r = new MismatchedDirectoryReader((Org.Apache.Lucene.Index.DirectoryReader)(r), random);
+                        r = new MismatchedDirectoryReader((Lucene.Index.DirectoryReader)(r), random);
                     }
                     else if (r is CodecReader)
                     {
@@ -1727,7 +1730,7 @@ public abstract class LuceneTestCase : DummyAssert
                     {
                         r = new MergingCodecReader((CodecReader)(r));
                     }
-                    else if (r is Org.Apache.Lucene.Index.DirectoryReader)
+                    else if (r is Lucene.Index.DirectoryReader)
                     {
                         bool allLeavesAreCodecReaders = true;
                         foreach (LeafReaderContext ctx in r.Leaves())
@@ -1741,7 +1744,7 @@ public abstract class LuceneTestCase : DummyAssert
 
                         if (allLeavesAreCodecReaders)
                         {
-                            r = new MergingDirectoryReaderWrapper((Org.Apache.Lucene.Index.DirectoryReader)(r));
+                            r = new MergingDirectoryReaderWrapper((Lucene.Index.DirectoryReader)(r));
                         }
                     }
 
@@ -1776,7 +1779,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// TODO: javadoc
     /// </summary>
-    public static Org.Apache.Lucene.Store.IOContext NewIOContext(Random random)
+    public static Lucene.Store.IOContext NewIOContext(Random random)
     {
         return NewIOContext(random, IOContext.DEFAULT);
     }
@@ -1784,7 +1787,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// TODO: javadoc
     /// </summary>
-    public static Org.Apache.Lucene.Store.IOContext NewIOContext(Random random, Org.Apache.Lucene.Store.IOContext oldContext)
+    public static Lucene.Store.IOContext NewIOContext(Random random, Lucene.Store.IOContext oldContext)
     {
         if (oldContext == IOContext.READONCE)
         {
@@ -1798,28 +1801,28 @@ public abstract class LuceneTestCase : DummyAssert
         {
             // Always return at least the estimatedSegmentSize of
             // the incoming IOContext:
-            return new Org.Apache.Lucene.Store.IOContext(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo().EstimatedSegmentSize(), size)));
+            return new Lucene.Store.IOContext(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo().EstimatedSegmentSize(), size)));
         }
         else if (oldContext.MergeInfo() != null)
         {
             // Always return at least the estimatedMergeBytes of
             // the incoming IOContext:
-            return new Org.Apache.Lucene.Store.IOContext(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo().EstimatedMergeBytes(), size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
+            return new Lucene.Store.IOContext(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo().EstimatedMergeBytes(), size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
         }
         else
         {
             // Make a totally random IOContext, except READONCE which has semantic implications
-            Org.Apache.Lucene.Store.IOContext context;
+            Lucene.Store.IOContext context;
             switch (random.NextInt(3))
             {
                 case 0:
                     context = IOContext.DEFAULT;
                     break;
                 case 1:
-                    context = new Org.Apache.Lucene.Store.IOContext(new MergeInfo(randomNumDocs, size, true, -1));
+                    context = new Lucene.Store.IOContext(new MergeInfo(randomNumDocs, size, true, -1));
                     break;
                 case 2:
-                    context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(randomNumDocs, size));
+                    context = new Lucene.Store.IOContext(new FlushInfo(randomNumDocs, size));
                     break;
                 default:
                     context = IOContext.DEFAULT;
@@ -1832,12 +1835,14 @@ public abstract class LuceneTestCase : DummyAssert
 
     private static readonly QueryCache DEFAULT_QUERY_CACHE = IndexSearcher.GetDefaultQueryCache();
     private static readonly QueryCachingPolicy DEFAULT_CACHING_POLICY = IndexSearcher.GetDefaultQueryCachingPolicy();
+    [Before]
     public virtual void OverrideTestDefaultQueryCache()
     {
         // Make sure each test method has its own cache
         OverrideDefaultQueryCache();
     }
 
+    [BeforeClass]
     public static void OverrideDefaultQueryCache()
     {
         // we need to reset the query cache in an @BeforeClass so that tests that
@@ -1846,12 +1851,14 @@ public abstract class LuceneTestCase : DummyAssert
         IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
     }
 
+    [AfterClass]
     public static void ResetDefaultQueryCache()
     {
         IndexSearcher.SetDefaultQueryCache(DEFAULT_QUERY_CACHE);
         IndexSearcher.SetDefaultQueryCachingPolicy(DEFAULT_CACHING_POLICY);
     }
 
+    [BeforeClass]
     public static void SetupCPUCoreCount()
     {
         // Randomize core count so CMS varies its dynamic defaults, and this also "fixes" core
@@ -1860,12 +1867,14 @@ public abstract class LuceneTestCase : DummyAssert
         System.SetProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY, Convert.ToString(numCores));
     }
 
+    [AfterClass]
     public static void RestoreCPUCoreCount()
     {
         System.ClearProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY);
     }
 
     private static ExecutorService executor;
+    [BeforeClass]
     public static void SetUpExecutorService()
     {
         int threads = TestUtil.NextInt(Random(), 1, 2);
@@ -1878,6 +1887,7 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
+    [AfterClass]
     public static void ShutdownExecutorService()
     {
         TestUtil.ShutdownExecutorService(executor);
@@ -2203,8 +2213,8 @@ public abstract class LuceneTestCase : DummyAssert
         AssertEquals("hasOffsets", leftTerms.HasOffsets(), rightTerms.HasOffsets());
         AssertEquals("hasPositions", leftTerms.HasPositions(), rightTerms.HasPositions());
         AssertEquals("hasPayloads", leftTerms.HasPayloads(), rightTerms.HasPayloads());
-        Org.Apache.Lucene.Index.TermsEnum leftTermsEnum = leftTerms.GetEnumerator();
-        Org.Apache.Lucene.Index.TermsEnum rightTermsEnum = rightTerms.GetEnumerator();
+        Lucene.Index.TermsEnum leftTermsEnum = leftTerms.GetEnumerator();
+        Lucene.Index.TermsEnum rightTermsEnum = rightTerms.GetEnumerator();
         AssertTermsEnumEquals(info, leftReader, leftTermsEnum, rightTermsEnum, true);
         AssertTermsSeekingEquals(info, leftTerms, rightTerms);
         if (deep)
@@ -2213,14 +2223,14 @@ public abstract class LuceneTestCase : DummyAssert
             for (int i = 0; i < numIntersections; i++)
             {
                 string re = AutomatonTestUtil.RandomRegexp(Random());
-                Org.Apache.Lucene.Util.Automaton.Automaton a = new RegExp(re, RegExp.NONE).ToAutomaton();
+                Lucene.Util.Automaton.Automaton a = new RegExp(re, RegExp.NONE).ToAutomaton();
                 a = Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
                 CompiledAutomaton automaton = new CompiledAutomaton(a);
                 if (automaton.type == CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
                 {
                     // TODO: test start term too
-                    Org.Apache.Lucene.Index.TermsEnum leftIntersection = leftTerms.Intersect(automaton, null);
-                    Org.Apache.Lucene.Index.TermsEnum rightIntersection = rightTerms.Intersect(automaton, null);
+                    Lucene.Index.TermsEnum leftIntersection = leftTerms.Intersect(automaton, null);
+                    Lucene.Index.TermsEnum rightIntersection = rightTerms.Intersect(automaton, null);
                     AssertTermsEnumEquals(info, leftReader, leftIntersection, rightIntersection, Rarely());
                 }
             }
@@ -2245,7 +2255,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// checks the terms enum sequentially if deep is false, it does a 'shallow' test that doesnt go
     /// down to the docsenums
     /// </summary>
-    public virtual void AssertTermsEnumEquals(string info, IndexReader leftReader, Org.Apache.Lucene.Index.TermsEnum leftTermsEnum, Org.Apache.Lucene.Index.TermsEnum rightTermsEnum, bool deep)
+    public virtual void AssertTermsEnumEquals(string info, IndexReader leftReader, Lucene.Index.TermsEnum leftTermsEnum, Lucene.Index.TermsEnum rightTermsEnum, bool deep)
     {
         BytesRef term;
         PostingsEnum leftPositions = null;
@@ -2420,7 +2430,7 @@ public abstract class LuceneTestCase : DummyAssert
         // just an upper bound
         int numTests = AtLeast(20);
         Random random = Random();
-        Org.Apache.Lucene.Index.TermsEnum leftEnum = null;
+        Lucene.Index.TermsEnum leftEnum = null;
         // collect this number of terms from the left side
         HashSet<BytesRef> tests = new HashSet();
         int numPasses = 0;
@@ -2479,7 +2489,7 @@ public abstract class LuceneTestCase : DummyAssert
             numPasses++;
         }
 
-        Org.Apache.Lucene.Index.TermsEnum rightEnum = rightTerms.GetEnumerator();
+        Lucene.Index.TermsEnum rightEnum = rightTerms.GetEnumerator();
         List<BytesRef> shuffledTests = new List(tests);
         Collections.Shuffle(shuffledTests, random);
         foreach (BytesRef b in shuffledTests)
@@ -2498,8 +2508,8 @@ public abstract class LuceneTestCase : DummyAssert
             }
             else
             {
-                Org.Apache.Lucene.Index.TermsEnum.SeekStatus leftStatus = leftEnum.SeekCeil(b);
-                Org.Apache.Lucene.Index.TermsEnum.SeekStatus rightStatus = rightEnum.SeekCeil(b);
+                Lucene.Index.TermsEnum.SeekStatus leftStatus = leftEnum.SeekCeil(b);
+                Lucene.Index.TermsEnum.SeekStatus rightStatus = rightEnum.SeekCeil(b);
                 AssertEquals(info, leftStatus, rightStatus);
                 if (leftStatus != SeekStatus.END)
                 {
@@ -2513,7 +2523,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// checks term-level statistics
     /// </summary>
-    public virtual void AssertTermStatsEquals(string info, Org.Apache.Lucene.Index.TermsEnum leftTermsEnum, Org.Apache.Lucene.Index.TermsEnum rightTermsEnum)
+    public virtual void AssertTermStatsEquals(string info, Lucene.Index.TermsEnum leftTermsEnum, Lucene.Index.TermsEnum rightTermsEnum)
     {
         AssertEquals(info, leftTermsEnum.DocFreq(), rightTermsEnum.DocFreq());
         AssertEquals(info, leftTermsEnum.TotalTermFreq(), rightTermsEnum.TotalTermFreq());
@@ -2554,8 +2564,8 @@ public abstract class LuceneTestCase : DummyAssert
         StoredFields rightStoredFields = rightReader.StoredFields();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
         {
-            Org.Apache.Lucene.Document.Document leftDoc = leftStoredFields.Document(i);
-            Org.Apache.Lucene.Document.Document rightDoc = rightStoredFields.Document(i);
+            Lucene.Document.Document leftDoc = leftStoredFields.Document(i);
+            Lucene.Document.Document rightDoc = rightStoredFields.Document(i);
             // TODO: I think this is bogus because we don't document what the order should be
             // from these iterators, etc. I think the codec/IndexReader should be free to order this stuff
             // in whatever way it wants (e.g. maybe it packs related fields together or something)
@@ -2867,13 +2877,13 @@ public abstract class LuceneTestCase : DummyAssert
                 continue;
             }
 
-            points.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            points.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor());
         }
 
         return docValues;
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -3180,7 +3190,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// Returns true if the file exists (can be opened), false if it cannot be opened, and (unlike
     /// Java's File.exists) throws IOException if there's some unexpected error.
     /// </summary>
-    public static bool SlowFileExists(Org.Apache.Lucene.Store.Directory dir, string fileName)
+    public static bool SlowFileExists(Lucene.Store.Directory dir, string fileName)
     {
         try
         {
@@ -3316,7 +3326,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// Ensures that the MergePolicy has sane values for tests that test with lots of documents.
     /// </summary>
-    protected static Org.Apache.Lucene.Index.IndexWriterConfig EnsureSaneIWCOnNightly(Org.Apache.Lucene.Index.IndexWriterConfig conf)
+    protected static Lucene.Index.IndexWriterConfig EnsureSaneIWCOnNightly(Lucene.Index.IndexWriterConfig conf)
     {
         if (LuceneTestCase.TEST_NIGHTLY)
         {

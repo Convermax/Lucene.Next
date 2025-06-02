@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,24 +20,25 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestFilterDirectory : BaseDirectoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return new FilterDirectory(new ByteBuffersDirectory());
     }
 
+    [Test]
     public virtual void TestOverrides()
     {
         // verify that all methods of Directory are overridden by FilterDirectory,
         // except those under the 'exclude' list
         HashSet<Method> exclude = new HashSet();
-        exclude.Add(typeof(Org.Apache.Lucene.Store.Directory).GetMethod("copyFrom", typeof(Org.Apache.Lucene.Store.Directory), typeof(string), typeof(string), typeof(Org.Apache.Lucene.Store.IOContext)));
-        exclude.Add(typeof(Org.Apache.Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
+        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("copyFrom", typeof(Lucene.Store.Directory), typeof(string), typeof(string), typeof(Lucene.Store.IOContext)));
+        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
         foreach (Method m in typeof(FilterDirectory).GetMethods())
         {
-            if (m.GetDeclaringClass() == typeof(Org.Apache.Lucene.Store.Directory))
+            if (m.GetDeclaringClass() == typeof(Lucene.Store.Directory))
             {
                 AssertTrue("method " + m.GetName() + " not overridden!", exclude.Contains(m));
             }
@@ -46,7 +47,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
 
     public virtual void TestUnwrap()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
         FilterDirectory dir2 = new FilterDirectory(dir);
         AssertEquals(dir, dir2.GetDelegate());
         AssertEquals(dir, FilterDirectory.Unwrap(dir2));

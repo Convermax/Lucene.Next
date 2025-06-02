@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Mockfile;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,10 +23,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestNativeFSLockFactory : BaseLockFactoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return NewFSDirectory(path, NativeFSLockFactory.INSTANCE);
     }
@@ -39,8 +39,8 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         System.IO.DirectoryInfo tempDir = CreateTempDir();
         System.IO.DirectoryInfo lockFile = tempDir.Resolve("test.lock");
         Files.CreateFile(lockFile);
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(tempDir);
-        Org.Apache.Lucene.Store.Lock l = dir.ObtainLock("test.lock");
+        Lucene.Store.Directory dir = GetDirectory(tempDir);
+        Lucene.Store.Lock l = dir.ObtainLock("test.lock");
         l.Dispose();
         dir.Dispose();
     }
@@ -50,7 +50,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestInvalidateLock()
     {
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
+        Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
         NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
         @lock.EnsureValid();
         @lock.@lock.Release();
@@ -67,7 +67,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestInvalidateChannel()
     {
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
+        Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
         NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
         @lock.EnsureValid();
         @lock.channel.Dispose();
@@ -84,10 +84,10 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestDeleteLockFile()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(CreateTempDir()))
+        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir()))
         {
             AssumeFalse("we must be able to delete an open file", TestUtil.HasWindowsFS(dir));
-            Org.Apache.Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
+            Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
             @lock.EnsureValid();
             dir.DeleteFile("test.lock");
             ExpectThrows(typeof(System.IO.IOException), (() =>
@@ -127,7 +127,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         System.IO.DirectoryInfo mockPath = mock.GetPath(tmpDir.ToString());
         // we should get an IOException (typically NoSuchFileException but no guarantee) with
         // our fake AccessDenied added as suppressed.
-        Org.Apache.Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
+        Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
         System.IO.IOException expected = ExpectThrows(typeof(System.IO.IOException), (() =>
         {
             dir.ObtainLock("test.lock");

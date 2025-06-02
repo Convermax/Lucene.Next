@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.DocumentsWriterPerThread;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.DocumentsWriterPerThread;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class DocumentsWriterFlushQueue
 {
     private readonly Queue<FlushTicket> queue = new ArrayDeque();
@@ -72,7 +72,7 @@ internal sealed class DocumentsWriterFlushQueue
             Debug.Fail("numTickets>=0");
     }
 
-    internal void AddSegment(FlushTicket ticket, Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
+    internal void AddSegment(FlushTicket ticket, Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
     {
         lock (this)
         {
@@ -190,7 +190,7 @@ internal sealed class DocumentsWriterFlushQueue
     {
         private readonly FrozenBufferedUpdates frozenUpdates;
         private readonly bool hasSegment;
-        private Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment;
+        private Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment;
         private bool failed = false;
         private bool published = false;
         internal FlushTicket(FrozenBufferedUpdates frozenUpdates, bool hasSegment)
@@ -214,7 +214,7 @@ internal sealed class DocumentsWriterFlushQueue
             }
         }
 
-        private void SetSegment(Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
+        private void SetSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
         {
             if (!(!failed))
                 Debug.Fail("!failed");
@@ -232,7 +232,7 @@ internal sealed class DocumentsWriterFlushQueue
         /// Returns the flushed segment or <code>null</code> if this flush ticket doesn't have a segment.
         /// This can be the case if this ticket represents a flushed global frozen updates package.
         /// </summary>
-        internal Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment GetFlushedSegment()
+        internal Lucene.Index.DocumentsWriterPerThread.FlushedSegment GetFlushedSegment()
         {
             return segment;
         }

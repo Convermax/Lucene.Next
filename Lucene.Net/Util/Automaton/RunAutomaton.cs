@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,11 +20,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public abstract class RunAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));
-    internal readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
+    internal readonly Lucene.Util.Automaton.Automaton automaton;
     internal readonly int alphabetSize;
     internal readonly int size;
     internal readonly FixedBitSet accept;
@@ -40,7 +40,7 @@ public abstract class RunAutomaton : Accountable
     /// </summary>
     /// <param name = "a">an automaton</param>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    protected RunAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton a, int alphabetSize)
+    protected RunAutomaton(Lucene.Util.Automaton.Automaton a, int alphabetSize)
     {
         this.alphabetSize = alphabetSize;
         if (!a.IsDeterministic())

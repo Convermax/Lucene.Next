@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,15 +25,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestTaskExecutor : LuceneTestCase
 {
     private static ExecutorService executorService;
+    [BeforeClass]
     public static void CreateExecutor()
     {
         executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
     }
 
+    [AfterClass]
     public static void ShutdownExecutor()
     {
         executorService.Shutdown();
@@ -94,15 +96,15 @@ public class TestTaskExecutor : LuceneTestCase
 
     private static void DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Executor executor)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             for (int i = 0; i < 500; i++)
             {
-                iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+                iw.AddDocument(new Lucene.Document.Document());
             }
 
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader())
+            using (Lucene.Index.DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher(reader, executor);
                 searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager());
@@ -175,15 +177,15 @@ public class TestTaskExecutor : LuceneTestCase
 
     private static void DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Executor executor)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             for (int i = 0; i < 500; i++)
             {
-                iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+                iw.AddDocument(new Lucene.Document.Document());
             }
 
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader())
+            using (Lucene.Index.DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher1(reader, executor);
                 searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager1());

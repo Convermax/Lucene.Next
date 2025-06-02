@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class VerifyingLockFactory : LockFactory
 {
     public static readonly int MSG_LOCK_RELEASED = 0;
@@ -27,10 +27,10 @@ public sealed class VerifyingLockFactory : LockFactory
     internal readonly LockFactory lf;
     internal readonly System.IO.Stream @in;
     internal readonly System.IO.Stream @out;
-    private class CheckedLock : Org.Apache.Lucene.Store.Lock
+    private class CheckedLock : Lucene.Store.Lock
     {
-        private readonly Org.Apache.Lucene.Store.Lock @lock;
-        public CheckedLock(Org.Apache.Lucene.Store.Lock @lock)
+        private readonly Lucene.Store.Lock @lock;
+        public CheckedLock(Lucene.Store.Lock @lock)
         {
             this.@lock = @lock;
             Verify((byte)(MSG_LOCK_ACQUIRED));
@@ -43,7 +43,7 @@ public sealed class VerifyingLockFactory : LockFactory
 
         public override void Dispose()
         {
-            using (Org.Apache.Lucene.Store.Lock l = @lock)
+            using (Lucene.Store.Lock l = @lock)
             {
                 l.EnsureValid();
                 Verify((byte)(MSG_LOCK_RELEASED));
@@ -81,7 +81,7 @@ public sealed class VerifyingLockFactory : LockFactory
         this.@out = @out;
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(Org.Apache.Lucene.Store.Directory dir, string lockName)
+    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
     {
         return new CheckedLock(lf.ObtainLock(dir, lockName));
     }

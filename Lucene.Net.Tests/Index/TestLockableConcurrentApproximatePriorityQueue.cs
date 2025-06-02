@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,12 +21,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
 {
-    private class WeightedLock : Org.Apache.Lucene.Store.Lock
+    private class WeightedLock : Lucene.Store.Lock
     {
-        private readonly Org.Apache.Lucene.Store.Lock @lock = new ReentrantLock();
+        private readonly Lucene.Store.Lock @lock = new ReentrantLock();
         internal long weight;
         public virtual void Lock()
         {
@@ -58,12 +58,12 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public override void Dispose()
+        public override void EnsureValid()
         {
             throw new NotImplementedException();
         }
 
-        public override void EnsureValid()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

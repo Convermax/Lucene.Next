@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 public class SimpleTextCompoundFormat : CompoundFormat
 {
     /// <summary>
@@ -33,7 +33,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
     }
 
-    public override CompoundDirectory GetCompoundReader(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         IndexInput @in = dir.OpenInput(dataFile, context);
@@ -52,7 +52,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         }
         catch (ParseException e)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("can't parse CFS trailer, got: " + scratch.Get().Utf8ToString(), @in, e);
+            throw new Lucene.Index.CorruptIndexException("can't parse CFS trailer, got: " + scratch.Get().Utf8ToString(), @in, e);
         }
 
         // seek to TOC and read it
@@ -116,7 +116,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             return endOffsets[index] - startOffsets[index];
         }
 
-        public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             EnsureOpen();
             int index = GetIndex(name);
@@ -150,7 +150,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         }
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         int numFiles = si.Files().Count;
@@ -159,7 +159,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         long[] startOffsets = new long[numFiles];
         long[] endOffsets = new long[numFiles];
         BytesRefBuilder scratch = new BytesRefBuilder();
-        using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(dataFile, context))
+        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(dataFile, context))
         {
             for (int i = 0; i < names.Length; i++)
             {

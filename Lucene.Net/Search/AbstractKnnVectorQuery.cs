@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Knn;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Search.Knn;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal abstract class AbstractKnnVectorQuery : Query
 {
     private static readonly TopDocs NO_RESULTS = TopDocsCollector.EMPTY_TOPDOCS;
@@ -107,7 +107,7 @@ internal abstract class AbstractKnnVectorQuery : Query
             return NO_RESULTS;
         }
 
-        Org.Apache.Lucene.Util.BitSet acceptDocs = CreateBitSet(scorer.GetEnumerator(), liveDocs, reader.MaxDoc());
+        Lucene.Util.BitSet acceptDocs = CreateBitSet(scorer.GetEnumerator(), liveDocs, reader.MaxDoc());
         int cost = acceptDocs.Cardinality();
         QueryTimeout queryTimeout = timeLimitingKnnCollectorManager.GetQueryTimeout();
         if (cost <= k)
@@ -131,7 +131,7 @@ internal abstract class AbstractKnnVectorQuery : Query
         }
     }
 
-    private Org.Apache.Lucene.Util.BitSet CreateBitSet(DocIdSetIterator iterator, Bits liveDocs, int maxDoc)
+    private Lucene.Util.BitSet CreateBitSet(DocIdSetIterator iterator, Bits liveDocs, int maxDoc)
     {
         if (liveDocs == null && iterator is BitSetIterator bitSetIterator)
         {
@@ -153,9 +153,9 @@ internal abstract class AbstractKnnVectorQuery : Query
             return liveDocs == null || liveDocs[doc];
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator iterator;
+        private readonly Lucene.Search.DocIdSetIterator iterator;
         private readonly Bits liveDocs;
-        public AnonymousFilteredDocIdSetIterator(Org.Apache.Lucene.Search.DocIdSetIterator iterator, Bits liveDocs) : base(iterator)
+        public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator iterator, Bits liveDocs) : base(iterator)
         {
             this.iterator = iterator;
             this.liveDocs = liveDocs;
@@ -496,10 +496,10 @@ internal abstract class AbstractKnnVectorQuery : Query
                 return true;
             }
 
-            private readonly Org.Apache.Lucene.Search.Query query;
+            private readonly Lucene.Search.Query query;
             private readonly DocAndScoreQuery pclass;
             private readonly float boost;
-            public AnonymousWeight(Org.Apache.Lucene.Search.Query query, DocAndScoreQuery pclass, float boost) : base(query)
+            public AnonymousWeight(Lucene.Search.Query query, DocAndScoreQuery pclass, float boost) : base(query)
             {
                 this.pclass = pclass;
                 this.boost = boost;

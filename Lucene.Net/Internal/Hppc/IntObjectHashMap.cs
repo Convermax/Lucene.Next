@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Hppc;
+namespace Lucene.Internal.Hppc;
 public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCursor<VType>>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntObjectHashMap));
@@ -561,12 +561,12 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -661,12 +661,12 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -760,12 +760,12 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -1012,7 +1012,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         return Clone();
     }
 
-    System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Internal.Hppc.IntObjectHashMap.IntObjectCursor<VType>> System.Collections.Generic.IEnumerable<Org.Apache.Lucene.Internal.Hppc.IntObjectHashMap.IntObjectCursor<VType>>.GetEnumerator()
+    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.IntObjectHashMap.IntObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.IntObjectHashMap.IntObjectCursor<VType>>.GetEnumerator()
     {
         return GetEnumerator();
     }
@@ -1022,7 +1022,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         return GetEnumerator();
     }
 
-    public Org.Apache.Lucene.Index.PointValues this[int key]
+    public Lucene.Index.PointValues this[int key]
     {
         get
         {

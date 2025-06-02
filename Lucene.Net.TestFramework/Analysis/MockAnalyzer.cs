@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Analysis;
+namespace Lucene.Tests.Analysis;
 public sealed class MockAnalyzer : Analyzer
 {
     private readonly CharacterRunAutomaton runAutomaton;

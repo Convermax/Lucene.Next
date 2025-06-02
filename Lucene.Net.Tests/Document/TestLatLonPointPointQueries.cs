@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
 {
     protected override ShapeType GetShapeType()
@@ -34,10 +34,10 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
         return new TestLatLonPointShapeQueries.PointValidator(this.ENCODER);
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string name, object o)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         Point point = (Point)(o);
-        return new Org.Apache.Lucene.Document.Field[]
+        return new Lucene.Document.Field[]
         {
             new LatLonPoint(FIELD_NAME, point.GetLat(), point.GetLon())
         };
@@ -61,6 +61,7 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(10000);

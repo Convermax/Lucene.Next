@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestStressDeletes : LuceneTestCase
 {
     /// <summary>
@@ -40,9 +40,9 @@ public class TestStressDeletes : LuceneTestCase
             locks[i] = new object ();
         }
 
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int iters = AtLeast(2000);
         Dictionary<int, bool> exists = new ConcurrentDictionary();
         ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 2, 6)];
@@ -96,7 +96,7 @@ public class TestStressDeletes : LuceneTestCase
                         bool v = exists[id];
                         if (v == null || v.BooleanValue() == false)
                         {
-                            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                            Lucene.Document.Document doc = new Lucene.Document.Document();
                             doc.Add(NewStringField("id", "" + id, Field.Store.NO));
                             w.AddDocument(doc);
                             exists.Put(id, true);
@@ -152,9 +152,9 @@ public class TestStressDeletes : LuceneTestCase
         private readonly int numIDs;
         private readonly object[] locks;
         private readonly Dictionary<int, bool> exists;
-        private readonly Org.Apache.Lucene.Index.IndexWriter w;
+        private readonly Lucene.Index.IndexWriter w;
         private readonly int deleteMode;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, int numIDs, object[] locks, Dictionary<int, bool> exists, Org.Apache.Lucene.Index.IndexWriter w, int deleteMode)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, int numIDs, object[] locks, Dictionary<int, bool> exists, Lucene.Index.IndexWriter w, int deleteMode)
         {
             this.startingGun = startingGun;
             this.iters = iters;

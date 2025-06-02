@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,19 +27,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 {
     private int numDocs;
     private IList<string> terms;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     private readonly Sort sort = new Sort(new SortField("ndv1", SortField.Type.LONG));
     private RandomIndexWriter iw;
     private IndexReader reader;
     private static readonly int FORCE_MERGE_MAX_SEGMENT_COUNT = 5;
-    private Org.Apache.Lucene.Document.Document RandomDocument()
+    private Lucene.Document.Document RandomDocument()
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("ndv1", Random().NextInt(10)));
         doc.Add(new NumericDocValuesField("ndv2", Random().NextInt(10)));
         doc.Add(new StringField("s", RandomPicks.RandomFrom(Random(), terms), Store.YES));
@@ -59,7 +59,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         terms = new List(randomTerms);
         long seed = Random().NextLong();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(new Random(seed)));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(new Random(seed)));
         if (iwc.GetMergePolicy() is MockRandomMergePolicy)
         {
             // MockRandomMP randomly wraps the leaf readers which makes merging angry
@@ -74,7 +74,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         iw.SetDoRandomForceMerge(false);
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = RandomDocument();
+            Lucene.Document.Document doc = RandomDocument();
             iw.AddDocument(doc);
             if (i == numDocs / 2 || (i != numDocs - 1 && Random().NextInt(8) == 0))
             {
@@ -100,7 +100,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         reader = iw.GetReader();
         if (reader.NumDocs() == 0)
         {
-            iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Document.Document());
             reader.Dispose();
             reader = iw.GetReader();
         }

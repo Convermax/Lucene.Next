@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestUTF32ToUTF8 : LuceneTestCase
 {
     public override void SetUp()
@@ -172,7 +172,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 continue;
             }
 
-            Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeCharRange(startCode, endCode);
+            Lucene.Util.Automaton.Automaton a = Automata.MakeCharRange(startCode, endCode);
             TestOne(r, new ByteRunAutomaton(a), startCode, endCode, ITERS_PER_DFA);
         }
     }
@@ -180,7 +180,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
     public virtual void TestSpecialCase()
     {
         RegExp re = new RegExp(".?");
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = re.ToAutomaton();
+        Lucene.Util.Automaton.Automaton automaton = re.ToAutomaton();
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
         // make sure character dfa accepts empty string
@@ -196,7 +196,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
     {
         RegExp re = new RegExp(".+ݵ");
         string input = "\ufadc�렋\U000a6868V\U000a6cc1��ݵ";
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = re.ToAutomaton();
+        Lucene.Util.Automaton.Automaton automaton = re.ToAutomaton();
         automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
@@ -210,7 +210,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
     {
         RegExp re = new RegExp("(\\鯺)*(.)*\\Ӕ");
         string input = "峽�닷3凗㚒\U000e43b3ն\U000c8862SщӔ";
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = re.ToAutomaton();
+        Lucene.Util.Automaton.Automaton automaton = re.ToAutomaton();
         automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
@@ -224,7 +224,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         int num = AtLeast(50);
         for (int i = 0; i < num; i++)
         {
-            Org.Apache.Lucene.Util.Automaton.Automaton automaton = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
+            Lucene.Util.Automaton.Automaton automaton = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
             automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             AssertAutomaton(automaton);
         }
@@ -236,8 +236,8 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             string s = TestUtil.RandomRealisticUnicodeString(Random());
-            Org.Apache.Lucene.Util.Automaton.Automaton a = Automata.MakeString(s);
-            Org.Apache.Lucene.Util.Automaton.Automaton utf8 = new UTF32ToUTF8().Convert(a);
+            Lucene.Util.Automaton.Automaton a = Automata.MakeString(s);
+            Lucene.Util.Automaton.Automaton utf8 = new UTF32ToUTF8().Convert(a);
             IntsRefBuilder ints = new IntsRefBuilder();
             Util.ToIntsRef(new BytesRef(s), ints);
             HashSet<IntsRef> set = new HashSet();
@@ -246,7 +246,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         }
     }
 
-    private void AssertAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton)
+    private void AssertAutomaton(Lucene.Util.Automaton.Automaton automaton)
     {
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);

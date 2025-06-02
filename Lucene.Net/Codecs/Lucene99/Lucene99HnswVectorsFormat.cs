@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
 {
     internal static readonly string META_CODEC_NAME = "Lucene99HnswVectorsFormatMeta";

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Search.Similarities.SimilarityBase;
-using Org.Apache.Lucene.Search;
+using static Lucene.Search.Similarities.SimilarityBase;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class BasicModelG : BasicModel
 {
     /// <summary>

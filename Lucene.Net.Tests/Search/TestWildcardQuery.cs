@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestWildcardQuery : LuceneTestCase
 {
     public virtual void TestEquals()
@@ -53,7 +53,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestTermWithoutWildcard()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
+        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", "nowildcard"));
@@ -75,7 +75,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyTerm()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
+        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", ""), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.SCORING_BOOLEAN_REWRITE);
@@ -92,7 +92,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestPrefixTerm()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "prefix", "prefixx" });
+        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "prefix", "prefixx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", "prefix*"));
@@ -110,7 +110,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestAsterisk()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals" });
+        Lucene.Store.Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         Query query1 = new TermQuery(new Term("body", "metal"));
@@ -146,7 +146,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// <exception cref = "IOException">if an error occurs</exception>
     public virtual void TestQuestionmark()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals", "mXtals", "mXtXls" });
+        Lucene.Store.Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals", "mXtals", "mXtXls" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         Query query1 = new WildcardQuery(new Term("body", "m?tal"));
@@ -171,7 +171,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestEscapes()
     {
-        Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "foo*bar", "foo??bar", "fooCDbar", "fooSOMETHINGbar", "foo\\" });
+        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "foo*bar", "foo??bar", "fooCDbar", "fooSOMETHINGbar", "foo\\" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         // without escape: matches foo??bar, fooCDbar, foo*bar, and fooSOMETHINGbar
@@ -193,13 +193,13 @@ public class TestWildcardQuery : LuceneTestCase
         indexStore.Dispose();
     }
 
-    private Org.Apache.Lucene.Store.Directory GetIndexStore(string field, string[] contents)
+    private Lucene.Store.Directory GetIndexStore(string field, string[] contents)
     {
-        Org.Apache.Lucene.Store.Directory indexStore = NewDirectory();
+        Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField(field, contents[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -307,11 +307,11 @@ public class TestWildcardQuery : LuceneTestCase
             }
         };
         // prepare the index
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docs.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField(field, docs[i], Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -376,9 +376,9 @@ public class TestWildcardQuery : LuceneTestCase
     {
         // big string from a user
         string big = "{group-bm-http-server-02083.node.dm.reg,group-bm-http-server-02082.node.dm.reg,group-bm-http-server-02081.node.dm.reg,group-bm-http-server-02080.node.dm.reg,group-bm-http-server-02079.node.dm.reg,group-bm-http-server-02078.node.dm.reg,group-bm-http-server-02077.node.dm.reg,group-bm-http-server-02076.node.dm.reg,group-bm-http-server-02073.node.dm.reg,group-bm-http-server-02070.node.dm.reg,group-bm-http-server-02067.node.dm.reg,group-bm-http-server-02064.node.dm.reg,group-bm-http-server-02029.node.dm.reg,group-bm-http-server-02028.node.dm.reg,group-bm-http-server-02027.node.dm.reg,group-bm-http-server-02026.node.dm.reg,group-bm-http-server-02025.node.dm.reg,group-bm-http-server-02023.node.dm.reg,group-bm-http-server-02022.node.dm.reg,group-bm-http-server-02021.node.dm.reg,group-bm-http-server-02020.node.dm.reg,group-bm-http-server-02019.node.dm.reg,group-bm-http-server-02018.node.dm.reg,group-bm-http-server-02016.node.dm.reg,group-bm-http-server-02015.node.dm.reg,group-bm-http-server-02014.node.dm.reg,group-bm-http-server-02009.node.dm.reg,group-bm-http-server-02007.node.dm.reg,group-bm-http-server-02004.node.dm.reg,group-bm-http-server-02003.node.dm.reg,group-bm-http-server-02002.node.dm.reg,group-bm-http-server-01311.node.dm.reg,group-bm-http-server-01309.node.dm.reg,group-bm-http-server-01307.node.dm.reg}";
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("body", big, Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -392,17 +392,17 @@ public class TestWildcardQuery : LuceneTestCase
 
     public virtual void TestCostEstimate()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1000; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("body", "foo bar", Field.Store.NO));
             writer.AddDocument(doc);
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             doc.Add(NewStringField("body", "foo wuzzle", Field.Store.NO));
             writer.AddDocument(doc);
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             doc.Add(NewStringField("body", "bar " + i, Field.Store.NO));
             writer.AddDocument(doc);
         }

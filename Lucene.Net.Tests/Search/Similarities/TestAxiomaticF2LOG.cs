@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class TestAxiomaticF2LOG : AxiomaticTestCase
 {
     protected override Similarity GetAxiomaticModel(float s, int queryLen, float k)

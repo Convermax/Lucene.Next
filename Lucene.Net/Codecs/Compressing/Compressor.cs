@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Compressing;
+namespace Lucene.Codecs.Compressing;
 public abstract class Compressor : IDisposable
 {
     /// <summary>
@@ -35,6 +35,6 @@ public abstract class Compressor : IDisposable
     /// necessary information so that a {@link Decompressor} will know when to stop decompressing bytes
     /// from the stream.
     /// </summary>
-    public abstract void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out);
+    public abstract void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out);
     public abstract void Dispose();
 }

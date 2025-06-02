@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Tests;
+namespace Lucene.Internal.Tests;
 public sealed class TestSecrets
 {
     static TestSecrets()
@@ -44,7 +44,7 @@ public sealed class TestSecrets
         });
         ensureInitialized.Accept(typeof(ConcurrentMergeScheduler));
         ensureInitialized.Accept(typeof(SegmentReader));
-        ensureInitialized.Accept(typeof(Org.Apache.Lucene.Index.IndexWriter));
+        ensureInitialized.Accept(typeof(Lucene.Index.IndexWriter));
         ensureInitialized.Accept(typeof(FilterIndexInput));
     }
 

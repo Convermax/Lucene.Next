@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,12 +23,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public class TestLucene99SegmentInfoFormat : BaseSegmentInfoFormatTestCase
 {
-    protected override Org.Apache.Lucene.Util.Version[] GetVersions()
+    protected override Lucene.Util.Version[] GetVersions()
     {
-        return new Org.Apache.Lucene.Util.Version[]
+        return new Lucene.Util.Version[]
         {
             Version.LATEST
         };

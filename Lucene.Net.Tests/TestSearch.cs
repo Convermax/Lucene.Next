@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene;
+namespace Lucene;
 public class TestSearch : LuceneTestCase
 {
     /// <summary>
@@ -56,12 +56,12 @@ public class TestSearch : LuceneTestCase
 
     private void DoTestSearch(Random random, PrintWriter @out, bool useCompoundFile)
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Store.Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         MergePolicy mp = conf.GetMergePolicy();
         mp.SetNoCFSRatio(useCompoundFile ? 1.0 : 0.0);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
         string[] docs = new[]
         {
             "a b c d e",
@@ -74,7 +74,7 @@ public class TestSearch : LuceneTestCase
         };
         for (int j = 0; j < docs.Length; j++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             d.Add(NewTextField("contents", docs[j], Field.Store.YES));
             d.Add(new NumericDocValuesField("id", j));
             writer.AddDocument(d);
@@ -98,7 +98,7 @@ public class TestSearch : LuceneTestCase
             StoredFields storedFields = searcher.StoredFields();
             for (int i = 0; i < hits.Length && i < 10; i++)
             {
-                Org.Apache.Lucene.Document.Document d = storedFields.Document(hits[i].doc);
+                Lucene.Document.Document d = storedFields.Document(hits[i].doc);
                 @out.Println(i + " " + hits[i].score + " " + d["contents"]);
             }
         }

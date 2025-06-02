@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,12 +21,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class ReaderPool : IDisposable
 {
     private readonly Dictionary<SegmentCommitInfo, ReadersAndUpdates> readerMap = new Dictionary();
-    private readonly Org.Apache.Lucene.Store.Directory directory;
-    private readonly Org.Apache.Lucene.Store.Directory originalDirectory;
+    private readonly Lucene.Store.Directory directory;
+    private readonly Lucene.Store.Directory originalDirectory;
     private readonly FieldInfos.FieldNumbers fieldNumbers;
     private readonly LongSupplier completedDelGenSupplier;
     private readonly InfoStream infoStream;
@@ -46,7 +46,7 @@ internal sealed class ReaderPool : IDisposable
     // to be needed and reused ie if IndexWriter#getReader is called.
     private volatile bool poolReaders;
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
-    internal ReaderPool(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Store.Directory originalDirectory, SegmentInfos segmentInfos, FieldInfos.FieldNumbers fieldNumbers, LongSupplier completedDelGenSupplier, InfoStream infoStream, string softDeletesField, StandardDirectoryReader reader)
+    internal ReaderPool(Lucene.Store.Directory directory, Lucene.Store.Directory originalDirectory, SegmentInfos segmentInfos, FieldInfos.FieldNumbers fieldNumbers, LongSupplier completedDelGenSupplier, InfoStream infoStream, string softDeletesField, StandardDirectoryReader reader)
     {
         this.directory = directory;
         this.originalDirectory = originalDirectory;

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public sealed class RamUsageTester
 {
     /// <summary>
@@ -32,7 +32,7 @@ public sealed class RamUsageTester
         /// Accumulate transitive references for the provided fields of the given object into <code>queue
         /// </code> and return the shallow size of this object.
         /// </summary>
-        public virtual long AccumulateObject(object o, long shallowSize, Dictionary<Org.Apache.Lucene.Document.Field, object> fieldValues, Collection<object> queue)
+        public virtual long AccumulateObject(object o, long shallowSize, Dictionary<Lucene.Document.Field, object> fieldValues, Collection<object> queue)
         {
             queue.AddAll(fieldValues.Values());
             return shallowSize;
@@ -183,8 +183,8 @@ public sealed class RamUsageTester
                 classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
             }
 
-            Dictionary<Org.Apache.Lucene.Document.Field, object> fieldValues = new Dictionary();
-            foreach (Org.Apache.Lucene.Document.Field f in cachedInfo.referenceFields)
+            Dictionary<Lucene.Document.Field, object> fieldValues = new Dictionary();
+            foreach (Lucene.Document.Field f in cachedInfo.referenceFields)
             {
                 fieldValues.Put(f, f[ob]);
             }
@@ -262,7 +262,7 @@ public sealed class RamUsageTester
             A(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity())));
             A(typeof(StringBuffer), ((v) => CharArraySize(v.Capacity())));
             // Approximate the underlying long[] buffer.
-            A(typeof(Org.Apache.Lucene.Util.BitSet), ((v) => (v.Count / (sizeof(byte) * 8))));
+            A(typeof(Lucene.Util.BitSet), ((v) => (v.Count / (sizeof(byte) * 8))));
             // Types with large buffers:
             A(typeof(System.IO.MemoryStream), ((v) => ByteArraySize(v.Count)));
             // For File and Path, we just take the length of String representation as
@@ -287,7 +287,7 @@ public sealed class RamUsageTester
     /// <summary>
     /// Cached information about a given class.
     /// </summary>
-    private record ClassCache(long alignedShallowInstanceSize, Org.Apache.Lucene.Document.Field[] referenceFields)
+    private record ClassCache(long alignedShallowInstanceSize, Lucene.Document.Field[] referenceFields)
     {
     }
 
@@ -301,7 +301,7 @@ public sealed class RamUsageTester
         {
             ClassCache cachedInfo;
             long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
-            List<Org.Apache.Lucene.Document.Field> referenceFields = new List(32);
+            List<Lucene.Document.Field> referenceFields = new List(32);
             for (Type<object> c = clazz; c != null; c = c.GetSuperclass())
             {
                 if (c == typeof(Type))
@@ -310,8 +310,8 @@ public sealed class RamUsageTester
                     continue;
                 }
 
-                Org.Apache.Lucene.Document.Field[] fields = c.GetDeclaredFields();
-                foreach (Org.Apache.Lucene.Document.Field f in fields)
+                Lucene.Document.Field[] fields = c.GetDeclaredFields();
+                foreach (Lucene.Document.Field f in fields)
                 {
                     if (!Modifier.IsStatic(f.GetModifiers()))
                     {
@@ -332,7 +332,7 @@ public sealed class RamUsageTester
                 }
             }
 
-            cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray(new Org.Apache.Lucene.Document.Field[0]));
+            cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray(new Lucene.Document.Field[0]));
             return cachedInfo;
         })));
         return classCache;

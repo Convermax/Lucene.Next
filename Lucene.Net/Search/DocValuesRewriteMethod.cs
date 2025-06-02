@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 {
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
@@ -79,7 +79,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
         private sealed class AnonymousTerms : Terms
         {
-            public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+            public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return values.TermsEnum();
             }
@@ -138,13 +138,13 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return 3;
             }
 
-            private readonly Org.Apache.Lucene.Search.DocIdSetIterator singleton;
+            private readonly Lucene.Search.DocIdSetIterator singleton;
             private readonly // Create a bit set for the "term set" ordinals (these are the terms provided by the
             // query that are actually present in the doc values field). Cannot use FixedBitSet
             // because we require long index (ord):
             LongBitSet termSet;
             private readonly SortedDocValues singleton;
-            public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator singleton, // Create a bit set for the "term set" ordinals (these are the terms provided by the
+            public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator singleton, // Create a bit set for the "term set" ordinals (these are the terms provided by the
             // query that are actually present in the doc values field). Cannot use FixedBitSet
             // because we require long index (ord):
             LongBitSet termSet, SortedDocValues singleton) : base(singleton)
@@ -182,13 +182,13 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return 3;
             }
 
-            private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+            private readonly Lucene.Search.DocIdSetIterator values;
             private readonly long max;
             private readonly // Create a bit set for the "term set" ordinals (these are the terms provided by the
             // query that are actually present in the doc values field). Cannot use FixedBitSet
             // because we require long index (ord):
             LongBitSet termSet;
-            public AnonymousTwoPhaseIterator1(Org.Apache.Lucene.Search.DocIdSetIterator values, long max, // Create a bit set for the "term set" ordinals (these are the terms provided by the
+            public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, long max, // Create a bit set for the "term set" ordinals (these are the terms provided by the
             // query that are actually present in the doc values field). Cannot use FixedBitSet
             // because we require long index (ord):
             LongBitSet termSet) : base(values)
@@ -205,7 +205,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             {
                 // Create a TermsEnum that will provide the intersection of the terms specified in the
                 // query with the values present in the doc values:
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
+                Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
                 if (!(termsEnum != null))
                     Debug.Fail("termsEnum!=null");
                 if (termsEnum.Next() == null)
@@ -288,7 +288,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             /// Create a TermsEnum that provides the intersection of the query terms with the terms
             /// present in the doc values.
             /// </summary>
-            private Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(SortedSetDocValues values)
+            private Lucene.Index.TermsEnum GetTermsEnum(SortedSetDocValues values)
             {
                 return this.pclass.query.GetTermsEnum(new AnonymousTerms());
             }
@@ -310,10 +310,10 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return DocValues.IsCacheable(ctx, this.pclass.query.field);
             }
 
-            private readonly Org.Apache.Lucene.Search.Query query;
+            private readonly Lucene.Search.Query query;
             private readonly float boost;
             private readonly MultiTermQueryDocValuesWrapper pclass;
-            public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, MultiTermQueryDocValuesWrapper pclass) : base(query, boost)
+            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, MultiTermQueryDocValuesWrapper pclass) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;

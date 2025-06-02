@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,17 +26,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestSortedSetDocValuesSetQuery : LuceneTestCase
 {
     public virtual void TestMissingTerms()
     {
         string fieldName = "field1";
-        Org.Apache.Lucene.Store.Directory rd = NewDirectory();
+        Lucene.Store.Directory rd = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), rd);
         for (int i = 0; i < 100; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             // terms are units of 10;
             int term = i * 10;
             doc.Add(NewStringField(fieldName, "" + term, Field.Store.YES));
@@ -101,12 +101,12 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 allTerms.Add(new Term("f", value));
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(term.Field(), term.Text(), Field.Store.NO));
                 doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));
@@ -174,12 +174,12 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 allTerms.Add(new Term("f", value));
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(term.Field(), term.Text(), Field.Store.NO));
                 doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));

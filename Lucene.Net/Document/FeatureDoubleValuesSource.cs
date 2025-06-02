@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal class FeatureDoubleValuesSource : DoubleValuesSource
 {
     private readonly BytesRef featureName;
@@ -48,7 +48,7 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
     public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
     {
         Terms terms = Terms.GetTerms(ctx.Reader(), field);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(featureName))
         {
             PostingsEnum currentReaderPostingsValues = termsEnum.Postings(null, PostingsEnum.FREQS);

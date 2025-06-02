@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,17 +27,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSortingCodecReader : LuceneTestCase
 {
     public virtual void TestSortOnAddIndicesOrd()
     {
-        Org.Apache.Lucene.Store.Directory tmpDir = NewDirectory();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(tmpDir, iwc);
-        Org.Apache.Lucene.Document.Document doc;
-        doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory tmpDir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(tmpDir, iwc);
+        Lucene.Document.Document doc;
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("b")));
         w.AddDocument(doc);
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("a")));
@@ -46,7 +46,7 @@ public class TestSortingCodecReader : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         Sort indexSort = new Sort(new SortedSetSortField("foo", false, SortedSetSelector.Type.MIN));
-        using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
+        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
             foreach (LeafReaderContext ctx in reader.Leaves())
             {
@@ -67,26 +67,26 @@ public class TestSortingCodecReader : LuceneTestCase
 
     public virtual void TestSortOnAddIndicesInt()
     {
-        Org.Apache.Lucene.Store.Directory tmpDir = NewDirectory();
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(tmpDir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory tmpDir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(tmpDir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("foo", -1));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("foo", 7));
         w.AddDocument(doc);
         w.Commit();
         w.Dispose();
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.INT));
-        iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
-        w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
+        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
+        w = new Lucene.Index.IndexWriter(dir, iwc);
+        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
             IList<CodecReader> readers = new List();
             foreach (LeafReaderContext ctx in reader.Leaves())
@@ -99,7 +99,7 @@ public class TestSortingCodecReader : LuceneTestCase
             w.AddIndexes(readers.ToArray(new CodecReader[0]));
         }
 
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
@@ -115,7 +115,7 @@ public class TestSortingCodecReader : LuceneTestCase
 
     public virtual void TestSortOnAddIndicesRandom()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(200);
             int actualNumDocs;
@@ -131,7 +131,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     int docId = docIds[i];
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new StringField("string_id", Convert.ToString(docId), Field.Store.YES));
                     doc.Add(new LongPoint("point_id", docId));
                     string s = RandomStrings.RandomRealisticUnicodeOfLength(Random(), 25);
@@ -147,7 +147,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
                     FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
                     ft.SetStoreTermVectors(true);
-                    doc.Add(new Org.Apache.Lucene.Document.Field("term_vectors", "test" + docId, ft));
+                    doc.Add(new Lucene.Document.Field("term_vectors", "test" + docId, ft));
                     if (Rarely() == false)
                     {
                         doc.Add(new NumericDocValuesField("id", docId));
@@ -173,11 +173,11 @@ public class TestSortingCodecReader : LuceneTestCase
             }
 
             Sort indexSort = RandomPicks.RandomFrom(Random(), DummyArrays.AsList(new Sort(new SortField("id", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortField("sorted_binary_sort_field", SortField.Type.STRING, false), new SortField("alt_id", SortField.Type.INT))));
-            using (Org.Apache.Lucene.Store.Directory sortDir = NewDirectory())
+            using (Lucene.Store.Directory sortDir = NewDirectory())
             {
-                using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
+                using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
                 {
-                    using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                    using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
                     {
                         IList<CodecReader> readers = new List();
                         foreach (LeafReaderContext ctx in reader.Leaves())
@@ -194,7 +194,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     }
 
                     AssumeTrue("must have at least one doc", actualNumDocs > 0);
-                    using (Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer))
+                    using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer))
                     {
                         LeafReader leaf = GetOnlyLeafReader(r);
                         AssertEquals(actualNumDocs, leaf.MaxDoc());

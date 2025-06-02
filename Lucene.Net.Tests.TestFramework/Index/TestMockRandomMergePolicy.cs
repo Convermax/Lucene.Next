@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,17 +23,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class TestMockRandomMergePolicy : LuceneTestCase
 {
     public virtual void TestReverseWithParents()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetParentField("_parent"));
-        IList<Org.Apache.Lucene.Document.Document> docs = new List();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetParentField("_parent"));
+        IList<Lucene.Document.Document> docs = new List();
         for (int i = 0; i < 5; ++i)
         {
-            docs.Add(new Org.Apache.Lucene.Document.Document());
+            docs.Add(new Lucene.Document.Document());
         }
 
         w.AddDocuments(docs.SubList(0, 2));
@@ -41,9 +41,9 @@ public class TestMockRandomMergePolicy : LuceneTestCase
         w.AddDocuments(docs.SubList(0, 3));
         w.ForceMerge(1);
         w.Dispose();
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         CodecReader codecReader = (CodecReader)(GetOnlyLeafReader(reader));
-        Org.Apache.Lucene.Index.Sorter.DocMap docMap = MockRandomMergePolicy.Reverse(codecReader);
+        Lucene.Index.Sorter.DocMap docMap = MockRandomMergePolicy.Reverse(codecReader);
         AssertEquals(7, docMap.OldToNew(0));
         AssertEquals(8, docMap.OldToNew(1));
         AssertEquals(3, docMap.OldToNew(2));

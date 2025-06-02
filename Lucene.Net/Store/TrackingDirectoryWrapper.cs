@@ -19,11 +19,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class TrackingDirectoryWrapper : FilterDirectory
 {
     private readonly HashSet<string> createdFileNames = Collections.SynchronizedSet(new HashSet<string>());
-    public TrackingDirectoryWrapper(Org.Apache.Lucene.Store.Directory @in) : base(@in)
+    public TrackingDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
     {
     }
 
@@ -33,21 +33,21 @@ public sealed class TrackingDirectoryWrapper : FilterDirectory
         createdFileNames.Remove(name);
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
-        Org.Apache.Lucene.Store.IndexOutput output = @in.CreateOutput(name, context);
+        Lucene.Store.IndexOutput output = @in.CreateOutput(name, context);
         createdFileNames.Add(name);
         return output;
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
-        Org.Apache.Lucene.Store.IndexOutput tempOutput = @in.CreateTempOutput(prefix, suffix, context);
+        Lucene.Store.IndexOutput tempOutput = @in.CreateTempOutput(prefix, suffix, context);
         createdFileNames.Add(tempOutput.GetName());
         return tempOutput;
     }
 
-    public override void CopyFrom(Org.Apache.Lucene.Store.Directory from, string src, string dest, Org.Apache.Lucene.Store.IOContext context)
+    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
     {
         @in.CopyFrom(from, src, dest, context);
         createdFileNames.Add(dest);

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFilterCodecReader : LuceneTestCase
 {
     public virtual void TestDeclaredMethodsOverridden()
@@ -33,11 +33,11 @@ public class TestFilterCodecReader : LuceneTestCase
 
     public virtual void TestGetDelegate()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            w.AddDocument(new Org.Apache.Lucene.Document.Document());
-            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            w.AddDocument(new Lucene.Document.Document());
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
             {
                 FilterCodecReader r = FilterCodecReader.WrapLiveDocs((CodecReader)(reader.GetSequentialSubReaders()[0]), null, 1);
                 AssertSame(FilterCodecReader.Unwrap(r), reader.GetSequentialSubReaders()[0]);

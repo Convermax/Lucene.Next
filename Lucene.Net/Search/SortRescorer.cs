@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.TotalHits;
+using Lucene.Index;
+using static Lucene.Search.TotalHits;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class SortRescorer : Rescorer
 {
     private readonly Sort sort;

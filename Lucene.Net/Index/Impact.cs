@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class Impact
 {
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class Impact
     {
         if (obj == null || GetType() != obj.GetType())
             return false;
-        Org.Apache.Lucene.Index.Impact other = (Org.Apache.Lucene.Index.Impact)(obj);
+        Lucene.Index.Impact other = (Lucene.Index.Impact)(obj);
         return freq == other.freq && norm == other.norm;
     }
 }

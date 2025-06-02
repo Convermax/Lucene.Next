@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search.Similarities;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search.Similarities;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class BooleanWeight : Weight
 {
     /// <summary>
@@ -347,7 +347,7 @@ internal sealed class BooleanWeight : Weight
     /// Return the number of matches of optional clauses, or -1 if unknown, or 0 if there are no
     /// optional clauses.
     /// </summary>
-    private int OptCount(LeafReaderContext context, Org.Apache.Lucene.Search.BooleanClause.Occur occur)
+    private int OptCount(LeafReaderContext context, Lucene.Search.BooleanClause.Occur occur)
     {
         int numDocs = context.Reader().NumDocs();
         int optCount = 0;
@@ -418,8 +418,8 @@ internal sealed class BooleanWeight : Weight
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        Dictionary<Org.Apache.Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> scorers = new EnumMap(typeof(Org.Apache.Lucene.Search.BooleanClause.Occur));
-        foreach (Org.Apache.Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> scorers = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
         {
             scorers.Put(occur, new List());
         }

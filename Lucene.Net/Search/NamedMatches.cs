@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class NamedMatches : Matches
 {
     private readonly Matches @in;
@@ -116,9 +116,9 @@ public class NamedMatches : Matches
                 return new NamedMatches(this.pclass.name, m);
             }
 
-            private readonly Org.Apache.Lucene.Search.Weight w;
+            private readonly Lucene.Search.Weight w;
             private readonly NamedQuery pclass;
-            public AnonymousFilterWeight(Org.Apache.Lucene.Search.Weight w, NamedQuery pclass) : base(w)
+            public AnonymousFilterWeight(Lucene.Search.Weight w, NamedQuery pclass) : base(w)
             {
                 this.w = w;
                 this.pclass = pclass;

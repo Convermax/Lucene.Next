@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,10 +24,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMultiThreadTermVectors : LuceneTestCase
 {
-    private Org.Apache.Lucene.Store.Directory directory;
+    private Lucene.Store.Directory directory;
     private int numDocs;
     private int numThreads;
     private int numIterations;
@@ -38,14 +38,14 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         numThreads = TEST_NIGHTLY ? 3 : 2;
         numIterations = TEST_NIGHTLY ? 100 : 50;
         directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetTokenized(false);
         customType.SetStoreTermVectors(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field fld = NewField("field", English.IntToEnglish(i), customType);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field fld = NewField("field", English.IntToEnglish(i), customType);
             doc.Add(fld);
             writer.AddDocument(doc);
         }
@@ -98,7 +98,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         }
     }
 
-    internal static void VerifyVector(Org.Apache.Lucene.Index.TermsEnum vector, int num)
+    internal static void VerifyVector(Lucene.Index.TermsEnum vector, int num)
     {
         StringBuilder temp = new StringBuilder();
         while (vector.Next() != null)

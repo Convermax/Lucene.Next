@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
+using static Lucene.Util.Packed.PackedInts;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class PagedGrowableWriter : AbstractPagedMutable<PagedGrowableWriter>
 {
     internal readonly float acceptableOverheadRatio;
@@ -44,7 +44,7 @@ public sealed class PagedGrowableWriter : AbstractPagedMutable<PagedGrowableWrit
         }
     }
 
-    protected override Org.Apache.Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
+    protected override Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
     {
         return new GrowableWriter(bitsPerValue, valueCount, acceptableOverheadRatio);
     }

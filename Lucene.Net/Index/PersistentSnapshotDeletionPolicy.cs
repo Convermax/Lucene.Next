@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
 {
     /// <summary>
@@ -35,7 +35,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     private static readonly string CODEC_NAME = "snapshots";
     // The index writer which maintains the snapshots metadata
     private long nextWriteGen;
-    private readonly Org.Apache.Lucene.Store.Directory dir;
+    private readonly Lucene.Store.Directory dir;
     /// <summary>
     /// {@link PersistentSnapshotDeletionPolicy} wraps another {@link IndexDeletionPolicy} to enable
     /// flexible snapshotting, passing {@link OpenMode#CREATE_OR_APPEND} by default.
@@ -44,7 +44,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     ///     Snapshotted commits, by definition, are not deleted until explicitly released via {@link
     ///     #release}.</param>
     /// <param name = "dir">the {@link Directory} which will be used to persist the snapshots information.</param>
-    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Org.Apache.Lucene.Store.Directory dir) : this(primary, dir, OpenMode.CREATE_OR_APPEND)
+    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Lucene.Store.Directory dir) : this(primary, dir, OpenMode.CREATE_OR_APPEND)
     {
     }
 
@@ -59,7 +59,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// <param name = "mode">specifies whether a new index should be created, deleting all existing snapshots
     ///     information (immediately), or open an existing index, initializing the class with the
     ///     snapshots information.</param>
-    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode mode) : base(primary)
+    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig.OpenMode mode) : base(primary)
     {
         this.dir = dir;
         if (mode == OpenMode.CREATE)
@@ -165,7 +165,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             bool success = false;
             try
             {
-                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
                 {
                     CodecUtil.WriteHeader(@out, CODEC_NAME, VERSION_CURRENT);
                     @out.WriteVInt(refCounts.Count);

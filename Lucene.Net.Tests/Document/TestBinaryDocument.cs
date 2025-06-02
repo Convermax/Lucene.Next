@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestBinaryDocument : LuceneTestCase
 {
     internal string binaryValStored = "this text will be stored as a byte array in the index";
@@ -34,8 +34,8 @@ public class TestBinaryDocument : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetStored(true);
         StoredField binaryFldStored = new StoredField("binaryStored", binaryValStored.GetBytes(StandardCharsets.UTF_8));
-        Org.Apache.Lucene.Document.Field stringFldStored = new Org.Apache.Lucene.Document.Field("stringStored", binaryValStored, ft);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Field stringFldStored = new Lucene.Document.Field("stringStored", binaryValStored, ft);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(binaryFldStored);
         doc.Add(stringFldStored);
         /// <summary>
@@ -45,14 +45,14 @@ public class TestBinaryDocument : LuceneTestCase
         /// <summary>
         /// add the doc to a ram index
         /// </summary>
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(doc);
         /// <summary>
         /// open a reader and fetch the document
         /// </summary>
         IndexReader reader = writer.GetReader();
-        Org.Apache.Lucene.Document.Document docFromReader = reader.StoredFields().Document(0);
+        Lucene.Document.Document docFromReader = reader.StoredFields().Document(0);
         AssertTrue(docFromReader != null);
         /// <summary>
         /// fetch the binary stored field and compare its content with the original one

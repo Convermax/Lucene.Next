@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class MultiCollectorManager : CollectorManager<Collector, object[]>
 {
     private readonly CollectorManager<Collector, object>[] collectorManagers;

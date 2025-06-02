@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Util.Quantization.TestScalarQuantizer;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.Quantization.TestScalarQuantizer;
+using Lucene.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Quantization;
+namespace Lucene.Util.Quantization;
 public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
 {
     public virtual void TestNonZeroScores()

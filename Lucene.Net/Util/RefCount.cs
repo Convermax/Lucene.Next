@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class RefCount<T>
 {
     private readonly AtomicInt32 refCount = new AtomicInt32(1);

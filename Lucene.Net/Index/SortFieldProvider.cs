@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class SortFieldProvider : NamedSPILoader.NamedSPI
 {
     private class Holder
@@ -74,9 +74,9 @@ public abstract class SortFieldProvider : NamedSPILoader.NamedSPI
     /// <summary>
     /// Writes a SortField to a DataOutput
     /// </summary>
-    public static void Write(SortField sf, Org.Apache.Lucene.Store.DataOutput output)
+    public static void Write(SortField sf, Lucene.Store.DataOutput output)
     {
-        Org.Apache.Lucene.Index.IndexSorter sorter = sf.GetIndexSorter();
+        Lucene.Index.IndexSorter sorter = sf.GetIndexSorter();
         if (sorter == null)
         {
             throw new ArgumentException("Cannot serialize sort field " + sf);
@@ -111,11 +111,11 @@ public abstract class SortFieldProvider : NamedSPILoader.NamedSPI
     /// <summary>
     /// Reads a SortField from serialized bytes
     /// </summary>
-    public abstract SortField ReadSortField(Org.Apache.Lucene.Store.DataInput @in);
+    public abstract SortField ReadSortField(Lucene.Store.DataInput @in);
     /// <summary>
     /// Writes a SortField to a DataOutput
     /// 
     /// <p>This is used to record index sort information in segment headers
     /// </summary>
-    public abstract void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out);
+    public abstract void WriteSortField(SortField sf, Lucene.Store.DataOutput @out);
 }

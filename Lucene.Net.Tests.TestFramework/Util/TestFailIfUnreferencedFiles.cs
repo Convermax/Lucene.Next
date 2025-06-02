@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestFailIfUnreferencedFiles : WithNestedTests
 {
     public TestFailIfUnreferencedFiles() : base(true)
@@ -36,10 +36,10 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         {
             MockDirectoryWrapper dir = LuceneTestCase.NewMockDirectory();
             dir.SetAssertNoUnrefencedFilesOnClose(true);
-            Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null));
-            iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
+            iw.AddDocument(new Lucene.Document.Document());
             iw.Dispose();
-            Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", IOContext.DEFAULT);
             output.WriteString("i am unreferenced!");
             output.Dispose();
             dir.Sync(Collections.Singleton("_hello.world"));
@@ -47,6 +47,7 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestFailIfUnreferencedFiles()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));

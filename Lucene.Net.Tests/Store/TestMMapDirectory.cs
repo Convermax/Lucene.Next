@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestMMapDirectory : BaseDirectoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         MMapDirectory m = new MMapDirectory(path);
         m.SetPreload(((file, context) => Random().NextBoolean()));
@@ -34,9 +34,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     public virtual void TestAceWithThreads()
     {
         int nInts = 8 * 1024 * 1024;
-        using (Org.Apache.Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testAceWithThreads")))
+        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testAceWithThreads")))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 Random random = Random();
                 for (int i = 0; i < nInts; i++)
@@ -86,9 +86,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestNullParamsIndexInput()
     {
-        using (Org.Apache.Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testNullParamsIndexInput")))
+        using (Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testNullParamsIndexInput")))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = mmapDir.CreateOutput("bytes", NewIOContext(Random())))
+            using (Lucene.Store.IndexOutput @out = mmapDir.CreateOutput("bytes", NewIOContext(Random())))
             {
                 @out.AlignFilePointer(16);
             }
@@ -113,9 +113,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         int size = 8 * 1024;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testWithRandom")))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testWithRandom")))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -135,9 +135,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         int size = 16;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testConfined")))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testConfined")))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -198,7 +198,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             foreach (var name in names)
             {
-                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     @out.WriteBytes(bytes, 0, bytes.Length);
                 }
@@ -230,8 +230,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     internal class IndicesOpenTask : Callable<DummyVoid>
     {
         internal readonly IList<string> names;
-        internal readonly Org.Apache.Lucene.Store.Directory dir;
-        internal IndicesOpenTask(IList<string> names, Org.Apache.Lucene.Store.Directory dir)
+        internal readonly Lucene.Store.Directory dir;
+        internal IndicesOpenTask(IList<string> names, Lucene.Store.Directory dir)
         {
             this.names = names;
             this.dir = dir;
@@ -265,7 +265,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             foreach (var name in names)
             {
-                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     @out.WriteBytes(bytes, 0, bytes.Length);
                 }

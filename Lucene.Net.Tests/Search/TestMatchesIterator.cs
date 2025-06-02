@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Tests.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMatchesIterator : MatchesTestBase
 {
     protected override string[] GetDocuments()
@@ -512,10 +512,10 @@ public class TestMatchesIterator : MatchesTestBase
                 return null;
             }
 
-            return new AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTerms(terms);
+            return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms);
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
         {
             public override bool SeekExact(BytesRef text)
             {
@@ -523,19 +523,19 @@ public class TestMatchesIterator : MatchesTestBase
                 return base.SeekExact(text);
             }
 
-            private readonly Org.Apache.Lucene.Index.TermsEnum @in;
-            private readonly AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTerms pclass;
-            public AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in, AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTerms pclass) : base(@in)
+            private readonly Lucene.Index.TermsEnum @in;
+            private readonly AnonymousLuceneIndexFilterLeafReaderFilterTerms pclass;
+            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(Lucene.Index.TermsEnum @in, AnonymousLuceneIndexFilterLeafReaderFilterTerms pclass) : base(@in)
             {
                 this.pclass = pclass;
             }
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
-            public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+            public override Lucene.Index.TermsEnum GetEnumerator()
             {
-                return new AnonymousOrgApacheLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator(), this);
+                return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator(), this);
             }
         }
 

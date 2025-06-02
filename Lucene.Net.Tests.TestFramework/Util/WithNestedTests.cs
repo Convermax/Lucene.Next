@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public abstract class WithNestedTests
 {
     [SuppressSysoutChecks(bugUrl: "WithNestedTests has its own stream capture.")]
@@ -104,6 +104,7 @@ public abstract class WithNestedTests
         }
     }
 
+    [Before]
     public void Before()
     {
         if (suppressOutputStreams)
@@ -120,6 +121,7 @@ public abstract class WithNestedTests
         System.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
     }
 
+    [After]
     public void After()
     {
         if (suppressOutputStreams)

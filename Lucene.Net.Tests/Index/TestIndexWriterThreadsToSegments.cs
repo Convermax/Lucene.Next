@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [LuceneTestCase.SuppressCodecs("SimpleText", "Direct")]
 public class TestIndexWriterThreadsToSegments : LuceneTestCase
 {
@@ -35,8 +35,8 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     // doc NOT at the same time, and should have shared the same thread state / segment
     public virtual void TestSegmentCountOnFlushBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         CountDownLatch startingGun = new CountDownLatch(1);
         CountDownLatch startDone = new CountDownLatch(2);
         CountDownLatch middleGun = new CountDownLatch(1);
@@ -78,7 +78,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             try
             {
                 startingGun.Await();
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewTextField("field", "here is some text", Field.Store.NO));
                 w.AddDocument(doc);
                 startDone.CountDown();
@@ -100,12 +100,12 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         }
 
         private readonly CountDownLatch startingGun;
-        private readonly Org.Apache.Lucene.Index.IndexWriter w;
+        private readonly Lucene.Index.IndexWriter w;
         private readonly CountDownLatch startDone;
         private readonly CountDownLatch middleGun;
         private readonly int threadID;
         private readonly CountDownLatch finalGun;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, Org.Apache.Lucene.Index.IndexWriter w, CountDownLatch startDone, CountDownLatch middleGun, int threadID, CountDownLatch finalGun)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, Lucene.Index.IndexWriter w, CountDownLatch startDone, CountDownLatch middleGun, int threadID, CountDownLatch finalGun)
         {
             this.startingGun = startingGun;
             this.w = w;
@@ -124,8 +124,8 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     {
         private readonly AtomicInt32 maxThreadCountPerIter;
         private readonly AtomicInt32 indexingCount;
-        private Org.Apache.Lucene.Index.DirectoryReader r;
-        public CheckSegmentCount(Org.Apache.Lucene.Index.IndexWriter w, AtomicInt32 maxThreadCountPerIter, AtomicInt32 indexingCount)
+        private Lucene.Index.DirectoryReader r;
+        public CheckSegmentCount(Lucene.Index.IndexWriter w, AtomicInt32 maxThreadCountPerIter, AtomicInt32 indexingCount)
         {
             this.maxThreadCountPerIter = maxThreadCountPerIter;
             this.indexingCount = indexingCount;
@@ -139,7 +139,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             try
             {
                 int oldSegmentCount = r.Leaves().Count;
-                Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+                Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
                 AssertNotNull(r2);
                 r.Dispose();
                 r = r2;
@@ -182,14 +182,14 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     // iteration, and then verify that no more segments were flushed than number of threads:
     public virtual void TestSegmentCountOnFlushRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         // Never trigger flushes (so we only flush on getReader):
         iwc.SetMaxBufferedDocs(100000000);
         iwc.SetRAMBufferSizeMB(-1);
         // Never trigger merges (so we can simplistically count flushed segments):
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount = new AtomicInt32();
         // How many threads we will use on each cycle:
@@ -233,7 +233,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         }
 
                         // We get to index on this cycle:
-                        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.NO));
                         for (int j = 0; j < 200; j++)
                         {
@@ -265,7 +265,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         AtomicInt32 indexingCount;
         private readonly // How many threads we will use on each cycle:
         AtomicInt32 maxThreadCount;
-        private readonly Org.Apache.Lucene.Index.IndexWriter w;
+        private readonly Lucene.Index.IndexWriter w;
         private readonly // We use this to stop all threads once they've indexed their docs in the current iter, and pull
         // a new NRT reader, and verify the
         // segment count:
@@ -274,7 +274,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         // iteration
         int ITERS, // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount, // How many threads we will use on each cycle:
-        AtomicInt32 maxThreadCount, Org.Apache.Lucene.Index.IndexWriter w, // We use this to stop all threads once they've indexed their docs in the current iter, and pull
+        AtomicInt32 maxThreadCount, Lucene.Index.IndexWriter w, // We use this to stop all threads once they've indexed their docs in the current iter, and pull
         // a new NRT reader, and verify the
         // segment count:
         CyclicBarrier barrier)
@@ -290,9 +290,9 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestManyThreadsClose()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Random r = Random();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(r, new MockAnalyzer(r));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(r, new MockAnalyzer(r));
         iwc.SetCommitOnClose(false);
         RandomIndexWriter w = new RandomIndexWriter(r, dir, iwc);
         TestUtil.ReduceOpenFiles(w.w);
@@ -331,7 +331,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             try
             {
                 startingGun.Await();
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.NO));
                 for (int j = 0; j < 1000; j++)
                 {
@@ -357,15 +357,16 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     }
 
     // TODO: can we make this test more efficient so it doesn't need to be nightly?
+    [LuceneTestCase.Nightly]
     public virtual void TestDocsStuckInRAMForever()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetRAMBufferSizeMB(.2);
         Codec codec = TestUtil.GetDefaultCodec();
         iwc.SetCodec(codec);
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         CountDownLatch startingGun = new CountDownLatch(1);
         ThreadWrapper[] threads = new ThreadWrapper[2];
         for (int i = 0; i < threads.Length; i++)
@@ -392,7 +393,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         long checkAt = 100;
         while (thread0Count < 1000 || thread1Count < 1000)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", "threadIDmain", Field.Store.NO));
             w.AddDocument(doc);
             if (counter++ == checkAt)
@@ -406,7 +407,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         {
                             segSeen.Add(segName);
                             byte[] id = ReadSegmentInfoID(dir, fileName);
-                            Org.Apache.Lucene.Index.SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat().Read(dir, segName, id, IOContext.DEFAULT);
+                            Lucene.Index.SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat().Read(dir, segName, id, IOContext.DEFAULT);
                             si.SetCodec(codec);
                             SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
                             SegmentReader sr = new SegmentReader(sci, Version.LATEST.major, IOContext.DEFAULT);
@@ -441,7 +442,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 startingGun.Await();
                 for (int j = 0; j < 1000; j++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(NewStringField("field", "threadID" + threadID, Field.Store.NO));
                     w.AddDocument(doc);
                 }
@@ -454,8 +455,8 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
 
         private readonly CountDownLatch startingGun;
         private readonly int threadID;
-        private readonly Org.Apache.Lucene.Index.IndexWriter w;
-        public AnonymousThreadWrapper3(CountDownLatch startingGun, int threadID, Org.Apache.Lucene.Index.IndexWriter w)
+        private readonly Lucene.Index.IndexWriter w;
+        public AnonymousThreadWrapper3(CountDownLatch startingGun, int threadID, Lucene.Index.IndexWriter w)
         {
             this.startingGun = startingGun;
             this.threadID = threadID;
@@ -465,7 +466,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
 
     // TODO: remove this hack and fix this test to be better?
     // the whole thing relies on default codec too...
-    internal virtual byte[] ReadSegmentInfoID(Org.Apache.Lucene.Store.Directory dir, string file)
+    internal virtual byte[] ReadSegmentInfoID(Lucene.Store.Directory dir, string file)
     {
         using (IndexInput @in = dir.OpenInput(file, IOContext.DEFAULT))
         {

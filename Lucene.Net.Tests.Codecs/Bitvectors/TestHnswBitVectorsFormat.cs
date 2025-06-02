@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Tests.Index.BaseKnnVectorsFormatTestCase;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
+using static Lucene.Tests.Index.BaseKnnVectorsFormatTestCase;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene100;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Bitvectors;
+namespace Lucene.Codecs.Bitvectors;
 public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 {
     protected override Codec GetCodec()
@@ -43,17 +43,17 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         }
     }
 
-    protected override void AddRandomFields(Org.Apache.Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         doc.Add(new KnnByteVectorField("v2", RandomVector8(30), VectorSimilarityFunction.DOT_PRODUCT));
     }
 
     public virtual void TestFloatVectorFails()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
             e.GetMessage().Contains("HnswBitVectorsFormat only supports BYTE encoding");
@@ -90,13 +90,13 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
                 (byte)(0b00000000)
             }
         };
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
             int id = 0;
             foreach (byte[] vector in vectors)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnByteVectorField("v1", vector, VectorSimilarityFunction.DOT_PRODUCT));
                 doc.Add(new StringField("id", Convert.ToString(id++), Field.Store.YES));
                 w.AddDocument(doc);

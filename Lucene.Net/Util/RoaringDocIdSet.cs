@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class RoaringDocIdSet : DocIdSet
 {
     // Number of documents in a block
@@ -110,7 +110,7 @@ public class RoaringDocIdSet : DocIdSet
         /// <summary>
         /// Add a new doc-id to this builder. NOTE: doc ids must be added in order.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(int docId)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(int docId)
         {
             if (docId <= lastDocId)
             {
@@ -153,7 +153,7 @@ public class RoaringDocIdSet : DocIdSet
         /// <summary>
         /// Add the content of the provided {@link DocIdSetIterator}.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(DocIdSetIterator disi)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(DocIdSetIterator disi)
         {
             for (int doc = disi.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = disi.NextDoc())
             {
@@ -380,8 +380,6 @@ public class RoaringDocIdSet : DocIdSet
         {
             return this.pclass.cardinality;
         }
-
-        private readonly RoaringDocIdSet pclass;
     }
 
     /// <summary>

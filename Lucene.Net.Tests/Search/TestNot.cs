@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,14 +24,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestNot : LuceneTestCase
 {
     public virtual void TestNot()
     {
-        Org.Apache.Lucene.Store.Directory store = NewDirectory();
+        Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store);
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("field", "a b", Field.Store.YES));
         writer.AddDocument(d1);
         IndexReader reader = writer.GetReader();

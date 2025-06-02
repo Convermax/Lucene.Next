@@ -1,12 +1,12 @@
-using static Org.Apache.Lucene.Search.BooleanClause;
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Search.BooleanClause;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestConstantScoreScorer : LuceneTestCase
 {
     private static readonly string FIELD = "f";
@@ -161,7 +161,7 @@ public class TestConstantScoreScorer : LuceneTestCase
 
     internal class TestConstantScoreScorerIndex : IDisposable
     {
-        private readonly Org.Apache.Lucene.Store.Directory directory;
+        private readonly Lucene.Store.Directory directory;
         private readonly RandomIndexWriter writer;
         private readonly IndexReader reader;
         internal TestConstantScoreScorerIndex()
@@ -170,7 +170,7 @@ public class TestConstantScoreScorer : LuceneTestCase
             writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
             foreach (string VALUE in VALUES)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewTextField(FIELD, VALUE, Field.Store.YES));
                 writer.AddDocument(doc);
             }
@@ -208,13 +208,13 @@ public class TestConstantScoreScorer : LuceneTestCase
     public virtual void TestEarlyTermination()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = 50;
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field f = NewTextField("key", i % 2 == 0 ? "foo bar" : "baz", Field.Store.YES);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field f = NewTextField("key", i % 2 == 0 ? "foo bar" : "baz", Field.Store.YES);
             doc.Add(f);
             iw.AddDocument(doc);
         }

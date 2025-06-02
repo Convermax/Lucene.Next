@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blockterms;
+namespace Lucene.Codecs.Blockterms;
 public class BlockTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tis)
@@ -92,7 +92,7 @@ public class BlockTermsReader : FieldsProducer
             int numFields = @in.ReadVInt();
             if (numFields < 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid number of fields: " + numFields, @in);
+                throw new Lucene.Index.CorruptIndexException("invalid number of fields: " + numFields, @in);
             }
 
             for (int i = 0; i < numFields; i++)
@@ -110,25 +110,25 @@ public class BlockTermsReader : FieldsProducer
                 if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                 {
                     // #docs with field must be <= #docs
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
                 }
 
                 if (sumDocFreq < docCount)
                 {
                     // #postings must be >= #docs with field
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
                 }
 
                 if (sumTotalTermFreq < sumDocFreq)
                 {
                     // #positions must be >= #postings
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
                 }
 
                 FieldReader previous = fields.Put(fieldInfo.name, new FieldReader(fieldInfo, numTerms, termsStartPointer, sumTotalTermFreq, sumDocFreq, docCount));
                 if (previous != null)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
+                    throw new Lucene.Index.CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
                 }
             }
 
@@ -218,7 +218,7 @@ public class BlockTermsReader : FieldsProducer
             return FIELD_READER_RAM_BYTES_USED;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new SegmentTermsEnum();
         }
@@ -317,7 +317,7 @@ public class BlockTermsReader : FieldsProducer
             // (usually) just immediately call seek again if we
             // return NOT_FOUND so it's a waste for us to fill in
             // the term that was actually NOT_FOUND
-            public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 if (indexEnum == null)
                 {

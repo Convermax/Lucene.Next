@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public interface FSTReader : Accountable
 {
     /// <summary>
@@ -34,5 +34,5 @@ public interface FSTReader : Accountable
     /// </summary>
     /// <param name = "out">the DataOutput</param>
     /// <exception cref = "IOException">if exception occurred during writing</exception>
-    void WriteTo(Org.Apache.Lucene.Store.DataOutput @out);
+    void WriteTo(Lucene.Store.DataOutput @out);
 }

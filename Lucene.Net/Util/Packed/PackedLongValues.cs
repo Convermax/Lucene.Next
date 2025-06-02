@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
-using Org.Apache.Lucene.Util;
+using static Lucene.Util.Packed.PackedInts;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
-public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
+namespace Lucene.Util.Packed;
+public class PackedLongValues : Lucene.Util.LongValues, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
     public static readonly int DEFAULT_PAGE_SIZE = 256;
@@ -195,6 +195,8 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
 
             return result;
         }
+
+        private readonly PackedLongValues pclass;
     }
 
     /// <summary>
@@ -203,7 +205,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
     public class Builder : Accountable
     {
         private static readonly int INITIAL_PAGE_COUNT = 16;
-        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Org.Apache.Lucene.Search.BooleanQuery.Builder));
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Search.BooleanQuery.Builder));
         internal readonly int pageShift, pageMask;
         internal readonly float acceptableOverheadRatio;
         internal long[] pending;
@@ -259,7 +261,7 @@ public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
         /// <summary>
         /// Add a new element to this builder.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(long l)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(long l)
         {
             if (pending == null)
             {

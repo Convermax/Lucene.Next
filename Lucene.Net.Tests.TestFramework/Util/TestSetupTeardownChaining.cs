@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestSetupTeardownChaining : WithNestedTests
 {
     public class NestedSetupChain : AbstractNestedTest
@@ -30,6 +30,7 @@ public class TestSetupTeardownChaining : WithNestedTests
             System.@out.Println("Hello.");
         }
 
+        [Test]
         public virtual void TestMe()
         {
         }
@@ -41,6 +42,7 @@ public class TestSetupTeardownChaining : WithNestedTests
         {
         }
 
+        [Test]
         public virtual void TestMe()
         {
         }
@@ -53,6 +55,7 @@ public class TestSetupTeardownChaining : WithNestedTests
     /// <summary>
     /// Verify super method calls on {@link LuceneTestCase#setUp()}.
     /// </summary>
+    [Test]
     public virtual void TestSetupChaining()
     {
         Result result = JUnitCore.RunClasses(typeof(NestedSetupChain));
@@ -64,6 +67,7 @@ public class TestSetupTeardownChaining : WithNestedTests
     /// <summary>
     /// Verify super method calls on {@link LuceneTestCase#tearDown()}.
     /// </summary>
+    [Test]
     public virtual void TestTeardownChaining()
     {
         Result result = JUnitCore.RunClasses(typeof(NestedTeardownChain));

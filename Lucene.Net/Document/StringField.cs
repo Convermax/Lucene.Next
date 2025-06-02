@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public sealed class StringField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public sealed class StringField : Lucene.Document.Field
 {
     /// <summary>
     /// Indexed, not tokenized, omits norms, indexes DOCS_ONLY, not stored.
@@ -54,7 +54,7 @@ public sealed class StringField : Org.Apache.Lucene.Document.Field
     /// <param name = "value">String value</param>
     /// <param name = "stored">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, string value, Org.Apache.Lucene.Document.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, string value, Lucene.Document.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = new BytesRef(value);
         if (stored == Store.YES)
@@ -76,7 +76,7 @@ public sealed class StringField : Org.Apache.Lucene.Document.Field
     ///     the document(s) holding it have been indexed.</param>
     /// <param name = "stored">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, BytesRef value, Org.Apache.Lucene.Document.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, BytesRef value, Lucene.Document.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = value;
         if (stored == Store.YES)

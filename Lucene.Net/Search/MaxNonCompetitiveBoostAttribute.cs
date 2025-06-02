@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
-public interface MaxNonCompetitiveBoostAttribute : Org.Apache.Lucene.Util.Attribute
+namespace Lucene.Search;
+public interface MaxNonCompetitiveBoostAttribute : Lucene.Util.Attribute
 {
     /// <summary>
     /// This is the maximum boost that would not be competitive.

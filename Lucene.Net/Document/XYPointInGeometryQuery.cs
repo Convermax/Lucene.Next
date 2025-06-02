@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Geo;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class XYPointInGeometryQuery : Query
 {
     internal readonly string field;
@@ -58,12 +58,12 @@ internal sealed class XYPointInGeometryQuery : Query
         }
     }
 
-    private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, Component2D tree)
+    private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, Component2D tree)
     {
-        return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(result, tree);
+        return new AnonymousLuceneIndexPointValuesIntersectVisitor(result, tree);
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public void Grow(int count)
@@ -101,7 +101,7 @@ internal sealed class XYPointInGeometryQuery : Query
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             double cellMinX = XYEncodingUtils.Decode(minPackedValue, 0);
             double cellMinY = XYEncodingUtils.Decode(minPackedValue, sizeof(int));
@@ -112,7 +112,7 @@ internal sealed class XYPointInGeometryQuery : Query
 
         private readonly DocIdSetBuilder result;
         private readonly Component2D tree;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result, Component2D tree)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result, Component2D tree)
         {
             this.result = result;
             this.tree = tree;
@@ -129,7 +129,7 @@ internal sealed class XYPointInGeometryQuery : Query
     {
         internal long cost = -1;
         internal DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
-        internal readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result, tree);
+        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result, tree);
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
@@ -188,10 +188,10 @@ internal sealed class XYPointInGeometryQuery : Query
             return true;
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly XYPointInGeometryQuery pclass;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, XYPointInGeometryQuery pclass) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, XYPointInGeometryQuery pclass) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

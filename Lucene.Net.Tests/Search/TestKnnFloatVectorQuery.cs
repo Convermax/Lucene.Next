@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Index.VectorSimilarityFunction;
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.VectorSimilarityFunction;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 {
     internal override KnnFloatVectorQuery GetKnnVectorQuery(string field, float[] query, int k, Query queryFilter)
@@ -45,19 +45,19 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         return TestVectorUtil.RandomVector(dim);
     }
 
-    internal override Org.Apache.Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }
 
-    internal override Org.Apache.Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
+    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnFloatVectorField(name, vector);
     }
 
     public virtual void TestToString()
     {
-        using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10);
@@ -68,7 +68,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestVectorEncodingMismatch()
     {
-        using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             Query filter = null;
@@ -97,14 +97,14 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestScoreNegativeDotProduct()
     {
-        using (Org.Apache.Lucene.Store.Directory d = NewDirectory())
+        using (Lucene.Store.Directory d = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(d, new Org.Apache.Lucene.Index.IndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(GetKnnVectorField("field", new float[] { -1, 0 }, DOT_PRODUCT));
                 w.AddDocument(doc);
-                doc = new Org.Apache.Lucene.Document.Document();
+                doc = new Lucene.Document.Document();
                 doc.Add(GetKnnVectorField("field", new float[] { 1, 0 }, DOT_PRODUCT));
                 w.AddDocument(doc);
             }
@@ -130,13 +130,13 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestScoreDotProduct()
     {
-        using (Org.Apache.Lucene.Store.Directory d = NewDirectory())
+        using (Lucene.Store.Directory d = NewDirectory())
         {
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(d, new Org.Apache.Lucene.Index.IndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
             {
                 for (int j = 1; j <= 5; j++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(GetKnnVectorField("field", VectorUtil.L2normalize(new float[] { j, j * j }), DOT_PRODUCT));
                     w.AddDocument(doc);
                 }
@@ -180,14 +180,14 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestDocAndScoreQueryBasics()
     {
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Store.Directory directory = NewDirectory())
         {
-            Org.Apache.Lucene.Index.DirectoryReader reader;
+            Lucene.Index.DirectoryReader reader;
             using (RandomIndexWriter iw = new RandomIndexWriter(Random(), directory))
             {
                 for (int i = 0; i < 50; i++)
                 {
-                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new StringField("field", "value" + i, Field.Store.NO));
                     iw.AddDocument(doc);
                     if (i % 10 == 0)

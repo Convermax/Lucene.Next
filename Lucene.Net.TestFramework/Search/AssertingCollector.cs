@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public class AssertingCollector : FilterCollector
 {
     private bool weightSet = false;
@@ -82,12 +82,12 @@ public class AssertingCollector : FilterCollector
             base.Finish();
         }
 
-        private readonly Org.Apache.Lucene.Search.LeafCollector @in;
+        private readonly Lucene.Search.LeafCollector @in;
         private readonly int min;
         private readonly int max;
         private readonly AssertingCollector pclass;
         private readonly int docBase;
-        public AnonymousAssertingLeafCollector(Org.Apache.Lucene.Search.LeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)
+        public AnonymousAssertingLeafCollector(Lucene.Search.LeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)
         {
             this.@in = @in;
             this.pclass = pclass;

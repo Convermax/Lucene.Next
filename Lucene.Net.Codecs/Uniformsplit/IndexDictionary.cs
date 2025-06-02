@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public interface IndexDictionary
 {
     /// <summary>
@@ -29,7 +29,7 @@ public interface IndexDictionary
     /// </summary>
     /// <param name = "blockEncoder">The {@link BlockEncoder} for specific encoding of this index dictionary; or
     ///     null if none.</param>
-    void Write(Org.Apache.Lucene.Store.DataOutput output, BlockEncoder blockEncoder);
+    void Write(Lucene.Store.DataOutput output, BlockEncoder blockEncoder);
     /// <summary>
     /// Creates a new {@link IndexDictionary.Browser}.
     /// </summary>

@@ -19,11 +19,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class SingleInstanceLockFactory : LockFactory
 {
     internal readonly HashSet<string> locks = new HashSet();
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(Org.Apache.Lucene.Store.Directory dir, string lockName)
+    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
     {
         lock (locks)
         {
@@ -38,7 +38,7 @@ public sealed class SingleInstanceLockFactory : LockFactory
         }
     }
 
-    private class SingleInstanceLock : Org.Apache.Lucene.Store.Lock
+    private class SingleInstanceLock : Lucene.Store.Lock
     {
         private readonly string lockName;
         private volatile bool closed;

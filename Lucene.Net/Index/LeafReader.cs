@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class LeafReader : IndexReader
 {
     private readonly LeafReaderContext readerContext = new LeafReaderContext(this);
@@ -54,7 +54,7 @@ public abstract class LeafReader : IndexReader
     public override int DocFreq(Term term)
     {
         Terms terms = Terms.GetTerms(this, term.Field());
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
             return termsEnum.DocFreq();
@@ -73,7 +73,7 @@ public abstract class LeafReader : IndexReader
     public override long TotalTermFreq(Term term)
     {
         Terms terms = Terms.GetTerms(this, term.Field());
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
             return termsEnum.TotalTermFreq();
@@ -135,7 +135,7 @@ public abstract class LeafReader : IndexReader
         if (!(term.Bytes() != null))
             Debug.Fail("term.Bytes()!=null");
         Terms terms = Terms.GetTerms(this, term.Field());
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
             return termsEnum.Postings(null, flags);

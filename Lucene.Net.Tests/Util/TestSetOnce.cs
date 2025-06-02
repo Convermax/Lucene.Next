@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.SetOnce;
+using Lucene.Tests.Util;
+using Lucene.Util.SetOnce;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestSetOnce : LuceneTestCase
 {
     private sealed class SetOnceThread : ThreadWrapper
@@ -56,6 +56,7 @@ public class TestSetOnce : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestEmptyCtor()
     {
         SetOnce<int> set = new SetOnce();
@@ -79,6 +80,7 @@ public class TestSetOnce : LuceneTestCase
         set.Set(7);
     }
 
+    [Test]
     public virtual void TestTrySet()
     {
         SetOnce<int> set = new SetOnce();
@@ -88,6 +90,7 @@ public class TestSetOnce : LuceneTestCase
         AssertEquals(5, set.Get().IntValue());
     }
 
+    [Test]
     public virtual void TestSetMultiThreaded()
     {
         SetOnce<int> set = new SetOnce();

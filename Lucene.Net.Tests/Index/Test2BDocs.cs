@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 [SuppressCodecs("SimpleText", "Direct")]
 [TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
 [Monster("Takes ~30min")]
@@ -41,9 +41,9 @@ public class Test2BDocs : LuceneTestCase
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("f1", "a", StringField.TYPE_NOT_STORED);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field field = new Lucene.Document.Field("f1", "a", StringField.TYPE_NOT_STORED);
         doc.Add(field);
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
         {
@@ -59,7 +59,7 @@ public class Test2BDocs : LuceneTestCase
         w.Dispose();
         System.@out.Println("verifying...");
         System.@out.Flush();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
         term.bytes[0] = (byte)('a');
         term.length = 1;
@@ -73,7 +73,7 @@ public class Test2BDocs : LuceneTestCase
             Terms terms = reader.Terms("f1");
             for (int i = 0; i < 10000; i++)
             {
-                Org.Apache.Lucene.Index.TermsEnum te = terms.GetEnumerator();
+                Lucene.Index.TermsEnum te = terms.GetEnumerator();
                 AssertTrue(te.SeekExact(term));
                 PostingsEnum docs = te.Postings(null);
                 // skip randomly through the term

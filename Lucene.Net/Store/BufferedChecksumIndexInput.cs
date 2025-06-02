@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public class BufferedChecksumIndexInput : Org.Apache.Lucene.Store.ChecksumIndexInput
+namespace Lucene.Store;
+public class BufferedChecksumIndexInput : Lucene.Store.ChecksumIndexInput
 {
     internal readonly IndexInput main;
     internal readonly Checksum digest;

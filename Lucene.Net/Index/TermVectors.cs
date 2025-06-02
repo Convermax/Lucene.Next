@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Store;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class TermVectors
 {
     /// <summary>
@@ -83,7 +83,7 @@ public abstract class TermVectors
         }
     }
 
-    public Org.Apache.Lucene.Index.Fields this[int doc]
+    public Lucene.Index.Fields this[int doc]
     {
         get
         {

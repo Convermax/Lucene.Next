@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestDocIdSetBuilder : LuceneTestCase
 {
     public virtual void TestEmpty()
@@ -292,7 +292,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             this.numValues = numValues;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             throw new NotSupportedException();
         }
@@ -348,7 +348,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             this.numPoints = numPoints;
         }
 
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             throw new NotSupportedException();
         }

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class LineFileDocs : IDisposable
 {
     /// <summary>
@@ -208,17 +208,17 @@ public class LineFileDocs : IDisposable
     private static readonly char SEP = '\t';
     private sealed class DocState
     {
-        internal readonly Org.Apache.Lucene.Document.Document doc;
-        internal readonly Org.Apache.Lucene.Document.Field titleTokenized;
-        internal readonly Org.Apache.Lucene.Document.Field title;
-        internal readonly Org.Apache.Lucene.Document.Field body;
-        internal readonly Org.Apache.Lucene.Document.Field id;
-        internal readonly Org.Apache.Lucene.Document.Field idNum;
-        internal readonly Org.Apache.Lucene.Document.Field date;
-        internal readonly Org.Apache.Lucene.Document.Field pageViews;
+        internal readonly Lucene.Document.Document doc;
+        internal readonly Lucene.Document.Field titleTokenized;
+        internal readonly Lucene.Document.Field title;
+        internal readonly Lucene.Document.Field body;
+        internal readonly Lucene.Document.Field id;
+        internal readonly Lucene.Document.Field idNum;
+        internal readonly Lucene.Document.Field date;
+        internal readonly Lucene.Document.Field pageViews;
         public DocState()
         {
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             title = new KeywordField("title", "", Field.Store.NO);
             doc.Add(title);
             FieldType ft = new FieldType(TextField.TYPE_STORED);
@@ -226,9 +226,9 @@ public class LineFileDocs : IDisposable
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorOffsets(true);
             ft.SetStoreTermVectorPositions(true);
-            titleTokenized = new Org.Apache.Lucene.Document.Field("titleTokenized", "", ft);
+            titleTokenized = new Lucene.Document.Field("titleTokenized", "", ft);
             doc.Add(titleTokenized);
-            body = new Org.Apache.Lucene.Document.Field("body", "", ft);
+            body = new Lucene.Document.Field("body", "", ft);
             doc.Add(body);
             id = new StringField("docid", "", Field.Store.YES);
             doc.Add(id);
@@ -246,7 +246,7 @@ public class LineFileDocs : IDisposable
     /// <summary>
     /// Note: Document instance is re-used per-thread
     /// </summary>
-    public virtual Org.Apache.Lucene.Document.Document NextDoc()
+    public virtual Lucene.Document.Document NextDoc()
     {
         string line;
         lock (this)
@@ -298,7 +298,7 @@ public class LineFileDocs : IDisposable
         if (random.NextInt(5) == 4)
         {
             // Make some sparse fields
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             foreach (IndexableField field in docState.doc)
             {
                 doc.Add(field);

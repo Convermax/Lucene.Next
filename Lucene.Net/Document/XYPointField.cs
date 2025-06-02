@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,8 +23,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public class XYPointField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public class XYPointField : Lucene.Document.Field
 {
     /// <summary>
     /// XYPoint is encoded as integer values so number of bytes is 4

@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestDoc : LuceneTestCase
 {
     private System.IO.DirectoryInfo workDir;
@@ -48,7 +48,7 @@ public class TestDoc : LuceneTestCase
 
         workDir = CreateTempDir("TestDoc");
         indexDir = CreateTempDir("testIndex");
-        Org.Apache.Lucene.Store.Directory directory = NewFSDirectory(indexDir);
+        Lucene.Store.Directory directory = NewFSDirectory(indexDir);
         directory.Dispose();
         files = new LinkedList();
         files.Add(CreateOutput("test.txt", "This is the first test file"));
@@ -89,7 +89,7 @@ public class TestDoc : LuceneTestCase
     {
         System.IO.StringWriter sw = new System.IO.StringWriter();
         PrintWriter @out = new PrintWriter(sw, true);
-        Org.Apache.Lucene.Store.Directory directory = NewFSDirectory(indexDir);
+        Lucene.Store.Directory directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
         {
             // We create unreferenced files (we don't even write
@@ -97,7 +97,7 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
         SegmentCommitInfo si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         SegmentCommitInfo si2 = IndexDoc(writer, "test2.txt");
@@ -123,7 +123,7 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
         si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         si2 = IndexDoc(writer, "test2.txt");
@@ -142,10 +142,10 @@ public class TestDoc : LuceneTestCase
         AssertEquals(multiFileOutput, singleFileOutput);
     }
 
-    private SegmentCommitInfo IndexDoc(Org.Apache.Lucene.Index.IndexWriter writer, string fileName)
+    private SegmentCommitInfo IndexDoc(Lucene.Index.IndexWriter writer, string fileName)
     {
         System.IO.DirectoryInfo path = workDir.Resolve(fileName);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         System.IO.StreamReader @is = new System.IO.StreamReader(Files.NewInputStream(path), StandardCharsets.UTF_8);
         doc.Add(new TextField("contents", @is));
         writer.AddDocument(doc);
@@ -154,14 +154,14 @@ public class TestDoc : LuceneTestCase
         return writer.NewestSegment();
     }
 
-    private SegmentCommitInfo Merge(Org.Apache.Lucene.Store.Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
+    private SegmentCommitInfo Merge(Lucene.Store.Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
     {
-        Org.Apache.Lucene.Store.IOContext context = NewIOContext(Random(), new Org.Apache.Lucene.Store.IOContext(new MergeInfo(-1, -1, false, -1)));
+        Lucene.Store.IOContext context = NewIOContext(Random(), new Lucene.Store.IOContext(new MergeInfo(-1, -1, false, -1)));
         SegmentReader r1 = new SegmentReader(si1, Version.LATEST.major, context);
         SegmentReader r2 = new SegmentReader(si2, Version.LATEST.major, context);
         Codec codec = Codec.GetDefault();
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.info.dir);
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
         SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService());
         merger.Merge();
         r1.Dispose();
@@ -199,7 +199,7 @@ public class TestDoc : LuceneTestCase
 
             Terms terms = reader.Terms(fieldInfo.name);
             AssertNotNull(terms);
-            Org.Apache.Lucene.Index.TermsEnum tis = terms.GetEnumerator();
+            Lucene.Index.TermsEnum tis = terms.GetEnumerator();
             while (tis.Next() != null)
             {
                 @out.Print("  term=" + fieldInfo.name + ":" + tis.Term());

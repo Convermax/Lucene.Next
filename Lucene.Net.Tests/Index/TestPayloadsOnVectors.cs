@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestPayloadsOnVectors : LuceneTestCase
 {
     /// <summary>
@@ -35,11 +35,11 @@ public class TestPayloadsOnVectors : LuceneTestCase
     /// </summary>
     public virtual void TestMixupDocs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -47,7 +47,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("here we go"));
-        Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("field", ts, customType);
+        Lucene.Document.Field field = new Lucene.Document.Field("field", ts, customType);
         doc.Add(field);
         writer.AddDocument(doc);
         Token withPayload = new Token("withPayload", 0, 11);
@@ -60,11 +60,11 @@ public class TestPayloadsOnVectors : LuceneTestCase
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("another"));
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         Terms terms = reader.TermVectors().Get(1, "field");
         if (!(terms != null))
             Debug.Fail("terms!=null");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
         PostingsEnum de = termsEnum.Postings(null, PostingsEnum.ALL);
         AssertEquals(0, de.NextDoc());
@@ -80,9 +80,9 @@ public class TestPayloadsOnVectors : LuceneTestCase
     /// </summary>
     public virtual void TestMixupMultiValued()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -90,24 +90,24 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("here we go"));
-        Org.Apache.Lucene.Document.Field field = new Org.Apache.Lucene.Document.Field("field", ts, customType);
+        Lucene.Document.Field field = new Lucene.Document.Field("field", ts, customType);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
-        Org.Apache.Lucene.Document.Field field2 = new Org.Apache.Lucene.Document.Field("field", ts, customType);
+        Lucene.Document.Field field2 = new Lucene.Document.Field("field", ts, customType);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("nopayload"));
-        Org.Apache.Lucene.Document.Field field3 = new Org.Apache.Lucene.Document.Field("field", ts, customType);
+        Lucene.Document.Field field3 = new Lucene.Document.Field("field", ts, customType);
         doc.Add(field3);
         writer.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         Terms terms = reader.TermVectors().Get(0, "field");
         if (!(terms != null))
             Debug.Fail("terms!=null");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
         PostingsEnum de = termsEnum.Postings(null, PostingsEnum.ALL);
         AssertEquals(0, de.NextDoc());
@@ -120,15 +120,15 @@ public class TestPayloadsOnVectors : LuceneTestCase
 
     public virtual void TestPayloadsWithoutPositions()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(false);
         customType.SetStoreTermVectorPayloads(true);
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
-        doc.Add(new Org.Apache.Lucene.Document.Field("field", "foo", customType));
+        doc.Add(new Lucene.Document.Field("field", "foo", customType));
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             writer.AddDocument(doc);

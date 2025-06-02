@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,13 +20,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class SegmentCommitInfo
 {
     /// <summary>
     /// The {@link SegmentInfo} that we wrap.
     /// </summary>
-    public readonly Org.Apache.Lucene.Index.SegmentInfo info;
+    public readonly Lucene.Index.SegmentInfo info;
     /// <summary>
     /// Id that uniquely identifies this segment commit.
     /// </summary>
@@ -71,7 +71,7 @@ public class SegmentCommitInfo
     /// <param name = "docValuesGen">DocValues generation number (used to name doc-values updates files)</param>
     /// <param name = "id">Id that uniquely identifies this segment commit. This id must be 16 bytes long. See
     ///     {@link StringHelper#randomId()}</param>
-    public SegmentCommitInfo(Org.Apache.Lucene.Index.SegmentInfo info, int delCount, int softDelCount, long delGen, long fieldInfosGen, long docValuesGen, byte[] id)
+    public SegmentCommitInfo(Lucene.Index.SegmentInfo info, int delCount, int softDelCount, long delGen, long fieldInfosGen, long docValuesGen, byte[] id)
     {
         this.info = info;
         this.delCount = delCount;

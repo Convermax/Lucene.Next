@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using Org.Apache.Lucene.Util.Quantization;
+using Lucene.Index;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Hnsw;
+namespace Lucene.Codecs.Hnsw;
 public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 {
     public static float QuantizeQuery(float[] query, byte[] quantizedQuery, VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer)
@@ -81,11 +81,11 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
             return scalarQuantizedVectorSimilarity.Score(targetBytes, offsetCorrection, nodeVector, nodeOffset);
         }
 
-        private readonly Org.Apache.Lucene.Index.KnnVectorValues quantizedByteVectorValues;
+        private readonly Lucene.Index.KnnVectorValues quantizedByteVectorValues;
         private readonly ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity;
         private readonly byte[] targetBytes;
         private readonly float offsetCorrection;
-        public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Index.KnnVectorValues quantizedByteVectorValues, ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity, byte[] targetBytes, float offsetCorrection) : base(quantizedByteVectorValues)
+        public AnonymousAbstractRandomVectorScorer(Lucene.Index.KnnVectorValues quantizedByteVectorValues, ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity, byte[] targetBytes, float offsetCorrection) : base(quantizedByteVectorValues)
         {
             this.quantizedByteVectorValues = quantizedByteVectorValues;
             this.scalarQuantizedVectorSimilarity = scalarQuantizedVectorSimilarity;
@@ -144,12 +144,12 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
                 return this.pclass.similarity.Score(queryVector, queryOffset, nodeVector, nodeOffset);
             }
 
-            private readonly Org.Apache.Lucene.Index.KnnVectorValues vectorsCopy;
+            private readonly Lucene.Index.KnnVectorValues vectorsCopy;
             private readonly ScalarQuantizedRandomVectorScorerSupplier pclass;
             private readonly QuantizedByteVectorValues vectorsCopy;
             private readonly byte[] queryVector;
             private readonly float queryOffset;
-            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Index.KnnVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, QuantizedByteVectorValues vectorsCopy, byte[] queryVector, float queryOffset) : base(vectorsCopy)
+            public AnonymousAbstractRandomVectorScorer1(Lucene.Index.KnnVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, QuantizedByteVectorValues vectorsCopy, byte[] queryVector, float queryOffset) : base(vectorsCopy)
             {
                 this.vectorsCopy = vectorsCopy;
                 this.pclass = pclass;

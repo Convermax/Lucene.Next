@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Store;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 [Monster("You must increase heap to > 2 G to run this")]
 public class Test2BPagedBytes : LuceneTestCase
 {
@@ -36,7 +36,7 @@ public class Test2BPagedBytes : LuceneTestCase
         }
 
         PagedBytes pb = new PagedBytes(15);
-        Org.Apache.Lucene.Store.IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.DEFAULT);
         long netBytes = 0;
         long seed = Random().NextLong();
         long lastFP = 0;

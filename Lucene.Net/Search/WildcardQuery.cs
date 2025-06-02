@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class WildcardQuery : AutomatonQuery
 {
     /// <summary>
@@ -62,7 +62,7 @@ public class WildcardQuery : AutomatonQuery
     ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
     ///     otherwise know what to specify.</param>
     /// <param name = "rewriteMethod">the rewrite method to use when building the final query</param>
-    public WildcardQuery(Term term, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term, determinizeWorkLimit), false, rewriteMethod)
+    public WildcardQuery(Term term, int determinizeWorkLimit, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term, determinizeWorkLimit), false, rewriteMethod)
     {
     }
 
@@ -70,9 +70,9 @@ public class WildcardQuery : AutomatonQuery
     /// Convert Lucene wildcard syntax into an automaton.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(Term wildcardquery, int determinizeWorkLimit)
+    public static Lucene.Util.Automaton.Automaton ToAutomaton(Term wildcardquery, int determinizeWorkLimit)
     {
-        IList<Org.Apache.Lucene.Util.Automaton.Automaton> automata = new List();
+        IList<Lucene.Util.Automaton.Automaton> automata = new List();
         string wildcardText = wildcardquery.Text();
         for (int i = 0; i < wildcardText.Length();)
         {

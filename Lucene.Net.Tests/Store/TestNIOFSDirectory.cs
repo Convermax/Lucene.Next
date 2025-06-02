@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Tests.Mockfile;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestNIOFSDirectory : BaseDirectoryTestCase
 {
-    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         return new NIOFSDirectory(path);
     }
@@ -34,9 +34,9 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
         System.IO.DirectoryInfo path = CreateTempDir().ToRealPath();
         LeakFS leakFS = new AnonymousLeakFS(path.GetFileSystem());
         System.IO.DirectoryInfo wrapped = leakFS.WrapPath(path);
-        using (Org.Apache.Lucene.Store.Directory dir = new NIOFSDirectory(wrapped))
+        using (Lucene.Store.Directory dir = new NIOFSDirectory(wrapped))
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("test.bin", IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test.bin", IOContext.DEFAULT))
             {
                 @out.WriteString("hello");
             }

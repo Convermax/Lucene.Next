@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public class InputStreamDataInput : Org.Apache.Lucene.Store.DataInput, IDisposable
+namespace Lucene.Store;
+public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
 {
     private readonly System.IO.Stream @is;
     public InputStreamDataInput(System.IO.Stream @is)

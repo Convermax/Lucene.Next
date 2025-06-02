@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class FrozenBufferedUpdates
 {
     /* NOTE: we now apply this frozen packet immediately on creation, yet this process is heavy, and runs
@@ -552,7 +552,7 @@ internal sealed class FrozenBufferedUpdates
     {
         private readonly TermsProvider provider;
         private string field;
-        private Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        private Lucene.Index.TermsEnum termsEnum;
         private PostingsEnum postingsEnum;
         private readonly bool sortedTerms;
         private BytesRef readerTerm;

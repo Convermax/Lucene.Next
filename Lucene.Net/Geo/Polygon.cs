@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Geo.GeoUtils;
+using static Lucene.Geo.GeoUtils;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public sealed class Polygon : LatLonGeometry
 {
     private readonly double[] polyLats;
@@ -45,7 +45,7 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// winding order of the vertices
     /// </summary>
-    private readonly Org.Apache.Lucene.Geo.GeoUtils.WindingOrder windingOrder;
+    private readonly Lucene.Geo.GeoUtils.WindingOrder windingOrder;
     /// <summary>
     /// Creates a new Polygon from the supplied latitude/longitude array, and optionally any holes.
     /// </summary>
@@ -184,7 +184,7 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// Returns the winding order (CW, COLINEAR, CCW) for the polygon shell
     /// </summary>
-    public Org.Apache.Lucene.Geo.GeoUtils.WindingOrder GetWindingOrder()
+    public Lucene.Geo.GeoUtils.WindingOrder GetWindingOrder()
     {
         return this.windingOrder;
     }

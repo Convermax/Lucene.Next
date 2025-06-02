@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,20 +25,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 [SuppressCodecs("SimpleText")]
 public class TestSortedSetSelector : LuceneTestCase
 {
     public virtual void TestMax()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -58,14 +58,14 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMaxReverse()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -85,17 +85,17 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMaxMissingFirst()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
@@ -119,17 +119,17 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMaxMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
@@ -153,13 +153,13 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMaxSingleton()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -179,13 +179,13 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMin()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
@@ -208,16 +208,16 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMinReverse()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -237,16 +237,16 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMinMissingFirst()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
@@ -273,16 +273,16 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMinMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
@@ -309,13 +309,13 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMinSingleton()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -335,16 +335,16 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMax()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -364,13 +364,13 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMaxReverse()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
@@ -393,19 +393,19 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMaxMissingFirst()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -429,19 +429,19 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMaxMissingLast()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("a")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("c")));
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("d")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("b")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -465,13 +465,13 @@ public class TestSortedSetSelector : LuceneTestCase
 
     public virtual void TestMiddleMaxSingleton()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new SortedSetDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);

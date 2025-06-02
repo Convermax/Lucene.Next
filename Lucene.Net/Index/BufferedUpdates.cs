@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Index.DocValuesUpdate;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.DocValuesUpdate;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class BufferedUpdates : Accountable
 {
     /* Rough logic: HashMap has an array[Entry] w/ varying
@@ -107,7 +107,7 @@ internal class BufferedUpdates : Accountable
         deleteTerms.Put(term, docIDUpto);
     }
 
-    internal virtual void AddNumericUpdate(Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate update, int docIDUpto)
+    internal virtual void AddNumericUpdate(Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate update, int docIDUpto)
     {
         FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((k) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
         if (update.hasValue)
@@ -122,7 +122,7 @@ internal class BufferedUpdates : Accountable
         numFieldUpdates.IncrementAndGet();
     }
 
-    internal virtual void AddBinaryUpdate(Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate update, int docIDUpto)
+    internal virtual void AddBinaryUpdate(Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate update, int docIDUpto)
     {
         FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((k) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
         if (update.hasValue)
@@ -284,7 +284,7 @@ internal class BufferedUpdates : Accountable
             return KeySet().Stream().Map(((t) => t + "=" + Get(t))).Collect(Collectors.Joining(", ", "{", "}"));
         }
 
-        public int this[Org.Apache.Lucene.Index.Term term]
+        public int this[Lucene.Index.Term term]
         {
             get
             {

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 [RunWith(typeof(RandomizedRunner))]
 public class TestInPlaceMergeSorter : BaseSortTestCase
 {
@@ -27,7 +27,7 @@ public class TestInPlaceMergeSorter : BaseSortTestCase
     {
     }
 
-    public override Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr)
+    public override Lucene.Index.Sorter NewSorter(Entry[] arr)
     {
         return new ArrayInPlaceMergeSorter(arr, Comparator.NaturalOrder());
     }

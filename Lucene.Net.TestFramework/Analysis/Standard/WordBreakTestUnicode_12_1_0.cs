@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Tests.Analysis.BaseTokenStreamTestCase;
-using Org.Apache.Lucene.Analysis;
+using static Lucene.Tests.Analysis.BaseTokenStreamTestCase;
+using Lucene.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Analysis.Standard;
+namespace Lucene.Tests.Analysis.Standard;
 public sealed class WordBreakTestUnicode_12_1_0
 {
     public static void Test(Analyzer analyzer)

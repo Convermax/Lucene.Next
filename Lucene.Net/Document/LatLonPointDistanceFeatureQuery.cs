@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Geo;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class LatLonPointDistanceFeatureQuery : Query
 {
     private readonly string field;
@@ -230,10 +230,10 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return new AnonymousScorerSupplier(context, pointValues, docValues);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly LatLonPointDistanceFeatureQuery pclass;
         private readonly float boost;
-        public AnonymousWeight(Org.Apache.Lucene.Search.Query query, LatLonPointDistanceFeatureQuery pclass, float boost) : base(query)
+        public AnonymousWeight(Lucene.Search.Query query, LatLonPointDistanceFeatureQuery pclass, float boost) : base(query)
         {
             this.pclass = pclass;
             this.boost = boost;
@@ -410,7 +410,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             bool crossDateLine = box.CrossesDateline();
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
             int doc = DocID();
-            Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
+            Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
             long currentQueryCost = Math.Min(leadCost, it.Cost());
             // TODO: what is the right factor compared to the current disi? Is 8 optimal?
             long threshold = currentQueryCost >>> 3;
@@ -424,7 +424,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             it = result.Build().GetEnumerator();
         }
 
-        private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
             public void Grow(int count)
@@ -479,7 +479,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
-            public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
                 int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);
@@ -527,7 +527,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             private readonly bool crossDateLine;
             private readonly int minLon;
             private readonly int maxLon;
-            public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(DistanceScorer pclass, DocIdSetBuilder result, int maxLat, int minLat, bool crossDateLine, int minLon, int maxLon)
+            public AnonymousLuceneIndexPointValuesIntersectVisitor(DistanceScorer pclass, DocIdSetBuilder result, int maxLat, int minLat, bool crossDateLine, int minLon, int maxLon)
             {
                 this.pclass = pclass;
                 this.result = result;

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class PendingDeletes
 {
     protected readonly SegmentCommitInfo info;
@@ -189,7 +189,7 @@ internal class PendingDeletes
     /// <summary>
     /// Writes the live docs to disk and returns <code>true</code> if any new docs were written.
     /// </summary>
-    internal virtual bool WriteLiveDocs(Org.Apache.Lucene.Store.Directory dir)
+    internal virtual bool WriteLiveDocs(Lucene.Store.Directory dir)
     {
         if (pendingDeleteCount == 0)
         {

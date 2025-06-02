@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Bkd;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90;
+namespace Lucene.Codecs.Lucene90;
 public class TestLucene90PointsFormat : BasePointsFormatTestCase
 {
     private readonly Codec codec;
@@ -98,8 +98,8 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
     // TODO: clean up the math/estimation here rather than suppress so many warnings
     public virtual void TestEstimatePointCount()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         // Avoid mockRandomMP since it may cause non-optimal merges that make the
         // number of points per leaf hard to predict
         while (iwc.GetMergePolicy() is MockRandomMergePolicy)
@@ -107,7 +107,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             iwc.SetMergePolicy(NewMergePolicy());
         }
 
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         byte[] pointValue = new byte[3];
         byte[] uniquePointValue = new byte[3];
         Random().NextBytes(uniquePointValue);
@@ -116,7 +116,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i == numDocs / 2)
             {
                 totalValues++;
@@ -145,14 +145,14 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         w.Dispose();
         LeafReader lr = GetOnlyLeafReader(r);
         PointValues points = lr.GetPointValues("f");
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor allPointsVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor();
+        Lucene.Index.PointValues.IntersectVisitor allPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor();
         AssertEquals(totalValues, points.EstimatePointCount(allPointsVisitor));
         AssertEquals(numDocs, points.EstimateDocCount(allPointsVisitor));
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor noPointsVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1();
+        Lucene.Index.PointValues.IntersectVisitor noPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor1();
         // Return 0 if no points match
         AssertEquals(0, points.EstimatePointCount(noPointsVisitor));
         AssertEquals(0, points.EstimateDocCount(noPointsVisitor));
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(uniquePointValue);
+        Lucene.Index.PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor2(uniquePointValue);
         // If only one point matches, then the point count is (maxPointsInLeafNode + 1) / 2
         // in general, or maybe 2x that if the point is a split value
         long pointCount = points.EstimatePointCount(onePointMatchVisitor);
@@ -172,7 +172,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -182,13 +182,13 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -198,13 +198,13 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -214,7 +214,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             if (Arrays.CompareUnsigned(uniquePointValue, 0, 3, maxPackedValue, 0, 3) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, 3, minPackedValue, 0, 3) < 0)
             {
@@ -225,7 +225,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
 
         private readonly byte[] uniquePointValue;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor2(byte[] uniquePointValue)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor2(byte[] uniquePointValue)
         {
             this.uniquePointValue = uniquePointValue;
         }
@@ -236,8 +236,8 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
     // TODO: clean up the math/estimation here rather than suppress so many warnings
     public virtual void TestEstimatePointCount2Dims()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         byte[][] pointValue = new byte[2][];
         pointValue[0] = new byte[3];
         pointValue[1] = new byte[3];
@@ -251,7 +251,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i == numDocs / 2)
             {
                 doc.Add(new BinaryPoint("f", uniquePointValue));
@@ -281,14 +281,14 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         w.Dispose();
         LeafReader lr = GetOnlyLeafReader(r);
         PointValues points = lr.GetPointValues("f");
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor allPointsVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3();
+        Lucene.Index.PointValues.IntersectVisitor allPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor3();
         AssertEquals(totalValues, points.EstimatePointCount(allPointsVisitor));
         AssertEquals(numDocs, points.EstimateDocCount(allPointsVisitor));
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor noPointsVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4();
+        Lucene.Index.PointValues.IntersectVisitor noPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor4();
         // Return 0 if no points match
         AssertEquals(0, points.EstimatePointCount(noPointsVisitor));
         AssertEquals(0, points.EstimateDocCount(noPointsVisitor));
-        Org.Apache.Lucene.Index.PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(uniquePointValue);
+        Lucene.Index.PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor5(uniquePointValue);
         long pointCount = points.EstimatePointCount(onePointMatchVisitor);
         long lastNodePointCount = totalValues % maxPointsInLeafNode;
         AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2) || pointCount == 4 * ((maxPointsInLeafNode + 1) / 2) || pointCount == 3 * ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2));
@@ -306,7 +306,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -316,13 +316,13 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -332,13 +332,13 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID, byte[] packedValue)
         {
@@ -348,7 +348,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             for (int dim = 0; dim < 2; ++dim)
             {
@@ -362,7 +362,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
 
         private readonly byte[][] uniquePointValue;
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(byte[][] uniquePointValue)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor5(byte[][] uniquePointValue)
         {
             this.uniquePointValue = uniquePointValue;
         }

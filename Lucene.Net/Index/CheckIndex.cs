@@ -1,15 +1,15 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.CheckIndex.Status;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using static Org.Apache.Lucene.Util.ArrayUtil;
-using Org.Apache.Lucene.Util.Automaton;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using static Lucene.Index.CheckIndex.Status;
+using static Lucene.Index.PointValues;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using static Lucene.Util.ArrayUtil;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,11 +31,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class CheckIndex : IDisposable
 {
-    private readonly Org.Apache.Lucene.Store.Directory dir;
-    private readonly Org.Apache.Lucene.Store.Lock writeLock;
+    private readonly Lucene.Store.Directory dir;
+    private readonly Lucene.Store.Lock writeLock;
     private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
     private System.IO.Stream infoStream;
     private volatile bool closed;
@@ -81,7 +81,7 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Directory index is in.
         /// </summary>
-        public Org.Apache.Lucene.Store.Directory dir;
+        public Lucene.Store.Directory dir;
         /// <summary>
         /// SegmentInfos instance containing only segments that had no problems (this is used with the
         /// {@link CheckIndex#exorciseIndex} method to repair the index).
@@ -194,7 +194,7 @@ public sealed class CheckIndex : IDisposable
             /// <summary>
             /// Status for testing of DocValues (null if DocValues could not be tested).
             /// </summary>
-            public Org.Apache.Lucene.Index.CheckIndex.Status.DocValuesStatus docValuesStatus;
+            public Lucene.Index.CheckIndex.Status.DocValuesStatus docValuesStatus;
             /// <summary>
             /// Status for testing of PointValues (null if PointValues could not be tested).
             /// </summary>
@@ -479,7 +479,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Create a new CheckIndex on the directory.
     /// </summary>
-    public CheckIndex(Org.Apache.Lucene.Store.Directory dir) : this(dir, dir.ObtainLock(IndexWriter.WRITE_LOCK_NAME))
+    public CheckIndex(Lucene.Store.Directory dir) : this(dir, dir.ObtainLock(IndexWriter.WRITE_LOCK_NAME))
     {
     }
 
@@ -489,7 +489,7 @@ public sealed class CheckIndex : IDisposable
     /// that would otherwise be more complicated to debug if they had to close the writer for each
     /// check.
     /// </summary>
-    public CheckIndex(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Store.Lock writeLock)
+    public CheckIndex(Lucene.Store.Directory dir, Lucene.Store.Lock writeLock)
     {
         this.dir = dir;
         this.writeLock = writeLock;
@@ -764,12 +764,12 @@ public sealed class CheckIndex : IDisposable
         }
 
         // find the oldest and newest segment versions
-        Org.Apache.Lucene.Util.Version oldest = null;
-        Org.Apache.Lucene.Util.Version newest = null;
+        Lucene.Util.Version oldest = null;
+        Lucene.Util.Version newest = null;
         string oldSegs = null;
         foreach (SegmentCommitInfo si in lastCommit)
         {
-            Org.Apache.Lucene.Util.Version version = si.info.GetVersion();
+            Lucene.Util.Version version = si.info.GetVersion();
             if (version == null)
             {
                 // pre-3.1 segment
@@ -1024,7 +1024,7 @@ public sealed class CheckIndex : IDisposable
         Status.SegmentInfoStatus segInfoStat = new Status.SegmentInfoStatus();
         segInfoStat.name = info.info.name;
         segInfoStat.maxDoc = info.info.MaxDoc();
-        Org.Apache.Lucene.Util.Version version = info.info.GetVersion();
+        Lucene.Util.Version version = info.info.GetVersion();
         if (info.info.MaxDoc() <= 0)
         {
             throw new CheckIndexException(" illegal number of documents: maxDoc=" + info.info.MaxDoc());
@@ -1623,7 +1623,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             bool hasOrd = true;
             long termCountStart = status.delTermCount + status.termCount;
             BytesRefBuilder lastTerm = null;
@@ -2043,7 +2043,7 @@ public sealed class CheckIndex : IDisposable
                                 Impacts impacts = impactsEnum.GetImpacts();
                                 CheckImpacts(impacts, doc);
                                 max = impacts.GetDocIdUpTo(0);
-                                IList<Org.Apache.Lucene.Index.Impact> impacts0 = impacts.GetImpacts(0);
+                                IList<Lucene.Index.Impact> impacts0 = impacts.GetImpacts(0);
                                 maxFreq = impacts0[impacts0.Count - 1].freq;
                             }
 
@@ -2088,7 +2088,7 @@ public sealed class CheckIndex : IDisposable
                             {
                                 if (impacts.GetDocIdUpTo(impactsLevel) >= max)
                                 {
-                                    IList<Org.Apache.Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
+                                    IList<Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
                                     maxFreq = perLevelImpacts[perLevelImpacts.Count - 1].freq;
                                     break;
                                 }
@@ -2131,7 +2131,7 @@ public sealed class CheckIndex : IDisposable
                             {
                                 if (impacts.GetDocIdUpTo(impactsLevel) >= max)
                                 {
-                                    IList<Org.Apache.Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
+                                    IList<Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
                                     maxFreq = perLevelImpacts[perLevelImpacts.Count - 1].freq;
                                     break;
                                 }
@@ -2324,7 +2324,7 @@ public sealed class CheckIndex : IDisposable
 
                 // Test Terms#intersect
                 // An automaton that should match a good number of terms
-                Org.Apache.Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
+                Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
                 BytesRef startTerm = null;
                 CheckTermsIntersect(terms, automaton, startTerm);
                 startTerm = new BytesRef();
@@ -2369,13 +2369,13 @@ public sealed class CheckIndex : IDisposable
         return status;
     }
 
-    private static void CheckTermsIntersect(Terms terms, Org.Apache.Lucene.Util.Automaton.Automaton automaton, BytesRef startTerm)
+    private static void CheckTermsIntersect(Terms terms, Lucene.Util.Automaton.Automaton automaton, BytesRef startTerm)
     {
-        Org.Apache.Lucene.Index.TermsEnum allTerms = terms.GetEnumerator();
+        Lucene.Index.TermsEnum allTerms = terms.GetEnumerator();
         automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         CompiledAutomaton compiledAutomaton = new CompiledAutomaton(automaton, false, true, true);
         ByteRunAutomaton runAutomaton = new ByteRunAutomaton(automaton, true);
-        Org.Apache.Lucene.Index.TermsEnum filteredTerms = terms.Intersect(compiledAutomaton, startTerm);
+        Lucene.Index.TermsEnum filteredTerms = terms.Intersect(compiledAutomaton, startTerm);
         BytesRef term;
         if (startTerm != null)
         {
@@ -2447,13 +2447,13 @@ public sealed class CheckIndex : IDisposable
 
         for (int impactsLevel = 0; impactsLevel < numLevels; ++impactsLevel)
         {
-            IList<Org.Apache.Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
+            IList<Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
             if (perLevelImpacts.IsEmpty())
             {
                 throw new CheckIndexException("Got empty list of impacts on level " + impactsLevel);
             }
 
-            Org.Apache.Lucene.Index.Impact first = perLevelImpacts[0];
+            Lucene.Index.Impact first = perLevelImpacts[0];
             if (first.freq < 1)
             {
                 throw new CheckIndexException("First impact had a freq <= 0: " + first);
@@ -2465,10 +2465,10 @@ public sealed class CheckIndex : IDisposable
             }
 
             // Impacts must be in increasing order of norm AND freq
-            Org.Apache.Lucene.Index.Impact previous = first;
+            Lucene.Index.Impact previous = first;
             for (int i = 1; i < perLevelImpacts.Count; ++i)
             {
-                Org.Apache.Lucene.Index.Impact impact = perLevelImpacts[i];
+                Lucene.Index.Impact impact = perLevelImpacts[i];
                 if (impact.freq <= previous.freq || Long.CompareUnsigned(impact.norm, previous.norm) <= 0)
                 {
                     throw new CheckIndexException("Impacts are not ordered or contain dups, got " + previous + " then " + impact);
@@ -2478,10 +2478,10 @@ public sealed class CheckIndex : IDisposable
             if (impactsLevel > 0)
             {
                 // Make sure that impacts at level N trigger better scores than an impactsLevel N-1
-                IEnumerator<Org.Apache.Lucene.Index.Impact> previousIt = impacts.GetImpacts(impactsLevel - 1).GetEnumerator();
+                IEnumerator<Lucene.Index.Impact> previousIt = impacts.GetImpacts(impactsLevel - 1).GetEnumerator();
                 previous = previousIt.Next();
-                IEnumerator<Org.Apache.Lucene.Index.Impact> it = perLevelImpacts.GetEnumerator();
-                Org.Apache.Lucene.Index.Impact impact = it.Next();
+                IEnumerator<Lucene.Index.Impact> it = perLevelImpacts.GetEnumerator();
+                Lucene.Index.Impact impact = it.Next();
                 while (previousIt.HasNext())
                 {
                     previous = previousIt.Next();
@@ -2829,7 +2829,7 @@ public sealed class CheckIndex : IDisposable
         private readonly int numDataDims;
         private readonly int numIndexDims;
         private readonly int bytesPerDim;
-        private readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
         private readonly string fieldName;
         /// <summary>
         /// Sole constructor
@@ -3009,7 +3009,7 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private record ConstantRelationIntersectVisitor(Org.Apache.Lucene.Index.PointValues.Relation relation) : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private record ConstantRelationIntersectVisitor(Lucene.Index.PointValues.Relation relation) : Lucene.Index.PointValues.IntersectVisitor
     {
         public virtual void Visit(int docID)
         {
@@ -3021,7 +3021,7 @@ public sealed class CheckIndex : IDisposable
             throw new NotSupportedException();
         }
 
-        public virtual Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return relation;
         }
@@ -3055,7 +3055,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 storedFields.Document(j, visitor);
-                Org.Apache.Lucene.Document.Document doc = visitor.GetDocument();
+                Lucene.Document.Document doc = visitor.GetDocument();
                 if (liveDocs == null || liveDocs[j])
                 {
                     status.docCount++;
@@ -3141,7 +3141,7 @@ public sealed class CheckIndex : IDisposable
     private interface DocValuesIteratorSupplier
     {
         DocValuesIterator Get(FieldInfo fi);
-        Org.Apache.Lucene.Index.DocValuesIterator this[Org.Apache.Lucene.Index.FieldInfo fi]
+        Lucene.Index.DocValuesIterator this[Lucene.Index.FieldInfo fi]
         {
             get
             {
@@ -3551,7 +3551,7 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private static void CheckDocValues(FieldInfo fi, DocValuesProducer dvReader, Org.Apache.Lucene.Index.CheckIndex.Status.DocValuesStatus status)
+    private static void CheckDocValues(FieldInfo fi, DocValuesProducer dvReader, Lucene.Index.CheckIndex.Status.DocValuesStatus status)
     {
         if (fi.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
@@ -3678,7 +3678,7 @@ public sealed class CheckIndex : IDisposable
                             if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
                             {
                                 Terms terms = tfv.Terms(field);
-                                Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                                 bool postingsHasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
                                 bool postingsHasPayload = fieldInfo.HasPayloads();
                                 bool vectorsHasPayload = terms.HasPayloads();
@@ -3693,7 +3693,7 @@ public sealed class CheckIndex : IDisposable
                                     throw new CheckIndexException("vector field=" + field + " does not exist in postings; doc=" + j);
                                 }
 
-                                Org.Apache.Lucene.Index.TermsEnum postingsTermsEnum = postingsTerms.GetEnumerator();
+                                Lucene.Index.TermsEnum postingsTermsEnum = postingsTerms.GetEnumerator();
                                 bool hasProx = terms.HasOffsets() || terms.HasPositions();
                                 int seekExactCounter = 0;
                                 BytesRef term;
@@ -3982,7 +3982,7 @@ public sealed class CheckIndex : IDisposable
         }
 
         System.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
-        Org.Apache.Lucene.Store.Directory directory;
+        Lucene.Store.Directory directory;
         System.IO.DirectoryInfo path = Paths[opts.indexPath];
         try
         {
@@ -4002,7 +4002,7 @@ public sealed class CheckIndex : IDisposable
             return 1;
         }
 
-        using (Org.Apache.Lucene.Store.Directory dir = directory)
+        using (Lucene.Store.Directory dir = directory)
         using (CheckIndex checker = new CheckIndex(dir))
         {
             opts.@out = System.@out;

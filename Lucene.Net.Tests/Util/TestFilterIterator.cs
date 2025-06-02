@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestFilterIterator : LuceneTestCase
 {
     private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet(Arrays.AsList("a", "b", "c")));
@@ -52,12 +52,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -83,12 +83,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -114,12 +114,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -145,12 +145,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -176,12 +176,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -211,12 +211,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -243,12 +243,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -276,12 +276,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }

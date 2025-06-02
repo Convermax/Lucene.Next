@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public abstract class RollingBuffer<T>
 {
     /// <summary>
@@ -172,7 +172,7 @@ public abstract class RollingBuffer<T>
         count -= toFree;
     }
 
-    public Org.Apache.Lucene.Analysis.TokenStreamToAutomaton.Position this[int pos]
+    public Lucene.Tests.Analysis.TrivialLookaheadFilter.TestPosition this[int pos]
     {
         get
         {

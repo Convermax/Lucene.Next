@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Quantization;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Perfield;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Util;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,12 +29,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCase
 {
     internal KnnVectorsFormat format;
     internal float confidenceInterval;
     internal int bits;
+    [Before]
     public override void SetUp()
     {
         bits = Random().NextBoolean() ? 4 : 7;
@@ -77,20 +78,20 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
     // requantize the vectors.
     public virtual void TestMixedQuantizedBits()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             // add first vector using 4 bit quantization, then close index:
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec1())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec1())))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 0.6F, 0.8F }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
             // create another writer using 7 bit quantization and add 2nd vector
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec2())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec2())))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 0.8F, 0.6F }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
@@ -127,20 +128,20 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
     // without quantization
     public virtual void TestMixedQuantizedUnQuantized()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             // add first vector using no quantization
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec3())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec3())))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 0.6F, 0.8F }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
 
             // create another writer using (7 bit) quantization and add 2nd vector
-            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec4())))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec4())))
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 0.8F, 0.6F }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
@@ -193,12 +194,12 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
                 -0.8F
             }
         };
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec5())))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec5())))
         {
             foreach (float[] vector in vectors)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.Commit();
@@ -265,12 +266,12 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
 
         float[] randomlyReusedVector = new float[dim];
         // create lucene directory with codec
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < numVectors; i++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 // randomly reuse a vector, this ensures the underlying codec doesn't rely on the array
                 // reference
                 float[] v;

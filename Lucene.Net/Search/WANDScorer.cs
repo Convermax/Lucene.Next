@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DisiPriorityQueue;
-using static Org.Apache.Lucene.Search.ScorerUtil;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DisiPriorityQueue;
+using static Lucene.Search.ScorerUtil;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 internal sealed class WANDScorer : Scorer
 {
     internal static readonly int FLOAT_MANTISSA_BITS = 24;
@@ -334,9 +334,9 @@ internal sealed class WANDScorer : Scorer
             return this.pclass.tail.length;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approximation;
+        private readonly Lucene.Search.DocIdSetIterator approximation;
         private readonly WANDScorer pclass;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approximation, WANDScorer pclass) : base(approximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, WANDScorer pclass) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;

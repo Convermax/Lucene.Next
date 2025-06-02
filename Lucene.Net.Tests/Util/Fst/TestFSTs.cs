@@ -1,20 +1,20 @@
-using Org.Apache.Lucene.Tests.Util.Fst.FSTTester;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Tests.Util.Fst;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst.BytesRefFSTEnum;
-using Org.Apache.Lucene.Util.Fst.FST;
-using Org.Apache.Lucene.Util.Fst.PairOutputs;
-using static Org.Apache.Lucene.Util.Fst.Util;
+using Lucene.Tests.Util.Fst.FSTTester;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Tests.Util.Fst;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst.BytesRefFSTEnum;
+using Lucene.Util.Fst.FST;
+using Lucene.Util.Fst.PairOutputs;
+using static Lucene.Util.Fst.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -36,7 +36,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestFSTs : LuceneTestCase
 {
@@ -315,6 +315,7 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestBigSet()
     {
         TestRandomWords(TestUtil.NextInt(Random(), 50000, 60000), 1);
@@ -328,11 +329,11 @@ public class TestFSTs : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(50);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
         System.IO.DirectoryInfo tempDir = CreateTempDir("fstlines");
-        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(tempDir);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
-        Org.Apache.Lucene.Document.Document doc;
+        Lucene.Store.Directory dir = NewFSDirectory(tempDir);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Document.Document doc;
         int docCount = 0;
         while ((doc = docs.NextDoc()) != null && docCount < numDocs)
         {
@@ -379,7 +380,7 @@ public class TestFSTs : LuceneTestCase
         if (terms != null)
         {
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             if (VERBOSE)
             {
                 System.@out.Println("TEST: got termsEnum=" + termsEnum);
@@ -387,8 +388,8 @@ public class TestFSTs : LuceneTestCase
 
             BytesRef term;
             int ord = 0;
-            Org.Apache.Lucene.Util.Automaton.Automaton automaton = Automata.MakeAnyString();
-            Org.Apache.Lucene.Index.TermsEnum termsEnum2 = terms.Intersect(new CompiledAutomaton(automaton, false, false), null);
+            Lucene.Util.Automaton.Automaton automaton = Automata.MakeAnyString();
+            Lucene.Index.TermsEnum termsEnum2 = terms.Intersect(new CompiledAutomaton(automaton, false, false), null);
             while ((term = termsEnum.Next()) != null)
             {
                 BytesRef term2 = termsEnum2.Next();
@@ -508,7 +509,7 @@ public class TestFSTs : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AssertSame(Org.Apache.Lucene.Index.TermsEnum termsEnum, BytesRefFSTEnum<object> fstEnum, bool storeOrd)
+    private void AssertSame(Lucene.Index.TermsEnum termsEnum, BytesRefFSTEnum<object> fstEnum, bool storeOrd)
     {
         if (termsEnum.Term() == null)
         {
@@ -597,8 +598,8 @@ public class TestFSTs : LuceneTestCase
                     System.@out.Println("Wrote FST to out.dot");
                 }
 
-                Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(dirOut);
-                Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
+                Lucene.Store.Directory dir = FSDirectory.Open(dirOut);
+                Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
                 fst.Save(@out, @out);
                 @out.Dispose();
                 System.@out.Println("Saved FST to fst.bin.");
@@ -810,10 +811,10 @@ public class TestFSTs : LuceneTestCase
         private readonly System.IO.DirectoryInfo dirOut;
         private readonly System.IO.DirectoryInfo wordsFileIn;
         private readonly int inputMode;
-        private readonly Org.Apache.Lucene.Util.Fst.Outputs<object> outputs;
+        private readonly Lucene.Util.Fst.Outputs<object> outputs;
         private readonly bool noArcArrays;
         private readonly object NO_OUTPUT;
-        public AnonymousVisitTerms3(System.IO.DirectoryInfo dirOut, System.IO.DirectoryInfo wordsFileIn, int inputMode, Org.Apache.Lucene.Util.Fst.Outputs<object> outputs, bool noArcArrays, object NO_OUTPUT) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        public AnonymousVisitTerms3(System.IO.DirectoryInfo dirOut, System.IO.DirectoryInfo wordsFileIn, int inputMode, Lucene.Util.Fst.Outputs<object> outputs, bool noArcArrays, object NO_OUTPUT) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
             this.dirOut = dirOut;
             this.wordsFileIn = wordsFileIn;
@@ -897,7 +898,7 @@ public class TestFSTs : LuceneTestCase
 
     public virtual void TestPrimaryKeys()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         for (int cycle = 0; cycle < 2; cycle++)
         {
             if (VERBOSE)
@@ -906,8 +907,8 @@ public class TestFSTs : LuceneTestCase
             }
 
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
             doc.Add(idField);
             int NUM_IDS = AtLeast(200);
             // final int NUM_IDS = (int) (377 * (1.0+random.nextDouble()));
@@ -987,7 +988,7 @@ public class TestFSTs : LuceneTestCase
             }
 
             // Verify w/ MultiTermsEnum
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
             for (int iter = 0; iter < 2 * NUM_IDS; iter++)
             {
                 string id;
@@ -1065,10 +1066,10 @@ public class TestFSTs : LuceneTestCase
 
     public virtual void TestRandomTermLookup()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
         doc.Add(f);
         int NUM_TERMS = (int)((1000 * RANDOM_MULTIPLIER * (1 + Random().NextDouble())));
         if (VERBOSE)
@@ -1314,8 +1315,8 @@ public class TestFSTs : LuceneTestCase
         w.Dispose();
         CheckStopNodes(fst, outputs);
         // Make sure it still works after save/load:
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
         fst.Save(@out, @out);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);

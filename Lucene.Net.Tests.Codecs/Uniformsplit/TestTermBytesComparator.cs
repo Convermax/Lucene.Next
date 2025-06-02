@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class TestTermBytesComparator : LuceneTestCase
 {
     public virtual void TestComparison()
@@ -44,8 +44,8 @@ public class TestTermBytesComparator : LuceneTestCase
             TermBytes(8, "friendez")
         };
         IList<BlockLine> lines = GenerateBlockLines(vocab);
-        Org.Apache.Lucene.Store.Directory directory = new ByteBuffersDirectory();
-        using (Org.Apache.Lucene.Store.IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.DEFAULT))
+        Lucene.Store.Directory directory = new ByteBuffersDirectory();
+        using (Lucene.Store.IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.DEFAULT))
         {
             indexOutput.WriteVInt(5);
         }
@@ -87,7 +87,7 @@ public class TestTermBytesComparator : LuceneTestCase
     internal class MockBlockReader : BlockReader
     {
         private IList<BlockLine> lines;
-        internal MockBlockReader(IList<BlockLine> lines, Org.Apache.Lucene.Store.Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
+        internal MockBlockReader(IList<BlockLine> lines, Lucene.Store.Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
         {
             this.lines = lines;
         }
@@ -151,7 +151,7 @@ public class TestTermBytesComparator : LuceneTestCase
             return null;
         }
 
-        public override void DecodeTerm(Org.Apache.Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
+        public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
         {
         }
 

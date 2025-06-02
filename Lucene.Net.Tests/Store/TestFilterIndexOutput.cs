@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
 {
     protected override FilterIndexOutput NewInstance()
@@ -32,6 +32,7 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
         return ((ByteBuffersIndexOutput)(instance.@out)).ToArrayCopy();
     }
 
+    [Test]
     public virtual void TestOverrides()
     {
         foreach (Method m in typeof(FilterIndexOutput).GetMethods())
@@ -42,7 +43,7 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
                 Method indexOutputMethod;
                 try
                 {
-                    indexOutputMethod = typeof(Org.Apache.Lucene.Store.IndexOutput).GetMethod(m.GetName(), m.GetParameterTypes());
+                    indexOutputMethod = typeof(Lucene.Store.IndexOutput).GetMethod(m.GetName(), m.GetParameterTypes());
                     AssertTrue("Non-abstract method " + m.GetName() + " is overridden", Modifier.IsAbstract(indexOutputMethod.GetModifiers()));
                 }
                 catch (Exception e)
@@ -55,8 +56,8 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
 
     public virtual void TestUnwrap()
     {
-        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
-        Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput("test", IOContext.DEFAULT);
+        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
+        Lucene.Store.IndexOutput output = dir.CreateOutput("test", IOContext.DEFAULT);
         FilterIndexOutput filterIndexOutput = new FilterIndexOutput("wrapper of test", "FilterDirectory{test}", output);
         AssertEquals(output, filterIndexOutput.GetDelegate());
         AssertEquals(output, FilterIndexOutput.Unwrap(filterIndexOutput));

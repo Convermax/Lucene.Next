@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,28 +25,28 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSortRescorer : LuceneTestCase
 {
     internal IndexSearcher searcher;
-    internal Org.Apache.Lucene.Index.DirectoryReader reader;
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Index.DirectoryReader reader;
+    internal Lucene.Store.Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity()));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         doc.Add(NewTextField("body", "some contents and more contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 5));
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         doc.Add(NewTextField("body", "another document with different contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 20));
         iw.AddDocument(doc);
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         doc.Add(NewTextField("body", "crappy contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 2));
@@ -124,14 +124,14 @@ public class TestSortRescorer : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         int numDocs = AtLeast(1000);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int[] idToNum = new int[numDocs];
         int maxValue = TestUtil.NextInt(Random(), 10, 1000000);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();

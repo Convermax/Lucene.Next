@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,7 +26,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public abstract class MatchesTestBase : LuceneTestCase
 {
     /// <summary>
@@ -34,7 +34,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <returns>an array of documents to be indexed</returns>
     protected abstract string[] GetDocuments();
     protected IndexSearcher searcher;
-    protected Org.Apache.Lucene.Store.Directory directory;
+    protected Lucene.Store.Directory directory;
     protected IndexReader reader = null;
     protected static readonly string FIELD_WITH_OFFSETS = "field_offsets";
     protected static readonly string FIELD_NO_OFFSETS = "field_no_offsets";
@@ -74,7 +74,7 @@ public abstract class MatchesTestBase : LuceneTestCase
         string[] docFields = GetDocuments();
         for (int i = 0; i < docFields.Length; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewField(FIELD_WITH_OFFSETS, docFields[i], OFFSETS));
             doc.Add(NewField(FIELD_NO_OFFSETS, docFields[i], TextField.TYPE_STORED));
             doc.Add(NewField(FIELD_DOCS_ONLY, docFields[i], DOCS));

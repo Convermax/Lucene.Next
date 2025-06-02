@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class NRTCachingDirectory : FilterDirectory, Accountable
 {
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
@@ -51,7 +51,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
     /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }  
     /// </summary>
-    public NRTCachingDirectory(Org.Apache.Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
+    public NRTCachingDirectory(Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
         maxMergeSizeBytes = (long)((maxMergeSizeMB * 1024 * 1024));
         maxCachedBytes = (long)((maxCachedMB * 1024 * 1024));
@@ -124,7 +124,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         }
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         if (VERBOSE)
         {
@@ -172,7 +172,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         @in.Rename(source, dest);
     }
 
-    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         lock (this)
         {
@@ -224,7 +224,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// Subclass can override this to customize logic; return true if this file should be written to
     /// the RAM-based cache first.
     /// </summary>
-    protected virtual bool DoCacheWrite(string name, Org.Apache.Lucene.Store.IOContext context)
+    protected virtual bool DoCacheWrite(string name, Lucene.Store.IOContext context)
     {
         long bytes = 0;
         if (context.MergeInfo() != null)
@@ -243,7 +243,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         return (bytes <= maxMergeSizeBytes) && (bytes + cacheSize.Get()) <= maxCachedBytes;
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         if (VERBOSE)
         {
@@ -254,8 +254,8 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
         // files), but I don't know of a cleaner way:
         bool success = false;
-        Org.Apache.Lucene.Store.Directory first;
-        Org.Apache.Lucene.Store.Directory second;
+        Lucene.Store.Directory first;
+        Lucene.Store.Directory second;
         if (DoCacheWrite(prefix, context))
         {
             first = cacheDirectory;
@@ -267,7 +267,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             second = cacheDirectory;
         }
 
-        Org.Apache.Lucene.Store.IndexOutput @out = null;
+        Lucene.Store.IndexOutput @out = null;
         try
         {
             while (true)
@@ -307,7 +307,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// Returns true if the file exists (can be opened), false if it cannot be opened, and (unlike
     /// Java's File.exists) throws IOException if there's some unexpected error.
     /// </summary>
-    internal static bool SlowFileExists(Org.Apache.Lucene.Store.Directory dir, string fileName)
+    internal static bool SlowFileExists(Lucene.Store.Directory dir, string fileName)
     {
         try
         {

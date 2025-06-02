@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Bloom;
+namespace Lucene.Codecs.Bloom;
 public class FuzzySet : Accountable
 {
     /// <summary>
@@ -166,7 +166,7 @@ public class FuzzySet : Accountable
     /// </summary>
     /// <param name = "out">Data output stream</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public virtual void Serialize(Org.Apache.Lucene.Store.DataOutput @out)
+    public virtual void Serialize(Lucene.Store.DataOutput @out)
     {
         @out.WriteVInt(hashCount);
         @out.WriteInt(bloomSize);
@@ -180,7 +180,7 @@ public class FuzzySet : Accountable
         }
     }
 
-    public static FuzzySet Deserialize(Org.Apache.Lucene.Store.DataInput @in)
+    public static FuzzySet Deserialize(Lucene.Store.DataInput @in)
     {
         int hashCount = @in.ReadVInt();
         int bloomSize = @in.ReadInt();

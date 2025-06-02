@@ -19,8 +19,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public sealed class ByteBuffersIndexOutput : Org.Apache.Lucene.Store.IndexOutput
+namespace Lucene.Store;
+public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
 {
     private readonly Action<ByteBuffersDataOutput> onClose;
     private readonly Checksum checksum;
@@ -128,7 +128,7 @@ public sealed class ByteBuffersIndexOutput : Org.Apache.Lucene.Store.IndexOutput
         @delegate.WriteString(s);
     }
 
-    public override void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
+    public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
     {
         EnsureOpen();
         @delegate.CopyBytes(input, numBytes);

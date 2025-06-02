@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 [AttributeUsage(AttributeTargets.Constructor | AttributeTargets.Class)]
 public class IgnoreRandomChainsAttribute : System.Attribute
 {

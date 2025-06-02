@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Index.DocumentsWriterPerThread;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.DocumentsWriterPerThread;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class DocumentsWriter : IDisposable, Accountable
 {
     private readonly AtomicInt64 pendingNumDocs;
@@ -44,7 +44,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     private volatile bool pendingChangesInCurrentFullFlush;
     internal readonly DocumentsWriterPerThreadPool perThreadPool;
     internal readonly DocumentsWriterFlushControl flushControl;
-    internal DocumentsWriter(FlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Org.Apache.Lucene.Store.Directory directoryOrig, Org.Apache.Lucene.Store.Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
+    internal DocumentsWriter(FlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Lucene.Store.Directory directoryOrig, Lucene.Store.Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
     {
         this.config = config;
         this.infoStream = config.GetInfoStream();
@@ -507,7 +507,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     try
                     {
                         // flush concurrently without locking
-                        Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment newSegment = flushingDWPT.Flush(flushNotifications);
+                        Lucene.Index.DocumentsWriterPerThread.FlushedSegment newSegment = flushingDWPT.Flush(flushNotifications);
                         ticketQueue.AddSegment(ticket, newSegment);
                         dwptSuccess = true;
                     }
@@ -601,7 +601,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         /// <summary>
         /// Called when a segment failed to flush.
         /// </summary>
-        void FlushFailed(Org.Apache.Lucene.Index.SegmentInfo info);
+        void FlushFailed(Lucene.Index.SegmentInfo info);
         /// <summary>
         /// Called after one or more segments were flushed to disk.
         /// </summary>

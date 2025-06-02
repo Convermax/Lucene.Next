@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,25 +24,25 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+namespace Lucene.Codecs.Lucene90.Compressing;
 public sealed class FieldsIndexWriter : IDisposable
 {
     internal static readonly int VERSION_START = 0;
     internal static readonly int VERSION_CURRENT = 0;
-    private readonly Org.Apache.Lucene.Store.Directory dir;
+    private readonly Lucene.Store.Directory dir;
     private readonly string name;
     private readonly string suffix;
     private readonly string extension;
     private readonly string codecName;
     private readonly byte[] id;
     private readonly int blockShift;
-    private readonly Org.Apache.Lucene.Store.IOContext ioContext;
-    private Org.Apache.Lucene.Store.IndexOutput docsOut;
-    private Org.Apache.Lucene.Store.IndexOutput filePointersOut;
+    private readonly Lucene.Store.IOContext ioContext;
+    private Lucene.Store.IndexOutput docsOut;
+    private Lucene.Store.IndexOutput filePointersOut;
     private int totalDocs;
     private int totalChunks;
     private long previousFP;
-    internal FieldsIndexWriter(Org.Apache.Lucene.Store.Directory dir, string name, string suffix, string extension, string codecName, byte[] id, int blockShift, Org.Apache.Lucene.Store.IOContext ioContext)
+    internal FieldsIndexWriter(Lucene.Store.Directory dir, string name, string suffix, string extension, string codecName, byte[] id, int blockShift, Lucene.Store.IOContext ioContext)
     {
         this.dir = dir;
         this.name = name;
@@ -81,7 +81,7 @@ public sealed class FieldsIndexWriter : IDisposable
         totalChunks++;
     }
 
-    internal void Finish(int numDocs, long maxPointer, Org.Apache.Lucene.Store.IndexOutput metaOut)
+    internal void Finish(int numDocs, long maxPointer, Lucene.Store.IndexOutput metaOut)
     {
         if (numDocs != totalDocs)
         {
@@ -91,14 +91,14 @@ public sealed class FieldsIndexWriter : IDisposable
         CodecUtil.WriteFooter(docsOut);
         CodecUtil.WriteFooter(filePointersOut);
         IOUtils.Dispose(docsOut, filePointersOut);
-        using (Org.Apache.Lucene.Store.IndexOutput dataOut = dir.CreateOutput(IndexFileNames.SegmentFileName(name, suffix, extension), ioContext))
+        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput(IndexFileNames.SegmentFileName(name, suffix, extension), ioContext))
         {
             CodecUtil.WriteIndexHeader(dataOut, codecName + "Idx", VERSION_CURRENT, id, suffix);
             metaOut.WriteInt(numDocs);
             metaOut.WriteInt(blockShift);
             metaOut.WriteInt(totalChunks + 1);
             metaOut.WriteLong(dataOut.GetFilePointer());
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.GetName()))
+            using (Lucene.Store.ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.GetName()))
             {
                 CodecUtil.CheckHeader(docsIn, codecName + "Docs", VERSION_CURRENT, VERSION_CURRENT);
                 Exception priorE = null;
@@ -116,7 +116,7 @@ public sealed class FieldsIndexWriter : IDisposable
                     docs.Finish();
                     if (doc != totalDocs)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("Docs don't add up", docsIn);
+                        throw new Lucene.Index.CorruptIndexException("Docs don't add up", docsIn);
                     }
                 }
                 catch (Exception e)
@@ -132,7 +132,7 @@ public sealed class FieldsIndexWriter : IDisposable
             dir.DeleteFile(docsOut.GetName());
             docsOut = null;
             metaOut.WriteLong(dataOut.GetFilePointer());
-            using (Org.Apache.Lucene.Store.ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.GetName()))
+            using (Lucene.Store.ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.GetName()))
             {
                 CodecUtil.CheckHeader(filePointersIn, codecName + "FilePointers", VERSION_CURRENT, VERSION_CURRENT);
                 Exception priorE = null;
@@ -148,7 +148,7 @@ public sealed class FieldsIndexWriter : IDisposable
 
                     if (maxPointer < fp)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("File pointers don't add up", filePointersIn);
+                        throw new Lucene.Index.CorruptIndexException("File pointers don't add up", filePointersIn);
                     }
 
                     filePointers.Add(maxPointer);

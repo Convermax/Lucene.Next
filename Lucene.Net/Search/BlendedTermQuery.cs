@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class BlendedTermQuery : Query
 {
     /// <summary>
@@ -34,7 +34,7 @@ public sealed class BlendedTermQuery : Query
         private Term[] terms = new Term[0];
         private float[] boosts = new float[0];
         private TermStates[] contexts = new TermStates[0];
-        private Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod = DISJUNCTION_MAX_REWRITE;
+        private Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod = DISJUNCTION_MAX_REWRITE;
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -47,7 +47,7 @@ public sealed class BlendedTermQuery : Query
         /// BlendedTermQuery#DISJUNCTION_MAX_REWRITE}.
         /// </summary>
         /// <remarks>@seeRewriteMethod</remarks>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder SetRewriteMethod(Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewiteMethod)
+        public virtual Lucene.Search.BooleanQuery.Builder SetRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod rewiteMethod)
         {
             this.rewriteMethod = rewiteMethod;
             return this;
@@ -57,7 +57,7 @@ public sealed class BlendedTermQuery : Query
         /// Add a new {@link Term} to this builder, with a default boost of {@code 1}.
         /// </summary>
         /// <remarks>@see#add(Term, float)</remarks>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term term)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term)
         {
             return Add(term, 1F);
         }
@@ -66,7 +66,7 @@ public sealed class BlendedTermQuery : Query
         /// Add a {@link Term} with the provided boost. The higher the boost, the more this term will
         /// contribute to the overall score of the {@link BlendedTermQuery}.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term term, float boost)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term, float boost)
         {
             return Add(term, boost, null);
         }
@@ -75,7 +75,7 @@ public sealed class BlendedTermQuery : Query
         /// Expert: Add a {@link Term} with the provided boost and context. This method is useful if you
         /// already have a {@link TermStates} object constructed for the given term.
         /// </summary>
-        public virtual Org.Apache.Lucene.Search.BooleanQuery.Builder Add(Term term, float boost, TermStates context)
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term, float boost, TermStates context)
         {
             if (numTerms >= IndexSearcher.GetMaxClauseCount())
             {
@@ -129,8 +129,8 @@ public sealed class BlendedTermQuery : Query
     /// RewriteMethod} is useful when matching on several fields is considered better than having a
     /// good match on a single field.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod BOOLEAN_REWRITE = new AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod : Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
+    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : Lucene.Search.MultiTermQuery.RewriteMethod
     {
         public Query Rewrite(Query[] subQueries)
         {
@@ -143,7 +143,7 @@ public sealed class BlendedTermQuery : Query
             return merged.Build();
         }
 
-        public override Org.Apache.Lucene.Search.Query Rewrite(Org.Apache.Lucene.Search.IndexSearcher indexSearcher, Org.Apache.Lucene.Search.MultiTermQuery query)
+        public override Lucene.Search.Query Rewrite(Lucene.Search.IndexSearcher indexSearcher, Lucene.Search.MultiTermQuery query)
         {
             throw new NotImplementedException();
         }
@@ -154,7 +154,7 @@ public sealed class BlendedTermQuery : Query
     /// {@link RewriteMethod} is useful when having a good match on a single field is considered better
     /// than having average matches on several fields.
     /// </summary>
-    public class DisjunctionMaxRewrite : Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod
+    public class DisjunctionMaxRewrite : Lucene.Search.MultiTermQuery.RewriteMethod
     {
         private readonly float tieBreakerMultiplier;
         /// <summary>
@@ -188,7 +188,7 @@ public sealed class BlendedTermQuery : Query
             return 31 * GetType().GetHashCode() + Float.FloatToIntBits(tieBreakerMultiplier);
         }
 
-        public override Org.Apache.Lucene.Search.Query Rewrite(Org.Apache.Lucene.Search.IndexSearcher indexSearcher, Org.Apache.Lucene.Search.MultiTermQuery query)
+        public override Lucene.Search.Query Rewrite(Lucene.Search.IndexSearcher indexSearcher, Lucene.Search.MultiTermQuery query)
         {
             throw new NotImplementedException();
         }
@@ -197,12 +197,12 @@ public sealed class BlendedTermQuery : Query
     /// <summary>
     /// {@link DisjunctionMaxRewrite} instance with a tie-breaker of {@code 0.01}.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewrite(0.01F);
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewrite(0.01F);
     private readonly Term[] terms;
     private readonly float[] boosts;
     private readonly TermStates[] contexts;
-    private readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
-    private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
+    private readonly Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
+    private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
     {
         if (!(terms.Length == boosts.Length))
             Debug.Fail("terms.length==boosts.length");

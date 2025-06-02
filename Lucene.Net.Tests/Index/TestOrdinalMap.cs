@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Document;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,10 +26,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestOrdinalMap : LuceneTestCase
 {
-    private static readonly Org.Apache.Lucene.Document.Field ORDINAL_MAP_OWNER_FIELD;
+    private static readonly Lucene.Document.Field ORDINAL_MAP_OWNER_FIELD;
     static TestOrdinalMap()
     {
         try
@@ -45,7 +45,7 @@ public class TestOrdinalMap : LuceneTestCase
     private static readonly RamUsageTester.Accumulator ORDINAL_MAP_ACCUMULATOR = new AnonymousAccumulator();
     private sealed class AnonymousAccumulator : RamUsageTester.Accumulator
     {
-        public long AccumulateObject(object o, long shallowSize, java.util.Map<Org.Apache.Lucene.Document.Field, object> fieldValues, java.util.Collection<object> queue)
+        public long AccumulateObject(object o, long shallowSize, java.util.Map<Lucene.Document.Field, object> fieldValues, java.util.Collection<object> queue)
         {
             if (o == LongValues.ZEROES || o == LongValues.IDENTITY || o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
             {
@@ -64,14 +64,14 @@ public class TestOrdinalMap : LuceneTestCase
 
     public virtual void TestRamBytesUsed()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig cfg = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         int maxDoc = TestUtil.NextInt(Random(), 10, 1000);
         int maxTermLength = TestUtil.NextInt(Random(), 1, 4);
         for (int i = 0; i < maxDoc; ++i)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
                 d.Add(new SortedDocValuesField("sdv", new BytesRef(TestUtil.RandomSimpleString(Random(), maxTermLength))));
@@ -91,7 +91,7 @@ public class TestOrdinalMap : LuceneTestCase
         }
 
         iw.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader r = iw.GetReader();
+        Lucene.Index.DirectoryReader r = iw.GetReader();
         SortedDocValues sdv = MultiDocValues.GetSortedValues(r, "sdv");
         if (sdv is MultiDocValues.MultiSortedDocValues)
         {
@@ -117,13 +117,13 @@ public class TestOrdinalMap : LuceneTestCase
     /// </summary>
     public virtual void TestOneSegmentWithAllValues()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig cfg = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, cfg);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, cfg);
         int numTerms = 1000;
         for (int i = 0; i < numTerms; ++i)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             string term = String.ValueOf(i);
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
@@ -132,14 +132,14 @@ public class TestOrdinalMap : LuceneTestCase
         iw.ForceMerge(1);
         for (int i = 0; i < 10; ++i)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             string term = String.ValueOf(Random().NextInt(numTerms));
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
         }
 
         iw.Commit();
-        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(iw);
         SortedDocValues sdv = MultiDocValues.GetSortedValues(r, "sdv");
         AssertNotNull(sdv);
         AssertTrue(sdv is MultiDocValues.MultiSortedDocValues);

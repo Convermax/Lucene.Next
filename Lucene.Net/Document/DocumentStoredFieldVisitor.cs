@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,10 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class DocumentStoredFieldVisitor : StoredFieldVisitor
 {
-    private readonly Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+    private readonly Lucene.Document.Document doc = new Lucene.Document.Document();
     private readonly HashSet<string> fieldsToAdd;
     /// <summary>
     /// Load only fields named in the provided <code>Set&lt;String&gt;</code>.
@@ -95,7 +95,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
     /// <returns>{@link Document} populated with stored fields. Note that only the stored information in
     ///     the field instances is valid, data such as indexing options, term vector options, etc is
     ///     not set.</returns>
-    public virtual Org.Apache.Lucene.Document.Document GetDocument()
+    public virtual Lucene.Document.Document GetDocument()
     {
         return doc;
     }

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,54 +21,54 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public class TestCompetitiveFreqNormAccumulator : LuceneTestCase
 {
     public virtual void TestBasics()
     {
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
-        HashSet<Org.Apache.Lucene.Index.Impact> expected = new TreeSet(Comparator.ComparingInt(((i) => i.freq)));
+        HashSet<Lucene.Index.Impact> expected = new TreeSet(Comparator.ComparingInt(((i) => i.freq)));
         acc.Add(3, 5);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(3, 5));
+        expected.Add(new Lucene.Index.Impact(3, 5));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(6, 11);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(6, 11));
+        expected.Add(new Lucene.Index.Impact(6, 11));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(10, 13);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(10, 13));
+        expected.Add(new Lucene.Index.Impact(10, 13));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(1, 2);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(1, 2));
+        expected.Add(new Lucene.Index.Impact(1, 2));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(7, 9);
-        expected.Remove(new Org.Apache.Lucene.Index.Impact(6, 11));
-        expected.Add(new Org.Apache.Lucene.Index.Impact(7, 9));
+        expected.Remove(new Lucene.Index.Impact(6, 11));
+        expected.Add(new Lucene.Index.Impact(7, 9));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(8, 2);
         expected.Clear();
-        expected.Add(new Org.Apache.Lucene.Index.Impact(10, 13));
-        expected.Add(new Org.Apache.Lucene.Index.Impact(8, 2));
+        expected.Add(new Lucene.Index.Impact(10, 13));
+        expected.Add(new Lucene.Index.Impact(8, 2));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
     }
 
     public virtual void TestExtremeNorms()
     {
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
-        HashSet<Org.Apache.Lucene.Index.Impact> expected = new TreeSet(Comparator.ComparingInt(((i) => i.freq)));
+        HashSet<Lucene.Index.Impact> expected = new TreeSet(Comparator.ComparingInt(((i) => i.freq)));
         acc.Add(3, 5);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(3, 5));
+        expected.Add(new Lucene.Index.Impact(3, 5));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(10, 10000);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(10, 10000));
+        expected.Add(new Lucene.Index.Impact(10, 10000));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(5, 200);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(5, 200));
+        expected.Add(new Lucene.Index.Impact(5, 200));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(20, -100);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(20, -100));
+        expected.Add(new Lucene.Index.Impact(20, -100));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
         acc.Add(30, -3);
-        expected.Add(new Org.Apache.Lucene.Index.Impact(30, -3));
+        expected.Add(new Lucene.Index.Impact(30, -3));
         AssertEquals(List.CopyOf(expected), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
     }
 
@@ -114,7 +114,7 @@ public class TestCompetitiveFreqNormAccumulator : LuceneTestCase
         acc.Add(1, 5);
         acc.Add(1, 7);
         acc.Add(1, 4);
-        AssertEquals(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(1, 4)), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
+        AssertEquals(Collections.SingletonList(new Lucene.Index.Impact(1, 4)), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
     }
 
     public virtual void TestOmitNorms()
@@ -123,6 +123,6 @@ public class TestCompetitiveFreqNormAccumulator : LuceneTestCase
         acc.Add(5, 1);
         acc.Add(7, 1);
         acc.Add(4, 1);
-        AssertEquals(Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(7, 1)), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
+        AssertEquals(Collections.SingletonList(new Lucene.Index.Impact(7, 1)), List.CopyOf(acc.GetCompetitiveFreqNormPairs()));
     }
 }

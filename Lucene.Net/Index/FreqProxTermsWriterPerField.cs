@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 {
-    private Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray freqProxPostingsArray;
+    private Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray freqProxPostingsArray;
     private readonly FieldInvertState fieldState;
     private readonly FieldInfo fieldInfo;
     internal readonly bool hasFreq;
@@ -106,7 +106,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     {
         // First time we're seeing this term since the last
         // flush
-        Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
+        Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
         postings.lastDocIDs[termID] = docID;
         if (!hasFreq)
         {
@@ -141,7 +141,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override void AddTerm(int termID, int docID)
     {
-        Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
+        Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
         if (!(!hasFreq || postings.termFreqs[termID] > 0))
             Debug.Fail("!hasFreq||postings.termFreqs[termID]>0");
         if (!hasFreq)
@@ -235,7 +235,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     public override void NewPostingsArray()
     {
-        freqProxPostingsArray = (Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
+        freqProxPostingsArray = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
     }
 
     internal override ParallelPostingsArray CreatePostingsArray(int size)
@@ -243,7 +243,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         bool hasFreq = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
         bool hasProx = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
         bool hasOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
-        return new Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, hasFreq, hasProx, hasOffsets);
+        return new Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, hasFreq, hasProx, hasOffsets);
     }
 
     internal sealed class FreqProxPostingsArray : ParallelPostingsArray
@@ -285,14 +285,14 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         internal int[] lastOffsets;
         internal override ParallelPostingsArray NewInstance(int size)
         {
-            return new Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, termFreqs != null, lastPositions != null, lastOffsets != null);
+            return new Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, termFreqs != null, lastPositions != null, lastOffsets != null);
         }
 
         internal override void CopyTo(ParallelPostingsArray toArray, int numToCopy)
         {
-            if (!(toArray is Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray))
-                Debug.Fail("toArrayisOrg.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray");
-            Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray to = (Org.Apache.Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
+            if (!(toArray is Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray))
+                Debug.Fail("toArrayisLucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray");
+            Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray to = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
             base.CopyTo(toArray, numToCopy);
             Array.Copy(lastDocIDs, 0, to.lastDocIDs, 0, numToCopy);
             Array.Copy(lastDocCodes, 0, to.lastDocCodes, 0, numToCopy);

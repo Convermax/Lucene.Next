@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public abstract class AbstractAnalysisFactory
 {
     public static readonly string LUCENE_MATCH_VERSION_PARAM = "luceneMatchVersion";
@@ -31,7 +31,7 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// the luceneVersion arg
     /// </summary>
-    protected readonly Org.Apache.Lucene.Util.Version luceneMatchVersion;
+    protected readonly Lucene.Util.Version luceneMatchVersion;
     /// <summary>
     /// whether the luceneMatchVersion arg is explicitly specified in the serialized schema
     /// </summary>
@@ -98,7 +98,7 @@ public abstract class AbstractAnalysisFactory
         return originalArgs;
     }
 
-    public Org.Apache.Lucene.Util.Version GetLuceneMatchVersion()
+    public Lucene.Util.Version GetLuceneMatchVersion()
     {
         return this.luceneMatchVersion;
     }

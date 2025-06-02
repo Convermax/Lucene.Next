@@ -1,19 +1,19 @@
-using static Org.Apache.Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99FlatVectorsFormat;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using static Org.Apache.Lucene.Util.RamUsageEstimator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Codecs.Perfield;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
-using Org.Apache.Lucene.Util.Quantization;
+using static Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
+using static Lucene.Codecs.Lucene99.Lucene99FlatVectorsFormat;
+using Lucene.Codecs.Lucene99;
+using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Util.RamUsageEstimator;
+using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene95;
+using Lucene.Codecs.Perfield;
+using Lucene.Index;
+using Lucene.Internal.Hppc;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -35,7 +35,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene99ScalarQuantizedVectorsWriter));
@@ -59,7 +59,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     private static readonly float REQUANTIZATION_LIMIT = 0.2F;
     private readonly SegmentWriteState segmentWriteState;
     private readonly IList<FieldWriter> fields = new List();
-    private readonly Org.Apache.Lucene.Store.IndexOutput meta, quantizedVectorData;
+    private readonly Lucene.Store.IndexOutput meta, quantizedVectorData;
     private readonly float confidenceInterval;
     private readonly FlatVectorsWriter rawVectorDelegate;
     private readonly byte bits;
@@ -157,7 +157,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         return rawVectorDelegate.MergeOneFieldToIndex(fieldInfo, mergeState);
     }
 
-    public override void Flush(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         rawVectorDelegate.Flush(maxDoc, sortMap);
         foreach (FieldWriter field in fields)
@@ -288,7 +288,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteSortingField(FieldWriter fieldData, int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, ScalarQuantizer scalarQuantizer)
+    private void WriteSortingField(FieldWriter fieldData, int maxDoc, Lucene.Index.Sorter.DocMap sortMap, ScalarQuantizer scalarQuantizer)
     {
         int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // new ord to old ord
         DocsWithFieldSet newDocsWithField = new DocsWithFieldSet();
@@ -341,7 +341,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
 
         long vectorDataOffset = quantizedVectorData.AlignFilePointer(sizeof(float));
-        Org.Apache.Lucene.Store.IndexOutput tempQuantizedVectorData = segmentWriteState.directory.CreateTempOutput(quantizedVectorData.GetName(), "temp", segmentWriteState.context);
+        Lucene.Store.IndexOutput tempQuantizedVectorData = segmentWriteState.directory.CreateTempOutput(quantizedVectorData.GetName(), "temp", segmentWriteState.context);
         IndexInput quantizationDataInput = null;
         bool success = false;
         try
@@ -550,7 +550,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// <summary>
     /// Writes the vector values to the output and returns a set of documents that contains vectors.
     /// </summary>
-    public static DocsWithFieldSet WriteQuantizedVectorData(Org.Apache.Lucene.Store.IndexOutput output, QuantizedByteVectorValues quantizedByteVectorValues, byte bits, bool compress)
+    public static DocsWithFieldSet WriteQuantizedVectorData(Lucene.Store.IndexOutput output, QuantizedByteVectorValues quantizedByteVectorValues, byte bits, bool compress)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         byte[] compressedVector = compress ? OffHeapQuantizedByteVectorValues.CompressedArray(quantizedByteVectorValues.Dimension(), bits) : null;

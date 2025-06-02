@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 public class TestExceptionInBeforeClassHooks : WithNestedTests
 {
     public TestExceptionInBeforeClassHooks() : base(true)
@@ -28,6 +28,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
 
     public class Nested1 : WithNestedTests.AbstractNestedTest
     {
+        [BeforeClass]
         public static void BeforeClass()
         {
             ThreadWrapper t = new AnonymousThreadWrapper();
@@ -98,6 +99,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
 
     public class Nested3 : WithNestedTests.AbstractNestedTest
     {
+        [Before]
         public virtual void RunBeforeTest()
         {
             ThreadWrapper t = new AnonymousThreadWrapper4();
@@ -118,6 +120,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         }
     }
 
+    [Test]
     public virtual void TestExceptionInBeforeClassFailsTheTest()
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested1));
@@ -126,6 +129,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         DummyAssert.AssertTrue(runClasses.GetFailures()[0].GetTrace().Contains("foobar"));
     }
 
+    [Test]
     public virtual void TestExceptionWithinTestFailsTheTest()
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested2));
@@ -145,6 +149,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         DummyAssert.AssertEquals("[foobar1, foobar2, foobar3]", DummyArrays.ToString(foobars.ToArray()));
     }
 
+    [Test]
     public virtual void TestExceptionWithinBefore()
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested3));

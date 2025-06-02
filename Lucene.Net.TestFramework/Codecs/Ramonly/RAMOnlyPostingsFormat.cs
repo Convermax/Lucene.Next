@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Ramonly;
+namespace Lucene.Tests.Codecs.Ramonly;
 public sealed class RAMOnlyPostingsFormat : PostingsFormat
 {
     public RAMOnlyPostingsFormat() : base("RAMOnly")
@@ -92,7 +92,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             return docCount;
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new RAMTermsEnum(this);
         }
@@ -178,7 +178,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                     continue;
                 }
 
-                Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 if (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0)
                 {
@@ -419,7 +419,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             }
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
             current = term.Utf8ToString();
             it = null;
@@ -568,7 +568,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         // on close....?  should be ok?
         // Write our ID:
         string idFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, ID_EXTENSION);
-        Org.Apache.Lucene.Store.IndexOutput @out = writeState.directory.CreateOutput(idFileName, writeState.context);
+        Lucene.Store.IndexOutput @out = writeState.directory.CreateOutput(idFileName, writeState.context);
         bool success = false;
         try
         {

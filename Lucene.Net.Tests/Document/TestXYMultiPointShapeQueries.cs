@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Tests.Geo;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Tests.Geo;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()
@@ -42,17 +42,17 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
         return points;
     }
 
-    protected override Org.Apache.Lucene.Document.Field[] CreateIndexableFields(string name, object o)
+    protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         XYPoint[] points = (XYPoint[])(o);
-        IList<Org.Apache.Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List();
         foreach (XYPoint point in points)
         {
-            Org.Apache.Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(name, point.GetX(), point.GetY());
+            Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(name, point.GetX(), point.GetY());
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray(new Org.Apache.Lucene.Document.Field[0]);
+        return allFields.ToArray(new Lucene.Document.Field[0]);
     }
 
     public override Validator GetValidator()
@@ -68,7 +68,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
             POINTVALIDATOR = new TestXYPointShapeQueries.PointValidator(encoder);
         }
 
-        public override Validator SetRelation(Org.Apache.Lucene.Document.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             POINTVALIDATOR.queryRelation = relation;
@@ -103,6 +103,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
         }
     }
 
+    [Nightly]
     public override void TestRandomBig()
     {
         DoTestRandom(10000);

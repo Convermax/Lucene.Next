@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,9 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestSentinelIntSet : LuceneTestCase
 {
+    [Test]
     public virtual void Test()
     {
         SentinelIntSet set = new SentinelIntSet(10, -1);
@@ -45,6 +46,7 @@ public class TestSentinelIntSet : LuceneTestCase
         AssertEquals(24, set.rehashCount);
     }
 
+    [Test]
     public virtual void TestRandom()
     {
         for (int i = 0; i < 10000; i++)

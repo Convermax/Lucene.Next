@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public abstract class LogMergePolicy : MergePolicy
 {
     /// <summary>
@@ -220,9 +220,9 @@ public abstract class LogMergePolicy : MergePolicy
     /// remain in the index. Also, this method does not guarantee that exactly {@code maxNumSegments}
     /// will remain, but &lt;= that number.
     /// </summary>
-    private Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMergesSizeLimit(SegmentInfos infos, int last, MergeContext mergeContext)
+    private Lucene.Index.MergePolicy.MergeSpecification FindForcedMergesSizeLimit(SegmentInfos infos, int last, MergeContext mergeContext)
     {
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+        Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
         IList<SegmentCommitInfo> segments = infos.AsList();
         int start = last - 1;
         while (start >= 0)
@@ -241,7 +241,7 @@ public abstract class LogMergePolicy : MergePolicy
                 {
                     // there is more than 1 segment to the right of
                     // this one, or a mergeable single segment.
-                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start + 1, last)));
+                    spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(start + 1, last)));
                 }
 
                 last = start;
@@ -249,7 +249,7 @@ public abstract class LogMergePolicy : MergePolicy
             else if (last - start == mergeFactor)
             {
                 // mergeFactor eligible segments were found, add them as a merge.
-                spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start, last)));
+                spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(start, last)));
                 last = start;
             }
 
@@ -260,7 +260,7 @@ public abstract class LogMergePolicy : MergePolicy
         // already fully merged
         if (last > 0 && (++start + 1 < last || !IsMerged(infos, infos.Info(start), mergeContext)))
         {
-            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start, last)));
+            spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(start, last)));
         }
 
         return spec.merges.Count == 0 ? null : spec;
@@ -271,15 +271,15 @@ public abstract class LogMergePolicy : MergePolicy
     /// merges only by the {@code maxNumSegments} parameter, and guaranteed that exactly that number of
     /// segments will remain in the index.
     /// </summary>
-    private Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMergesMaxNumSegments(SegmentInfos infos, int maxNumSegments, int last, MergeContext mergeContext)
+    private Lucene.Index.MergePolicy.MergeSpecification FindForcedMergesMaxNumSegments(SegmentInfos infos, int maxNumSegments, int last, MergeContext mergeContext)
     {
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+        Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
         IList<SegmentCommitInfo> segments = infos.AsList();
         // First, enroll all "full" merges (size
         // mergeFactor) to potentially be run concurrently:
         while (last - maxNumSegments + 1 >= mergeFactor)
         {
-            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(last - mergeFactor, last)));
+            spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(last - mergeFactor, last)));
             last -= mergeFactor;
         }
 
@@ -293,7 +293,7 @@ public abstract class LogMergePolicy : MergePolicy
                 // choice is simple:
                 if (last > 1 || !IsMerged(infos, infos.Info(0), mergeContext))
                 {
-                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(0, last)));
+                    spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(0, last)));
                 }
             }
             else if (last > maxNumSegments)
@@ -325,7 +325,7 @@ public abstract class LogMergePolicy : MergePolicy
                     }
                 }
 
-                spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(bestStart, bestStart + finalMergeSize)));
+                spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(bestStart, bestStart + finalMergeSize)));
             }
         }
 
@@ -340,7 +340,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// useCompoundFile setting is true. This method returns multiple merges (mergeFactor at a time) so
     /// the {@link MergeScheduler} in use may make use of concurrency.
     /// </summary>
-    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (!(maxNumSegments > 0))
             Debug.Fail("maxNumSegments>0");
@@ -422,7 +422,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Finds merges necessary to force-merge all deletes from the index. We simply merge adjacent
     /// segments that have deletes, up to mergeFactor at a time.
     /// </summary>
-    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         IList<SegmentCommitInfo> segments = segmentInfos.AsList();
         int numSegments = segments.Count;
@@ -431,7 +431,7 @@ public abstract class LogMergePolicy : MergePolicy
             Message("findForcedDeleteMerges: " + numSegments + " segments", mergeContext);
         }
 
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+        Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
         int firstSegmentWithDeletions = -1;
         if (!(mergeContext != null))
             Debug.Fail("mergeContext!=null");
@@ -459,7 +459,7 @@ public abstract class LogMergePolicy : MergePolicy
                         Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
                     }
 
-                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
+                    spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
                     firstSegmentWithDeletions = i;
                 }
             }
@@ -473,7 +473,7 @@ public abstract class LogMergePolicy : MergePolicy
                     Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
                 }
 
-                spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
+                spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
                 firstSegmentWithDeletions = -1;
             }
         }
@@ -485,7 +485,7 @@ public abstract class LogMergePolicy : MergePolicy
                 Message("  add merge " + firstSegmentWithDeletions + " to " + (numSegments - 1) + " inclusive", mergeContext);
             }
 
-            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, numSegments)));
+            spec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, numSegments)));
         }
 
         return spec;
@@ -506,7 +506,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// level. When multiple levels have too many segments, this method will return multiple merges,
     /// allowing the {@link MergeScheduler} to use concurrency.
     /// </summary>
-    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
     {
         int numSegments = infos.Count();
         if (Verbose(mergeContext))
@@ -551,7 +551,7 @@ public abstract class LogMergePolicy : MergePolicy
             levelFloor = (float)(0.0);
         else
             levelFloor = (float)((Math.Log((double)(minMergeSize)) / norm));
-        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        Lucene.Index.MergePolicy.MergeSpecification spec = null;
         int numMergeableSegments = levels.Count;
         // precompute the max level on the right side.
         // arr size is numMergeableSegments + 1 to handle the case
@@ -657,7 +657,7 @@ public abstract class LogMergePolicy : MergePolicy
                 {
                     if (spec == null)
                     {
-                        spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+                        spec = new Lucene.Index.MergePolicy.MergeSpecification();
                     }
 
                     IList<SegmentCommitInfo> mergeInfos = new List(end - start);
@@ -673,7 +673,7 @@ public abstract class LogMergePolicy : MergePolicy
                         Message("  add merge=" + SegString(mergeContext, mergeInfos) + " start=" + start + " end=" + end, mergeContext);
                     }
 
-                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(mergeInfos));
+                    spec.Add(new Lucene.Index.MergePolicy.OneMerge(mergeInfos));
                 }
 
                 start = end;

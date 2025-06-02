@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Index.FieldInfo;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.FieldInfo;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class FieldInfos : IEnumerable<FieldInfo>
 {
     /// <summary>
@@ -199,7 +199,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         {
             string softDeletesField = leaves.Stream().Map(((l) => l.Reader().GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
             string parentField = GetAndValidateParentField(leaves);
-            Org.Apache.Lucene.Search.BooleanQuery.Builder builder = new Org.Apache.Lucene.Search.BooleanQuery.Builder(new Org.Apache.Lucene.Index.FieldInfos.FieldNumbers(softDeletesField, parentField));
+            Lucene.Search.BooleanQuery.Builder builder = new Lucene.Search.BooleanQuery.Builder(new Lucene.Index.FieldInfos.FieldNumbers(softDeletesField, parentField));
             foreach (LeafReaderContext ctx in leaves)
             {
                 foreach (FieldInfo fieldInfo in ctx.Reader().GetFieldInfos())
@@ -662,12 +662,12 @@ public class FieldInfos : IEnumerable<FieldInfo>
     internal sealed class Builder
     {
         private readonly Dictionary<string, FieldInfo> byName = new Dictionary();
-        internal readonly Org.Apache.Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers;
+        internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers;
         private bool finished;
         /// <summary>
         /// Creates a new instance with the given {@link FieldNumbers}.
         /// </summary>
-        internal Builder(Org.Apache.Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers)
+        internal Builder(Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers)
         {
             if (!(globalFieldNumbers != null))
                 Debug.Fail("globalFieldNumbers!=null");

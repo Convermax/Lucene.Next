@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using static Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+namespace Lucene.Codecs.Blocktreeords;
 public sealed class OrdsBlockTreeTermsReader : FieldsProducer
 {
     // Open input to the main terms dict file (_X.tio)
@@ -52,7 +52,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             int indexVersion = CodecUtil.CheckIndexHeader(indexIn, OrdsBlockTreeTermsWriter.TERMS_INDEX_CODEC_NAME, OrdsBlockTreeTermsWriter.VERSION_START, OrdsBlockTreeTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (indexVersion != version)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("mixmatched version files: " + @in + "=" + version + "," + indexIn + "=" + indexVersion, indexIn);
+                throw new Lucene.Index.CorruptIndexException("mixmatched version files: " + @in + "=" + version + "," + indexIn + "=" + indexVersion, indexIn);
             }
 
             // verify
@@ -70,7 +70,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             int numFields = @in.ReadVInt();
             if (numFields < 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
+                throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
             }
 
             for (int i = 0; i < numFields; i++)
@@ -84,7 +84,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 BytesRef code = new BytesRef(new byte[numBytes]);
                 @in.ReadBytes(code.bytes, 0, numBytes);
                 code.length = numBytes;
-                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
+                Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 if (!(fieldInfo != null))
                     Debug.Fail("field=" + field);
@@ -99,26 +99,26 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                 {
                     // #docs with field must be <= #docs
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
                 }
 
                 if (sumDocFreq < docCount)
                 {
                     // #postings must be >= #docs with field
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
                 }
 
                 if (sumTotalTermFreq < sumDocFreq)
                 {
                     // #positions must be >= #postings
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
                 }
 
                 long indexStartFP = indexIn.ReadVLong();
                 OrdsFieldReader previous = fields.Put(fieldInfo.name, new OrdsFieldReader(this, fieldInfo, numTerms, rootCode, sumTotalTermFreq, sumDocFreq, docCount, indexStartFP, indexIn, minTerm, maxTerm));
                 if (previous != null)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                    throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
                 }
             }
 

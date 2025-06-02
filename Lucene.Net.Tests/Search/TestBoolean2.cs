@@ -1,12 +1,12 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,7 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestBoolean2 : LuceneTestCase
 {
     private static IndexSearcher searcher;
@@ -50,13 +50,13 @@ public class TestBoolean2 : LuceneTestCase
     /// </summary>
     private static readonly int NUM_EXTRA_DOCS = 6000;
     public static readonly string field = "field";
-    private static Org.Apache.Lucene.Store.Directory directory;
-    private static Org.Apache.Lucene.Store.Directory singleSegmentDirectory;
-    private static Org.Apache.Lucene.Store.Directory dir2;
+    private static Lucene.Store.Directory directory;
+    private static Lucene.Store.Directory singleSegmentDirectory;
+    private static Lucene.Store.Directory dir2;
     private static int mulFactor;
-    private static Org.Apache.Lucene.Store.Directory CopyOf(Org.Apache.Lucene.Store.Directory dir)
+    private static Lucene.Store.Directory CopyOf(Lucene.Store.Directory dir)
     {
-        Org.Apache.Lucene.Store.Directory copy = NewFSDirectory(CreateTempDir());
+        Lucene.Store.Directory copy = NewFSDirectory(CreateTempDir());
         foreach (string name in dir.ListAll())
         {
             if (name.StartsWith("extra"))
@@ -71,6 +71,7 @@ public class TestBoolean2 : LuceneTestCase
         return copy;
     }
 
+    [BeforeClass]
     public static void BeforeClass()
     {
         // in some runs, test immediate adjacency of matches - in others, force a full bucket gap
@@ -91,7 +92,7 @@ public class TestBoolean2 : LuceneTestCase
             directory = NewDirectory();
         }
 
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
@@ -99,7 +100,7 @@ public class TestBoolean2 : LuceneTestCase
         // we'll make a ton of docs, disable store/norms/vectors
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         for (int filler = 0; filler < PRE_FILLER_DOCS; filler++)
         {
             writer.AddDocument(doc);
@@ -107,9 +108,9 @@ public class TestBoolean2 : LuceneTestCase
 
         for (int i = 0; i < docFields.Length; i++)
         {
-            doc.Add(new Org.Apache.Lucene.Document.Field(field, docFields[i], ft));
+            doc.Add(new Lucene.Document.Field(field, docFields[i], ft));
             writer.AddDocument(doc);
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             for (int filler = 0; filler < NUM_FILLER_DOCS; filler++)
             {
                 writer.AddDocument(doc);
@@ -148,7 +149,7 @@ public class TestBoolean2 : LuceneTestCase
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(singleSegmentDirectory, iwc))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(singleSegmentDirectory, iwc))
         {
             w.ForceMerge(1, true);
         }
@@ -173,7 +174,7 @@ public class TestBoolean2 : LuceneTestCase
                 System.@out.Println("\nTEST: cycle...");
             }
 
-            Org.Apache.Lucene.Store.Directory copy = CopyOf(dir2);
+            Lucene.Store.Directory copy = CopyOf(dir2);
             iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // randomized codecs are sometimes too costly for this test:
             iwc.SetCodec(TestUtil.GetDefaultCodec());
@@ -190,15 +191,15 @@ public class TestBoolean2 : LuceneTestCase
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir2, iwc);
-        doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new Org.Apache.Lucene.Document.Field("field2", "xxx", ft));
+        doc = new Lucene.Document.Document();
+        doc.Add(new Lucene.Document.Field("field2", "xxx", ft));
         for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
         {
             w.AddDocument(doc);
         }
 
-        doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new Org.Apache.Lucene.Document.Field("field2", "big bad bug", ft));
+        doc = new Lucene.Document.Document();
+        doc.Add(new Lucene.Document.Field("field2", "big bad bug", ft));
         for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
         {
             w.AddDocument(doc);
@@ -209,6 +210,7 @@ public class TestBoolean2 : LuceneTestCase
         w.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();
@@ -274,6 +276,7 @@ public class TestBoolean2 : LuceneTestCase
         CheckHits.CheckEqual(query, hits1, hits2);
     }
 
+    [Test]
     public virtual void TestQueries01()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -287,6 +290,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries02()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -302,6 +306,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries03()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -317,6 +322,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries04()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -330,6 +336,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries05()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -343,6 +350,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries06()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -356,6 +364,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries07()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -368,6 +377,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries08()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -383,6 +393,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestQueries09()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -398,6 +409,7 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
+    [Test]
     public virtual void TestRandomQueries()
     {
         string[] vals = new[]

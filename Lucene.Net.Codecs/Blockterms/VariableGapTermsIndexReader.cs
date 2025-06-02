@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Util.Fst.FST;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Util.Fst.FST;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blockterms;
+namespace Lucene.Codecs.Blockterms;
 public class VariableGapTermsIndexReader : TermsIndexReaderBase
 {
     private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
@@ -34,8 +34,8 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
     {
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_META_EXTENSION);
         string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_INDEX_EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaFileName))
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput indexIn = state.directory.OpenChecksumInput(indexFileName))
+        using (Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaFileName))
+        using (Lucene.Store.ChecksumIndexInput indexIn = state.directory.OpenChecksumInput(indexFileName))
         {
             Exception priorE = null;
             try
@@ -49,14 +49,14 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
                     FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                     if (indexIn.GetFilePointer() != indexStart)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
+                        throw new Lucene.Index.CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
                     }
 
                     FST<long> fst = new FST(ReadMetadata(metaIn, fstOutputs), indexIn);
                     FST<long> previous = fields.Put(fieldInfo.name, fst);
                     if (previous != null)
                     {
-                        throw new Org.Apache.Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
+                        throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
                     }
                 }
             }

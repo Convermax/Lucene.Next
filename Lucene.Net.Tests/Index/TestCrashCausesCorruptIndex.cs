@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestCrashCausesCorruptIndex : LuceneTestCase
 {
     internal System.IO.DirectoryInfo path;
@@ -46,11 +46,11 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// </summary>
     private void IndexAndCrashOnCreateOutputSegments2()
     {
-        Org.Apache.Lucene.Store.Directory realDirectory = FSDirectory.Open(path);
+        Lucene.Store.Directory realDirectory = FSDirectory.Open(path);
         CrashAfterCreateOutput crashAfterCreateOutput = new CrashAfterCreateOutput(realDirectory);
         // NOTE: cannot use RandomIndexWriter because it
         // sometimes commits:
-        Org.Apache.Lucene.Index.IndexWriter indexWriter = new Org.Apache.Lucene.Index.IndexWriter(crashAfterCreateOutput, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(crashAfterCreateOutput, NewIndexWriterConfig(new MockAnalyzer(Random())));
         indexWriter.AddDocument(GetDocument());
         // writes segments_1:
         indexWriter.Commit();
@@ -72,11 +72,11 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// </summary>
     private void IndexAfterRestart()
     {
-        Org.Apache.Lucene.Store.Directory realDirectory = NewFSDirectory(path);
+        Lucene.Store.Directory realDirectory = NewFSDirectory(path);
         // LUCENE-3627 (before the fix): this line fails because
         // it doesn't know what to do with the created but empty
         // segments_2 file
-        Org.Apache.Lucene.Index.IndexWriter indexWriter = new Org.Apache.Lucene.Index.IndexWriter(realDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(realDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // currently the test fails above.
         // however, to test the fix, the following lines should pass as well.
         indexWriter.AddDocument(GetDocument());
@@ -90,7 +90,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// </summary>
     private void SearchForFleas(int expectedTotalHits)
     {
-        Org.Apache.Lucene.Store.Directory realDirectory = NewFSDirectory(path);
+        Lucene.Store.Directory realDirectory = NewFSDirectory(path);
         IndexReader indexReader = DirectoryReader.Open(realDirectory);
         IndexSearcher indexSearcher = NewSearcher(indexReader);
         TopDocs topDocs = indexSearcher.Search(new TermQuery(new Term(TEXT_FIELD, "fleas")), 10);
@@ -104,9 +104,9 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// <summary>
     /// Gets a document with content "my dog has fleas".
     /// </summary>
-    private Org.Apache.Lucene.Document.Document GetDocument()
+    private Lucene.Document.Document GetDocument()
     {
-        Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document document = new Lucene.Document.Document();
         document.Add(NewTextField(TEXT_FIELD, "my dog has fleas", Field.Store.NO));
         return document;
     }
@@ -128,7 +128,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     private class CrashAfterCreateOutput : FilterDirectory
     {
         private string crashAfterCreateOutput;
-        public CrashAfterCreateOutput(Org.Apache.Lucene.Store.Directory realDirectory) : base(realDirectory)
+        public CrashAfterCreateOutput(Lucene.Store.Directory realDirectory) : base(realDirectory)
         {
         }
 
@@ -137,9 +137,9 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
             this.crashAfterCreateOutput = name;
         }
 
-        public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext cxt)
+        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext cxt)
         {
-            Org.Apache.Lucene.Store.IndexOutput indexOutput = @in.CreateOutput(name, cxt);
+            Lucene.Store.IndexOutput indexOutput = @in.CreateOutput(name, cxt);
             if (null != crashAfterCreateOutput && name.Equals(crashAfterCreateOutput))
             {
                 // CRASH!

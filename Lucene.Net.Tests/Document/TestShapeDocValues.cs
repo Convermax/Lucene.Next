@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Document.ShapeField.DecodedTriangle;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 public class TestShapeDocValues : LuceneTestCase
 {
     private static double TOLERANCE = 1E-7;
@@ -207,9 +207,9 @@ public class TestShapeDocValues : LuceneTestCase
 
     private IList<ShapeField.DecodedTriangle> GetTessellation(Polygon p)
     {
-        Org.Apache.Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(FIELD_NAME, p);
+        Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(FIELD_NAME, p);
         IList<ShapeField.DecodedTriangle> tess = new List(fields.Length);
-        foreach (Org.Apache.Lucene.Document.Field f in fields)
+        foreach (Lucene.Document.Field f in fields)
         {
             ShapeField.DecodedTriangle d = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(f.BinaryValue().bytes, d);
@@ -221,9 +221,9 @@ public class TestShapeDocValues : LuceneTestCase
 
     private IList<ShapeField.DecodedTriangle> GetTessellation(XYPolygon p)
     {
-        Org.Apache.Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(FIELD_NAME, p, true);
+        Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(FIELD_NAME, p, true);
         IList<ShapeField.DecodedTriangle> tess = new List(fields.Length);
-        foreach (Org.Apache.Lucene.Document.Field f in fields)
+        foreach (Lucene.Document.Field f in fields)
         {
             ShapeField.DecodedTriangle d = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(f.BinaryValue().bytes, d);

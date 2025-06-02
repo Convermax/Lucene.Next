@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Index.FilterLeafReader;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using static Lucene.Index.FilterLeafReader;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class ExitableDirectoryReader : FilterDirectoryReader
 {
     private readonly QueryTimeout queryTimeout;
@@ -43,7 +43,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// <summary>
     /// Wrapper class for a SubReaderWrapper that is used by the ExitableDirectoryReader.
     /// </summary>
-    public class ExitableSubReaderWrapper : Org.Apache.Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    public class ExitableSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
     {
         private readonly QueryTimeout queryTimeout;
         /// <summary>
@@ -159,9 +159,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly Org.Apache.Lucene.Index.NumericDocValues numericDocValues;
+            private readonly Lucene.Index.NumericDocValues numericDocValues;
             private readonly ExitableFilterAtomicReader pclass;
-            public AnonymousFilterNumericDocValues(Org.Apache.Lucene.Index.NumericDocValues numericDocValues, ExitableFilterAtomicReader pclass) : base(numericDocValues)
+            public AnonymousFilterNumericDocValues(Lucene.Index.NumericDocValues numericDocValues, ExitableFilterAtomicReader pclass) : base(numericDocValues)
             {
                 this.numericDocValues = numericDocValues;
                 this.pclass = pclass;
@@ -218,9 +218,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly Org.Apache.Lucene.Index.BinaryDocValues binaryDocValues;
+            private readonly Lucene.Index.BinaryDocValues binaryDocValues;
             private readonly ExitableFilterAtomicReader pclass;
-            public AnonymousFilterBinaryDocValues(Org.Apache.Lucene.Index.BinaryDocValues binaryDocValues, ExitableFilterAtomicReader pclass) : base(binaryDocValues)
+            public AnonymousFilterBinaryDocValues(Lucene.Index.BinaryDocValues binaryDocValues, ExitableFilterAtomicReader pclass) : base(binaryDocValues)
             {
                 this.binaryDocValues = binaryDocValues;
                 this.pclass = pclass;
@@ -277,9 +277,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly Org.Apache.Lucene.Index.SortedDocValues sortedDocValues;
+            private readonly Lucene.Index.SortedDocValues sortedDocValues;
             private readonly ExitableFilterAtomicReader pclass;
-            public AnonymousFilterSortedDocValues(Org.Apache.Lucene.Index.SortedDocValues sortedDocValues, ExitableFilterAtomicReader pclass) : base(sortedDocValues)
+            public AnonymousFilterSortedDocValues(Lucene.Index.SortedDocValues sortedDocValues, ExitableFilterAtomicReader pclass) : base(sortedDocValues)
             {
                 this.sortedDocValues = sortedDocValues;
                 this.pclass = pclass;
@@ -336,9 +336,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly Org.Apache.Lucene.Index.SortedNumericDocValues sortedNumericDocValues;
+            private readonly Lucene.Index.SortedNumericDocValues sortedNumericDocValues;
             private readonly ExitableFilterAtomicReader pclass;
-            public AnonymousFilterSortedNumericDocValues(Org.Apache.Lucene.Index.SortedNumericDocValues sortedNumericDocValues, ExitableFilterAtomicReader pclass) : base(sortedNumericDocValues)
+            public AnonymousFilterSortedNumericDocValues(Lucene.Index.SortedNumericDocValues sortedNumericDocValues, ExitableFilterAtomicReader pclass) : base(sortedNumericDocValues)
             {
                 this.sortedNumericDocValues = sortedNumericDocValues;
                 this.pclass = pclass;
@@ -395,9 +395,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return nextDoc;
             }
 
-            private readonly Org.Apache.Lucene.Index.SortedSetDocValues sortedSetDocValues;
+            private readonly Lucene.Index.SortedSetDocValues sortedSetDocValues;
             private readonly ExitableFilterAtomicReader pclass;
-            public AnonymousFilterSortedSetDocValues(Org.Apache.Lucene.Index.SortedSetDocValues sortedSetDocValues, ExitableFilterAtomicReader pclass) : base(sortedSetDocValues)
+            public AnonymousFilterSortedSetDocValues(Lucene.Index.SortedSetDocValues sortedSetDocValues, ExitableFilterAtomicReader pclass) : base(sortedSetDocValues)
             {
                 this.sortedSetDocValues = sortedSetDocValues;
                 this.pclass = pclass;
@@ -728,7 +728,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
         }
 
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             CheckAndThrow();
             return new ExitablePointTree(@in, @in.GetPointTree(), queryTimeout);
@@ -946,7 +946,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// <summary>
     /// Wrapper class for another Terms implementation that is used by ExitableFields.
     /// </summary>
-    public class ExitableTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
+    public class ExitableTerms : Lucene.Index.FilterLeafReader.FilterTerms
     {
         private readonly QueryTimeout queryTimeout;
         /// <summary>
@@ -957,12 +957,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             this.queryTimeout = Objects.RequireNonNull(queryTimeout);
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             return new ExitableTermsEnum(@in.Intersect(compiled, startTerm), queryTimeout);
         }
 
-        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        public override Lucene.Index.TermsEnum GetEnumerator()
         {
             return new ExitableTermsEnum(@in.GetEnumerator(), queryTimeout);
         }
@@ -982,7 +982,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// Wrapper class for TermsEnum that is used by ExitableTerms for implementing an exitable
     /// enumeration of terms.
     /// </summary>
-    public class ExitableTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
+    public class ExitableTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
         // Create bit mask in the form of 0000 1111 for efficient checking
         // 15
@@ -992,7 +992,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         /// <summary>
         /// Constructor *
         /// </summary>
-        public ExitableTermsEnum(Org.Apache.Lucene.Index.TermsEnum termsEnum, QueryTimeout queryTimeout) : base(termsEnum)
+        public ExitableTermsEnum(Lucene.Index.TermsEnum termsEnum, QueryTimeout queryTimeout) : base(termsEnum)
         {
             this.queryTimeout = Objects.RequireNonNull(queryTimeout);
             CheckTimeoutWithSampling();
@@ -1030,12 +1030,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// </summary>
     /// <param name = "in">DirectoryReader that this ExitableDirectoryReader wraps around to make it Exitable.</param>
     /// <param name = "queryTimeout">The object to periodically check if the query should time out.</param>
-    public ExitableDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in, QueryTimeout queryTimeout) : base(@in, new ExitableSubReaderWrapper(queryTimeout))
+    public ExitableDirectoryReader(Lucene.Index.DirectoryReader @in, QueryTimeout queryTimeout) : base(@in, new ExitableSubReaderWrapper(queryTimeout))
     {
         this.queryTimeout = Objects.RequireNonNull(queryTimeout);
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader DoWrapDirectoryReader(Org.Apache.Lucene.Index.DirectoryReader @in)
+    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
     {
         Objects.RequireNonNull(queryTimeout, "Query timeout must not be null");
         return new ExitableDirectoryReader(@in, queryTimeout);
@@ -1045,7 +1045,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// Wraps a provided DirectoryReader. Note that for convenience, the returned reader can be used
     /// normally (e.g. passed to {@link DirectoryReader#openIfChanged(DirectoryReader)}) and so on.
     /// </summary>
-    public static Org.Apache.Lucene.Index.DirectoryReader Wrap(Org.Apache.Lucene.Index.DirectoryReader @in, QueryTimeout queryTimeout)
+    public static Lucene.Index.DirectoryReader Wrap(Lucene.Index.DirectoryReader @in, QueryTimeout queryTimeout)
     {
         Objects.RequireNonNull(queryTimeout, "Query timeout must not be null");
         return new ExitableDirectoryReader(@in, queryTimeout);

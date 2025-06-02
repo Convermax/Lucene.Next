@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,11 +22,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class FuzzyTermsEnum : BaseTermsEnum
 {
     // NOTE: we can't subclass FilteredTermsEnum here because we need to sometimes change actualEnum:
-    private Org.Apache.Lucene.Index.TermsEnum actualEnum;
+    private Lucene.Index.TermsEnum actualEnum;
     private readonly AttributeSource atts;
     // We use this to communicate the score (boost) of the current matched term we are on back to
     // MultiTermQuery.TopTermsBlendedFreqScoringRewrite that is collecting the best (default 50)
@@ -125,7 +125,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// <summary>
     /// return an automata-based enum for matching up to editDistance from lastTerm, if possible
     /// </summary>
-    private Org.Apache.Lucene.Index.TermsEnum GetAutomatonEnum(int editDistance, BytesRef lastTerm)
+    private Lucene.Index.TermsEnum GetAutomatonEnum(int editDistance, BytesRef lastTerm)
     {
         if (!(editDistance < automata.Length))
             Debug.Fail("editDistance<automata.length");
@@ -298,7 +298,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         return actualEnum.PrepareSeekExact(text);
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         return actualEnum.SeekCeil(text);
     }
@@ -333,7 +333,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// rebuild them for every segment. This attribute allows the FuzzyTermsEnum to build the automata
     /// once for its first segment and then share them for subsequent segment calls.
     /// </summary>
-    private interface AutomatonAttribute : Org.Apache.Lucene.Util.Attribute
+    private interface AutomatonAttribute : Lucene.Util.Attribute
     {
         CompiledAutomaton[] GetAutomata();
         int GetTermLength();

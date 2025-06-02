@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
+namespace Lucene.Document;
 internal sealed class LatLonDocValuesBoxQuery : Query
 {
     private readonly string field;
@@ -144,10 +144,10 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             return 5;
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
         {
             this.values = values;
             this.pclass = pclass;
@@ -175,12 +175,12 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly LatLonDocValuesBoxQuery pclass;
         private readonly float boost;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, LatLonDocValuesBoxQuery pclass, float boost, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesBoxQuery pclass, float boost, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,13 +21,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class SlowImpactsEnum : ImpactsEnum
 {
     private static readonly Impacts DUMMY_IMPACTS = new AnonymousImpacts();
     private sealed class AnonymousImpacts : Impacts
     {
-        private readonly IList<Org.Apache.Lucene.Index.Impact> impacts = Collections.SingletonList(new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1L));
+        private readonly IList<Lucene.Index.Impact> impacts = Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
         public override int NumLevels()
         {
             return 1;
@@ -38,7 +38,7 @@ public sealed class SlowImpactsEnum : ImpactsEnum
             return DocIdSetIterator.NO_MORE_DOCS;
         }
 
-        public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
+        public override IList<Lucene.Index.Impact> GetImpacts(int level)
         {
             return impacts;
         }

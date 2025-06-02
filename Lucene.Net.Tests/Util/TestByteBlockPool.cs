@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestByteBlockPool : LuceneTestCase
 {
     public virtual void TestAppendFromOtherPool()
@@ -153,7 +153,7 @@ public class TestByteBlockPool : LuceneTestCase
     public virtual void TestTooManyAllocs()
     {
         // Use a mock allocator that doesn't waste memory
-        ByteBlockPool pool = new ByteBlockPool(new AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator(0));
+        ByteBlockPool pool = new ByteBlockPool(new AnonymousLuceneUtilIntBlockPoolAllocator(0));
         pool.NextBuffer();
         bool throwsException = false;
         for (int i = 0; i < int.MaxValue / ByteBlockPool.BYTE_BLOCK_SIZE + 1; i++)
@@ -174,7 +174,7 @@ public class TestByteBlockPool : LuceneTestCase
         AssertTrue(pool.byteOffset + ByteBlockPool.BYTE_BLOCK_SIZE < pool.byteOffset);
     }
 
-    private sealed class AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator : ByteBlockPool.Allocator
+    private sealed class AnonymousLuceneUtilIntBlockPoolAllocator : ByteBlockPool.Allocator
     {
         internal readonly byte[] buffer = new byte[0];
         public override void RecycleByteBlocks(byte[][] blocks, int start, int end)

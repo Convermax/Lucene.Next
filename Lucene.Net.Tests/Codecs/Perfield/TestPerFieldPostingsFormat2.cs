@@ -1,15 +1,15 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Memory;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Codecs.Blockterms;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Codecs.Memory;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Codecs.Blockterms;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,46 +31,46 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Perfield;
+namespace Lucene.Codecs.Perfield;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestPerFieldPostingsFormat2 : LuceneTestCase
 {
-    private Org.Apache.Lucene.Index.IndexWriter NewWriter(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf)
+    private Lucene.Index.IndexWriter NewWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf)
     {
         LogDocMergePolicy logByteSizeMergePolicy = new LogDocMergePolicy();
         // make sure we use plain
         logByteSizeMergePolicy.SetNoCFSRatio(0.0);
         // files
         conf.SetMergePolicy(logByteSizeMergePolicy);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         return writer;
     }
 
-    private void AddDocs(Org.Apache.Lucene.Index.IndexWriter writer, int numDocs)
+    private void AddDocs(Lucene.Index.IndexWriter writer, int numDocs)
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField("content", "aaa", Field.Store.NO));
             writer.AddDocument(doc);
         }
     }
 
-    private void AddDocs2(Org.Apache.Lucene.Index.IndexWriter writer, int numDocs)
+    private void AddDocs2(Lucene.Index.IndexWriter writer, int numDocs)
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField("content", "bbb", Field.Store.NO));
             writer.AddDocument(doc);
         }
     }
 
-    private void AddDocs3(Org.Apache.Lucene.Index.IndexWriter writer, int numDocs)
+    private void AddDocs3(Lucene.Index.IndexWriter writer, int numDocs)
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewTextField("content", "ccc", Field.Store.NO));
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             writer.AddDocument(doc);
@@ -80,11 +80,12 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     /*
      * Test that heterogeneous index segments are merge successfully
      */
+    [Test]
     public virtual void TestMergeUnusedPerFieldCodec()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
-        Org.Apache.Lucene.Index.IndexWriter writer = NewWriter(dir, iwconf);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
+        Lucene.Index.IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
         writer.Commit();
         AddDocs3(writer, 10);
@@ -104,18 +105,19 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
      */
     // TODO: not sure this test is that great, we should probably peek inside PerFieldPostingsFormat
     // or something?!
+    [Test]
     public virtual void TestChangeCodecAndMerge()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         if (VERBOSE)
         {
             System.@out.Println("TEST: make new index");
         }
 
-        Org.Apache.Lucene.Index.IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
+        Lucene.Index.IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
         iwconf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         // ((LogMergePolicy) iwconf.getMergePolicy()).setMergeFactor(10);
-        Org.Apache.Lucene.Index.IndexWriter writer = NewWriter(dir, iwconf);
+        Lucene.Index.IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
         writer.Commit();
         AssertQuery(new Term("content", "aaa"), dir, 10);
@@ -176,7 +178,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void AssertQuery(Term t, Org.Apache.Lucene.Store.Directory dir, int num)
+    public virtual void AssertQuery(Term t, Lucene.Store.Directory dir, int num)
     {
         if (VERBOSE)
         {
@@ -210,26 +212,27 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     /*
      * Test per field codec support - adding fields with random codecs
      */
+    [Test]
     public virtual void TestStressPerFieldCodec()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory(Random());
+        Lucene.Store.Directory dir = NewDirectory(Random());
         int docsPerRound = 97;
         int numRounds = AtLeast(1);
         for (int i = 0; i < numRounds; i++)
         {
             int num = TestUtil.NextInt(Random(), 30, 60);
-            Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
+            Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
             config.SetOpenMode(OpenMode.CREATE_OR_APPEND);
-            Org.Apache.Lucene.Index.IndexWriter writer = NewWriter(dir, config);
+            Lucene.Index.IndexWriter writer = NewWriter(dir, config);
             for (int j = 0; j < docsPerRound; j++)
             {
-                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document doc = new Lucene.Document.Document();
                 for (int k = 0; k < num; k++)
                 {
                     FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
                     customType.SetTokenized(Random().NextBoolean());
                     customType.SetOmitNorms(Random().NextBoolean());
-                    Org.Apache.Lucene.Document.Field field = NewField("" + k, TestUtil.RandomRealisticUnicodeString(Random(), 128), customType);
+                    Lucene.Document.Field field = NewField("" + k, TestUtil.RandomRealisticUnicodeString(Random(), 128), customType);
                     doc.Add(field);
                 }
 
@@ -301,18 +304,18 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
 
     private void DoTestMixedPostings(Codec codec)
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(codec);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         // turn on vectors for the checkindex cross-check
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
         ft.SetStoreTermVectorPositions(true);
-        Org.Apache.Lucene.Document.Field idField = new Org.Apache.Lucene.Document.Field("id", "", ft);
-        Org.Apache.Lucene.Document.Field dateField = new Org.Apache.Lucene.Document.Field("date", "", ft);
+        Lucene.Document.Field idField = new Lucene.Document.Field("id", "", ft);
+        Lucene.Document.Field dateField = new Lucene.Document.Field("date", "", ft);
         doc.Add(idField);
         doc.Add(dateField);
         for (int i = 0; i < 100; i++)
@@ -331,18 +334,18 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     {
         MergeRecordingPostingsFormatWrapper pf1 = new MergeRecordingPostingsFormatWrapper(TestUtil.GetDefaultPostingsFormat());
         MergeRecordingPostingsFormatWrapper pf2 = new MergeRecordingPostingsFormatWrapper(TestUtil.GetDefaultPostingsFormat());
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetCodec(new AnonymousAssertingCodec2());
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iwriter = new Org.Apache.Lucene.Index.IndexWriter(directory, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("f1", "val1", Field.Store.NO));
         doc.Add(new StringField("f2", "val2", Field.Store.YES));
         doc.Add(new IntPoint("f3", 3)); // Points are not indexed as postings and should not appear in the merge fields
         doc.Add(new StringField("f4", "val4", Field.Store.NO));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Org.Apache.Lucene.Document.Document();
+        doc = new Lucene.Document.Document();
         doc.Add(new StringField("f1", "val5", Field.Store.NO));
         doc.Add(new StringField("f2", "val6", Field.Store.YES));
         doc.Add(new IntPoint("f3", 7));

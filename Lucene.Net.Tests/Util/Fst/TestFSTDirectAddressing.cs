@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Util.Fst.FST;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Util.Fst.FST;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 public class TestFSTDirectAddressing : LuceneTestCase
 {
     public virtual void TestDenseWithGap()
@@ -65,6 +65,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         AssertTrue("FST size = " + size + " B", size <= 1648 * 1.01D);
     }
 
+    [Nightly]
     public virtual void TestWorstCaseForDirectAddressing()
     {
         // This test will fail if there is more than 1% memory increase with direct addressing in this
@@ -168,7 +169,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
     private static void CountFSTArcs(string fstFilePath)
     {
         byte[] buf = Files.ReadAllBytes(Paths[fstFilePath]);
-        Org.Apache.Lucene.Store.DataInput @in = new ByteArrayDataInput(buf);
+        Lucene.Store.DataInput @in = new ByteArrayDataInput(buf);
         FST<BytesRef> fst = new FST(ReadMetadata(@in, ByteSequenceOutputs.GetSingleton()), @in);
         BytesRefFSTEnum<BytesRef> fstEnum = new BytesRefFSTEnum(fst);
         int binarySearchArcCount = 0, directAddressingArcCount = 0, listArcCount = 0, continuousArcCount = 0;

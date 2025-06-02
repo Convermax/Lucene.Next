@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Search.Weight;
+using static Lucene.Search.Weight;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class ScorerSupplier
 {
     /// <summary>
@@ -60,7 +60,7 @@ public abstract class ScorerSupplier
     {
     }
 
-    public Org.Apache.Lucene.Search.Scorer this[long leadCost]
+    public Lucene.Search.Scorer this[long leadCost]
     {
         get
         {

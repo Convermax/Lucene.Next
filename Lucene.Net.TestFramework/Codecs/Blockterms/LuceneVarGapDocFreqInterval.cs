@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Blockterms;
-using Org.Apache.Lucene.Codecs.Lucene912;
-using Org.Apache.Lucene.Index;
+using Lucene.Codecs;
+using Lucene.Codecs.Blockterms;
+using Lucene.Codecs.Lucene912;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Codecs.Blockterms;
+namespace Lucene.Tests.Codecs.Blockterms;
 public sealed class LuceneVarGapDocFreqInterval : PostingsFormat
 {
     internal readonly int termIndexInterval;

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Tests.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 internal sealed class CloseableDirectory : IDisposable
 {
     private readonly BaseDirectoryWrapper dir;

@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Index.VectorSimilarityFunction;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Codecs.Lucene99;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Index.VectorSimilarityFunction;
+using Lucene.Codecs.Lucene95;
+using Lucene.Codecs.Lucene99;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,18 +25,19 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Hnsw;
+namespace Lucene.Codecs.Hnsw;
 public class TestFlatVectorScorer : LuceneTestCase
 {
     internal static volatile AtomicInt32 count = new AtomicInt32();
     internal readonly FlatVectorsScorer flatVectorsScorer;
-    internal readonly ThrowingSupplier<Org.Apache.Lucene.Store.Directory> newDirectory;
-    public TestFlatVectorScorer(FlatVectorsScorer flatVectorsScorer, ThrowingSupplier<Org.Apache.Lucene.Store.Directory> newDirectory)
+    internal readonly ThrowingSupplier<Lucene.Store.Directory> newDirectory;
+    public TestFlatVectorScorer(FlatVectorsScorer flatVectorsScorer, ThrowingSupplier<Lucene.Store.Directory> newDirectory)
     {
         this.flatVectorsScorer = flatVectorsScorer;
         this.newDirectory = newDirectory;
     }
 
+    [ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
         var scorers = List.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
@@ -84,9 +85,9 @@ public class TestFlatVectorScorer : LuceneTestCase
             15
         };
         string fileName = "testMultipleByteScorers";
-        using (Org.Apache.Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory.Get())
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(Concat(vec0, vec1, vec2), 0, vec0.Length * 3);
             }
@@ -129,9 +130,9 @@ public class TestFlatVectorScorer : LuceneTestCase
             15
         };
         string fileName = "testMultipleFloatScorers";
-        using (Org.Apache.Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory.Get())
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(Concat(vec0, vec1, vec2), 0, vec0.Length * sizeof(float) * 3);
             }
@@ -153,9 +154,9 @@ public class TestFlatVectorScorer : LuceneTestCase
     {
         byte[] vec0 = new byte[4];
         string fileName = "testCheckByteDimensions";
-        using (Org.Apache.Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory.Get())
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(vec0, 0, vec0.Length);
             }
@@ -175,9 +176,9 @@ public class TestFlatVectorScorer : LuceneTestCase
     {
         float[] vec0 = new float[4];
         string fileName = "testCheckFloatDimensions";
-        using (Org.Apache.Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory.Get())
         {
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(Concat(vec0), 0, vec0.Length * sizeof(float));
             }

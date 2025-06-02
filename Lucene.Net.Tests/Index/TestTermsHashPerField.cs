@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestTermsHashPerField : LuceneTestCase
 {
     private static TermsHashPerField CreateNewHash(AtomicInt32 newCalled, AtomicInt32 addCalled)
@@ -82,16 +82,16 @@ public class TestTermsHashPerField : LuceneTestCase
         }
 
         private readonly int streamCount;
-        private readonly Org.Apache.Lucene.Util.IntBlockPool intBlockPool;
-        private readonly Org.Apache.Lucene.Util.ByteBlockPool byteBlockPool;
-        private readonly Org.Apache.Lucene.Util.ByteBlockPool termBlockPool;
-        private readonly Org.Apache.Lucene.Util.Counter bytesUsed;
-        private readonly Org.Apache.Lucene.Index.TermsHashPerField nextPerField;
+        private readonly Lucene.Util.IntBlockPool intBlockPool;
+        private readonly Lucene.Util.ByteBlockPool byteBlockPool;
+        private readonly Lucene.Util.ByteBlockPool termBlockPool;
+        private readonly Lucene.Util.Counter bytesUsed;
+        private readonly Lucene.Index.TermsHashPerField nextPerField;
         private readonly string fieldName;
-        private readonly Org.Apache.Lucene.Index.IndexOptions indexOptions;
+        private readonly Lucene.Index.IndexOptions indexOptions;
         private readonly AtomicInt32 newCalled;
         private readonly AtomicInt32 addCalled;
-        public AnonymousTermsHashPerField(int streamCount, Org.Apache.Lucene.Util.IntBlockPool intBlockPool, Org.Apache.Lucene.Util.ByteBlockPool byteBlockPool, Org.Apache.Lucene.Util.ByteBlockPool termBlockPool, Org.Apache.Lucene.Util.Counter bytesUsed, Org.Apache.Lucene.Index.TermsHashPerField nextPerField, string fieldName, Org.Apache.Lucene.Index.IndexOptions indexOptions, AtomicInt32 newCalled, AtomicInt32 addCalled) : base(streamCount, intBlockPool, byteBlockPool, termBlockPool, bytesUsed, nextPerField, fieldName, indexOptions)
+        public AnonymousTermsHashPerField(int streamCount, Lucene.Util.IntBlockPool intBlockPool, Lucene.Util.ByteBlockPool byteBlockPool, Lucene.Util.ByteBlockPool termBlockPool, Lucene.Util.Counter bytesUsed, Lucene.Index.TermsHashPerField nextPerField, string fieldName, Lucene.Index.IndexOptions indexOptions, AtomicInt32 newCalled, AtomicInt32 addCalled) : base(streamCount, intBlockPool, byteBlockPool, termBlockPool, bytesUsed, nextPerField, fieldName, indexOptions)
         {
             this.intBlockPool = intBlockPool;
             this.byteBlockPool = byteBlockPool;

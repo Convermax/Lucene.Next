@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
+using Lucene.Search;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,15 +21,15 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-public sealed class ReaderManager : ReferenceManager<Org.Apache.Lucene.Index.DirectoryReader>
+namespace Lucene.Index;
+public sealed class ReaderManager : ReferenceManager<Lucene.Index.DirectoryReader>
 {
     /// <summary>
     /// Creates and returns a new ReaderManager from the given {@link IndexWriter}.
     /// </summary>
     /// <param name = "writer">the IndexWriter to open the IndexReader from.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Org.Apache.Lucene.Index.IndexWriter writer) : this(writer, true, false)
+    public ReaderManager(Lucene.Index.IndexWriter writer) : this(writer, true, false)
     {
     }
 
@@ -47,7 +47,7 @@ public sealed class ReaderManager : ReferenceManager<Org.Apache.Lucene.Index.Dir
     /// <param name = "writeAllDeletes">If <code>true</code>, new deletes will be forcefully written to index
     ///     files.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Org.Apache.Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes)
+    public ReaderManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes)
     {
         current = DirectoryReader.Open(writer, applyAllDeletes, writeAllDeletes);
     }
@@ -57,7 +57,7 @@ public sealed class ReaderManager : ReferenceManager<Org.Apache.Lucene.Index.Dir
     /// </summary>
     /// <param name = "dir">the directory to open the DirectoryReader on.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Org.Apache.Lucene.Store.Directory dir)
+    public ReaderManager(Lucene.Store.Directory dir)
     {
         current = DirectoryReader.Open(dir);
     }
@@ -68,27 +68,27 @@ public sealed class ReaderManager : ReferenceManager<Org.Apache.Lucene.Index.Dir
     /// </summary>
     /// <param name = "reader">the directoryReader to use for future reopens</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Org.Apache.Lucene.Index.DirectoryReader reader)
+    public ReaderManager(Lucene.Index.DirectoryReader reader)
     {
         current = reader;
     }
 
-    protected override void DecRef(Org.Apache.Lucene.Index.DirectoryReader reference)
+    protected override void DecRef(Lucene.Index.DirectoryReader reference)
     {
         reference.DecRef();
     }
 
-    protected override Org.Apache.Lucene.Index.DirectoryReader RefreshIfNeeded(Org.Apache.Lucene.Index.DirectoryReader referenceToRefresh)
+    protected override Lucene.Index.DirectoryReader RefreshIfNeeded(Lucene.Index.DirectoryReader referenceToRefresh)
     {
         return DirectoryReader.OpenIfChanged(referenceToRefresh);
     }
 
-    protected override bool TryIncRef(Org.Apache.Lucene.Index.DirectoryReader reference)
+    protected override bool TryIncRef(Lucene.Index.DirectoryReader reference)
     {
         return reference.TryIncRef();
     }
 
-    protected override int GetRefCount(Org.Apache.Lucene.Index.DirectoryReader reference)
+    protected override int GetRefCount(Lucene.Index.DirectoryReader reference)
     {
         return reference.GetRefCount();
     }

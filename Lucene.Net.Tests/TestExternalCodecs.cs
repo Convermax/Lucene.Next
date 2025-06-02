@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene;
+namespace Lucene;
 public class TestExternalCodecs : LuceneTestCase
 {
     private sealed class CustomPerFieldCodec : AssertingCodec
@@ -61,14 +61,14 @@ public class TestExternalCodecs : LuceneTestCase
         BaseDirectoryWrapper dir = NewDirectory();
         // we use a custom codec provider
         dir.SetCheckIndexOnClose(false);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         // uses default codec:
         doc.Add(NewTextField("field1", "this field uses the standard codec as the test", Field.Store.NO));
         // uses memory codec:
-        Org.Apache.Lucene.Document.Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
+        Lucene.Document.Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
         doc.Add(field2);
-        Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
+        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
         doc.Add(idField);
         for (int i = 0; i < NUM_DOCS; i++)
         {

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,8 +20,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
-public abstract class CompoundDirectory : Org.Apache.Lucene.Store.Directory
+namespace Lucene.Codecs;
+public abstract class CompoundDirectory : Lucene.Store.Directory
 {
     /// <summary>
     /// Sole constructor.
@@ -59,12 +59,12 @@ public abstract class CompoundDirectory : Org.Apache.Lucene.Store.Directory
     {
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
     {
         throw new NotSupportedException();
     }
 
-    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
     {
         throw new NotSupportedException();
     }
@@ -74,7 +74,7 @@ public abstract class CompoundDirectory : Org.Apache.Lucene.Store.Directory
         throw new NotSupportedException();
     }
 
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+    public override Lucene.Store.Lock ObtainLock(string name)
     {
         throw new NotSupportedException();
     }

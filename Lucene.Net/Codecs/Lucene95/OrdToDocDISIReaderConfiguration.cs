@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs.Lucene90;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs.Lucene90;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene95;
+namespace Lucene.Codecs.Lucene95;
 public class OrdToDocDISIReaderConfiguration
 {
     /// <summary>
@@ -58,7 +58,7 @@ public class OrdToDocDISIReaderConfiguration
     /// <param name = "maxDoc">the maxDoc for the index</param>
     /// <param name = "docsWithField">the docs contaiting a vector field</param>
     /// <exception cref = "IOException">thrown when writing data fails to either output</exception>
-    public static void WriteStoredMeta(int directMonotonicBlockShift, Org.Apache.Lucene.Store.IndexOutput outputMeta, Org.Apache.Lucene.Store.IndexOutput vectorData, int count, int maxDoc, DocsWithFieldSet docsWithField)
+    public static void WriteStoredMeta(int directMonotonicBlockShift, Lucene.Store.IndexOutput outputMeta, Lucene.Store.IndexOutput vectorData, int count, int maxDoc, DocsWithFieldSet docsWithField)
     {
         if (count == 0)
         {

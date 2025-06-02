@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class FilterSortedSetDocValues : SortedSetDocValues
 {
     /// <summary>
@@ -67,12 +67,12 @@ public class FilterSortedSetDocValues : SortedSetDocValues
         return @in.LookupTerm(key);
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+    public override Lucene.Index.TermsEnum TermsEnum()
     {
         return @in.TermsEnum();
     }
 
-    public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton)
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton)
     {
         return @in.Intersect(automaton);
     }

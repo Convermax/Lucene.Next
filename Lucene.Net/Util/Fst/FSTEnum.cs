@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Util.Fst.FST.Arc;
-using Org.Apache.Lucene.Util;
+using Lucene.Util.Fst.FST.Arc;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Fst;
+namespace Lucene.Util.Fst;
 internal abstract class FSTEnum<T>
 {
     protected readonly FST<T> fst;

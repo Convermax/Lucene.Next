@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util.Hnsw;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Knn;
+namespace Lucene.Search.Knn;
 public class TopKnnCollectorManager : KnnCollectorManager
 {
     // the number of docs to collect

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Store;
+using static Lucene.Index.MergePolicy;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public sealed class NoMergeScheduler : MergeScheduler
 {
     /// <summary>
@@ -40,7 +40,7 @@ public sealed class NoMergeScheduler : MergeScheduler
     {
     }
 
-    public override Org.Apache.Lucene.Store.Directory WrapForMerge(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge, Org.Apache.Lucene.Store.Directory @in)
+    public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
     {
         return @in;
     }
@@ -50,7 +50,7 @@ public sealed class NoMergeScheduler : MergeScheduler
         return this;
     }
 
-    public override Executor GetIntraMergeExecutor(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    public override Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
     {
         throw new NotSupportedException("NoMergeScheduler does not support merges");
     }

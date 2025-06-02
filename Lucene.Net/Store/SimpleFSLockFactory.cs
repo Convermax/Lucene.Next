@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class SimpleFSLockFactory : FSLockFactory
 {
     /// <summary>
@@ -30,7 +30,7 @@ public sealed class SimpleFSLockFactory : FSLockFactory
     {
     }
 
-    protected override Org.Apache.Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
+    protected override Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
         System.IO.DirectoryInfo lockDir = dir.GetDirectory();
         // Ensure that lockDir exists and is a directory.
@@ -58,7 +58,7 @@ public sealed class SimpleFSLockFactory : FSLockFactory
         return new SimpleFSLock(lockFile, creationTime);
     }
 
-    internal sealed class SimpleFSLock : Org.Apache.Lucene.Store.Lock
+    internal sealed class SimpleFSLock : Lucene.Store.Lock
     {
         private readonly System.IO.DirectoryInfo path;
         private readonly FileTime creationTime;

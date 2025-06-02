@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestStressIndexing : LuceneTestCase
 {
     private abstract class TimedThread : ThreadWrapper
@@ -71,9 +71,9 @@ public class TestStressIndexing : LuceneTestCase
 
     private class IndexerThread : TimedThread
     {
-        internal Org.Apache.Lucene.Index.IndexWriter writer;
+        internal Lucene.Index.IndexWriter writer;
         internal int nextID;
-        public IndexerThread(Org.Apache.Lucene.Index.IndexWriter writer, TimedThread[] threads) : base(threads)
+        public IndexerThread(Lucene.Index.IndexWriter writer, TimedThread[] threads) : base(threads)
         {
             this.writer = writer;
         }
@@ -83,7 +83,7 @@ public class TestStressIndexing : LuceneTestCase
             // Add 10 docs:
             for (int j = 0; j < 10; j++)
             {
-                Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+                Lucene.Document.Document d = new Lucene.Document.Document();
                 int n = Random().NextInt();
                 d.Add(NewStringField("id", Convert.ToString(nextID++), Field.Store.YES));
                 d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
@@ -102,8 +102,8 @@ public class TestStressIndexing : LuceneTestCase
 
     private class SearcherThread : TimedThread
     {
-        private Org.Apache.Lucene.Store.Directory directory;
-        public SearcherThread(Org.Apache.Lucene.Store.Directory directory, TimedThread[] threads) : base(threads)
+        private Lucene.Store.Directory directory;
+        public SearcherThread(Lucene.Store.Directory directory, TimedThread[] threads) : base(threads)
         {
             this.directory = directory;
         }
@@ -123,9 +123,9 @@ public class TestStressIndexing : LuceneTestCase
      Run one indexer and 2 searchers against single index as
      stress test.
      */
-    public virtual void RunStressTest(Org.Apache.Lucene.Store.Directory directory, MergeScheduler mergeScheduler)
+    public virtual void RunStressTest(Lucene.Store.Directory directory, MergeScheduler mergeScheduler)
     {
-        Org.Apache.Lucene.Index.IndexWriter modifier = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
+        Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
         modifier.Commit();
         TimedThread[] threads = new TimedThread[4];
         int numThread = 0;
@@ -157,7 +157,7 @@ public class TestStressIndexing : LuceneTestCase
     /* */
     public virtual void TestStressIndexAndSearching()
     {
-        Org.Apache.Lucene.Store.Directory directory;
+        Lucene.Store.Directory directory;
         if (TEST_NIGHTLY)
         {
             directory = NewMaybeVirusCheckingDirectory();

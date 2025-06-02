@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,26 +27,26 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFilterLeafReader : LuceneTestCase
 {
     private class TestReader : FilterLeafReader
     {
-        private class TestTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
+        private class TestTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
             internal TestTerms(Terms @in) : base(@in)
             {
             }
 
-            public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+            public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return new TestTermsEnum(base.GetEnumerator());
             }
         }
 
-        private class TestTermsEnum : Org.Apache.Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private class TestTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
         {
-            public TestTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in) : base(@in)
+            public TestTermsEnum(Lucene.Index.TermsEnum @in) : base(@in)
             {
             }
 
@@ -115,7 +115,7 @@ public class TestFilterLeafReader : LuceneTestCase
             }
 
             FixedBitSet docsWithTerms = new FixedBitSet(MaxDoc());
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = Terms(field).GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = Terms(field).GetEnumerator();
             PostingsEnum postings = null;
             while (termsEnum.Next() != null)
             {
@@ -133,9 +133,9 @@ public class TestFilterLeafReader : LuceneTestCase
                 return docsWithTerms[DocID()] ? base.LongValue() : 0L;
             }
 
-            private readonly Org.Apache.Lucene.Index.NumericDocValues ndv;
+            private readonly Lucene.Index.NumericDocValues ndv;
             private readonly FixedBitSet docsWithTerms;
-            public AnonymousFilterNumericDocValues(Org.Apache.Lucene.Index.NumericDocValues ndv, FixedBitSet docsWithTerms) : base(ndv)
+            public AnonymousFilterNumericDocValues(Lucene.Index.NumericDocValues ndv, FixedBitSet docsWithTerms) : base(ndv)
             {
                 this.ndv = ndv;
                 this.docsWithTerms = docsWithTerms;
@@ -159,23 +159,23 @@ public class TestFilterLeafReader : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestFilterIndexReader()
     {
-        Org.Apache.Lucene.Store.Directory directory = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document d1 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory directory = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
         d1.Add(NewTextField("default", "one two", Field.Store.YES));
         writer.AddDocument(d1);
-        Org.Apache.Lucene.Document.Document d2 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(NewTextField("default", "one three", Field.Store.YES));
         writer.AddDocument(d2);
-        Org.Apache.Lucene.Document.Document d3 = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document d3 = new Lucene.Document.Document();
         d3.Add(NewTextField("default", "two four", Field.Store.YES));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Dispose();
-        Org.Apache.Lucene.Store.Directory target = NewDirectory();
+        Lucene.Store.Directory target = NewDirectory();
         // We mess with the postings so this can fail:
         ((BaseDirectoryWrapper)(target)).SetCrossCheckTermVectorsOnClose(false);
-        writer = new Org.Apache.Lucene.Index.IndexWriter(target, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        writer = new Lucene.Index.IndexWriter(target, NewIndexWriterConfig(new MockAnalyzer(Random())));
         using (LeafReader reader = new TestReader(GetOnlyLeafReader(DirectoryReader.Open(directory))))
         {
             writer.AddIndexes(SlowCodecReaderWrapper.Wrap(reader));
@@ -183,7 +183,7 @@ public class TestFilterLeafReader : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(target);
-        Org.Apache.Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(reader, "default").GetEnumerator();
+        Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(reader, "default").GetEnumerator();
         while (terms.Next() != null)
         {
             AssertTrue(terms.Term().Utf8ToString().IndexOf('e') != -1);
@@ -236,10 +236,10 @@ public class TestFilterLeafReader : LuceneTestCase
 
     public virtual void TestUnwrap()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Org.Apache.Lucene.Document.Document());
-        Org.Apache.Lucene.Index.DirectoryReader dr = w.GetReader();
+        w.AddDocument(new Lucene.Document.Document());
+        Lucene.Index.DirectoryReader dr = w.GetReader();
         LeafReader r = dr.Leaves()[0].Reader();
         FilterLeafReader r2 = new AnonymousFilterLeafReader(r);
         AssertEquals(r, r2.GetDelegate());

@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Index.PointValues;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public class TestLine2D : LuceneTestCase
 {
     public virtual void TestTriangleDisjoint()
@@ -92,7 +92,7 @@ public class TestLine2D : LuceneTestCase
             double tMaxX = StrictMath.Max(StrictMath.Max(ax, bx), cx);
             double tMinY = StrictMath.Min(StrictMath.Min(ay, by), cy);
             double tMaxY = StrictMath.Max(StrictMath.Max(ay, by), cy);
-            Org.Apache.Lucene.Index.PointValues.Relation r = line2D.Relate(tMinX, tMaxX, tMinY, tMaxY);
+            Lucene.Index.PointValues.Relation r = line2D.Relate(tMinX, tMaxX, tMinY, tMaxY);
             if (r == Relation.CELL_OUTSIDE_QUERY)
             {
                 AssertFalse(line2D.IntersectsTriangle(ax, ay, bx, by, cx, cy));

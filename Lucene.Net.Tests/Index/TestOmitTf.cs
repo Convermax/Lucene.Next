@@ -1,13 +1,13 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search;
+using Lucene.Search.Similarities;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestOmitTf : LuceneTestCase
 {
     public class SimpleSimilarity : TFIDFSimilarity
@@ -67,15 +67,15 @@ public class TestOmitTf : LuceneTestCase
     // field,
     public virtual void TestMixedRAM()
     {
-        Org.Apache.Lucene.Store.Directory ram = NewDirectory();
+        Lucene.Store.Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
+        Lucene.Document.Document d = new Lucene.Document.Document();
         // this field will have Tf
-        Org.Apache.Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", normalType);
+        Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", normalType);
         d.Add(f1);
         // this field will NOT have Tf
-        Org.Apache.Lucene.Document.Field f2 = NewField("f2", "This field has NO Tf in all docs", omitType);
+        Lucene.Document.Field f2 = NewField("f2", "This field has NO Tf in all docs", omitType);
         d.Add(f2);
         for (int i = 0; i < 5; i++)
             writer.AddDocument(d);
@@ -93,7 +93,7 @@ public class TestOmitTf : LuceneTestCase
         ram.Dispose();
     }
 
-    private void AssertNoPrx(Org.Apache.Lucene.Store.Directory dir)
+    private void AssertNoPrx(Lucene.Store.Directory dir)
     {
         string[] files = dir.ListAll();
         for (int i = 0; i < files.Length; i++)
@@ -106,14 +106,14 @@ public class TestOmitTf : LuceneTestCase
     // Verifies no *.prx exists when all fields omit term freq:
     public virtual void TestNoPrxFile()
     {
-        Org.Apache.Lucene.Store.Directory ram = NewDirectory();
+        Lucene.Store.Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
         lmp.SetNoCFSRatio(0.0);
-        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", omitType);
+        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", omitType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
             writer.AddDocument(d);
@@ -126,19 +126,19 @@ public class TestOmitTf : LuceneTestCase
     // Test scores with one field with Term Freqs and one without, otherwise with equal content
     public virtual void TestBasic()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewLogMergePolicy(2)));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewLogMergePolicy(2)));
         StringBuilder sb = new StringBuilder(265);
         string term = "term";
         for (int i = 0; i < 30; i++)
         {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document d = new Lucene.Document.Document();
             sb.Append(term).Append(" ");
             string content = sb.ToString();
-            Org.Apache.Lucene.Document.Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
+            Lucene.Document.Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
             d.Add(noTf);
-            Org.Apache.Lucene.Document.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
+            Lucene.Document.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
             d.Add(tf);
             writer.AddDocument(d); // System.out.println(d);
         }
@@ -286,13 +286,13 @@ public class TestOmitTf : LuceneTestCase
     /// </summary>
     public virtual void TestStats()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.Freeze();
-        Org.Apache.Lucene.Document.Field f = NewField("foo", "bar", ft);
+        Lucene.Document.Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

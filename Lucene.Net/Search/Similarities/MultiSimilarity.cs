@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search.Similarities;
+namespace Lucene.Search.Similarities;
 public class MultiSimilarity : Similarity
 {
     /// <summary>
@@ -41,9 +41,9 @@ public class MultiSimilarity : Similarity
         return sims[0].ComputeNorm(state);
     }
 
-    public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
     {
-        Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer[] subScorers = new Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer[sims.Length];
+        Lucene.Search.Similarities.Similarity.SimScorer[] subScorers = new Lucene.Search.Similarities.Similarity.SimScorer[sims.Length];
         for (int i = 0; i < subScorers.Length; i++)
         {
             subScorers[i] = sims[i].Scorer(boost, collectionStats, termStats);
@@ -52,10 +52,10 @@ public class MultiSimilarity : Similarity
         return new MultiSimScorer(subScorers);
     }
 
-    internal class MultiSimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
+    internal class MultiSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
-        private readonly Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer[] subScorers;
-        internal MultiSimScorer(Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer[] subScorers)
+        private readonly Lucene.Search.Similarities.Similarity.SimScorer[] subScorers;
+        internal MultiSimScorer(Lucene.Search.Similarities.Similarity.SimScorer[] subScorers)
         {
             this.subScorers = subScorers;
         }
@@ -63,7 +63,7 @@ public class MultiSimilarity : Similarity
         public override float Score(float freq, long norm)
         {
             double sum = 0D;
-            foreach (Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
+            foreach (Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
             {
                 sum += subScorer.Score(freq, norm);
             }
@@ -74,7 +74,7 @@ public class MultiSimilarity : Similarity
         public override Explanation Explain(Explanation freq, long norm)
         {
             IList<Explanation> subs = new List();
-            foreach (Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
+            foreach (Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
             {
                 subs.Add(subScorer.Explain(freq, norm));
             }

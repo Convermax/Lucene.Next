@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,15 +25,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestFieldsReader : LuceneTestCase
 {
-    private static Org.Apache.Lucene.Store.Directory dir;
-    private static Org.Apache.Lucene.Document.Document testDoc;
+    private static Lucene.Store.Directory dir;
+    private static Lucene.Document.Document testDoc;
     private static FieldInfos.Builder fieldInfos = null;
+    [BeforeClass]
     public static void BeforeClass()
     {
-        testDoc = new Org.Apache.Lucene.Document.Document();
+        testDoc = new Lucene.Document.Document();
         fieldInfos = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
         DocHelper.SetupDoc(testDoc);
         foreach (IndexableField field in testDoc.GetFields())
@@ -43,13 +44,14 @@ public class TestFieldsReader : LuceneTestCase
         }
 
         dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
+        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
         conf.GetMergePolicy().SetNoCFSRatio(0.0);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         writer.AddDocument(testDoc);
         writer.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         dir.Dispose();
@@ -63,20 +65,20 @@ public class TestFieldsReader : LuceneTestCase
         AssertTrue(dir != null);
         AssertTrue(fieldInfos != null);
         IndexReader reader = DirectoryReader.Open(dir);
-        Org.Apache.Lucene.Document.Document doc = reader.StoredFields().Document(0);
+        Lucene.Document.Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
         AssertTrue(doc.GetField(DocHelper.TEXT_FIELD_1_KEY) != null);
-        Org.Apache.Lucene.Document.Field field = (Org.Apache.Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
+        Lucene.Document.Field field = (Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
         AssertTrue(field != null);
         AssertTrue(field.FieldType().StoreTermVectors());
         AssertFalse(field.FieldType().OmitNorms());
         AssertTrue(field.FieldType().IndexOptions() == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Org.Apache.Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
+        field = (Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors());
         AssertTrue(field.FieldType().OmitNorms());
         AssertTrue(field.FieldType().IndexOptions() == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Org.Apache.Lucene.Document.Field)(doc.GetField(DocHelper.NO_TF_KEY));
+        field = (Lucene.Document.Field)(doc.GetField(DocHelper.NO_TF_KEY));
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors());
         AssertFalse(field.FieldType().OmitNorms());
@@ -92,11 +94,11 @@ public class TestFieldsReader : LuceneTestCase
     public class FaultyFSDirectory : FilterDirectory
     {
         internal AtomicBoolean doFail = new AtomicBoolean();
-        public FaultyFSDirectory(Org.Apache.Lucene.Store.Directory fsDir) : base(fsDir)
+        public FaultyFSDirectory(Lucene.Store.Directory fsDir) : base(fsDir)
         {
         }
 
-        public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             return new FaultyIndexInput(doFail, @in.OpenInput(name, context));
         }
@@ -175,10 +177,10 @@ public class TestFieldsReader : LuceneTestCase
     public virtual void TestExceptions()
     {
         System.IO.DirectoryInfo indexDir = CreateTempDir("testfieldswriterexceptions");
-        Org.Apache.Lucene.Store.Directory fsDir = NewFSDirectory(indexDir);
+        Lucene.Store.Directory fsDir = NewFSDirectory(indexDir);
         FaultyFSDirectory dir = new FaultyFSDirectory(fsDir);
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE);
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 2; i++)
             writer.AddDocument(testDoc);
         writer.ForceMerge(1);

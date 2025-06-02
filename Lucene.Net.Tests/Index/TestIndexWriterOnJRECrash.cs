@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Tests.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Tests.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestIndexWriterOnJRECrash : TestNRTThreads
 {
     private System.IO.DirectoryInfo tempDir;
@@ -32,6 +32,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         tempDir = CreateTempDir("jrecrash");
     }
 
+    [Nightly]
     public override void TestNRTThreads()
     {
         // if we are not the fork

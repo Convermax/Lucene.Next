@@ -1,15 +1,15 @@
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene100;
-using Org.Apache.Lucene.Codecs.Simpletext;
-using Org.Apache.Lucene.Search.Similarities;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Codecs.Cheapbastard;
-using Org.Apache.Lucene.Tests.Codecs.Compressing;
-using Org.Apache.Lucene.Tests.Codecs.Mockrandom;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search.Similarities;
-using Org.Apache.Lucene.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Simpletext;
+using Lucene.Search.Similarities;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Codecs.Cheapbastard;
+using Lucene.Tests.Codecs.Compressing;
+using Lucene.Tests.Codecs.Mockrandom;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search.Similarities;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,7 +31,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Util;
+namespace Lucene.Tests.Util;
 internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
 {
     private Codec savedCodec;

@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Util;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TermRangeQuery : AutomatonQuery
 {
     private readonly BytesRef lowerTerm;
@@ -60,7 +60,7 @@ public class TermRangeQuery : AutomatonQuery
     /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range.</param>
     /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range.</param>
     /// <param name = "rewriteMethod">the rewrite method to use when building the final query</param>
-    public TermRangeQuery(string field, BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(new Term(field, lowerTerm), ToAutomaton(lowerTerm, upperTerm, includeLower, includeUpper), true, rewriteMethod)
+    public TermRangeQuery(string field, BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(new Term(field, lowerTerm), ToAutomaton(lowerTerm, upperTerm, includeLower, includeUpper), true, rewriteMethod)
     {
         this.lowerTerm = lowerTerm;
         this.upperTerm = upperTerm;
@@ -68,7 +68,7 @@ public class TermRangeQuery : AutomatonQuery
         this.includeUpper = includeUpper;
     }
 
-    public static Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper)
+    public static Lucene.Util.Automaton.Automaton ToAutomaton(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper)
     {
         if (lowerTerm == null)
         {
@@ -96,7 +96,7 @@ public class TermRangeQuery : AutomatonQuery
     /// <summary>
     /// Factory that creates a new TermRangeQuery using Strings for term text.
     /// </summary>
-    public static TermRangeQuery NewStringRange(string field, string lowerTerm, string upperTerm, bool includeLower, bool includeUpper, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
+    public static TermRangeQuery NewStringRange(string field, string lowerTerm, string upperTerm, bool includeLower, bool includeUpper, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
     {
         BytesRef lower = lowerTerm == null ? null : new BytesRef(lowerTerm);
         BytesRef upper = upperTerm == null ? null : new BytesRef(upperTerm);

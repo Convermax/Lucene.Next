@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Index;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class RegexpQuery : AutomatonQuery
 {
     /// <summary>
@@ -102,7 +102,7 @@ public class RegexpQuery : AutomatonQuery
     ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
     ///     otherwise know what to specify.</param>
     /// <param name = "rewriteMethod">the rewrite method to use to build the final query</param>
-    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : this(term, syntaxFlags, matchFlags, provider, determinizeWorkLimit, rewriteMethod, true)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, int determinizeWorkLimit, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : this(term, syntaxFlags, matchFlags, provider, determinizeWorkLimit, rewriteMethod, true)
     {
     }
 
@@ -125,11 +125,11 @@ public class RegexpQuery : AutomatonQuery
     ///     that {@link org.apache.lucene.util.automaton.NFARunAutomaton} is not thread-safe, so better
     ///     to avoid rewritten method like {@link #CONSTANT_SCORE_BLENDED_REWRITE} when searcher is
     ///     configured with an executor service</param>
-    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, bool doDeterminization) : base(term, ToAutomaton(new RegExp(term.Text(), syntaxFlags, matchFlags), determinizeWorkLimit, provider, doDeterminization), false, rewriteMethod)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, int determinizeWorkLimit, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, bool doDeterminization) : base(term, ToAutomaton(new RegExp(term.Text(), syntaxFlags, matchFlags), determinizeWorkLimit, provider, doDeterminization), false, rewriteMethod)
     {
     }
 
-    private static Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(RegExp regexp, int determinizeWorkLimit, AutomatonProvider provider, bool doDeterminization)
+    private static Lucene.Util.Automaton.Automaton ToAutomaton(RegExp regexp, int determinizeWorkLimit, AutomatonProvider provider, bool doDeterminization)
     {
         if (doDeterminization)
         {

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMatchAllDocsQuery : LuceneTestCase
 {
     private Analyzer analyzer;
@@ -37,8 +37,8 @@ public class TestMatchAllDocsQuery : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         AddDoc("one", iw);
         AddDoc("two", iw);
         AddDoc("three four", iw);
@@ -78,18 +78,18 @@ public class TestMatchAllDocsQuery : LuceneTestCase
         AssertTrue(q1.Equals(q2));
     }
 
-    private void AddDoc(string text, Org.Apache.Lucene.Index.IndexWriter iw)
+    private void AddDoc(string text, Lucene.Index.IndexWriter iw)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field f = NewTextField("key", text, Field.Store.YES);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field f = NewTextField("key", text, Field.Store.YES);
         doc.Add(f);
         iw.AddDocument(doc);
     }
 
     public virtual void TestEarlyTermination()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = 500;
         for (int i = 0; i < numDocs; i++)
         {

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Internal.Vectorization;
+using Lucene.Internal.Vectorization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Hnsw;
+namespace Lucene.Codecs.Hnsw;
 public sealed class FlatVectorScorerUtil
 {
     private static readonly VectorizationProvider IMPL = VectorizationProvider.GetInstance();

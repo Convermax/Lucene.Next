@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestSearchAfter : LuceneTestCase
 {
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     private int iter;
@@ -115,7 +115,7 @@ public class TestSearchAfter : LuceneTestCase
         Random r = Random();
         for (int i = 0; i < numDocs; i++)
         {
-            IList<Org.Apache.Lucene.Document.Field> fields = new List();
+            IList<Lucene.Document.Field> fields = new List();
             fields.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             fields.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             fields.Add(new NumericDocValuesField("byte", (byte)(r.NextInt())));
@@ -126,14 +126,14 @@ public class TestSearchAfter : LuceneTestCase
             fields.Add(new DoubleDocValuesField("double", r.NextDouble()));
             fields.Add(new SortedDocValuesField("bytes", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
             fields.Add(new BinaryDocValuesField("bytesval", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
-            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(new StoredField("id", "" + i));
             if (VERBOSE)
             {
                 System.@out.Println("  add doc id=" + i);
             }
 
-            foreach (Org.Apache.Lucene.Document.Field field in fields)
+            foreach (Lucene.Document.Field field in fields)
             {
                 // So we are sometimes missing that field:
                 if (Random().NextInt(5) != 4)

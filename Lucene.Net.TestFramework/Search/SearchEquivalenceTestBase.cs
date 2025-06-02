@@ -1,14 +1,14 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Search.BooleanClause;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,16 +30,17 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 [SuppressCodecs("SimpleText")]
 public abstract class SearchEquivalenceTestBase : LuceneTestCase
 {
     protected static IndexSearcher s1, s2;
-    protected static Org.Apache.Lucene.Store.Directory directory;
+    protected static Lucene.Store.Directory directory;
     protected static IndexReader reader;
     protected static Analyzer analyzer;
     // we always pick a character as a stopword
     protected static string stopword;
+    [BeforeClass]
     public static void BeforeClass()
     {
         Random random = Random();
@@ -48,9 +49,9 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
         CharacterRunAutomaton stopset = new CharacterRunAutomaton(Automata.MakeString(stopword));
         analyzer = new MockAnalyzer(random, MockTokenizer.WHITESPACE, false, stopset);
         RandomIndexWriter iw = new RandomIndexWriter(random, directory, analyzer);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-        Org.Apache.Lucene.Document.Field id = new StringField("id", "", Field.Store.NO);
-        Org.Apache.Lucene.Document.Field field = new TextField("field", "", Field.Store.NO);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Document.Field id = new StringField("id", "", Field.Store.NO);
+        Lucene.Document.Field field = new TextField("field", "", Field.Store.NO);
         doc.Add(id);
         doc.Add(field);
         // index some docs
@@ -83,6 +84,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
         iw.Dispose();
     }
 
+    [AfterClass]
     public static void AfterClass()
     {
         reader.Dispose();
@@ -212,7 +214,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
             TopDocs td2 = s2.Search(q2, reader.MaxDoc(), sort);
             AssertTrue("too many hits: " + td1.totalHits.Value() + " > " + td2.totalHits.Value(), td1.totalHits.Value() <= td2.totalHits.Value());
             // fill the superset into a bitset
-            Org.Apache.Lucene.Util.BitSet bitset = new Org.Apache.Lucene.Util.BitSet();
+            Lucene.Util.BitSet bitset = new Lucene.Util.BitSet();
             for (int i = 0; i < td2.scoreDocs.Length; i++)
             {
                 bitset.Set(td2.scoreDocs[i].doc);

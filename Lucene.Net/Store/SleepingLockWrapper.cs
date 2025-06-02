@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public sealed class SleepingLockWrapper : FilterDirectory
 {
     /// <summary>
@@ -39,7 +39,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// <param name = "delegate">underlying directory to wrap</param>
     /// <param name = "lockWaitTimeout">length of time to wait in milliseconds or {@link
     ///     #LOCK_OBTAIN_WAIT_FOREVER} to retry forever.</param>
-    public SleepingLockWrapper(Org.Apache.Lucene.Store.Directory @delegate, long lockWaitTimeout) : this(@delegate, lockWaitTimeout, DEFAULT_POLL_INTERVAL)
+    public SleepingLockWrapper(Lucene.Store.Directory @delegate, long lockWaitTimeout) : this(@delegate, lockWaitTimeout, DEFAULT_POLL_INTERVAL)
     {
     }
 
@@ -51,7 +51,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
     ///     #LOCK_OBTAIN_WAIT_FOREVER} to retry forever.</param>
     /// <param name = "pollInterval">poll once per this interval in milliseconds until {@code lockWaitTimeout}
     ///     is exceeded.</param>
-    public SleepingLockWrapper(Org.Apache.Lucene.Store.Directory @delegate, long lockWaitTimeout, long pollInterval) : base(@delegate)
+    public SleepingLockWrapper(Lucene.Store.Directory @delegate, long lockWaitTimeout, long pollInterval) : base(@delegate)
     {
         this.lockWaitTimeout = lockWaitTimeout;
         this.pollInterval = pollInterval;
@@ -67,7 +67,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
     }
 
     [SuppressForbidden(reason: "Thread sleep")]
-    public override Org.Apache.Lucene.Store.Lock ObtainLock(string lockName)
+    public override Lucene.Store.Lock ObtainLock(string lockName)
     {
         LockObtainFailedException failureReason = null;
         long maxSleepCount = lockWaitTimeout / pollInterval;

@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Memory;
+namespace Lucene.Codecs.Memory;
 public class FSTTermsWriter : FieldsConsumer
 {
     internal static readonly string TERMS_EXTENSION = "tfp";
@@ -33,7 +33,7 @@ public class FSTTermsWriter : FieldsConsumer
     public static readonly int TERMS_VERSION_CURRENT = TERMS_VERSION_START;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    internal Org.Apache.Lucene.Store.IndexOutput @out;
+    internal Lucene.Store.IndexOutput @out;
     internal readonly int maxDoc;
     internal readonly IList<FieldMetaData> fields = new List();
     public FSTTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter)
@@ -59,7 +59,7 @@ public class FSTTermsWriter : FieldsConsumer
         }
     }
 
-    private void WriteTrailer(Org.Apache.Lucene.Store.IndexOutput @out, long dirStart)
+    private void WriteTrailer(Lucene.Store.IndexOutput @out, long dirStart)
     {
         @out.WriteLong(dirStart);
     }
@@ -76,7 +76,7 @@ public class FSTTermsWriter : FieldsConsumer
 
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
             bool hasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfo);
             long sumTotalTermFreq = 0;
             long sumDocFreq = 0;

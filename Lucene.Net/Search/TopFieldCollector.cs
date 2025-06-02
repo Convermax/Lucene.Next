@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search.FieldValueHitQueue;
-using static Org.Apache.Lucene.Search.MaxScoreAccumulator;
-using static Org.Apache.Lucene.Search.TotalHits;
+using Lucene.Index;
+using Lucene.Search.FieldValueHitQueue;
+using static Lucene.Search.MaxScoreAccumulator;
+using static Lucene.Search.TotalHits;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class TopFieldCollector : TopDocsCollector<Entry>
 {
     private abstract class TopFieldLeafCollector : LeafCollector
@@ -236,11 +236,11 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 }
             }
 
-            private readonly Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue;
-            private readonly Org.Apache.Lucene.Search.Sort sort;
-            private readonly Org.Apache.Lucene.Index.LeafReaderContext context;
+            private readonly Lucene.Search.FieldValueHitQueue<System.Entry> queue;
+            private readonly Lucene.Search.Sort sort;
+            private readonly Lucene.Index.LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue, Org.Apache.Lucene.Search.Sort sort, Org.Apache.Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<System.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -328,12 +328,12 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 }
             }
 
-            private readonly Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue;
-            private readonly Org.Apache.Lucene.Search.Sort sort;
-            private readonly Org.Apache.Lucene.Index.LeafReaderContext context;
+            private readonly Lucene.Search.FieldValueHitQueue<System.Entry> queue;
+            private readonly Lucene.Search.Sort sort;
+            private readonly Lucene.Index.LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue, Org.Apache.Lucene.Search.Sort sort, Org.Apache.Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<System.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
             {
                 this.queue = queue;
                 this.sort = sort;

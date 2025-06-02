@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, IDisposable
 {
     private volatile Dictionary<string, T> current = new ConcurrentDictionary();

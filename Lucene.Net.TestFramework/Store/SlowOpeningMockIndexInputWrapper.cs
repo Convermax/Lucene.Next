@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Internal.Tests;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Store;
+namespace Lucene.Tests.Store;
 internal class SlowOpeningMockIndexInputWrapper : MockIndexInputWrapper
 {
     static SlowOpeningMockIndexInputWrapper()

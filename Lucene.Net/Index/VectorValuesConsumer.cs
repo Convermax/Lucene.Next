@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,16 +22,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class VectorValuesConsumer
 {
     private readonly Codec codec;
-    private readonly Org.Apache.Lucene.Store.Directory directory;
-    private readonly Org.Apache.Lucene.Index.SegmentInfo segmentInfo;
+    private readonly Lucene.Store.Directory directory;
+    private readonly Lucene.Index.SegmentInfo segmentInfo;
     private readonly InfoStream infoStream;
     private Accountable accountable = Accountable.NULL_ACCOUNTABLE;
     private KnnVectorsWriter writer;
-    internal VectorValuesConsumer(Codec codec, Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream)
+    internal VectorValuesConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream)
     {
         this.codec = codec;
         this.directory = directory;
@@ -61,7 +61,7 @@ internal class VectorValuesConsumer
         return writer.AddField(fieldInfo);
     }
 
-    internal virtual void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    internal virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         if (writer == null)
             return;

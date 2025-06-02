@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
+using Lucene.Index;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class CompoundFormat
 {
     /// <summary>
@@ -37,11 +37,11 @@ public abstract class CompoundFormat
     /// <summary>
     /// Returns a Directory view (read-only) for the compound files in this segment
     /// </summary>
-    public abstract CompoundDirectory GetCompoundReader(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context);
+    public abstract CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context);
     /// <summary>
     /// Packs the provided segment's files into a compound format. All files referenced by the provided
     /// {@link SegmentInfo} must have {@link CodecUtil#writeIndexHeader} and {@link
     /// CodecUtil#writeFooter}.
     /// </summary>
-    public abstract void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context);
+    public abstract void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context);
 }

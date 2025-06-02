@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,11 +26,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestLongValuesSource : LuceneTestCase
 {
     private static readonly long LEAST_LONG_VALUE = 45L;
-    private Org.Apache.Lucene.Store.Directory dir;
+    private Lucene.Store.Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
@@ -41,7 +41,7 @@ public class TestLongValuesSource : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 2049, 4000);
         for (int i = 0; i < numDocs; i++)
         {
-            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));

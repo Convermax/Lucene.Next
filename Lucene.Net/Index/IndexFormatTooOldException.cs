@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class IndexFormatTooOldException : System.IO.IOException
 {
     private readonly string resourceDescription;
@@ -50,7 +50,7 @@ public class IndexFormatTooOldException : System.IO.IOException
     /// <param name = "in">the open file that's too old</param>
     /// <param name = "reason">the reason for this exception if the version is not available</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooOldException(Org.Apache.Lucene.Store.DataInput @in, string reason) : this(Objects.ToString(@in), reason)
+    public IndexFormatTooOldException(Lucene.Store.DataInput @in, string reason) : this(Objects.ToString(@in), reason)
     {
     }
 
@@ -79,7 +79,7 @@ public class IndexFormatTooOldException : System.IO.IOException
     /// <param name = "minVersion">the minimum version accepted</param>
     /// <param name = "maxVersion">the maximum version accepted</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooOldException(Org.Apache.Lucene.Store.DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
+    public IndexFormatTooOldException(Lucene.Store.DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
     {
     }
 

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis.Tokenattributes;
+namespace Lucene.Analysis.Tokenattributes;
 public class TestSimpleAttributeImpl : LuceneTestCase
 {
     // this checks using reflection API if the defaults are correct
@@ -28,7 +28,7 @@ public class TestSimpleAttributeImpl : LuceneTestCase
     {
         TestUtil.AssertAttributeReflection(new PositionIncrementAttributeImpl(), Collections.SingletonMap(typeof(PositionIncrementAttribute).GetName() + "#positionIncrement", 1));
         TestUtil.AssertAttributeReflection(new PositionLengthAttributeImpl(), Collections.SingletonMap(typeof(PositionLengthAttribute).GetName() + "#positionLength", 1));
-        TestUtil.AssertAttributeReflection(new FlagsAttributeImpl(), Collections.SingletonMap(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 0));
+        TestUtil.AssertAttributeReflection(new FlagsAttributeImpl(), Collections.SingletonMap(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 0));
         TestUtil.AssertAttributeReflection(new TypeAttributeImpl(), Collections.SingletonMap(typeof(TypeAttribute).GetName() + "#type", TypeAttribute.DEFAULT_TYPE));
         TestUtil.AssertAttributeReflection(new PayloadAttributeImpl(), Collections.SingletonMap(typeof(PayloadAttribute).GetName() + "#payload", null));
         TestUtil.AssertAttributeReflection(new KeywordAttributeImpl(), Collections.SingletonMap(typeof(KeywordAttribute).GetName() + "#keyword", false));

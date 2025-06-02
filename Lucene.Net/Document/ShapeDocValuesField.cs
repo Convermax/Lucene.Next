@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Analysis;
-using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle;
-using static Org.Apache.Lucene.Document.ShapeField;
-using Org.Apache.Lucene.Geo;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Analysis;
+using static Lucene.Document.ShapeField.DecodedTriangle;
+using static Lucene.Document.ShapeField;
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,8 +25,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public abstract class ShapeDocValuesField : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public abstract class ShapeDocValuesField : Lucene.Document.Field
 {
     /// <summary>
     /// the binary doc value format for this field
@@ -92,7 +92,7 @@ public abstract class ShapeDocValuesField : Org.Apache.Lucene.Document.Field
     /// <summary>
     /// Creates a geometry query for shape docvalues
     /// </summary>
-    public static Query NewGeometryQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation relation, params object[] geometries)
+    public static Query NewGeometryQuery(string field, Lucene.Document.ShapeField.QueryRelation relation, params object[] geometries)
     {
         // TODO add general geometry query
         throw new InvalidOperationException("geometry queries not yet supported on shape doc values for field [" + field + "]");
@@ -110,7 +110,7 @@ public abstract class ShapeDocValuesField : Org.Apache.Lucene.Document.Field
     /// Retrieves the highest dimensional type (POINT, LINE, TRIANGLE) for computing the geometry(s)
     /// centroid
     /// </summary>
-    public virtual Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimensionType()
+    public virtual Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimensionType()
     {
         return shapeDocValues.GetHighestDimension();
     }

@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 internal sealed class ArrayTimSorter<T> : TimSorter
 {
     private readonly IComparer<T> comparator;

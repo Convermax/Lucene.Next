@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Blockterms;
+namespace Lucene.Codecs.Blockterms;
 public class FixedGapTermsIndexReader : TermsIndexReaderBase
 {
     // NOTE: long is overkill here, but we use this in a
@@ -52,7 +52,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             indexInterval = @in.ReadVInt();
             if (indexInterval < 1)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid indexInterval: " + indexInterval, @in);
+                throw new Lucene.Index.CorruptIndexException("invalid indexInterval: " + indexInterval, @in);
             }
 
             packedIntsVersion = @in.ReadVInt();
@@ -62,7 +62,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             int numFields = @in.ReadVInt();
             if (numFields < 0)
             {
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
+                throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
             }
 
             // System.out.println("FGR: init seg=" + segment + " div=" + indexDivisor + " nF=" +
@@ -74,7 +74,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 // terms
                 if (numIndexTerms < 0)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid numIndexTerms: " + numIndexTerms, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid numIndexTerms: " + numIndexTerms, @in);
                 }
 
                 long termsStart = @in.ReadVLong();
@@ -83,14 +83,14 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 long packedOffsetsStart = @in.ReadVLong();
                 if (packedIndexStart < indexStart)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
                 }
 
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 FieldIndexData previous = fields.Put(fieldInfo.name, new FieldIndexData(@in, termBytes, indexStart, termsStart, packedIndexStart, packedOffsetsStart, numIndexTerms));
                 if (previous != null)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                    throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
                 }
             }
 

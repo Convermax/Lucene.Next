@@ -1,11 +1,11 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.MergePolicy;
-using Org.Apache.Lucene.Internal.Tests;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Index.MergePolicy;
+using Lucene.Internal.Tests;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BaseMergePolicyTestCase : LuceneTestCase
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
@@ -43,27 +43,27 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     /// <summary>
     /// Assert that the given merge matches expectations of the merge policy.
     /// </summary>
-    protected abstract void AssertMerge(MergePolicy policy, Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merge);
+    protected abstract void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merge);
     public virtual void TestForceMergeNotNeeded()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
             AtomicBoolean mayMerge = new AtomicBoolean(true);
             MergeScheduler mergeScheduler = new AnonymousSerialMergeScheduler(mayMerge);
             MergePolicy mp = MergePolicy();
             AssumeFalse("this test cannot tolerate random forceMerges", mp.ToString().Contains("MockRandomMergePolicy"));
             mp.SetNoCFSRatio(Random().NextBoolean() ? 0 : 1);
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             iwc.SetMergeScheduler(mergeScheduler);
             iwc.SetMergePolicy(mp);
-            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
             int numSegments = TestUtil.NextInt(Random(), 2, 20);
             for (int i = 0; i < numSegments; ++i)
             {
                 int numDocs = TestUtil.NextInt(Random(), 1, 5);
                 for (int j = 0; j < numDocs; ++j)
                 {
-                    writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+                    writer.AddDocument(new Lucene.Document.Document());
                 }
 
                 DirectoryReader.Open(writer).Dispose();
@@ -122,13 +122,13 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         }
 
         SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
-        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Lucene.Store.Directory directory = NewDirectory())
         {
             MergePolicy.MergeContext context = new MockMergeContext(((s) => 0));
             int numSegs = Random().NextInt(10);
             for (int i = 0; i < numSegs; i++)
             {
-                Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(directory, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(int.MaxValue), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
+                Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(directory, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(int.MaxValue), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
                 info.SetFiles(Collections.EmptyList());
                 infos.Add(new SegmentCommitInfo(info, Random().NextInt(1), 0, -1, -1, -1, StringHelper.RandomId()));
             }
@@ -202,7 +202,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         byte[] id = new byte[StringHelper.ID_LENGTH];
         Random().NextBytes(id);
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(FAKE_DIRECTORY, Version.LATEST, Version.LATEST, name, maxDoc, false, false, TestUtil.GetDefaultCodec(), Collections.EmptyMap(), id, Collections.SingletonMap(IndexWriter.SOURCE, source), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(FAKE_DIRECTORY, Version.LATEST, Version.LATEST, name, maxDoc, false, false, TestUtil.GetDefaultCodec(), Collections.EmptyMap(), id, Collections.SingletonMap(IndexWriter.SOURCE, source), null);
         info.SetFiles(Collections.Singleton(name + "_size=" + Convert.ToString((long)((sizeMB * 1024 * 1024))) + ".fake"));
         return new SegmentCommitInfo(info, numDeletedDocs, 0, 0, 0, 0, StringHelper.RandomId());
     }
@@ -210,8 +210,8 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     /// <summary>
     /// A directory that computes the length of a file based on its name.
     /// </summary>
-    private static readonly Org.Apache.Lucene.Store.Directory FAKE_DIRECTORY = new AnonymousOrgApacheLuceneStoreDirectory();
-    private sealed class AnonymousOrgApacheLuceneStoreDirectory : Org.Apache.Lucene.Store.Directory
+    private static readonly Lucene.Store.Directory FAKE_DIRECTORY = new AnonymousLuceneStoreDirectory();
+    private sealed class AnonymousLuceneStoreDirectory : Lucene.Store.Directory
     {
         public override string[] ListAll()
         {
@@ -240,12 +240,12 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             return long.Parse(name.Substring(startIndex, endIndex));
         }
 
-        public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
         {
             throw new NotSupportedException();
         }
 
-        public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
             throw new NotSupportedException();
         }
@@ -265,12 +265,12 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             throw new NotSupportedException();
         }
 
-        public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+        public override Lucene.Store.Lock ObtainLock(string name)
         {
             throw new NotSupportedException();
         }
@@ -290,7 +290,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     /// Apply a merge to a {@link SegmentInfos} instance, accumulating the number of written bytes into
     /// {@code stats}.
     /// </summary>
-    protected static SegmentInfos ApplyMerge(SegmentInfos infos, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge, string mergedSegmentName, IOStats stats)
+    protected static SegmentInfos ApplyMerge(SegmentInfos infos, Lucene.Index.MergePolicy.OneMerge merge, string mergedSegmentName, IOStats stats)
     {
         int newMaxDoc = 0;
         double newSize = 0;
@@ -402,7 +402,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             double flushSizeMB = flushDocCount * avgDocSizeMB;
             stats.flushBytesWritten += flushSizeMB * 1024 * 1024;
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), flushDocCount, 0, flushSizeMB, IndexWriter.SOURCE_FLUSH));
-            Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindFullFlushMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
+            Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindFullFlushMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
             if (merges == null)
             {
                 merges = mergePolicy.FindMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
@@ -412,7 +412,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             {
                 AssertTrue(merges.merges.Count > 0);
                 AssertMerge(mergePolicy, merges);
-                foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge oneMerge in merges.merges)
+                foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in merges.merges)
                 {
                     segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
                 }
@@ -472,7 +472,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             double flushSize = flushDocCount * avgDocSizeMB;
             stats.flushBytesWritten += flushSize * 1024 * 1024;
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), flushDocCount, 0, flushSize, IndexWriter.SOURCE_FLUSH));
-            Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindFullFlushMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
+            Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindFullFlushMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
             if (merges == null)
             {
                 merges = mergePolicy.FindMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
@@ -481,7 +481,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             while (merges != null)
             {
                 AssertMerge(mergePolicy, merges);
-                foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge oneMerge in merges.merges)
+                foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in merges.merges)
                 {
                     segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
                 }
@@ -496,7 +496,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         {
             System.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
             int totalDelCount = segmentInfos.AsList().Stream().MapToInt(SegmentCommitInfo.GetDelCount()).Sum();
-            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(Org.Apache.Lucene.Index.SegmentInfo.MaxDoc()).Sum();
+            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(Lucene.Index.SegmentInfo.MaxDoc()).Sum();
             System.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
         }
     }
@@ -537,12 +537,12 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             stats.flushBytesWritten += flushSizeMB * 1024 * 1024;
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), flushDocCount, 0, flushSizeMB, IndexWriter.SOURCE_FLUSH));
             ++numFlushes;
-            Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
+            Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
             while (merges != null)
             {
                 AssertTrue(merges.merges.Count > 0);
                 AssertMerge(mergePolicy, merges);
-                foreach (Org.Apache.Lucene.Index.MergePolicy.OneMerge oneMerge in merges.merges)
+                foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in merges.merges)
                 {
                     segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
                 }

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Analysis;
+using Lucene.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class AttributeSource
 {
     /// <summary>
@@ -147,7 +147,7 @@ public class AttributeSource
             return state != null;
         }
 
-        Org.Apache.Lucene.Util.AttributeImpl System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Util.AttributeImpl>.Current
+        Lucene.Util.AttributeImpl System.Collections.Generic.IEnumerator<Lucene.Util.AttributeImpl>.Current
         {
             get
             {
@@ -201,9 +201,9 @@ public class AttributeSource
             {
                 foreach (Type curInterface in clazz.GetInterfaces())
                 {
-                    if (curInterface != typeof(Org.Apache.Lucene.Util.Attribute) && typeof(Org.Apache.Lucene.Util.Attribute).IsAssignableFrom(curInterface))
+                    if (curInterface != typeof(Lucene.Util.Attribute) && typeof(Lucene.Util.Attribute).IsAssignableFrom(curInterface))
                     {
-                        intfSet.Add(curInterface.AsSubclass(typeof(Org.Apache.Lucene.Util.Attribute)));
+                        intfSet.Add(curInterface.AsSubclass(typeof(Lucene.Util.Attribute)));
                     }
                 }
 
@@ -257,12 +257,12 @@ public class AttributeSource
     /// instance is created, added to this AttributeSource and returned.
     /// </summary>
     public T AddAttribute<T>(Type attClass)
-        where T : Org.Apache.Lucene.Util.Attribute
+        where T : Lucene.Util.Attribute
     {
         AttributeImpl attImpl = attributes[attClass];
         if (attImpl == null)
         {
-            if (!(attClass.IsInterface() && typeof(Org.Apache.Lucene.Util.Attribute).IsAssignableFrom(attClass)))
+            if (!(attClass.IsInterface() && typeof(Lucene.Util.Attribute).IsAssignableFrom(attClass)))
             {
                 throw new ArgumentException("addAttribute() only accepts an interface that extends Attribute, but " + attClass.GetName() + " does not fulfil this contract.");
             }
@@ -302,7 +302,7 @@ public class AttributeSource
     ///     If you want to only use the attribute, if it is available (to optimize consuming), use
     ///     {@link #hasAttribute}.</returns>
     public T GetAttribute<T>(Type attClass)
-        where T : Org.Apache.Lucene.Util.Attribute
+        where T : Lucene.Util.Attribute
     {
         return attClass.Cast(attributes[attClass]);
     }

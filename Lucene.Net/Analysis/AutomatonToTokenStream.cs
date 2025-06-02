@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Util.Automaton;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Internal.Hppc;
+using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public class AutomatonToTokenStream
 {
     private AutomatonToTokenStream()
@@ -37,7 +37,7 @@ public class AutomatonToTokenStream
     /// </summary>
     /// <param name = "automaton">automaton to convert. Must be a finite DAG to avoid infinite loops!</param>
     /// <returns>TokenStream representation of automaton.</returns>
-    public static TokenStream ToTokenStream(Org.Apache.Lucene.Util.Automaton.Automaton automaton)
+    public static TokenStream ToTokenStream(Lucene.Util.Automaton.Automaton automaton)
     {
         IList<IntArrayList> positionNodes = new List();
         Transition[][] transitions = automaton.GetSortedTransitions();

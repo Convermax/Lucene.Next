@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Search;
+namespace Lucene.Tests.Search;
 public sealed class BlockScoreQueryWrapper : Query
 {
     private readonly Query query;
@@ -243,9 +243,9 @@ public sealed class BlockScoreQueryWrapper : Query
             return inWeight.Explain(context, doc);
         }
 
-        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly Lucene.Search.Query query;
         private readonly Weight inWeight;
-        public AnonymousWeight(Org.Apache.Lucene.Search.Query query, Weight inWeight) : base(query)
+        public AnonymousWeight(Lucene.Search.Query query, Weight inWeight) : base(query)
         {
             this.inWeight = inWeight;
         }

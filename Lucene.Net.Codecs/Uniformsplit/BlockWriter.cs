@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,13 +22,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+namespace Lucene.Codecs.Uniformsplit;
 public class BlockWriter
 {
     protected readonly int targetNumBlockLines;
     protected readonly int deltaNumLines;
     protected readonly IList<BlockLine> blockLines;
-    protected readonly Org.Apache.Lucene.Store.IndexOutput blockOutput;
+    protected readonly Lucene.Store.IndexOutput blockOutput;
     protected readonly ByteBuffersDataOutput blockLinesWriteBuffer;
     protected readonly ByteBuffersDataOutput termStatesWriteBuffer;
     protected readonly BlockHeader.Serializer blockHeaderWriter;
@@ -40,7 +40,7 @@ public class BlockWriter
     protected BytesRef lastTerm;
     protected readonly BlockHeader reusableBlockHeader;
     protected BytesRef scratchBytesRef;
-    protected BlockWriter(Org.Apache.Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
+    protected BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
         if (!(blockOutput != null))
             Debug.Fail("blockOutput!=null");

@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Store;
+using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,16 +20,16 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class PackedDataOutput
 {
-    internal readonly Org.Apache.Lucene.Store.DataOutput @out;
+    internal readonly Lucene.Store.DataOutput @out;
     internal long current;
     internal int remainingBits;
     /// <summary>
     /// Create a new instance that wraps <code>out</code>.
     /// </summary>
-    public PackedDataOutput(Org.Apache.Lucene.Store.DataOutput @out)
+    public PackedDataOutput(Lucene.Store.DataOutput @out)
     {
         this.@out = @out;
         current = 0;

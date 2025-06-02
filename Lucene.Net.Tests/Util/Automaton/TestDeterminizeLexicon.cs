@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,10 +21,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class TestDeterminizeLexicon : LuceneTestCase
 {
-    private IList<Org.Apache.Lucene.Util.Automaton.Automaton> automata = new List();
+    private IList<Lucene.Util.Automaton.Automaton> automata = new List();
     private IList<string> terms = new List();
     public virtual void TestLexicon()
     {
@@ -47,7 +47,7 @@ public class TestDeterminizeLexicon : LuceneTestCase
     public virtual void AssertLexicon()
     {
         Collections.Shuffle(automata, Random());
-        Org.Apache.Lucene.Util.Automaton.Automaton lex = Operations.Union(automata);
+        Lucene.Util.Automaton.Automaton lex = Operations.Union(automata);
         lex = Operations.Determinize(lex, 1000000);
         AssertTrue(AutomatonTestUtil.IsFinite(lex));
         foreach (string s in terms)

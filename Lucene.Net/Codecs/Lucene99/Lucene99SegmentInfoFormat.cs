@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene99;
+namespace Lucene.Codecs.Lucene99;
 public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 {
     /// <summary>
@@ -40,13 +40,13 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
     {
     }
 
-    public override Org.Apache.Lucene.Index.SegmentInfo Read(Org.Apache.Lucene.Store.Directory dir, string segment, byte[] segmentID, Org.Apache.Lucene.Store.IOContext context)
+    public override Lucene.Index.SegmentInfo Read(Lucene.Store.Directory dir, string segment, byte[] segmentID, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segment, "", SI_EXTENSION);
-        using (Org.Apache.Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(fileName))
+        using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
-            Org.Apache.Lucene.Index.SegmentInfo si = null;
+            Lucene.Index.SegmentInfo si = null;
             try
             {
                 CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, segmentID, "");
@@ -65,11 +65,11 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
     }
 
-    private Org.Apache.Lucene.Index.SegmentInfo ParseSegmentInfo(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Store.DataInput input, string segment, byte[] segmentID)
+    private Lucene.Index.SegmentInfo ParseSegmentInfo(Lucene.Store.Directory dir, Lucene.Store.DataInput input, string segment, byte[] segmentID)
     {
-        Org.Apache.Lucene.Util.Version version = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
+        Lucene.Util.Version version = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
         byte hasMinVersion = input.ReadByte();
-        Org.Apache.Lucene.Util.Version minVersion;
+        Lucene.Util.Version minVersion;
         switch (hasMinVersion)
         {
             case 0:
@@ -79,14 +79,14 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
                 minVersion = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
                 break;
             default:
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal boolean value " + hasMinVersion, input);
+                throw new Lucene.Index.CorruptIndexException("Illegal boolean value " + hasMinVersion, input);
                 break;
         }
 
         int docCount = input.ReadInt();
         if (docCount < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docCount: " + docCount, input);
+            throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount, input);
         }
 
         bool isCompoundFile = input.ReadByte() == SegmentInfo.YES;
@@ -109,22 +109,22 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
         else if (numSortFields < 0)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid index sort field count: " + numSortFields, input);
+            throw new Lucene.Index.CorruptIndexException("invalid index sort field count: " + numSortFields, input);
         }
         else
         {
             indexSort = null;
         }
 
-        Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(dir, version, minVersion, segment, docCount, isCompoundFile, hasBlocks, null, diagnostics, segmentID, attributes, indexSort);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, version, minVersion, segment, docCount, isCompoundFile, hasBlocks, null, diagnostics, segmentID, attributes, indexSort);
         si.SetFiles(files);
         return si;
     }
 
-    public override void Write(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext ioContext)
+    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext ioContext)
     {
         string fileName = IndexFileNames.SegmentFileName(si.name, "", SI_EXTENSION);
-        using (Org.Apache.Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, ioContext))
+        using (Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, ioContext))
         {
             // Only add the file once we've successfully created it, else IFD assert can trip:
             si.AddFile(fileName);
@@ -134,9 +134,9 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
     }
 
-    private void WriteSegmentInfo(Org.Apache.Lucene.Store.DataOutput output, Org.Apache.Lucene.Index.SegmentInfo si)
+    private void WriteSegmentInfo(Lucene.Store.DataOutput output, Lucene.Index.SegmentInfo si)
     {
-        Org.Apache.Lucene.Util.Version version = si.GetVersion();
+        Lucene.Util.Version version = si.GetVersion();
         if (version.major < 7)
         {
             throw new ArgumentException("invalid major version: should be >= 7 but got: " + version.major + " segment=" + si);
@@ -150,7 +150,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         if (si.GetMinVersion() != null)
         {
             output.WriteByte((byte)(1));
-            Org.Apache.Lucene.Util.Version minVersion = si.GetMinVersion();
+            Lucene.Util.Version minVersion = si.GetMinVersion();
             output.WriteInt(minVersion.major);
             output.WriteInt(minVersion.minor);
             output.WriteInt(minVersion.bugfix);
@@ -183,7 +183,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         for (int i = 0; i < numSortFields; ++i)
         {
             SortField sortField = indexSort.GetSort()[i];
-            Org.Apache.Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
+            Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("cannot serialize SortField " + sortField);

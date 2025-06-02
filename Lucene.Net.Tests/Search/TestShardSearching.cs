@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Tests.Search;
-using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Tests.Search;
+using static Lucene.Tests.Util.LuceneTestCase;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestShardSearching : ShardSearchingTestBase
 {
@@ -169,7 +169,7 @@ public class TestShardSearching : ShardSearchingTestBase
                     {
                         // TODO: try to "focus" on high freq terms sometimes too
                         // TODO: maybe also periodically reset the terms...?
-                        Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetEnumerator();
+                        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetEnumerator();
                         terms = new List();
                         while (termsEnum.Next() != null)
                         {

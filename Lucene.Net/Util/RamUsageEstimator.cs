@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
+using Lucene.Index;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public sealed class RamUsageEstimator
 {
     /// <summary>
@@ -689,17 +689,17 @@ public sealed class RamUsageEstimator
         for (; clazz != null; clazz = clazz.GetSuperclass())
         {
             Type target = clazz;
-            Org.Apache.Lucene.Document.Field[] fields;
+            Lucene.Document.Field[] fields;
             try
             {
-                fields = DoPrivileged((PrivilegedAction<Org.Apache.Lucene.Document.Field[]>)(target.GetDeclaredFields()));
+                fields = DoPrivileged((PrivilegedAction<Lucene.Document.Field[]>)(target.GetDeclaredFields()));
             }
             catch (UnauthorizedAccessException e)
             {
                 throw new Exception("Can't access fields of class: " + target, e);
             }
 
-            foreach (Org.Apache.Lucene.Document.Field f in fields)
+            foreach (Lucene.Document.Field f in fields)
             {
                 if (!Modifier.IsStatic(f.GetModifiers()))
                 {
@@ -748,7 +748,7 @@ public sealed class RamUsageEstimator
     /// <p>The returned offset will be the maximum of whatever was measured so far and <code>f</code>
     /// field's offset and representation size (unaligned).
     /// </summary>
-    public static long AdjustForField(long sizeSoFar, Org.Apache.Lucene.Document.Field f)
+    public static long AdjustForField(long sizeSoFar, Lucene.Document.Field f)
     {
         Type type = f.GetType();
         int fsize = type.IsPrimitive() ? primitiveSizes[type] : NUM_BYTES_OBJECT_REF;

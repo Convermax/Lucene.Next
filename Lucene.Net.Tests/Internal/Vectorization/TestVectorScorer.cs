@@ -1,11 +1,11 @@
-using static Org.Apache.Lucene.Index.VectorSimilarityFunction;
-using Org.Apache.Lucene.Codecs.Hnsw;
-using Org.Apache.Lucene.Codecs.Lucene95;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Hnsw;
+using static Lucene.Index.VectorSimilarityFunction;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene95;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,12 +27,13 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Internal.Vectorization;
+namespace Lucene.Internal.Vectorization;
 public class TestVectorScorer : LuceneTestCase
 {
     private static readonly double DELTA = 1E-5;
     internal static readonly FlatVectorsScorer DEFAULT_SCORER = DefaultFlatVectorScorer.INSTANCE;
     internal static readonly FlatVectorsScorer MEMSEG_SCORER = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
+    [BeforeClass]
     public static void BeforeClass()
     {
         AssumeTrue("Test only works when the Memory segment scorer is present.", MEMSEG_SCORER.GetType() != DEFAULT_SCORER.GetType());
@@ -57,14 +58,14 @@ public class TestVectorScorer : LuceneTestCase
 
     internal virtual void TestSimpleScorer(long maxChunkSize)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testSimpleScorer"), maxChunkSize))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testSimpleScorer"), maxChunkSize))
         {
             foreach (int dims in List.Of(31, 32, 33))
             {
                 // dimensions that, in some scenarios, cross the mmap chunk sizes
                 byte[][] vectors = new byte[2][dims];
                 string fileName = "bar-" + dims;
-                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
                 {
                     for (int i = 0; i < dims; i++)
                     {
@@ -125,13 +126,13 @@ public class TestVectorScorer : LuceneTestCase
 
     internal virtual void TestRandomScorer(long maxChunkSize, Func<int, byte[]> byteArraySupplier)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRandomScorer"), maxChunkSize))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRandomScorer"), maxChunkSize))
         {
             int dims = RandomIntBetween(1, 4096);
             int size = RandomIntBetween(2, 100);
             byte[][] vectors = new byte[size][];
             string fileName = "foo-" + dims;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 for (int i = 0; i < size; i++)
                 {
@@ -183,12 +184,12 @@ public class TestVectorScorer : LuceneTestCase
     // Tests with a slice that has a non-zero initial offset
     internal virtual void TestRandomSliceImpl(int dims, long maxChunkSize, int initialOffset, Func<int, byte[]> byteArraySupplier)
     {
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRandomSliceImpl"), maxChunkSize))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRandomSliceImpl"), maxChunkSize))
         {
             int size = RandomIntBetween(2, 100);
             byte[][] vectors = new byte[size][];
             string fileName = "baz-" + dims;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 byte[] ba = new byte[initialOffset];
                 @out.WriteBytes(ba, 0, ba.Length);
@@ -237,10 +238,10 @@ public class TestVectorScorer : LuceneTestCase
         byte[] vec2 = new byte[dims];
         IntStream.Range(0, dims).ForEach(((i) => vec1[i] = 1));
         IntStream.Range(0, dims).ForEach(((i) => vec2[i] = 2));
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRace"), maxChunkSize))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRace"), maxChunkSize))
         {
             string fileName = "biz-" + dims;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 byte[] bytes = Concat(vec1, vec1, vec2, vec2);
                 @out.WriteBytes(bytes, 0, bytes.Length);
@@ -292,14 +293,15 @@ public class TestVectorScorer : LuceneTestCase
     }
 
     // Tests with a large amount of data (> 2GB), which ensures that data offsets do not overflow
+    [Nightly]
     public virtual void TestLarge()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testLarge")))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testLarge")))
         {
             int dims = 8192;
             int size = 262500;
             string fileName = "large-" + dims;
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 for (int i = 0; i < size; i++)
                 {
@@ -344,10 +346,10 @@ public class TestVectorScorer : LuceneTestCase
     // Tests that the FlatVectorsScorer handles float vectors correctly.
     public virtual void TestWithFloatValues()
     {
-        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testWithFloatValues")))
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testWithFloatValues")))
         {
             string fileName = "floatvalues";
-            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 // single vector, with one dimension
                 var vec = FloatToByteArray(1F);

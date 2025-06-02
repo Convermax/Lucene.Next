@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Geo.SimpleWKTShapeParser;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Geo.SimpleWKTShapeParser;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public class TestSimpleWKTShapeParsing : LuceneTestCase
 {
     /// <summary>

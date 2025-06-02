@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Mockfile;
+namespace Lucene.Tests.Mockfile;
 public abstract class HandleTrackingFS : FilterFileSystemProvider
 {
     /// <summary>
@@ -157,14 +157,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        public override long Position
-        {
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
         public override long Length
         {
             get
@@ -173,22 +165,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
-
         public override void SetLength(long value)
         {
             throw new NotImplementedException();
-        }
-
-        public override bool CanSeek
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
         }
 
         public override bool CanWrite
@@ -199,9 +178,33 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
+        public override long Position
+        {
+            set
+            {
+                throw new NotImplementedException();
+            }
+        }
+
         public override long Seek(long offset, System.IO.SeekOrigin origin)
         {
             throw new NotImplementedException();
+        }
+
+        public override bool CanRead
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override bool CanSeek
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override long Position
@@ -212,12 +215,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
-        public override bool CanRead
+        public override int Read(byte[] buffer, int offset, int count)
         {
-            get
-            {
-                throw new NotImplementedException();
-            }
+            throw new NotImplementedException();
         }
 
         private readonly System.IO.Stream @delegate;
@@ -434,9 +434,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         }
 
         private readonly System.DirectoryStream<System.IO.DirectoryInfo> stream;
-        private readonly Org.Apache.Lucene.Tests.Mockfile.FilterFileSystem fileSystem;
+        private readonly Lucene.Tests.Mockfile.FilterFileSystem fileSystem;
         private readonly System.IO.DirectoryInfo dir;
-        public AnonymousFilterDirectoryStream(System.DirectoryStream<System.IO.DirectoryInfo> stream, Org.Apache.Lucene.Tests.Mockfile.FilterFileSystem fileSystem, System.IO.DirectoryInfo dir) : base(stream, fileSystem)
+        public AnonymousFilterDirectoryStream(System.DirectoryStream<System.IO.DirectoryInfo> stream, Lucene.Tests.Mockfile.FilterFileSystem fileSystem, System.IO.DirectoryInfo dir) : base(stream, fileSystem)
         {
             this.stream = stream;
             this.fileSystem = fileSystem;

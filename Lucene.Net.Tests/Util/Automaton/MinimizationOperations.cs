@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Internal.Hppc;
+using Lucene.Internal.Hppc;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public sealed class MinimizationOperations
 {
     private MinimizationOperations()
@@ -35,12 +35,12 @@ public sealed class MinimizationOperations
     ///     allow more complex queries and lower to prevent memory exhaustion. Use {@link
     ///     Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't otherwise know
     ///     what to specify.</param>
-    public static Org.Apache.Lucene.Util.Automaton.Automaton Minimize(Org.Apache.Lucene.Util.Automaton.Automaton a, int determinizeWorkLimit)
+    public static Lucene.Util.Automaton.Automaton Minimize(Lucene.Util.Automaton.Automaton a, int determinizeWorkLimit)
     {
         if (a.GetNumStates() == 0 || (a.IsAccept(0) == false && a.GetNumTransitions(0) == 0))
         {
             // Fastmatch for common case
-            return new Org.Apache.Lucene.Util.Automaton.Automaton();
+            return new Lucene.Util.Automaton.Automaton();
         }
 
         a = Operations.Determinize(a, determinizeWorkLimit);
@@ -68,8 +68,8 @@ public sealed class MinimizationOperations
         StateList[][] active = new StateList[statesLen][sigmaLen];
         StateListNode[][] active2 = new StateListNode[statesLen][sigmaLen];
         LinkedList<IntPair> pending = new LinkedList();
-        Org.Apache.Lucene.Util.BitSet pending2 = new Org.Apache.Lucene.Util.BitSet(sigmaLen * statesLen);
-        Org.Apache.Lucene.Util.BitSet split = new Org.Apache.Lucene.Util.BitSet(statesLen), refine = new Org.Apache.Lucene.Util.BitSet(statesLen), refine2 = new Org.Apache.Lucene.Util.BitSet(statesLen);
+        Lucene.Util.BitSet pending2 = new Lucene.Util.BitSet(sigmaLen * statesLen);
+        Lucene.Util.BitSet split = new Lucene.Util.BitSet(statesLen), refine = new Lucene.Util.BitSet(statesLen), refine2 = new Lucene.Util.BitSet(statesLen);
         for (int q = 0; q < statesLen; q++)
         {
             splitblock[q] = new IntArrayList();
@@ -231,7 +231,7 @@ public sealed class MinimizationOperations
             refine.Clear();
         }
 
-        Org.Apache.Lucene.Util.Automaton.Automaton result = new Org.Apache.Lucene.Util.Automaton.Automaton();
+        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
         Transition t = new Transition();
         // System.out.println("  k=" + k);
         // make a new state for each equivalence class, set initial state

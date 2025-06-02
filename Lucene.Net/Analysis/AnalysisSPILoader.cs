@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Analysis;
+namespace Lucene.Analysis;
 public sealed class AnalysisSPILoader<S>
 {
     private volatile Dictionary<string, Type> services = Collections.EmptyMap();
@@ -167,7 +167,7 @@ public sealed class AnalysisSPILoader<S>
     ///     isn't a String field.</exception>
     public static string LookupSPIName(Type service)
     {
-        Org.Apache.Lucene.Document.Field field = service.GetField("NAME");
+        Lucene.Document.Field field = service.GetField("NAME");
         int modifier = field.GetModifiers();
         if (Modifier.IsStatic(modifier) && Modifier.IsFinal(modifier) && Objects.Equals(field.GetDeclaringClass(), service) && Objects.Equals(field.GetType(), typeof(string)))
         {

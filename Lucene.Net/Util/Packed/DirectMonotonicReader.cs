@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,8 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
-public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
+namespace Lucene.Util.Packed;
+public sealed class DirectMonotonicReader : Lucene.Util.LongValues
 {
     /// <summary>
     /// In-memory metadata that needs to be kept around for {@link DirectMonotonicReader} to read data
@@ -92,7 +92,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
     /// </summary>
     public static DirectMonotonicReader GetInstance(Meta meta, RandomAccessInput data, bool merging)
     {
-        Org.Apache.Lucene.Util.LongValues[] readers = new Org.Apache.Lucene.Util.LongValues[meta.numBlocks];
+        Lucene.Util.LongValues[] readers = new Lucene.Util.LongValues[meta.numBlocks];
         for (int i = 0; i < meta.numBlocks; ++i)
         {
             if (meta.bpvs[i] == 0)
@@ -114,11 +114,11 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
 
     private readonly int blockShift;
     private readonly long blockMask;
-    private readonly Org.Apache.Lucene.Util.LongValues[] readers;
+    private readonly Lucene.Util.LongValues[] readers;
     private readonly long[] mins;
     private readonly float[] avgs;
     private readonly byte[] bpvs;
-    private DirectMonotonicReader(int blockShift, Org.Apache.Lucene.Util.LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
+    private DirectMonotonicReader(int blockShift, Lucene.Util.LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
     {
         this.blockShift = blockShift;
         this.blockMask = (1L << blockShift) - 1;

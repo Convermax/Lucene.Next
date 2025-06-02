@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
-public record LeafMetaData(int createdVersionMajor, Org.Apache.Lucene.Util.Version minVersion, Sort sort, bool hasBlocks)
+namespace Lucene.Index;
+public record LeafMetaData(int createdVersionMajor, Lucene.Util.Version minVersion, Sort sort, bool hasBlocks)
 {
     /// <summary>
     /// Expert: Sole constructor. Public for use by custom {@link LeafReader} impls.

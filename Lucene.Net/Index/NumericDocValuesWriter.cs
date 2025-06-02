@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
+using Lucene.Search;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
 {
     private readonly PackedLongValues.Builder pending;
@@ -74,7 +74,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         return new BufferedNumericDocValues(finalValues, docsWithField.GetEnumerator());
     }
 
-    internal static NumericDVs SortDocValues(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, NumericDocValues oldDocValues, bool dense)
+    internal static NumericDVs SortDocValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, NumericDocValues oldDocValues, bool dense)
     {
         FixedBitSet docsWithField = null;
         if (dense == false)
@@ -103,7 +103,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         return new NumericDVs(values, docsWithField);
     }
 
-    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         if (finalValues == null)
         {
@@ -113,7 +113,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         dvConsumer.AddNumericField(fieldInfo, GetDocValuesProducer(fieldInfo, finalValues, docsWithField, sortMap));
     }
 
-    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, PackedLongValues values, DocsWithFieldSet docsWithField, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, PackedLongValues values, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
     {
         NumericDVs sorted;
         if (sortMap != null)
@@ -270,9 +270,9 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
     internal class NumericDVs
     {
         private readonly long[] values;
-        private readonly Org.Apache.Lucene.Util.BitSet docsWithField;
+        private readonly Lucene.Util.BitSet docsWithField;
         private readonly int maxDoc;
-        internal NumericDVs(long[] values, Org.Apache.Lucene.Util.BitSet docsWithField)
+        internal NumericDVs(long[] values, Lucene.Util.BitSet docsWithField)
         {
             this.values = values;
             this.docsWithField = docsWithField;

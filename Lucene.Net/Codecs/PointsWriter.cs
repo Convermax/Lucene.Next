@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class PointsWriter : IDisposable
 {
     /// <summary>
@@ -63,7 +63,7 @@ public abstract class PointsWriter : IDisposable
         WriteField(fieldInfo, new AnonymousPointsReader());
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -81,7 +81,7 @@ public abstract class PointsWriter : IDisposable
             }
         }
 
-        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             // Forces this segment's PointsReader to always visit all docs +
             // values:
@@ -89,9 +89,9 @@ public abstract class PointsWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+    private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
     {
-        public Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+        public Lucene.Index.PointValues.PointTree Clone()
         {
             throw new NotSupportedException();
         }
@@ -126,12 +126,12 @@ public abstract class PointsWriter : IDisposable
             return finalMaxPointCount;
         }
 
-        public void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+        public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
         {
             throw new NotSupportedException();
         }
 
-        public void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor mergedVisitor)
+        public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor mergedVisitor)
         {
             for (int i = 0; i < mergeState.pointsReaders.length; i++)
             {
@@ -162,7 +162,7 @@ public abstract class PointsWriter : IDisposable
                 }
 
                 MergeState.DocMap docMap = mergeState.docMaps[i];
-                values.GetPointTree().VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+                values.GetPointTree().VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
             }
         }
 
@@ -174,9 +174,9 @@ public abstract class PointsWriter : IDisposable
 
     private sealed class AnonymousPointValues : PointValues
     {
-        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
-            return new AnonymousOrgApacheLuceneIndexPointValuesPointTree();
+            return new AnonymousLuceneIndexPointValuesPointTree();
         }
 
         public override byte[] GetMinPackedValue()

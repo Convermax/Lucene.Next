@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public sealed class FieldFilterLeafReader : FilterLeafReader
 {
     private readonly HashSet<string> fields;
@@ -179,7 +179,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         return sb.Append(fields).Append(')').ToString();
     }
 
-    private class FieldFilterFields : Org.Apache.Lucene.Index.FilterLeafReader.FilterFields
+    private class FieldFilterFields : Lucene.Index.FilterLeafReader.FilterFields
     {
         public FieldFilterFields(Fields @in) : base(@in)
         {
@@ -208,12 +208,12 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 throw new NotImplementedException();
             }
 
-            public override void Reset()
+            public override bool MoveNext()
             {
                 throw new NotImplementedException();
             }
 
-            public override bool MoveNext()
+            public override void Reset()
             {
                 throw new NotImplementedException();
             }

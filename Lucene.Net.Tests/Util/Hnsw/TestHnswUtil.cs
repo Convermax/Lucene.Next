@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,7 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Hnsw;
+namespace Lucene.Util.Hnsw;
 public class TestHnswUtil : LuceneTestCase
 {
     public virtual void TestTreeWithCycle()
@@ -467,7 +467,7 @@ public class TestHnswUtil : LuceneTestCase
             return buf.ToString();
         }
 
-        public override Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             int count = 0;
             for (int i = 0; i < nodes[level].Length; i++)
@@ -479,10 +479,10 @@ public class TestHnswUtil : LuceneTestCase
             }
 
             int finalCount = count;
-            return new AnonymousOrgApacheLuceneUtilHnswHnswGraphNodesIterator(finalCount, this, finalCount, level);
+            return new AnonymousLuceneUtilHnswHnswGraphNodesIterator(finalCount, this, finalCount, level);
         }
 
-        private sealed class AnonymousOrgApacheLuceneUtilHnswHnswGraphNodesIterator : Org.Apache.Lucene.Util.Hnsw.HnswGraph.NodesIterator
+        private sealed class AnonymousLuceneUtilHnswHnswGraphNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
         {
             internal int cur = -1;
             internal int curCount = 0;
@@ -514,7 +514,7 @@ public class TestHnswUtil : LuceneTestCase
             private readonly MockGraph pclass;
             private readonly int finalCount;
             private readonly int level;
-            public AnonymousOrgApacheLuceneUtilHnswHnswGraphNodesIterator(int finalCount, MockGraph pclass, int finalCount, int level) : base(finalCount)
+            public AnonymousLuceneUtilHnswHnswGraphNodesIterator(int finalCount, MockGraph pclass, int finalCount, int level) : base(finalCount)
             {
                 this.finalCount = finalCount;
                 this.pclass = pclass;

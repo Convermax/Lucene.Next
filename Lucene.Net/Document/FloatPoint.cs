@@ -1,6 +1,6 @@
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,8 +22,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Document;
-public sealed class FloatPoint : Org.Apache.Lucene.Document.Field
+namespace Lucene.Document;
+public sealed class FloatPoint : Lucene.Document.Field
 {
     /// <summary>
     /// Return the least float that compares greater than {@code f} consistently with {@link

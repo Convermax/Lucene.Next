@@ -1,10 +1,10 @@
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Search;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,11 +26,11 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public class TestMultiSliceMerge : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Store.Directory dir1;
-    internal Org.Apache.Lucene.Store.Directory dir2;
+    internal Lucene.Store.Directory dir1;
+    internal Lucene.Store.Directory dir2;
     internal IndexReader reader1;
     internal IndexReader reader2;
     public override void SetUp()
@@ -42,7 +42,7 @@ public class TestMultiSliceMerge : LuceneTestCase
         RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < 100; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));
@@ -58,7 +58,7 @@ public class TestMultiSliceMerge : LuceneTestCase
         RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < 100; i++)
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));

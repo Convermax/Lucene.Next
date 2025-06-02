@@ -1,17 +1,17 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Blocktreeords;
-using Org.Apache.Lucene.Codecs.Lucene90;
-using Org.Apache.Lucene.Codecs.Memory;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Codecs.Asserting;
-using Org.Apache.Lucene.Tests.Codecs.Blockterms;
-using Org.Apache.Lucene.Tests.Codecs.Bloom;
-using Org.Apache.Lucene.Tests.Codecs.Mockrandom;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Bkd;
+using Lucene.Codecs;
+using Lucene.Codecs.Blocktreeords;
+using Lucene.Codecs.Lucene90;
+using Lucene.Codecs.Memory;
+using Lucene.Index;
+using static Lucene.Index.PointValues;
+using Lucene.Store;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Codecs.Blockterms;
+using Lucene.Tests.Codecs.Bloom;
+using Lucene.Tests.Codecs.Mockrandom;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -33,7 +33,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public class RandomCodec : AssertingCodec
 {
     /// <summary>
@@ -74,7 +74,7 @@ public class RandomCodec : AssertingCodec
         return new AssertingPointsFormat(new AnonymousPointsFormat());
     }
 
-    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -100,7 +100,7 @@ public class RandomCodec : AssertingCodec
             BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
             using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count, this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.GetHashCode()))
             {
-                values.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+                values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
                 // We could have 0 points on merge since all docs with dimensional fields may be
                 // deleted:
                 IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
@@ -112,11 +112,11 @@ public class RandomCodec : AssertingCodec
             }
         }
 
-        private readonly Org.Apache.Lucene.Index.SegmentWriteState writeState;
+        private readonly Lucene.Index.SegmentWriteState writeState;
         private readonly int maxPointsInLeafNode;
         private readonly double maxMBSortInHeap;
         private readonly AnonymousPointsFormat pclass;
-        public AnonymousLucene90PointsWriter(Org.Apache.Lucene.Index.SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, AnonymousPointsFormat pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
+        public AnonymousLucene90PointsWriter(Lucene.Index.SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, AnonymousPointsFormat pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
         {
             this.writeState = writeState;
             this.maxPointsInLeafNode = maxPointsInLeafNode;
@@ -236,7 +236,7 @@ public class RandomCodec : AssertingCodec
     private class RandomlySplittingBKDWriter : BKDWriter
     {
         internal readonly Random random;
-        public RandomlySplittingBKDWriter(int maxDoc, Org.Apache.Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int randomSeed) : base(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount)
+        public RandomlySplittingBKDWriter(int maxDoc, Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int randomSeed) : base(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount)
         {
             this.random = new Random(randomSeed);
         }

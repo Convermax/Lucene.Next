@@ -1,8 +1,8 @@
-using Org.Apache.Lucene.Internal.Vectorization;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Packed;
+using Lucene.Internal.Vectorization;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,14 +24,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Lucene912;
+namespace Lucene.Codecs.Lucene912;
 public class TestPForUtil : LuceneTestCase
 {
     public virtual void TestEncodeDecode()
     {
         int iterations = RandomNumbers.RandomIntBetween(Random(), 50, 1000);
         int[] values = CreateTestData(iterations, 31);
-        Org.Apache.Lucene.Store.Directory d = new ByteBuffersDirectory();
+        Lucene.Store.Directory d = new ByteBuffersDirectory();
         long endPointer = EncodeTestData(iterations, values, d);
         ForUtil forUtil = new ForUtil();
         IndexInput @in = d.OpenInput("test.bin", IOContext.READONCE);
@@ -90,9 +90,9 @@ public class TestPForUtil : LuceneTestCase
         return values;
     }
 
-    private long EncodeTestData(int iterations, int[] values, Org.Apache.Lucene.Store.Directory d)
+    private long EncodeTestData(int iterations, int[] values, Lucene.Store.Directory d)
     {
-        Org.Apache.Lucene.Store.IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
+        Lucene.Store.IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
         PForUtil pforUtil = new PForUtil(new ForUtil());
         for (int i = 0; i < iterations; ++i)
         {

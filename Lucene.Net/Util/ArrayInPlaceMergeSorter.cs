@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 internal sealed class ArrayInPlaceMergeSorter<T> : InPlaceMergeSorter
 {
     private readonly T[] arr;

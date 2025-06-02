@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Automaton;
+namespace Lucene.Util.Automaton;
 public class RegExp
 {
     /// <summary>
@@ -274,7 +274,7 @@ public class RegExp
     /// Constructs new <code>Automaton</code> from this <code>RegExp</code>. Same as <code>
     /// toAutomaton(null)</code> (empty automaton map).
     /// </summary>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton()
+    public virtual Lucene.Util.Automaton.Automaton ToAutomaton()
     {
         return ToAutomaton(null, null);
     }
@@ -285,7 +285,7 @@ public class RegExp
     /// <param name = "automaton_provider">provider of automata for named identifiers</param>
     /// <exception cref = "IllegalArgumentException">if this regular expression uses a named identifier that is
     ///     not available from the automaton provider</exception>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(AutomatonProvider automaton_provider)
+    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(AutomatonProvider automaton_provider)
     {
         return ToAutomaton(null, automaton_provider);
     }
@@ -296,15 +296,15 @@ public class RegExp
     /// <param name = "automata">a map from automaton identifiers to automata (of type <code>Automaton</code>).</param>
     /// <exception cref = "IllegalArgumentException">if this regular expression uses a named identifier that
     ///     does not occur in the automaton map</exception>
-    public virtual Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(Dictionary<string, Org.Apache.Lucene.Util.Automaton.Automaton> automata)
+    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(Dictionary<string, Lucene.Util.Automaton.Automaton> automata)
     {
         return ToAutomaton(automata, null);
     }
 
-    private Org.Apache.Lucene.Util.Automaton.Automaton ToAutomaton(Dictionary<string, Org.Apache.Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
+    private Lucene.Util.Automaton.Automaton ToAutomaton(Dictionary<string, Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
     {
-        IList<Org.Apache.Lucene.Util.Automaton.Automaton> list;
-        Org.Apache.Lucene.Util.Automaton.Automaton a = null;
+        IList<Lucene.Util.Automaton.Automaton> list;
+        Lucene.Util.Automaton.Automaton a = null;
         switch (kind)
         {
             case REGEXP_PRE_CLASS:
@@ -387,7 +387,7 @@ public class RegExp
                 a = Automata.MakeAnyString();
                 break;
             case REGEXP_AUTOMATON:
-                Org.Apache.Lucene.Util.Automaton.Automaton aa = null;
+                Lucene.Util.Automaton.Automaton aa = null;
                 if (automata != null)
                 {
                     aa = automata[s];
@@ -420,9 +420,9 @@ public class RegExp
         return a;
     }
 
-    private Org.Apache.Lucene.Util.Automaton.Automaton ToCaseInsensitiveChar(int codepoint)
+    private Lucene.Util.Automaton.Automaton ToCaseInsensitiveChar(int codepoint)
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton case1 = Automata.MakeChar(codepoint);
+        Lucene.Util.Automaton.Automaton case1 = Automata.MakeChar(codepoint);
         // For now we only work with ASCII characters
         if (codepoint > 128)
         {
@@ -430,7 +430,7 @@ public class RegExp
         }
 
         int altCase = Character.IsLowerCase(codepoint) ? Character.ToUpperCase(codepoint) : Character.ToLowerCase(codepoint);
-        Org.Apache.Lucene.Util.Automaton.Automaton result;
+        Lucene.Util.Automaton.Automaton result;
         if (altCase != codepoint)
         {
             result = Operations.Union(case1, Automata.MakeChar(altCase));
@@ -443,9 +443,9 @@ public class RegExp
         return result;
     }
 
-    private Org.Apache.Lucene.Util.Automaton.Automaton ToCaseInsensitiveString()
+    private Lucene.Util.Automaton.Automaton ToCaseInsensitiveString()
     {
-        IList<Org.Apache.Lucene.Util.Automaton.Automaton> list = new List();
+        IList<Lucene.Util.Automaton.Automaton> list = new List();
         IEnumerator<int> iter = s.CodePoints().GetEnumerator();
         while (iter.HasNext())
         {
@@ -455,7 +455,7 @@ public class RegExp
         return Operations.Concatenate(list);
     }
 
-    private void FindLeaves(RegExp exp, Kind kind, IList<Org.Apache.Lucene.Util.Automaton.Automaton> list, Dictionary<string, Org.Apache.Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
+    private void FindLeaves(RegExp exp, Kind kind, IList<Lucene.Util.Automaton.Automaton> list, Dictionary<string, Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
     {
         if (exp.kind == kind)
         {

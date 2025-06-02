@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class TestStressRamUsageEstimator : LuceneTestCase
 {
     internal class Entry
@@ -39,6 +39,7 @@ public class TestStressRamUsageEstimator : LuceneTestCase
 
     internal volatile object guard;
     // This shows an easy stack overflow because we're counting recursively.
+    [Nightly]
     public virtual void TestLargeSetOfByteArrays()
     {
         System.Gc();
@@ -82,6 +83,7 @@ public class TestStressRamUsageEstimator : LuceneTestCase
         return s;
     }
 
+    [Nightly]
     public virtual void TestSimpleByteArrays()
     {
         object[][] all = new object[0][];

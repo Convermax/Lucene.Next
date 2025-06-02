@@ -1,7 +1,7 @@
-using static Org.Apache.Lucene.Tests.Geo.GeoTestUtil;
-using static Org.Apache.Lucene.Index.PointValues;
-using Org.Apache.Lucene.Tests.Geo;
-using Org.Apache.Lucene.Tests.Util;
+using static Lucene.Tests.Geo.GeoTestUtil;
+using static Lucene.Index.PointValues;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Geo;
+namespace Lucene.Geo;
 public class TestPolygon2D : LuceneTestCase
 {
     /// <summary>

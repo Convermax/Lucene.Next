@@ -1,16 +1,16 @@
-using static Org.Apache.Lucene.Index.PostingsEnum;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Document.Field;
-using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.TermsEnum;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using static Lucene.Index.PostingsEnum;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Codecs;
+using Lucene.Document;
+using static Lucene.Document.Field;
+using Lucene.Index;
+using static Lucene.Index.TermsEnum;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -32,7 +32,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Index;
+namespace Lucene.Tests.Index;
 public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCase
 {
     /// <summary>
@@ -84,7 +84,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         return ft;
     }
 
-    protected override void AddRandomFields(Org.Apache.Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         foreach (Options opts in ValidOptions())
         {
@@ -92,7 +92,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             int numFields = Random().NextInt(5);
             for (int j = 0; j < numFields; ++j)
             {
-                doc.Add(new Org.Apache.Lucene.Document.Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
+                doc.Add(new Lucene.Document.Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
             }
         }
     }
@@ -364,12 +364,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             }
         }
 
-        public virtual Org.Apache.Lucene.Document.Document ToDocument()
+        public virtual Lucene.Document.Document ToDocument()
         {
-            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int i = 0; i < fieldNames.Length; ++i)
             {
-                doc.Add(new Org.Apache.Lucene.Document.Field(fieldNames[i], tokenStreams[i], fieldTypes[i]));
+                doc.Add(new Lucene.Document.Field(fieldNames[i], tokenStreams[i], fieldTypes[i]));
             }
 
             return doc;
@@ -463,7 +463,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
         BytesRef[] sortedTerms = uniqueTerms.ToArray(new BytesRef[0]);
         DummyArrays.Sort(sortedTerms);
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         for (int i = 0; i < sortedTerms.Length; ++i)
         {
             BytesRef nextTerm = termsEnum.Next();
@@ -572,7 +572,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         return typeof(InvalidOperationException);
     }
 
-    protected virtual Org.Apache.Lucene.Document.Document AddId(Org.Apache.Lucene.Document.Document doc, string id)
+    protected virtual Lucene.Document.Document AddId(Lucene.Document.Document doc, string id)
     {
         doc.Add(new StringField("id", id, Store.NO));
         return doc;
@@ -591,8 +591,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         {
             int numDocs = AtLeast(200);
             int docWithVectors = Random().NextInt(numDocs);
-            Org.Apache.Lucene.Document.Document emptyDoc = new Org.Apache.Lucene.Document.Document();
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
             RandomDocument doc = docFactory.NewDocument(TestUtil.NextInt(Random(), 1, 3), 20, options);
             for (int i = 0; i < numDocs; ++i)
@@ -642,7 +642,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 continue;
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
             RandomDocument doc = docFactory.NewDocument(TestUtil.NextInt(Random(), 1, 2), AtLeast(2000), options);
             writer.AddDocument(doc.ToDocument());
@@ -660,7 +660,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         RandomDocumentFactory docFactory = new RandomDocumentFactory(fieldCount, 10);
         foreach (Options options in ValidOptions())
         {
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
             RandomDocument doc = docFactory.NewDocument(TestUtil.NextInt(Random(), 5, fieldCount), 5, options);
             writer.AddDocument(doc.ToDocument());
@@ -686,7 +686,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                     continue;
                 }
 
-                Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+                Lucene.Store.Directory dir = NewDirectory();
                 RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
                 RandomDocument doc1 = docFactory.NewDocument(numFields, 20, options1);
                 RandomDocument doc2 = docFactory.NewDocument(numFields, 20, options2);
@@ -714,7 +714,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             docs[i] = docFactory.NewDocument(TestUtil.NextInt(Random(), 1, 3), TestUtil.NextInt(Random(), 10, 50), RandomOptions());
         }
 
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -746,8 +746,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 docs.Put(Convert.ToString(i), docFactory.NewDocument(TestUtil.NextInt(Random(), 1, 3), AtLeast(10), options));
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-            Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             if (indexSort != null)
             {
                 iwc.SetIndexSort(indexSort);
@@ -761,7 +761,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             {
                 try
                 {
-                    using (Org.Apache.Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader()))
+                    using (Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader()))
                     {
                         TermVectors termVectors = reader.TermVectors();
                         foreach (string id in liveDocIDs)
@@ -778,7 +778,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             });
             foreach (string id in ids)
             {
-                Org.Apache.Lucene.Document.Document doc = AddId(docs[id].ToDocument(), id);
+                Lucene.Document.Document doc = AddId(docs[id].ToDocument(), id);
                 if (indexSort != null)
                 {
                     foreach (SortField sortField in indexSort.GetSort())
@@ -790,17 +790,17 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 if (Random().NextInt(100) < 5)
                 {
                     // add via foreign writer
-                    Org.Apache.Lucene.Index.IndexWriterConfig otherIwc = NewIndexWriterConfig();
+                    Lucene.Index.IndexWriterConfig otherIwc = NewIndexWriterConfig();
                     if (indexSort != null)
                     {
                         otherIwc.SetIndexSort(indexSort);
                     }
 
-                    using (Org.Apache.Lucene.Store.Directory otherDir = NewDirectory())
+                    using (Lucene.Store.Directory otherDir = NewDirectory())
                     using (RandomIndexWriter otherIw = new RandomIndexWriter(Random(), otherDir, otherIwc))
                     {
                         otherIw.AddDocument(doc);
-                        using (Org.Apache.Lucene.Index.DirectoryReader otherReader = otherIw.GetReader())
+                        using (Lucene.Index.DirectoryReader otherReader = otherIw.GetReader())
                         {
                             TestUtil.AddIndexesSlowly(writer.w, otherReader);
                         }
@@ -884,7 +884,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 docs[i] = docFactory.NewDocument(TestUtil.NextInt(Random(), 1, 3), AtLeast(10), options);
             }
 
-            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
             for (int i = 0; i < numDocs; ++i)
             {
@@ -958,17 +958,17 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestPostingsEnumFreqs()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer());
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("foo", "bar bar", ft));
+        doc.Add(new Lucene.Document.Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Terms terms = GetOnlyLeafReader(reader).TermVectors().Get(0, "foo");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(NewBytesRef("bar"), termsEnum.Next());
         // simple use (FREQS)
@@ -1052,18 +1052,18 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestPostingsEnumPositions()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer1());
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer1());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("foo", "bar bar", ft));
+        doc.Add(new Lucene.Document.Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Terms terms = GetOnlyLeafReader(reader).TermVectors().Get(0, "foo");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(NewBytesRef("bar"), termsEnum.Next());
         // simple use (FREQS)
@@ -1224,19 +1224,19 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestPostingsEnumOffsets()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer2());
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer2());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorOffsets(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("foo", "bar bar", ft));
+        doc.Add(new Lucene.Document.Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Terms terms = GetOnlyLeafReader(reader).TermVectors().Get(0, "foo");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(NewBytesRef("bar"), termsEnum.Next());
         // simple usage (FREQS)
@@ -1405,18 +1405,18 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestPostingsEnumOffsetsWithoutPositions()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer3());
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer3());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("foo", "bar bar", ft));
+        doc.Add(new Lucene.Document.Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Terms terms = GetOnlyLeafReader(reader).TermVectors().Get(0, "foo");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(NewBytesRef("bar"), termsEnum.Next());
         // simple usage (FREQS)
@@ -1585,10 +1585,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestPostingsEnumPayloads()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         Token token1 = new Token("bar", 0, 3);
         token1.SetPayload(NewBytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
@@ -1597,11 +1597,11 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorPayloads(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("foo", new CannedTokenStream(token1, token2), ft));
+        doc.Add(new Lucene.Document.Field("foo", new CannedTokenStream(token1, token2), ft));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Terms terms = GetOnlyLeafReader(reader).TermVectors().Get(0, "foo");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(NewBytesRef("bar"), termsEnum.Next());
         // sugar method (FREQS)
@@ -1761,10 +1761,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     public virtual void TestPostingsEnumAll()
     {
-        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
-        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         Token token1 = new Token("bar", 0, 3);
         token1.SetPayload(NewBytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
@@ -1774,11 +1774,11 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorPayloads(true);
         ft.SetStoreTermVectorOffsets(true);
-        doc.Add(new Org.Apache.Lucene.Document.Field("foo", new CannedTokenStream(token1, token2), ft));
+        doc.Add(new Lucene.Document.Field("foo", new CannedTokenStream(token1, token2), ft));
         iw.AddDocument(doc);
-        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Terms terms = GetOnlyLeafReader(reader).TermVectors().Get(0, "foo");
-        Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(NewBytesRef("bar"), termsEnum.Next());
         // sugar method (FREQS)

@@ -1,9 +1,9 @@
-using Org.Apache.Lucene.Document;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Analysis;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util;
+using Lucene.Document;
+using static Lucene.Index.IndexWriterConfig;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,10 +25,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Index;
+namespace Lucene.Index;
 public class TestSegmentTermEnum : LuceneTestCase
 {
-    internal Org.Apache.Lucene.Store.Directory dir;
+    internal Lucene.Store.Directory dir;
     public override void SetUp()
     {
         base.SetUp();
@@ -43,8 +43,8 @@ public class TestSegmentTermEnum : LuceneTestCase
 
     public virtual void TestTermEnum()
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = null;
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Lucene.Index.IndexWriter writer = null;
+        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // ADD 100 documents with term : aaa
         // add 100 documents with terms: aaa bbb
         // Therefore, term 'aaa' has document frequency of 200 and term 'bbb' 100
@@ -58,7 +58,7 @@ public class TestSegmentTermEnum : LuceneTestCase
         // verify document frequency of terms in an multi segment index
         VerifyDocFreq();
         // merge segments
-        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         writer.ForceMerge(1);
         writer.Dispose();
         // verify document frequency of terms in a single segment index
@@ -67,11 +67,11 @@ public class TestSegmentTermEnum : LuceneTestCase
 
     public virtual void TestPrevTermAtEnd()
     {
-        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
         AddDoc(writer, "aaa bbb");
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(dir));
-        Org.Apache.Lucene.Index.TermsEnum terms = reader.Terms("content").GetEnumerator();
+        Lucene.Index.TermsEnum terms = reader.Terms("content").GetEnumerator();
         AssertNotNull(terms.Next());
         AssertEquals("aaa", terms.Term().Utf8ToString());
         AssertNotNull(terms.Next());
@@ -97,7 +97,7 @@ public class TestSegmentTermEnum : LuceneTestCase
     private void VerifyDocFreq()
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        Org.Apache.Lucene.Index.TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetEnumerator();
+        Lucene.Index.TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetEnumerator();
         // create enumeration of all terms
         // go to the first term (aaa)
         termEnum.Next();
@@ -123,9 +123,9 @@ public class TestSegmentTermEnum : LuceneTestCase
         reader.Dispose();
     }
 
-    private void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer, string value)
+    private void AddDoc(Lucene.Index.IndexWriter writer, string value)
     {
-        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", value, Field.Store.NO));
         writer.AddDocument(doc);
     }

@@ -1,9 +1,9 @@
-using static Org.Apache.Lucene.Search.BoostAttribute;
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util.Graph;
+using static Lucene.Search.BoostAttribute;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util.Graph;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,7 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util;
+namespace Lucene.Util;
 public class QueryBuilder
 {
     protected Analyzer analyzer;

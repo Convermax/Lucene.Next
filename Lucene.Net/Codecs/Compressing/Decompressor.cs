@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Compressing;
+namespace Lucene.Codecs.Compressing;
 public abstract class Decompressor : ICloneable
 {
     /// <summary>
@@ -43,7 +43,7 @@ public abstract class Decompressor : ICloneable
     /// <param name = "offset">bytes before this offset do not need to be decompressed</param>
     /// <param name = "length">bytes after <code>offset+length</code> do not need to be decompressed</param>
     /// <param name = "bytes">a {@link BytesRef} where to store the decompressed data</param>
-    public abstract void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes);
+    public abstract void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes);
     public abstract Decompressor Clone();
     object System.ICloneable.Clone()
     {

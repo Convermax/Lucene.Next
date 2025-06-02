@@ -19,14 +19,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
-public class FilterIndexOutput : Org.Apache.Lucene.Store.IndexOutput
+namespace Lucene.Store;
+public class FilterIndexOutput : Lucene.Store.IndexOutput
 {
     /// <summary>
     /// Unwraps all FilterIndexOutputs until the first non-FilterIndexOutput IndexOutput instance and
     /// returns it
     /// </summary>
-    public static Org.Apache.Lucene.Store.IndexOutput Unwrap(Org.Apache.Lucene.Store.IndexOutput @out)
+    public static Lucene.Store.IndexOutput Unwrap(Lucene.Store.IndexOutput @out)
     {
         while (@out is FilterIndexOutput)
         {
@@ -36,11 +36,11 @@ public class FilterIndexOutput : Org.Apache.Lucene.Store.IndexOutput
         return @out;
     }
 
-    protected readonly Org.Apache.Lucene.Store.IndexOutput @out;
+    protected readonly Lucene.Store.IndexOutput @out;
     /// <summary>
     /// Creates a FilterIndexOutput with a resource description, name, and wrapped delegate IndexOutput
     /// </summary>
-    protected FilterIndexOutput(string resourceDescription, string name, Org.Apache.Lucene.Store.IndexOutput @out) : base(resourceDescription, name)
+    protected FilterIndexOutput(string resourceDescription, string name, Lucene.Store.IndexOutput @out) : base(resourceDescription, name)
     {
         this.@out = @out;
     }
@@ -48,7 +48,7 @@ public class FilterIndexOutput : Org.Apache.Lucene.Store.IndexOutput
     /// <summary>
     /// Gets the delegate that was passed in on creation
     /// </summary>
-    public Org.Apache.Lucene.Store.IndexOutput GetDelegate()
+    public Lucene.Store.IndexOutput GetDelegate()
     {
         return @out;
     }

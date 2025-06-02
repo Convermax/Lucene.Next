@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Tests.Mockfile;
-using Org.Apache.Lucene.Tests.Util;
+using Lucene.Tests.Mockfile;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Store;
+namespace Lucene.Store;
 public class TestDirectory : LuceneTestCase
 {
     // Test that different instances of FSDirectory can coexist on the same
@@ -46,7 +46,7 @@ public class TestDirectory : LuceneTestCase
             dir.EnsureOpen();
             string fname = "foo." + i;
             string lockname = "foo" + i + ".lck";
-            Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fname, NewIOContext(Random()));
+            Lucene.Store.IndexOutput @out = dir.CreateOutput(fname, NewIOContext(Random()));
             @out.WriteByte((byte)(i));
             @out.WriteBytes(largeBuffer, largeBuffer.Length);
             @out.Dispose();
@@ -76,8 +76,8 @@ public class TestDirectory : LuceneTestCase
                 AssertFalse(SlowFileExists(d2, fname));
             }
 
-            Org.Apache.Lucene.Store.Lock @lock = dir.ObtainLock(lockname);
-            foreach (Org.Apache.Lucene.Store.Directory other in dirs)
+            Lucene.Store.Lock @lock = dir.ObtainLock(lockname);
+            foreach (Lucene.Store.Directory other in dirs)
             {
                 ExpectThrows(typeof(LockObtainFailedException), (() => other.ObtainLock(lockname)));
             }
@@ -100,9 +100,9 @@ public class TestDirectory : LuceneTestCase
     public virtual void TestNotDirectory()
     {
         System.IO.DirectoryInfo path = CreateTempDir("testnotdir");
-        using (Org.Apache.Lucene.Store.Directory fsDir = new NIOFSDirectory(path))
+        using (Lucene.Store.Directory fsDir = new NIOFSDirectory(path))
         {
-            Org.Apache.Lucene.Store.IndexOutput @out = fsDir.CreateOutput("afile", NewIOContext(Random()));
+            Lucene.Store.IndexOutput @out = fsDir.CreateOutput("afile", NewIOContext(Random()));
             @out.Dispose();
             AssertTrue(SlowFileExists(fsDir, "afile"));
             ExpectThrows(typeof(System.IO.IOException), (() => new NIOFSDirectory(path.Resolve("afile"))));

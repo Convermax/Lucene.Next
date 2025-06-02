@@ -1,8 +1,8 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs;
+namespace Lucene.Codecs;
 public abstract class StoredFieldsWriter : IDisposable, Accountable
 {
     /// <summary>
@@ -65,7 +65,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
     /// <summary>
     /// Writes a stored binary value from a {@link DataInput} and a {@code length}.
     /// </summary>
-    public virtual void WriteField(FieldInfo info, Org.Apache.Lucene.Store.DataInput value, int length)
+    public virtual void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
     {
         byte[] bytes = new byte[length];
         value.ReadBytes(bytes, 0, length);
@@ -190,7 +190,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
             }
         }
 
-        public override void BinaryField(FieldInfo fieldInfo, Org.Apache.Lucene.Store.DataInput value, int length)
+        public override void BinaryField(FieldInfo fieldInfo, Lucene.Store.DataInput value, int length)
         {
             this.pclass.WriteField(Remap(fieldInfo), value, length);
         }

@@ -1,15 +1,15 @@
-using Org.Apache.Lucene.Analysis;
-using Org.Apache.Lucene.Analysis.Tokenattributes;
-using Org.Apache.Lucene.Document;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Tests.Index;
-using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Automaton;
-using Org.Apache.Lucene.Util;
-using Org.Apache.Lucene.Util.Automaton;
-using Org.Apache.Lucene.Util.Fst;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,7 +31,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Tests.Analysis;
+namespace Lucene.Tests.Analysis;
 public abstract class BaseTokenStreamTestCase : LuceneTestCase
 {
     // some helpers to test Analyzers and TokenStreams:
@@ -39,7 +39,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// Attribute that records if it was cleared or not. This is used for testing that
     /// clearAttributes() was called correctly.
     /// </summary>
-    public interface CheckClearAttributesAttribute : Org.Apache.Lucene.Util.Attribute
+    public interface CheckClearAttributesAttribute : Lucene.Util.Attribute
     {
         bool GetAndResetClearCalled();
     }
@@ -155,11 +155,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             payloadAtt = ts.GetAttribute(typeof(PayloadAttribute));
         }
 
-        Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = null;
+        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = null;
         if (flags != null)
         {
-            AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute)));
-            flagsAtt = ts.GetAttribute(typeof(Org.Apache.Lucene.Analysis.Tokenattributes.FlagsAttribute));
+            AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)));
+            flagsAtt = ts.GetAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         }
 
         BoostAttribute boostAtt = null;
@@ -693,7 +693,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         CheckResetException(a, "best effort");
         long seed = random.NextLong();
         bool useCharFilter = random.NextBoolean();
-        Org.Apache.Lucene.Store.Directory dir = null;
+        Lucene.Store.Directory dir = null;
         RandomIndexWriter iw = null;
         string postingsFormat = TestUtil.GetPostingsFormat("dummy");
         bool codecOk = iterations * maxWordLength < 100000 && !(postingsFormat.Equals("SimpleText"));
@@ -767,12 +767,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static void CheckRandomData(Random random, Analyzer a, int iterations, int maxWordLength, bool useCharFilter, bool simple, bool graphOffsetsAreCorrect, RandomIndexWriter iw)
     {
-        Org.Apache.Lucene.Document.Document doc = null;
-        Org.Apache.Lucene.Document.Field field = null, currentField = null;
+        Lucene.Document.Document doc = null;
+        Lucene.Document.Field field = null, currentField = null;
         System.IO.StringReader bogus = new System.IO.StringReader("");
         if (iw != null)
         {
-            doc = new Org.Apache.Lucene.Document.Document();
+            doc = new Lucene.Document.Document();
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             if (random.NextBoolean())
             {
@@ -806,7 +806,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     break;
             }
 
-            currentField = field = new Org.Apache.Lucene.Document.Field("dummy", bogus, ft);
+            currentField = field = new Lucene.Document.Field("dummy", bogus, ft);
             doc.Add(currentField);
         }
 
@@ -822,7 +822,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     {
                         // pile up a multivalued field
                         IndexableFieldType ft = field.FieldType();
-                        currentField = new Org.Apache.Lucene.Document.Field("dummy", bogus, ft);
+                        currentField = new Lucene.Document.Field("dummy", bogus, ft);
                         doc.Add(currentField);
                     }
                     else
@@ -902,7 +902,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         CheckAnalysisConsistency(random, a, useCharFilter, text, graphOffsetsAreCorrect, null);
     }
 
-    private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Org.Apache.Lucene.Document.Field field)
+    private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Lucene.Document.Field field)
     {
         if (VERBOSE)
         {
@@ -1231,7 +1231,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// </summary>
     public static void AssertGraphStrings(TokenStream tokenStream, params string[] expectedStrings)
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
+        Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         HashSet<string> expectedStringsSet = new HashSet(Arrays.AsList(expectedStrings));
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
@@ -1271,7 +1271,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// </summary>
     public static HashSet<string> GetGraphStrings(TokenStream tokenStream)
     {
-        Org.Apache.Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
+        Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
         HashSet<string> paths = new HashSet();

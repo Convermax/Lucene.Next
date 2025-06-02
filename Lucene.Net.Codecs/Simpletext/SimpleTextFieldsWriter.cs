@@ -1,7 +1,7 @@
-using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,10 +23,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Codecs.Simpletext;
+namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextFieldsWriter : FieldsConsumer
 {
-    private Org.Apache.Lucene.Store.IndexOutput @out;
+    private Lucene.Store.IndexOutput @out;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     private readonly SegmentWriteState writeState;
     internal readonly string segment;
@@ -107,7 +107,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 }
             }
 
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             PostingsEnum postingsEnum = null;
             // for each term in field
             while (true)

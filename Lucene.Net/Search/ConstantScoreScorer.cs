@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Search;
+namespace Lucene.Search;
 public sealed class ConstantScoreScorer : Scorer
 {
     private class DocIdSetIteratorWrapper : DocIdSetIterator
@@ -114,9 +114,9 @@ public sealed class ConstantScoreScorer : Scorer
             return this.pclass.twoPhaseIterator.MatchCost();
         }
 
-        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approximation;
+        private readonly Lucene.Search.DocIdSetIterator approximation;
         private readonly ConstantScoreScorer pclass;
-        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approximation, ConstantScoreScorer pclass) : base(approximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, ConstantScoreScorer pclass) : base(approximation)
         {
             this.pclass = pclass;
         }

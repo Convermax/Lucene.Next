@@ -1,5 +1,5 @@
-using Org.Apache.Lucene.Store;
-using Org.Apache.Lucene.Util;
+using Lucene.Store;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,20 +21,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Org.Apache.Lucene.Util.Packed;
+namespace Lucene.Util.Packed;
 public sealed class DirectMonotonicWriter
 {
     public static readonly int MIN_BLOCK_SHIFT = 2;
     public static readonly int MAX_BLOCK_SHIFT = 22;
-    internal readonly Org.Apache.Lucene.Store.IndexOutput meta;
-    internal readonly Org.Apache.Lucene.Store.IndexOutput data;
+    internal readonly Lucene.Store.IndexOutput meta;
+    internal readonly Lucene.Store.IndexOutput data;
     internal readonly long numValues;
     internal readonly long baseDataPointer;
     internal readonly long[] buffer;
     internal int bufferSize;
     internal long count;
     internal bool finished;
-    internal DirectMonotonicWriter(Org.Apache.Lucene.Store.IndexOutput metaOut, Org.Apache.Lucene.Store.IndexOutput dataOut, long numValues, int blockShift)
+    internal DirectMonotonicWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput dataOut, long numValues, int blockShift)
     {
         if (blockShift < MIN_BLOCK_SHIFT || blockShift > MAX_BLOCK_SHIFT)
         {
@@ -158,7 +158,7 @@ public sealed class DirectMonotonicWriter
     /// 2<sup>{@code blockShift}</sup> values. Metadata will be written to {@code metaOut} and actual
     /// data to {@code dataOut}.
     /// </summary>
-    public static DirectMonotonicWriter GetInstance(Org.Apache.Lucene.Store.IndexOutput metaOut, Org.Apache.Lucene.Store.IndexOutput dataOut, long numValues, int blockShift)
+    public static DirectMonotonicWriter GetInstance(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput dataOut, long numValues, int blockShift)
     {
         return new DirectMonotonicWriter(metaOut, dataOut, numValues, blockShift);
     }
