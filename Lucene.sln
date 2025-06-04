@@ -17,6 +17,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Codecs", "Lucene.Cod
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dummy", "Dummy\Dummy.csproj", "{F7D832E5-B29D-40F7-B963-507E6BBC6A03}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Analysis", "Lucene.Analysis\Lucene.Analysis.csproj", "{8A2FFC95-34A7-4DE1-A065-D2D674E50561}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Tests.Analysis", "Lucene.Tests.Analysis\Lucene.Tests.Analysis.csproj", "{61B48E2F-8E9E-4311-BA4B-328F51E025C9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +55,14 @@ Global
 		{F7D832E5-B29D-40F7-B963-507E6BBC6A03}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F7D832E5-B29D-40F7-B963-507E6BBC6A03}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F7D832E5-B29D-40F7-B963-507E6BBC6A03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A2FFC95-34A7-4DE1-A065-D2D674E50561}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A2FFC95-34A7-4DE1-A065-D2D674E50561}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A2FFC95-34A7-4DE1-A065-D2D674E50561}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A2FFC95-34A7-4DE1-A065-D2D674E50561}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
