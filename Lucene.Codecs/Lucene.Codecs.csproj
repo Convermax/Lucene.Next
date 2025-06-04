@@ -7,10 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Lucene.Net\Lucene.Net.csproj" />
+    <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="Lucene.Net.Tests.Codecs" />
+		<InternalsVisibleTo Include="Lucene.Tests.Codecs" />
 	</ItemGroup>
 </Project>

@@ -45,11 +45,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Lucene.Net.Codecs\Lucene.Net.Codecs.csproj" />
-    <ProjectReference Include="..\Lucene.Net\Lucene.Net.csproj" />
+    <ProjectReference Include="..\Lucene.Codecs\Lucene.Codecs.csproj" />
+    <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
     <ItemGroup>
-	    <InternalsVisibleTo Include="Lucene.Net.Tests.TestFramework" />
+	    <InternalsVisibleTo Include="Lucene.Tests.TestFramework" />
     </ItemGroup>
     <ItemGroup>
 		<PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />

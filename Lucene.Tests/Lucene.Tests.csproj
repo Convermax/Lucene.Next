@@ -40,8 +40,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-    <ProjectReference Include="..\Lucene.Net.TestFramework\Lucene.Net.TestFramework.csproj" />
-    <ProjectReference Include="..\Lucene.Net\Lucene.Net.csproj" />
+    <ProjectReference Include="..\Lucene.TestFramework\Lucene.TestFramework.csproj" />
+    <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="coverlet.collector" Version="6.0.0" />

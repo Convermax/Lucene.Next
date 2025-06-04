@@ -32,8 +32,8 @@
     <ProjectReference Include="..\Dummy\Dummy.csproj" />
   </ItemGroup>
 	<ItemGroup>
-		<InternalsVisibleTo Include="Lucene.Net.Tests" />
-		<InternalsVisibleTo Include="Lucene.Net.TestFramework" />
+		<InternalsVisibleTo Include="Lucene.Tests" />
+		<InternalsVisibleTo Include="Lucene.TestFramework" />
 	</ItemGroup>
 
 </Project>
