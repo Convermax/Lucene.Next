@@ -20,7 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Util.Packed.PackedInts;
+using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 public class PackedInts

@@ -809,9 +809,10 @@ public class TestIndexWriterDelete : LuceneTestCase
         startDir.Dispose();
     }
 
-    [SkippableFact]
-    public virtual // an Exception is hit during flush.
- void TestErrorAfterApplyDeletes()
+    [Fact(Skip = "Disabled by java lucene maintainers")] 
+    // This test tests that buffered deletes are cleared when
+    // an Exception is hit during flush.
+    public virtual void TestErrorAfterApplyDeletes()
     {
         MockDirectoryWrapper.Failure failure = new AnonymousFailure();
         string[] keywords = new[]

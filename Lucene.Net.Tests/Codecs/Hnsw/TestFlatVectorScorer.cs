@@ -28,7 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 using static System.MatcherAssert;
 using static System.MatcherAssert.Matchers;
-using Org.Apache.Lucene.Tests.Store;
+using Lucene.Tests.Store;
 
 namespace Lucene.Codecs.Hnsw;
 public class TestFlatVectorScorer : BaseVectorizationTestCase
@@ -42,7 +42,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         this.newDirectory = newDirectory;
     }
 
-    [ParametersFactory]
+    //[ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
         var scorers = List.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());

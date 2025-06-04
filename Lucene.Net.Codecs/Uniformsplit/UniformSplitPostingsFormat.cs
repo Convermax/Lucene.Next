@@ -55,7 +55,7 @@ public class UniformSplitPostingsFormat : PostingsFormat
     /// <param name = "targetNumBlockLines">Target number of lines per block. Must be strictly greater than 0.
     ///     The parameters can be pre-validated with {@link
     ///     UniformSplitTermsWriter#validateSettings(int, int)}. There is one term per block line, with
-    ///     its corresponding details ({@link org.apache.lucene.index.TermState}).</param>
+    ///     its corresponding details ({@link lucene.index.TermState}).</param>
     /// <param name = "deltaNumLines">Maximum allowed delta variation of the number of lines per block. Must be
     ///     greater than or equal to 0 and strictly less than {@code targetNumBlockLines}. The block
     ///     size will be {@code targetNumBlockLines}+-{@code deltaNumLines}. The block size must always

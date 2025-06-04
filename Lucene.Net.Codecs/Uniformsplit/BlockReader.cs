@@ -193,7 +193,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// <summary>
     /// Seeks to the provided term in this block.
     /// 
-    /// <p>Does not exceed this block; {@link org.apache.lucene.index.TermsEnum.SeekStatus#END} is
+    /// <p>Does not exceed this block; {@link lucene.index.TermsEnum.SeekStatus#END} is
     /// returned if it follows the block.
     /// 
     /// <p>Compares the line terms with the <code>searchedTerm</code>, taking advantage of the

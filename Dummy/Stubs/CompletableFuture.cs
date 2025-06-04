@@ -13,8 +13,20 @@ public class CompletableFuture<T1>:Future<T1>
 
     public static CompletableFuture<DummyVoid> AllOf<T>(params CompletableFuture<T>[] completableFutures)
     {
-        Task.WaitAll(completableFutures.Select(f => f.tcs.Task));
-        return new CompletableFuture<DummyVoid>(new DummyVoid());
+        //TODO: this is silly
+        var task = Task.WhenAll(completableFutures.Select(f => f.tcs.Task));
+        var res =  new CompletableFuture<DummyVoid>(new DummyVoid());
+        task.ContinueWith(task =>
+        {
+            if (task.IsCanceled)
+                res.tcs.SetCanceled();
+            else if (task.IsFaulted)
+                res.tcs.SetException(task.Exception.InnerExceptions);
+            else
+                res.tcs.SetResult(new DummyVoid());
+        });
+        task.Start();
+        return res;
     }
 
     public static CompletableFuture<R> SupplyAsync<R>(Func<R> func, ExecutorService executorService)

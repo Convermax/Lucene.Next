@@ -31,7 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Index.VectorEncoding;
+using static Lucene.Index.VectorEncoding;
 using static System.RandomizedTest;
 
 namespace Lucene.Util.Hnsw;

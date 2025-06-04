@@ -428,8 +428,8 @@ public abstract class ShapeDocValues
 
     /// <summary>
     /// Builds an in memory binary tree of tessellated triangles. This logic comes from {@code
-    /// org.apache.lucene.geo.ComponentTree} which originated from {@code
-    /// org.apache.lucene.geo.EdgeTree}
+    /// lucene.geo.ComponentTree} which originated from {@code
+    /// lucene.geo.EdgeTree}
     /// 
     /// <p>The tree is serialized on disk in a variable format which becomes a compressed
     /// representation of the doc value format for the Geometry Component Tree

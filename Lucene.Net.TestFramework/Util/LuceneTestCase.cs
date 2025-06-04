@@ -50,6 +50,10 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     [TagState(enabled: false, sysProperty: SYSPROP_NIGHTLY)]
     public class NightlyAttribute : System.Attribute
     {
+        public NightlyAttribute() : base()
+        {
+            Skip = "Nightly";
+        }
     }
 
     /// <summary>
@@ -74,6 +78,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
         public MonsterAttribute(string value)
         {
+            Skip = "Monster";
             this.value = value;
         }
     }
@@ -91,6 +96,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         public AwaitsFixAttribute(string bugUrl)
         {
             this.bugUrl = bugUrl;
+            Skip = bugUrl;
         }
     }
 

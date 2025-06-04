@@ -52,7 +52,7 @@ public abstract class MultiTermQuery : Query
     /// <p>This method aims to balance the benefits of both {@link #CONSTANT_SCORE_BOOLEAN_REWRITE} and
     /// {@link #CONSTANT_SCORE_REWRITE} by enabling skipping and early termination over costly terms
     /// while limiting the overhead of a BooleanQuery with many terms. It also ensures you cannot hit
-    /// {@link org.apache.lucene.search.IndexSearcher.TooManyClauses}. For some use-cases with all low
+    /// {@link lucene.search.IndexSearcher.TooManyClauses}. For some use-cases with all low
     /// cost terms, {@link #CONSTANT_SCORE_REWRITE} may be more performant. While for some use-cases
     /// with all high cost terms, {@link #CONSTANT_SCORE_BOOLEAN_REWRITE} may be better.
     /// </summary>
@@ -84,8 +84,8 @@ public abstract class MultiTermQuery : Query
     }
 
     /// <summary>
-    /// A rewrite method that uses {@link org.apache.lucene.index.DocValuesType#SORTED} / {@link
-    /// org.apache.lucene.index.DocValuesType#SORTED_SET} doc values to find matching docs through a
+    /// A rewrite method that uses {@link lucene.index.DocValuesType#SORTED} / {@link
+    /// lucene.index.DocValuesType#SORTED_SET} doc values to find matching docs through a
     /// post-filtering type approach. This will be very slow if used in isolation, but will likely be
     /// the most performant option when combined with a sparse query clause. All matching docs are
     /// assigned a constant score equal to the query's boost.

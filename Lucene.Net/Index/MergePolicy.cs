@@ -965,7 +965,7 @@ public abstract class MergePolicy
         /// Returns the number of deletes a merge would claim back if the given segment is merged.
         /// </summary>
         /// <param name = "info">the segment to get the number of deletes for</param>
-        /// <remarks>@seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, org.apache.lucene.util.IOSupplier)</remarks>
+        /// <remarks>@seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, lucene.util.IOSupplier)</remarks>
         int NumDeletesToMerge(SegmentCommitInfo info);
         /// <summary>
         /// Returns the number of deleted documents in the given segments.

@@ -35,8 +35,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
-using Version = Org.Apache.Lucene.Util.Version;
-using static Org.Apache.Lucene.Index.MergePolicy;
+using Version = Lucene.Util.Version;
+using static Lucene.Index.MergePolicy;
 
 namespace Lucene.Index;
 public class TestIndexWriter : LuceneTestCase
@@ -4804,7 +4804,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
-        public AnonymousOrgApacheLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 
@@ -5309,7 +5309,7 @@ public class TestIndexWriter : LuceneTestCase
                 Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(SortedSetDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
                 ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
-                AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'NONE', but it has 'RANGE'.", ex.GetMessage());
+                AssertEquals("Inconsistency of field data structures across documents for field [Fact] of doc [1]. doc values skip index type: expected 'NONE', but it has 'RANGE'.", ex.GetMessage());
             }
         }
     }

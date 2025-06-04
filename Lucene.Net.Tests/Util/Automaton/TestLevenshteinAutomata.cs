@@ -256,7 +256,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
 
     // *****************************
     // Compute Levenshtein distance: see
-    // org.apache.commons.lang.StringUtils#getLevenshteinDistance(String, String)
+    // commons.lang.StringUtils#getLevenshteinDistance(String, String)
     // *****************************
     private int GetDistance(string target, string other)
     {

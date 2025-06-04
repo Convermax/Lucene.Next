@@ -37,8 +37,7 @@ public class TestPointQueries : LuceneTestCase
     // Controls what range of values we randomly generate, so we sometimes test narrow ranges:
     internal static long valueMid;
     internal static int valueRange;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestPointQueries()
     {
         if (Random().NextBoolean())
         {

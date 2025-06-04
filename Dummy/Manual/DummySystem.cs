@@ -18,7 +18,7 @@ public class DummySystem
     }
     public static void ClearProperty(string key)
     {
-        throw new NotImplementedException();
+        Environment.SetEnvironmentVariable(key, null);
     }
 
     public static long CurrentTimeMillis()
@@ -89,7 +89,7 @@ public class DummySystem
 
     public static void SetProperty(string key, string value)
     {
-        throw new NotImplementedException();
+        Environment.SetEnvironmentVariable(key, value);
     }
 
     public static string SYSPROP_ITERATIONS()

@@ -98,7 +98,7 @@ public abstract class FieldComparator
     public abstract int Compare(int slot1, int slot2);
     /// <summary>
     /// Get a per-segment {@link LeafFieldComparator} to collect the given {@link
-    /// org.apache.lucene.index.LeafReaderContext}. All docIDs supplied to this {@link
+    /// lucene.index.LeafReaderContext}. All docIDs supplied to this {@link
     /// LeafFieldComparator} are relative to the current reader (you must add docBase if you need to
     /// map it to a top-level docID).
     /// </summary>

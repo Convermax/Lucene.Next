@@ -409,7 +409,7 @@ internal class PointValuesWriter
             private MutableSortingPointValues pclass;
             private PointValues.IntersectVisitor visitor;
 
-            public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(MutableSortingPointValues pclass, PointValues.IntersectVisitor visitor)
+            public AnonymousLuceneIndexPointValuesIntersectVisitor(MutableSortingPointValues pclass, PointValues.IntersectVisitor visitor)
             {
                 this.pclass = pclass;
                 this.visitor = visitor;

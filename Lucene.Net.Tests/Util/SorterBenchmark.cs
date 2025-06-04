@@ -19,7 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 
 namespace Lucene.Util;
 public class SorterBenchmark

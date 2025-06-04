@@ -22,7 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsWriter;
+using static Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsWriter;
 
 namespace Lucene.Codecs;
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter

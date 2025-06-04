@@ -62,8 +62,8 @@ public sealed class Sorter
         public abstract int NewToOld(int docID);
         /// <summary>
         /// Return the number of documents in this map. This must be equal to the {@link
-        /// org.apache.lucene.index.LeafReader#maxDoc() number of documents} of the {@link
-        /// org.apache.lucene.index.LeafReader} which is sorted.
+        /// lucene.index.LeafReader#maxDoc() number of documents} of the {@link
+        /// lucene.index.LeafReader} which is sorted.
         /// </summary>
         public abstract int Size();
     }

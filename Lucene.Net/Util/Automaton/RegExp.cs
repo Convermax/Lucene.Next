@@ -361,7 +361,7 @@ public class RegExp
                 a = Operations.Union(list);
                 break;
             case Kind.REGEXP_CONCATENATION:
-                list = new List<Org.Apache.Lucene.Util.Automaton.Automaton>();
+                list = new List<Lucene.Util.Automaton.Automaton>();
                 FindLeaves(exp1, Kind.REGEXP_CONCATENATION, list, automata, automaton_provider);
                 FindLeaves(exp2, Kind.REGEXP_CONCATENATION, list, automata, automaton_provider);
                 a = Operations.Concatenate(list);

@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Index;
 public class BaseTestCheckIndex : LuceneTestCase
 {
-    public virtual void TestDeletedDocs(Lucene.Store.Directory dir)
+    protected virtual void TestDeletedDocs(Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int i = 0; i < 19; i++)
@@ -88,7 +88,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.Dispose();
     }
 
-    public virtual void TestChecksumsOnly(Lucene.Store.Directory dir)
+    protected virtual void TestChecksumsOnly(Lucene.Store.Directory dir)
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
@@ -116,7 +116,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    public virtual void TestChecksumsOnlyVerbose(Lucene.Store.Directory dir)
+    protected virtual void TestChecksumsOnlyVerbose(Lucene.Store.Directory dir)
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
@@ -144,7 +144,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    public virtual void TestObtainsLock(Lucene.Store.Directory dir)
+    protected virtual void TestObtainsLock(Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));
         iw.AddDocument(new Lucene.Document.Document());

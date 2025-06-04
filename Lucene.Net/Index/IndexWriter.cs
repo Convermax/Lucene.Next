@@ -6634,7 +6634,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     /// <param name = "info">the segment to get the number of deletes for</param>
     /// <remarks>
-    /// @seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, org.apache.lucene.util.IOSupplier)
+    /// @seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, lucene.util.IOSupplier)
     /// @lucene.experimental
     /// </remarks>
     public int NumDeletesToMerge(SegmentCommitInfo info)
@@ -7213,10 +7213,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private sealed class AnonymousFieldInfosBuilder : Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder
+    private sealed class AnonymousFieldInfosBuilder : Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder
     {
         private readonly FieldInfos.Builder builder;
-        public Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder Add(FieldInfo fi)
+        public Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder Add(FieldInfo fi)
         {
             builder.Add(fi);
             return this;
@@ -7249,7 +7249,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             IndexWriter.SetMaxDocs(limit);
         }
 
-        public Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
+        public Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
         {
             return new AnonymousFieldInfosBuilder(softDeletesFieldName, parentFieldName);
         }

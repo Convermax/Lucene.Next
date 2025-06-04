@@ -45,10 +45,8 @@ public class TestMultiLevelSkipList : LuceneTestCase
         }
     }
 
-    [Before]
-    public override void SetUp()
+    public TestMultiLevelSkipList()
     {
-        base.SetUp();
         counter = 0;
     }
 

@@ -20,7 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Search.ConjunctionScorer;
+using static Lucene.Search.ConjunctionScorer;
 
 namespace Lucene.Index;
 public class TestTermsHashPerField : LuceneTestCase

@@ -92,7 +92,7 @@ public class TestIntBlockPool : LuceneTestCase
     {
         internal readonly int[] buffer = new int[0];
 
-        public AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
+        public AnonymousLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
         {
         }
 

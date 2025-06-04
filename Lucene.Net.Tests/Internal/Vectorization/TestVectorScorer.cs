@@ -32,10 +32,9 @@ namespace Lucene.Internal.Vectorization;
 public class TestVectorScorer : LuceneTestCase
 {
     private static readonly double DELTA = 1E-5;
-    private static readonly FlatVectorsScorer DEFAULT_SCORER = DefaultFlatVectorScorer.INSTANCE;
-    private static readonly FlatVectorsScorer MEMSEG_SCORER = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
-    [BeforeClass]
-    public static void BeforeClass()
+    internal static readonly FlatVectorsScorer DEFAULT_SCORER = DefaultFlatVectorScorer.INSTANCE;
+    internal static readonly FlatVectorsScorer MEMSEG_SCORER = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
+    public TestVectorScorer()
     {
         AssumeTrue("Test only works when the Memory segment scorer is present.", MEMSEG_SCORER.GetType() != DEFAULT_SCORER.GetType());
     }

@@ -203,7 +203,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
 
     public void Dispose()
     {
-        WaitTask.Dispose();
+        //WaitTask.Dispose();
     }
 
     private ThreadWrapper(Thread th)

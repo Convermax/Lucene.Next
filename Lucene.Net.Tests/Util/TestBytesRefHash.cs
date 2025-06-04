@@ -26,8 +26,7 @@ public class TestBytesRefHash : LuceneTestCase
 {
     internal BytesRefHash hash;
     internal ByteBlockPool pool;
-    [Before]
-    public override void SetUp()
+    public TestBytesRefHash()
     {
         base.SetUp();
         pool = NewPool();
@@ -46,7 +45,7 @@ public class TestBytesRefHash : LuceneTestCase
     }
 
     /// <summary>
-    /// Test method for {@link org.apache.lucene.util.BytesRefHash#size()}.
+    /// Test method for {@link lucene.util.BytesRefHash#size()}.
     /// </summary>
     public virtual void TestSize()
     {
@@ -81,7 +80,7 @@ public class TestBytesRefHash : LuceneTestCase
     }
 
     /// <summary>
-    /// Test method for {@link org.apache.lucene.util.BytesRefHash#get(int, BytesRef)} .
+    /// Test method for {@link lucene.util.BytesRefHash#get(int, BytesRef)} .
     /// </summary>
     public virtual void TestGet()
     {
@@ -130,7 +129,7 @@ public class TestBytesRefHash : LuceneTestCase
     }
 
     /// <summary>
-    /// Test method for {@link org.apache.lucene.util.BytesRefHash#compact()}.
+    /// Test method for {@link lucene.util.BytesRefHash#compact()}.
     /// </summary>
     public virtual void TestCompact()
     {
@@ -181,7 +180,7 @@ public class TestBytesRefHash : LuceneTestCase
     }
 
     /// <summary>
-    /// Test method for {@link org.apache.lucene.util.BytesRefHash#sort()}.
+    /// Test method for {@link lucene.util.BytesRefHash#sort()}.
     /// </summary>
     public virtual void TestSort()
     {
@@ -227,7 +226,7 @@ public class TestBytesRefHash : LuceneTestCase
 
     /// <summary>
     /// Test method for {@link
-    /// org.apache.lucene.util.BytesRefHash#add(org.apache.lucene.util.BytesRef)} .
+    /// lucene.util.BytesRefHash#add(lucene.util.BytesRef)} .
     /// </summary>
     public virtual void TestAdd()
     {
@@ -418,7 +417,7 @@ public class TestBytesRefHash : LuceneTestCase
     }
 
     /// <summary>
-    /// Test method for {@link org.apache.lucene.util.BytesRefHash#addByPoolOffset(int)} .
+    /// Test method for {@link lucene.util.BytesRefHash#addByPoolOffset(int)} .
     /// </summary>
     public virtual void TestAddByPoolOffset()
     {

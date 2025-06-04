@@ -1348,7 +1348,7 @@ public class TestBKD : LuceneTestCase
         private int numDataDims;
         private int numBytesPerDim;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3(int numDataDims, int numBytesPerDim)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor3(int numDataDims, int numBytesPerDim)
         {
             this.numDataDims = numDataDims;
             this.numBytesPerDim = numBytesPerDim;
@@ -1424,7 +1424,7 @@ public class TestBKD : LuceneTestCase
     {
         private int[] count;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4(int[] count)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor4(int[] count)
         {
             this.count = count;
         }
@@ -1500,7 +1500,7 @@ public class TestBKD : LuceneTestCase
         private readonly int bytesPerDim;
         private readonly int numIndexDims;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor5(int[] count, int numDims, int bytesPerDim, int numIndexDims)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor5(int[] count, int numDims, int bytesPerDim, int numIndexDims)
         {
             this.count = count;
             this.numDims = numDims;
@@ -1627,7 +1627,7 @@ public class TestBKD : LuceneTestCase
         private byte[] uniquePointValue;
         private int numBytesPerDim;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor8(byte[] uniquePointValue, int numBytesPerDim)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor8(byte[] uniquePointValue, int numBytesPerDim)
         {
             this.uniquePointValue = uniquePointValue;
             this.numBytesPerDim = numBytesPerDim;

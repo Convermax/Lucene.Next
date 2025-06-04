@@ -259,7 +259,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         private byte[] value;
         private bool allowEqual;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(ValueAndDoc vd, ByteArrayComparator comparator, bool lastDoc, byte[] value, bool allowEqual)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(ValueAndDoc vd, ByteArrayComparator comparator, bool lastDoc, byte[] value, bool allowEqual)
         {
             this.vd = vd;
             this.comparator = comparator;
@@ -349,7 +349,6 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
         Deque<Lucene.Index.PointValues.PointTree> stack = new Deque<PointTree>();
-        outer:
             while (true)
             {
                 // Move to the next node
@@ -358,7 +357,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                     if (pointTree.MoveToParent() == false)
                     {
                         // No next node
-                        break;
+                        goto outerEnd;
                     }
                 }
 
@@ -371,6 +370,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
                 stack.Push(pointTree.Clone());
             }
+    outerEnd:
 
         while (stack.IsEmpty() == false)
         {
@@ -413,7 +413,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         private byte[] value;
         private int[] lastDoc;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(ByteArrayComparator comparator, byte[] value, int[] lastDoc)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(ByteArrayComparator comparator, byte[] value, int[] lastDoc)
         {
             this.comparator = comparator;
             this.value = value;

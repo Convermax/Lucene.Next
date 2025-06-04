@@ -38,7 +38,7 @@ public class TestCodecReported : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestCorrectCodecReported()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));

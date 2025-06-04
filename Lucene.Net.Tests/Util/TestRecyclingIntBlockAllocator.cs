@@ -25,10 +25,8 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
 {
     /// <summary>
     /// </summary>
-    [Before]
-    public override void SetUp()
+    public TestRecyclingIntBlockAllocator()
     {
-        base.SetUp();
     }
 
     private RecyclingIntBlockAllocator NewAllocator()

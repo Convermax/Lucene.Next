@@ -672,7 +672,7 @@ public class TestFSTs : LuceneTestCase
     // TODO: can FST be used to index all internal substrings,
     // mapping to term?
     // java -cp
-    // ../build/codecs/classes/java:../test-framework/lib/randomizedtesting-runner-*.jar:../build/core/classes/test:../build/core/classes/test-framework:../build/core/classes/java:../build/test-framework/classes/java:../test-framework/lib/junit-4.10.jar org.apache.lucene.util.fst.TestFSTs /xold/tmp/allTerms3.txt out
+    // ../build/codecs/classes/java:../test-framework/lib/randomizedtesting-runner-*.jar:../build/core/classes/test:../build/core/classes/test-framework:../build/core/classes/java:../build/test-framework/classes/java:../test-framework/lib/junit-4.10.jar lucene.util.fst.TestFSTs /xold/tmp/allTerms3.txt out
     public static void Entry(string[] args)
     {
         int limit = int.MaxValue;

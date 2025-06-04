@@ -25,7 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Search.SortField.Type;
+using static Lucene.Search.SortField.Type;
 
 namespace Lucene.Search;
 public class TestLongValuesSource : LuceneTestCase

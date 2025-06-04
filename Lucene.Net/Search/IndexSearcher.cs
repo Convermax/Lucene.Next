@@ -657,8 +657,8 @@ public class IndexSearcher
     /// </summary>
     /// <param name = "query">The query to search for</param>
     /// <param name = "n">Return only the top n results</param>
-    /// <param name = "sort">The {@link org.apache.lucene.search.Sort} object</param>
-    /// <returns>The top docs, sorted according to the supplied {@link org.apache.lucene.search.Sort}
+    /// <param name = "sort">The {@link lucene.search.Sort} object</param>
+    /// <returns>The top docs, sorted according to the supplied {@link lucene.search.Sort}
     ///     instance</returns>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
     public virtual TopFieldDocs Search(Query query, int n, Sort sort)

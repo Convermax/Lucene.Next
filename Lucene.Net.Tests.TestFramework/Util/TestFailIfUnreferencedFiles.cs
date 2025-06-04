@@ -22,7 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Util.Fst.Util;
+using static Lucene.Util.Fst.Util;
 using Result = Special.Result;
 
 namespace Lucene.Tests.Util;

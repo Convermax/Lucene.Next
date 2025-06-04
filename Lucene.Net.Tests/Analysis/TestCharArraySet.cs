@@ -439,7 +439,7 @@ public class TestCharArraySet : LuceneTestCase
     public virtual void TestToString()
     {
         CharArraySet set = CharArraySet.Copy(Collections.Singleton("test"));
-        AssertEquals("[test]", set.ToString());
+        AssertEquals("[Fact]", set.ToString());
         set.Add("test2");
         AssertTrue(set.ToString().Contains(", "));
     }

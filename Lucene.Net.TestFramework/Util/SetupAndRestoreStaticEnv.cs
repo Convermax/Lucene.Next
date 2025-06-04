@@ -32,7 +32,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Globalization;
-using Org.Apache.Lucene.TestFramework.Util;
+using Lucene.TestFramework.Util;
 using System.Reflection;
 
 namespace Lucene.Tests.Util;

@@ -19,7 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Util.Quantization.ScalarQuantizedVectorSimilarity;
+using static Lucene.Util.Quantization.ScalarQuantizedVectorSimilarity;
 
 namespace Lucene.Index;
 public enum VectorSimilarityFunction

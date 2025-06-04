@@ -20,7 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Org.Apache.Lucene.Document;
+using Lucene.Document;
 
 namespace Lucene.Index;
 public sealed class DocumentsWriterFlushControl : Accountable, IDisposable

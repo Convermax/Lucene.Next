@@ -288,6 +288,10 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             {
                 testOutput.Write(sb.ToString());
             }
+            else
+            {
+                sb.Clear();
+            }
         }
     }
 
@@ -298,7 +302,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
     /// <summary>
     /// </summary>
-    protected virtual void Before()
+    public virtual void Before()
     {
         if (IsEnforced())
         {
@@ -362,7 +366,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// We're only interested in failing the suite if it was successful (otherwise just propagate the
     /// original problem and don't bother doing anything else).
     /// </summary>
-    protected virtual void AfterIfSuccessful()
+    public virtual void AfterIfSuccessful()
     {
         if (IsEnforced())
         {
@@ -382,12 +386,12 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         }
     }
 
-    protected virtual void AfterAlways(IList<Exception> errors)
+    public virtual void AfterAlways()
     {
         ResetCaptureState();
     }
 
-    private void ResetCaptureState()
+    private static void ResetCaptureState()
     {
         capturedSystemOut.Flush();
         capturedSystemErr.Flush();
@@ -405,5 +409,6 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     {
         delegateOutStream.AttachTestCapture(null);
         delegateErrStream.AttachTestCapture(null);
+        ResetCaptureState();
     }
 }

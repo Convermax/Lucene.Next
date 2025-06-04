@@ -75,7 +75,7 @@ public class TestBeforeAfterOverrides : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestBefore()
     {
         Result result = JUnitCore.RunClasses(typeof(Before3));
@@ -83,7 +83,7 @@ public class TestBeforeAfterOverrides : WithNestedTests
         DummyAssert.AssertTrue(result.GetFailures()[0].GetTrace().Contains("There are overridden methods"));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAfter()
     {
         Result result = JUnitCore.RunClasses(typeof(Before3));

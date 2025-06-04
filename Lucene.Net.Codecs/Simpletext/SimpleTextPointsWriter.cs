@@ -79,7 +79,7 @@ internal class SimpleTextPointsWriter : PointsWriter
     {
         private SimpleTextBKDWriter writer;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(SimpleTextBKDWriter writer)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(SimpleTextBKDWriter writer)
         {
             this.writer = writer;
         }

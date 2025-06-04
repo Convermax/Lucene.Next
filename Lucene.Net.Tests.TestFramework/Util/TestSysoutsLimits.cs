@@ -54,7 +54,7 @@ public class TestSysoutsLimits : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestOverSoftLimit()
     {
         JUnitCore core = new JUnitCore();
@@ -73,7 +73,7 @@ public class TestSysoutsLimits : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestUnderLimit()
     {
         JUnitCore core = new JUnitCore();

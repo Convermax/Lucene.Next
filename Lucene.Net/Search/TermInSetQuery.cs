@@ -22,7 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Org.Apache.Lucene.Util;
+using Lucene.Util;
 
 namespace Lucene.Search;
 public class TermInSetQuery : MultiTermQuery, Accountable
@@ -235,7 +235,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     }
 
     /// <summary>
-    /// Like a baby {@link org.apache.lucene.index.AutomatonTermsEnum}, ping-pong intersects the terms
+    /// Like a baby {@link lucene.index.AutomatonTermsEnum}, ping-pong intersects the terms
     /// dict against our encoded query terms.
     /// </summary>
     private class SetEnum : FilteredTermsEnum

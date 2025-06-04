@@ -26,7 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Version = Org.Apache.Lucene.Util.Version;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestCodecs : LuceneTestCase
@@ -46,8 +46,7 @@ public class TestCodecs : LuceneTestCase
     // must be > 16 to test skipping
     private static readonly int DOC_FREQ_RAND = 500;
     private static readonly int TERM_DOC_FREQ_RAND = 20;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestCodecs()
     {
         NUM_TEST_ITER = AtLeast(20);
     }

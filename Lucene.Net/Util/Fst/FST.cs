@@ -22,7 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Util.Fst.FST;
+using static Lucene.Util.Fst.FST;
 
 namespace Lucene.Util.Fst;
 public sealed partial class FST<T> : FST, Accountable

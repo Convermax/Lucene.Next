@@ -763,7 +763,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     /// <summary>
     /// Does the actual merge, by calling {@link
-    /// org.apache.lucene.index.MergeScheduler.MergeSource#merge}
+    /// lucene.index.MergeScheduler.MergeSource#merge}
     /// </summary>
     protected virtual void DoMerge(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
     {

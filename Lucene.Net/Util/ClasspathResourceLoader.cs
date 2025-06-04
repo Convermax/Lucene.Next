@@ -51,7 +51,7 @@ public sealed class ClasspathResourceLoader : ResourceLoader
         Stream stream = (clazz != null) ? clazz.GetResourceAsStream(resource) : loader.GetResourceAsStream(resource);
         if (stream == null)
         {
-            throw new System.IO.IOException("Resource not found (if you use Java Module System, make sure to open " + "module and package containing resources to 'org.apache.lucene.core' module): " + resource);
+            throw new System.IO.IOException("Resource not found (if you use Java Module System, make sure to open " + "module and package containing resources to 'lucene.core' module): " + resource);
         }
 
         return stream;

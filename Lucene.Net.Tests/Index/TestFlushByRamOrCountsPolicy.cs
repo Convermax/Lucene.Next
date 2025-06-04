@@ -33,9 +33,9 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         lineDocFile = new LineFileDocs(Random());
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         lineDocFile.Dispose();
         lineDocFile = null;
     }

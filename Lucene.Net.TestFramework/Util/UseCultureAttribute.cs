@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit.v3;
 
-namespace Org.Apache.Lucene.TestFramework.Util;
+namespace Lucene.TestFramework.Util;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public class UseCultureAttribute : BeforeAfterTestAttribute

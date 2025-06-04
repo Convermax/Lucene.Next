@@ -135,7 +135,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         indexStore.Dispose();
     }
 
-    [SkippableFact]
+    [Fact(Skip = "LUCENE-3821 fixes sloppy phrase scoring, except for this known problem")]
     public virtual void TestMultiSloppyWithRepeats()
     {
         Lucene.Store.Directory indexStore = NewDirectory();

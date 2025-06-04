@@ -23,8 +23,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using TestUtil = Org.Apache.Lucene.Tests.Util.TestUtil;
-using Org.Apache.Lucene.Search;
+using TestUtil = Lucene.Tests.Util.TestUtil;
+using Lucene.Search;
 
 namespace Lucene.Util.Automaton;
 public class TestFiniteStringsIterator : LuceneTestCase

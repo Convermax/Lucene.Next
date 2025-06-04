@@ -158,7 +158,7 @@ public class BKDReader : PointValues
     {
         private int[] count;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(int[] count)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(int[] count)
         {
             this.count = count;
         }

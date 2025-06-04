@@ -43,7 +43,7 @@ public sealed class FieldInfo
     private long dvGen;
     /// <summary>
     /// If both of these are positive it means this field indexed points (see {@link
-    /// org.apache.lucene.codecs.PointsFormat}).
+    /// lucene.codecs.PointsFormat}).
     /// </summary>
     private int pointDimensionCount;
     private int pointIndexDimensionCount;

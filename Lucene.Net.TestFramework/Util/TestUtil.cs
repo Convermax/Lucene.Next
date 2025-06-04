@@ -434,7 +434,7 @@ public sealed class TestUtil
     /// floating point numbers between them, i.e. two adjacent floating point numbers are considered
     /// equal.
     /// 
-    /// <p>Adapted from org.apache.commons.numbers.core.Precision
+    /// <p>Adapted from commons.numbers.core.Precision
     /// 
     /// <p>github: https://github.com/apache/commons-numbers release 1.2
     /// </summary>
@@ -474,7 +474,7 @@ public sealed class TestUtil
     /// floating point numbers between them, i.e. two adjacent floating point numbers are considered
     /// equal.
     /// 
-    /// <p>Adapted from org.apache.commons.numbers.core.Precision
+    /// <p>Adapted from commons.numbers.core.Precision
     /// 
     /// <p>github: https://github.com/apache/commons-numbers release 1.2
     /// </summary>

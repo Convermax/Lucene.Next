@@ -121,7 +121,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestExceptionInBeforeClassFailsTheTest()
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested1));
@@ -130,7 +130,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         DummyAssert.AssertTrue(runClasses.GetFailures()[0].GetTrace().Contains("foobar"));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestExceptionWithinTestFailsTheTest()
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested2));
@@ -150,7 +150,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         DummyAssert.AssertEquals("[foobar1, foobar2, foobar3]", DummyArrays.ToString(foobars.ToArray()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestExceptionWithinBefore()
     {
         Result runClasses = JUnitCore.RunClasses(typeof(Nested3));

@@ -24,7 +24,7 @@ public class TestReproduceMessageWithRepeated : WithNestedTests
 {
     public class Nested : AbstractNestedTest
     {
-        [Test]
+        [Fact]
         [Repeat(iterations: 10)]
         public virtual void TestMe()
         {
@@ -36,7 +36,7 @@ public class TestReproduceMessageWithRepeated : WithNestedTests
     {
     }
 
-    [Test]
+    [Fact]
     public virtual void TestRepeatedMessage()
     {
         TestReproduceMessage.CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".testMe");

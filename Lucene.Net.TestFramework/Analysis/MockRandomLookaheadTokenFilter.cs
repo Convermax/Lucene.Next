@@ -20,7 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Tests.Analysis.LookaheadTokenFilter;
+using static Lucene.Tests.Analysis.LookaheadTokenFilter;
 
 namespace Lucene.Tests.Analysis;
 public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>

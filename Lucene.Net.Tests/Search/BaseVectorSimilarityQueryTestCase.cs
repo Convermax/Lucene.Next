@@ -511,7 +511,6 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         return (V[])(IntStream.Range(0, numDocs).MapToObj(((_) => GetRandomVector(dim))).ToArray());
     }
 
-    [SafeVarargs]
     internal Lucene.Store.Directory GetIndexStore(params V[] vectors)
     {
         Lucene.Store.Directory dir = NewDirectory();

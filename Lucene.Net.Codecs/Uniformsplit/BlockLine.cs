@@ -72,7 +72,7 @@ public class BlockLine : Accountable
 
     /// <summary>
     /// </summary>
-    /// <returns>The offset of the {@link org.apache.lucene.index.TermState} bytes in the block,
+    /// <returns>The offset of the {@link lucene.index.TermState} bytes in the block,
     ///     relatively to the term states base offset.</returns>
     public virtual int GetTermStateRelativeOffset()
     {

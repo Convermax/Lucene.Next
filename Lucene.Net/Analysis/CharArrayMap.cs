@@ -888,7 +888,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// Empty {@link org.apache.lucene.analysis.CharArrayMap.UnmodifiableCharArrayMap} optimized for
+    /// Empty {@link lucene.analysis.CharArrayMap.UnmodifiableCharArrayMap} optimized for
     /// speed. Contains checks will always return <code>false</code> or throw NPE if necessary.
     /// </summary>
     private sealed class EmptyCharArrayMap<V> : UnmodifiableCharArrayMap<V>

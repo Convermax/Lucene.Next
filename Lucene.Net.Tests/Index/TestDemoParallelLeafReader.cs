@@ -163,7 +163,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
                 internal readonly long currentSchemaGen;
 
-                public AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper(ReindexingReader pclass, long currentSchemaGen)
+                public AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(ReindexingReader pclass, long currentSchemaGen)
                 {
                     this.pclass = pclass;
                     this.currentSchemaGen = currentSchemaGen;

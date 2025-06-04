@@ -683,6 +683,8 @@ public class GeoTestUtil
                     }
 
                     lats.Add(lat);
+                if (lats.Count > 1000000)
+                    Debugger.Launch();
                     lons.Add(lon); // System.out.println("    lat=" + lats.get(lats.size()-1) + " lon=" +
                 // lons.get(lons.size()-1));
                 }

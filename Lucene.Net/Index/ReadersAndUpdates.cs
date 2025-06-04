@@ -21,8 +21,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Index.ReadersAndUpdates;
-using Org.Apache.Lucene.Document;
+using static Lucene.Index.ReadersAndUpdates;
+using Lucene.Document;
 
 namespace Lucene.Index;
 internal sealed class ReadersAndUpdates

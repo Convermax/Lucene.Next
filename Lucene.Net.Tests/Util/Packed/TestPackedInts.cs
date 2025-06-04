@@ -754,7 +754,7 @@ public class TestPackedInts : LuceneTestCase
     }
 
     // memory hole
-    [SkippableFact]
+    [Fact(Skip = "Memory Hole")]
     public virtual void TestPagedGrowableWriterOverflow()
     {
         long size = TestUtil.NextLong(Random(), 2 * (long)(int.MaxValue), 3 * (long)(int.MaxValue));

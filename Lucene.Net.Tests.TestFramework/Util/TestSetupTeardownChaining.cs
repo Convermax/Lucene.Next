@@ -31,7 +31,7 @@ public class TestSetupTeardownChaining : WithNestedTests
             DummySystem.@out.Println("Hello.");
         }
 
-        [Test]
+        [Fact]
         public virtual void TestMe()
         {
         }
@@ -43,7 +43,7 @@ public class TestSetupTeardownChaining : WithNestedTests
         {
         }
 
-        [Test]
+        [Fact]
         public virtual void TestMe()
         {
         }
@@ -56,7 +56,7 @@ public class TestSetupTeardownChaining : WithNestedTests
     /// <summary>
     /// Verify super method calls on {@link LuceneTestCase#setUp()}.
     /// </summary>
-    [Test]
+    [Fact]
     public virtual void TestSetupChaining()
     {
         Result result = JUnitCore.RunClasses(typeof(NestedSetupChain));
@@ -68,7 +68,7 @@ public class TestSetupTeardownChaining : WithNestedTests
     /// <summary>
     /// Verify super method calls on {@link LuceneTestCase#tearDown()}.
     /// </summary>
-    [Test]
+    [Fact]
     public virtual void TestTeardownChaining()
     {
         Result result = JUnitCore.RunClasses(typeof(NestedTeardownChain));

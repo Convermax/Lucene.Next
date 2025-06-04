@@ -172,7 +172,7 @@ public sealed class Util
         /// <summary>
         /// Creates an unbounded TopNSearcher
         /// </summary>
-        /// <param name = "fst">the {@link org.apache.lucene.util.FST<T>.FST} to search on</param>
+        /// <param name = "fst">the {@link lucene.util.FST<T>.FST} to search on</param>
         /// <param name = "topN">the number of top scoring entries to retrieve</param>
         /// <param name = "maxQueueDepth">the maximum size of the queue of possible top entries</param>
         /// <param name = "comparator">the comparator to select the top N</param>

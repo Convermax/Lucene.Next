@@ -52,7 +52,7 @@ public class STBlockLine : BlockLine
     /// <summary>
     /// Reads block lines encoded incrementally, with all fields corresponding to the term of the line.
     /// 
-    /// <p>This class extends {@link org.apache.lucene.codecs.uniformsplit.BlockLine.Serializer}, so it
+    /// <p>This class extends {@link lucene.codecs.uniformsplit.BlockLine.Serializer}, so it
     /// keeps a state of the previous term read to decode the next term.
     /// </summary>
     public class Serializer : BlockLine.Serializer

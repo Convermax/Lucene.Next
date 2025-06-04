@@ -26,8 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
 {
-    [Before]
-    public override void SetUp()
+    public TestPersistentSnapshotDeletionPolicy()
     {
         base.SetUp();
     }

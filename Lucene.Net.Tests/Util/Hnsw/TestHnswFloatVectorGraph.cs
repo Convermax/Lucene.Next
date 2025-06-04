@@ -26,8 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 {
-    [Before]
-    public virtual void Setup()
+    public TestHnswFloatVectorGraph()
     {
         similarityFunction = RandomizedTest.RandomFrom(Enum.GetValues<VectorSimilarityFunction>());
     }

@@ -46,7 +46,7 @@ public sealed class ShapeField
 
     /// <summary>
     /// polygons are decomposed into tessellated triangles using {@link
-    /// org.apache.lucene.geo.Tessellator} these triangles are encoded and inserted as separate indexed
+    /// lucene.geo.Tessellator} these triangles are encoded and inserted as separate indexed
     /// POINT fields
     /// </summary>
     public class Triangle : Lucene.Document.Field

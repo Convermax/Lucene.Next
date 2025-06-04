@@ -29,10 +29,8 @@ namespace Lucene.Index;
 public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 {
     private bool useNonNrtReaders = true;
-    [Before]
-    public override void SetUp()
+    public TestNRTThreads()
     {
-        base.SetUp();
         useNonNrtReaders = Random().NextBoolean();
     }
 

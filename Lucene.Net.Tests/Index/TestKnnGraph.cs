@@ -62,10 +62,9 @@ public class TestKnnGraph : LuceneTestCase
     {
         return Enum.GetValues<VectorEncoding>()[Random().NextInt(Enum.GetValues<VectorEncoding>().Length)];
     }
-
-    [After]
-    public virtual void Cleanup()
+    public override void Dispose()
     {
+        base.Dispose();
         M = HnswGraphBuilder.DEFAULT_MAX_CONN;
     }
 

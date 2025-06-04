@@ -25,21 +25,16 @@ public class TestInputStreamDataInput : LuceneTestCase
 {
     private static byte[] RANDOM_DATA;
     private InputStreamDataInput @in;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestInputStreamDataInput()
     {
         RANDOM_DATA = new byte[AtLeast(100)];
         Random().NextBytes(RANDOM_DATA);
-    }
-
-    public TestInputStreamDataInput()
-    {
-        RANDOM_DATA = null;
         @in = new NoReadInputStreamDataInput(new System.IO.MemoryStream(RANDOM_DATA));
     }
 
     public override void Dispose()
     {
+        RANDOM_DATA = null;
         base.Dispose();
         @in.Dispose();
         @in = null;

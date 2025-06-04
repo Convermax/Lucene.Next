@@ -575,7 +575,7 @@ public class Field : IndexableField
 
     public virtual InvertableType InvertableType()
     {
-        return Org.Apache.Lucene.Document.InvertableType.TOKEN_STREAM;
+        return Lucene.Document.InvertableType.TOKEN_STREAM;
     }
 
     public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)

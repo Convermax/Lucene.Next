@@ -22,9 +22,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-[SkippableFact]
 public abstract class BaseBitSetTestCase<T> : LuceneTestCase
-    where T : Org.Apache.Lucene.Util.BitSet
+    where T : Lucene.Util.BitSet
 {
     /// <summary>
     /// Create a copy of the given {@link BitSet} which has <code>length</code> bits.

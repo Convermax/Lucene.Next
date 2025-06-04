@@ -31,7 +31,7 @@ public class XYDocValuesField : Lucene.Document.Field
     /// <p>Each value stores a 64-bit long where the upper 32 bits are the encoded x value, and the
     /// lower 32 bits are the encoded y value.
     /// </summary>
-    /// <remarks>@seeorg.apache.lucene.geo.XYEncodingUtils#decode(int)</remarks>
+    /// <remarks>@seelucene.geo.XYEncodingUtils#decode(int)</remarks>
     public static readonly FieldType TYPE = new FieldType();
     static XYDocValuesField()
     {

@@ -28,7 +28,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
 public class TestCustomTermFreq : LuceneTestCase

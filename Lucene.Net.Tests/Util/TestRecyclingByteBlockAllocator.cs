@@ -25,10 +25,8 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
 {
     /// <summary>
     /// </summary>
-    [Before]
-    public override void SetUp()
+    public TestRecyclingByteBlockAllocator()
     {
-        base.SetUp();
     }
 
     private RecyclingByteBlockAllocator NewAllocator()

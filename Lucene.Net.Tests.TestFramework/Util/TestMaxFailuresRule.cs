@@ -50,7 +50,7 @@ public class TestMaxFailuresRule : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestMaxFailures()
     {
         LuceneTestCase.ReplaceMaxFailureRule(new TestRuleIgnoreAfterMaxFailures(2));
@@ -148,7 +148,7 @@ public class TestMaxFailuresRule : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestZombieThreadFailures()
     {
         LuceneTestCase.ReplaceMaxFailureRule(new TestRuleIgnoreAfterMaxFailures(1));

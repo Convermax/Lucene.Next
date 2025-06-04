@@ -189,7 +189,7 @@ public abstract class TermsEnum : BytesRefIterator
 
     /// <summary>
     /// An empty TermsEnum for quickly returning an empty instance e.g. in {@link
-    /// org.apache.lucene.search.MultiTermQuery}
+    /// lucene.search.MultiTermQuery}
     /// 
     /// <p><em>Please note:</em> This enum should be unmodifiable, but it is currently possible to add
     /// Attributes to it. This should not be a problem, as the enum is always empty and the existence

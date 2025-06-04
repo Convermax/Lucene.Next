@@ -30,7 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
-using Version = Org.Apache.Lucene.Util.Version;
+using Version = Lucene.Util.Version;
 using static System.MatcherAssert;
 
 namespace Lucene.Index;

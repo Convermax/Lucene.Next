@@ -113,7 +113,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
     /// and one term.
     /// 
     /// <p>This {@link PostingsEnum} does not extend {@link
-    /// org.apache.lucene.index.FilterLeafReader.FilterPostingsEnum} because it updates the delegate
+    /// lucene.index.FilterLeafReader.FilterPostingsEnum} because it updates the delegate
     /// for each segment.
     /// </summary>
     protected class MultiSegmentsPostingsEnum : PostingsEnum

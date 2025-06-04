@@ -97,8 +97,8 @@ public class FieldMetadata
 
     /// <summary>
     /// Provides the {@link FixedBitSet} to keep track of the docs seen when calling {@link
-    /// org.apache.lucene.codecs.PostingsWriterBase#writeTerm(BytesRef, TermsEnum, FixedBitSet,
-    /// org.apache.lucene.codecs.NormsProducer)}.
+    /// lucene.codecs.PostingsWriterBase#writeTerm(BytesRef, TermsEnum, FixedBitSet,
+    /// lucene.codecs.NormsProducer)}.
     /// 
     /// <p>The returned {@link FixedBitSet} is created once in this {@link FieldMetadata} constructor.
     /// </summary>

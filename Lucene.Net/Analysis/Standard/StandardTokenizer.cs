@@ -117,7 +117,7 @@ public sealed class StandardTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new instance of the {@link org.apache.lucene.analysis.standard.StandardTokenizer}.
+    /// Creates a new instance of the {@link lucene.analysis.standard.StandardTokenizer}.
     /// Attaches the <code>input</code> to the newly created JFlex scanner.
     /// 
     /// <p>See http://issues.apache.org/jira/browse/LUCENE-1068
@@ -128,7 +128,7 @@ public sealed class StandardTokenizer : Tokenizer
     }
 
     /// <summary>
-    /// Creates a new StandardTokenizer with a given {@link org.apache.lucene.util.AttributeFactory}
+    /// Creates a new StandardTokenizer with a given {@link lucene.util.AttributeFactory}
     /// </summary>
     public StandardTokenizer(AttributeFactory factory) : base(factory)
     {
@@ -153,7 +153,7 @@ public sealed class StandardTokenizer : Tokenizer
     /*
      * (non-Javadoc)
      *
-     * @see org.apache.lucene.analysis.TokenStream#next()
+     * @see lucene.analysis.TokenStream#next()
      */
     public override bool IncrementToken()
     {

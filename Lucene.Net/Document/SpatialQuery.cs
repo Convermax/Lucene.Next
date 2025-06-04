@@ -948,7 +948,7 @@ internal abstract class SpatialQuery : Query
         private Predicate<byte[]> leafPredicate;
         private Func<byte[], byte[], Relation> innerFunction;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7(Predicate<byte[]> leafPredicate, Func<byte[], byte[], Relation> innerFunction)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor7(Predicate<byte[]> leafPredicate, Func<byte[], byte[], Relation> innerFunction)
         {
             this.leafPredicate = leafPredicate;
             this.innerFunction = innerFunction;

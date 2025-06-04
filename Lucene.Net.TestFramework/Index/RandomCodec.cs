@@ -90,7 +90,7 @@ public class RandomCodec : AssertingCodec
     {
         private BKDWriter writer;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
         {
             this.writer = writer;
         }

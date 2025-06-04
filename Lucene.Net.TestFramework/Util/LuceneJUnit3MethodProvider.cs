@@ -23,6 +23,7 @@ using Xunit.Internal;
 using System.Diagnostics;
 using Xunit;
 using Lucene.Net.Tests.TestFramework;
+using static Lucene.Tests.Util.LuceneTestCase;
 
 namespace Lucene.Net.Tests.TestFramework;
 
@@ -90,18 +91,22 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 
     protected override async ValueTask<bool> FindTestsForType(IXunitTestClass testClass, ITestFrameworkDiscoveryOptions discoveryOptions, Func<ITestCase, ValueTask<bool>> discoveryCallback)
     {
+        var baseAttr = testClass.Class.GetCustomAttribute<NightlyAttribute>() 
+            ?? (FactAttribute)testClass.Class.GetCustomAttribute<MonsterAttribute>() 
+            ?? (FactAttribute)testClass.Class.GetCustomAttribute<SkippableFactAttribute>();
         //defaultFactAttribute.Timeout = discoveryOptions.GetValue<int>("longRunningTestSeconds") * 1000;
         ThreadWrapper.SetInterruptTimer(defaultFactAttribute.Timeout);
         foreach (var method in testClass.Methods)
         {
             var testMethod = new XunitTestMethod(testClass, method, []);
+            var knownFactAttr = testMethod.FactAttributes.SingleOrDefault() ?? baseAttr ?? defaultFactAttribute;
             try
             {
                 bool isTest = IsTestMethod(testMethod);
 
                 if (!isTest)
                     continue;
-                var factAttributeType = defaultFactAttribute.GetType();
+                var factAttributeType = knownFactAttr.GetType();
 
                 if (!DiscovererTypeCache.TryGetValue(factAttributeType, out var discovererType))
                 {
@@ -119,13 +124,13 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
                 if (discoverer is null)
                     continue;
 
-                foreach (ITestCase testCase in await discoverer.Discover(discoveryOptions, testMethod, defaultFactAttribute))
+                foreach (ITestCase testCase in await discoverer.Discover(discoveryOptions, testMethod, knownFactAttr))
                     if (!await discoveryCallback(testCase))
                         return false;
             }
             catch (Exception ex)
             {
-                var details = TestIntrospectionHelper.GetTestCaseDetails(discoveryOptions, testMethod, defaultFactAttribute);
+                var details = TestIntrospectionHelper.GetTestCaseDetails(discoveryOptions, testMethod, knownFactAttr);
 #pragma warning disable CA2000  // Ownership of this object is handed off to the callback
                 var errorTestCase = new ExecutionErrorTestCase(
                     testMethod,

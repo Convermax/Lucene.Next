@@ -166,7 +166,7 @@ public class LockVerifyServer
     {
         if (args.Length != 2)
         {
-            DummySystem.@out.Println("Usage: java org.apache.lucene.store.LockVerifyServer bindToIp clients\n");
+            DummySystem.@out.Println("Usage: java lucene.store.LockVerifyServer bindToIp clients\n");
             System.Exit(1);
         }
 

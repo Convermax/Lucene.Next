@@ -265,7 +265,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         {
             Type clazz = targetClassSupplier.Get();
             string prefix = clazz.GetName();
-            prefix = prefix.ReplaceFirst("^Org.Apache.Lucene.", "Lucene.");
+            prefix = prefix.ReplaceFirst("^Lucene.", "Lucene.");
             int attempt = 0;
             System.IO.FileSystemInfo f;
             bool success = false;

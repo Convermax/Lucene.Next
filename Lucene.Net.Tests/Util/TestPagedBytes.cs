@@ -198,7 +198,7 @@ public class TestPagedBytes : LuceneTestCase
         }
     }
 
-    [SkippableFact]
+    [Fact(Skip = "memory hole")]
     public virtual void TestOverflow()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("testOverflow"));

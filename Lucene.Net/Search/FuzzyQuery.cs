@@ -82,7 +82,7 @@ public class FuzzyQuery : MultiTermQuery
 
     /// <summary>
     /// Calls {@link #FuzzyQuery(Term, int, int, int, boolean,
-    /// org.apache.lucene.search.MultiTermQuery.RewriteMethod)} FuzzyQuery(term, maxEdits,
+    /// lucene.search.MultiTermQuery.RewriteMethod)} FuzzyQuery(term, maxEdits,
     /// prefixLength, maxExpansions, defaultRewriteMethod(maxExpansions))
     /// </summary>
     public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions) : this(term, maxEdits, prefixLength, maxExpansions, transpositions, DefaultRewriteMethod(maxExpansions))

@@ -33,8 +33,8 @@ public enum InvertableType
     BINARY,
     /// <summary>
     /// The field should be inverted through its {@link
-    /// IndexableField#tokenStream(org.apache.lucene.analysis.Analyzer,
-    /// org.apache.lucene.analysis.TokenStream)}.
+    /// IndexableField#tokenStream(lucene.analysis.Analyzer,
+    /// lucene.analysis.TokenStream)}.
     /// </summary>
     TOKEN_STREAM
 }

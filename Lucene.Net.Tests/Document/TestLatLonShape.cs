@@ -72,7 +72,7 @@ public class TestLatLonShape : LuceneTestCase
         return LatLonShape.NewBoxQuery(field, QueryRelation.INTERSECTS, minLat, maxLat, minLon, maxLon);
     }
 
-    [SkippableFact]
+    [Fact(Skip = "Disabled by java lucene for now (TM)")]
     public virtual void TestRandomPolygons()
     {
         int numVertices;

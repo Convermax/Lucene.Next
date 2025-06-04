@@ -53,7 +53,7 @@ public interface IOContext
     /// information on how the file is to be used.
     /// 
     /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
-    /// org.apache.lucene.store.defaultReadAdvice}.
+    /// lucene.store.defaultReadAdvice}.
     /// </summary>
     internal Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
     /// <summary>

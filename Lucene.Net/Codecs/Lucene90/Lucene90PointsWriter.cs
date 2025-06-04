@@ -119,7 +119,7 @@ public class Lucene90PointsWriter : PointsWriter
     {
         private BKDWriter writer;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
         {
             this.writer = writer;
         }

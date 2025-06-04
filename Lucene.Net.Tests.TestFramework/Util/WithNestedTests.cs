@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 using System.Text.Unicode;
 
 namespace Lucene.Tests.Util;
-public abstract class WithNestedTests
+public abstract class WithNestedTests: IDisposable
 {
     [SuppressSysoutChecks(bugUrl: "WithNestedTests has its own stream capture.")]
     public abstract class AbstractNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
@@ -37,6 +37,7 @@ public abstract class WithNestedTests
     protected WithNestedTests(bool suppressOutputStreams)
     {
         this.suppressOutputStreams = suppressOutputStreams;
+        this.Before();
     }
 
     protected System.IO.TextWriter prevSysErr;
@@ -114,7 +115,6 @@ public abstract class WithNestedTests
         }
     }
 
-    [Before]
     public void Before()
     {
         if (suppressOutputStreams)
@@ -134,9 +134,9 @@ public abstract class WithNestedTests
         FailureMarker.ResetFailures();
         DummySystem.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
     }
+    
 
-    [After]
-    public void After()
+    public void Dispose()
     {
         if (suppressOutputStreams)
         {

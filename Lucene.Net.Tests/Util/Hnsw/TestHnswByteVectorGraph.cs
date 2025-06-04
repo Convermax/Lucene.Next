@@ -26,8 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
 {
-    [Before]
-    public virtual void Setup()
+    public TestHnswByteVectorGraph()
     {
         similarityFunction = RandomizedTest.RandomFrom(Enum.GetValues<VectorSimilarityFunction>());
     }

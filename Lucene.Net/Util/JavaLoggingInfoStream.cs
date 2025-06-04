@@ -27,10 +27,10 @@ public sealed class JavaLoggingInfoStream : InfoStream
     private readonly Level level;
     /// <summary>
     /// Gets an implementation using the given log level with a default prefix {@code
-    /// "org.apache.lucene."}.
+    /// "lucene."}.
     /// </summary>
     /// <param name = "level">Requested log level to be used while logging</param>
-    public JavaLoggingInfoStream(Level level) : this("org.apache.lucene.", level)
+    public JavaLoggingInfoStream(Level level) : this("lucene.", level)
     {
     }
 

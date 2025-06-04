@@ -45,8 +45,7 @@ public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
         return codec;
     }
 
-    [Before]
-    public virtual void Initialize()
+    public TestUniformSplitPostingFormat()
     {
         InitializeInner();
     }
@@ -55,10 +54,9 @@ public class TestUniformSplitPostingFormat : BasePostingsFormatTestCase
     {
         UniformSplitRot13PostingsFormat.ResetEncodingFlags();
     }
-
-    [After]
-    public virtual void CheckEncodingCalled()
+    public override void Dispose()
     {
+        base.Dispose();
         if (checkEncoding)
         {
             CheckEncodingCalledInner();

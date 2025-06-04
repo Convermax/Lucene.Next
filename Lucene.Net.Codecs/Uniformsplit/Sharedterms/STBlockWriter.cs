@@ -37,7 +37,7 @@ public class STBlockWriter : BlockWriter
     /// <p>This method determines whether the new term is part of the current block, or if it is part
     /// of the next block. In the latter case, a new block is started (including one or more of the
     /// lastly added lines), the current block is written to the block file, and the current block key
-    /// is added to the {@link org.apache.lucene.codecs.uniformsplit.IndexDictionary.Builder}.
+    /// is added to the {@link lucene.codecs.uniformsplit.IndexDictionary.Builder}.
     /// </summary>
     /// <param name = "term">The block line term. The {@link BytesRef} instance is used directly, the caller is
     ///     responsible to make a deep copy if needed. This is required because we keep a list of block

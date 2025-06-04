@@ -418,49 +418,49 @@ public class ParallelLeafReader : LeafReader
     public override NumericDocValues GetNumericDocValues(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
         return reader == null ? null : reader.GetNumericDocValues(field);
     }
 
     public override BinaryDocValues GetBinaryDocValues(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
         return reader == null ? null : reader.GetBinaryDocValues(field);
     }
 
     public override SortedDocValues GetSortedDocValues(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
         return reader == null ? null : reader.GetSortedDocValues(field);
     }
 
     public override SortedNumericDocValues GetSortedNumericDocValues(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader? reader = fieldToReader.GetValueOrDefault(field);
         return reader == null ? null : reader.GetSortedNumericDocValues(field);
     }
 
     public override SortedSetDocValues GetSortedSetDocValues(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader? reader = fieldToReader.GetValueOrDefault(field);
         return reader == null ? null : reader.GetSortedSetDocValues(field);
     }
 
     public override DocValuesSkipper GetDocValuesSkipper(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
         return reader == null ? null : reader.GetDocValuesSkipper(field);
     }
 
     public override NumericDocValues GetNormValues(string field)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[field];
+        LeafReader reader = fieldToReader.GetValueOrDefault(field);
         NumericDocValues values = reader == null ? null : reader.GetNormValues(field);
         return values;
     }
@@ -468,28 +468,28 @@ public class ParallelLeafReader : LeafReader
     public override PointValues GetPointValues(string fieldName)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[fieldName];
+        LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);
         return reader == null ? null : reader.GetPointValues(fieldName);
     }
 
     public override FloatVectorValues GetFloatVectorValues(string fieldName)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[fieldName];
+        LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);
         return reader == null ? null : reader.GetFloatVectorValues(fieldName);
     }
 
     public override ByteVectorValues GetByteVectorValues(string fieldName)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[fieldName];
+        LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);
         return reader == null ? null : reader.GetByteVectorValues(fieldName);
     }
 
     public override void SearchNearestVectors(string fieldName, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[fieldName];
+        LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);
         if (reader != null)
         {
             reader.SearchNearestVectors(fieldName, target, knnCollector, acceptDocs);
@@ -499,7 +499,7 @@ public class ParallelLeafReader : LeafReader
     public override void SearchNearestVectors(string fieldName, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
-        LeafReader reader = fieldToReader[fieldName];
+        LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);
         if (reader != null)
         {
             reader.SearchNearestVectors(fieldName, target, knnCollector, acceptDocs);

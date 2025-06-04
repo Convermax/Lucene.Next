@@ -56,7 +56,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         this.delta = 1E-5 * size;
     }
 
-    [ParametersFactory]
+    //[ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
         return WrapperUtils.Create(() => IntStream.Of(VECTOR_SIZES).Boxed().Map(((i) => new object[] { i })).GetEnumerator());

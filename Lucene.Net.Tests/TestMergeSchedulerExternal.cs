@@ -96,9 +96,9 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         private readonly TestMergeSchedulerExternal pclass;
     }
 
-    [After]
-    public virtual void After()
+    public override void Dispose()
     {
+        base.Dispose();
         infoStream = null;
     }
 

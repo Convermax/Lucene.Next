@@ -178,7 +178,7 @@ public class TestByteBlockPool : LuceneTestCase
     {
         internal readonly byte[] buffer = new byte[0];
 
-        public AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
+        public AnonymousLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
         {
         }
 

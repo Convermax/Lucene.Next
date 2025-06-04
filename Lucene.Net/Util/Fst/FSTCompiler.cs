@@ -255,7 +255,7 @@ public partial class FSTCompiler
         /// be immediately readable, you need to use {@link FSTCompiler#getOnHeapReaderWriter(int)}.
         /// 
         /// <p>Otherwise you need to construct the corresponding {@link
-        /// org.apache.lucene.store.DataInput} and use the FST constructor to read it.
+        /// lucene.store.DataInput} and use the FST constructor to read it.
         /// </summary>
         /// <param name = "dataOutput">the DataOutput</param>
         /// <returns>this builder</returns>
@@ -963,8 +963,8 @@ public partial class FSTCompiler<T>: FSTCompiler
     /// </code></pre>
     /// 
     /// <p>- If a non-FSTReader DataOutput was used, such as {@link
-    /// org.apache.lucene.store.IndexOutput}, you need to first create the corresponding {@link
-    /// org.apache.lucene.store.DataInput}, such as {@link org.apache.lucene.store.IndexInput} then
+    /// lucene.store.IndexOutput}, you need to first create the corresponding {@link
+    /// lucene.store.DataInput}, such as {@link lucene.store.IndexInput} then
     /// pass it to the FST construct
     /// 
     /// <pre><code class="language-java">

@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
 using System.Runtime.CompilerServices;
-using Org.Apache.Lucene.Search;
+using Lucene.Search;
 
 namespace Lucene.Util;
 public sealed class WeakIdentityMap<K, V>

@@ -862,7 +862,7 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     private sealed class AnonymousLuceneDocumentField : Lucene.Document.Field
     {
-        public AnonymousOrgApacheLuceneDocumentField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
+        public AnonymousLuceneDocumentField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
         {
         }
 

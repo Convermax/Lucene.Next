@@ -60,7 +60,7 @@ public class TestReproduceMessage : WithNestedTests
             TriggerOn(SorePoint.BEFORE);
         }
 
-        [Test]
+        [Fact]
         public virtual void Test()
         {
             TriggerOn(SorePoint.TEST);
@@ -106,7 +106,7 @@ public class TestReproduceMessage : WithNestedTests
     {
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeBeforeClass()
     {
         type = SoreType.ASSUMPTION;
@@ -114,7 +114,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeInitializer()
     {
         type = SoreType.ASSUMPTION;
@@ -122,7 +122,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeRule()
     {
         type = SoreType.ASSUMPTION;
@@ -130,7 +130,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeBefore()
     {
         type = SoreType.ASSUMPTION;
@@ -138,7 +138,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeTest()
     {
         type = SoreType.ASSUMPTION;
@@ -146,7 +146,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeAfter()
     {
         type = SoreType.ASSUMPTION;
@@ -154,7 +154,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestAssumeAfterClass()
     {
         type = SoreType.ASSUMPTION;
@@ -162,7 +162,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), Is(EmptyString()));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureBeforeClass()
     {
         type = SoreType.FAILURE;
@@ -170,7 +170,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureInitializer()
     {
         type = SoreType.FAILURE;
@@ -184,7 +184,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(syserr, ContainsString(" --tests " + expectedName));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureRule()
     {
         type = SoreType.FAILURE;
@@ -192,7 +192,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureBefore()
     {
         type = SoreType.FAILURE;
@@ -200,7 +200,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureTest()
     {
         type = SoreType.FAILURE;
@@ -208,7 +208,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureAfter()
     {
         type = SoreType.FAILURE;
@@ -216,7 +216,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestFailureAfterClass()
     {
         type = SoreType.FAILURE;
@@ -224,7 +224,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorBeforeClass()
     {
         type = SoreType.ERROR;
@@ -232,7 +232,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorInitializer()
     {
         type = SoreType.ERROR;
@@ -240,7 +240,7 @@ public class TestReproduceMessage : WithNestedTests
         MatcherAssert.AssertThat(RunAndReturnSyserr(), ContainsString("NOTE: reproduce with:"));
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorRule()
     {
         type = SoreType.ERROR;
@@ -248,7 +248,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorBefore()
     {
         type = SoreType.ERROR;
@@ -256,7 +256,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorTest()
     {
         type = SoreType.ERROR;
@@ -264,7 +264,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorAfter()
     {
         type = SoreType.ERROR;
@@ -272,7 +272,7 @@ public class TestReproduceMessage : WithNestedTests
         CheckTestName(RunAndReturnSyserr(), typeof(Nested).GetSimpleName() + ".test");
     }
 
-    [Test]
+    [Fact]
     public virtual void TestErrorAfterClass()
     {
         type = SoreType.ERROR;

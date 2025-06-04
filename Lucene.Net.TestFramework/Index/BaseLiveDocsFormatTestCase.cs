@@ -23,7 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Version = Org.Apache.Lucene.Util.Version;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
 public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase

@@ -2093,7 +2093,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
-        public AnonymousOrgApacheLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 
@@ -2326,7 +2326,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter1 : Lucene.Index.IndexWriter
     {
-        public AnonymousOrgApacheLuceneIndexIndexWriter1(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter1(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

@@ -35,12 +35,12 @@ internal class NearestNeighbor
     ///     closer.</param>
     record Cell :  IComparable<Cell>
     {
-        public Org.Apache.Lucene.Index.PointValues.PointTree index;
+        public Lucene.Index.PointValues.PointTree index;
         public int readerIndex;
         public byte[] minPacked;
         public byte[] maxPacked;
         public double distanceSortKey;
-        public Cell(Org.Apache.Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
+        public Cell(Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
         {
             this.index = index;
             this.readerIndex = readerIndex;

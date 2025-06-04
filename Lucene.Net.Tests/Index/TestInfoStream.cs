@@ -22,7 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Org.Apache.Lucene.Index;
+using Lucene.Index;
 
 namespace Lucene.Index;
 public class TestInfoStream : LuceneTestCase
@@ -104,7 +104,7 @@ public class TestInfoStream : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
-        public AnonymousOrgApacheLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

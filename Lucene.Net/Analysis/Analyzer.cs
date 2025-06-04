@@ -78,7 +78,7 @@ public abstract class Analyzer : IDisposable
     /// resetting them through {@link TokenStreamComponents#setReader(Reader)}.
     /// 
     /// <p><b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
-    /// {@link TokenStream} to properly consume its contents. See the {@link org.apache.lucene.analysis
+    /// {@link TokenStream} to properly consume its contents. See the {@link lucene.analysis
     /// Analysis package documentation} for some examples demonstrating this.
     /// 
     /// <p><b>NOTE:</b> If your data is available as a {@code String}, use {@link #tokenStream(String,
@@ -113,7 +113,7 @@ public abstract class Analyzer : IDisposable
     /// resetting them through {@link TokenStreamComponents#setReader(Reader)}.
     /// 
     /// <p><b>NOTE:</b> After calling this method, the consumer must follow the workflow described in
-    /// {@link TokenStream} to properly consume its contents. See the {@link org.apache.lucene.analysis
+    /// {@link TokenStream} to properly consume its contents. See the {@link lucene.analysis
     /// Analysis package documentation} for some examples demonstrating this.
     /// </summary>
     /// <param name = "fieldName">the name of the field the created TokenStream is used for</param>
@@ -239,7 +239,7 @@ public abstract class Analyzer : IDisposable
     /// </summary>
     public virtual AttributeFactory AttributeFactory(string fieldName)
     {
-        return Org.Apache.Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
+        return Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
     }
 
     /// <summary>

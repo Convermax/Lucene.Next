@@ -381,7 +381,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     /// <summary>
-    /// Expert: same as {@link #wrap(org.apache.lucene.index.CodecReader, Sort)} but operates directly
+    /// Expert: same as {@link #wrap(lucene.index.CodecReader, Sort)} but operates directly
     /// on a {@link Sorter.DocMap}.
     /// </summary>
     public static CodecReader Wrap(CodecReader reader, Lucene.Index.Sorter.DocMap docMap, Sort sort)

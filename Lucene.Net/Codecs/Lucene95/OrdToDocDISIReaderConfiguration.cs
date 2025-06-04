@@ -39,7 +39,7 @@ public class OrdToDocDISIReaderConfiguration
     ///       values.
     ///   <li>DocIds were encoded by {@link IndexedDISI#writeBitSet(DocIdSetIterator, IndexOutput,
     ///       byte)}
-    ///   <li>OrdToDoc was encoded by {@link org.apache.lucene.util.packed.DirectMonotonicWriter}, note
+    ///   <li>OrdToDoc was encoded by {@link lucene.util.packed.DirectMonotonicWriter}, note
     ///       that only in sparse case
     /// </ul>
     /// 
@@ -48,7 +48,7 @@ public class OrdToDocDISIReaderConfiguration
     /// <ul>
     ///   <li>DocIds encoded by {@link IndexedDISI#writeBitSet(DocIdSetIterator, IndexOutput, byte)},
     ///       note that only in sparse case
-    ///   <li>OrdToDoc was encoded by {@link org.apache.lucene.util.packed.DirectMonotonicWriter}, note
+    ///   <li>OrdToDoc was encoded by {@link lucene.util.packed.DirectMonotonicWriter}, note
     ///       that only in sparse case
     /// </ul>
     /// </summary>

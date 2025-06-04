@@ -84,8 +84,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         return b.ToString();
     }
 
-    [BeforeClass]
-    public static void BeforeClassBaseTestRangeFilter()
+    public TestBaseRangeFilter()
     {
         maxId = AtLeast(500);
         signedIndexDir = new TestIndex(Random(), int.MaxValue, int.MinValue, true);
@@ -93,10 +92,9 @@ public class TestBaseRangeFilter : LuceneTestCase
         signedIndexReader = Build(Random(), signedIndexDir);
         unsignedIndexReader = Build(Random(), unsignedIndexDir);
     }
-
-    [AfterClass]
-    public static void AfterClassBaseTestRangeFilter()
+    public override void Dispose()
     {
+        base.Dispose();
         signedIndexReader.Dispose();
         unsignedIndexReader.Dispose();
         signedIndexDir.index.Dispose();

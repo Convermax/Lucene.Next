@@ -22,10 +22,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Search.Comparators.DoubleComparator;
-using static Org.Apache.Lucene.Search.Comparators.IntComparator;
-using static Org.Apache.Lucene.Search.Comparators.LongComparator;
-using static Org.Apache.Lucene.Search.Comparators.FloatComparator;
+using static Lucene.Search.Comparators.DoubleComparator;
+using static Lucene.Search.Comparators.IntComparator;
+using static Lucene.Search.Comparators.LongComparator;
+using static Lucene.Search.Comparators.FloatComparator;
 
 namespace Lucene.Search;
 public class SortedNumericSortField : SortField

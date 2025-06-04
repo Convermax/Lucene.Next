@@ -47,7 +47,7 @@ public interface IndexDictionary
         /// 
         /// <p>All block keys are added in strictly increasing order of the block file pointers, this
         /// allows long encoding optimizations such as with {@link
-        /// org.apache.lucene.util.fst.PositiveIntOutputs} for {@link org.apache.lucene.util.fst.FST}.
+        /// lucene.util.fst.PositiveIntOutputs} for {@link lucene.util.fst.FST}.
         /// </summary>
         /// <param name = "blockKey">The block key which is the minimal distinguishing prefix (MDP) of the first
         ///     term of a block.</param>
@@ -82,8 +82,8 @@ public interface IndexDictionary
     /// Supplier for a new stateful {@link Browser} created on the immutable {@link IndexDictionary}.
     /// 
     /// <p>The immutable {@link IndexDictionary} is lazy loaded thread safely. This lazy loading allows
-    /// us to load it only when {@link org.apache.lucene.index.TermsEnum#seekCeil} or {@link
-    /// org.apache.lucene.index.TermsEnum#seekExact} are called (it is not loaded for a direct
+    /// us to load it only when {@link lucene.index.TermsEnum#seekCeil} or {@link
+    /// lucene.index.TermsEnum#seekExact} are called (it is not loaded for a direct
     /// all-terms enumeration).
     /// </summary>
     public delegate BrowserInterface BrowserSupplier();

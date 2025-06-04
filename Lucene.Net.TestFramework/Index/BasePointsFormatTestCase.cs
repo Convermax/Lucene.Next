@@ -567,7 +567,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         private int numBytesPerDim;
         private readonly int numDims;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3(BigInteger[] queryMin, BigInteger[] queryMax, int docBase, System.BitSet hits, int numBytesPerDim, int numDims)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor3(BigInteger[] queryMin, BigInteger[] queryMax, int docBase, System.BitSet hits, int numBytesPerDim, int numDims)
         {
             this.queryMin = queryMin;
             this.queryMax = queryMax;
@@ -1117,7 +1117,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         private readonly byte[][] queryMax;
         private readonly int numIndexDims;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, Bits liveDocs, int docBase, System.BitSet hits, int[] docIDToID, byte[][] queryMax, int numIndexDims)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, Bits liveDocs, int docBase, System.BitSet hits, int[] docIDToID, byte[][] queryMax, int numIndexDims)
         {
             this.numBytesPerDim = numBytesPerDim;
             this.queryMin = queryMin;

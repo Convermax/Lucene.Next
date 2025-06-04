@@ -46,9 +46,9 @@ public class IntersectBlockReader : BlockReader
     /// block away if the next term accepted is greater than the immediate next term in the block.
     /// 
     /// <p>A low value, for example 1, improves the performance of automatons requiring many jumps, for
-    /// example {@link org.apache.lucene.search.FuzzyQuery} and most {@link
-    /// org.apache.lucene.search.WildcardQuery}. A higher value improves the performance of automatons
-    /// with less or no jump, for example {@link org.apache.lucene.search.PrefixQuery}. A threshold of
+    /// example {@link lucene.search.FuzzyQuery} and most {@link
+    /// lucene.search.WildcardQuery}. A higher value improves the performance of automatons
+    /// with less or no jump, for example {@link lucene.search.PrefixQuery}. A threshold of
     /// 4 seems to be a good balance.
     /// </summary>
     protected readonly int NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD = 4;
@@ -466,7 +466,7 @@ public class IntersectBlockReader : BlockReader
 
         /// <summary>
         /// </summary>
-        /// <remarks>@seeorg.apache.lucene.index.FilteredTermsEnum#nextSeekTerm(BytesRef)</remarks>
+        /// <remarks>@seelucene.index.FilteredTermsEnum#nextSeekTerm(BytesRef)</remarks>
         internal virtual BytesRef NextSeekTerm(BytesRef term)
         {
             // System.out.println("ATE.nextSeekTerm term=" + term);

@@ -103,10 +103,9 @@ public class TestIntLongHashMap : LuceneTestCase
     {
         return new IntLongHashMap();
     }
-
-    [After]
-    public virtual void CheckEmptySlotsUninitialized()
+    public override void Dispose()
     {
+        base.Dispose();
         if (map != null)
         {
             int occupied = 0;

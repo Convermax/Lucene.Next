@@ -33,8 +33,8 @@ public class LatLonDocValuesField : Lucene.Document.Field
     /// lower 32 bits are the encoded longitude.
     /// </summary>
     /// <remarks>
-    /// @seeorg.apache.lucene.geo.GeoEncodingUtils#decodeLatitude(int)
-    /// @seeorg.apache.lucene.geo.GeoEncodingUtils#decodeLongitude(int)
+    /// @seelucene.geo.GeoEncodingUtils#decodeLatitude(int)
+    /// @seelucene.geo.GeoEncodingUtils#decodeLongitude(int)
     /// </remarks>
     public static readonly FieldType TYPE = new FieldType();
     static LatLonDocValuesField()

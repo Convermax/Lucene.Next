@@ -66,7 +66,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
     private static readonly IList<IOBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>> GENERATORS;
     static BaseDataOutputTestCase()
     {
-        GENERATORS = new List<ThrowingBiFunction<Org.Apache.Lucene.Store.DataOutput, Random, IOConsumer<Org.Apache.Lucene.Store.DataInput>>>();
+        GENERATORS = new List<ThrowingBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>>();
         // writeByte/ readByte
         GENERATORS.Add(((dst, rnd) =>
         {

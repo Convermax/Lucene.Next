@@ -40,7 +40,7 @@ public abstract class PostingsWriterBase : IDisposable
     public abstract void Init(Lucene.Store.IndexOutput termsOut, SegmentWriteState state);
     /// <summary>
     /// Write all postings for one term; use the provided {@link TermsEnum} to pull a {@link
-    /// org.apache.lucene.index.PostingsEnum}. This method should not re-position the {@code
+    /// lucene.index.PostingsEnum}. This method should not re-position the {@code
     /// TermsEnum}! It is already positioned on the term that should be written. This method must set
     /// the bit in the provided {@link FixedBitSet} for every docID written. If no docs were written,
     /// this method should return null, and the terms dict will skip the term.

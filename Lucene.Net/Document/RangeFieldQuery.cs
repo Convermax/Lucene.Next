@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static System.Runtime.InteropServices.JavaScript.JSType;
-using static Org.Apache.Lucene.Document.RangeFieldQuery;
+using static Lucene.Document.RangeFieldQuery;
 
 namespace Lucene.Document;
 public abstract class RangeFieldQuery : Query

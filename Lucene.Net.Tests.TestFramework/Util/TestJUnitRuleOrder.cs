@@ -66,7 +66,7 @@ public class TestJUnitRuleOrder : WithNestedTests
             }
         }
 
-        [Test]
+        [Fact]
         public virtual void Test()
         {
         }
@@ -84,7 +84,7 @@ public class TestJUnitRuleOrder : WithNestedTests
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void TestRuleOrder()
     {
         JUnitCore.RunClasses(typeof(Nested));

@@ -114,7 +114,7 @@ public class RandomIndexWriter : IDisposable
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
-        public AnonymousOrgApacheLuceneIndexIndexWriter(Lucene.Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter(Lucene.Store.Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

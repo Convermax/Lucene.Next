@@ -100,7 +100,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <p><b>NOTE</b>: The returned {@link Scorer} does not have {@link LeafReader#getLiveDocs()}
     /// applied, they need to be checked on top.
     /// </summary>
-    /// <param name = "context">the {@link org.apache.lucene.index.LeafReaderContext} for which to return the
+    /// <param name = "context">the {@link lucene.index.LeafReaderContext} for which to return the
     ///     {@link Scorer}.</param>
     /// <returns>a {@link Scorer} which scores documents in/out-of order.</returns>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
@@ -173,7 +173,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// 
     /// <p>We use this property of the function to count hits in {@link IndexSearcher#count(Query)}.
     /// </summary>
-    /// <param name = "context">the {@link org.apache.lucene.index.LeafReaderContext} for which to return the
+    /// <param name = "context">the {@link lucene.index.LeafReaderContext} for which to return the
     ///     count.</param>
     /// <returns>integer count of the number of matches</returns>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>

@@ -74,10 +74,9 @@ public class TestCharObjectHashMap : LuceneTestCase
     {
         return new CharObjectHashMap<object>();
     }
-
-    [After]
-    public virtual void CheckEmptySlotsUninitialized()
+    public override void Dispose()
     {
+        base.Dispose();
         if (map != null)
         {
             int occupied = 0;

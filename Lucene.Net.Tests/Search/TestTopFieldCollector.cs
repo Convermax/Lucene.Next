@@ -28,7 +28,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Tests.Index.PointsStackTracker;
+using static Lucene.Tests.Index.PointsStackTracker;
 
 namespace Lucene.Search;
 public class TestTopFieldCollector : LuceneTestCase

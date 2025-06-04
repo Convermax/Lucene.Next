@@ -29,8 +29,7 @@ public class TestNGramPhraseQuery : LuceneTestCase
     private static IndexReader reader;
     private static Lucene.Store.Directory directory;
     private static IndexSearcher searcher;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestNGramPhraseQuery()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
@@ -38,10 +37,9 @@ public class TestNGramPhraseQuery : LuceneTestCase
         reader = DirectoryReader.Open(directory);
         searcher = new IndexSearcher(reader);
     }
-
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         reader = null;
         directory.Dispose();

@@ -889,7 +889,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.OneMerge
     {
-        public AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(MergePolicy.OneMerge oneMerge) : base(oneMerge)
+        public AnonymousLuceneIndexMergePolicyOneMerge(MergePolicy.OneMerge oneMerge) : base(oneMerge)
         {
         }
 

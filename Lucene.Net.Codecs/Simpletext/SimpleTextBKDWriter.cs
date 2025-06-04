@@ -263,7 +263,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     {
         private OneDimensionBKDWriter oneDimWriter;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
         {
             this.oneDimWriter = oneDimWriter;
         }

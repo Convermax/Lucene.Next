@@ -75,7 +75,7 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
         return new IntTestRange(min, max);
     }
 
-    protected override Org.Apache.Lucene.Document.IntRange NewRangeField(Range r)
+    protected override Lucene.Document.IntRange NewRangeField(Range r)
     {
         return new IntRange(FIELD_NAME, ((IntTestRange)(r)).min, ((IntTestRange)(r)).max);
     }

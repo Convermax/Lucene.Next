@@ -173,7 +173,7 @@ public class TestDocIdsWriter : LuceneTestCase
         internal int i = 0;
         private int[] read;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(int[] read)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(int[] read)
         {
             this.read = read;
         }

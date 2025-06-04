@@ -6,22 +6,21 @@ namespace System;
 public class RandomizedContext
 {
     static RandomizedContext? current = null;
-    private int seed;
-    private Random random;
+    private static int seed;
+    private ThreadLocal<Random> random = new ThreadLocal<Random>(() => new Random(seed));
     private static List<IDisposable> toClose=new List<IDisposable>();
     private bool disposedValue;
 
-    public RandomizedContext(int seed)
+    public RandomizedContext()
     {
-        this.seed = seed;
-        this.random = new Random(seed);
     }
 
     public static RandomizedContext Current()
     {
         if(current is null)
         {
-            current = new RandomizedContext(new Random(unchecked((int)(DateTime.UtcNow.Ticks & 0xffffffff))).Next(int.MinValue, int.MaxValue));
+            seed = new Random(unchecked((int)(DateTime.UtcNow.Ticks & 0xffffffff))).Next(int.MinValue, int.MaxValue);
+            current = new RandomizedContext();
         }
         return current;
     }
@@ -34,7 +33,7 @@ public class RandomizedContext
 
     public Random GetRandom()
     {
-        return random;
+        return random.Value;
     }
 
     public string GetRunnerSeedAsString()
@@ -51,12 +50,17 @@ public class RandomizedContext
         return testType;
     }
 
+    public void TriggerClose()
+    {
+        //foreach (var item in toClose)
+        //{
+        //    item.Dispose();
+        //}
+        toClose.Clear();
+        GC.Collect();
+    }
 
     ~RandomizedContext()
     {
-        foreach(var item in toClose)
-        {
-            item.Dispose();
-        }
     }
 }

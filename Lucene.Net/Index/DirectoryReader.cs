@@ -83,7 +83,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     }
 
     /// <summary>
-    /// Open a near real time IndexReader from the {@link org.apache.lucene.index.IndexWriter}.
+    /// Open a near real time IndexReader from the {@link lucene.index.IndexWriter}.
     /// </summary>
     /// <param name = "writer">The IndexWriter to open from</param>
     /// <returns>The new IndexReader</returns>
@@ -99,7 +99,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     }
 
     /// <summary>
-    /// Expert: open a near real time IndexReader from the {@link org.apache.lucene.index.IndexWriter},
+    /// Expert: open a near real time IndexReader from the {@link lucene.index.IndexWriter},
     /// controlling whether past deletions should be applied.
     /// </summary>
     /// <param name = "writer">The IndexWriter to open from</param>
@@ -290,7 +290,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// 
     /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
     /// However, if you attempt to reopen any of those readers, you'll hit an {@link
-    /// org.apache.lucene.store.AlreadyClosedException}.
+    /// lucene.store.AlreadyClosedException}.
     /// </summary>
     /// <returns>DirectoryReader that covers entire index plus all changes made so far by this
     ///     IndexWriter instance, or null if there are no new changes</returns>

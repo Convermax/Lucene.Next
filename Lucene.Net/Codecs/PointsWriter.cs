@@ -68,7 +68,7 @@ public abstract class PointsWriter : IDisposable
         private MergeState.DocMap docMap;
         private PointValues.IntersectVisitor mergedVisitor;
 
-        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(MergeState.DocMap docMap, PointValues.IntersectVisitor mergedVisitor)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(MergeState.DocMap docMap, PointValues.IntersectVisitor mergedVisitor)
         {
             this.docMap = docMap;
             this.mergedVisitor = mergedVisitor;

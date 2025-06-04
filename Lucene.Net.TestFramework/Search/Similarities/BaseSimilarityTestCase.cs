@@ -35,8 +35,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 {
     internal static LeafReader READER;
     internal static Lucene.Store.Directory DIR;
-    [BeforeClass]
-    public static void BeforeClass()
+    public BaseSimilarityTestCase()
     {
         // with norms
         DIR = NewDirectory();
@@ -69,12 +68,15 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         IOUtils.Dispose(READER, DIR);
         READER = null;
         DIR = null;
+        ResetDefaultQueryCache();
+        RestoreCPUCoreCount();
+        ShutdownExecutorService();
     }
 
     /// <summary>

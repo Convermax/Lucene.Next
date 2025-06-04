@@ -29,7 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Search.BooleanClause.Occur;
+using static Lucene.Search.BooleanClause.Occur;
 
 namespace Lucene.Search;
 public class TestBooleanQuery : LuceneTestCase

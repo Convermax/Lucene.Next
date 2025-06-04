@@ -33,8 +33,7 @@ public class TestThreadedForceMerge : LuceneTestCase
     private static readonly int NUM_ITER = 1;
     private static readonly int NUM_ITER2 = 1;
     private volatile bool failed;
-    [BeforeClass]
-    public static void Setup()
+    public TestThreadedForceMerge()
     {
         ANALYZER = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
     }

@@ -25,7 +25,7 @@ public class TestSeedFromUncaught : WithNestedTests
 {
     public class ThrowInUncaught : AbstractNestedTest
     {
-        [Test]
+        [Fact]
         public virtual void TestFoo()
         {
             ThreadWrapper t = new AnonymousThreadWrapper();
@@ -49,7 +49,7 @@ public class TestSeedFromUncaught : WithNestedTests
     /// <summary>
     /// Verify super method calls on {@link LuceneTestCase#setUp()}.
     /// </summary>
-    [Test]
+    [Fact]
     public virtual void TestUncaughtDumpsSeed()
     {
         Result result = JUnitCore.RunClasses(typeof(ThrowInUncaught));

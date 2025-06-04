@@ -44,11 +44,11 @@ public class MMapDirectory : FSDirectory
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
     /// number of permits to 256, pass the following on the command line pass {@code
-    /// -Dorg.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits=256}. Setting a value of 1
+    /// -Dlucene.store.MMapDirectory.sharedArenaMaxPermits=256}. Setting a value of 1
     /// associates one file to one shared arena.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static readonly string SHARED_ARENA_MAX_PERMITS_SYSPROP = "org.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits";
+    public static readonly string SHARED_ARENA_MAX_PERMITS_SYSPROP = "lucene.store.MMapDirectory.sharedArenaMaxPermits";
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures no grouping.
     /// </summary>

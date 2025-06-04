@@ -26,7 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE;
+using static Lucene.Document.ShapeField.DecodedTriangle.TYPE;
 using static System.RandomizedTest;
 
 namespace Lucene.Document;

@@ -186,7 +186,7 @@ public class TestCharArrayMap : LuceneTestCase
     public virtual void TestToString()
     {
         CharArrayMap<int> cm = new CharArrayMap<int>(Collections.SingletonMap((object)"test", 1), false);
-        AssertEquals("[test]", cm.KeySet().ToString());
+        AssertEquals("[Fact]", cm.KeySet().ToString());
         AssertEquals("[1]", cm.Values.ToString());
         AssertEquals("[test=1]", cm.EntrySet().ToString());
         AssertEquals("{test=1}", cm.ToString());

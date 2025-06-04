@@ -430,6 +430,7 @@ public class TestCharHashSet : LuceneTestCase
         MatcherAssert.AssertThat(l1, Is(Not(EqualTo(l3))));
     }
 
+    [Test]
     public virtual void TestEqualsSubClass()
     {
         CharHashSet l1 = CharHashSet.From(key1, key2, key3);
