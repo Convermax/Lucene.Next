@@ -1,7 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.En;
-using Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
+using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using J2N;

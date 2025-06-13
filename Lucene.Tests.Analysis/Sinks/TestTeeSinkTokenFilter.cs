@@ -205,7 +205,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
             for (int j = 0; j < modCounts.Length; j++)
             {
                 int tfPos = 0;
-                long start = System.NanoTime();
+                long start = DummySystem.NanoTime();
                 for (int i = 0; i < 20; i++)
                 {
                     stream = StandardTokenizer(buffer);
@@ -223,11 +223,11 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                     }
                 }
 
-                long finish = System.NanoTime();
+                long finish = DummySystem.NanoTime();
                 System.@out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 int sinkPos = 0;
                 // simulate one field with one sink
-                start = System.NanoTime();
+                start = DummySystem.NanoTime();
                 for (int i = 0; i < 20; i++)
                 {
                     teeStream = new TeeSinkTokenFilter(StandardTokenizer(buffer));
@@ -246,7 +246,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                     }
                 }
 
-                finish = System.NanoTime();
+                finish = DummySystem.NanoTime();
                 System.@out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 AssertTrue(sinkPos + " does not equal: " + tfPos, sinkPos == tfPos);
             }

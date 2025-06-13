@@ -1,5 +1,5 @@
-using Lucene.Analysis.Hunspell.AffixCondition;
-using Lucene.Analysis.Hunspell.AffixKind;
+using static Lucene.Analysis.Hunspell.AffixCondition;
+using static Lucene.Analysis.Hunspell.AffixKind;
 using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;

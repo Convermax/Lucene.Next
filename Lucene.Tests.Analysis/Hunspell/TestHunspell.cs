@@ -1,5 +1,5 @@
 using static Lucene.Analysis.Hunspell.StemmerTestBase;
-using Lucene.Analysis.Hunspell.TimeoutPolicy;
+using static Lucene.Analysis.Hunspell.TimeoutPolicy;
 using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;

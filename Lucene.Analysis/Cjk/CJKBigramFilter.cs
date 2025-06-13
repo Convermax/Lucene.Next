@@ -1,0 +1,357 @@
+using Lucene.Analysis;
+using Lucene.Analysis.Standard;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Cjk;
+[IgnoreRandomChains(reason: "LUCENE-8092: doesn't handle graph inputs")]
+public sealed class CJKBigramFilter : TokenFilter
+{
+    // configuration
+    /// <summary>
+    /// bigram flag for Han Ideographs
+    /// </summary>
+    public static readonly int HAN = 1;
+    /// <summary>
+    /// bigram flag for Hiragana
+    /// </summary>
+    public static readonly int HIRAGANA = 2;
+    /// <summary>
+    /// bigram flag for Katakana
+    /// </summary>
+    public static readonly int KATAKANA = 4;
+    /// <summary>
+    /// bigram flag for Hangul
+    /// </summary>
+    public static readonly int HANGUL = 8;
+    /// <summary>
+    /// when we emit a bigram, it's then marked as this type
+    /// </summary>
+    public static readonly string DOUBLE_TYPE = "<DOUBLE>";
+    /// <summary>
+    /// when we emit a unigram, it's then marked as this type
+    /// </summary>
+    public static readonly string SINGLE_TYPE = "<SINGLE>";
+    // the types from standardtokenizer
+    private static readonly string HAN_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.IDEOGRAPHIC];
+    private static readonly string HIRAGANA_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.HIRAGANA];
+    private static readonly string KATAKANA_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.KATAKANA];
+    private static readonly string HANGUL_TYPE = StandardTokenizer.TOKEN_TYPES[StandardTokenizer.HANGUL];
+    // sentinel value for ignoring a script
+    private static readonly object NO = new object ();
+    // these are set to either their type or NO if we want to pass them thru
+    private readonly object doHan;
+    private readonly object doHiragana;
+    private readonly object doKatakana;
+    private readonly object doHangul;
+    // true if we should output unigram tokens always
+    private readonly bool outputUnigrams;
+    // false = output unigram, true = output bigram
+    private bool ngramState;
+    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly PositionLengthAttribute posLengthAtt = AddAttribute(typeof(PositionLengthAttribute));
+    // buffers containing codepoint and offsets in parallel
+    internal int[] buffer = new int[8];
+    internal int[] startOffset = new int[8];
+    internal int[] endOffset = new int[8];
+    // length of valid buffer
+    internal int bufferLen;
+    // current buffer index
+    internal int index;
+    // the last end offset, to determine if we should bigram across tokens
+    internal int lastEndOffset;
+    private bool exhausted;
+    /// <summary>
+    /// Calls {@link CJKBigramFilter#CJKBigramFilter(TokenStream, int) CJKBigramFilter(in, HAN |
+    /// HIRAGANA | KATAKANA | HANGUL)}
+    /// </summary>
+    public CJKBigramFilter(TokenStream @in) : this(@in, HAN | HIRAGANA | KATAKANA | HANGUL)
+    {
+    }
+
+    /// <summary>
+    /// Calls {@link CJKBigramFilter#CJKBigramFilter(TokenStream, int, boolean) CJKBigramFilter(in,
+    /// flags, false)}
+    /// </summary>
+    public CJKBigramFilter(TokenStream @in, int flags) : this(@in, flags, false)
+    {
+    }
+
+    /// <summary>
+    /// Create a new CJKBigramFilter, specifying which writing systems should be bigrammed, and whether
+    /// or not unigrams should also be output.
+    /// </summary>
+    /// <param name = "flags">OR'ed set from {@link CJKBigramFilter#HAN}, {@link CJKBigramFilter#HIRAGANA},
+    ///     {@link CJKBigramFilter#KATAKANA}, {@link CJKBigramFilter#HANGUL}</param>
+    /// <param name = "outputUnigrams">true if unigrams for the selected writing systems should also be output.
+    ///     when this is false, this is only done when there are no adjacent characters to form a
+    ///     bigram.</param>
+    public CJKBigramFilter(TokenStream @in, int flags, bool outputUnigrams) : base(@in)
+    {
+        doHan = (flags & HAN) == 0 ? NO : HAN_TYPE;
+        doHiragana = (flags & HIRAGANA) == 0 ? NO : HIRAGANA_TYPE;
+        doKatakana = (flags & KATAKANA) == 0 ? NO : KATAKANA_TYPE;
+        doHangul = (flags & HANGUL) == 0 ? NO : HANGUL_TYPE;
+        this.outputUnigrams = outputUnigrams;
+    }
+
+    /*
+     * much of this complexity revolves around handling the special case of a
+     * "lone cjk character" where cjktokenizer would output a unigram. this
+     * is also the only time we ever have to captureState.
+     */
+    public override bool IncrementToken()
+    {
+        while (true)
+        {
+            if (HasBufferedBigram())
+            {
+                if (outputUnigrams)
+                {
+                    if (ngramState)
+                    {
+                        FlushBigram();
+                    }
+                    else
+                    {
+                        FlushUnigram();
+                        index--;
+                    }
+
+                    ngramState = !ngramState;
+                }
+                else
+                {
+                    FlushBigram();
+                }
+
+                return true;
+            }
+            else if (DoNext())
+            {
+                string type = typeAtt.Type();
+                if (type == doHan || type == doHiragana || type == doKatakana || type == doHangul)
+                {
+                    if (offsetAtt.StartOffset() != lastEndOffset)
+                    {
+                        // unaligned, clear queue
+                        if (HasBufferedUnigram())
+                        {
+                            loneState = CaptureState();
+                            FlushUnigram();
+                            return true;
+                        }
+
+                        index = 0;
+                        bufferLen = 0;
+                    }
+
+                    Refill();
+                }
+                else
+                {
+                    if (HasBufferedUnigram())
+                    {
+                        loneState = CaptureState();
+                        FlushUnigram();
+                        return true;
+                    }
+
+                    return true;
+                }
+            }
+            else
+            {
+                if (HasBufferedUnigram())
+                {
+                    // flush our remaining unigram
+                    FlushUnigram();
+                    return true;
+                }
+
+                return false;
+            }
+        }
+    }
+
+    // rarely used: only for "lone cjk characters", where we emit unigrams
+    private State loneState;
+    /// <summary>
+    /// looks at next input token, returning false is none is available
+    /// </summary>
+    private bool DoNext()
+    {
+        if (loneState != null)
+        {
+            RestoreState(loneState);
+            loneState = null;
+            return true;
+        }
+        else
+        {
+            if (exhausted)
+            {
+                return false;
+            }
+            else if (input.IncrementToken())
+            {
+                return true;
+            }
+            else
+            {
+                exhausted = true;
+                return false;
+            }
+        }
+    }
+
+    /// <summary>
+    /// refills buffers with new data from the current token.
+    /// </summary>
+    private void Refill()
+    {
+        // compact buffers to keep them smallish if they become large
+        // just a safety check, but technically we only need the last codepoint
+        if (bufferLen > 64)
+        {
+            int last = bufferLen - 1;
+            buffer[0] = buffer[last];
+            startOffset[0] = startOffset[last];
+            endOffset[0] = endOffset[last];
+            bufferLen = 1;
+            index -= last;
+        }
+
+        char[] termBuffer = termAtt.Buffer();
+        int len = termAtt.length();
+        int start = offsetAtt.StartOffset();
+        int end = offsetAtt.EndOffset();
+        int newSize = bufferLen + len;
+        buffer = ArrayUtil.Grow(buffer, newSize);
+        startOffset = ArrayUtil.Grow(startOffset, newSize);
+        endOffset = ArrayUtil.Grow(endOffset, newSize);
+        lastEndOffset = end;
+        if (end - start != len)
+        {
+            // crazy offsets (modified by synonym or charfilter): just preserve
+            for (int i = 0, cp = 0; i < len; i += Character.CharCount(cp))
+            {
+                cp = buffer[bufferLen] = Character.CodePointAt(termBuffer, i, len);
+                startOffset[bufferLen] = start;
+                endOffset[bufferLen] = end;
+                bufferLen++;
+            }
+        }
+        else
+        {
+            // normal offsets
+            for (int i = 0, cp = 0, cpLen = 0; i < len; i += cpLen)
+            {
+                cp = buffer[bufferLen] = Character.CodePointAt(termBuffer, i, len);
+                cpLen = Character.CharCount(cp);
+                startOffset[bufferLen] = start;
+                start = endOffset[bufferLen] = start + cpLen;
+                bufferLen++;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Flushes a bigram token to output from our buffer This is the normal case, e.g. ABC -&gt; AB BC
+    /// </summary>
+    private void FlushBigram()
+    {
+        ClearAttributes();
+        char[] termBuffer = termAtt.ResizeBuffer(4); // maximum bigram length in code units (2 supplementaries)
+        int len1 = Character.ToChars(buffer[index], termBuffer, 0);
+        int len2 = len1 + Character.ToChars(buffer[index + 1], termBuffer, len1);
+        termAtt.SetLength(len2);
+        offsetAtt.SetOffset(startOffset[index], endOffset[index + 1]);
+        typeAtt.SetType(DOUBLE_TYPE);
+        // when outputting unigrams, all bigrams are synonyms that span two unigrams
+        if (outputUnigrams)
+        {
+            posIncAtt.SetPositionIncrement(0);
+            posLengthAtt.SetPositionLength(2);
+        }
+
+        index++;
+    }
+
+    /// <summary>
+    /// Flushes a unigram token to output from our buffer. This happens when we encounter isolated CJK
+    /// characters, either the whole CJK string is a single character, or we encounter a CJK character
+    /// surrounded by space, punctuation, english, etc, but not beside any other CJK.
+    /// </summary>
+    private void FlushUnigram()
+    {
+        ClearAttributes();
+        // maximum unigram length (2 surrogates)
+        char[] termBuffer = termAtt.ResizeBuffer(2);
+        int len = Character.ToChars(buffer[index], termBuffer, 0);
+        termAtt.SetLength(len);
+        offsetAtt.SetOffset(startOffset[index], endOffset[index]);
+        typeAtt.SetType(SINGLE_TYPE);
+        index++;
+    }
+
+    /// <summary>
+    /// True if we have multiple codepoints sitting in our buffer
+    /// </summary>
+    private bool HasBufferedBigram()
+    {
+        return bufferLen - index > 1;
+    }
+
+    /// <summary>
+    /// True if we have a single codepoint sitting in our buffer, where its future (whether it is
+    /// emitted as unigram or forms a bigram) depends upon not-yet-seen inputs.
+    /// </summary>
+    private bool HasBufferedUnigram()
+    {
+        if (outputUnigrams)
+        {
+            // when outputting unigrams always
+            return bufferLen - index == 1;
+        }
+        else
+        {
+            // otherwise it's only when we have a lone CJK character
+            return bufferLen == 1 && index == 0;
+        }
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        bufferLen = 0;
+        index = 0;
+        lastEndOffset = 0;
+        loneState = null;
+        exhausted = false;
+        ngramState = false;
+    }
+}

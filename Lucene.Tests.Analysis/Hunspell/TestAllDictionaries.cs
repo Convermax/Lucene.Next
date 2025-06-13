@@ -49,7 +49,7 @@ public class TestAllDictionaries : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary
     {
-        protected bool TolerateAffixRuleCountMismatches()
+        protected override bool TolerateAffixRuleCountMismatches()
         {
             return true;
         }

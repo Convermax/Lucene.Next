@@ -1,4 +1,4 @@
-using Lucene.Analysis.Path.ReversePathHierarchyTokenizer;
+using static Lucene.Analysis.Path.ReversePathHierarchyTokenizer;
 using Lucene.Analysis;
 using Lucene.Tests.Analysis;
 using J2N;

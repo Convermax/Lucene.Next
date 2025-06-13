@@ -1,5 +1,5 @@
 using Lucene;
-using Lucene.Analysis.Miscellaneous.ScandinavianNormalizer;
+using static Lucene.Analysis.Miscellaneous.ScandinavianNormalizer;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using J2N;

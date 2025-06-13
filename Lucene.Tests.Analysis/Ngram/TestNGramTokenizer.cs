@@ -214,7 +214,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousNGramTokenizer : NGramTokenizer
     {
-        protected bool IsTokenChar(int chr)
+        protected override bool IsTokenChar(int chr)
         {
             return nonTokenChars.IndexOf(chr) < 0;
         }

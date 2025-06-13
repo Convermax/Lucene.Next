@@ -1,4 +1,4 @@
-using Lucene.Analysis.No.NorwegianLightStemmer;
+using static Lucene.Analysis.No.NorwegianLightStemmer;
 using Lucene.Tests.Analysis;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;

@@ -174,12 +174,12 @@ public class TestDictionary : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary
     {
-        protected bool TolerateAffixRuleCountMismatches()
+        protected override bool TolerateAffixRuleCountMismatches()
         {
             return true;
         }
 
-        protected bool TolerateDuplicateConversionMappings()
+        protected override bool TolerateDuplicateConversionMappings()
         {
             return true;
         }
@@ -294,7 +294,7 @@ public class TestDictionary : LuceneTestCase
         AssertEquals("is:past_2 po:verb st:lie; is:present po:verb; po:noun", actual);
         DictEntries sing = dic.LookupEntries("sing");
         AssertEquals(1, sing.Count);
-        AssertEquals(Arrays.AsList("sang", "sung"), sing.GetMorphologicalValues(0, "al:"));
+        AssertEquals(DummyArrays.AsList("sang", "sung"), sing.GetMorphologicalValues(0, "al:"));
         AssertEquals("al:abaléar po:verbo ts:transitiva", dic.LookupEntries("unsupported1").GetMorphologicalData(0));
         AssertEquals("", dic.LookupEntries("unsupported2").GetMorphologicalData(0));
     }

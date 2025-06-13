@@ -1,0 +1,269 @@
+using static Lucene.Analysis.Hunspell.Dictionary;
+using static Lucene.Analysis.Hunspell.TimeoutPolicy;
+using static Lucene.Analysis.Hunspell.WordContext;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Hunspell;
+public class Suggester
+{
+    private readonly Dictionary dictionary;
+    private readonly SuggestibleEntryCache suggestibleCache;
+    private readonly FragmentChecker fragmentChecker;
+    private readonly bool proceedPastRep;
+    public Suggester(Dictionary dictionary) : this(dictionary, null, FragmentChecker.EVERYTHING_POSSIBLE, false)
+    {
+    }
+
+    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, FragmentChecker checker, bool proceedPastRep)
+    {
+        this.dictionary = dictionary;
+        this.suggestibleCache = suggestibleCache;
+        this.fragmentChecker = checker;
+        this.proceedPastRep = proceedPastRep;
+    }
+
+    /// <summary>
+    /// Returns a copy of this suggester instance with better "Enumeration" phase performance (see
+    /// {@link Suggester} documentation), but using more memory. With this option, the dictionary
+    /// entries are stored as fast-to-iterate plain words instead of highly compressed prefix trees.
+    /// </summary>
+    public virtual Suggester WithSuggestibleEntryCache()
+    {
+        SuggestibleEntryCache cache = SuggestibleEntryCache.BuildCache(dictionary.words);
+        return new Suggester(dictionary, cache, fragmentChecker, proceedPastRep);
+    }
+
+    /// <summary>
+    /// Returns a copy of this suggester instance with {@link FragmentChecker} hint that can improve
+    /// the performance of the "Modification" phase performance.
+    /// </summary>
+    public virtual Suggester WithFragmentChecker(FragmentChecker checker)
+    {
+        return new Suggester(dictionary, suggestibleCache, checker, proceedPastRep);
+    }
+
+    /// <summary>
+    /// Returns a copy of this suggester instance that doesn't stop after encountering acceptable words
+    /// after applying REP rules. By default, Hunspell stops when it finds any, but this behavior may
+    /// not always be desirable, e.g., if we have "REP i ea", "tims" be replaced only by "teams" and
+    /// not "times", which could also be meant.
+    /// </summary>
+    public virtual Suggester ProceedPastRep()
+    {
+        return new Suggester(dictionary, suggestibleCache, fragmentChecker, true);
+    }
+
+    /// <summary>
+    /// Compute suggestions for the given misspelled word
+    /// </summary>
+    /// <param name = "word">the misspelled word to calculate suggestions for</param>
+    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
+    ///     generation by throwing an exception</param>
+    public virtual IList<string> SuggestNoTimeout(string word, Runnable checkCanceled)
+    {
+        LinkedHashSet<Suggestion> suggestions = new LinkedHashSet();
+        return Suggest(word, suggestions, HandleCustomTimeoutException(checkCanceled, suggestions));
+    }
+
+    private Runnable HandleCustomTimeoutException(Runnable checkCanceled, LinkedHashSet<Suggestion> suggestions)
+    {
+        return (() =>
+        {
+            try
+            {
+                checkCanceled.Run();
+            }
+            catch (SuggestionTimeoutException e)
+            {
+                if (e.GetPartialResult() != null)
+                {
+                    throw e;
+                }
+
+                throw new SuggestionTimeoutException(e.GetMessage(), Postprocess(suggestions));
+            }
+        });
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <param name = "word">the misspelled word to calculate suggestions for</param>
+    /// <param name = "timeLimitMs">the duration limit in milliseconds after which the computation is interruped
+    ///     by an exception</param>
+    /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
+    ///     generation by throwing an exception</param>
+    /// <exception cref = "SuggestionTimeoutException">if the computation takes too long. Use {@link
+    ///     SuggestionTimeoutException#getPartialResult()} to get the suggestions computed up to that
+    ///     point</exception>
+    public virtual IList<string> SuggestWithTimeout(string word, long timeLimitMs, Runnable checkCanceled)
+    {
+        LinkedHashSet<Suggestion> suggestions = new LinkedHashSet();
+        Runnable checkTime = CheckTimeLimit(word, suggestions, timeLimitMs, checkCanceled);
+        return Suggest(word, suggestions, HandleCustomTimeoutException(checkTime, suggestions));
+    }
+
+    private IList<string> Suggest(string word, LinkedHashSet<Suggestion> suggestions, Runnable checkCanceled)
+    {
+        checkCanceled.Run();
+        if (word.Length() >= 100)
+            return Collections.EmptyList();
+        if (dictionary.NeedsInputCleaning(word))
+        {
+            word = dictionary.CleanInput(word, new StringBuilder()).ToString();
+        }
+
+        Hunspell suggestionSpeller = new AnonymousHunspell(dictionary, NO_TIMEOUT, checkCanceled);
+        WordCase wordCase = WordCase.CaseOf(word);
+        if (dictionary.forceUCase != FLAG_UNSET && wordCase == WordCase.LOWER)
+        {
+            string title = dictionary.ToTitleCase(word);
+            if (suggestionSpeller.Spell(title))
+            {
+                return Collections.SingletonList(title);
+            }
+        }
+
+        bool hasGoodSuggestions = new ModifyingSuggester(suggestionSpeller, suggestions, word, wordCase, fragmentChecker, proceedPastRep).Suggest();
+        if (!hasGoodSuggestions && dictionary.maxNGramSuggestions > 0)
+        {
+            IList<string> generated = new GeneratingSuggester(suggestionSpeller, suggestibleCache).Suggest(dictionary.ToLowerCase(word), wordCase, suggestions);
+            foreach (string raw in generated)
+            {
+                suggestions.Add(new Suggestion(raw, word, wordCase, suggestionSpeller));
+            }
+        }
+
+        if (word.Contains("-") && suggestions.Stream().NoneMatch(((s) => s.raw.Contains("-"))))
+        {
+            foreach (string raw in ModifyChunksBetweenDashes(word, suggestionSpeller, checkCanceled))
+            {
+                suggestions.Add(new Suggestion(raw, word, wordCase, suggestionSpeller));
+            }
+        }
+
+        return Postprocess(suggestions);
+    }
+
+    private sealed class AnonymousHunspell : Hunspell
+    {
+        // Cache for expensive "findStem" requests issued when trying to split a compound word.
+        // The suggestion algorithm issues many of them, often with the same text.
+        // The cache can be large, but will be GC-ed after the "suggest" call.
+        internal readonly Dictionary<string, Optional<Root<CharsRef>>> compoundCache = new Dictionary();
+        internal override bool AcceptsStem(int formID)
+        {
+            return !dictionary.HasFlag(formID, dictionary.noSuggest) && !dictionary.HasFlag(formID, dictionary.subStandard);
+        }
+
+        internal override Root<CharsRef> FindStem(char[] chars, int offset, int length, WordCase originalCase, WordContext context)
+        {
+            if (context == COMPOUND_BEGIN && originalCase == null)
+            {
+                return compoundCache.ComputeIfAbsent(new string (chars, offset, length), ((__) => Optional.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
+            }
+
+            return base.FindStem(chars, offset, length, originalCase, context);
+        }
+    }
+
+    private Runnable CheckTimeLimit(string word, HashSet<Suggestion> suggestions, long timeLimitMs, Runnable checkCanceled)
+    {
+        return new AnonymousRunnable(timeLimitMs, checkCanceled, word, suggestions);
+    }
+
+    private sealed class AnonymousRunnable : Runnable
+    {
+        internal readonly long deadline = DummySystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
+        internal int invocationCounter = 100;
+        public void Run()
+        {
+            checkCanceled.Run();
+            if (--invocationCounter <= 0)
+            {
+                if (DummySystem.NanoTime() - deadline > 0)
+                {
+                    Stop();
+                }
+
+                invocationCounter = 100;
+            }
+        }
+
+        private void Stop()
+        {
+            string message = "Time limit of " + timeLimitMs + "ms exceeded for " + word;
+            throw new SuggestionTimeoutException(message, Postprocess(suggestions));
+        }
+
+        private readonly long timeLimitMs;
+        private readonly Runnable checkCanceled;
+        private readonly string word;
+        private readonly HashSet<Suggestion> suggestions;
+        public AnonymousRunnable(long timeLimitMs, Runnable checkCanceled, string word, HashSet<Suggestion> suggestions)
+        {
+            this.timeLimitMs = timeLimitMs;
+            this.checkCanceled = checkCanceled;
+            this.word = word;
+            this.suggestions = suggestions;
+        }
+    }
+
+    private IList<string> Postprocess(Collection<Suggestion> suggestions)
+    {
+        return suggestions.Stream().FlatMap(((s) => DummyArrays.Stream(s.result))).Distinct().ToList();
+    }
+
+    private IList<string> ModifyChunksBetweenDashes(string word, Hunspell speller, Runnable checkCanceled)
+    {
+        IList<string> result = new List();
+        int chunkStart = 0;
+        while (chunkStart < word.Length())
+        {
+            int chunkEnd = word.IndexOf('-', chunkStart);
+            if (chunkEnd < 0)
+            {
+                chunkEnd = word.Length();
+            }
+
+            if (chunkEnd > chunkStart)
+            {
+                string chunk = word.Substring(chunkStart, chunkEnd);
+                if (!speller.Spell(chunk))
+                {
+                    foreach (string chunkSug in SuggestNoTimeout(chunk, checkCanceled))
+                    {
+                        string replaced = word.Substring(0, chunkStart) + chunkSug + word.Substring(chunkEnd);
+                        if (speller.Spell(replaced))
+                        {
+                            result.Add(replaced);
+                        }
+                    }
+                }
+            }
+
+            chunkStart = chunkEnd + 1;
+        }
+
+        return result;
+    }
+}

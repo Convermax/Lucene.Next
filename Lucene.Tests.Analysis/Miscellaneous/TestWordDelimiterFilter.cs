@@ -160,7 +160,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     public virtual void TestPositionIncrements()
     {
         int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        CharArraySet protWords = new CharArraySet(new HashSet(Arrays.AsList("NUTCH")), false);
+        CharArraySet protWords = new CharArraySet(new HashSet(DummyArrays.AsList("NUTCH")), false);
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer(flags, protWords);
         /* in this case, works as expected. */
@@ -250,7 +250,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
     {
         private readonly CharTermAttribute term = AddAttribute(typeof(CharTermAttribute));
-        public bool IsKeyword()
+        public override bool IsKeyword()
         {
             // Marks terms starting with the letter 'k' as keywords
             return term.ToString().CharAt(0) == 'k';
@@ -339,7 +339,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(Arrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -382,7 +382,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(Arrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -422,7 +422,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (random.NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(Arrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {

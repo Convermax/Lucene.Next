@@ -1,0 +1,152 @@
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Pattern;
+public sealed class PatternTokenizer : Tokenizer
+{
+    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly StringBuilder str = new StringBuilder();
+    private int index;
+    private readonly int group;
+    private readonly Matcher matcher;
+    /// <summary>
+    /// creates a new PatternTokenizer returning tokens from group (-1 for split functionality)
+    /// </summary>
+    public PatternTokenizer(Regex pattern, int group) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, pattern, group)
+    {
+    }
+
+    /// <summary>
+    /// creates a new PatternTokenizer returning tokens from group (-1 for split functionality)
+    /// </summary>
+    public PatternTokenizer(AttributeFactory factory, Regex pattern, int group) : base(factory)
+    {
+        this.group = group;
+        // Use "" instead of str so don't consume chars
+        // (fillBuffer) from the input on throwing IAE below:
+        matcher = pattern.Matcher("");
+        // confusingly group count depends ENTIRELY on the pattern but is only accessible via matcher
+        if (group >= 0 && group > matcher.GroupCount())
+        {
+            throw new ArgumentException("invalid group specified: pattern only has: " + matcher.GroupCount() + " capturing groups");
+        }
+    }
+
+    public override bool IncrementToken()
+    {
+        if (index >= str.Length())
+            return false;
+        ClearAttributes();
+        if (group >= 0)
+        {
+            // match a specific group
+            while (matcher.Find())
+            {
+                index = matcher.Start(group);
+                int endIndex = matcher.End(group);
+                if (index == endIndex)
+                    continue;
+                termAtt.SetEmpty().Append(str, index, endIndex);
+                offsetAtt.SetOffset(CorrectOffset(index), CorrectOffset(endIndex));
+                return true;
+            }
+
+            // mark exhausted
+            index = int.MaxValue;
+            return false;
+        }
+        else
+        {
+            // String.split() functionality
+            while (matcher.Find())
+            {
+                if (matcher.Start() - index > 0)
+                {
+                    // found a non-zero-length token
+                    termAtt.SetEmpty().Append(str, index, matcher.Start());
+                    offsetAtt.SetOffset(CorrectOffset(index), CorrectOffset(matcher.Start()));
+                    index = matcher.End();
+                    return true;
+                }
+
+                index = matcher.End();
+            }
+
+            if (str.Length() - index == 0)
+            {
+                // mark exhausted
+                index = int.MaxValue;
+                return false;
+            }
+
+            termAtt.SetEmpty().Append(str, index, str.Length());
+            offsetAtt.SetOffset(CorrectOffset(index), CorrectOffset(str.Length()));
+            // mark exhausted
+            index = int.MaxValue;
+            return true;
+        }
+    }
+
+    public override void End()
+    {
+        base.End();
+        int ofs = CorrectOffset(str.Length());
+        offsetAtt.SetOffset(ofs, ofs);
+    }
+
+    public override void Dispose()
+    {
+        try
+        {
+            base.Dispose();
+        }
+        finally
+        {
+            str.SetLength(0);
+            str.TrimToSize();
+        }
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        FillBuffer(input);
+        matcher.Reset(str);
+        index = 0;
+    }
+
+    // TODO: we should see if we can make this tokenizer work without reading
+    // the entire document into RAM, perhaps with Matcher.hitEnd/requireEnd ?
+    internal readonly char[] buffer = new char[8192];
+    private void FillBuffer(System.IO.TextReader input)
+    {
+        int len;
+        str.SetLength(0);
+        while ((len = input.Read(buffer)) > 0)
+        {
+            str.Append(buffer, 0, len);
+        }
+    }
+}

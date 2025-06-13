@@ -1,0 +1,106 @@
+using Lucene.Analysis;
+using Lucene.Analysis.Miscellaneous;
+using Lucene.Analysis.Snowball;
+using Lucene.Analysis.Standard;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Ru;
+public sealed class RussianAnalyzer : StopwordAnalyzerBase
+{
+    /// <summary>
+    /// File containing default Russian stopwords.
+    /// </summary>
+    public static readonly string DEFAULT_STOPWORD_FILE = "russian_stop.txt";
+    private class DefaultSetHolder
+    {
+        internal static readonly CharArraySet DEFAULT_STOP_SET;
+        static DefaultSetHolder()
+        {
+            try
+            {
+                DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
+            }
+            catch (System.IO.IOException ex)
+            {
+                // default set should always be present as it is part of the
+                // distribution (JAR)
+                throw new Exception("Unable to load default stopword set", ex);
+            }
+        }
+    }
+
+    private readonly CharArraySet stemExclusionSet;
+    /// <summary>
+    /// Returns an unmodifiable instance of the default stop-words set.
+    /// </summary>
+    /// <returns>an unmodifiable instance of the default stop-words set.</returns>
+    public static CharArraySet GetDefaultStopSet()
+    {
+        return DefaultSetHolder.DEFAULT_STOP_SET;
+    }
+
+    public RussianAnalyzer() : this(DefaultSetHolder.DEFAULT_STOP_SET)
+    {
+    }
+
+    /// <summary>
+    /// Builds an analyzer with the given stop words
+    /// </summary>
+    /// <param name = "stopwords">a stopword set</param>
+    public RussianAnalyzer(CharArraySet stopwords) : this(stopwords, CharArraySet.EMPTY_SET)
+    {
+    }
+
+    /// <summary>
+    /// Builds an analyzer with the given stop words
+    /// </summary>
+    /// <param name = "stopwords">a stopword set</param>
+    /// <param name = "stemExclusionSet">a set of words not to be stemmed</param>
+    public RussianAnalyzer(CharArraySet stopwords, CharArraySet stemExclusionSet) : base(stopwords)
+    {
+        this.stemExclusionSet = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionSet));
+    }
+
+    /// <summary>
+    /// Creates {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} used to tokenize all
+    /// the text in the provided {@link Reader}.
+    /// </summary>
+    /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
+    ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, {@link
+    ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, and {@link SnowballFilter}</returns>
+    protected override TokenStreamComponents CreateComponents(string fieldName)
+    {
+        Tokenizer source = new StandardTokenizer();
+        TokenStream result = new LowerCaseFilter(source);
+        result = new StopFilter(result, stopwords);
+        if (!stemExclusionSet.IsEmpty())
+            result = new SetKeywordMarkerFilter(result, stemExclusionSet);
+        result = new SnowballFilter(result, new org.tartarus.snowball.ext.RussianStemmer());
+        return new TokenStreamComponents(source, result);
+    }
+
+    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    {
+        return new LowerCaseFilter(@in);
+    }
+}

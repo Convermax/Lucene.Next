@@ -169,7 +169,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousConditionalTokenFilter : ConditionalTokenFilter
     {
-        protected bool ShouldFilter()
+        protected override bool ShouldFilter()
         {
             return true;
         }
@@ -177,7 +177,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousConditionalTokenFilter1 : ConditionalTokenFilter
     {
-        protected bool ShouldFilter()
+        protected override bool ShouldFilter()
         {
             return false;
         }
@@ -210,7 +210,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousConditionalTokenFilter2 : ConditionalTokenFilter
     {
-        protected bool ShouldFilter()
+        protected override bool ShouldFilter()
         {
             return true;
         }

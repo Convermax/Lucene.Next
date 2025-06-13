@@ -65,7 +65,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(filter, new string[] { "lucene", "lucen", "is", "awesome" }, new int[] { 1, 0, 1, 1 });
         // assert with keyword marker
         tokenizer = WhitespaceMockTokenizer("lucene is awesome");
-        CharArraySet set = new CharArraySet(Arrays.AsList("Lucene"), true);
+        CharArraySet set = new CharArraySet(DummyArrays.AsList("Lucene"), true);
         filter = new HunspellStemFilter(new SetKeywordMarkerFilter(tokenizer, set), dictionary);
         AssertTokenStreamContents(filter, new string[] { "lucene", "is", "awesome" }, new int[] { 1, 1, 1 });
     }

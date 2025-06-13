@@ -1,0 +1,407 @@
+using Javax.Xml.Parsers;
+using Org.Xml.Sax;
+using Org.Xml.Sax.Helpers;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Compound.Hyphenation;
+public class PatternParser : DefaultHandler
+{
+    internal XMLReader parser;
+    internal int currElement;
+    internal PatternConsumer consumer;
+    internal StringBuilder token;
+    internal List<object> exception;
+    internal char hyphenChar;
+    internal string errMsg;
+    internal static readonly int ELEM_CLASSES = 1;
+    internal static readonly int ELEM_EXCEPTIONS = 2;
+    internal static readonly int ELEM_PATTERNS = 3;
+    internal static readonly int ELEM_HYPHEN = 4;
+    public PatternParser()
+    {
+        token = new StringBuilder();
+        parser = CreateParser();
+        parser.SetContentHandler(this);
+        parser.SetErrorHandler(this);
+        parser.SetEntityResolver(this);
+        // default
+        hyphenChar = '-';
+    }
+
+    public PatternParser(PatternConsumer consumer) : this()
+    {
+        this.consumer = consumer;
+    }
+
+    public virtual void SetConsumer(PatternConsumer consumer)
+    {
+        this.consumer = consumer;
+    }
+
+    /// <summary>
+    /// Parses a hyphenation pattern file.
+    /// </summary>
+    /// <param name = "filename">the filename</param>
+    /// <exception cref = "IOException">In case of an exception while parsing</exception>
+    public virtual void Parse(string filename)
+    {
+        Parse(new InputSource(filename));
+    }
+
+    /// <summary>
+    /// Parses a hyphenation pattern file.
+    /// </summary>
+    /// <param name = "source">the InputSource for the file</param>
+    /// <exception cref = "IOException">In case of an exception while parsing</exception>
+    public virtual void Parse(InputSource source)
+    {
+        try
+        {
+            parser.Parse(source);
+        }
+        catch (SAXException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    /// <summary>
+    /// Creates a SAX parser using JAXP
+    /// </summary>
+    /// <returns>the created SAX parser</returns>
+    internal static XMLReader CreateParser()
+    {
+        try
+        {
+            SAXParserFactory factory = SAXParserFactory.NewInstance();
+            factory.SetNamespaceAware(true);
+            return factory.NewSAXParser().GetXMLReader();
+        }
+        catch (Exception e)
+        {
+            throw new Exception("Couldn't create XMLReader: " + e.GetMessage());
+        }
+    }
+
+    protected virtual string ReadToken(StringBuilder chars)
+    {
+        string word;
+        bool space = false;
+        int i;
+        for (i = 0; i < chars.Length(); i++)
+        {
+            if (Character.IsWhitespace(chars.CharAt(i)))
+            {
+                space = true;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        if (space)
+        {
+            // chars.delete(0,i);
+            for (int countr = i; countr < chars.Length(); countr++)
+            {
+                chars.SetCharAt(countr - i, chars.CharAt(countr));
+            }
+
+            chars.SetLength(chars.Length() - i);
+            if (token.Length() > 0)
+            {
+                word = token.ToString();
+                token.SetLength(0);
+                return word;
+            }
+        }
+
+        space = false;
+        for (i = 0; i < chars.Length(); i++)
+        {
+            if (Character.IsWhitespace(chars.CharAt(i)))
+            {
+                space = true;
+                break;
+            }
+        }
+
+        token.Append(chars, 0, i);
+        // chars.delete(0,i);
+        for (int countr = i; countr < chars.Length(); countr++)
+        {
+            chars.SetCharAt(countr - i, chars.CharAt(countr));
+        }
+
+        chars.SetLength(chars.Length() - i);
+        if (space)
+        {
+            word = token.ToString();
+            token.SetLength(0);
+            return word;
+        }
+
+        token.Append(chars);
+        return null;
+    }
+
+    protected static string GetPattern(string word)
+    {
+        StringBuilder pat = new StringBuilder();
+        int len = word.Length();
+        for (int i = 0; i < len; i++)
+        {
+            if (!Character.IsDigit(word.CharAt(i)))
+            {
+                pat.Append(word.CharAt(i));
+            }
+        }
+
+        return pat.ToString();
+    }
+
+    protected virtual List<object> NormalizeException(List<object> ex)
+    {
+        List<object> res = new List();
+        for (int i = 0; i < ex.Count; i++)
+        {
+            object item = ex[i];
+            if (item is string)
+            {
+                string str = (string)(item);
+                StringBuilder buf = new StringBuilder();
+                for (int j = 0; j < str.Length(); j++)
+                {
+                    char c = str.CharAt(j);
+                    if (c != hyphenChar)
+                    {
+                        buf.Append(c);
+                    }
+                    else
+                    {
+                        res.Add(buf.ToString());
+                        buf.SetLength(0);
+                        char[] h = new char[1];
+                        h[0] = hyphenChar;
+                        // we use here hyphenChar which is not necessarily
+                        // the one to be printed
+                        res.Add(new Hyphen(new string (h), null, null));
+                    }
+                }
+
+                if (buf.Length() > 0)
+                {
+                    res.Add(buf.ToString());
+                }
+            }
+            else
+            {
+                res.Add(item);
+            }
+        }
+
+        return res;
+    }
+
+    protected virtual string GetExceptionWord(List<object> ex)
+    {
+        StringBuilder res = new StringBuilder();
+        for (int i = 0; i < ex.Count; i++)
+        {
+            object item = ex[i];
+            if (item is string)
+            {
+                res.Append((string)(item));
+            }
+            else
+            {
+                if (((Hyphen)(item)).noBreak != null)
+                {
+                    res.Append(((Hyphen)(item)).noBreak);
+                }
+            }
+        }
+
+        return res.ToString();
+    }
+
+    protected static string GetInterletterValues(string pat)
+    {
+        StringBuilder il = new StringBuilder();
+        // add dummy letter to serve as sentinel
+        string word = pat + "a";
+        int len = word.Length();
+        for (int i = 0; i < len; i++)
+        {
+            char c = word.CharAt(i);
+            if (Character.IsDigit(c))
+            {
+                il.Append(c);
+                i++;
+            }
+            else
+            {
+                il.Append('0');
+            }
+        }
+
+        return il.ToString();
+    }
+
+    //
+    // EntityResolver methods
+    //
+    public override InputSource ResolveEntity(string publicId, string systemId)
+    {
+        // supply the internal hyphenation.dtd if possible
+        if ((systemId != null && systemId.Matches("(?i).*\\bhyphenation.dtd\\b.*")) || ("hyphenation-info".Equals(publicId)))
+        {
+            // System.out.println(this.getClass().getResource("hyphenation.dtd").toExternalForm());
+            return new InputSource(this.GetType().GetResource("hyphenation.dtd").ToExternalForm());
+        }
+
+        return null;
+    }
+
+    //
+    // ContentHandler methods
+    //
+    /// <summary>
+    /// </summary>
+    /// <remarks>
+    /// @seeorg.xml.sax.ContentHandler#startElement(java.lang.String, java.lang.String,
+    ///     java.lang.String, org.xml.sax.Attributes)
+    /// </remarks>
+    public override void StartElement(string uri, string local, string raw, Attributes attrs)
+    {
+        if (local.Equals("hyphen-char"))
+        {
+            string h = attrs.GetValue("value");
+            if (h != null && h.Length() == 1)
+            {
+                hyphenChar = h.CharAt(0);
+            }
+        }
+        else if (local.Equals("classes"))
+        {
+            currElement = ELEM_CLASSES;
+        }
+        else if (local.Equals("patterns"))
+        {
+            currElement = ELEM_PATTERNS;
+        }
+        else if (local.Equals("exceptions"))
+        {
+            currElement = ELEM_EXCEPTIONS;
+            exception = new List();
+        }
+        else if (local.Equals("hyphen"))
+        {
+            if (token.Length() > 0)
+            {
+                exception.Add(token.ToString());
+            }
+
+            exception.Add(new Hyphen(attrs.GetValue("pre"), attrs.GetValue("no"), attrs.GetValue("post")));
+            currElement = ELEM_HYPHEN;
+        }
+
+        token.SetLength(0);
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <remarks>
+    /// @seeorg.xml.sax.ContentHandler#endElement(java.lang.String, java.lang.String,
+    ///     java.lang.String)
+    /// </remarks>
+    public override void EndElement(string uri, string local, string raw)
+    {
+        if (token.Length() > 0)
+        {
+            string word = token.ToString();
+            switch (currElement)
+            {
+                case ELEM_CLASSES:
+                    consumer.AddClass(word);
+                    break;
+                case ELEM_EXCEPTIONS:
+                    exception.Add(word);
+                    exception = NormalizeException(exception);
+                    consumer.AddException(GetExceptionWord(exception), (List)(exception.Clone()));
+                    break;
+                case ELEM_PATTERNS:
+                    consumer.AddPattern(GetPattern(word), GetInterletterValues(word));
+                    break;
+                case ELEM_HYPHEN:
+                    // nothing to do
+                    break;
+            }
+
+            if (currElement != ELEM_HYPHEN)
+            {
+                token.SetLength(0);
+            }
+        }
+
+        if (currElement == ELEM_HYPHEN)
+        {
+            currElement = ELEM_EXCEPTIONS;
+        }
+        else
+        {
+            currElement = 0;
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <remarks>@seeorg.xml.sax.ContentHandler#characters(char[], int, int)</remarks>
+    public override void Characters(char[] ch, int start, int length)
+    {
+        StringBuilder chars = new StringBuilder(length);
+        chars.Append(ch, start, length);
+        string word = ReadToken(chars);
+        while (word != null)
+        {
+            // System.out.println("\"" + word + "\"");
+            switch (currElement)
+            {
+                case ELEM_CLASSES:
+                    consumer.AddClass(word);
+                    break;
+                case ELEM_EXCEPTIONS:
+                    exception.Add(word);
+                    exception = NormalizeException(exception);
+                    consumer.AddException(GetExceptionWord(exception), (List)(exception.Clone()));
+                    exception.Clear();
+                    break;
+                case ELEM_PATTERNS:
+                    consumer.AddPattern(GetPattern(word), GetInterletterValues(word));
+                    break;
+            }
+
+            word = ReadToken(chars);
+        }
+    }
+}

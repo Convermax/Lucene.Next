@@ -32,7 +32,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 {
     private static CharArraySet MakeDictionary(params string[] dictionary)
     {
-        return new CharArraySet(Arrays.AsList(dictionary), true);
+        return new CharArraySet(DummyArrays.AsList(dictionary), true);
     }
 
     public virtual void TestHyphenationCompoundWordsDA()

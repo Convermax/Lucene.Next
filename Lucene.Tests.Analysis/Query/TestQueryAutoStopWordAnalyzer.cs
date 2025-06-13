@@ -131,11 +131,11 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestStopwordsPerFieldMaxDocFreq()
     {
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("repetitiveField"), 10);
-        int numStopWords = protectedAnalyzer.GetStopWords("repetitiveField").length;
+        int numStopWords = protectedAnalyzer.GetStopWords("repetitiveField").Length;
         AssertTrue("Should have identified stop words", numStopWords > 0);
         protectedAnalyzer.Dispose();
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, DummyArrays.AsList("repetitiveField", "variedField"), 10);
-        int numNewStopWords = protectedAnalyzer.GetStopWords("repetitiveField").length + protectedAnalyzer.GetStopWords("variedField").length;
+        int numNewStopWords = protectedAnalyzer.GetStopWords("repetitiveField").Length + protectedAnalyzer.GetStopWords("variedField").Length;
         AssertTrue("Should have identified more stop words", numNewStopWords > numStopWords);
         protectedAnalyzer.Dispose();
     }

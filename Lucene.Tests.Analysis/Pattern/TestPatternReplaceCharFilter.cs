@@ -205,13 +205,13 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         for (int i = 0; i < input.Length(); i++)
         {
             Matcher matcher = p.Matcher(input.Substring(0, i));
-            long t = System.NanoTime();
+            long t = DummySystem.NanoTime();
             if (matcher.Find())
             {
                 System.@out.Println(matcher.Group());
             }
 
-            System.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(System.NanoTime() - t));
+            System.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(DummySystem.NanoTime() - t));
         }
     }
 

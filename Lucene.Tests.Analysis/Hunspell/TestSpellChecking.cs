@@ -1,4 +1,4 @@
-using Lucene.Analysis.Hunspell.Dictionary;
+using static Lucene.Analysis.Hunspell.Dictionary;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;

@@ -46,7 +46,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
         AssertEquals("Include original different than expected. Expected " + includeOrig + " was " + keepOrig, includeOrig, keepOrig);
         int count = code >>> 1;
         AssertEquals("Invalid synonym count. Expected " + synonyms.Length + " was " + count, synonyms.Length, count);
-        HashSet<string> synonymSet = new HashSet(Arrays.AsList(synonyms));
+        HashSet<string> synonymSet = new HashSet(DummyArrays.AsList(synonyms));
         BytesRef scratchBytes = new BytesRef();
         for (int i = 0; i < count; i++)
         {

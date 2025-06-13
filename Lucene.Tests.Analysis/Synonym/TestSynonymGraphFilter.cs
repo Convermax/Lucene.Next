@@ -970,7 +970,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 {
                     OneSyn syn2 = syns[i];
                     keepOrig |= syn2.keepOrig;
-                    if (Arrays.Equals(syn1.@in, syn2.@in))
+                    if (DummyArrays.Equals(syn1.@in, syn2.@in))
                     {
                         count += syn2.@out.Length;
                     }

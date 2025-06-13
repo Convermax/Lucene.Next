@@ -1,0 +1,244 @@
+using Lucene.Analysis;
+using Lucene.Search;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Miscellaneous;
+[Obsolete("Obsolete")]
+public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAware
+{
+    private static readonly int CATENATE_ALL = WordDelimiterFilter.CATENATE_ALL;
+    private static readonly int CATENATE_NUMBERS = WordDelimiterFilter.CATENATE_NUMBERS;
+    private static readonly int CATENATE_WORDS = WordDelimiterFilter.CATENATE_WORDS;
+    private static readonly int GENERATE_NUMBER_PARTS = WordDelimiterFilter.GENERATE_NUMBER_PARTS;
+    private static readonly int GENERATE_WORD_PARTS = WordDelimiterFilter.GENERATE_WORD_PARTS;
+    private static readonly int PRESERVE_ORIGINAL = WordDelimiterFilter.PRESERVE_ORIGINAL;
+    private static readonly int SPLIT_ON_CASE_CHANGE = WordDelimiterFilter.SPLIT_ON_CASE_CHANGE;
+    private static readonly int SPLIT_ON_NUMERICS = WordDelimiterFilter.SPLIT_ON_NUMERICS;
+    private static readonly int STEM_ENGLISH_POSSESSIVE = WordDelimiterFilter.STEM_ENGLISH_POSSESSIVE;
+    private static readonly int ALPHA = WordDelimiterFilter.ALPHA;
+    private static readonly int ALPHANUM = WordDelimiterFilter.ALPHANUM;
+    private static readonly int DIGIT = WordDelimiterFilter.DIGIT;
+    private static readonly int LOWER = WordDelimiterFilter.LOWER;
+    private static readonly int SUBWORD_DELIM = WordDelimiterFilter.SUBWORD_DELIM;
+    private static readonly int UPPER = WordDelimiterFilter.UPPER;
+    /// <summary>
+    /// SPI name
+    /// </summary>
+    public static readonly string NAME = "wordDelimiter";
+    public static readonly string PROTECTED_TOKENS = "protected";
+    public static readonly string TYPES = "types";
+    private readonly string wordFiles;
+    private readonly string types;
+    private readonly int flags;
+    internal byte[] typeTable = null;
+    private CharArraySet protectedWords = null;
+    /// <summary>
+    /// Creates a new WordDelimiterFilterFactory
+    /// </summary>
+    public WordDelimiterFilterFactory(Dictionary<string, string> args) : base(args)
+    {
+        int flags = 0;
+        if (GetInt(args, "generateWordParts", 1) != 0)
+        {
+            flags |= GENERATE_WORD_PARTS;
+        }
+
+        if (GetInt(args, "generateNumberParts", 1) != 0)
+        {
+            flags |= GENERATE_NUMBER_PARTS;
+        }
+
+        if (GetInt(args, "catenateWords", 0) != 0)
+        {
+            flags |= CATENATE_WORDS;
+        }
+
+        if (GetInt(args, "catenateNumbers", 0) != 0)
+        {
+            flags |= CATENATE_NUMBERS;
+        }
+
+        if (GetInt(args, "catenateAll", 0) != 0)
+        {
+            flags |= CATENATE_ALL;
+        }
+
+        if (GetInt(args, "splitOnCaseChange", 1) != 0)
+        {
+            flags |= SPLIT_ON_CASE_CHANGE;
+        }
+
+        if (GetInt(args, "splitOnNumerics", 1) != 0)
+        {
+            flags |= SPLIT_ON_NUMERICS;
+        }
+
+        if (GetInt(args, "preserveOriginal", 0) != 0)
+        {
+            flags |= PRESERVE_ORIGINAL;
+        }
+
+        if (GetInt(args, "stemEnglishPossessive", 1) != 0)
+        {
+            flags |= STEM_ENGLISH_POSSESSIVE;
+        }
+
+        wordFiles = Get(args, PROTECTED_TOKENS);
+        types = Get(args, TYPES);
+        this.flags = flags;
+        if (!args.IsEmpty())
+        {
+            throw new ArgumentException("Unknown parameters: " + args);
+        }
+    }
+
+    /// <summary>
+    /// Default ctor for compatibility with SPI
+    /// </summary>
+    public WordDelimiterFilterFactory()
+    {
+        throw DefaultCtorException();
+    }
+
+    public virtual void Inform(ResourceLoader loader)
+    {
+        if (wordFiles != null)
+        {
+            protectedWords = GetWordSet(loader, wordFiles, false);
+        }
+
+        if (types != null)
+        {
+            IList<string> files = SplitFileNames(types);
+            IList<string> wlist = new List();
+            foreach (string file in files)
+            {
+                IList<string> lines = GetLines(loader, file.Trim());
+                wlist.AddAll(lines);
+            }
+
+            typeTable = ParseTypes(wlist);
+        }
+    }
+
+    public override TokenFilter Create(TokenStream input)
+    {
+        return new WordDelimiterFilter(input, typeTable == null ? WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE : typeTable, flags, protectedWords);
+    }
+
+    // source => type
+    private static Regex typePattern = Pattern.Compile("(.*)\\s*=>\\s*(.*)\\s*$");
+    // parses a list of MappingCharFilter style rules into a custom byte[] type table
+    private byte[] ParseTypes(IList<string> rules)
+    {
+        SortedDictionary<Character, byte> typeMap = new TreeMap();
+        foreach (string rule in rules)
+        {
+            Matcher m = typePattern.Matcher(rule);
+            if (!m.Find())
+                throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]");
+            string lhs = ParseString(m.Group(1).Trim());
+            byte rhs = ParseType(m.Group(2).Trim());
+            if (lhs.Length() != 1)
+                throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]. Only a single character is allowed.");
+            if (rhs == null)
+                throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]. Illegal type.");
+            typeMap.Put(lhs.CharAt(0), rhs);
+        }
+
+        // ensure the table is always at least as big as DEFAULT_WORD_DELIM_TABLE for performance
+        byte[] types = new byte[Math.Max(typeMap.LastKey() + 1, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE.Length)];
+        for (int i = 0; i < types.Length; i++)
+            types[i] = WordDelimiterIterator.GetType(i);
+        foreach (KeyValuePair<Character, byte> mapping in typeMap.EntrySet())
+            types[mapping.GetKey()] = mapping.GetValue();
+        return types;
+    }
+
+    private byte ParseType(string s)
+    {
+        if (s.Equals("LOWER"))
+            return LOWER;
+        else if (s.Equals("UPPER"))
+            return UPPER;
+        else if (s.Equals("ALPHA"))
+            return ALPHA;
+        else if (s.Equals("DIGIT"))
+            return DIGIT;
+        else if (s.Equals("ALPHANUM"))
+            return ALPHANUM;
+        else if (s.Equals("SUBWORD_DELIM"))
+            return SUBWORD_DELIM;
+        else
+            return null;
+    }
+
+    internal char[] @out = new char[256];
+    private string ParseString(string s)
+    {
+        int readPos = 0;
+        int len = s.Length();
+        int writePos = 0;
+        while (readPos < len)
+        {
+            char c = s.CharAt(readPos++);
+            if (c == '\\')
+            {
+                if (readPos >= len)
+                    throw new ArgumentException("Invalid escaped char in [" + s + "]");
+                c = s.CharAt(readPos++);
+                switch (c)
+                {
+                    case '\\':
+                        c = '\\';
+                        break;
+                    case 'n':
+                        c = '\n';
+                        break;
+                    case 't':
+                        c = '\t';
+                        break;
+                    case 'r':
+                        c = '\r';
+                        break;
+                    case 'b':
+                        c = '\b';
+                        break;
+                    case 'f':
+                        c = '\f';
+                        break;
+                    case 'u':
+                        if (readPos + 3 >= len)
+                            throw new ArgumentException("Invalid escaped char in [" + s + "]");
+                        c = (char)(int.Parse(s.Substring(readPos, readPos + 4), 16));
+                        readPos += 4;
+                        break;
+                }
+            }
+
+            @out[writePos++] = c;
+        }
+
+        return new string (@out, 0, writePos);
+    }
+}

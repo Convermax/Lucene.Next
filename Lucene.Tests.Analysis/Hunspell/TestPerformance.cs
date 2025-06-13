@@ -96,10 +96,10 @@ public class TestPerformance : LuceneTestCase
 
     private Dictionary LoadDictionary(string code)
     {
-        long start = System.NanoTime();
+        long start = DummySystem.NanoTime();
         System.IO.DirectoryInfo aff = FindAffFile(code);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
-        System.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - start) + "ms");
+        System.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start) + "ms");
         return dictionary;
     }
 
@@ -186,11 +186,11 @@ public class TestPerformance : LuceneTestCase
 
     private static FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
     {
-        long started = System.NanoTime();
+        long started = DummySystem.NanoTime();
         var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, (() =>
         {
         }));
-        long elapsed = TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - started);
+        long elapsed = TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - started);
         System.@out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
         if ("de".Equals(langCode))
         {
@@ -293,9 +293,9 @@ public class TestPerformance : LuceneTestCase
         IList<long> times = new List();
         for (int i = 0; i < 7; i++)
         {
-            long start = System.NanoTime();
+            long start = DummySystem.NanoTime();
             iteration.Run(consumer);
-            times.Add(TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - start));
+            times.Add(TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start));
         }
 
         double average = times.Stream().MapToLong(@long.LongValue()).Average().OrElseThrow();

@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Pattern.PatternTypingFilter;
+using static Lucene.Analysis.Pattern.PatternTypingFilter;
 using Lucene.Tests.Analysis;
 using J2N;
 using J2N.IO;

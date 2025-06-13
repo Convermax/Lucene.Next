@@ -1,0 +1,154 @@
+using Lucene.Analysis;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Charfilter;
+public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
+{
+    /// <summary>
+    /// SPI name
+    /// </summary>
+    public static readonly string NAME = "mapping";
+    protected NormalizeCharMap normMap;
+    private readonly string mapping;
+    /// <summary>
+    /// Creates a new MappingCharFilterFactory
+    /// </summary>
+    public MappingCharFilterFactory(Dictionary<string, string> args) : base(args)
+    {
+        mapping = Get(args, "mapping");
+        if (!args.IsEmpty())
+        {
+            throw new ArgumentException("Unknown parameters: " + args);
+        }
+    }
+
+    /// <summary>
+    /// Default ctor for compatibility with SPI
+    /// </summary>
+    public MappingCharFilterFactory()
+    {
+        throw DefaultCtorException();
+    }
+
+    public virtual void Inform(ResourceLoader loader)
+    {
+        if (mapping != null)
+        {
+            IList<string> wlist = null;
+            IList<string> files = SplitFileNames(mapping);
+            wlist = new List();
+            foreach (string file in files)
+            {
+                IList<string> lines = GetLines(loader, file.Trim());
+                wlist.AddAll(lines);
+            }
+
+            NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
+            ParseRules(wlist, builder);
+            normMap = builder.Build();
+            if (normMap.map == null)
+            {
+                // if the inner FST is null, it means it accepts nothing (e.g. the file is empty)
+                // so just set the whole map to null
+                normMap = null;
+            }
+        }
+    }
+
+    public override System.IO.TextReader Create(System.IO.TextReader input)
+    {
+        // if the map is null, it means there's actually no mappings... just return the original stream
+        // as there is nothing to do here.
+        return normMap == null ? input : new MappingCharFilter(normMap, input);
+    }
+
+    public override System.IO.TextReader Normalize(System.IO.TextReader input)
+    {
+        return Create(input);
+    }
+
+    // "source" => "target"
+    internal static Regex p = Pattern.Compile("\"(.*)\"\\s*=>\\s*\"(.*)\"\\s*$");
+    protected virtual void ParseRules(IList<string> rules, NormalizeCharMap.Builder builder)
+    {
+        foreach (string rule in rules)
+        {
+            Matcher m = p.Matcher(rule);
+            if (!m.Find())
+                throw new ArgumentException("Invalid Mapping Rule : [" + rule + "], file = " + mapping);
+            builder.Add(ParseString(m.Group(1)), ParseString(m.Group(2)));
+        }
+    }
+
+    internal char[] @out = new char[256];
+    protected virtual string ParseString(string s)
+    {
+        int readPos = 0;
+        int len = s.Length();
+        int writePos = 0;
+        while (readPos < len)
+        {
+            char c = s.CharAt(readPos++);
+            if (c == '\\')
+            {
+                if (readPos >= len)
+                    throw new ArgumentException("Invalid escaped char in [" + s + "]");
+                c = s.CharAt(readPos++);
+                switch (c)
+                {
+                    case '\\':
+                        c = '\\';
+                        break;
+                    case '"':
+                        c = '"';
+                        break;
+                    case 'n':
+                        c = '\n';
+                        break;
+                    case 't':
+                        c = '\t';
+                        break;
+                    case 'r':
+                        c = '\r';
+                        break;
+                    case 'b':
+                        c = '\b';
+                        break;
+                    case 'f':
+                        c = '\f';
+                        break;
+                    case 'u':
+                        if (readPos + 3 >= len)
+                            throw new ArgumentException("Invalid escaped char in [" + s + "]");
+                        c = (char)(int.Parse(s.Substring(readPos, readPos + 4), 16));
+                        readPos += 4;
+                        break;
+                }
+            }
+
+            @out[writePos++] = c;
+        }
+
+        return new string (@out, 0, writePos);
+    }
+}

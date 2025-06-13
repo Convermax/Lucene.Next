@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Minhash.MinHashFilter;
+using static Lucene.Analysis.Minhash.MinHashFilter;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util.Automaton;

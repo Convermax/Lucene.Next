@@ -1,0 +1,59 @@
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Analysis.Miscellaneous;
+public sealed class LengthFilter : FilteringTokenFilter
+{
+    private readonly int min;
+    private readonly int max;
+    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    /// <summary>
+    /// Create a new {@link LengthFilter}. This will filter out tokens whose {@link CharTermAttribute}
+    /// is either too short ({@link CharTermAttribute#length()} &lt; min) or too long ({@link
+    /// CharTermAttribute#length()} &gt; max).
+    /// </summary>
+    /// <param name = "in">the {@link TokenStream} to consume</param>
+    /// <param name = "min">the minimum length</param>
+    /// <param name = "max">the maximum length</param>
+    public LengthFilter(TokenStream @in, int min, int max) : base(@in)
+    {
+        if (min < 0)
+        {
+            throw new ArgumentException("minimum length must be greater than or equal to zero");
+        }
+
+        if (min > max)
+        {
+            throw new ArgumentException("maximum length must not be greater than minimum length");
+        }
+
+        this.min = min;
+        this.max = max;
+    }
+
+    public override bool Accept()
+    {
+        int len = termAtt.length();
+        return (len >= min && len <= max);
+    }
+}
