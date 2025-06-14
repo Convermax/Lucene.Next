@@ -51,7 +51,7 @@ public sealed class LengthFilter : FilteringTokenFilter
         this.max = max;
     }
 
-    public override bool Accept()
+    protected override bool Accept()
     {
         int len = termAtt.length();
         return (len >= min && len <= max);

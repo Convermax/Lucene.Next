@@ -20,10 +20,11 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Util;
-public class OpenStringBuilder : IAppendable, CharSequence
+public class OpenStringBuilder : IAppendable, ICharSequence
 {
     protected char[] buf;
     protected int len;
+
     public OpenStringBuilder() : this(32)
     {
     }
@@ -69,12 +70,12 @@ public class OpenStringBuilder : IAppendable, CharSequence
         return buf.Length;
     }
 
-    public virtual IAppendable Append(CharSequence csq)
+    public virtual IAppendable Append(ICharSequence csq)
     {
         return Append(csq, 0, csq.length());
     }
 
-    public virtual IAppendable Append(CharSequence csq, int start, int end)
+    public virtual IAppendable Append(ICharSequence csq, int start, int end)
     {
         Reserve(end - start);
         for (int i = start; i < end; i++)
@@ -101,7 +102,7 @@ public class OpenStringBuilder : IAppendable, CharSequence
         buf[index] = ch;
     }
 
-    public virtual CharSequence SubSequence(int start, int end)
+    public virtual ICharSequence SubSequence(int start, int end)
     {
         // todo
         throw new NotSupportedException();

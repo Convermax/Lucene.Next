@@ -45,7 +45,7 @@ internal class SuggestibleEntryCache
         return new SuggestibleEntryCache(consumer.builders, consumer.maxLength);
     }
 
-    private sealed class AnonymousAction : Action<FlyweightEntry>
+    private sealed class AnonymousAction /*: Action<FlyweightEntry>*/
     {
         internal readonly IntObjectHashMap<SectionBuilder> builders = new IntObjectHashMap();
         internal int maxLength;
@@ -174,7 +174,7 @@ internal class SuggestibleEntryCache
                 return wordCase == TITLE_CASE;
             }
 
-            internal override CharSequence LowerCaseRoot()
+            internal override ICharSequence LowerCaseRoot()
             {
                 return lowerChars;
             }

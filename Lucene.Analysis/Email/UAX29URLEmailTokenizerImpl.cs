@@ -279,7 +279,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Input device.
     /// </summary>
-    private java.io.Reader zzReader;
+    private System.IO.TextReader zzReader;
     /// <summary>
     /// Current state of the DFA.
     /// </summary>
@@ -419,7 +419,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// Creates a new scanner
     /// </summary>
     /// <param name = "">in  the java.io.Reader to read input from.</param>
-    public UAX29URLEmailTokenizerImpl(java.io.Reader @in)
+    public UAX29URLEmailTokenizerImpl(System.IO.TextReader @in)
     {
         this.zzReader = @in;
     }
@@ -549,7 +549,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
-    public void Yyreset(java.io.Reader reader)
+    public void Yyreset(System.IO.TextReader reader)
     {
         zzReader = reader;
         zzEOFDone = false;

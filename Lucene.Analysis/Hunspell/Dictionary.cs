@@ -208,9 +208,9 @@ public class Dictionary
         }
     }
 
-    private sealed class AnonymousSystemIOBufferedStream : System.IO.BufferedStream
+    private sealed class AnonymousSystemIOBufferedStream : DummyBufferedStream
     {
-        public void Dispose()
+        protected override void Dispose(bool disposing)
         {
         }
     }
@@ -627,78 +627,14 @@ public class Dictionary
 
     internal class DictEntriesImpl : AbstractList<DictEntry>, DictEntries
     {
-        public virtual int Size()
+        public override int Size()
         {
             return forms.length / this.pclass.FormStep();
         }
 
-        public virtual DictEntry Get(int entryIndex)
+        public override DictEntry Get(int entryIndex)
         {
             return DictEntry(root, forms.ints[forms.offset + (entryIndex * this.pclass.FormStep())], this.pclass.hasCustomMorphData ? forms.ints[forms.offset + entryIndex * 2 + 1] : 0);
-        }
-
-        public int IndexOf(Lucene.Analysis.Hunspell.DictEntry item)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Insert(int index, Lucene.Analysis.Hunspell.DictEntry item)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void RemoveAt(int index)
-        {
-            throw new NotImplementedException();
-        }
-
-        Lucene.Analysis.Hunspell.DictEntry System.Collections.Generic.IList<Lucene.Analysis.Hunspell.DictEntry>.this[]
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Add(Lucene.Analysis.Hunspell.DictEntry item)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Clear()
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool Contains(Lucene.Analysis.Hunspell.DictEntry item)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void CopyTo(Lucene.Analysis.Hunspell.DictEntry[] array, int arrayIndex)
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool Remove(Lucene.Analysis.Hunspell.DictEntry item)
-        {
-            throw new NotImplementedException();
-        }
-
-        int System.Collections.Generic.ICollection<Lucene.Analysis.Hunspell.DictEntry>.Count
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        bool System.Collections.Generic.ICollection<Lucene.Analysis.Hunspell.DictEntry>.IsReadOnly
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
         }
 
         private readonly Dictionary pclass;
@@ -1284,7 +1220,7 @@ public class Dictionary
         int sep = flagSep < 0 ? morphSep : flagSep;
         if (sep == 0)
             return;
-        CharSequence toWrite;
+        ICharSequence toWrite;
         string beforeSep = line.Substring(0, sep);
         if (NeedsInputCleaning(beforeSep))
         {
@@ -1733,7 +1669,7 @@ public class Dictionary
     /// </summary>
     private class SimpleFlagParsingStrategy : FlagParsingStrategy
     {
-        public override char[] ParseFlags(string rawFlags)
+        internal override char[] ParseFlags(string rawFlags)
         {
             return rawFlags.ToCharArray();
         }
@@ -1749,7 +1685,7 @@ public class Dictionary
     /// </summary>
     private class DefaultAsUtf8FlagParsingStrategy : FlagParsingStrategy
     {
-        public override char[] ParseFlags(string rawFlags)
+        internal override char[] ParseFlags(string rawFlags)
         {
             return new string (rawFlags.GetBytes(DEFAULT_CHARSET), StandardCharsets.UTF_8).ToCharArray();
         }
@@ -1771,7 +1707,7 @@ public class Dictionary
     /// </summary>
     private class NumFlagParsingStrategy : FlagParsingStrategy
     {
-        public override char[] ParseFlags(string rawFlags)
+        internal override char[] ParseFlags(string rawFlags)
         {
             StringBuilder result = new StringBuilder();
             StringBuilder group = new StringBuilder();
@@ -1814,7 +1750,7 @@ public class Dictionary
     /// </summary>
     private class DoubleASCIIFlagParsingStrategy : FlagParsingStrategy
     {
-        public override char[] ParseFlags(string rawFlags)
+        internal override char[] ParseFlags(string rawFlags)
         {
             if (checkFlags && rawFlags.Length() % 2 == 1)
             {
@@ -1853,7 +1789,7 @@ public class Dictionary
         return ignoreCase || ignore != null || iconv != null;
     }
 
-    internal virtual bool NeedsInputCleaning(CharSequence input)
+    internal virtual bool NeedsInputCleaning(ICharSequence input)
     {
         if (MayNeedInputCleaning())
         {
@@ -1870,7 +1806,7 @@ public class Dictionary
         return false;
     }
 
-    internal virtual CharSequence CleanInput(CharSequence input, StringBuilder reuse)
+    internal virtual ICharSequence CleanInput(ICharSequence input, StringBuilder reuse)
     {
         reuse.SetLength(0);
         for (int i = 0; i < input.length(); i++)

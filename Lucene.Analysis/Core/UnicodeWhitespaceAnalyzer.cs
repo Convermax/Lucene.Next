@@ -30,7 +30,7 @@ public sealed class UnicodeWhitespaceAnalyzer : Analyzer
     {
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         return new TokenStreamComponents(new UnicodeWhitespaceTokenizer());
     }

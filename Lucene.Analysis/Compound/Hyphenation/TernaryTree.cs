@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Nito.Collections;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 public class TernaryTree : ICloneable
@@ -492,7 +493,7 @@ public class TernaryTree : ICloneable
         /// current key
         /// </summary>
         internal string curkey;
-        private class Item : ICloneable
+        internal class Item : ICloneable
         {
             internal char parent;
             internal char child;

@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Synonym.Word2vec;
 public class Word2VecSynonymProviderFactory
 {
-    internal enum Word2VecSupportedFormats
+    public enum Word2VecSupportedFormats
     {
         DL4J
     }

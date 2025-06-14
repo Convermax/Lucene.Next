@@ -40,7 +40,7 @@ public sealed class WhitespaceAnalyzer : Analyzer
         this.maxTokenLength = maxTokenLength;
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         return new TokenStreamComponents(new WhitespaceTokenizer(maxTokenLength));
     }

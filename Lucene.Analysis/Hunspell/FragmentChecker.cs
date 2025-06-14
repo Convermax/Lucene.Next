@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public interface FragmentChecker
 {
-    internal FragmentChecker EVERYTHING_POSSIBLE = ((_, _, _) => false);
+    public static FragmentChecker EVERYTHING_POSSIBLE = ((word, start, end) => false);
     /// <summary>
     /// Check if the given word range intersects any fragment which is impossible in the current
     /// language. For example, if the word is "aaax", and there are no "aaa" combinations in words
@@ -35,5 +35,5 @@ public interface FragmentChecker
     /// <param name = "word">the whole word being checked for impossible substrings</param>
     /// <param name = "start">the start of the range in question, inclusive</param>
     /// <param name = "end">the end of the range in question, inclusive, not smaller than {@code start}</param>
-    bool HasImpossibleFragmentAround(CharSequence word, int start, int end);
+    bool HasImpossibleFragmentAround(ICharSequence word, int start, int end);
 }

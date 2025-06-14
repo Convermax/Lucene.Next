@@ -95,7 +95,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, {@link
     ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, {@link
     ///     GermanNormalizationFilter} and {@link GermanLightStemFilter}</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -106,7 +106,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new LowerCaseFilter(@in);
         result = new GermanNormalizationFilter(result);

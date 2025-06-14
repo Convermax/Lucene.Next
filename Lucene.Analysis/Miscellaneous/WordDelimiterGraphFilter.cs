@@ -365,9 +365,9 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         concatAll.Clear();
     }
 
-    private class PositionSorter : InPlaceMergeSorter
+    internal class PositionSorter : InPlaceMergeSorter
     {
-        protected virtual int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             // smaller start offset
             int iOff = this.pclass.bufferedParts[4 * i + 2];
@@ -384,7 +384,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             return Integer.Compare(jOff, iOff);
         }
 
-        protected virtual void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int iOffset = 4 * i;
             int jOffset = 4 * j;

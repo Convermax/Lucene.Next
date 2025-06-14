@@ -105,7 +105,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
     ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter},
     ///     {@link ArabicNormalizationFilter}, {@link PersianNormalizationFilter}, Persian Stop words,
     ///     and {@link PersianStemFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -126,7 +126,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, new PersianStemFilter(result));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new LowerCaseFilter(@in);
         result = new DecimalDigitFilter(result);
@@ -139,7 +139,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Wraps the Reader with {@link PersianCharFilter}
     /// </summary>
-    protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
     {
         return new PersianCharFilter(reader);
     }

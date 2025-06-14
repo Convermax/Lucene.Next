@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Core;
 [IgnoreRandomChains(reason: "clones of core's filters")]
-public sealed class LowerCaseFilter : org.apache.lucene.analysis.LowerCaseFilter
+public sealed class LowerCaseFilter : Lucene.Analysis.LowerCaseFilter
 {
     /// <summary>
     /// Create a new LowerCaseFilter, that normalizes token text to lower case.

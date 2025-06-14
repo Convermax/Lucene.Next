@@ -81,7 +81,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     ///     {@link StandardTokenizer} filtered with {@link EnglishPossessiveFilter}, {@link
     ///     LowerCaseFilter}, {@link StopFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion
     ///     set is provided and {@link PorterStemFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new EnglishPossessiveFilter(source);
@@ -93,7 +93,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

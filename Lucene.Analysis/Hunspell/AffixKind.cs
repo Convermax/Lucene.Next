@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-internal enum AffixKind
+public enum AffixKind
 {
     PREFIX,
     SUFFIX

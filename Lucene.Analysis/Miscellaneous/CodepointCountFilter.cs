@@ -51,7 +51,7 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
         this.max = max;
     }
 
-    public override bool Accept()
+    protected override bool Accept()
     {
         int max32 = termAtt.length();
         int min32 = max32 >> 1;

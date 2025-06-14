@@ -24,9 +24,9 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public interface AffixCondition
 {
-    internal string ALWAYS_TRUE_KEY = ".*";
-    internal AffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();
-    internal AffixCondition ALWAYS_FALSE = new AnonymousAffixCondition1();
+    public static string ALWAYS_TRUE_KEY = ".*";
+    public static AffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();
+    public static AffixCondition ALWAYS_FALSE = new AnonymousAffixCondition1();
     bool AcceptsStem(string stem)
     {
         return AcceptsStem(stem.ToCharArray(), 0, stem.Length());

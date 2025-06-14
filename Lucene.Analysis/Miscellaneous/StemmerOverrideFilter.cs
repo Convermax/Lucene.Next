@@ -2,7 +2,6 @@ using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 using Lucene.Util.Fst;
-using Lucene.Util.Fst.FST;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -30,8 +29,8 @@ public sealed class StemmerOverrideFilter : TokenFilter
     private readonly StemmerOverrideMap stemmerOverrideMap;
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
     private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
-    private readonly BytesReader fstReader;
-    private readonly Arc<BytesRef> scratchArc = new FST.Arc();
+    private readonly FST.BytesReader fstReader;
+    private readonly FST.Arc<BytesRef> scratchArc = new FST.Arc();
     private char[] spare = new char[0];
     /// <summary>
     /// Create a new StemmerOverrideFilter, performing dictionary-based stemming with the provided
@@ -109,7 +108,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// Returns a {@link BytesReader} to pass to the {@link #get(char[], int, FST.Arc,
         /// FST.BytesReader)} method.
         /// </summary>
-        public BytesReader GetBytesReader()
+        public FST.BytesReader GetBytesReader()
         {
             if (fst == null)
             {
@@ -125,7 +124,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// Returns the value mapped to the given key or <code>null</code> if the key is not in the FST
         /// dictionary.
         /// </summary>
-        public BytesRef Get(char[] buffer, int bufferLen, Arc<BytesRef> scratchArc, BytesReader fstReader)
+        public BytesRef Get(char[] buffer, int bufferLen, FST.Arc<BytesRef> scratchArc, FST.BytesReader fstReader)
         {
             BytesRef pendingOutput = fst.outputs.GetNoOutput();
             BytesRef matchOutput = null;
@@ -159,7 +158,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
     {
         private readonly BytesRefHash hash = new BytesRefHash();
         private readonly BytesRefBuilder spare = new BytesRefBuilder();
-        private readonly List<CharSequence> outputValues = new List();
+        private readonly List<ICharSequence> outputValues = new List();
         private readonly bool ignoreCase;
         private readonly CharsRefBuilder charsSpare = new CharsRefBuilder();
         /// <summary>
@@ -185,7 +184,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// <param name = "output">the stemmer override output char sequence</param>
         /// <returns><code>false</code> iff the input has already been added to this builder otherwise
         ///     <code>true</code>.</returns>
-        public virtual bool Add(CharSequence input, CharSequence output)
+        public virtual bool Add(ICharSequence input, ICharSequence output)
         {
             int length = input.length();
             if (ignoreCase)

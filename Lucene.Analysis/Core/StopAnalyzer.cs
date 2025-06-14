@@ -55,13 +55,13 @@ public sealed class StopAnalyzer : StopwordAnalyzerBase
     /// </summary>
     /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
     ///     LetterTokenizer} filtered with {@link StopFilter}</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new LetterTokenizer();
         return new TokenStreamComponents(source, new StopFilter(new LowerCaseFilter(source), stopwords));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

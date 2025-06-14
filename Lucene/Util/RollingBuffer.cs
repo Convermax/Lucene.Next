@@ -52,7 +52,7 @@ public abstract class RollingBuffer<T>
         }
     }
 
-    protected T NewInstance() => this.deleg();
+    protected virtual T NewInstance() => this.deleg();
     public virtual void Reset()
     {
         nextWrite--;

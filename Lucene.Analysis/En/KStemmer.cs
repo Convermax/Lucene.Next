@@ -2575,7 +2575,7 @@ internal class KStemmer
         return word.ToString();
     }
 
-    internal virtual CharSequence AsCharSequence()
+    internal virtual ICharSequence AsCharSequence()
     {
         return result != null ? result : word;
     }

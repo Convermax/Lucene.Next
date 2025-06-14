@@ -78,7 +78,7 @@ public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
         return maxTokenLength;
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         UAX29URLEmailTokenizer src = new UAX29URLEmailTokenizer();
         src.SetMaxTokenLength(maxTokenLength);
@@ -91,7 +91,7 @@ public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
         }), tok);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

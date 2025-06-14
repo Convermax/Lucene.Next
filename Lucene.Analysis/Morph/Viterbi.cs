@@ -1,6 +1,7 @@
 using Lucene.Analysis.Util;
 using Lucene.Util;
 using Lucene.Util.Fst;
+using static Lucene.Analysis.Morph.Viterbi;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -33,7 +34,7 @@ public abstract class Viterbi<T, U>
     private readonly BinaryDictionary<MorphData> dictionary;
     private readonly Dictionary<MorphData> userDictionary;
     protected readonly ConnectionCosts costs;
-    private readonly FST.Arc<long> arc = new FST.Arc();
+    private readonly FST.Arc<J2N.Numerics.Int64> arc = new FST.Arc();
     private readonly FST.BytesReader fstReader;
     protected readonly IntsRef wordIdRef = new IntsRef();
     private readonly FST.BytesReader userFSTReader;
@@ -249,7 +250,7 @@ public abstract class Viterbi<T, U>
                 int maxPosAhead = 0;
                 int outputMaxPosAhead = 0;
                 int arcFinalOutMaxPosAhead = 0;
-                for (int posAhead = pos;; posAhead++)
+                for (int posAhead = pos; ; posAhead++)
                 {
                     int ch = buffer[posAhead];
                     if (ch == -1)
@@ -284,7 +285,7 @@ public abstract class Viterbi<T, U>
                     {
                         if (VERBOSE)
                         {
-                            System.@out.Println("    USER word " + new string (buffer.Get(pos, maxPosAhead + 1)) + " toPos=" + (maxPosAhead + 1));
+                            System.@out.Println("    USER word " + new string(buffer.Get(pos, maxPosAhead + 1)) + " toPos=" + (maxPosAhead + 1));
                         }
 
                         Add(userDictionary.GetMorphAttributes(), posData, pos, maxPosAhead + 1, outputMaxPosAhead + arcFinalOutMaxPosAhead, TokenType.USER, false);
@@ -299,7 +300,7 @@ public abstract class Viterbi<T, U>
                 // Next, try known dictionary matches
                 fst.GetFirstArc(arc);
                 int output = 0;
-                for (int posAhead = pos;; posAhead++)
+                for (int posAhead = pos; ; posAhead++)
                 {
                     int ch = buffer[posAhead];
                     if (ch == -1)
@@ -318,7 +319,7 @@ public abstract class Viterbi<T, U>
                         dictionary.LookupWordIds(output + arc.NextFinalOutput().IntValue(), wordIdRef);
                         if (VERBOSE)
                         {
-                            System.@out.Println("    KNOWN word " + new string (buffer.Get(pos, posAhead - pos + 1)) + " toPos=" + (posAhead + 1) + " " + wordIdRef.length + " wordIDs");
+                            System.@out.Println("    KNOWN word " + new string(buffer.Get(pos, posAhead - pos + 1)) + " toPos=" + (posAhead + 1) + " " + wordIdRef.length + " wordIDs");
                         }
 
                         for (int ofs = 0; ofs < wordIdRef.length; ofs++)
@@ -522,7 +523,9 @@ public abstract class Viterbi<T, U>
         // Add BOS:
         positions[0].Add(0, 0, -1, -1, -1, -1, TokenType.KNOWN);
     }
-
+}
+public abstract class Viterbi
+{
     /// <summary>
     /// Holds all back pointers arriving to this position.
     /// 
@@ -792,7 +795,7 @@ public abstract class Viterbi<T, U>
             count -= toFree;
         }
 
-        public Lucene.Analysis.Morph.ViterbiNBest<T, U>.PositionNBest this[int pos]
+        public U this[int pos]
         {
             get
             {

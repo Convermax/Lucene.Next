@@ -629,7 +629,6 @@ public class WordFormGenerator
         }
 
         private readonly WordFormGenerator pclass;
-        private readonly WordFormGenerator pclass;
     }
 
     private record FlagSet(CharHashSet flags, Dictionary dictionary)

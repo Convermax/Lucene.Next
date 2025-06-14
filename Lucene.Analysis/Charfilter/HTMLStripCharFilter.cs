@@ -327,7 +327,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Input device.
     /// </summary>
-    private java.io.Reader zzReader;
+    private System.IO.TextReader zzReader;
     /// <summary>
     /// Current state of the DFA.
     /// </summary>
@@ -391,6 +391,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     private bool zzEOFDone;
     /* user code: */
     private static readonly Dictionary<string, string> upperCaseVariantsAccepted = new Dictionary();
+    private static readonly CharArrayMap<Rune> entityValues = new CharArrayMap(253, false);
     static HTMLStripCharFilter()
     {
         upperCaseVariantsAccepted.Put("quot", "QUOT");
@@ -399,11 +400,6 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         upperCaseVariantsAccepted.Put("lt", "LT");
         upperCaseVariantsAccepted.Put("reg", "REG");
         upperCaseVariantsAccepted.Put("amp", "AMP");
-    }
-
-    private static readonly CharArrayMap<Character> entityValues = new CharArrayMap(253, false);
-    static HTMLStripCharFilter()
-    {
         string[] entities = new[]
         {
             "AElig",
@@ -1016,8 +1012,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
 
         return i > 0 ? i : (len == 0 ? 0 : -1);
     }
-
-    public override void Dispose()
+    protected override void Dispose(bool disposing)
     {
         Yyclose();
     }
@@ -1088,7 +1083,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// Creates a new scanner
     /// </summary>
     /// <param name = "">in  the java.io.Reader to read input from.</param>
-    public HTMLStripCharFilter(java.io.Reader @in) : base(@in)
+    public HTMLStripCharFilter(System.IO.TextReader @in) : base(@in)
     {
         this.zzReader = @in;
     }
@@ -1220,7 +1215,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
-    private void Yyreset(java.io.Reader reader)
+    private void Yyreset(System.IO.TextReader reader)
     {
         zzReader = reader;
         zzEOFDone = false;

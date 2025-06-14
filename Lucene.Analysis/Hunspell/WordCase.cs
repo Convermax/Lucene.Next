@@ -57,10 +57,10 @@ internal enum WordCase
 //     }
 //     return get(startCase, seenUpper, seenLower);
 // }
-// static WordCase caseOf(CharSequence word) {
+// static WordCase caseOf(ICharSequence word) {
 //     return caseOf(word, word.length());
 // }
-// static WordCase caseOf(CharSequence word, int length) {
+// static WordCase caseOf(ICharSequence word, int length) {
 //     CharCase startCase = charCase(word.charAt(0));
 //     boolean seenUpper = false;
 //     boolean seenLower = false;

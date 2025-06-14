@@ -39,7 +39,7 @@ public sealed class KeepWordFilter : FilteringTokenFilter
         this.words = Objects.RequireNonNull(words, "words");
     }
 
-    public override bool Accept()
+    protected override bool Accept()
     {
         return words.Contains(termAtt.Buffer(), 0, termAtt.length());
     }

@@ -102,7 +102,7 @@ public sealed class TurkishAnalyzer : StopwordAnalyzerBase
     ///     {@link StandardTokenizer} filtered with {@link TurkishLowerCaseFilter}, {@link StopFilter},
     ///     {@link SetKeywordMarkerFilter} if a stem exclusion set is provided and {@link
     ///     SnowballFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new ApostropheFilter(source);
@@ -117,7 +117,7 @@ public sealed class TurkishAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new TurkishLowerCaseFilter(@in);
     }

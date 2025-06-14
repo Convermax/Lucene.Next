@@ -1,5 +1,4 @@
 using Lucene.Util.Fst;
-using Lucene.Util.Fst.FST;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,12 +23,12 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Morph;
 public abstract class TokenInfoFST
 {
-    protected readonly FST<long> fst;
+    protected readonly FST<J2N.Numerics.Int64> fst;
     private readonly int cacheCeiling;
     private readonly int cacheFloor;
-    private readonly Arc<long>[] rootCache;
+    private readonly FST.Arc<J2N.Numerics.Int64>[] rootCache;
     public readonly long NO_OUTPUT;
-    protected TokenInfoFST(FST<long> fst, int cacheCeiling, int cacheFloor)
+    protected TokenInfoFST(FST<J2N.Numerics.Int64> fst, int cacheCeiling, int cacheFloor)
     {
         if (cacheCeiling < cacheFloor)
         {
@@ -43,32 +42,32 @@ public abstract class TokenInfoFST
         rootCache = CacheRootArcs();
     }
 
-    private Arc<long>[] CacheRootArcs()
+    private FST.Arc<J2N.Numerics.Int64>[] CacheRootArcs()
     {
-        Arc<long>[] rootCache = new Arc[1 + (cacheCeiling - cacheFloor)];
-        Arc<long> firstArc = new Arc();
+        FST.Arc<J2N.Numerics.Int64>[] rootCache = new FST.Arc[1 + (cacheCeiling - cacheFloor)];
+        FST.Arc<J2N.Numerics.Int64> firstArc = new FST.Arc();
         fst.GetFirstArc(firstArc);
-        Arc<long> arc = new Arc();
+        FST.Arc<J2N.Numerics.Int64> arc = new FST.Arc();
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: jump to cacheFloor, readNextRealArc to ceiling? (just be careful we don't add bugs)
         for (int i = 0; i < rootCache.Length; i++)
         {
             if (fst.FindTargetArc(cacheFloor + i, firstArc, arc, fstReader) != null)
             {
-                rootCache[i] = new Arc<long>().CopyFrom(arc);
+                rootCache[i] = new FST.Arc<J2N.Numerics.Int64>().CopyFrom(arc);
             }
         }
 
         return rootCache;
     }
 
-    public virtual Arc<long> FindTargetArc(int ch, Arc<long> follow, Arc<long> arc, bool useCache, FST.BytesReader fstReader)
+    public virtual FST.Arc<J2N.Numerics.Int64> FindTargetArc(int ch, FST.Arc<J2N.Numerics.Int64> follow, FST.Arc<J2N.Numerics.Int64> arc, bool useCache, FST.BytesReader fstReader)
     {
         if (useCache && ch >= cacheFloor && ch <= cacheCeiling)
         {
             if (!(ch != FST.END_LABEL))
                 Debug.Fail("ch!=FST.END_LABEL");
-            Arc<long> result = rootCache[ch - cacheFloor];
+            FST.Arc<J2N.Numerics.Int64> result = rootCache[ch - cacheFloor];
             if (result == null)
             {
                 return null;
@@ -85,7 +84,7 @@ public abstract class TokenInfoFST
         }
     }
 
-    public virtual Arc<long> GetFirstArc(Arc<long> arc)
+    public virtual FST.Arc<J2N.Numerics.Int64> GetFirstArc(FST.Arc<J2N.Numerics.Int64> arc)
     {
         return fst.GetFirstArc(arc);
     }

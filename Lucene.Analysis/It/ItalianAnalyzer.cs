@@ -99,7 +99,7 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
     ///     {@link StandardTokenizer} filtered with {@link ElisionFilter}, {@link LowerCaseFilter},
     ///     {@link StopFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion set is provided and
     ///     {@link ItalianLightStemFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new ElisionFilter(source, DEFAULT_ARTICLES);
@@ -111,7 +111,7 @@ public sealed class ItalianAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new ElisionFilter(@in, DEFAULT_ARTICLES);
         result = new LowerCaseFilter(result);

@@ -100,7 +100,7 @@ public sealed class BengaliAnalyzer : StopwordAnalyzerBase
     ///     {@link IndicNormalizationFilter}, {@link BengaliNormalizationFilter}, {@link
     ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, {@link BengaliStemFilter}, and
     ///     Bengali Stop words</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -117,7 +117,7 @@ public sealed class BengaliAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new LowerCaseFilter(@in);
         result = new DecimalDigitFilter(result);

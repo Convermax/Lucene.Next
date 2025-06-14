@@ -73,7 +73,7 @@ public class PatternReplaceCharFilter : BaseCharFilter
     /// <summary>
     /// Replace pattern in input and mark correction offsets.
     /// </summary>
-    internal virtual CharSequence ProcessPattern(CharSequence input)
+    internal virtual ICharSequence ProcessPattern(ICharSequence input)
     {
         Matcher m = pattern.Matcher(input);
         StringBuffer cumulativeOutput = new StringBuffer();

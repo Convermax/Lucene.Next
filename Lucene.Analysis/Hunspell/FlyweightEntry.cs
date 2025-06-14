@@ -25,6 +25,6 @@ internal abstract class FlyweightEntry
 {
     internal abstract bool HasTitleCase();
     internal abstract CharsRef Root();
-    internal abstract CharSequence LowerCaseRoot();
+    internal abstract ICharSequence LowerCaseRoot();
     internal abstract IntsRef Forms();
 }

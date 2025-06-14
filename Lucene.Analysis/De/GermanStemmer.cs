@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.De;
-internal class GermanStemmer
+public class GermanStemmer
 {
     /// <summary>
     /// Buffer for the terms while stemming them.

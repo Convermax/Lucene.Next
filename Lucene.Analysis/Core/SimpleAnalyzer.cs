@@ -30,13 +30,13 @@ public sealed class SimpleAnalyzer : Analyzer
     {
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer tokenizer = new LetterTokenizer();
         return new TokenStreamComponents(tokenizer, new LowerCaseFilter(tokenizer));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

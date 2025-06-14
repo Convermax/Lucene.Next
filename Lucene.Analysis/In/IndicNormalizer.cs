@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Text.Unicode;
 
 namespace Lucene.Analysis.In;
 internal class IndicNormalizer
@@ -27,7 +28,7 @@ internal class IndicNormalizer
     {
         internal readonly int flag;
         internal readonly int @base;
-        internal Lucene.Util.BitSet decompMask;
+        internal System.BitSet decompMask;
         internal ScriptData(int flag, int @base)
         {
             this.flag = flag;
@@ -35,8 +36,8 @@ internal class IndicNormalizer
         }
     }
 
-    private static readonly IdentityHashMap<Character.UnicodeBlock, ScriptData> scripts = new IdentityHashMap(9);
-    private static int Flag(Character.UnicodeBlock ub)
+    private static readonly IdentityHashMap<UnicodeRange, ScriptData> scripts = new IdentityHashMap(9);
+    private static int Flag(UnicodeRange ub)
     {
         return scripts[ub].flag;
     }
@@ -51,7 +52,18 @@ internal class IndicNormalizer
         scripts.Put(TAMIL, new ScriptData(32, 0x0B80));
         scripts.Put(TELUGU, new ScriptData(64, 0x0C00));
         scripts.Put(KANNADA, new ScriptData(128, 0x0C80));
-        scripts.Put(MALAYALAM, new ScriptData(256, 0x0D00));
+        scripts.Put(MALAYALAM, new ScriptData(256, 0x0D00)); 
+        foreach (ScriptData sd in scripts.Values())
+        {
+            sd.decompMask = new System.BitSet(0x7F);
+            for (int i = 0; i < decompositions.Length; i++)
+            {
+                int ch = decompositions[i][0];
+                int flags = decompositions[i][4];
+                if ((flags & sd.flag) != 0)
+                    sd.decompMask.Set(ch);
+            }
+        }
     }
 
     /// <summary>
@@ -644,20 +656,7 @@ internal class IndicNormalizer
             Flag(GURMUKHI)
         }
     };
-    static IndicNormalizer()
-    {
-        foreach (ScriptData sd in scripts.Values())
-        {
-            sd.decompMask = new Lucene.Util.BitSet(0x7F);
-            for (int i = 0; i < decompositions.Length; i++)
-            {
-                int ch = decompositions[i][0];
-                int flags = decompositions[i][4];
-                if ((flags & sd.flag) != 0)
-                    sd.decompMask.Set(ch);
-            }
-        }
-    }
+ 
 
     /// <summary>
     /// Normalizes input text, and returns the new length. The length will always be less than or equal
@@ -670,7 +669,7 @@ internal class IndicNormalizer
     {
         for (int i = 0; i < len; i++)
         {
-            Character.UnicodeBlock block = Character.UnicodeBlock.Of(text[i]);
+            UnicodeRange block = Character.UnicodeBlock.Of(text[i]);
             ScriptData sd = scripts[block];
             if (sd != null)
             {
@@ -686,13 +685,13 @@ internal class IndicNormalizer
     /// <summary>
     /// Compose into standard form any compositions in the decompositions table.
     /// </summary>
-    private int Compose(int ch0, Character.UnicodeBlock block0, ScriptData sd, char[] text, int pos, int len)
+    private int Compose(int ch0, UnicodeRange block0, ScriptData sd, char[] text, int pos, int len)
     {
         if (pos + 1 >= len)
             /* need at least 2 chars! */
             return len;
         int ch1 = text[pos + 1] - sd.@base;
-        Character.UnicodeBlock block1 = Character.UnicodeBlock.Of(text[pos + 1]);
+        UnicodeRange block1 = Character.UnicodeBlock.Of(text[pos + 1]);
         if (block1 != block0)
             /* needs to be the same writing system */
             return len;
@@ -700,7 +699,7 @@ internal class IndicNormalizer
         if (pos + 2 < len)
         {
             ch2 = text[pos + 2] - sd.@base;
-            Character.UnicodeBlock block2 = Character.UnicodeBlock.Of(text[pos + 2]);
+            UnicodeRange block2 = Character.UnicodeBlock.Of(text[pos + 2]);
             if (text[pos + 2] == '‍')
                 ch2 = 0xFF;
             else if (block2 != block1)

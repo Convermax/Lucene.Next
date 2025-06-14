@@ -282,7 +282,7 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Input device.
     /// </summary>
-    private java.io.Reader zzReader;
+    private System.IO.TextReader zzReader;
     /// <summary>
     /// Current state of the DFA.
     /// </summary>
@@ -420,7 +420,7 @@ internal class WikipediaTokenizerImpl
     /// Creates a new scanner
     /// </summary>
     /// <param name = "in">the java.io.Reader to read input from.</param>
-    internal WikipediaTokenizerImpl(java.io.Reader @in)
+    internal WikipediaTokenizerImpl(System.IO.TextReader @in)
     {
         this.zzReader = @in;
     }
@@ -552,7 +552,7 @@ internal class WikipediaTokenizerImpl
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
-    public void Yyreset(java.io.Reader reader)
+    public void Yyreset(System.IO.TextReader reader)
     {
         zzReader = reader;
         zzEOFDone = false;

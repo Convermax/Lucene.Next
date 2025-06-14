@@ -39,14 +39,14 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// </summary>
     public static readonly int SEP_LABEL = TokenStreamToAutomaton.POS_SEP;
     public static readonly int DEFAULT_MAX_GRAPH_EXPANSIONS = Operations.DEFAULT_DETERMINIZE_WORK_LIMIT;
-    public static readonly Character DEFAULT_TOKEN_SEPARATOR = SEP_LABEL;
+    public static readonly Rune DEFAULT_TOKEN_SEPARATOR = new Rune(SEP_LABEL);
     public static readonly bool DEFAULT_PRESERVE_SEP = true;
     public static readonly bool DEFAULT_PRESERVE_POSITION_INCREMENTS = true;
     private readonly BytesRefBuilderTermAttribute bytesAtt = AddAttribute(typeof(BytesRefBuilderTermAttribute));
     private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
     private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
     private readonly TokenStream inputTokenStream;
-    private readonly Character tokenSeparator;
+    private readonly Rune tokenSeparator;
     private readonly bool preservePositionIncrements;
     private readonly int maxGraphExpansions;
     private LimitedFiniteStringsIterator finiteStrings;
@@ -78,7 +78,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     ///     stability and memory of the machine.</param>
     /// <exception cref = "TooComplexToDeterminizeException">if the tokenStream graph has more than {@code
     ///     maxGraphExpansions} expansions</exception>
-    public ConcatenateGraphFilter(TokenStream inputTokenStream, Character tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
+    public ConcatenateGraphFilter(TokenStream inputTokenStream, Rune tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
     {
         // Don't call the super(input) ctor - this is a true delegate and has a new attribute source
         // since we consume
@@ -266,7 +266,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
     // Replaces SEP with epsilon or remaps them if
     // we were asked to preserve them:
-    private static Lucene.Util.Automaton.Automaton ReplaceSep(Lucene.Util.Automaton.Automaton a, Character tokenSeparator)
+    private static Lucene.Util.Automaton.Automaton ReplaceSep(Lucene.Util.Automaton.Automaton a, Rune tokenSeparator)
     {
         Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
         // Copy all states over
@@ -339,7 +339,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         /// <summary>
         /// Returns the term represented as UTF-16
         /// </summary>
-        CharSequence ToUTF16();
+        ICharSequence ToUTF16();
     }
 
     /// <summary>
@@ -391,7 +391,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             reflector.Reflect(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
         }
 
-        public CharSequence ToUTF16()
+        public ICharSequence ToUTF16()
         {
             if (charsRef == null)
             {

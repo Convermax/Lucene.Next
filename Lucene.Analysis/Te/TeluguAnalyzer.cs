@@ -98,7 +98,7 @@ public sealed class TeluguAnalyzer : StopwordAnalyzerBase
     ///     IndicNormalizationFilter}, {@link TeluguNormalizationFilter}, {@link
     ///     SetKeywordMarkerFilter} if a stem exclusion set is provided, {@link TeluguStemFilter}, and
     ///     Telugu Stop words</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new DecimalDigitFilter(source);
@@ -114,7 +114,7 @@ public sealed class TeluguAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new DecimalDigitFilter(@in);
         result = new IndicNormalizationFilter(result);

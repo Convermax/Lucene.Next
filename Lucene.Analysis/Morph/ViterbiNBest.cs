@@ -1,6 +1,7 @@
 using Lucene.Internal.Hppc;
 using Lucene.Util;
 using Lucene.Util.Fst;
+using static Lucene.Analysis.Morph.Viterbi;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Morph;
-public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest.PositionNBest>
+public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.PositionNBest>
 {
     protected readonly EnumMap<TokenType, Dictionary<U>> dictionaryMap = new EnumMap(typeof(TokenType));
     // Allowable cost difference for N-best output:
@@ -251,7 +252,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest.PositionNBest
             return forwardPos[index];
         }
 
-        private readonly ViterbiNBest pclass;
+        private readonly ViterbiNBest<T, U> pclass;
     }
 
     /// <summary>

@@ -191,7 +191,7 @@ public class Suggester
         return new AnonymousRunnable(timeLimitMs, checkCanceled, word, suggestions);
     }
 
-    private sealed class AnonymousRunnable : Runnable
+    private sealed class AnonymousRunnable/* : Runnable*/
     {
         internal readonly long deadline = DummySystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
         internal int invocationCounter = 100;

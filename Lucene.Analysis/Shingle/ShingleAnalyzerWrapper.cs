@@ -135,7 +135,7 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
         return fillerToken;
     }
 
-    public override Analyzer GetWrappedAnalyzer(string fieldName)
+    protected override Analyzer GetWrappedAnalyzer(string fieldName)
     {
         return @delegate;
     }

@@ -1,4 +1,3 @@
-using Lucene.Analysis.AnalysisSPILoader;
 using Lucene.Analysis;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Tokenattributes;
@@ -69,7 +68,7 @@ public sealed class CustomAnalyzer : Analyzer
         this.offsetGap = offsetGap;
     }
 
-    protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
     {
         foreach (CharFilterFactory charFilter in charFilters)
         {
@@ -79,7 +78,7 @@ public sealed class CustomAnalyzer : Analyzer
         return reader;
     }
 
-    protected override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
     {
         foreach (CharFilterFactory charFilter in charFilters)
         {
@@ -89,7 +88,7 @@ public sealed class CustomAnalyzer : Analyzer
         return reader;
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer tk = tokenizer.Create(AttributeFactory(fieldName));
         TokenStream ts = tk;
@@ -101,7 +100,7 @@ public sealed class CustomAnalyzer : Analyzer
         return new TokenStreamComponents(tk, ts);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = @in;
         foreach (TokenFilterFactory filter in tokenFilters)
@@ -173,7 +172,7 @@ public sealed class CustomAnalyzer : Analyzer
     /// @seeCustomAnalyzer#builder(Path)
     /// @seeCustomAnalyzer#builder(ResourceLoader)
     /// </remarks>
-    public sealed class Builder
+    public sealed class BuilderClass
     {
         private readonly ResourceLoader loader;
         private readonly SetOnce<Lucene.Util.Version> defaultMatchVersion = new SetOnce();
@@ -183,7 +182,7 @@ public sealed class CustomAnalyzer : Analyzer
         private readonly SetOnce<int> posIncGap = new SetOnce();
         private readonly SetOnce<int> offsetGap = new SetOnce();
         private bool componentsAdded = false;
-        internal Builder(ResourceLoader loader)
+        internal BuilderClass(ResourceLoader loader)
         {
             this.loader = loader;
         }
@@ -501,7 +500,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///   });
         /// </pre>
         /// </summary>
-        public ConditionBuilder WhenTerm(Predicate<CharSequence> predicate)
+        public ConditionBuilder WhenTerm(Predicate<ICharSequence> predicate)
         {
             return new ConditionBuilder(new AnonymousConditionalTokenFilterFactory(Collections.EmptyMap()), this);
         }

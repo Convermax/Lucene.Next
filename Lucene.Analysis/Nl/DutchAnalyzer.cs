@@ -132,7 +132,7 @@ public sealed class DutchAnalyzer : Analyzer
     /// <returns>A {@link TokenStream} built from a {@link StandardTokenizer} filtered with {@link
     ///     LowerCaseFilter}, {@link StopFilter}, {@link SetKeywordMarkerFilter} if a stem exclusion
     ///     set is provided, {@link StemmerOverrideFilter}, and {@link SnowballFilter}</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -145,7 +145,7 @@ public sealed class DutchAnalyzer : Analyzer
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

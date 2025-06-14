@@ -74,7 +74,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     {
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         // run the widthfilter first before bigramming, it sometimes combines characters.
@@ -84,7 +84,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, new StopFilter(result, stopwords));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new CJKWidthFilter(@in);
         result = new LowerCaseFilter(result);

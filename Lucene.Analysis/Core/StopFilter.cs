@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Core;
 [IgnoreRandomChains(reason: "clones of core's filters")]
-public sealed class StopFilter : org.apache.lucene.analysis.StopFilter
+public sealed class StopFilter : Lucene.Analysis.StopFilter
 {
     /// <summary>
     /// Constructs a filter which removes words from the input TokenStream that are named in the Set.

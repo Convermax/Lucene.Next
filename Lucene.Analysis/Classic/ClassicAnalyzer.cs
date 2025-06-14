@@ -76,7 +76,7 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
         return maxTokenLength;
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         ClassicTokenizer src = new ClassicTokenizer();
         src.SetMaxTokenLength(maxTokenLength);
@@ -90,7 +90,7 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
         }), tok);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

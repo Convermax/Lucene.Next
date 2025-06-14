@@ -41,7 +41,7 @@ public class NGramFragmentChecker : FragmentChecker
         return hashes.Cardinality();
     }
 
-    public virtual bool HasImpossibleFragmentAround(CharSequence word, int start, int end)
+    public virtual bool HasImpossibleFragmentAround(ICharSequence word, int start, int end)
     {
         if (word.length() < n)
         {
@@ -61,7 +61,7 @@ public class NGramFragmentChecker : FragmentChecker
         return false;
     }
 
-    private static int LowCollisionHash(CharSequence chars, int offset, int end)
+    private static int LowCollisionHash(ICharSequence chars, int offset, int end)
     {
         int result = 0;
         for (int i = offset; i < end; i++)
@@ -103,11 +103,11 @@ public class NGramFragmentChecker : FragmentChecker
     /// </summary>
     /// <param name = "n">the length of the ngrams to consider.</param>
     /// <param name = "words">the strings to extract n-grams from</param>
-    public static NGramFragmentChecker FromWords(int n, Collection<CharSequence> words)
+    public static NGramFragmentChecker FromWords(int n, Collection<ICharSequence> words)
     {
         Lucene.Util.BitSet hashes = new Lucene.Util.BitSet(Integer.HighestOneBit(words.Count) * 4);
         NGramConsumer consumer = CollectHashes(hashes);
-        foreach (CharSequence word in words)
+        foreach (ICharSequence word in words)
         {
             consumer.ProcessNGrams(n, word);
         }
@@ -140,7 +140,7 @@ public class NGramFragmentChecker : FragmentChecker
         }
     }
 
-    private sealed class AnonymousAction : Action
+    private sealed class AnonymousAction /*: Action*/
     {
         internal DictEntry lastEntry = null;
         internal WordCase lastEntryCase = null;
@@ -176,11 +176,11 @@ public class NGramFragmentChecker : FragmentChecker
     /// </summary>
     public interface NGramConsumer
     {
-        void ProcessNGram(CharSequence word, int start, int end);
+        void ProcessNGram(ICharSequence word, int start, int end);
         /// <summary>
         /// Call {@link #processNGram} for each fragment of the length {@code n} in the given word
         /// </summary>
-        void ProcessNGrams(int n, CharSequence word)
+        void ProcessNGrams(int n, ICharSequence word)
         {
             if (word.length() >= n)
             {

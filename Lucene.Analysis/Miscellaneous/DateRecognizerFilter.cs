@@ -40,7 +40,7 @@ public class DateRecognizerFilter : FilteringTokenFilter
         this.dateFormat = dateFormat != null ? dateFormat : DateFormat.GetDateInstance(DateFormat.DEFAULT, Locale.ENGLISH);
     }
 
-    public override bool Accept()
+    protected override bool Accept()
     {
         try
         {

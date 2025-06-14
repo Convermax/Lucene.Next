@@ -136,7 +136,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     /// </summary>
     protected class CompoundToken
     {
-        public readonly CharSequence txt;
+        public readonly ICharSequence txt;
         public readonly int startOffset, endOffset;
         /// <summary>
         /// Construct the compound token based on a slice of the current {@link

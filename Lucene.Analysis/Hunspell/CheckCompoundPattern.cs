@@ -125,7 +125,7 @@ internal class CheckCompoundPattern
         return endChars.Length();
     }
 
-    private static bool CharsMatch(CharsRef word, int offset, CharSequence pattern)
+    private static bool CharsMatch(CharsRef word, int offset, ICharSequence pattern)
     {
         int len = pattern.length();
         if (word.length - offset < len || offset < 0 || offset > word.length)

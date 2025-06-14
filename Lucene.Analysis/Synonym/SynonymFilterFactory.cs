@@ -122,7 +122,7 @@ public class SynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = factory == null ? new WhitespaceTokenizer() : factory.Create();
             TokenStream stream = this.pclass.ignoreCase ? new LowerCaseFilter(tokenizer) : tokenizer;

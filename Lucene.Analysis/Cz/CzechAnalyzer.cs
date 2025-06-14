@@ -93,7 +93,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     ///     CzechStemFilter} (only if version is &gt;= LUCENE_31). If a stem exclusion set is provided
     ///     via {@link #CzechAnalyzer(CharArraySet, CharArraySet)} a {@link SetKeywordMarkerFilter} is
     ///     added before {@link CzechStemFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -104,7 +104,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

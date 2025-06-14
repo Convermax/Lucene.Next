@@ -86,7 +86,7 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
     /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
     ///     ThaiTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter} and {@link
     ///     StopFilter}</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new ThaiTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -95,7 +95,7 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new LowerCaseFilter(@in);
         result = new DecimalDigitFilter(result);

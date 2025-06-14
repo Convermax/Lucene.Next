@@ -100,7 +100,7 @@ public sealed class ArabicAnalyzer : StopwordAnalyzerBase
     ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link DecimalDigitFilter},
     ///     {@link StopFilter}, {@link ArabicNormalizationFilter}, {@link SetKeywordMarkerFilter} if a
     ///     stem exclusion set is provided and {@link ArabicStemFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -117,7 +117,7 @@ public sealed class ArabicAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, new ArabicStemFilter(result));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new LowerCaseFilter(@in);
         result = new DecimalDigitFilter(result);

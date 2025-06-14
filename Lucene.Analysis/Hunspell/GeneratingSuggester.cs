@@ -339,7 +339,7 @@ internal class GeneratingSuggester
         return result;
     }
 
-    internal static int CommonPrefix(CharSequence s1, CharSequence s2)
+    internal static int CommonPrefix(ICharSequence s1, ICharSequence s2)
     {
         int i = 0;
         int limit = Math.Min(s1.length(), s2.length());

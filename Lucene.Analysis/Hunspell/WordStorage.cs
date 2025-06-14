@@ -462,7 +462,7 @@ internal abstract class WordStorage
         private readonly ByteArrayDataInput @in;
         internal int dataPos;
         private readonly IntsRef forms = new IntsRef();
-        private readonly CharSequence lower;
+        private readonly ICharSequence lower;
         internal MyFlyweightEntry(CharsRef chars, ByteArrayDataInput @in)
         {
             this.chars = chars;
@@ -470,7 +470,7 @@ internal abstract class WordStorage
             lower = new AnonymousCharSequence(this);
         }
 
-        private sealed class AnonymousCharSequence : CharSequence
+        private sealed class AnonymousCharSequence : ICharSequence
         {
             public int Length()
             {
@@ -482,7 +482,7 @@ internal abstract class WordStorage
                 return this.pclass.pclass.CaseFold(this.pclass.chars.chars[index + this.pclass.chars.offset]);
             }
 
-            public CharSequence SubSequence(int start, int end)
+            public ICharSequence SubSequence(int start, int end)
             {
                 throw new NotSupportedException();
             }
@@ -492,6 +492,18 @@ internal abstract class WordStorage
                 throw new NotSupportedException();
             }
 
+            public ICharSequence Subsequence(int startIndex, int length)
+            {
+                throw new NotImplementedException();
+            }
+
+            public bool HasValue => throw new NotImplementedException();
+
+            int ICharSequence.Length => throw new NotImplementedException();
+
+            public char this[int index] => throw new NotImplementedException();
+
+            
             private readonly MyFlyweightEntry pclass;
             public AnonymousCharSequence(MyFlyweightEntry pclass)
             {
@@ -509,7 +521,7 @@ internal abstract class WordStorage
             return chars;
         }
 
-        internal override CharSequence LowerCaseRoot()
+        internal override ICharSequence LowerCaseRoot()
         {
             return lower;
         }
@@ -536,7 +548,6 @@ internal abstract class WordStorage
             return forms;
         }
 
-        private readonly WordStorage pclass;
         private readonly WordStorage pclass;
     }
 }

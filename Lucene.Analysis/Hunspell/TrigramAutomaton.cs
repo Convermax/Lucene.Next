@@ -77,7 +77,7 @@ internal class TrigramAutomaton
         return state;
     }
 
-    internal virtual int NgramScore(CharSequence s2)
+    internal virtual int NgramScore(ICharSequence s2)
     {
         countedSubstrings.Clear();
         int score = 0;

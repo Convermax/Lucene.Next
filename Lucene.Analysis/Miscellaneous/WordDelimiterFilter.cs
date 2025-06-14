@@ -326,9 +326,9 @@ public sealed class WordDelimiterFilter : TokenFilter
     private int bufferedLen = 0;
     private int bufferedPos = 0;
     private bool first;
-    private class OffsetSorter : InPlaceMergeSorter
+    internal class OffsetSorter : InPlaceMergeSorter
     {
-        protected virtual int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             int cmp = Integer.Compare(this.pclass.startOff[i], this.pclass.startOff[j]);
             if (cmp == 0)
@@ -339,7 +339,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             return cmp;
         }
 
-        protected virtual void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             AttributeSource.State tmp = this.pclass.buffered[i];
             this.pclass.buffered[i] = this.pclass.buffered[j];

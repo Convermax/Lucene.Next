@@ -92,7 +92,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
     ///     StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, and {@link
     ///     BrazilianStemFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -102,7 +102,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, new BrazilianStemFilter(result));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

@@ -97,7 +97,7 @@ public sealed class HungarianAnalyzer : StopwordAnalyzerBase
     /// <returns>A {@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from an
     ///     {@link StandardTokenizer} filtered with {@link LowerCaseFilter}, {@link StopFilter}, {@link
     ///     SetKeywordMarkerFilter} if a stem exclusion set is provided and {@link SnowballFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new LowerCaseFilter(source);
@@ -108,7 +108,7 @@ public sealed class HungarianAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new LowerCaseFilter(@in);
     }

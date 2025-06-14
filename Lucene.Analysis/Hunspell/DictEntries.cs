@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-public interface DictEntries : IList<DictEntry>
+public interface DictEntries : IReadOnlyList<DictEntry>
 {
     /// <summary>
     /// </summary>

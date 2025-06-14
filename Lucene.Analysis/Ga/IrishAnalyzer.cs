@@ -106,7 +106,7 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
     ///     {@link StandardTokenizer} filtered with {@link IrishLowerCaseFilter}, {@link StopFilter},
     ///     {@link SetKeywordMarkerFilter} if a stem exclusion set is provided and {@link
     ///     SnowballFilter}.</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new StopFilter(source, HYPHENATIONS);
@@ -119,7 +119,7 @@ public sealed class IrishAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = new ElisionFilter(@in, DEFAULT_ARTICLES);
         result = new IrishLowerCaseFilter(result);

@@ -81,7 +81,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
     /// <returns>{@link org.apache.lucene.analysis.Analyzer.TokenStreamComponents} built from a {@link
     ///     StandardTokenizer} filtered with {@link GreekLowerCaseFilter}, {@link StopFilter}, and
     ///     {@link GreekStemFilter}</returns>
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer source = new StandardTokenizer();
         TokenStream result = new GreekLowerCaseFilter(source);
@@ -90,7 +90,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
         return new TokenStreamComponents(source, result);
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return new GreekLowerCaseFilter(@in);
     }
