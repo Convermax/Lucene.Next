@@ -5,6 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
 	  <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Package-specific properties -->
+    <PackageId>Lucene.Next.Dummy</PackageId>
+    <Title>Lucene.Next Dummy</Title>
   </PropertyGroup>
 
   <ItemGroup>

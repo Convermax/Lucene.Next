@@ -10,6 +10,9 @@ env:
 jobs:
   build-and-publish:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
     - name: Checkout repository
@@ -56,11 +59,20 @@ jobs:
           artifacts/packages/*.snupkg
         retention-days: 10
 
+    - name: NuGet login
+      uses: NuGet/login@v1
+      id: login
+      with:
+        # NuGet username of the user who created the Trusted Publishing policy.
+        user: convermax
+
     - name: Publish to NuGet.org
       shell: pwsh
+      env:
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
       run: |
-        if (-not "${{ secrets.NUGET_API_KEY }}") {
-          Write-Error "NUGET_API_KEY secret is not configured!"
+        if (-not $env:NUGET_API_KEY) {
+          Write-Error "NuGet login did not return an API key!"
           exit 1
         }
 
@@ -70,7 +82,7 @@ jobs:
           Write-Host "Publishing $($package.Name)..." -ForegroundColor Blue
 
           dotnet nuget push $package.FullName `
-            --api-key "${{ secrets.NUGET_API_KEY }}" `
+            --api-key "$env:NUGET_API_KEY" `
             --source https://api.nuget.org/v3/index.json `
             --skip-duplicate `
             --no-symbols
@@ -90,7 +102,7 @@ jobs:
           Write-Host "Publishing symbols $($symbolPackage.Name)..." -ForegroundColor Blue
 
           dotnet nuget push $symbolPackage.FullName `
-            --api-key "${{ secrets.NUGET_API_KEY }}" `
+            --api-key "$env:NUGET_API_KEY" `
             --source https://api.nuget.org/v3/index.json `
             --skip-duplicate
 

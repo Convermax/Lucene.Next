@@ -7,4 +7,50 @@
     <!-- What -ea is to Java: tests run with the asserts of the library, production does not. See Asserts. -->
     <RuntimeHostConfigurationOption Include="Lucene.Asserts" Value="true" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Common package properties -->
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Convermax/Lucene.Next</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Convermax/Lucene.Next</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageTags>lucene;search;full-text;text-analysis;faceted-search;information-retrieval;vector;vector-search;semantic;semantic-search;nearest-neighbor-search;similarity-search</PackageTags>
+
+    <!-- Version information -->
+    <VersionPrefix>11.0.0</VersionPrefix>
+    <VersionSuffix>beta.1</VersionSuffix>
+
+    <!-- Build properties -->
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+    <!-- Documentation -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn> <!-- Missing XML comment warnings -->
+  </PropertyGroup>
+
+  <!-- Package references that should be included in symbols -->
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All"/>
+  </ItemGroup>
+
+  <!-- Exclude test projects from packaging -->
+  <PropertyGroup Condition="$(MSBuildProjectName.Contains('Test'))">
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ConcurrentHashSet" Version="1.3.0" />
+    <PackageReference Include="CSharpTest.Net.Collections-NetStd2" Version="14.907.0" />
+    <PackageReference Include="J2N" Version="2.0.0" />
+    <PackageReference Include="Nito.Collections.Deque" Version="1.2.1" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+  </ItemGroup>
+
 </Project>

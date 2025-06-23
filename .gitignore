@@ -396,3 +396,12 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# NuGet packaging artifacts
+*.nupkg
+*.snupkg
+
+# Build outputs
+bin/
+obj/
+packages/

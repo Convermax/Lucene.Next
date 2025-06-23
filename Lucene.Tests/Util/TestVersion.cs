@@ -45,6 +45,7 @@ public class TestVersion : LuceneTestCase
         AssertEquals("9.0.0", Version.FromBits(9, 0, 0).ToString());
         AssertEquals("10.0.0", Version.LUCENE_10_0_0.ToString());
         AssertEquals("10.1.0", Version.LUCENE_10_1_0.ToString());
+        AssertEquals("10.2.0", Version.LUCENE_10_2_0.ToString());
         AssertEquals("11.0.0", Version.LUCENE_11_0_0.ToString());
     }
 

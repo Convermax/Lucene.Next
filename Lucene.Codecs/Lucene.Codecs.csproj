@@ -4,6 +4,10 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <!-- Package-specific properties -->
+    <PackageId>Lucene.Next.Codecs</PackageId>
+    <Title>Lucene.Next Codecs</Title>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,4 +17,12 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="Lucene.Tests.Codecs" />
 	</ItemGroup>
+
+  <!-- Package content -->
+  <ItemGroup>
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="\"/>
+    <None Include="..\README.md" Pack="true" PackagePath="\"/>
+    <None Include="..\icon.png" Pack="true" PackagePath="\"/>
+  </ItemGroup>
+
 </Project>

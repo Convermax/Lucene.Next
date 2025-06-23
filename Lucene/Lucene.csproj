@@ -5,6 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  <LangVersion>preview</LangVersion>
+
+    <!-- Package-specific properties -->
+    <PackageId>Lucene.Next</PackageId>
+    <Title>Lucene.Next</Title>
   </PropertyGroup>
 
   <ItemGroup>
@@ -69,5 +73,12 @@
 		<InternalsVisibleTo Include="Lucene.Tests" />
 		<InternalsVisibleTo Include="Lucene.TestFramework" />
 	</ItemGroup>
+
+  <!-- Package content -->
+  <ItemGroup>
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="\"/>
+    <None Include="..\README.md" Pack="true" PackagePath="\"/>
+    <None Include="..\icon.png" Pack="true" PackagePath="\"/>
+  </ItemGroup>
 
 </Project>

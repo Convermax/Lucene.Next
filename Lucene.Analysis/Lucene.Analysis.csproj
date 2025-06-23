@@ -5,6 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  <LangVersion>preview</LangVersion>
+
+    <!-- Package-specific properties -->
+    <PackageId>Lucene.Next.Analysis</PackageId>
+    <Title>Lucene.Next Analysis</Title>
   </PropertyGroup>
 
   <ItemGroup>
@@ -126,4 +130,12 @@
 	<ItemGroup>
 	  <EmbeddedResource Include="Bn\stopwords.txt" />
 	</ItemGroup>
+
+  <!-- Package content -->
+  <ItemGroup>
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="\"/>
+    <None Include="..\README.md" Pack="true" PackagePath="\"/>
+    <None Include="..\icon.png" Pack="true" PackagePath="\"/>
+  </ItemGroup>
+
 </Project>
